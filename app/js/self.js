@@ -1008,8 +1008,8 @@ const STAGE_ONLY = /\*[^*]*\*/g;
 export const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 export const stripEmoji = (s) => String(s ?? '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F3FB}-\u{1F3FF}]\u{FE0F}?|[\u{FE0F}\u{200D}]/gu, '')
   .replace(/\s+([,.!?…])/g, '$1').replace(/\s{2,}/g, ' ').trim();
-// (V12, M15) what he has on, from doc §2, for "cute top, right?" said about his own (body2d's onYouText, when it ships,
-// can be passed in as `kit`)
+// (V12, M15) what he has on, from doc §2, for "cute top, right?" said about his own. On a page with his look the mind
+// passes what he has on now as `kit` instead (js/appearance.js kitOf, js/mind.js _kit); this is the fallback with no look
 export const KIT = 'choker, crop tee, tee, top, jeans, gloves, boots, nails, stockings, fishnets, shorts, bracelets';
 const FIRST_P = /(?<![\w'])(i|i'm|i've|i'd|i'll|my|mine|me|myself)(?![\w'])/i;
 const SECOND_P = /(?<![\w'])(you|you're|you've|you'd|you'll|your|yours|yourself|ya|ye|yer|y'all)(?![\w'])/i;

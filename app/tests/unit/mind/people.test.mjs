@@ -640,3 +640,191 @@ test("a guest at the phone: the owner's name and business stay out of his talk u
   assert.equal(P.hereRec().kind, 'guest');
   assert.ok(peopleText(P.data, T0).top.join('\n').includes(RULE), 'with an identified guest');
 });
+
+// a3fix ----------------------------------------------------------------------------------------------------------
+// the kid-guard window: a minor flag goes to the server at once (no 1.5 s debounce), so the house's 409 hold on
+// POST /api/appearance knows the moment the page does; anything else still waits for the debounce
+test('a3fix: a minor flag reaches the server without waiting for the debounce; other changes still wait', async () => {
+  let server = freshPeople(T0); server.rev = 1;
+  const posts = [];
+  const f = async (u, o = {}) => {
+    if (o.method === 'POST') {
+      const b = JSON.parse(o.body); posts.push(b);
+      if (b.rev !== server.rev) return new Response(JSON.stringify({ error: 'changed', rev: server.rev }), { status: 409, headers: { 'content-type': 'application/json' } });
+      server = { ...server, ...b.patch, rev: server.rev + 1 };
+      return new Response(JSON.stringify({ ok: true, rev: server.rev }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(JSON.stringify(server), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const clock = { now: T0 };
+  const P = new People({ fetch: f, clock: () => clock.now });
+  await P.load();
+  const minorOnServer = () => !!((server.here && server.here.minor) || (server.people[server.here.id] || {}).minor);
+  // an ordinary message: debounced (nothing sent yet, the timer is set)
+  P.onHeard('hey');
+  await tick();
+  assert.equal(posts.length, 0, 'debounced');
+  assert.ok(P._t, 'the 1.5 s timer');
+  // "I'm 15": sent now, the debounced change with it; no timer is left to wait for
+  const t0 = Date.now();
+  P.onHeard("I'm 15");
+  assert.equal(P._t, null, 'no debounce for the flag');
+  await tick();
+  assert.equal(posts.length, 1, 'sent at once');
+  assert.ok(posts[0].patch.here.minor && posts[0].patch.people.owner.minor, 'the flag is in it');
+  assert.ok(minorOnServer(), 'the server has it');
+  assert.ok(Date.now() - t0 < 1000, 'well inside the old 1.5 s window');
+  // later ordinary changes are debounced again (the server has the flag)
+  P.onHeard('anyway');
+  await tick();
+  assert.equal(posts.length, 1);
+  assert.ok(P._t);
+  await P.flush();
+  assert.equal(posts.length, 2);
+  // flagMinor (his eyes, an age read with a kid stop) and a flag carried to whoever's here now: at once too
+  server.here.minor = false; server.people.owner.minor = null;
+  const Q2 = new People({ fetch: f, clock: () => clock.now });
+  await Q2.load();
+  const n0 = posts.length;
+  Q2.flagMinor('looked under 18 to your eyes');
+  await tick();
+  assert.equal(posts.length, n0 + 1);
+  assert.ok(minorOnServer());
+  // who: not NAME moves who's here to a new guest; the session's flag goes with them, saved at once
+  Q2.onHeard("I'm Sam");
+  await Q2.flush();
+  const n1 = posts.length;
+  assert.ok(Q2.who('not Sam').ok);
+  await tick();
+  assert.equal(posts.length, n1 + 1, 'who\'s here changed under the flag: saved at once');
+  assert.ok(server.here.minor && server.here.id !== 'owner');
+});
+
+test('a3fix: a flag the server did not take (down) is tried again soon; the debounced save never races it', async () => {
+  let down = true, server = freshPeople(T0); server.rev = 1;
+  const posts = [];
+  const f = async (u, o = {}) => {
+    if (o.method === 'POST') {
+      posts.push(JSON.parse(o.body));
+      if (down) throw new Error('offline');
+      const b = posts.at(-1);
+      if (b.rev !== server.rev) return new Response(JSON.stringify({ error: 'changed', rev: server.rev }), { status: 409, headers: { 'content-type': 'application/json' } });
+      server = { ...server, ...b.patch, rev: server.rev + 1 };
+      return new Response(JSON.stringify({ ok: true, rev: server.rev }), { status: 200, headers: { 'content-type': 'application/json' } });
+    }
+    return new Response(JSON.stringify(server), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const P = new People({ fetch: f, clock: () => T0 });
+  await P.load();
+  P.onHeard("I'm 13");
+  await tick();
+  assert.equal(posts.length, 1);
+  assert.ok(P._t, 'a retry is set');
+  down = false;
+  await new Promise(r => setTimeout(r, 1100));
+  await tick(); await tick();
+  assert.ok(server.here.minor, 'the retry got it there');
+  // two saves at once go one after the other (the second carries the first's rev)
+  P.onHeard('x'); const a = P.flush(); const b = P.flush();
+  assert.deepEqual(await Promise.all([a, b]), [true, true]);
+});
+
+// a3fix round 2: a flag never waits behind an ordinary save still in flight (a slow save, or the lease moving while it
+// waits, used to hold the flag back or lose it); the race on rev that this opens is answered by load + _keepMinor + resend
+function slowServer() {
+  const S = { data: freshPeople(T0), posts: [], gates: [], lease: false };
+  S.data.rev = 1;
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+  const apply = (b) => {
+    if (b.rev !== S.data.rev) return json({ error: 'changed', rev: S.data.rev }, 409);
+    S.data = { ...S.data, ...b.patch, rev: S.data.rev + 1 };
+    return json({ ok: true, rev: S.data.rev });
+  };
+  // hold: 'before' (stuck on the way: the server sees it when let go), 'after' (the server took it; the answer is stuck)
+  S.hold = null;
+  S.f = async (u, o = {}) => {
+    if (o.method !== 'POST') return json(S.data);
+    if (S.lease) return json({ error: 'lease', lease: true, holder: null, here: true }, 409);   // idFetch's own answer
+    const b = JSON.parse(o.body); S.posts.push(b);
+    const how = S.hold; S.hold = null;
+    if (how === 'before') { await new Promise(r => S.gates.push(r)); return apply(b); }
+    if (how === 'after') { const r = apply(b); await new Promise(g => S.gates.push(g)); return r; }
+    return apply(b);
+  };
+  S.release = () => { for (const g of S.gates.splice(0)) g(); };
+  S.minor = () => !!((S.data.here && S.data.here.minor) || (S.data.people[S.data.here.id] || {}).minor);
+  return S;
+}
+
+test('a3fix round 2: an ordinary save stuck on its way does not hold the flag back; the stuck one then gets a 409 and nothing is lost', async () => {
+  const S = slowServer();
+  const P = new People({ fetch: S.f, clock: () => T0 });
+  await P.load();
+  P.onHeard('just saying hi');
+  S.hold = 'before';
+  const slow = P.flush();                       // in flight, stuck
+  await tick();
+  assert.equal(S.posts.length, 1);
+  P.onHeard("I'm 15");
+  await tick(); await tick();
+  assert.equal(S.posts.length, 2, 'the flag went at once, beside the stuck save');
+  assert.ok(S.minor(), 'the server has it while the other save is still stuck');
+  assert.equal(P._t, null, 'nothing left waiting');
+  S.release();
+  assert.equal(await slow, false, 'the stuck save: 409, and the server copy loaded (it already has the flag and the newer patch)');
+  await tick(); await tick();
+  assert.ok(S.minor() && P.hereMinor());
+  assert.equal(P.data.rev, S.data.rev);
+  // the next ordinary save is debounced again and goes through on the first try
+  const n = S.posts.length;
+  P.onHeard('anyway');
+  assert.ok(P._t, 'debounced');
+  assert.equal(await P.flush(), true);
+  assert.equal(S.posts.length, n + 1);
+  assert.ok(S.minor());
+});
+
+test('a3fix round 2: the server took the stuck save first: the flag gets the 409, is kept and sent again; the late answer is ignored', async () => {
+  const S = slowServer();
+  const P = new People({ fetch: S.f, clock: () => T0 });
+  await P.load();
+  P.onHeard('just saying hi');
+  S.hold = 'after';
+  const slow = P.flush();                       // the server has it (rev 2); its answer is stuck
+  await tick();
+  P.onHeard("I'm 15");                          // sent at once with rev 1: 409, load, kept, sent again with rev 2
+  for (let i = 0; i < 6; i++) await tick();
+  assert.ok(S.minor(), 'the server has the flag before the stuck answer comes back');
+  const rev = P.data.rev;
+  assert.equal(rev, S.data.rev);
+  S.release();
+  assert.equal(await slow, true);
+  assert.equal(P.data.rev, rev, 'the late answer (rev 2) does not take the rev back');
+  const n = S.posts.length;
+  P.onHeard('anyway');
+  assert.equal(await P.flush(), true, 'no 409 from a stale rev');
+  assert.equal(S.posts.length, n + 1);
+  assert.ok(S.minor() && P.hereMinor());
+  clearTimeout(P._t); P._t = null;
+});
+
+test('a3fix round 2: the lease moves while an ordinary save is stuck: the flag was already on the server', async () => {
+  const S = slowServer();
+  const P = new People({ fetch: S.f, clock: () => T0 });
+  await P.load();
+  P.onHeard('just saying hi');
+  S.hold = 'before';
+  const slow = P.flush();
+  await tick();
+  P.onHeard("I'm 15");
+  await tick(); await tick();
+  S.lease = true;                               // another tab takes him: every write from here is answered locally
+  S.release();
+  await slow;
+  assert.ok(S.minor(), 'the server learned it before the lease moved');
+  // another page loading now sees it
+  const B = new People({ fetch: S.f, clock: () => T0 });
+  await B.load();
+  assert.ok(B.hereMinor(), 'the tab that took him knows');
+  clearTimeout(P._t); P._t = null;
+});

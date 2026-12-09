@@ -3,7 +3,7 @@
 // page's 1 s tick moves it on at a human pace (only while a page of his is ticking); every change is drawn by whatever
 // body he has (onChange).
 //   new Look({ fetch, hold, onChange, tabId })   fetch: the page's idFetch; hold(): somebody under 18 is at the phone
-import { LOOK, initial, upgrade, valid, normalize, plan, start, stop, tick, drawState, dressLine, onYouText, lookKey, changesWords } from './appearance.js';
+import { LOOK, initial, upgrade, valid, normalize, plan, start, stop, tick, drawState, dressLine, onYouText, lookKey, changesWords, holdBreak } from './appearance.js';
 
 const newTab = () => `tab-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
 
@@ -16,6 +16,7 @@ export class Look {
     this.now = now;
     this.state = null;          // null until his records are read: his usual
     this.rev = 0;
+    this._base = null;          // what the server has (its last answer), as it has it: what a write is checked against
     this.log = [];
     this.art = null;            // what the body he has can draw (rig.art()); null: nothing comes off
     this._posting = null; this._again = false; this._lastPost = 0; this._entries = []; this._dirty = false;
@@ -28,6 +29,7 @@ export class Look {
   load(self) {
     const s = self && self.appearance && upgrade(self.appearance);
     let st = s && valid(s).ok ? s : initial();
+    this._base = st;
     if (this.art && this.art.parts) st = normalize(st, this.art).state;
     this.state = st;
     this.rev = this.state.rev || 0;
@@ -116,6 +118,7 @@ export class Look {
     const st = d && d.state && upgrade(d.state);
     if (!st || !(d.rev > this.rev) || !valid(st).ok) return;
     if (d.by === this.tabId) return;
+    this._base = st;
     this.state = st; this.rev = d.rev;
     if (d.entry && !this.log.some(e => e.at === d.entry.at && e.end === d.entry.end)) this.log = [...this.log, d.entry].slice(-300);
     this._changed();
@@ -139,6 +142,16 @@ export class Look {
     if (!this.state) return Promise.resolve(false);
     if (this._posting) { this._again = true; return this._posting; }
     if (!now && this.now() - this._lastPost < LOOK.persistMs) return Promise.resolve(false);
+    // the fixed item, on this page too: somebody under 18 here (this page's own flag, which can be ahead of the server's
+    // copy) and this write would take off part of his usual or change the fly: held here, the same as the house's 409
+    // hold (serve.py look_post), with nothing sent; what the server has stays
+    if (this.hold() && holdBreak(this._base, this.state)) {
+      const cur = this._base && valid(this._base).ok ? this._base : initial();
+      this.state = cur; this.rev = cur.rev || 0;
+      this._entries = []; this._dirty = false; this._again = false;
+      this._changed();
+      return Promise.resolve(true);
+    }
     const body = { rev: this.rev, state: { ...this.state, rev: this.rev }, entry: this._entries.shift() || null, by: this.tabId };
     this._lastPost = this.now();
     this._posting = (async () => {
@@ -148,6 +161,7 @@ export class Look {
         let data = null;
         try { data = await r.json(); } catch (e) { /* not json */ }
         if (r.ok && data && data.appearance) {
+          this._base = upgrade(data.appearance);
           this.rev = data.appearance.rev;
           this.state = { ...this.state, rev: this.rev };
           ok = true; this._dirty = false;
@@ -155,6 +169,7 @@ export class Look {
           // another page wrote first, or what came off can't (the art, the hold): what's on file holds
           const got = data.appearance && upgrade(data.appearance);
           const cur = got && valid(got).ok ? got : initial();
+          this._base = cur;
           this.state = cur; this.rev = cur.rev || 0;
           this._entries = []; this._dirty = false;
           this._changed();

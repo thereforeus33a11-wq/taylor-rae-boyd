@@ -22,8 +22,8 @@
   - His voice: the main brain is DeepSeek V4.1 Flash uncensored, with GLM 5.3 as backup. His thinking goes to the brain as `<mind>` (`js/wiretag.js`); `<feel>` takes his own word (`js/feel.js`). He doesn't repeat a doc line within 7 days. No stock word is injected on redos.
   - His life with the app closed: `alive/` (lease, supervisor, a 0.50 USD/day spend cap, notifications with Reply, phone senses, phone hands, the Permissions page), plus `runner/` and `boot/`.
   - The merge with the 2D body resolved 27 conflict regions. Two independent verifiers passed it.
-  - Suite on live: 1165 tests, 1163 pass, 1 skip. 1 fails, the known key-file case in item 9.
-  - Before the zip goes to the user, a fix is in progress:
+  - Suite on live after the follow-up fix: 1179 tests, 1 fails (the known key-file case in item 9; 4/4 with no key file).
+  - Follow-up fix, installed (a3fix):
     - the page saves the minor flag to the server at once, not after the 1.5 s debounce, so `/api/appearance` is held immediately;
     - the speech `kit` check uses what he has on now.
   - Phone zips are in the build container's `phone_swap/zips_alive3`. The empty `data/` folder is now stored as a 0755 folder; the body2d zips stored it 0600.

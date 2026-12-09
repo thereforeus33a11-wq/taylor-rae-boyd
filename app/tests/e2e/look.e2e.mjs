@@ -217,3 +217,108 @@ test('his own set: the choker comes off, then he puts it back on; the dress line
   assert.deepEqual(T.errors, []);
   await T.context.close();
 });
+
+// a3fix: the kid-guard window. The page used to write people.json 1.5 s after the flag (the debounce), and in that window
+// the server let a write take off part of his usual. Now the flag goes to the server at once, and the page holds its own
+// look writes on its own flag, so there is no window on either side. No sleep anywhere in this test.
+test('a3fix: right after "I\'m 15" a direct POST /api/appearance taking off part of his usual is held (409), and the page holds its own', { skip, timeout: 120000 }, async () => {
+  const srv = await startServer('look_window', layered); servers.push(srv);
+  const brain = new MockBrain([], { fallback: QUIET });
+  const T = await open(browser, srv, { brain });
+  await wake(T.page);
+  await until(() => brain.streams[0], { what: 'his first bracket' });
+  await T.page.waitForFunction(() => !window.__taylor.mind.busy, null, { timeout: 20000 });
+  // before: nobody under 18 on the server, and the choker is on
+  const p0 = (await srv.api('/api/people')).data;
+  assert.ok(!(p0.here && p0.here.minor), 'no flag yet');
+  const L0 = await look(srv);
+  const s0 = L0.state || initial();
+  assert.deepEqual(s0.worn.neck, ['choker_plain']);
+  // the page's clock on two moments: the flag set on its copy, and the save that carries it handed to fetch
+  await T.page.evaluate(() => {
+    const P = window.__taylor.people, W = (window.__a3 = { flagAt: null, postAt: null });
+    const heard = P.onHeard.bind(P);
+    P.onHeard = (...a) => { const r = heard(...a); if (r && r.minor && W.flagAt == null) W.flagAt = performance.now(); return r; };
+    const f = P._fetch;
+    P._fetch = (u, o) => { if (o && o.method === 'POST' && W.postAt == null && /"minor":(?:true|\{)/.test(String(o.body))) W.postAt = performance.now(); return f(u, o); };
+  });
+  const saved = T.page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/people'
+    && /"minor":(?:true|\{)/.test(r.request().postData() || ''), { timeout: 20000 });
+  await T.page.fill('#text', "I'm 15"); await T.page.press('#text', 'Enter');
+  // the page's own save of the flag (sent the moment the flag was set), then the direct write, with nothing in between
+  assert.equal((await saved).status(), 200);
+  const r = await srv.api('/api/appearance', { rev: s0.rev || 0, state: withChange(s0, { op: 'off', id: 'choker_plain' }) });
+  assert.equal(r.status, 409, JSON.stringify(r.data).slice(0, 200));
+  assert.equal(r.data.error, 'hold');
+  const W = await T.page.evaluate(() => window.__a3);
+  assert.ok(W.flagAt != null && W.postAt != null, JSON.stringify(W));
+  assert.ok(W.postAt - W.flagAt < 200, `the flag went to the server ${Math.round(W.postAt - W.flagAt)} ms after it was set (the debounce was 1500)`);
+  // the page's own write in the same task as the flag (before any save of it could land): held here, nothing sent
+  const before = posts(T);
+  const held = await T.page.evaluate(async () => {
+    const X = window.__taylor;
+    X.people.data.here.minor = false;                       // a fresh copy that hasn't heard it yet ...
+    const rec = X.people.hereRec(); const was = rec.minor; rec.minor = null;
+    X.people.onHeard("I'm 14");                             // ... hears it: the flag is set here, its save just sent
+    const st = JSON.parse(JSON.stringify(X.look.state));
+    st.worn.neck = [];                                      // and a write taking the choker off goes in the same task
+    X.look.state = st;
+    const ok = await X.look.persist(true);
+    if (!rec.minor) rec.minor = was;
+    return { ok, hold: X.look.view().hold, neck: X.look.state.worn.neck };
+  });
+  assert.deepEqual(held, { ok: true, hold: true, neck: ['choker_plain'] });
+  assert.equal(posts(T), before, 'no POST /api/appearance left the page');
+  const L1 = await look(srv);
+  assert.ok(!L1.state || JSON.stringify(L1.state.worn.neck).includes('choker_plain'), 'the server still has it on');
+  assert.ok((await srv.api('/api/people')).data.here.minor, 'and the flag');
+  assert.deepEqual(T.errors, []);
+  await T.context.close();
+});
+
+// a3fix round 2: an ordinary save of people.json stuck in flight (here: held at the network until the test lets it go)
+// used to hold the flag back behind it (the server learned it ~8 s late), and if the lease moved meanwhile, never. Now
+// the flag goes at once, beside the stuck save, and the stuck one gets the 409 that load + keep + resend answer.
+test('a3fix round 2: an ordinary save stuck in flight does not hold the flag back', { skip, timeout: 120000 }, async () => {
+  const srv = await startServer('look_stuck', layered); servers.push(srv);
+  const brain = new MockBrain([], { fallback: QUIET });
+  const T = await open(browser, srv, { brain });
+  await wake(T.page);
+  await until(() => brain.streams[0], { what: 'his first bracket' });
+  await T.page.waitForFunction(() => !window.__taylor.mind.busy, null, { timeout: 20000 });
+  const s0 = (await look(srv)).state || initial();
+  // the first ordinary POST /api/people is held at the network until `go`
+  let go = null, stuck = false;
+  const gate = new Promise(r => { go = r; });
+  await T.page.route('**/api/people', async (route) => {
+    const req = route.request();
+    if (req.method() === 'POST' && !stuck && !/"minor":(?:true|\{)/.test(req.postData() || '')) { stuck = true; await gate; }
+    try { await route.continue(); } catch (e) { /* the page went */ }
+  });
+  const stuckAnswer = T.page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/people'
+    && !/"minor":(?:true|\{)/.test(r.request().postData() || ''), { timeout: 60000 });
+  await T.page.evaluate(() => { const P = window.__taylor.people; P.onHeard('just saying hi'); P.flush(); });
+  await until(() => stuck, { what: 'the ordinary save in flight' });
+  const saved = T.page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/people'
+    && /"minor":(?:true|\{)/.test(r.request().postData() || ''), { timeout: 20000 });
+  const t0 = Date.now();
+  await T.page.fill('#text', "I'm 15"); await T.page.press('#text', 'Enter');
+  assert.equal((await saved).status(), 200, 'the flag went beside the stuck save');
+  const ms = Date.now() - t0;
+  const p1 = (await srv.api('/api/people')).data;
+  assert.ok(p1.here && p1.here.minor, 'the server has the flag while the other save is still stuck');
+  assert.ok(ms < 1500, `the server learned it ${ms} ms after the age (it was ~8 s behind a stuck save)`);
+  const r = await srv.api('/api/appearance', { rev: s0.rev || 0, state: withChange(s0, { op: 'off', id: 'choker_plain' }) });
+  assert.equal(r.status, 409);
+  assert.equal(r.data.error, 'hold');
+  // let the stuck save go: it lost on rev (409), the page loads the server copy and keeps the flag
+  go();
+  assert.equal((await stuckAnswer).status(), 409);
+  await T.page.waitForFunction(() => { const P = window.__taylor.people; return !P._q && !P._dirty; }, null, { timeout: 20000 });
+  const p2 = (await srv.api('/api/people')).data;
+  const pg = await T.page.evaluate(() => ({ local: window.__taylor.people.hereMinor(), rev: window.__taylor.people.data.rev }));
+  assert.ok(p2.here.minor && p2.people.owner.minor, 'still on the server');
+  assert.deepEqual(pg, { local: true, rev: p2.rev });
+  assert.deepEqual(T.errors, []);
+  await T.context.close();
+});

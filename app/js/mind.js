@@ -25,7 +25,7 @@ import {
   wallTrigger, wallFromHer, WALL_MARK, Drift, Budget, Spontaneity, surplus, firstSentence, isRestated,
   stripMetaOpener, splitSentences, BANNED_81, HARD_81, SUBSTRATE_HARD, META_OPENER, ago, fmtTime, fmtDay, docStock,
   askOf, herWallAllowed, WALL_LEAK, wallSeed, priceIn, freeWillOn, senseClaims, SENSE_LINE, lookupAnswer, LOOKUP_LINE,
-  holdsOn, contentWords, humanKind, HUMAN_INTENT, HUMAN_QUEST_LINE, EMOJI_RE, stripEmoji,
+  holdsOn, contentWords, humanKind, HUMAN_INTENT, HUMAN_QUEST_LINE, EMOJI_RE, stripEmoji, KIT,
 } from './self.js';
 import { safetyOn, breakerCap, safetyLine } from './safety.js';
 import { kidHit, kidHalf, kidSexual, kidJoin, kidThread, kidTail, kidScrub, KID_JOIN, KID_STOP_MS } from './kidguard.js';
@@ -33,7 +33,7 @@ import { privateCheck, privateLine, privateHits, pastClaims, PAST_LINE, dayStart
   knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge,
   rerun, RERUN_DOC_MS } from './guards.js';
 import { People, nameOf, labelOf, cutOffLine, sharesWords, MARK_WINDOW } from './people.js';
-import { blockedLine, changeable, dressCan, plan as dressPlan } from './appearance.js';
+import { blockedLine, changeable, dressCan, plan as dressPlan, kitOf } from './appearance.js';
 import { endLine, HOLD_LINE } from './look.js';
 
 export const ACTIONS = ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
@@ -519,7 +519,14 @@ export class Mind {
     // (A3) real readings back his words: every Phone: bracket from the last 30 min
     const phone = this._phone.filter(p => now - p.at <= 30 * MIN).map(p => p.words);
     return { told: [...said, ...facts, ...phone].join('\n'), finds: this._finds.filter(f => now - f.at <= PRICE_WINDOW).map(f => f.text),
-      records: recs.join('\n'), older: older.join('\n'), hands: this._hands.slice(), dressing: this._canDress(att) };
+      records: recs.join('\n'), older: older.join('\n'), hands: this._hands.slice(), dressing: this._canDress(att), kit: this._kit() };
+  }
+
+  // (V12, M15) what he has on now, for a bare "cute top" about his own: his look's state on a page that has it (what is
+  // off isn't his to call "these boots"); with no look (the runner, the app closed) doc §2's KIT
+  _kit() {
+    const L = this.look;
+    return L && L.state && L.state.worn ? kitOf(L.state) : KIT;
   }
 
   // "gonna get changed" is his to say when it is true: { change, on } (js/appearance.js dressCan) from what his dress

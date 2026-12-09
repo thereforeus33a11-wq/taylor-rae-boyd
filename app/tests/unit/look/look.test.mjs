@@ -645,3 +645,91 @@ test('what he can say he\'s about to do follows what can change (dressCan)', () 
   assert.deepEqual(A.dressCan(A.initial(), teeA, { hold: true }), { change: false, on: false });
   assert.deepEqual(A.dressCan(A.initial(), null, { steps: [{ op: 'on', id: 'tee_erase' }] }), { change: true, on: true });
 });
+
+// a3fix ----------------------------------------------------------------------------------------------------------
+// the kid-guard window: the page's own minor flag holds its own look writes before the server has the flag (js/people.js
+// saves it at once too); the same hold the house gives (serve.py look_post: 409 hold), with nothing sent
+test('a3fix: somebody under 18 flagged on this page only: a write taking off part of his usual is held here, nothing sent; other writes still go', async () => {
+  const S = fakeServer();
+  let minor = false, now = T0;
+  const L = new Look({ fetch: S.fetch, now: () => now, tabId: 'tabA', hold: () => minor });
+  L.art = art();
+  L.load({ appearance: null, appearanceLog: [] });
+  // the glove came off on this page a moment before the flag (an act that was underway): the flag lands, then the write
+  L.state = A.withChange(L.state, { op: 'off', id: 'gloves_fingerless', side: 'R' });
+  minor = true;
+  assert.equal(A.holdBreak(A.initial(), L.state), true, 'the house would answer 409 hold');
+  assert.equal(await L.persist(true), true);
+  assert.equal(S.posts.length, 0, 'nothing sent');
+  assert.deepEqual(L.state.worn.hands.R, ['gloves_fingerless'], 'what the server has stays');
+  assert.equal(L._dirty, false);
+  // the fly (an option) is held the same way
+  L.state = { ...L.state, opts: { jeans_ripped: { fly: 'open' } } };
+  await L.persist(true);
+  assert.equal(S.posts.length, 0);
+  assert.equal(L.state.opts.jeans_ripped.fly, 'shut');
+  // putting something back on is no break of the hold: it goes
+  const S2 = fakeServer();
+  const L2 = new Look({ fetch: S2.fetch, now: () => now, tabId: 'tabB', hold: () => true });
+  L2.art = art();
+  L2.load({ appearance: off(A.initial(), 'choker_plain') });
+  L2.state = A.withChange(L2.state, { op: 'on', id: 'choker_plain' });
+  await L2.persist(true);
+  assert.equal(S2.posts.length, 1);
+  assert.deepEqual(S2.state.worn.neck, ['choker_plain']);
+  // with nobody under 18 here the same glove write goes to the server
+  minor = false;
+  L.state = A.withChange(L.state, { op: 'off', id: 'gloves_fingerless', side: 'R' });
+  await L.persist(true); await flush(L);
+  assert.equal(S.posts.length, 1);
+  assert.deepEqual(S.state.worn.hands.R, []);
+  // and the page's base follows the server: under the hold now, putting it back on goes; taking off the other is held
+  minor = true;
+  L.state = A.withChange(L.state, { op: 'off', id: 'choker_plain' });
+  await L.persist(true);
+  assert.equal(S.posts.length, 1, 'held');
+  assert.deepEqual(L.state.worn.neck, ['choker_plain']);
+  assert.deepEqual(L.state.worn.hands.R, [], 'what the server has (the glove off) stays as it is');
+});
+
+// the kit hook (V12 M15): "these boots" about his own is checked against what he has on now when the page has his look;
+// with no look (the runner, the app closed) doc §2's KIT is the fallback
+test('a3fix: kit from his look: with his boots off, "these boots" is a claim like any other thing he isn\'t wearing; with them on it is his', async () => {
+  const { KIT } = await import('../../../js/self.js');
+  const S = fakeServer();
+  const bootsArt = () => art({ boots: 'passed' });
+  const mk = (appearance, replies = []) => setup({ replies, look: () => { const l = new Look({ fetch: S.fetch, tabId: 'tabK' }); l.art = bootsArt(); l.load({ appearance }); return l; } });
+  const bootsOff = A.withChange(A.initial(), { op: 'off', id: 'boots_combat' });
+  const tOff = mk(bootsOff), tOn = mk(A.initial());
+  assert.deepEqual(tOff.mind.look.state.worn.feet, { L: ['socks_black'], R: ['socks_black'] }, 'the art shows his boots off');
+  const kOff = tOff.mind._speechCtx().kit, kOn = tOn.mind._speechCtx().kit;
+  assert.doesNotMatch(kOff, /\bboots?\b|\bshoes?\b/);
+  assert.match(kOn, /\bboots\b/);
+  const ctx = (t) => ({ manifest: manifestObj(), ...t.mind._speechCtx() });
+  for (const [mine, other] of [['love these boots', 'love these sneakers'], ['These boots look sick.', 'These sneakers look sick.'],
+    ['nice boots', 'nice sneakers'], ['Cute boots, right?', 'Cute sneakers, right?']]) {
+    // boots off: the same answer as a thing he never has on, by the existing claim rules
+    const a = checkSpeech(mine, ctx(tOff)), b = checkSpeech(other, ctx(tOff));
+    assert.equal(a.drop, b.drop, mine);
+    assert.deepEqual(a.claims.map(c => [c.key, c.allowed]), b.claims.map(c => [c.key, c.allowed]), mine);
+    // boots on: his own
+    const c = checkSpeech(mine, ctx(tOn));
+    assert.equal(c.drop, false, mine);
+    assert.ok(c.claims.every(x => x.allowed), mine);
+  }
+  assert.equal(checkSpeech('These boots look sick.', ctx(tOff)).drop, true, 'a bare claim about boots he has off is held');
+  assert.equal(checkSpeech('love these boots', ctx(tOff)).drop, false, '"love these boots" is no claim under the rules (said either way)');
+  // the socks are still on: "these socks" stays his
+  assert.equal(checkSpeech('These socks look sick.', ctx(tOff)).drop, false);
+  // through his mouth: off, the bare boots line isn't said; on, it is
+  const sOff = mk(bootsOff, [{ text: '<think>hm.</think><say>These boots look sick.</say><wait>60</wait>' }]);
+  await sOff.mind.hear('hey'); await settle(sOff);
+  assert.ok(!said(sOff).some(x => /boots/.test(x)), JSON.stringify(said(sOff)));
+  const sOn = mk(A.initial(), [{ text: '<think>hm.</think><say>These boots look sick.</say><wait>60</wait>' }]);
+  await sOn.mind.hear('hey'); await settle(sOn);
+  assert.ok(said(sOn).some(x => /These boots look sick/.test(x)), JSON.stringify(said(sOn)));
+  // no look (the runner): doc §2's KIT, as before
+  const tNo = setup({ replies: [] });
+  assert.equal(tNo.mind._speechCtx().kit, KIT);
+  assert.equal(checkSpeech('These boots look sick.', { manifest: manifestObj(), ...tNo.mind._speechCtx() }).drop, false);
+});

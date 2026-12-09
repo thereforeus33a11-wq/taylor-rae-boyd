@@ -754,3 +754,43 @@ export function lookKey(state) {
   const d = st.doing;
   return JSON.stringify([st.worn, st.opts, d ? [d.i, d.steps.length] : null]);
 }
+
+// the minor hold as the house gives it (serve.py look_post): a write from `base` (what the server has) to `next` that
+// takes off any piece of his usual, or changes an option (the fly), while somebody under 18 is at the phone. The page
+// checks its own writes with this before they go, so its own minor flag holds them even before the server has it.
+const onPairs = (st) => {
+  const out = new Set();
+  const worn = (st && st.worn) || {};
+  for (const z of Object.keys(worn)) {
+    const v = worn[z];
+    if (Array.isArray(v)) for (const id of v) out.add(`${id}|`);
+    else if (v && typeof v === 'object') for (const s of SIDES) for (const id of v[s] || []) out.add(`${id}|${s}`);
+  }
+  return out;
+};
+const sameJson = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+  return ka.length === kb.length && ka.every((k, i) => k === kb[i] && sameJson(a[k], b[k]));
+};
+export function holdBreak(base, next) {
+  const b = base && base.worn ? base : initial();
+  const now = onPairs(next);
+  for (const k of onPairs(b)) if (!now.has(k) && usualSet.has(k.split('|')[0])) return true;
+  return !sameJson((b.opts || {}), ((next && next.opts) || {}));
+}
+
+// (V12, M15) what he has on now in his own words, for a bare "cute top" about his own clothes (js/self.js claimAllowed
+// `kit`): every piece on, on either side, by its name, the words he'd call it and its group ("shirt", "top", "boots",
+// "shoes"); what is off isn't in it
+export function kitOf(state) {
+  const st = state && state.worn ? state : initial();
+  const out = new Set();
+  for (const id of Object.keys(W.items)) {
+    if (!isWorn(st, id)) continue;
+    const it = W.items[id];
+    for (const w of [it.name, ...(it.words || []), ...(it.group || [])]) out.add(w);
+  }
+  return [...out].join(', ');
+}

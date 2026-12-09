@@ -259,6 +259,12 @@ export function pruneOrder(P, now) {
   });
 }
 
+// the minor flags in a people.json, as one string: who's here with the session's flag, and every record with one
+export function minorSig(P) {
+  const h = (P && P.here) || {}, recs = (P && P.people) || {};
+  return `${h.minor ? `${h.id}|${h.session || 0}` : ''}#${Object.keys(recs).filter(id => recs[id] && recs[id].minor).sort().join(',')}`;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // People: the page's copy, written through /api/people (compare-and-set on rev; the owner's changes win)
 
@@ -276,6 +282,9 @@ export class People {
     this._aroundAt = {};
     this._last = null;          // their previous message: { text, at, id, session } (an age split over two messages)
     this._minorLocal = [];      // minor flags set here and not yet on the server: { id, minor, hereId, session, at }
+    this._q = null;             // the save in flight (one at a time, in order)
+    this._srvSig = minorSig(this.data);   // the minor flags as the server has them (after a load or a save it took)
+    this._sentSig = this._srvSig;         // ... or as the save in flight carries them
   }
   now() { return this._clock ? this._clock() : Date.now(); }
   get here() { return this.data.here; }
@@ -291,6 +300,7 @@ export class People {
         const { clock, ...rest } = d;
         this.data = { ...freshPeople(null), ...rest };
         if (!this.data.people.owner) this.data.people.owner = freshRecord('owner', 'owner');
+        this._srvSig = this._sentSig = minorSig(this.data);
         this._keepMinor();
       }
       this.ok = true;
@@ -314,33 +324,74 @@ export class People {
     if (n) this._save();
     return n;
   }
+  // a flag on whoever's here that the server doesn't have yet (nor a save in flight): somebody under 18 is at the phone
+  // and the house's own checks (the 409 hold of POST /api/appearance) must know it now, not after the debounce
+  _minorUnsent() { return this.hereMinor() && minorSig(this.data) !== this._sentSig; }
   _save() {
     this._dirty = true;
-    clearTimeout(this._t);
+    clearTimeout(this._t); this._t = null;
+    this.version++;
+    // the fixed item: a minor flag set anywhere (said here, read with their last message, kept over a reload, carried
+    // to whoever's here now) goes to the server at once, with no debounce
+    if (this._minorUnsent()) { this.flush(); return; }
     this._t = setTimeout(() => this.flush(), 1500);
     if (this._t && this._t.unref) this._t.unref();
-    this.version++;
   }
-  async flush(again = 1) {
+  // ordinary saves go one at a time, in order. A minor flag the server doesn't have yet is never queued: it goes now,
+  // beside any save still in flight (a slow save, or the lease moving meanwhile, can't hold it back), and whichever of
+  // the two loses on rev gets the 409 that load() + _keepMinor() + a resend already answer. Later ordinary saves wait
+  // for both
+  flush(again = 1) {
+    clearTimeout(this._t); this._t = null;
+    const run = () => this._flush(again);
+    let p, tail;
+    if (this._minorUnsent()) {
+      p = run();
+      tail = this._q ? Promise.allSettled([this._q, p]) : p;
+    } else tail = p = (this._q || Promise.resolve()).then(run, run);
+    this._q = tail;
+    tail.then(() => { if (this._q === tail) this._q = null; }, () => { if (this._q === tail) this._q = null; });
+    return p;
+  }
+  async _flush(again = 1) {
     clearTimeout(this._t); this._t = null;
     if (!this._dirty) return true;
     this._dirty = false;
     const { here, around, people, rev } = this.data;
     const sent = this._minorLocal.slice();
+    const sig = minorSig(this.data);
+    this._sentSig = sig;
+    let ok = false;
     try {
       const r = await this._fetch(this.base + '/api/people', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rev, patch: { here, around, people } }) });
       const j = r && r.json ? await r.json().catch(() => null) : null;
       if (r && r.status === 409 && j && j.rev != null) {   // the owner changed it: theirs wins, and a flag said since stays
+        this._sentSig = this._srvSig;
         await this.load();
-        if (this._dirty && again > 0) return this.flush(again - 1);
+        if (this._dirty && again > 0) return this._flush(again - 1);
+        this._retryMinor();
         return false;
       }
-      if (r && r.ok) this._minorLocal = this._minorLocal.filter(f => !sent.includes(f));
-      if (j && Number.isFinite(j.rev)) this.data.rev = j.rev;
+      // (a flag save can pass a slower save in flight: an answer older than the rev the page already has changes
+      // neither the rev nor what the page thinks the server holds)
+      const stale = !!(j && Number.isFinite(j.rev) && Number.isFinite(this.data.rev) && j.rev < this.data.rev);
+      if (r && r.ok) { this._minorLocal = this._minorLocal.filter(f => !sent.includes(f)); if (!stale) this._srvSig = sig; ok = true; }
+      else this._sentSig = this._srvSig;
+      if (j && Number.isFinite(j.rev) && !stale) this.data.rev = j.rev;
       if (j && j.kid) { kidScrub(this.data.people); this.version++; }
-      return !!(r && r.ok);
-    } catch (e) { this._dirty = true; return false; }
+    } catch (e) { this._dirty = true; this._sentSig = this._srvSig; }
+    if (!ok) this._retryMinor();
+    return ok;
+  }
+  // a flag the server didn't take (it was down, or kept saying 409): tried again soon, not left for the next save
+  // (unless a save in flight already carries it: a save that fails resets _sentSig first, so it comes back here itself)
+  _retryMinor() {
+    const s = minorSig(this.data);
+    if (!this.hereMinor() || s === this._srvSig || s === this._sentSig || this._t) return;
+    this._dirty = true;
+    this._t = setTimeout(() => this.flush(), 1000);
+    if (this._t && this._t.unref) this._t.unref();
   }
   reset(scope = 'person', id = null) {
     // the owner already cleared it on the server; this drops the page's copy the same way
@@ -357,6 +408,7 @@ export class People {
       P.around = freshAround(null);
     }
     this._evidence = []; this._marked = {}; this._last = null;
+    this._srvSig = this._sentSig = minorSig(this.data);   // the server dropped them the same way
     this.version++;
   }
 
