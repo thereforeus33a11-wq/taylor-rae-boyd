@@ -33,7 +33,7 @@
   - A new pod needs the user's OK.
   - The pod folders are `/workspace/taylor` and `/root/tl`, with venvs `cbx`, `vox`, `help` and `dl`.
   - The key file is in the build container (`RUNPOD_KEY_FILE`).
-- **Drive.** Uploads use `create_file` with `disableConversionToGoogleType` true.
+- **Drive.** Uploads use `create_file` with `disableConversionToGoogleType` true. The connector refuses uploads over about 7 MB, so the phone zips do not go up through it.
 - **Voice.**
   - The Southern source is a real private person. His voice is built to be distinct from hers.
   - Partner voices are VCTK, CC BY 4.0.
@@ -43,7 +43,7 @@
 
 - This repo holds code: the app, the tools, and the tests.
 - Building his body and model is code here too: the 2D layers, the rig, the VRM and 3D model, the comps and the voice training. The outputs go to Drive: images, sheets, renders, VRM files, voice packs and phone zips.
-- Google Drive holds images, docs and builds. The folder IDs are in `README.md`.
+- Google Drive holds images, docs and builds. The folder IDs are in `README.md`. At the Drive root, `Taylor - decisions (current)` (`1-XpSPRZVCE37vSxG7KRtlnF4O9m5mHFfHB-f_V8lCJg`) is what holds now, starting with his look, and `00 Start here` (`1QDWbPLLBxIW7d-ORbCL0oF-FNWZZXvinl80t33LGEUM`) says where everything is.
 - These stay out of git:
   - audio;
   - model weights;

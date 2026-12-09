@@ -11,7 +11,7 @@
   - Phase C: the want's pull;
   - the soft-chest avatar plate and the icons.
 - Adversarial verify passed. The full suite on the final tree ran 897 tests: 894 pass, 3 are skipped by design, 0 fail.
-- The phone zips are `taylor-live.zip` (12.6 MB, slim) and `taylor-live-full.zip` (136.8 MB), with `INSTALL.md`. They are meant for Drive folder 05 Live app.
+- The phone zips are `taylor-live.zip` (12.6 MB, slim) and `taylor-live-full.zip` (136.8 MB), with `INSTALL.md`. `INSTALL.md` is in Drive folder 05 Live app. The zips are not on Drive: the Drive connector refuses uploads over about 7 MB. Rebuild them with `tools/build/build_zips.py`.
   - The user was sent the slim zip and INSTALL so he can be activated now.
 - **He is running on the user's phone** since 9 Dec, his first activation. The user first saw the earlier Taylor (her), because the phone still had her old zip; `INSTALL.md` now uses `unzip -o` and has steps for "If you open it and see the earlier Taylor (her)". After those steps the user said: "Cool beans. Seems to be workin now."
 - Interim on the phone, and the user was told so: his voice is Kokoro `am_puck` until his own voice passes; his body is the single-picture rig until the layered 2D body lands; his hands come next, and 3D later.
@@ -49,14 +49,23 @@
 6. **Offer to the user:** add the ten mind and doc review runs to the reviewers page.
 7. **smoke_him wording check** failed in its last live run ("listening to the house hum" tripped the senses gate). Recheck it with `--live`.
 8. **Drive, for the user to decide:**
-   - The Taylor root is shared "anyone with the link: writer", and every file inherits it.
-   - The 07 Venice mind files predate the Archive Parts update.
-   - A male-era START HERE page would help at the Drive root.
+   - The Taylor root is shared "anyone with the link: writer", and every file inherits it. Sharing was not changed.
+   - The 06 Code snapshot (5 Dec) stays on Drive until this repo is pushed.
+   - 01 Art, 02 Art, 03 Docs and the two OLD start pages were moved into the user's "Killa" folder at 06:08 on 9 Dec, outside the cleanup. They were left there, not trashed.
+   - The v2 face folder (with `TURNAROUND_v2.md`), the bite-and-fire lineup and the femme E/F/G faces in 08 are male-era tries; they were kept, not trashed.
 9. **Small code notes:**
    - `tools/voice/piper/export.sh` needs four inputs that are not in the repo, to be written for his moods and lines: `mood_check.py`, `test_lines_v2.tsv`, `test_ids_v2.tsv` and `test_lines.txt`. The earlier ones were her-era line data.
    - `tools/doc/check_doc.mjs` counts match the current doc (28 checklist items, 20 in §18).
    - Two `upgrade.e2e.mjs` tests ("a tab still running her identity…", "a rig that is not his…") depend on the time of day: they open without a set clock and time out on his wake at night. They pass with a daytime clock (`TZ=Asia/Tokyo`).
    - `safety.e2e.mjs` "an old house.json reads exactly as before" fails when `venice_key.txt` is present, because the golden text was recorded with no key (BROWSING `[ ]`). It passes without the key.
+
+## Drive (9 Dec cleanup)
+
+- At the Drive root: `00 Start here` (`1QDWbPLLBxIW7d-ORbCL0oF-FNWZZXvinl80t33LGEUM`) and `Taylor - decisions (current)` (`1-XpSPRZVCE37vSxG7KRtlnF4O9m5mHFfHB-f_V8lCJg`).
+- The 07 Venice mind files were uploaded again with the Archive Parts update; the 8 Dec first pastes moved to 06 > earlier text versions (8 Dec).
+- Every earlier version of his look texts is in 06 > earlier text versions (8 Dec) (`1xlFfM43Bn1rNGpzLkCBWa1BCldRT63Tn`): the record of his look before the fixes.
+- The design and build docs are in `10 Design and build docs` (`1E5CqLc1c7CzKFYY52MgBaSfSVnzdlFMm`).
+- Trashed: voice rounds 7-10 and the loose old clips (none passed; round 12 carries the VCTK attribution), the zipped auditions, the old voice research, and old 06/07/08 texts whose cleaned replacements are up. The OG keep folder and its Control set were not touched.
 
 ## Decisions
 
@@ -97,3 +106,6 @@
   - The turnaround aligner's unused nude set was dropped.
   - `tools/build/sync_app.sh` (with `app_clean.py`) re-syncs `app/` from live; run into a temp copy, it reproduces `app/` exactly.
   - The suite was run from a copy of `app/` at about 05:40 UTC with the dummy key. Of 897 tests, 891 passed, 3 were skipped and 3 failed. The failures are the three tests in open item 9. With no key and a daytime clock, those three pass.
+  - Run again at about 06:20-06:45 UTC from a copy of `app/` with no key file and `TAYLOR_VENICE_PROMPT` pointing at `04_prompt.txt`. With `TZ=Asia/Tokyo`: 897 tests, 896 pass, 1 skipped (the golden check that only runs at UTC), 0 fail. At UTC: 897 tests, 894 pass, 1 skipped, 2 fail; the two failures are the time-of-day `upgrade.e2e.mjs` tests in open item 9.
+  - `tools/voice/pod/podio.py` and `pod_status.py` now need `RUNPOD_KEY_FILE` set and stop with a message if it is not; they no longer name a default path in the build container. The four commits were rebuilt so that path is not in the history either.
+- **9 Dec.** The Drive cleanup was applied: 103 files uploaded (the cleaned 06, 07 and 08 texts, every earlier look-text version, the notes, the 10 design and build docs, `00 Start here` and `Taylor - decisions (current)`), 12 earlier look texts renamed and moved into 06 > earlier text versions (8 Dec), and 18 old items trashed (71 files and folders in all). The slim zip was refused (over the connector's ~7 MB limit). 01 Art, 02 Art, 03 Docs and the two OLD start pages had been moved into the user's "Killa" folder at 06:08 and were left alone.

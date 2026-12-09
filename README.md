@@ -128,30 +128,36 @@ The `--live` smokes write `app/venice_key.txt` with `dummy` for the run and remo
 
 Scratch output goes to `.scratch/live2` (or `TAYLOR_LIVE2`).
 
-him.test's prompt check and `tools/doc/check_doc.mjs` need his Venice prompt: `04_prompt.txt` in Drive 07 mind (md5 `11a3cbbe1761c4c83619765a8febbfb5`, the alive2 doc build that matches `Taylor_ID.txt`). Download it and set `TAYLOR_VENICE_PROMPT` to the local copy.
+him.test's prompt check and `tools/doc/check_doc.mjs` need his Venice prompt: `04_prompt.txt` in Drive 07 mind (`17KjAdVVWAPZzC9kDDsxEdVEDivheKMYi`, md5 `11a3cbbe1761c4c83619765a8febbfb5`, the alive2 doc build that matches `Taylor_ID.txt`). Download it and set `TAYLOR_VENICE_PROMPT` to the local copy.
 
 ## Drive
 
-Images, docs and builds live in the user's Google Drive, under the Taylor folder.
+Images, docs and builds live in the user's Google Drive, under the Taylor folder. Start with `00 Start here` and `Taylor - decisions (current)` at its root.
 
 | What | ID |
 |---|---|
 | Taylor (root) | `1MIez2kzmnO5xKAzJjW6vpBXFjO1pCObJ` |
+| 00 Start here (Doc) | `1QDWbPLLBxIW7d-ORbCL0oF-FNWZZXvinl80t33LGEUM` |
+| Taylor - decisions (current) (Doc): what holds now, starting with his look | `1-XpSPRZVCE37vSxG7KRtlnF4O9m5mHFfHB-f_V8lCJg` |
 | 04 Voice | `1ch-azUi5PWoLDRCzUjA_jj2JavqNocR1` |
 | 04 Voice > Clips to listen to | `1fYJ75ArmZjbgcbDWkD-_e367ZtCVZuOz` |
 | Voice round 12 pack | `1rdcpQQAZvsvYN4KUmPTNKRqF4fOq0jx0` |
-| 05 Live app (phone zips, INSTALL) | `1L2tyTIipQOegRg8z6CFNytsVisrRo9cL` |
+| 05 Live app (INSTALL; the zips are over the Drive connector's upload limit, so they are not there) | `1L2tyTIipQOegRg8z6CFNytsVisrRo9cL` |
 | 05 Venice images (the user's pictures of him) | `1jVUD08Da12xAvtULdUKhCBYs45zbUNkY` |
 | 06 Venice appearance chat | `1_ig6oEbzX_mU6iL1U7rM5iIdDwAatHXs` |
-| HIM_DETAILS.md (his full look, in 06) | `1eY32FG91csWo22pUUiKydjbsHhg4w7Tx` |
-| HIM_PROMPT_LONG / HIM_PROMPT_SHORT | `1eUuWerIrKOnkc4xLtSth2Pq5RZK6kIFu` / `1MVs7sX0KTXhdu-XiizBG1X3a_CsGCd99` |
-| PASTE_1 appearance chat | `10rvc960vIA9vHf-HmcTWguAeds_okCMN` |
+| HIM_DETAILS (his full look, every detail of his best picture; Doc in 06) | `1_F_KomzTsByATXI5BJJk1M8p-Waa-0hm-tTPPnGew20` |
+| HIM_PROMPT_LONG / HIM_PROMPT_SHORT | `17rRHgHSceynrFJC7_BS5ScQT8EAgTTKd` / `1cy5kV3XtZPcPcHIvoXzM5An3lKe6N_15` |
+| PASTE_1 appearance chat | `12btwHOjkd25HOoyteDapCkYtorTUwQS1` |
+| 06 > earlier text versions (8 Dec): every earlier version of his look texts, the record of his look before the fixes | `1xlFfM43Bn1rNGpzLkCBWa1BCldRT63Tn` |
+| 06 > notes (HIM_DETAILS working notes) | `1sKmD4TCzFADaeG6c0soWExOtUuZ4Uq3L` |
 | 07 Venice mind | `13f8wfYelYQl9rH2oVC-n3I1cD8nAe3oW` |
-| 04_prompt.txt (in 07) | `1rkZxV_XXSEAUfg3xSl--w29Hn88CHbeQ` |
+| 04_prompt.txt (in 07) | `17KjAdVVWAPZzC9kDDsxEdVEDivheKMYi` |
 | 08 Turnaround (him) | `1pZ6b2Xg0O8oKqyh-_25WOpO-DMRBWDt6` |
 | OG look, fallback, keep | `1nMQ6wvSwJH3ZDcPixTsqJmd0SdTOtawS` |
 | OG > Control (soft chest, fly closed) | `1KF6j7uXFnycRIYF8IDihCrNk9-uLSELP` |
 | OG READ ME (Doc) | `15PzUZuAbBFFqDZiXy_l35J1b8kF96mRPKoBWumewmA8` |
+| 08 > OG view notes | `16Q4KBC0Bm3si0ahYxg3VQ8GAMJkWlkaz` |
 | 09 Phone rig previews | `1804ammiKl6m3ZrYf1iJw_S9xCliEen45` |
+| 10 Design and build docs | `1E5CqLc1c7CzKFYY52MgBaSfSVnzdlFMm` |
 
 The reviewers page is at https://claude.ai/artifact/Cu8qFDw1kX5idEykJX2i46.
