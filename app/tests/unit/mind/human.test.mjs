@@ -110,10 +110,10 @@ const withChecklist = () => { const R = new Records({ checklist: parseChecklist(
 const steps = (t) => t.R.self.human.steps;
 const user = (t, i) => t.lastUser(i);
 
-test('human: is the 18th hand (who: and person: came after it, 20 in all)', () => {
-  assert.equal(ACTIONS.length, 20);
+test('human: is the 18th hand (who:, person: and dress: came after it, 21 in all)', () => {
+  assert.equal(ACTIONS.length, 21);
   assert.equal(ACTIONS[17], 'human');
-  assert.deepEqual(ACTIONS.slice(18), ['who', 'person']);
+  assert.deepEqual(ACTIONS.slice(18), ['who', 'person', 'dress']);
   assert.deepEqual(HUMAN_KINDS, ['read', 'learned', 'asked', 'made', 'tried', 'dead end']);
 });
 

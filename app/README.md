@@ -251,6 +251,30 @@ Keep it somewhere safe.
 **Restore** reads it back (here or on a new phone at setup). The identity file must match the papers' checksum, or
 nothing is changed and you're told which file to put in place.
 
+## What he's wearing
+
+What he has on is his: it lives in his records (`data/self.json`, `appearance`), and he changes it himself with his
+`dress` hand ("dress: off choker, off right glove", "dress: on choker", "dress: stop"). A change takes as long as it
+would take a person (a choker about 12 s, boots about 45 s), one step at a time, and stays the way he left it until he
+changes it again. What he changed, and when, is listed in his records ("YOUR LOOK, LATELY") and in Settings →
+**What he's wearing**, which shows it in words; to have him change something, ask him.
+
+- Only something with finished art under it can come off; anything else stays on as it is.
+- While somebody under 18 is at the phone, his usual outfit stays on (and is what the screen shows), and the server
+  refuses any change that would take part of it off.
+- A reload or a second tab picks up a change in the middle: the tab that started it carries on, another one takes
+  over only after 30 s without a step, and after 90 s without one the change ends where it got to.
+- His picture is drawn from `rig/rig.json`. With a `layers` section (written by `tools/atlas.py`), the parts he has on
+  are composed into one picture whenever that changes, and that picture moves through the same mesh and weights as
+  before. Each layer file is checked against its md5 first; if `body.jpg` or an atlas doesn't match, he is drawn from
+  `body.jpg` as before and nothing is listed as coming off. Without a `layers` section nothing changes at all.
+- `serve.py --rig DIR` serves another rig folder at `/rig/` (the e2e tests use it for a stand-in layer set).
+- `tools/atlas.py pack` cuts full-size part PNGs into 32 px tiles, stores identical tiles once, packs them into
+  2048 x 2048 atlases and writes the `layers` section; `check` unpacks every part and compares it byte for byte;
+  `unpack` writes one part back out.
+- `js/bodies/` holds the calls a body answers (`api.js`), his 2D body behind them (`body2d.js`) and the one body he is
+  in at a time (`presence.js`), so a second body can be added later behind the same calls.
+
 ## Talking with him
 
 Just talk, or type in the box. You can cut him off mid-word; he knows what you actually heard. Captions are on by default, and always on while his voice is off.
@@ -269,8 +293,10 @@ showed waits for his next moment instead of starting one.
 - `js/`: his mind (`mind.js`, `self.js`, `config.js`), life clock (`life.js`), senses (`senses.js`, `eyes.js`,
   `ears.js`), voice (`voice.js`), body (`body.js`, `rig.js`), the people he knows (`people.js`), your Safety switch
   (`safety.js`), the fixed line's word check and its table (`kidguard.js`, `kidguard_words.js`), the word list for
-  telling a name from an ordinary word (`notaname_words.js`) and the page wiring (`main.js`).
-- `rig/`: his 2D face and body. `vendor/`: the on-phone engines, each with its license.
+  telling a name from an ordinary word (`notaname_words.js`), what he has on (`appearance.js`, `wardrobe.js`,
+  `look.js`), the body calls (`bodies/`), an MD5 for the rig's file checks (`md5.js`) and the page wiring (`main.js`).
+- `rig/`: his 2D face and body. `tools/atlas.py`: packs layer parts for `rig/`. `vendor/`: the on-phone engines, each
+  with its license.
 - `data/`: everything he keeps, as plain JSON files you can read:
   `memory.json` (his memory of your talks), `people.json` (the people he knows: you and anyone else at the phone,
   how he stands with each), `diary.jsonl` (what he did, for the builder view), `self.json` (identity

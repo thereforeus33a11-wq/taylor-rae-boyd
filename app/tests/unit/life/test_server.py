@@ -31,7 +31,8 @@ with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
     DOC_SHA = re.search(r"expectedSha256:\s*'([0-9a-f]{64})'", _f.read()).group(1)
 # the earlier Taylor's identity (she/her): only its checksum string is used here, never her bytes
 HER_SHA = 'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114'
-FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people')
+FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people',
+          '/api/appearance')
 # the build the page runs (config.js BUILD_ID): fenced POSTs carry it, as main.js does
 with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
     BUILD_ID = re.search(r"export const BUILD_ID = '([^']+)';", _f.read()).group(1)
@@ -142,8 +143,9 @@ def tearDownModule():
 
 
 class Srv:
-    def __init__(self, case_dir, env=None, persona=None, data=None):
+    def __init__(self, case_dir, env=None, persona=None, data=None, rig=None):
         self.dir = case_dir
+        self.rig = rig
         self.data = data or os.path.join(case_dir, 'data')
         self.persona = persona or os.path.join(case_dir, 'persona', 'Taylor_ID.txt')
         self.env_extra = env or {}
@@ -163,7 +165,7 @@ class Srv:
         self.log_path = os.path.join(self.dir, 'server-%d.log' % self.port)
         self.log = open(self.log_path, 'wb')
         self.p = subprocess.Popen([sys.executable, '-B', os.path.join(LIVE, 'serve.py'), '--port', str(self.port),
-                                   '--data', self.data, '--persona', self.persona],
+                                   '--data', self.data, '--persona', self.persona] + (['--rig', self.rig] if self.rig else []),
                                   stdout=self.log, stderr=subprocess.STDOUT, env=env_all, cwd=self.dir)
         t0 = time.time()
         while time.time() - t0 < 15:
@@ -3329,6 +3331,411 @@ def fresh_rec(rid, kind='guest'):
 
 def iso_of(ms):
     return datetime.fromtimestamp(ms / 1000, timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+
+
+
+# --- what he has on: POST /api/appearance (js/appearance.js is the page's side; js/wardrobe.js the shared table) -------
+def look_layers():
+    """a small rig.json "layers" for these tests (only what serve.py reads): the choker and his right glove have passed
+    art under them; under his left glove it is built, not passed; under the boots and the tee only slots"""
+    t = [[0, 0, 0, 0, 0]]
+    parts = {n: {'z': i, 'tiles': t} for i, n in enumerate(['bg', 'skin', 'neck_u', 'hand_u_R', 'hand_u_L', 'jeans', 'tee',
+                                                             'boot_R', 'boot_L', 'glove_R', 'glove_L', 'choker'])}
+    parts.update({'torso_u': {'z': 20, 'tiles': [], 'slot': True}, 'lower_u': {'z': 21, 'tiles': [], 'slot': True}})
+    return {'v': 1, 'frame': [1664, 2496], 'tile': 32, 'atlases': [], 'order': list(parts), 'parts': parts,
+            'items': {'choker_plain': {'parts': ['choker'], 'reveals': ['neck_under']},
+                      'tee_erase': {'parts': ['tee'], 'reveals': ['torso_under']},
+                      'jeans_ripped': {'parts': ['jeans'], 'reveals': ['lower_full']},
+                      'boots_combat': {'sides': {'R': ['boot_R'], 'L': ['boot_L']}, 'reveals': ['feet_R', 'feet_L']},
+                      'gloves_fingerless': {'sides': {'R': ['glove_R'], 'L': ['glove_L']}, 'reveals': ['hands_R', 'hands_L']},
+                      'p_vamp_R': {'face': True, 'reveals': ['vamp_R_skin']}},
+            'under': {'neck_under': {'parts': ['neck_u'], 'status': 'passed'}, 'hands_R': {'parts': ['hand_u_R'], 'status': 'passed'},
+                      'hands_L': {'parts': ['hand_u_L'], 'status': 'built'}, 'feet_R': {'parts': [], 'status': 'slot'},
+                      'feet_L': {'parts': [], 'status': 'slot'}, 'torso_under': {'parts': ['torso_u'], 'status': 'slot'},
+                      'lower_full': {'parts': ['lower_u'], 'status': 'slot'}, 'vamp_R_skin': {'parts': [], 'status': 'passed'}},
+            'face': {'p_vamp_R': {'sprite': 'layers/face/p_vamp_R.png', 'pivot': [4.5, 4.5], 'plates': {'neutral': [823, 472]}}}}
+
+
+LOOK_SERVE = load_serve('taylor_serve_look')
+
+
+def look_off(st, iid, side=None):
+    st = json.loads(json.dumps(st))
+    for z, v in st['worn'].items():
+        if isinstance(v, dict):
+            for sd in ('L', 'R'):
+                if side in (None, sd):
+                    v[sd] = [x for x in v[sd] if x != iid]
+        else:
+            st['worn'][z] = [x for x in v if x != iid]
+    return st
+
+
+class TestAppearance(Base):
+    def setUp(self):
+        super().setUp()
+        self.rigdir = os.path.join(self.case, 'rig')
+        os.makedirs(self.rigdir, exist_ok=True)
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496], 'layers': look_layers()}, f)
+        self.srv = Srv(self.case, rig=self.rigdir)
+        self.servers = [self.srv]
+
+    def self_json(self):
+        with open(self.dpath('self.json'), encoding='utf-8') as f:
+            return json.load(f)
+
+    def entry(self, done, end='done', line='off choker'):
+        return {'at': '2026-12-09T12:00:00.000Z', 'act': 'dress', 'line': line, 'steps': len(done), 'done': done, 'end': end}
+
+    def test_the_table_is_the_pages(self):
+        with open(os.path.join(LIVE, 'js', 'wardrobe.js'), 'rb') as f:
+            t = f.read().decode('utf-8')
+        seg = t[t.index('/*JSON*/') + 8:t.index('/*END*/')]
+        self.assertEqual(LOOK_SERVE.WARDROBE_SHA, hashlib.sha256(seg.encode('utf-8')).hexdigest())
+        out = subprocess.run(['node', '-e', "import('./js/appearance.js').then(A => console.log(JSON.stringify(A.initial())))"],
+                             cwd=LIVE, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), LOOK_SERVE.look_initial())
+        L = look_layers()
+        js = ("Promise.all([import('./js/appearance.js'), import('./js/wardrobe.js')]).then(([A, Wm]) => { const L = %s; const out = [];"
+              " for (const id of Object.keys(Wm.WARDROBE.items)) for (const s of [null, 'L', 'R']) out.push([id, s, A.removable(id, L, s), A.wearable(id, L, s)]);"
+              " console.log(JSON.stringify(out)); })" % json.dumps(L))
+        out = subprocess.run(['node', '-e', js], cwd=LIVE, capture_output=True, text=True, check=True).stdout
+        for iid, sd, rm, we in json.loads(out):
+            self.assertEqual((LOOK_SERVE.look_removable(iid, L, sd), LOOK_SERVE.look_wearable(iid, L, sd)), (rm, we), (iid, sd))
+
+    def test_fresh_he_wears_his_usual_and_the_page_writes_with_rev(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        b = s.get('/api/self')[2]
+        self.assertIsNone(b['appearance'])
+        self.assertEqual(b['appearanceLog'], [])
+        base = LOOK_SERVE.look_initial()
+        # a tab without his identity, or from before an update, is fenced off
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain')}, ident=False)[0], 409)
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain')}, build='old')[0], 409)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain'), 'entry': self.entry(['off:choker_plain'])})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['appearance']['rev'], 1)
+        self.assertEqual(b['appearance']['worn']['neck'], [])
+        self.assertEqual(self.self_json()['appearance']['worn']['neck'], [])
+        self.assertEqual([e['done'] for e in self.self_json()['appearanceLog']], [['off:choker_plain']])
+        # another page wrote first: 409 with what is on file
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': base})
+        self.assertEqual((st, b['error'], b['appearance']['rev']), (409, 'rev', 1))
+        # back on
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(base, rev=1)})
+        self.assertEqual((st, b['appearance']['rev'], b['appearance']['worn']['neck']), (200, 2, ['choker_plain']))
+        # it stays across a restart
+        s.stop()
+        s.start()
+        self.assertEqual(s.get('/api/self')[2]['appearance']['rev'], 2)
+
+    def test_only_what_has_passed_art_under_it_comes_off(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        for iid, sd in (('boots_combat', 'R'), ('gloves_fingerless', 'L'), ('tee_erase', None), ('jeans_ripped', None), ('socks_black', None)):
+            st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, iid, sd)})
+            self.assertEqual((st, b.get('error')), (409, 'art'), (iid, sd))
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'gloves_fingerless', 'R')})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['appearance']['worn']['hands'], {'L': ['gloves_fingerless'], 'R': []})
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(look_off(base, 'p_vamp_R'), rev=1)})
+        self.assertEqual(st, 200, b)       # back on with the glove, the stud out
+        # something he doesn't have the art of goes on: no
+        on = json.loads(json.dumps(base))
+        on['worn']['torso'] = ['undershirt_black', 'tee_erase']
+        self.assertEqual(s.post('/api/appearance', {'rev': 2, 'state': dict(on, rev=2)})[2]['error'], 'art')
+
+    def test_a_rig_with_no_layers_keeps_everything_on(self):
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496]}, f)
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain')})[2]['error'], 'art')
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': base})[0], 200)
+
+    def test_his_real_set_lets_the_pieces_come_off_and_keeps_the_tee_and_jeans_on(self):
+        with open(os.path.join(LIVE, 'rig', 'rig.json'), encoding='utf-8') as f:
+            real = json.load(f)
+        if not real.get('layers'):
+            self.skipTest('no layers in rig/rig.json')
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496], 'layers': real['layers']}, f)
+        L = real['layers']
+        pieces = [('choker_plain', None), ('gloves_fingerless', 'R'), ('gloves_fingerless', 'L'), ('nails_black', 'R'), ('nails_black', 'L'),
+                  ('boots_combat', 'R'), ('boots_combat', 'L'), ('socks_black', 'R'), ('socks_black', 'L'), ('p_septum', None),
+                  ('p_brow', None), ('p_vamp_R', None), ('p_vamp_L', None), ('p_helix_L', None), ('p_midhoop_L', None),
+                  ('p_lobe_L', None), ('p_rim_R', None), ('p_lobe_R', None), ('p_navel_skull', None)]
+        for iid, sd in pieces:
+            self.assertTrue(LOOK_SERVE.look_removable(iid, L, sd), (iid, sd))
+        for iid in ('tee_erase', 'jeans_ripped', 'undershirt_black', 'briefs_black', 'p_nipple_R', 'p_nipple_L'):
+            self.assertFalse(LOOK_SERVE.look_removable(iid, L), iid)
+        # the page's rules and these agree on his set
+        js = ("Promise.all([import('./js/appearance.js'), import('./js/wardrobe.js')]).then(([A, Wm]) => { const L = %s; const out = [];"
+              " for (const id of Object.keys(Wm.WARDROBE.items)) for (const s of [null, 'L', 'R']) out.push([id, s, A.removable(id, L, s), A.wearable(id, L, s)]);"
+              " console.log(JSON.stringify(out)); })" % json.dumps(L))
+        out = subprocess.run(['node', '-e', js], cwd=LIVE, capture_output=True, text=True, check=True).stdout
+        for iid, sd, rm, we in json.loads(out):
+            self.assertEqual((LOOK_SERVE.look_removable(iid, L, sd), LOOK_SERVE.look_wearable(iid, L, sd)), (rm, we), (iid, sd))
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        for iid in ('tee_erase', 'jeans_ripped'):
+            st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, iid)})
+            self.assertEqual((st, b.get('error')), (409, 'art'), iid)
+        st_ = base
+        for iid, sd in pieces:
+            st_ = look_off(st_, iid, sd)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': st_})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['appearance']['worn']['nails'], {'L': [], 'R': []})
+        self.assertEqual(b['appearance']['worn']['torso'], ['tee_erase'])
+
+    def test_a_look_kept_before_his_polish_had_its_zone_keeps_the_polish_on(self):
+        old = LOOK_SERVE.look_initial()
+        del old['worn']['nails']
+        old['worn']['neck'] = []
+        self.assertFalse(LOOK_SERVE.look_valid(old)[0])
+        up = LOOK_SERVE.look_clean(old)
+        self.assertEqual(up['worn']['nails'], {'L': ['nails_black'], 'R': ['nails_black']})
+        self.assertEqual(up['worn']['neck'], [])
+        js = ("import('./js/appearance.js').then(A => console.log(JSON.stringify(A.upgrade(%s))))" % json.dumps(old))
+        out = subprocess.run(['node', '-e', js], cwd=LIVE, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), up)
+        # kept on file that way, it reads back with the polish on
+        s = self.srv.start()
+        self.setup_done(s)
+        sj = self.self_json()
+        sj['appearance'] = dict(old, rev=3)
+        with open(self.dpath('self.json'), 'w', encoding='utf-8') as f:
+            json.dump(sj, f)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 3, 'state': dict(up, rev=3)})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['appearance']['rev'], 4)
+
+    def test_shapes_that_are_not_his_are_refused(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        bad = []
+        x = json.loads(json.dumps(base)); x['worn']['neck'] = ['nope']; bad.append(x)
+        x = json.loads(json.dumps(base)); x['worn']['feet']['L'] = ['boots_combat', 'socks_black']; bad.append(x)
+        x = json.loads(json.dumps(base)); x['worn']['neck'] = ['tee_erase']; bad.append(x)
+        x = json.loads(json.dumps(base)); x['opts'] = {'jeans_ripped': {'fly': 'down'}}; bad.append(x)
+        x = json.loads(json.dumps(base)); x['doing'] = {'steps': [], 'i': 0}; bad.append(x)
+        x = json.loads(json.dumps(base)); x['doing'] = {'act': 'dress', 'steps': [{'op': 'off', 'id': 'boots_combat', 'side': None, 'ms': 1}],
+                                                        'i': 0, 'leftMs': 1, 'lastTick': 1, 'tickBy': 't'}; bad.append(x)
+        x = json.loads(json.dumps(base)); del x['worn']['navel']; bad.append(x)
+        for b in bad:
+            st, _, r, _ = s.post('/api/appearance', {'rev': 0, 'state': b})
+            self.assertEqual(st, 400, (b, r))
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': base, 'entry': {'end': 'whatever'}})[0], 400)
+        self.assertFalse(os.path.exists(self.dpath('self.json')) and self.self_json().get('appearance'))
+
+    def test_somebody_under_18_here_his_usual_stays_on(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'gloves_fingerless', 'R')})
+        self.assertEqual(st, 200)
+        P = s.get('/api/people')[2]
+        self.assertEqual(s.post('/api/people', {'rev': P['rev'], 'patch': {'here': dict(P['here'], minor=True)}})[0], 200)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(look_off(look_off(base, 'gloves_fingerless', 'R'), 'choker_plain'), rev=1)})
+        self.assertEqual((st, b['error']), (409, 'hold'))
+        # what goes back on is fine
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(base, rev=1)})
+        self.assertEqual(st, 200, b)
+
+    def test_the_log_is_capped_and_his_words_go_through_the_fixed_line(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        rev = 0
+        for i in range(305):
+            st, _, b, _ = s.post('/api/appearance', {'rev': rev, 'state': dict(base, rev=rev), 'entry': self.entry([], 'stopped', 'line %d' % i)})
+            self.assertEqual(st, 200, b)
+            rev = b['appearance']['rev']
+        log = self.self_json()['appearanceLog']
+        self.assertEqual((len(log), log[0]['line'], log[-1]['line']), (300, 'line 5', 'line 304'))
+        st, _, b, _ = s.post('/api/appearance', {'rev': rev, 'state': dict(base, rev=rev), 'entry': self.entry([], 'stopped', kid_resolve('{M:0} {S:0}'))})
+        self.assertEqual((st, b['entry']['line']), (200, ''))
+        self.assertEqual(self.self_json()['appearanceLog'][-1]['line'], '')
+
+    def test_forget_all_keeps_what_he_has_on_and_papers_carry_it(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        off = look_off(base, 'choker_plain')
+        off['doing'] = {'act': 'dress', 'line': 'off right glove', 'steps': [{'op': 'off', 'id': 'gloves_fingerless', 'side': 'R', 'ms': 15000}],
+                        'i': 0, 'leftMs': 9000, 'startedAt': 1, 'lastTick': 1, 'tickBy': 'tab1', 'done': []}
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': off, 'entry': self.entry(['off:choker_plain'])})
+        self.assertEqual(st, 200, b)
+        papers = s.get('/api/papers')[2]
+        self.assertEqual(papers['self']['appearance']['worn']['neck'], [])
+        self.assertEqual(s.post('/api/forget', {'scope': 'all'})[0], 200)
+        me = self.self_json()
+        self.assertEqual((me['appearance']['worn']['neck'], me['appearance']['doing'], me['appearanceLog']), ([], None, []))
+        # back from his papers: what he had on and what he changed, nothing underway
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': papers})
+        self.assertEqual(st, 200, b)
+        me = self.self_json()
+        self.assertEqual((me['appearance']['worn']['neck'], me['appearance']['doing']), ([], None))
+        self.assertEqual([e['done'] for e in me['appearanceLog']], [['off:choker_plain']])
+        # papers with a shape that isn't his: his usual
+        papers['self']['appearance'] = {'v': 1, 'worn': 'naked'}
+        self.assertEqual(s.post('/api/papers/restore', {'bundle': papers})[0], 200)
+        self.assertIsNone(self.self_json()['appearance'])
+
+    def test_what_comes_off_goes_back_on_though_a_part_of_it_is_a_slot(self):
+        # the choker as his set has it: the band drawn, its shadow a slot
+        L = look_layers()
+        L['parts']['choker_shadow'] = {'z': 30, 'tiles': [], 'slot': True}
+        L['items']['choker_plain']['parts'] = ['choker', 'choker_shadow']
+        self.assertTrue(LOOK_SERVE.look_wearable('choker_plain', L))
+        L['items']['undershirt_black'] = {'parts': ['torso_u'], 'reveals': ['torso_under']}
+        self.assertFalse(LOOK_SERVE.look_wearable('undershirt_black', L), 'every drawn part a slot: no art to wear')
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496], 'layers': L}, f)
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain')})
+        self.assertEqual(st, 200, b)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(base, rev=1)})
+        self.assertEqual((st, b['appearance']['worn']['neck']), (200, ['choker_plain']), b)
+        # the same with somebody under 18 here: going back on is always allowed
+        st, _, b, _ = s.post('/api/appearance', {'rev': 2, 'state': dict(look_off(base, 'choker_plain'), rev=2)})
+        self.assertEqual(st, 200, b)
+        P = s.get('/api/people')[2]
+        self.assertEqual(s.post('/api/people', {'rev': P['rev'], 'patch': {'here': dict(P['here'], minor=True)}})[0], 200)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 3, 'state': dict(base, rev=3)})
+        self.assertEqual(st, 200, b)
+
+    def test_his_real_set_every_piece_off_then_back_on(self):
+        with open(os.path.join(LIVE, 'rig', 'rig.json'), encoding='utf-8') as f:
+            real = json.load(f)
+        if not real.get('layers'):
+            self.skipTest('no layers in rig/rig.json')
+        L = real['layers']
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496], 'layers': L}, f)
+        s = self.srv.start()
+        self.setup_done(s)
+        base, rev, n = LOOK_SERVE.look_initial(), 0, 0
+        for iid, it in LOOK_SERVE.WARDROBE['items'].items():
+            for sd in (('L', 'R') if LOOK_SERVE._w_sided(it['zone']) else (None,)):
+                if not LOOK_SERVE.look_removable(iid, L, sd):
+                    continue
+                self.assertTrue(LOOK_SERVE.look_wearable(iid, L, sd), (iid, sd))
+                st, _, b, _ = s.post('/api/appearance', {'rev': rev, 'state': dict(look_off(base, iid, sd), rev=rev)})
+                self.assertEqual(st, 200, (iid, sd, b))
+                rev = b['appearance']['rev']
+                st, _, b, _ = s.post('/api/appearance', {'rev': rev, 'state': dict(base, rev=rev)})
+                self.assertEqual(st, 200, (iid, sd, b))
+                rev = b['appearance']['rev']
+                n += 1
+        self.assertGreaterEqual(n, 19)
+
+    def test_an_option_the_art_cant_draw_is_refused(self):
+        L = look_layers()
+        L['items']['jeans_ripped']['opts'] = {'fly': {'shut': [], 'open': ['fly_u']}}
+        L['parts']['fly_u'] = {'z': 31, 'tiles': [], 'slot': True}
+        with open(os.path.join(self.rigdir, 'rig.json'), 'w', encoding='utf-8') as f:
+            json.dump({'subject': 'taylor-him', 'size': [1664, 2496], 'layers': L}, f)
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        x = json.loads(json.dumps(base))
+        x['opts'] = {'jeans_ripped': {'fly': 'open'}}
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': x})
+        self.assertEqual((st, b.get('error')), (409, 'art'), b)
+        self.assertEqual(s.post('/api/appearance', {'rev': 0, 'state': base})[0], 200)
+        self.assertFalse(LOOK_SERVE.look_opt_ok(L, 'jeans_ripped', 'fly', 'open'))
+        self.assertTrue(LOOK_SERVE.look_opt_ok(L, 'jeans_ripped', 'fly', 'shut'))
+
+    def test_papers_restore_keeps_only_what_the_art_can_show(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': look_off(base, 'choker_plain')})
+        self.assertEqual(st, 200, b)
+        papers = s.get('/api/papers')[2]
+        bad = look_off(look_off(base, 'tee_erase'), 'choker_plain')
+        bad['opts'] = {'jeans_ripped': {'fly': 'open'}}
+        bad['worn']['torso'] = ['undershirt_black']
+        bad['rev'] = 0
+        papers['self']['appearance'] = bad
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': papers})
+        self.assertEqual(st, 200, b)
+        me = self.self_json()['appearance']
+        self.assertEqual((me['worn']['torso'], me['worn']['neck'], me['opts'], me['doing']),
+                         (['tee_erase'], [], {'jeans_ripped': {'fly': 'shut'}}, None))
+        self.assertGreater(me['rev'], 1, 'after the rev an open page holds')
+        # the page's rule and the server's agree
+        js = ("import('./js/appearance.js').then(A => console.log(JSON.stringify(A.normalize(%s, %s).state)))"
+              % (json.dumps(bad), json.dumps(look_layers())))
+        out = subprocess.run(['node', '-e', js], cwd=LIVE, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), LOOK_SERVE.look_normalize(bad, look_layers()))
+        # somebody under 18 here: his usual comes back with the papers
+        P = s.get('/api/people')[2]
+        self.assertEqual(s.post('/api/people', {'rev': P['rev'], 'patch': {'here': dict(P['here'], minor=True)}})[0], 200)
+        papers['self']['appearance'] = look_off(base, 'choker_plain')
+        self.assertEqual(s.post('/api/papers/restore', {'bundle': papers})[0], 200)
+        self.assertEqual(self.self_json()['appearance']['worn']['neck'], ['choker_plain'])
+
+    def test_forget_all_moves_the_rev_so_a_page_still_holding_the_act_takes_the_servers(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        base = LOOK_SERVE.look_initial()
+        x = json.loads(json.dumps(base))
+        x['doing'] = {'act': 'dress', 'line': 'off right glove', 'steps': [{'op': 'off', 'id': 'gloves_fingerless', 'side': 'R', 'ms': 15000}],
+                      'i': 0, 'leftMs': 9000, 'startedAt': 1, 'lastTick': 1, 'tickBy': 'tab1', 'done': []}
+        st, _, b, _ = s.post('/api/appearance', {'rev': 0, 'state': x})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(s.post('/api/forget', {'scope': 'all'})[0], 200)
+        st, _, b, _ = s.post('/api/appearance', {'rev': 1, 'state': dict(x, rev=1)})
+        self.assertEqual((st, b.get('error'), b['appearance']['doing'], b['appearance']['rev']), (409, 'rev', None, 2))
+
+    def test_the_rig_folder_flag_never_serves_his_data_or_persona(self):
+        with open(os.path.join(self.case, 'hello.json'), 'w', encoding='utf-8') as f:
+            json.dump({'ok': True}, f)
+        srv = Srv(self.case, rig=self.case)
+        self.servers.append(srv)
+        s = srv.start()
+        self.setup_done(s)
+        self.assertEqual(s.get('/rig/hello.json')[0], 200)
+        for path in ('/rig/data/self.json', '/rig/data/', '/rig/persona/Taylor_ID.txt', '/rig/%64ata/self.json', '/rig/x/../data/self.json'):
+            self.assertEqual(s.get(path)[0], 404, path)
+
+    def test_every_page_hears_a_change(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        c = http.client.HTTPConnection('127.0.0.1', s.port, timeout=5)
+        c.request('GET', '/api/stream')
+        r = c.getresponse()
+        s.post('/api/appearance', {'rev': 0, 'state': look_off(LOOK_SERVE.look_initial(), 'choker_plain'), 'by': 'tab9'})
+        t0, ev, got = time.time(), None, None
+        while time.time() - t0 < 5 and not got:
+            line = r.fp.readline().decode('utf-8').rstrip('\n')
+            if line.startswith('event: '):
+                ev = line[7:]
+            elif line.startswith('data: ') and ev == 'appearance':
+                got = json.loads(line[6:])
+        c.close()
+        self.assertEqual((got['rev'], got['by'], got['state']['worn']['neck']), (1, 'tab9', []))
+
+    def test_the_rig_folder_is_served_at_rig(self):
+        os.makedirs(os.path.join(self.rigdir, 'layers'), exist_ok=True)
+        with open(os.path.join(self.rigdir, 'layers', 'x.png'), 'wb') as f:
+            f.write(b'\x89PNG-test')
+        s = self.srv.start()
+        st, _, _, raw = s.req('GET', '/rig/layers/x.png')
+        self.assertEqual((st, raw), (200, b'\x89PNG-test'))
+        self.assertEqual(json.loads(s.req('GET', '/rig/rig.json')[3])['layers']['v'], 1)
+        self.assertEqual(s.req('GET', '/rig/../serve.py')[0], 404)
 
 
 if __name__ == '__main__':

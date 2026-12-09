@@ -13,6 +13,10 @@
 
 import { Rig } from './rig.js';
 import { Body } from './body.js';
+import { Body2D } from './bodies/body2d.js';
+import { Presence } from './bodies/presence.js';
+import { Look } from './look.js';
+import { onList, offList, logLine, shownState } from './appearance.js';
 import { Voice } from './voice.js';
 import { Ears } from './ears.js';
 import { Life, clock, DAYPART_WORDS } from './life.js';
@@ -288,6 +292,17 @@ async function rise(boot) {
   const drawn = T.drawn = !!(rig.M && rig.M.subject === RIG_SUBJECT);
   document.body.classList.toggle('nobody', !drawn);
   const body = T.body = new Body(rig, { bus, drawn });
+  // one body at a time: his mind and the frame loop hold presence.body, the body he's in now
+  const presence = T.presence = new Presence();
+  presence.use(new Body2D({ rig, body }));
+  // what he has on (his records), drawn before his first frame; what this body can draw of it comes from rig.json
+  const look = T.look = new Look({ fetch: idFetch, hold: () => !!(T.people && T.people.hereMinor()) });
+  look.art = drawn ? presence.body.art() : null;
+  look.load(records.self);
+  // the layered picture failed on this phone (the one picture is drawn instead): what this body can draw changed
+  presence.body.on('art', () => look.setArt(drawn ? presence.body.art() : null));
+  look.onChange = (v) => { presence.body.dress(v); renderLook(); };
+  await presence.body.dress(look.view());
   const life = T.life = new Life(store.data.life, { house: () => house });
   store.data.life = life.s;
   life.tick();
@@ -301,13 +316,13 @@ async function rise(boot) {
   await startEars();
   await startEyes();
   T.phone = new PhoneSenses(bus, { house: () => house, onHouse: serverHouse, onForget: serverForget, onPeople: serverPeople,
-    onKid: (d) => { if (T.mind) T.mind.kidFrom(d.until); renderHud(); } }).start();
+    onAppearance: (d) => look.remote(d), onKid: (d) => { if (T.mind) T.mind.kidFrom(d.until); renderHud(); } }).start();
   // 8. the honest manifest
   reprobe(true);
   // 9. his mind, mirror duty and the first bracket
   progress(0.95, 'there he is…');
-  const mind = T.mind = new Mind({ store, records, life, voice, body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
-    bus, governor: T.governor, house: () => house, manifest: () => manifest, fetch: idFetch, people });
+  const mind = T.mind = new Mind({ store, records, life, voice, body: presence.body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
+    bus, governor: T.governor, house: () => house, manifest: () => manifest, fetch: idFetch, people, look });
   T.governor.onAttend(ev => mind.notice(ev));
   // the fixed line: a window the server still has (a reload, another tab) holds here too, and he's told once after it
   if (boot.kid && Number.isFinite(boot.kid.until)) mind.kidFrom(boot.kid.until, { tell: true });
@@ -426,8 +441,10 @@ function loop() {
   last = now;
   const v = T.voice, m = v.mouth(now);
   if (T.ears) T.ears.herSpeaking = v.speaking;
-  T.body.update(dt, { mouth: m, face: T.eyes && T.eyes.on ? T.eyes.face : null });
-  T.rig.draw(dt);
+  const B = T.presence ? T.presence.body : T.body;
+  const face = T.eyes && T.eyes.on ? T.eyes.face : null;
+  if (typeof B.mouth === 'function') { B.mouth(m); B.update(dt, { face }); } else B.update(dt, { mouth: m, face });
+  if (T.presence) B.draw(dt); else T.rig.draw(dt);
   requestAnimationFrame(loop);
 }
 
@@ -643,10 +660,13 @@ async function forget(scope, id = null) {
   if (T.records) T.records.reset(scope);
   if (T.governor) { T.governor._pending.splice(0); T.governor._periph.splice(0); }   // nothing from before goes to disk again
   for (const k of Object.keys(logs)) if (k !== 'alerts') logs[k].length = 0;
+  // what he changed goes too, and an act underway ends; what he has on stays and is read back after the server's forget
+  if (scope === 'all' && T.look) T.look.forget({ reload: false });
   lastLocalForget = { scope, at: Date.now() };
   const localMs = performance.now() - t0;
   let ok = false;
   try { ok = (await api('/api/forget', { scope })).ok; } catch (e) { /* below */ }
+  if (scope === 'all' && T.look) await T.look.reload();
   T.metrics.kill.push({ switch: `forget_${scope}`, ms: Math.round(localMs * 10) / 10, serverMs: Math.round(performance.now() - t0), at: Date.now() });
   T.bus.emit({ source: 'house', kind: 'house.forget', data: { by: 'owner', at: Date.now(), scope } });
   ui.toast(ok ? (scope === 'all' ? 'His records are cleared. His identity and your house rules stay.' : "He doesn't remember you now.")
@@ -665,6 +685,7 @@ function serverForget(d) {
     if (T.records) T.records.reset(d.scope);
     if (T.governor) { T.governor._pending.splice(0); T.governor._periph.splice(0); }
   }
+  if (d.scope === 'all' && T.look) T.look.forget();
   T.bus.emit({ source: 'house', kind: 'house.forget', data: { by: 'owner', at: Date.now(), scope: d.scope, id: d.id || null } });
   if (d.scope === 'one' && T.people) T.people.load().then(renderPeople);
 }
@@ -1337,10 +1358,29 @@ function renderSettingsLive() {
     + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${modelLabel(BRAIN.fallbackModel)}.` : '');
   const R = T.records, id = (R && R.self && R.self.identity) || {};
   const hist = (id.history || []).slice(-4).map(h => `  ${when(h.at)} · ${h.how}${h.replaces && h.replaces.name ? ` (replaced ${h.replaces.name})` : ''} · ${sha8(h.sha256)}`);
+  renderLook();
   $('#papersInfo').textContent = [`identity ${sha8(T.doc && T.doc.sha256)}… · ${T.boot ? T.boot.identity.status : '?'} · checked at wake`,
     hist.length ? 'installs:\n' + hist.join('\n') : 'installs: none recorded',
     `${(R && R.abCount) || 0} entries in his memory log`].join('\n');
   renderSwitches();
+}
+
+// what he has on (Settings): his to change; to ask him, ask him
+function renderLook() {
+  const el = $('#lookInfo');
+  if (!el || !T.look) return;
+  const v = T.look.view(), on = onList(v.state), off = offList(v.state), d = v.state.doing;
+  const lines = [`On: ${on.length ? on.join('; ') : 'nothing'}.`];
+  if (off.length) lines.push(`Off: ${off.join('; ')}.`);
+  if (d) lines.push(`Changing now (${d.i} of ${d.steps.length} done).`);
+  if (v.hold && off.length) lines.push('On the screen: his usual, while somebody under 18 is here.');
+  else if (!v.hold) {
+    const shown = onList(shownState(v.state, v.art, false));
+    if (shown.join('|') !== on.join('|')) lines.push(`On the screen: ${shown.length ? shown.join('; ') : 'nothing'}.`);
+  }
+  const recent = (v.log || []).slice(-20).reverse().map(e => `${when(e.at)} · ${logLine(e)}`);
+  if (recent.length) lines.push('', 'Lately:', ...recent);
+  el.textContent = lines.join('\n');
 }
 
 // --- builder view ---------------------------------------------------------------------------------------------------

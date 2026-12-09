@@ -741,9 +741,9 @@ test('hard line ON: the key is never sent or asked for; every call goes to the h
   assert.equal(BRAIN.base, '', 'the page only ever calls its own server');
 });
 
-test('no new hands: the same 20 verbs (alive2 added human:, who: and person:, his own records), and nothing in his code reaches the owner routes, with it on or off', () => {
+test('no new hands: the same 21 verbs (alive2 added human:, who: and person:, his own records; the layered body added dress:, his own clothes), and nothing in his code reaches the owner routes, with it on or off', () => {
   assert.deepEqual(ACTIONS, ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
-    'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person']);
+    'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress']);
   for (const f of ['mind.js', 'self.js', 'store.js', 'config.js', 'guards.js', 'people.js']) {
     const src = readFileSync(new URL('../../../js/' + f, import.meta.url), 'utf8');
     assert.doesNotMatch(src, OWNER_ROUTES, f);

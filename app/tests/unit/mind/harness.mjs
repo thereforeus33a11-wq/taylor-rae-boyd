@@ -67,7 +67,7 @@ export function brain(replies = [], { search = '- the big storm of 1953 (example
   return { f, calls, chats, order };
 }
 
-export function setup({ replies = [], house = houseObj(), manifest = manifestObj(), brainOpts = {}, bus = null, stats = null } = {}) {
+export function setup({ replies = [], house = houseObj(), manifest = manifestObj(), brainOpts = {}, bus = null, stats = null, look = null } = {}) {
   const B = brain(replies, brainOpts);
   const order = B.order;
   const store = new Store({ fetch: B.f });
@@ -86,7 +86,7 @@ export function setup({ replies = [], house = houseObj(), manifest = manifestObj
   const ui = { log: [] };
   for (const m of ['caption', 'heard', 'toast', 'error', 'thought', 'action', 'speech', 'alert', 'refresh', 'quiet']) ui[m] = (...a) => { ui.log.push([m, ...a]); order.push(['ui.' + m, ...a]); };
   const mind = new Mind({ store, records: R, life, voice, body, ui, doc: { text: DOC, sha256: IDENTITY.expectedSha256 }, house: H,
-    manifest: () => manifest, fetch: B.f, rand: seeded(), bus });
+    manifest: () => manifest, fetch: B.f, rand: seeded(), bus, look: typeof look === 'function' ? look(B) : look });
   const diary = () => B.calls.filter(c => c.url === '/api/diary').map(c => c.body);
   const lastUser = (i) => B.chats[i].body.messages.filter(x => x.role === 'user').at(-1).content;
   const sys = (i) => B.chats[i].body.messages[0].content;

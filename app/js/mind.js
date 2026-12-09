@@ -30,6 +30,8 @@ import { kidHit, kidHalf, kidSexual, kidJoin, kidThread, kidTail, kidScrub, KID_
 import { privateCheck, privateLine, privateHits, pastClaims, PAST_LINE, dayStartOf, heardModel, heardNouns,
   knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge } from './guards.js';
 import { People, nameOf, labelOf, cutOffLine, sharesWords, MARK_WINDOW } from './people.js';
+import { blockedLine, changeable, dressCan, plan as dressPlan } from './appearance.js';
+import { endLine, HOLD_LINE } from './look.js';
 
 const TAG_NAMES = 'think|say|feel|look|do|wait';
 const OPEN_RE = new RegExp(`<\\s*(${TAG_NAMES})\\s*>`, 'i');
@@ -37,7 +39,7 @@ const CLOSE_RE = new RegExp(`<\\s*/\\s*(${TAG_NAMES})\\s*>`, 'i');
 const LOOKS = ['at', 'away', 'down', 'up', 'left', 'right'];
 const FACES = ['neutral', 'smile', 'grin', 'laugh', 'angry', 'annoyed', 'sad', 'shy', 'smug', 'surprised', 'think', 'worried', 'pout'];
 export const ACTIONS = ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
-  'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person'];
+  'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress'];
 // the want's journal: what backs a step (a search or a page that came back, a question he asked, something he made or
 // did), and what he's told when nothing does. The backing check is how the journal works, not a Safety item
 export const HUMAN_WINDOW = 30 * 60e3;
@@ -300,9 +302,10 @@ export class TagParser {
 
 export class Mind {
   constructor({ store, records = null, life, voice, body, eyes = null, ears = null, ui = {}, settings = {}, doc,
-    bus = null, governor = null, house = null, manifest = null, fetch = null, rand = Math.random, people = null }) {
+    bus = null, governor = null, house = null, manifest = null, fetch = null, rand = Math.random, people = null, look = null }) {
     if (!doc || typeof doc.text !== 'string' || !doc.text) throw new Error('Mind needs his verified identity doc ({ text, sha256 })');
-    Object.assign(this, { store, records, life, voice, body, eyes, ears, ui, settings, doc, bus, governor, rand });
+    // look: what he has on (js/look.js), when the page has his look; without one there's no dress line and no ON YOU
+    Object.assign(this, { store, records, life, voice, body, eyes, ears, ui, settings, doc, bus, governor, rand, look });
     const U = {};
     for (const k of ['caption', 'heard', 'toast', 'error', 'thought', 'action', 'speech', 'alert', 'refresh', 'quiet']) {
       U[k] = (...a) => { const f = this.ui && this.ui[k]; if (typeof f === 'function') { try { return f.apply(this.ui, a); } catch (e) { console.warn('ui.' + k, e); } } return undefined; };
@@ -398,7 +401,27 @@ export class Mind {
     const older = [...this._finds.filter(f => now - f.at > PRICE_WINDOW && now - f.at <= FIND_KEEP).map(f => f.text),
       ...resultsIn(d.history), ...(self.bookmarks || []).map(b => `${b.title || ''} ${b.why || ''}`)];
     return { told: [...said, ...facts].join('\n'), finds: this._finds.filter(f => now - f.at <= PRICE_WINDOW).map(f => f.text),
-      records: recs.join('\n'), older: older.join('\n') };
+      records: recs.join('\n'), older: older.join('\n'), dressing: this._canDress(att) };
+  }
+
+  // "gonna get changed" is his to say when it is true: { change, on } (js/appearance.js dressCan) from what his dress
+  // hand can do now (it is listed: TEMP BODY (2D) on), what he has underway, and the dress line this turn reached for.
+  // "get changed" / "get undressed" need clothes on his torso or legs that can come off or go on; "get dressed" needs
+  // something off that can go back on. Somebody under 18 at the phone: nothing of his usual comes off.
+  _canDress(att = null) {
+    const L = this.look;
+    if (!L) return false;
+    const v = L.view();
+    const hold = !!v.hold || this._kidMinor() || !!(att && att.kid && att.kid.minor);
+    const steps = [];
+    const d = v.state && v.state.doing;
+    if (d && Array.isArray(d.steps)) steps.push(...d.steps.slice(d.i || 0));
+    for (const p of (att && att.parts) || []) {
+      if (p.tag !== 'do') continue;
+      for (const m of String(p.text || '').matchAll(/(?:^|\n|·)\s*dress\s*:([^\n·]*)/gi)) steps.push(...dressPlan(v.state, m[1], { art: v.art, hold }).steps);
+    }
+    const M = this.manifest(), on = !!(M && M.lines && M.lines['TEMP BODY (2D)'] && M.lines['TEMP BODY (2D)'].on);
+    return dressCan(v.state, on ? v.art : null, { hold, steps, now: on });
   }
 
   // ---------------------------------------------------------------------------------------------------------
@@ -679,6 +702,8 @@ export class Mind {
     this._heardTail = [];
     this.store.reset();
     if (this.records && this.records.reset) this.records.reset(scope);
+    // what he changed is a memory and goes with the rest; what he has on stays (the page reads it again from the server)
+    if (scope === 'all' && this.look && this.look.forget) this.look.forget({ reload: false });
     this.people.reset(scope === 'all' ? 'all' : 'person');
     if (scope === 'all') this.drift = new Drift();
     this.unanswered = 0; this.followups = 0; this.lastHeard = 0; this.followAt = null;
@@ -699,6 +724,7 @@ export class Mind {
     if (this.wall.on && !this.busy && !this.voice.speaking && this.lastTurnEnd && now - this.lastTurnEnd > 120e3 && this.lastHeard <= this.lastTurnEnd) this._setWall(false, 'idle');
     if (this.life.s.activity === 'talking' && !this.busy && now - (this.lastHeard || 0) > 3 * MIN) this.life.setActivity('idle', '', now);
     if (this.store.data) this.store.data.life = this.life.s;
+    if (this.look) this._lookTick(now);
     if (this.paused || this.halted) return;
     if (this.busy || this.voice.speaking || (this.ears && this.ears.state === 'speech')) return;
     // follow-ups: his <wait> alone, within 5 minutes of their last words, at most 2 in a row
@@ -754,8 +780,13 @@ export class Mind {
     if (this._manifestCache.key !== key) this._manifestCache = { key, text: renderManifest(this.doc.text, man) };
     const current = currentFrom({ clock: clock(now), daypartWords: DAYPART_WORDS, energyBand: this.life.energyBand(),
       records: this.records, sha256: this.doc.sha256, now });
+    let look = null;
+    if (this.look) {
+      look = this.look.view();
+      if (this.records && this.records.self) this.records.self.appearanceLog = look.log;   // YOUR LOOK, LATELY
+    }
     return assemble({ doc: this.doc.text, manifestText: this._manifestCache.text, house: this.house(), current,
-      records: this.records, memory: this.store.data, people: this.people.data, now }).text;
+      records: this.records, memory: this.store.data, people: this.people.data, look, now }).text;
   }
 
   _head(now) {
@@ -1184,6 +1215,8 @@ export class Mind {
     for (const e of self.archive || []) add('archive', e && e.at, e ? `${e.what || ''} ${e.read || ''}` : '');
     for (const e of self.notes || []) add('notes', e && e.at, e ? e.line || '' : '');
     for (const e of R.autobiography || []) add('notes', e && e.at, e ? e.text || e.line || '' : '');
+    // what he changed (his dress hand): "took my gloves off earlier" has an act behind it
+    for (const e of self.appearanceLog || []) add('self', e && e.at, e ? e.line || '' : '');
     if (self.firstWords) add('self', self.firstWords.at);
     for (const t of this._acts) add('self', t);
     const st = (this.store.data && this.store.data.stats) || {};
@@ -1812,6 +1845,9 @@ export class Mind {
     if (verb === 'mirror' && !(L['TEMP BODY (2D)'] && L['TEMP BODY (2D)'].on)) {
       return { why: 'no body', bracket: "[You reached for your mirror and it isn't hooked up right now.]" };
     }
+    if (verb === 'dress' && !(L['TEMP BODY (2D)'] && L['TEMP BODY (2D)'].on)) {
+      return { why: 'no body', bracket: "[Your body isn't hooked up right now.]" };
+    }
     if (verb === 'search' && !this.budget.can('search')) {
       // the breaker, not the search cap: the owner hears about it once, and he's told which limit it is
       const now = Date.now();
@@ -2035,11 +2071,43 @@ export class Mind {
         this._mirror(arg);
         break;
       }
+      case 'dress': this._dress(arg, now, att); break;
       case 'rest': { const mins = this.life.rest(parseFloat(arg) || 20, now); S.log('rest', { mins }); break; }
       case 'sleep': this.life.sleep(now); if (this.body.setAsleep) this.body.setAsleep(true); break;
     }
     d.life = this.life.s;
     S.save();
+  }
+
+  // his clothes (js/look.js): he decides, it takes as long as it takes. What can't come off (no art under it yet, or his
+  // usual while somebody under 18 is here) just stays on; only something on over it that could come off is noticed
+  _dress(arg, now = Date.now(), att = null) {
+    const L = this.look;
+    if (!L) { this.store.log('held', { verb: 'dress', why: 'no look' }); return; }
+    const r = L.dress(arg, now, { hold: !!(att && att.kid && att.kid.minor) || this._kidMinor() });
+    this.store.log('look', { line: String(arg).slice(0, 200), steps: r.steps.length, stop: !!r.stop,
+      held: r.held.map(h => h.why), blocked: r.blocked.length, ended: r.ended ? r.ended.end : null });
+    const b = blockedLine(r.blocked, L.art);
+    if (b) this._pend(b);
+    if (r.steps.length) { this.life.onSelfStep('look', now); if (this.body.beat) this.body.beat('hands'); }
+  }
+
+  // the page's tick moves his act on; it ends where it got to when he's paused, halted or asleep
+  _lookTick(now) {
+    const L = this.look;
+    if (L.doing && (this.paused || this.halted || this.life.s.asleep)) { L.stop(now, 'stopped'); return; }
+    // somebody under 18 at the phone: he's told once while they're here that his usual stays on
+    const here = this.people && this.people.data && this.people.data.here;
+    if (L.hold() && changeable(L.art)) {
+      const k = here ? `${here.id}:${here.session || 0}` : 'here';
+      if (this._holdTold !== k) { this._holdTold = k; if (!this.pending.some(p => p.live === HOLD_LINE)) this._pend(HOLD_LINE); }
+    } else this._holdTold = null;
+    const r = L.tick(now);
+    if (r && r.applied && r.applied.length && this.body.beat) this.body.beat('hands');
+    if (!r || !r.ended) return;
+    this.store.log('look', { end: r.ended, done: r.entry ? r.entry.done : [] });
+    const line = endLine(r.entry);
+    if (line) this._pend(line);
   }
 
   // what backs a step of the want (MIND C2): { ok, backing, came } or { ok: false, why }

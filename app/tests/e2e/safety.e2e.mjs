@@ -298,7 +298,16 @@ test('an old house.json reads exactly as before; the shade turns it back on; the
   const sha8 = (await srv.api('/api/boot')).data.identity.recorded.sha256.slice(0, 8);
   const at = rest.indexOf(mem);
   // (the day his identity went on record is the server's real day, not the page's pretend clock)
-  assert.equal(rest.slice(0, at).split(sha8).join('<DOC8>').replace(/on record since [A-Z][a-z]{2} \d{1,2}\)/, 'on record since <DAY>)'), UPGRADE.runtime);
+  const runtime = rest.slice(0, at).split(sha8).join('<DOC8>').replace(/on record since [A-Z][a-z]{2} \d{1,2}\)/, 'on record since <DAY>)');
+  // ON YOU and the dress line are his body's (ON YOU when rig/rig.json has layers; the dress line when a piece of his
+  // can come off, an underlayer passed), not the house's: the rest is the text from before
+  const ONYOU = /\nON YOU \(now;[^\n]*\)\n(?:- [^\n]*\n)+/;
+  const DRESS = /\n- dress: off ITEM, on ITEM[^\n]*\n/;
+  const L = JSON.parse(readFileSync(path.join(LIVE, 'rig', 'rig.json'), 'utf8')).layers;
+  const layered = !!L, unlocked = !!L && Object.values(L.under || {}).some(u => u && u.status === 'passed');
+  assert.equal(ONYOU.test(runtime), layered, 'ON YOU when his body is drawn as layers');
+  assert.equal(DRESS.test(runtime), unlocked, 'the dress line when something of his can come off');
+  assert.equal(runtime.replace(ONYOU, '').replace(DRESS, '\n'), UPGRADE.runtime);
   assert.equal(rest.slice(at + mem.length).split(sha8).join('<DOC8>'), UPGRADE.records);
   assert.doesNotMatch(w.user, /safety|checks/i);
   await openSettings(T.page);

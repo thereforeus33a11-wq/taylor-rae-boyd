@@ -18,16 +18,16 @@
 
 ### What is running
 
-- **The 2D body** ("his-2d-body", work in the build container's `body2d`). It is layered:
-  - The skin body is at the bottom. The tee, jeans, choker, gloves, boots and each piercing are their own layers, all through the same weight map.
-  - Dressed, the layers recomposite to the approved `body.jpg`.
-  - Only his own dress action changes what he wears. It is remembered, and his context knows what he has on.
-  - An item comes off once the skin or underwear under it passes the fidelity, adult-read and seam checks.
-  - Fly-open is an empty jeans slot.
-  - It also fixes the lip piercing changing across mouth plates.
-  - Venice cap $6, floor $25.
-  - New zips go to `phone_swap/zips_body2d`. When it lands, re-sync `app/` from live with `tools/build/sync_app.sh`.
-- The 3D (VRM) design is paused. The 2D body comes first.
+- **The 2D body is installed** (9 Dec, `app/` synced from live). His body is layered: skin at the bottom, then the tee, jeans, socks, boots, gloves, nail polish, choker and every piercing as their own layers, all through the same weight map. Dressed, it recomposites to the approved `body.jpg` within 1 level.
+  - He dresses himself with his `dress` act, one piece at a time at a person's pace. His look is stored server-side in `self.json` (`appearance` plus a log) and his context knows what he has on. Settings > "What he's wearing" is read-only.
+  - What can come off now: choker, boots then socks, gloves, nail polish, and every piercing. The tee and jeans stay on in this version.
+  - If the layered set fails to load or compose, he is drawn from `body.jpg`.
+  - It fixes the lip studs doubling across mouth plates (free-will item 5c).
+  - Full suite on live after install: mind 634/637 (3 skips), life + senses pass, body 63, look 27, e2e 60/63. The 3 e2e fails are the known time-of-day and key-file cases (item 9).
+  - Phone zips are in the build container's `phone_swap/zips_body2d` (`taylor-live.zip` 16.3 MB, `taylor-live-full.zip` 140.4 MB).
+- **Display set v3** (in the build container's `v3`). It levels his head and faces him straight ahead on the front, adds the detailed piercings, shades the soft chest so it shows from the front, and brings in the new mouth. The mouth comes from the user's references (`mouth3`) and waits on the user's pick. Then the side views (bulge and arm matched, `bulge_match/final`), the 2D body art, the phone and Drive follow.
+- **Alive and his own voice** (`alive3`): build stage.
+- The 3D (VRM) design is paused.
 
 ### Open items
 
@@ -36,16 +36,15 @@
    - The pack is on Drive (`1rdcpQQAZvsvYN4KUmPTNKRqF4fOq0jx0`).
    - Round 13 needs a lever on the base mix (`tools/voice/round11_mix`).
    - His trained voice goes in `app/vendor/voice/taylor.onnx` + `.json`, with subject `taylor-him`.
-2. **Hands, Phase 1 and Phase 2.** The designs are done (in the build container's `hands`).
-   - Phase 1 is in-app: his look, add-ons, his own screen, media, settings and sign-ups.
-   - Phase 2 is native Android.
-   - The build comes after alive2.
+2. **Hands, Phase 1 and Phase 2.** The designs are done, and the build plan is mapped onto the 2D body code (`hands_build/MAP_slice1.md`, `NATIVE_BROWSER.md`).
+   - Slice 1 is in-app: his hands core, the Closet, the workshop and phone settings. Slice 2 is the native Android browser.
+   - The build starts after the alive3 merge.
 3. **Canon v3 pass:** layers and kit, piercings, the shirt impression, leftover fixes, the rig and the checker. Route A (`tools/image/layers`) and route B (`tools/model/proxy`) feed it.
-4. **Soft chest:** waiting on the user's canon choice. The closed-fly soft-chest set is what ships as the display version.
+4. **Soft chest:** in the display set, the phone and the 2D body. v3 makes it readable from the front.
 5. **Free will, three items still open in the code.** The reviewers page says "Fixes applied", but they are not.
    - (a) Quiet cue. `mind.js` `_finish` fires the quiet cue after a free turn that was only a lookup, or whose say a gate cut.
    - (b) Answer then search. Says are held back only when the ask matches `LOOKUP_ASK`. "when does the hardware store open" spoke before the lookup.
-   - (c) Lip studs while talking. `rig.js` `composeFace` draws mouth sprites at alpha 0.35-1.0, so the plate's studs and the sprite's studs both show. The 2D body job fixes this one.
+   - (c) Lip studs while talking: fixed by the 2D body (one sprite per stud, drawn after the mouth).
 6. **Offer to the user:** add the ten mind and doc review runs to the reviewers page.
 7. **smoke_him wording check** failed in its last live run ("listening to the house hum" tripped the senses gate). Recheck it with `--live`.
 8. **Drive, for the user to decide:**

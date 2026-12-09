@@ -33,6 +33,7 @@ import html
 import http.server
 import ipaddress
 import json
+import math
 import os
 import posixpath
 import queue
@@ -87,7 +88,8 @@ HELD_RELATION = (r"(?:sister|brother|sis|bro|mom|mother|mama|momma|dad|father|da
 HELD_FACT = re.compile(r"\btaylor\b|\b(?:i|me|my|mine|myself)\b|\b(?:she|herself|hers)\b|\bher\b(?!\s+%s\b)"
                        % HELD_RELATION, re.I)
 # page writes and brain calls that must come from a page running the identity on record (the stale-tab fence)
-FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people')
+FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people',
+          '/api/appearance')
 # the build-version fence (js/config.js BUILD_ID, the same string): a tab still running the code from before an update
 # gets the same reload answer as a stale identity, so a code-only change never has an old page writing the old shapes
 BUILD_ID = 'alive2-b'
@@ -101,6 +103,7 @@ HHMM = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
 class Cfg:
     data = os.path.join(ROOT, 'data')
     persona = os.path.join(ROOT, 'persona', 'Taylor_ID.txt')
+    rig = os.path.join(ROOT, 'rig')          # his 2D body: rig.json and every file it names, served at /rig/
     host = '127.0.0.1'
     port = 8765
     now_offset = int(os.environ.get('TAYLOR_TEST_NOW_OFFSET_MS') or 0)
@@ -257,7 +260,9 @@ def default_self():
             'featuresSeen': [], 'firstWords': None, 'rhythms': fresh_rhythms(), 'budget': {'day': None, 'spont': 0},
             'restoredFromPapers': None, 'ledger': [], 'archive': [],
             # his day 0 (server-set once, never patchable), the one clock, and his want's journal
-            'born': None, 'clock': {'maxSeenMs': 0, 'trustedMs': 0}, 'human': fresh_human()}
+            'born': None, 'clock': {'maxSeenMs': 0, 'trustedMs': 0}, 'human': fresh_human(),
+            # what he has on (None: his usual) and what he changed, newest last; only POST /api/appearance writes them
+            'appearance': None, 'appearanceLog': []}
 
 
 def fresh_human():
@@ -1486,6 +1491,354 @@ def setup(body):
 
 
 # --- papers: his identity checksum and records, for safekeeping (spec §7) ------------------------------------------
+# --- what he has on (data/self.json "appearance" and "appearanceLog"; js/appearance.js is the page's side) ------------
+# js/wardrobe.js holds the table (the JSON between its /*JSON*/ and /*END*/ markers, the same bytes the page loads):
+# his things, where each sits, inner to outer. rig/rig.json "layers" says what the 2D body can draw: an item comes off
+# only when the art under it passed (under status "passed"), and goes on only where its own art is there. His page
+# decides and paces every change (his `dress` action); this side keeps the shape, the order of the rev, those two art
+# rules and the minor hold (somebody under 18 at the phone: his usual stays on), and tells every open page.
+WARDROBE_FILE = os.path.join(ROOT, 'js', 'wardrobe.js')
+LOOK_LOG_CAP = 300
+LOOK_ENDS = ('done', 'stopped', 'gap', 'hold')
+LOOK_SIDES = ('L', 'R')
+_LOOK_DONE = re.compile(r'^(?:on|off):[a-z0-9_]{1,40}(?::[LR])?$')
+
+
+def load_wardrobe(path=WARDROBE_FILE):
+    with open(path, 'rb') as f:
+        t = f.read().decode('utf-8')
+    i = t.index('/*JSON*/') + len('/*JSON*/')
+    j = t.index('/*END*/', i)
+    seg = t[i:j]
+    return json.loads(seg), hashlib.sha256(seg.encode('utf-8')).hexdigest()
+
+
+WARDROBE, WARDROBE_SHA = load_wardrobe()
+_RIG_LAYERS = {'mtime': None, 'layers': None}
+
+
+def rig_layers():
+    """rig/rig.json "layers", or None (no layers: one picture, nothing comes off). Read again when the file changes."""
+    f = os.path.join(CFG.rig, 'rig.json')
+    try:
+        mt = (f, os.path.getmtime(f))
+    except OSError:
+        return None
+    if _RIG_LAYERS['mtime'] != mt:
+        M = read_json(f)
+        L = M.get('layers') if isinstance(M, dict) else None
+        _RIG_LAYERS.update(mtime=mt, layers=L if isinstance(L, dict) and L.get('v') == 1 else None)
+    return _RIG_LAYERS['layers']
+
+
+def _w_item(iid):
+    return WARDROBE['items'].get(iid) if isinstance(iid, str) else None
+
+
+def _w_sided(zone):
+    return zone in WARDROBE['sided']
+
+
+def look_initial():
+    worn = {z: ({'L': [], 'R': []} if _w_sided(z) else []) for z in WARDROBE['zones']}
+    rank = {iid: n for n, iid in enumerate(WARDROBE['usual'])}
+    for iid in WARDROBE['usual']:
+        it = WARDROBE['items'][iid]
+        if _w_sided(it['zone']):
+            for sd in LOOK_SIDES:
+                worn[it['zone']][sd].append(iid)
+        else:
+            worn[it['zone']].append(iid)
+    key = lambda iid: (WARDROBE['items'][iid]['level'], rank.get(iid, 1000), iid)    # noqa: E731
+    for z in WARDROBE['zones']:
+        if _w_sided(z):
+            for sd in LOOK_SIDES:
+                worn[z][sd].sort(key=key)
+        else:
+            worn[z].sort(key=key)
+    return {'v': 1, 'rev': 0, 'worn': worn, 'opts': json.loads(json.dumps(WARDROBE['usualOpts'])), 'doing': None}
+
+
+def look_valid(st):
+    """(ok, why): the same checks as js/appearance.js valid()."""
+    if not isinstance(st, dict):
+        return False, 'not an object'
+    if st.get('v') != 1:
+        return False, 'version'
+    if not isinstance(st.get('rev'), int) or isinstance(st.get('rev'), bool) or st['rev'] < 0:
+        return False, 'rev'
+    w = st.get('worn')
+    if not isinstance(w, dict) or sorted(w) != sorted(WARDROBE['zones']):
+        return False, 'zones'
+    for z in WARDROBE['zones']:
+        if _w_sided(z):
+            if not isinstance(w[z], dict) or sorted(w[z]) != ['L', 'R']:
+                return False, 'sides of %s' % z
+            lists = [w[z]['L'], w[z]['R']]
+        else:
+            lists = [w[z]]
+        for lst in lists:
+            if not isinstance(lst, list):
+                return False, 'list %s' % z
+            seen, last = set(), 0
+            for iid in lst:
+                it = _w_item(iid)
+                if not it:
+                    return False, 'unknown item'
+                if it['zone'] != z:
+                    return False, '%s is not worn on the %s' % (iid, z)
+                if iid in seen:
+                    return False, '%s twice' % iid
+                seen.add(iid)
+                if it['level'] < last or (it['level'] == last and z not in WARDROBE['multi']):
+                    return False, 'level order in %s' % z
+                last = it['level']
+    o = st.get('opts')
+    if not isinstance(o, dict):
+        return False, 'opts'
+    for iid, v in o.items():
+        it = _w_item(iid)
+        if not it or not it.get('opts') or not isinstance(v, dict):
+            return False, 'opts %s' % iid
+        for k, x in v.items():
+            if k not in it['opts'] or x not in it['opts'][k]:
+                return False, 'opt %s.%s' % (iid, k)
+    d = st.get('doing')
+    if d is not None:
+        if not isinstance(d, dict) or not isinstance(d.get('steps'), list) or not 0 < len(d['steps']) <= 60:
+            return False, 'doing'
+        i = d.get('i')
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(d['steps']):
+            return False, 'doing.i'
+        for x in d['steps']:
+            it = _w_item(x.get('id') if isinstance(x, dict) else None)
+            if not it or x.get('op') not in ('off', 'on') or not isinstance(x.get('ms'), (int, float)) or not x['ms'] > 0:
+                return False, 'doing.steps'
+            if (x.get('side') not in LOOK_SIDES) if _w_sided(it['zone']) else (x.get('side') is not None):
+                return False, 'doing.side'
+        num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)   # noqa: E731
+        if not num(d.get('leftMs')) or not num(d.get('lastTick')) or not isinstance(d.get('tickBy'), str):
+            return False, 'doing.lease'
+    return True, ''
+
+
+def look_upgrade(v):
+    """js/appearance.js upgrade(): a state kept before a zone was added to his wardrobe gets that zone as his usual"""
+    if not isinstance(v, dict) or not isinstance(v.get('worn'), dict):
+        return v
+    miss = [z for z in WARDROBE['zones'] if z not in v['worn']]
+    if not miss:
+        return v
+    v = json.loads(json.dumps(v))
+    base = look_initial()['worn']
+    for z in miss:
+        v['worn'][z] = base[z]
+    return v
+
+
+def look_clean(v):
+    """a stored appearance as it may be kept: valid (a zone added to his wardrobe since filled in as his usual), or None
+    (his usual)"""
+    v = look_upgrade(v)
+    return json.loads(json.dumps(v)) if look_valid(v)[0] else None
+
+
+def look_entry_clean(e):
+    if not isinstance(e, dict) or e.get('end') not in LOOK_ENDS or iso_ms(e.get('at')) is None:
+        return None
+    done = [x for x in (e.get('done') if isinstance(e.get('done'), list) else []) if isinstance(x, str) and _LOOK_DONE.match(x)]
+    line = e.get('line') if isinstance(e.get('line'), str) else ''
+    steps = e.get('steps') if isinstance(e.get('steps'), int) and not isinstance(e.get('steps'), bool) else len(done)
+    return {'at': e['at'], 'act': 'dress', 'line': line[:200], 'steps': max(0, min(60, steps)), 'done': done[:60], 'end': e['end']}
+
+
+def look_log_clean(v):
+    out = [look_entry_clean(e) for e in (v if isinstance(v, list) else [])]
+    return [e for e in out if e][-LOOK_LOG_CAP:]
+
+
+def _l_part_ok(L, n):
+    p = (L.get('parts') or {}).get(n)
+    return isinstance(p, dict) and not p.get('slot') and isinstance(p.get('tiles'), list) and len(p['tiles']) > 0
+
+
+def _l_under_ok(L, k):
+    u = (L.get('under') or {}).get(k)
+    return isinstance(u, dict) and u.get('status') == 'passed' and all(_l_part_ok(L, n) for n in u.get('parts') or [])
+
+
+def _l_reveals(a, side):
+    r = a.get('reveals')
+    if isinstance(r, dict):
+        return list(r.get(side) or []) if side else list(r.get('L') or []) + list(r.get('R') or [])
+    r = list(r or [])
+    return r if not side else [k for k in r if not re.search(r'_[RL]$', k) or k.endswith('_' + side)]
+
+
+def look_removable(iid, L, side=None):
+    """js/appearance.js removable(): every side asked has art under it, and that art passed"""
+    it, a = _w_item(iid), ((L or {}).get('items') or {}).get(iid)
+    if not it or not isinstance(a, dict):
+        return False
+    sides = ([side] if side else list(LOOK_SIDES)) if _w_sided(it['zone']) else [None]
+    return all(_l_reveals(a, sd) and all(_l_under_ok(L, k) for k in _l_reveals(a, sd)) for sd in sides)
+
+
+def _l_part_slot(L, n):
+    p = (L.get('parts') or {}).get(n)
+    return isinstance(p, dict) and bool(p.get('slot'))
+
+
+def look_wearable(iid, L, side=None):
+    """js/appearance.js wearable(): the item's own art is there (its parts that aren't slots are drawn, at least one)"""
+    it, a = _w_item(iid), ((L or {}).get('items') or {}).get(iid)
+    if not it or not isinstance(a, dict):
+        return False
+    if a.get('face'):
+        f = (L.get('face') or {}).get(iid)
+        return isinstance(f, dict) and bool(f.get('sprite'))
+    sides = ([side] if side else list(LOOK_SIDES)) if _w_sided(it['zone']) else [None]
+
+    def parts(sd):
+        if isinstance(a.get('sides'), dict):
+            ps = list(a['sides'].get(sd) or []) if sd else list(a['sides'].get('L') or []) + list(a['sides'].get('R') or [])
+        else:
+            ps = list(a.get('parts') or [])
+        return [n for n in ps if not _l_part_slot(L, n)]
+    return all(parts(sd) and all(_l_part_ok(L, n) for n in parts(sd)) for sd in sides)
+
+
+def look_opt_ok(L, iid, key, value):
+    """js/appearance.js optOk(): his usual value, or the art lists the parts for that value and every one is drawn"""
+    u = (WARDROBE.get('usualOpts') or {}).get(iid) or {}
+    if key in u and u[key] == value:
+        return True
+    a = ((L or {}).get('items') or {}).get(iid)
+    o = (a.get('opts') or {}).get(key) if isinstance(a, dict) and isinstance(a.get('opts'), dict) else None
+    if not isinstance(o, dict) or not isinstance(o.get(value), list):
+        return False
+    return all(_l_part_ok(L, n) for n in o[value])
+
+
+def look_normalize(st, L, hold=False):
+    """js/appearance.js normalize(): a kept state as this art can show it. A piece of his usual that is off where the
+    art under it isn't there goes back on (all of his usual with hold); something not of his usual that is on with no
+    art of it comes off; an option the art can't draw (or any but his usual with hold) goes back to his usual; an act
+    with a step the art can't do ends."""
+    st = json.loads(json.dumps(st))
+    usual = set(WARDROBE['usual'])
+
+    def worn(iid, sd):
+        it = WARDROBE['items'][iid]
+        v = st['worn'][it['zone']]
+        return iid in (v[sd] if isinstance(v, dict) else v)
+
+    def change(op, iid, sd):
+        it = WARDROBE['items'][iid]
+        z = it['zone']
+        lst = st['worn'][z][sd] if _w_sided(z) else st['worn'][z]
+        lst = [x for x in lst if x != iid] + ([iid] if op == 'on' else [])
+        rank = {x: n for n, x in enumerate(WARDROBE['usual'])}
+        lst.sort(key=lambda x: (WARDROBE['items'][x]['level'], rank.get(x, 1000), x))
+        if _w_sided(z):
+            st['worn'][z][sd] = lst
+        else:
+            st['worn'][z] = lst
+    for iid, it in WARDROBE['items'].items():
+        for sd in (LOOK_SIDES if _w_sided(it['zone']) else (None,)):
+            on = worn(iid, sd)
+            if not on and iid in usual and (hold or not look_removable(iid, L, sd)):
+                change('on', iid, sd)
+            elif on and iid not in usual and not look_wearable(iid, L, sd):
+                change('off', iid, sd)
+    uo = WARDROBE.get('usualOpts') or {}
+    for iid, o in list((st.get('opts') or {}).items()):
+        for k, v in list((o or {}).items()):
+            is_usual = k in (uo.get(iid) or {}) and uo[iid][k] == v
+            if look_opt_ok(L, iid, k, v) and not (hold and not is_usual):
+                continue
+            if k in (uo.get(iid) or {}):
+                o[k] = uo[iid][k]
+            else:
+                del o[k]
+        if not o:
+            del st['opts'][iid]
+    d = st.get('doing')
+    if isinstance(d, dict):
+        for x in (d.get('steps') or [])[d.get('i') or 0:]:
+            bad = (not look_removable(x['id'], L, x.get('side')) or (hold and x['id'] in usual)) if x.get('op') == 'off' \
+                else not look_wearable(x['id'], L, x.get('side'))
+            if bad:
+                st['doing'] = None
+                break
+    return st
+
+
+def _look_on(st):
+    """{(id, side)} of what is on"""
+    out = set()
+    for z, v in st['worn'].items():
+        if isinstance(v, dict):
+            for sd in LOOK_SIDES:
+                out.update((iid, sd) for iid in v[sd])
+        else:
+            out.update((iid, None) for iid in v)
+    return out
+
+
+def look_post(body):
+    """{rev, state, entry?}: his page's new state over the one it read (compare-and-set on rev). 409 with the state on
+    file when another page wrote first; 409 when something came off that the art can't show, or that the minor hold
+    keeps on. An entry (an act that ended) goes into appearanceLog."""
+    if not isinstance(body, dict):
+        return 400, {'error': 'body must be an object'}
+    new = body.get('state')
+    ok, why = look_valid(new)
+    if not ok:
+        return 400, {'error': 'appearance: ' + why}
+    entry = look_entry_clean(body.get('entry')) if body.get('entry') is not None else None
+    if body.get('entry') is not None and not entry:
+        return 400, {'error': 'appearance: entry'}
+    with LOCK:
+        s = self_or_default()
+        cur = look_clean(s.get('appearance'))
+        base = cur or look_initial()
+        if body.get('rev') != base['rev']:
+            return 409, {'error': 'rev', 'appearance': cur}
+        L = rig_layers()
+        hold = minor_here()
+        was, now = _look_on(base), _look_on(new)
+        for iid, sd in sorted(was - now, key=str):
+            if hold and iid in WARDROBE['usual']:
+                return 409, {'error': 'hold', 'appearance': cur}
+            if not look_removable(iid, L, sd):
+                return 409, {'error': 'art', 'id': iid, 'appearance': cur}
+        for iid, sd in sorted(now - was, key=str):
+            if not look_wearable(iid, L, sd):
+                return 409, {'error': 'art', 'id': iid, 'appearance': cur}
+        if hold and new['opts'] != base['opts']:
+            return 409, {'error': 'hold', 'appearance': cur}
+        # an option changed (the fly): only to a value the art can draw
+        for iid, o in sorted(new['opts'].items()):
+            for k, v in sorted(o.items()):
+                if ((base['opts'].get(iid) or {}).get(k)) != v and not look_opt_ok(L, iid, k, v):
+                    return 409, {'error': 'art', 'id': iid, 'appearance': cur}
+        new = json.loads(json.dumps(new))
+        new['rev'] = base['rev'] + 1
+        # his words in a dress line go through the fixed line like the rest of his records
+        if isinstance(new.get('doing'), dict) and isinstance(new['doing'].get('line'), str):
+            new['doing']['line'] = new['doing']['line'][:200]
+            if kid_hit(new['doing']['line']):
+                new['doing']['line'] = ''
+        if entry and entry['line'] and kid_hit(entry['line']):
+            entry['line'] = ''
+        s['appearance'] = new
+        if entry:
+            s['appearanceLog'] = (look_log_clean(s.get('appearanceLog')) + [entry])[-LOOK_LOG_CAP:]
+        save_self(s)
+    broadcast('appearance', {'rev': new['rev'], 'state': new, 'entry': entry, 'by': str(body.get('by') or '')[:64]})
+    return 200, {'appearance': new, 'entry': entry}
+
 
 def papers_bundle():
     s = self_or_default()
@@ -1576,6 +1929,15 @@ def papers_restore(body):
         if not isinstance(bs.get('born'), dict):
             s['born'] = old.get('born') if isinstance(old.get('born'), dict) else None
         s['human'] = clean_human(s.get('human'))
+        s['appearance'] = look_clean(s.get('appearance'))
+        if s['appearance']:
+            # what the art can't show comes back on, as a write from his page would be held (and his usual with somebody
+            # under 18 at the phone); after his rev on file, so an open page takes it
+            s['appearance'] = look_normalize(s['appearance'], rig_layers(), minor_here())
+            s['appearance']['doing'] = None
+            was = look_clean(old.get('appearance'))
+            s['appearance']['rev'] = max(s['appearance']['rev'], (was['rev'] if was else 0) + 1)
+        s['appearanceLog'] = look_log_clean(s.get('appearanceLog'))
         s['clock'] = clock_merge(old.get('clock'), bs.get('clock'))
         cl = {}
         for src in (old.get('checklist') or {}, bs.get('checklist') or {}):
@@ -1677,8 +2039,14 @@ def forget(scope, rid=None):
                     pass
             # (data/set_aside/ is never touched here: an era set aside stays where the owner can put it back)
             keep = {k: s.get(k) for k in ('version', 'identity', 'setup', 'setAside', 'born', 'clock') if k in s}
+            # what he has on is his body, not a memory: it stays (an act underway ends where it got to)
+            look = look_clean(s.get('appearance'))
             s = default_self()
             s.update(keep)
+            if look:
+                look['doing'] = None
+                look['rev'] += 1            # a page that still holds the act gets 409 and takes this
+                s['appearance'] = look
         save_self(s)
         diary({'kind': 'forget', 'scope': scope, 'by': 'owner'})
     NOTIF.reset()
@@ -2682,6 +3050,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_error(404, 'not here')
         return None
 
+    def translate_path(self, path):
+        # /rig/ is his rig folder (--rig; rig/ next to this file unless the start said another)
+        p = urllib.parse.urlsplit(path).path
+        if os.path.abspath(CFG.rig) != os.path.join(ROOT, 'rig') and (p == '/rig' or p.startswith('/rig/')):
+            rel = posixpath.normpath('/' + urllib.parse.unquote(p[len('/rig'):]).lstrip('/'))
+            out = os.path.join(CFG.rig, *[x for x in rel.split('/') if x])
+            # the same files stay closed through /rig/ as at the top (his data, his persona, keys, code)
+            full, closed = os.path.abspath(out), os.path.join(CFG.rig, '__closed__', '__closed__')
+            for d in (CFG.data, persona_dir()):
+                d = os.path.abspath(d)
+                if full == d or full.startswith(d + os.sep):
+                    return closed
+            in_root = os.path.relpath(full, ROOT)
+            if blocked_static(rel) or (not in_root.startswith('..') and blocked_static('/' + in_root.replace(os.sep, '/'))):
+                return closed
+            return out
+        return super().translate_path(path)
+
     def _json(self, code, obj, extra=None):
         body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(code)
@@ -2907,6 +3293,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(410, {'error': 'retired: his own things live in the ledger and the archive now'})
         if path == '/api/papers/restore':
             return self._json(*papers_restore(obj))
+        if path == '/api/appearance':
+            return self._json(*look_post(obj))
         if path == '/api/house':
             # {patch, confirm}: the owner's confirm rides on the envelope only, never inside the patch
             env = 'patch' in obj
@@ -4268,10 +4656,12 @@ def main(argv=None):
     ap.add_argument('--host', default='127.0.0.1', help='keep 127.0.0.1 so nobody else on your Wi-Fi can use your key')
     ap.add_argument('--data', default=os.path.join(ROOT, 'data'), help='where his records live')
     ap.add_argument('--persona', default=os.path.join(ROOT, 'persona', 'Taylor_ID.txt'), help='his identity document')
+    ap.add_argument('--rig', default=os.path.join(ROOT, 'rig'), help='his 2D body: the folder with rig.json (served at /rig/)')
     ap.add_argument('--put-back', metavar='FOLDER', default=None,
                     help='with the server stopped: bring a set-aside era (data/set_aside/FOLDER) back, then exit')
     a = ap.parse_args(argv)
     CFG.data, CFG.persona, CFG.host, CFG.port = os.path.abspath(a.data), os.path.abspath(a.persona), a.host, a.port
+    CFG.rig = os.path.abspath(a.rig)
     # 1. data folders
     os.makedirs(CFG.data, exist_ok=True)
     os.makedirs(dp('identity'), exist_ok=True)

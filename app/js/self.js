@@ -8,6 +8,7 @@ import { zoneLabel } from './life.js';
 import { safetyMaster, safetyOn, breakerCap } from './safety.js';
 import { kidScrub } from './kidguard.js';
 import { peopleText, freshPeople, freshRecord, stanceFactor } from './people.js';
+import { dressLine, onYouText, logLine, initial as lookInitial, lookKey } from './appearance.js';
 
 export const RULE = '-'.repeat(69);
 const MIN = 60e3, HOUR = 3.6e6, DAY = 864e5;
@@ -274,7 +275,7 @@ const RT_NO = `Or, when you don't feel like doing what they asked:
 <say>Pass. Not doing that one.</say>
 <wait>300</wait>
 `;
-const rtFixed = (free) => `HOW YOU COME OUT
+const rtFixed = (free, dress = '') => `HOW YOU COME OUT
 Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
 - <think>...</think> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
 - <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji.
@@ -309,7 +310,7 @@ WHAT YOUR HANDS CAN DO (one per <do>)
 - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
 - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
 - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
-- rest: MINUTES (5 to 60) ... quiet a while
+${dress ? dress + '\n' : ''}- rest: MINUTES (5 to 60) ... quiet a while
 - sleep ... go quiet until they talk to you
 That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
 
@@ -409,14 +410,22 @@ export function makingText(c = {}, bodyOn = false) {
 }
 
 let _rt = { key: null, text: null };
-export function runtimeBlock({ manifestText, house, current }) {
+// look: { state, art, hold } of what he has on (js/look.js view()), or null on a page with no look of his yet
+export function runtimeBlock({ manifestText, house, current, look = null }) {
   const free = freeWillOn(house);
   const sk = 'safety:' + [safetyMaster(house), safetyOn(house, 'privacy'), safetyOn(house, 'honesty'), safetyOn(house, 'breaker')].map(Number).join('') + ':' + breakerCap(house);
-  const making = makingText(current, ticked(manifestText, 'TEMP BODY (2D)'));
-  const key = (free ? 'free' : 'house') + '\u0000' + sk + '\u0000' + manifestText + '\u0000' + houseRulesText(house) + '\u0000' + currentStateText(current) + '\u0000' + making;
+  const bodyOn = ticked(manifestText, 'TEMP BODY (2D)');
+  const making = makingText(current, bodyOn);
+  // his clothes: the dress line only while there's something that can change; ON YOU once his body is drawn as layers
+  // (it says what that body has on, e.g. the jeans zipped as drawn), or he has on something other than his usual
+  const dress = look && bodyOn ? dressLine(look.state, look.art, look.hold) : '';
+  const onYou = look && (look.art || lookKey(look.state) !== lookKey(lookInitial()))
+    ? onYouText(look.state, { hold: look.hold, art: look.art }) + '\n\n' : '';
+  const key = (free ? 'free' : 'house') + '\u0000' + sk + '\u0000' + manifestText + '\u0000' + houseRulesText(house) + '\u0000' + currentStateText(current) + '\u0000' + making
+    + '\u0000' + dress + '\u0000' + onYou;
   if (_rt.key === key) return _rt.text;
-  const text = rtWhere(ticked(manifestText, 'BROWSING')) + making + '\n\n' + rtFixed(free) + manifestText + '\n\n' + houseRulesText(house) + '\n\n'
-    + rtReach(ticked(manifestText, 'TEMP BODY (2D)')) + currentStateText(current) + '\n\n';
+  const text = rtWhere(ticked(manifestText, 'BROWSING')) + making + '\n\n' + rtFixed(free, dress) + manifestText + '\n\n' + houseRulesText(house) + '\n\n'
+    + rtReach(bodyOn) + currentStateText(current) + '\n\n' + onYou;
   _rt = { key, text };
   return text;
 }
@@ -567,6 +576,8 @@ function buildRecords(records, memory, now, checklist, lim, people = null) {
   const tl = tastesLine(s.prefs, now);
   if (tl) extra.push(tl);
   if (s.notes && s.notes.length) extra.push(`YOUR NOTES PAGE (latest): ${s.notes.slice(-lim.notes).map(n => cut(n.line, 140)).join(' · ')}`);
+  const looks = (Array.isArray(s.appearanceLog) ? s.appearanceLog : []).filter(e => e && e.at).slice(-lim.look);
+  if (looks.length) extra.push(`YOUR LOOK, LATELY (what you changed): ${looks.map(e => `${fmtDayTime(e.at)} ${cut(logLine(e), 120)}`).join(' · ')}`);
   if (s.bookmarks && s.bookmarks.length) extra.push(`BOOKMARKS (latest): ${s.bookmarks.slice(-5).map(b => `${cut(b.title || b.url, 60)}${b.why ? ` (${cut(b.why, 80)})` : ''}`).join(' · ')}`);
   const untold = (m.gossip || []).filter(g => !g.told).slice(-6);
   if (untold.length) extra.push(`GOSSIP YOU HAVEN'T TOLD: ${untold.map(g => `${cut(g.who, 40)}: ${cut(g.what, 160)}`).join(' · ')}`);
@@ -602,7 +613,7 @@ export function wantLines(human, born, now = Date.now(), lately = 3) {
 
 export const RECORDS_MAX = 9000;
 export function recordsBlock(records, memory, now = Date.now(), { checklist = null, max = RECORDS_MAX, bodyOn = false, people = null } = {}) {
-  const lim = { log: 12, facts: 25, sums: 6, notes: 5, ledger: 6, archive: 6, want: 3, others: 8, bodyOn };
+  const lim = { log: 12, facts: 25, sums: 6, notes: 5, ledger: 6, archive: 6, want: 3, others: 8, look: 6, bodyOn };
   let t = buildRecords(records, memory, now, checklist, lim, people);
   // over the cap: other people's lines go first, then THE WANT's "Lately" to one line, then the oldest goes (memory
   // log, summaries, ledger and archive to 3, then facts, never below 5 about whoever's at the phone, then notes). The
@@ -616,6 +627,7 @@ export function recordsBlock(records, memory, now = Date.now(), { checklist = nu
     else if (lim.archive > 3) lim.archive--;
     else if (lim.facts > 5) lim.facts--;
     else if (lim.notes > 1) lim.notes--;
+    else if (lim.look > 1) lim.look--;
     else break;
     t = buildRecords(records, memory, now, checklist, lim, people);
   }
@@ -630,11 +642,11 @@ function docCache(doc) {
 }
 
 // banner + §0-§19 + RUNTIME + §20 + RECORDS + §21 (to the end banner). Throws unless the verbatim parts are the doc.
-export function assemble({ doc, manifestText, house, current, records, memory, people = null, now = Date.now() }) {
+export function assemble({ doc, manifestText, house, current, records, memory, people = null, look = null, now = Date.now() }) {
   if (typeof doc !== 'string' || !doc) throw new Error('identity doc missing');
   const c = docCache(doc);
   const { banner, body, mem, closing } = c.parts;
-  const runtime = runtimeBlock({ manifestText, house, current });
+  const runtime = runtimeBlock({ manifestText, house, current, look });
   const recs = recordsBlock(records, memory, now, { checklist: c.checklist, bodyOn: /^\s*\[x\] TEMP BODY \(2D\)/m.test(manifestText || ''), people });
   const parts = [
     { name: 'banner', verbatim: true, text: banner },
@@ -890,13 +902,16 @@ const MARKET = "(?:lot\\s+#?\\d+|listings?|listed|prices?|priced|auctions?|bids?
 const BODY_ACT = [
   "shower(?!\\s+(?:you|ya|ye|them|him|her|us|y'all|'em|em)\\b)", "bathe", "take\\s+a\\s+(?:shower|bath|walk|stroll|drive|smoke|leak|piss|dump)",
   "(?:grab|get|have)\\s+(?:a\\s+bite|some\\s+food|food|lunch|dinner|supper|breakfast|brunch|a\\s+coffee|coffee|a\\s+drink|a\\s+beer|a\\s+smoke|a\\s+snack|something\\s+to\\s+eat|a\\s+shower)",
-  "get\\s+(?:dressed|undressed|changed|cleaned\\s+up)", "eat(?=\\s*(?:$|[.!?,;…]|\\s+(?:something|lunch|dinner|supper|breakfast|now|first|real\\s+quick)\\b))",
+  "get\\s+cleaned\\s+up", "eat(?=\\s*(?:$|[.!?,;…]|\\s+(?:something|lunch|dinner|supper|breakfast|now|first|real\\s+quick)\\b))",
   "(?:make|cook)\\s+(?:dinner|lunch|supper|breakfast|coffee|food|a\\s+sandwich|something\\s+to\\s+eat)",
   "hit\\s+the\\s+(?:gym|shower|showers|store|bar)", "run\\s+(?:to\\s+the\\s+(?:store|bathroom|kitchen)|errands|an\\s+errand)",
   "go\\s+(?:outside|for\\s+a\\s+(?:walk|drive|run|smoke|ride|swim)|to\\s+(?:the\\s+)?(?:store|gym|kitchen|bathroom|bar|mall|beach|club)|get\\s+(?:food|coffee|dressed|a\\s+drink)|shopping|swimming|jogging|eat)",
   "the\\s+(?:store|gym|kitchen|bathroom|mall|beach)", "walk\\s+the\\s+dog", "feed\\s+the\\s+(?:dog|dogs|cat|cats|chickens)",
   "do\\s+(?:the\\s+)?(?:laundry|dishes)", "wash\\s+(?:up|my\\s+hair|my\\s+face|the\\s+dishes)", "brush\\s+my\\s+teeth",
-  "change\\s+(?:clothes|my\\s+clothes)", "put\\s+(?:some\\s+)?clothes\\s+on",
+].join('|');
+// changing clothes is his dress hand's: a plan to is his while that hand is there (LOOK, below)
+const LOOK_ACT = [
+  "get\\s+(?:dressed|undressed|changed)", "change\\s+(?:clothes|my\\s+clothes)", "put\\s+(?:some\\s+)?clothes\\s+on",
 ].join('|');
 const PLAN_LEAD = "(?:\\bi(?:'m|\\s+am)?\\s+(?:gonna|gon'?|going\\s+to|goin'?\\s+to|finna|fixin'?\\s+(?:to|ta)|about\\s+to|bout\\s+to|off\\s+to)"
   + "|\\bi(?:'ll|\\s+will|\\s+shall)|\\bi\\s+(?:gotta|got\\s+to|have\\s+to|need\\s+to|needa|oughta|should)|\\bi(?:'m|\\s+am)\\s+(?:heading|headin'?)\\s+(?:off\\s+)?to"
@@ -977,6 +992,8 @@ export const CLAIMS = [
   { key: 'SPACE', re: new RegExp(`\\bi(?:'m|\\s+am)\\s+(?:comin'?|coming|headin'?|heading)\\s+(?:over|to\\s+(?:${YOU}|yer|your))\\b|\\bi(?:'ll|\\s+will)\\s+(?:come\\s+over|be\\s+right\\s+there|come\\s+by)\\b|\\bon\\s+my\\s+way\\b`, 'gi') },
   // a body's plans out there: no body to take anywhere (questions to them, like "gonna go eat?", ask nothing of his)
   { key: 'SPACE', re: new RegExp(`${PLAN_LEAD}(?:${BODY_ACT})\\b`, 'gi'), neg: BODY_NEG, askAny: true },
+  // changing clothes: his own to do when his body can change something (the dress hand), or while a change is underway
+  { key: 'LOOK', re: new RegExp(`${PLAN_LEAD}(?:${LOOK_ACT})\\b`, 'gi'), neg: BODY_NEG, askAny: true },
   // hearing: only with ears on
   { key: 'CONTINUOUS MIC', re: new RegExp(`\\bi\\s+can\\s+hear\\s+(?:${YOU}|that|it|them)\\b`, 'gi') },
   // senses he doesn't have: light, the screen's brightness, heat and cold, smell, what a touch feels like
@@ -1044,7 +1061,7 @@ export function olderFindBacks(sentence, older) {
 // finds: what came back in the last half hour; older: what came back before that (the last day's finds, the searches and
 // pages still in his history, and his bookmarks): it backs a figure he says out loud, or an "I found ..." about the same thing
 export function claimAllowed(key, { manifest, facePresent = false, notificationsOn = false, match = '', told = '', finds = [], records = '',
-  older = '', sentence = '' } = {}) {
+  older = '', sentence = '', dressing = false } = {}) {
   const L = (manifest && manifest.lines) || {};
   const on = (k) => !!(L[k] && L[k].on);
   switch (key) {
@@ -1066,6 +1083,8 @@ export function claimAllowed(key, { manifest, facePresent = false, notifications
     case 'SENSES': return senseTold(match, told);
     // nothing in his records can back becoming human or a body: wanting it out loud is fine, claiming it isn't
     case 'GOAL': return GOAL_WORLD.test(sentence || '');
+    // "get changed" / "get undressed": clothes on his torso or legs can change; "get dressed": something off can go on
+    case 'LOOK': return dressing && typeof dressing === 'object' ? !!(/undress|chang/i.test(String(match || '')) ? dressing.change : dressing.on) : !!dressing;
     default: return on(key);
   }
 }
@@ -1140,7 +1159,7 @@ export function codeIn(text, { ask = null } = {}) {
 // for the builder view) but the say goes; a claim his hands or the money lock make false is never unchecked.
 export const HANDS_KEYS = new Set(['APP LAUNCHING', 'TAP/SWIPE/TYPE', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'MONEY']);
 export function checkSpeech(text, { manifest = null, wall = false, facePresent = false, notificationsOn = false, ask = null,
-  told = '', finds = [], records = '', older = '', honesty = true } = {}) {
+  told = '', finds = [], records = '', older = '', honesty = true, dressing = false } = {}) {
   let t = normQ(String(text ?? ''));
   const violations = [];
   let drop = false;
@@ -1177,7 +1196,7 @@ export function checkSpeech(text, { manifest = null, wall = false, facePresent =
   t = t.replace(/\s+([,.!?…])/g, '$1').replace(/^[\s,;:—–-]+/, '').replace(/\s{2,}/g, ' ').trim();
   if (t && /^[a-z]/.test(t) && /^[A-Z]/.test(String(text).trim())) t = t[0].toUpperCase() + t.slice(1);
   t = t.replace(/(^|[^\w'])i(?=$|[\s'’.,!?…])/g, '$1I');   // sentence case: a standalone "i" is "I" (Venice L55)
-  const claims = findClaims(t).map(c => ({ ...c, allowed: claimAllowed(c.key, { manifest, facePresent, notificationsOn, match: c.text, told, finds, records, older, sentence: c.sentence }) }));
+  const claims = findClaims(t).map(c => ({ ...c, allowed: claimAllowed(c.key, { manifest, facePresent, notificationsOn, match: c.text, told, finds, records, older, sentence: c.sentence, dressing }) }));
   for (const c of claims) {
     if (c.allowed) continue;
     if (honesty || HANDS_KEYS.has(c.key)) { violations.push({ kind: 'claim', match: c.text, claimKey: c.key, allowed: false }); drop = true; }

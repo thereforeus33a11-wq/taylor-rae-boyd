@@ -18,6 +18,7 @@
 <script type="module">
 // Loads the real rig from ../../../rig/ and the real body. Driven by tests/unit/body/rig.browser.mjs.
 //   ?view=face|bust|full|head   framing (same rects as the app, plus a tight head crop)
+//   ?manifest=URL               rig.json from another place (tests/unit/body/layers.browser.mjs: the test-only layers)
 //   window.H                    controls: manual stepping, a fake mouth signal, a fake face, frame log
 import { Rig } from '../../../js/rig.js';
 import { Body } from '../../../js/body.js';
@@ -26,7 +27,8 @@ const VIEWS = { face: [618, 180, 440, 420], bust: [470, 30, 780, 1050], full: [0
 const q = new URLSearchParams(location.search);
 const events = [];
 const bus = { emit(ev) { const e = { ts: Date.now(), ...ev }; events.push(e); return e; } };
-const rig = new Rig(document.getElementById('gl'), '../../../rig/');
+// ?manifest=URL loads rig.json from there (a test layer set); the plates and the rest still come from rig/
+const rig = new Rig(document.getElementById('gl'), '../../../rig/', q.get('manifest') ? { manifest: q.get('manifest') } : {});
 if (q.get('rawweights') === '0') rig.useRawWeights = false;   // the old 2D-canvas weight read, for comparison
 const H = window.H = { ready: false, error: null, events, frames: [], live: true, mouthOn: false, face: null, tag: '' };
 try {

@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RIG_SUBJECT } from '../../../js/config.js';
@@ -41,6 +42,15 @@ function named() {
   return [...new Set(out)];
 }
 
+// the files of rig.json "layers" (body atlases and face pieces), when it has them
+function layerFiles() {
+  const L = M.layers;
+  if (!L) return [];
+  return [...(L.atlases || []).map(a => a.file), ...Object.values(L.face || {}).filter(f => f && f.sprite).map(f => f.sprite),
+    ...Object.values(L.faceBase || {}).map(f => f.file)];
+}
+const md5 = (f) => createHash('md5').update(readFileSync(f)).digest('hex');
+
 const inside = (b, [x0, y0, x1, y1]) => b[0] >= x0 && b[1] >= y0 && b[2] <= x1 && b[3] <= y1 && b[0] < b[2] && b[1] < b[3];
 
 test('the shipped rig is his: subject taylor-him, the mark main.js checks before it draws a body', () => {
@@ -70,8 +80,59 @@ test('every file rig.json names is there, at the size the rig says', () => {
   const walk = (d, rel = '') => { for (const n of readdirSync(d)) { const p = path.join(d, n), r = rel ? `${rel}/${n}` : n;
     if (statSync(p).isDirectory()) walk(p, r); else all.push(r); } };
   walk(RIG);
-  const extra = all.filter(f => f !== 'rig.json' && !files.includes(f)).sort();
+  const lf = layerFiles();
+  const extra = all.filter(f => f !== 'rig.json' && !files.includes(f) && !lf.includes(f)).sort();
   assert.deepEqual(extra, ['plates/eye_region.png', ...Object.keys(M.closed).map(k => `plates/closed_${k}_open.png`)].sort());
+});
+
+// rig.json "layers" (js/rig.js _loadLayers checks the same in the browser and draws body.jpg when any of it fails)
+test('layers, when rig.json has them: cut from this body.jpg, every file there with its md5, tiles inside the frame', () => {
+  const L = M.layers;
+  if (!L) return;
+  assert.equal(L.v, 1);
+  assert.deepEqual(L.frame, M.size);
+  assert.equal(L.base.md5, md5(path.join(RIG, M.body || 'body.jpg')), 'the layers were cut from this body.jpg');
+  for (const a of L.atlases) {
+    assert.ok(existsSync(path.join(RIG, a.file)), a.file);
+    assert.equal(md5(path.join(RIG, a.file)), a.md5, a.file);
+    const sz = imageSize(path.join(RIG, a.file));
+    assert.deepEqual(sz, a.size, a.file);
+    assert.ok(sz[0] <= 2048 && sz[1] <= 2048, `${a.file}: 2048 at most each way (phones)`);
+  }
+  const T = L.tile || 32;
+  for (const [n, p] of Object.entries(L.parts)) {
+    if (p.slot) { assert.equal((p.tiles || []).length, 0, `${n} is a slot`); continue; }
+    for (const [ai, ax, ay, fx, fy] of p.tiles) {
+      const a = L.atlases[ai];
+      assert.ok(a && ax + T <= a.size[0] && ay + T <= a.size[1], `${n}: tile in atlas ${ai}`);
+      assert.ok(fx >= 0 && fy >= 0 && fx < M.size[0] && fy < M.size[1] && fx % T === 0 && fy % T === 0, `${n}: tile at ${fx},${fy}`);
+    }
+  }
+  for (const [k, u] of Object.entries(L.under || {})) {
+    assert.ok(['slot', 'built', 'passed'].includes(u.status), k);
+    for (const n of u.parts || []) assert.ok(L.parts[n], `${k}: ${n}`);
+  }
+  for (const [id, it] of Object.entries(L.items || {})) {
+    for (const n of [...(it.parts || []), ...Object.values(it.sides || {}).flat()]) assert.ok(L.parts[n], `${id}: ${n}`);
+    const rv = Array.isArray(it.reveals) ? it.reveals : Object.values(it.reveals || {}).flat();
+    for (const k of rv) assert.ok(L.under[k], `${id} reveals ${k}`);
+  }
+  for (const [id, f] of Object.entries(L.face || {})) {
+    assert.ok(existsSync(path.join(RIG, f.sprite)), f.sprite);
+    if (f.md5) assert.equal(md5(path.join(RIG, f.sprite)), f.md5, f.sprite);
+    for (const k of Object.keys(f.plates || {})) assert.ok(M.plates[k], `${id}: plate ${k}`);
+    for (const k of Object.keys(f.mouths || {})) assert.ok(M.mouths[k], `${id}: mouth ${k}`);
+  }
+  // the plates and mouths the face pieces are drawn over: each stands in for a picture rig.js loads, at its size
+  const pb = [M.plate_box[2] - M.plate_box[0], M.plate_box[3] - M.plate_box[1]];
+  const mb = [M.mouth_box[2] - M.mouth_box[0], M.mouth_box[3] - M.mouth_box[1]];
+  for (const [name, f] of Object.entries(L.faceBase || {})) {
+    assert.ok(named().includes(name), `faceBase ${name}`);
+    assert.ok(existsSync(path.join(RIG, f.file)), f.file);
+    assert.equal(md5(path.join(RIG, f.file)), f.md5, f.file);
+    assert.deepEqual(imageSize(path.join(RIG, f.file)), /^mouths\//.test(name) ? mb : pb, f.file);
+  }
+  if (L.faceBase) assert.ok(Object.keys(L.face || {}).length > 0, 'faceBase goes with the face pieces drawn over it');
 });
 
 test('the faces, blinks and mouths body.js asks for are all there', () => {

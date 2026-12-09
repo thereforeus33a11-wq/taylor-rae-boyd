@@ -24,7 +24,7 @@ export function seedHerEra(sc) {
     writeFileSync(p, text);
   }
 }
-const FENCED = ['/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people'];
+const FENCED = ['/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people', '/api/appearance'];
 // the build the page runs (js/config.js BUILD_ID): fenced POSTs carry it, as main.js does
 const BUILD_ID = /export const BUILD_ID = '([^']+)';/.exec(readFileSync(path.join(LIVE, 'js', 'config.js'), 'utf8'))[1];
 export const { MockBrain, sleep } = require('./mockbrain.js');
@@ -51,14 +51,16 @@ export function scratch(name) {
   return { dir, data: path.join(dir, 'data'), persona };
 }
 
-export async function startServer(name, { setup = true, grants = GRANTS, house = HOUSE, switches = null, before = null, seed = null } = {}) {
+// args: more serve.py options, or (sc) => options (e.g. ['--rig', folder] for another rig folder)
+export async function startServer(name, { setup = true, grants = GRANTS, house = HOUSE, switches = null, before = null, seed = null, args = [] } = {}) {
   const sc = scratch(name);
   if (seed) seed(sc);
   if (before) before(sc);
   const port = await freePort();
   const env = { ...process.env, PYTHONPYCACHEPREFIX: path.join(LIVE2, 'pycache') };
   delete env.VENICE_API_KEY;
-  const proc = spawn('python3', ['-B', path.join(LIVE, 'serve.py'), '--port', String(port), '--data', sc.data, '--persona', sc.persona],
+  const more = typeof args === 'function' ? args(sc) : args;
+  const proc = spawn('python3', ['-B', path.join(LIVE, 'serve.py'), '--port', String(port), '--data', sc.data, '--persona', sc.persona, ...more],
     { env, stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   proc.stderr.on('data', d => { err += d; if (err.length > 20000) err = err.slice(-10000); });

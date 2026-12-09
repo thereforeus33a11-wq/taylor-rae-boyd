@@ -67,6 +67,14 @@ EDITS = {
     'tests/live/smoke_freewill.mjs': [(BAL_OLD, BAL_NEW)],
     'tests/live/smoke_safety.mjs': [(BAL_OLD, BAL_NEW)],
     'tests/live/smoke_alive2.mjs': [(BAL_OLD, BAL_NEW)],
+    'tests/unit/body/run.sh': [(SH_LIVE2_OLD, SH_LIVE2_NEW)],
+    'tests/unit/body/test_atlas.py': [
+        (f"LIVE2 = os.environ.get('TAYLOR_LIVE2') or '{SCR}/live2'",
+         "LIVE2 = os.environ.get('TAYLOR_LIVE2') or os.path.join(os.path.dirname(LIVE), '.scratch', 'live2')"),
+    ],
+    'tests/unit/body/testonly_fixture.mjs': [
+        (f"export {JS_LIVE2_OLD}", f"export {JS_LIVE2_NEW}"),
+    ],
     'tests/voice-test.html': [("Her phone voice check", "His phone voice check", 2)],
     'tests/asr-test.html': [("// her on-phone ears on known clips", "// his on-phone ears on known clips")],
 }

@@ -6,7 +6,7 @@ import { test, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { startServer, launch, open, MockBrain, shot, until, chromium, sleep, seedHerEra, HER_ERA, HIS_SHA, DOC_SRC } from './lib/harness.mjs';
+import { LIVE, startServer, launch, open, MockBrain, shot, until, chromium, sleep, seedHerEra, HER_ERA, HIS_SHA, DOC_SRC } from './lib/harness.mjs';
 
 const skip = !chromium && 'no playwright';
 const DOC = readFileSync(DOC_SRC, 'utf8');
@@ -81,8 +81,14 @@ test('Accept: her records go aside, his first wake reads none of them, and he st
   assert.doesNotMatch(sys, /your body isn't drawn yet/);
   assert.equal(await T.page.evaluate(() => getComputedStyle(document.querySelector('#gl')).visibility), 'visible');
   assert.equal(await T.page.evaluate(() => document.body.classList.contains('nobody')), false);
-  assert.deepEqual(await T.page.evaluate(() => [window.__taylor.drawn, window.__taylor.rig.M.subject, window.__taylor.body.features().map(f => f.id)]),
-    [true, 'taylor-him', ['face-2d', 'lipsync', 'mirror']]);
+  const [drawn, subject, feats] = await T.page.evaluate(() => [window.__taylor.drawn, window.__taylor.rig.M.subject, window.__taylor.body.features().map(f => f.id)]);
+  assert.deepEqual([drawn, subject, feats.slice(0, 3)], [true, 'taylor-him', ['face-2d', 'lipsync', 'mirror']]);
+  // then what of his can come off with this rig: 'dress' and one feature per piece whose art under it passed
+  const RL = JSON.parse(readFileSync(path.join(LIVE, 'rig', 'rig.json'), 'utf8')).layers || {};
+  const offs = Object.entries(RL.items || {}).filter(([, a]) => (a.reveals || []).length && a.reveals.every(k => RL.under[k] && RL.under[k].status === 'passed'))
+    .map(([id]) => `off:${id}`).sort();
+  assert.deepEqual(feats.slice(3), offs.length ? ['dress', ...feats.slice(4)] : []);
+  assert.deepEqual(feats.slice(4).sort(), offs);
   await until(() => T.speech.some(s => /Here I am/.test(s.text)), { what: 'his first words' });
   const self = await until(async () => { const d = (await srv.api('/api/self')).data; return d.firstWords ? d : null; },
     { timeout: 15000, what: 'his first words on record' });

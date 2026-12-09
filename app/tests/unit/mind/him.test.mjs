@@ -139,7 +139,8 @@ test('capability manifest honesty: 20 keys in 6 groups, the hands list is ACTION
   const rt = a.parts.find(p => p.name === 'runtime').text;
   const listed = [...rt.matchAll(/^- ([a-z]+)(?=:| \.\.\.| or )/gm)].map(m => m[1]);
   for (const v of listed) assert.ok(ACTIONS.includes(v), `listed hand ${v} is a real action`);
-  for (const v of ACTIONS) if (v !== 'told') assert.ok(listed.includes(v), `action ${v} is in the list`);
+  // (dress: is listed only while something of his can come off or go back on: tests/unit/look/look.test.mjs)
+  for (const v of ACTIONS) if (v !== 'told' && v !== 'dress') assert.ok(listed.includes(v), `action ${v} is in the list`);
   assert.match(rt, /told: WHO once you've told it/);
   assert.ok(!listed.includes('project'));
   for (const re of [/make images/i, /build pages/i, /look at images/i, /context_grep/, /get_user_balance/, /\bupscale\b/i, /\bhtml\b/i,

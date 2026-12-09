@@ -496,13 +496,14 @@ export function houseDiff(prev, next, at = Date.now()) {
 // 5 min (Termux:API battery, if installed); no EventSource -> no pushes from the server.
 
 export class PhoneSenses {
-  constructor(bus, { house = null, onHouse = () => {}, onForget = null, onKid = () => {}, onPeople = () => {}, base = '', win, doc, nav, EventSourceImpl, fetchImpl,
+  constructor(bus, { house = null, onHouse = () => {}, onForget = null, onKid = () => {}, onPeople = () => {}, onAppearance = () => {}, base = '', win, doc, nav, EventSourceImpl, fetchImpl,
     now = () => Date.now(), tickMs = 30000, phonePollMs = 5 * MIN } = {}) {
     this.bus = bus;
     this.house = typeof house === 'function' ? house : () => house;
     this.onHouse = onHouse;
     this.onKid = onKid;   // the server stepped him away (the fixed line): { until }
     this.onPeople = onPeople;   // the owner changed people.json (the guest toggle, That wasn't me): { what, rev }
+    this.onAppearance = onAppearance;   // a page of his changed what he has on: { rev, state, entry, by }
     // the server says the owner cleared his records (maybe from another tab): the page must drop what it holds.
     // Default: tell him (house.forget on the bus); the page wires its own clean-up here.
     this.onForget = onForget || ((d) => this.bus.emit({ source: 'house', kind: 'house.forget', data: { scope: d.scope, id: d.id || null, by: 'owner' } }));
@@ -571,6 +572,7 @@ export class PhoneSenses {
           if (d && (d.scope === 'person' || d.scope === 'all' || (d.scope === 'one' && typeof d.id === 'string'))) { try { this.onForget(d); } catch (err) { console.warn(err); } }
         });
         es.addEventListener('people', (e) => { const d = parse(e); if (d) { try { this.onPeople(d); } catch (err) { console.warn(err); } } });
+        es.addEventListener('appearance', (e) => { const d = parse(e); if (d) { try { this.onAppearance(d); } catch (err) { console.warn(err); } } });
         es.addEventListener('kid', (e) => {
           const d = parse(e);
           if (d && Number.isFinite(d.until)) { try { this.onKid(d); } catch (err) { console.warn(err); } }

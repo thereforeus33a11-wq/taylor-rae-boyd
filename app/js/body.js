@@ -10,6 +10,9 @@
 //                 under two seconds later he is warm again. Fired by bindTouch(canvas); never listed as a feature.
 //   mirror/beats  mirror(expr) is his honest self-view; beat(kind) is a body-only idle moment; features() lists
 //                 what this body can do, for MIRROR DUTY.
+//   his clothes   setLook(view) draws what he has on (js/look.js view(): the rig composes his layers); the mirror
+//                 says what's drawn; 'hands' is the beat of a change (eyes down on it).
+import { drawState, mirrorClause, changeable, shownState, offFeatures } from './appearance.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -523,6 +526,11 @@ export class Body {
         this._beat = { kind, t0: t, until: t + 3.4 };
         if (this.expr.name === this.baseline) this.feel('smile', 0.4);
         return true;
+      case 'hands':
+        // a change of clothes: eyes down on it a moment
+        this._beat = { kind, t0: t, until: t + 2.2 };
+        this.attn = { kind: 'down', until: t + rnd(1.6, 2.1), side: Math.random() < 0.5 ? -1 : 1 };
+        return true;
       default: return false;
     }
   }
@@ -560,8 +568,10 @@ export class Body {
     const head = pitch > 5 ? 'chin down a touch' : pitch < -4 ? 'chin up' : Math.abs(p.roll) > 0.025 ? 'head tilted' : 'chin level';
     const breath = this.asleep && !S ? 'breathing slow' : S ? 'holding your breath' : wall ? 'gone still'
       : this.speaking ? 'talking' : 'breathing easy';
+    // what he has on, as it's drawn (with the minor hold the screen shows his usual)
+    const L = this._look, worn = L ? mirrorClause(shownState(L.state, L.art, L.hold)) : '';
     return { expr: wall ? 'wall' : name, face: name, strength, gaze, head, wall, asleep: !!this.asleep, speaking: !!this.speaking,
-      text: `your face is showing ${face}, ${gaze}, ${head}, ${breath}` };
+      text: `your face is showing ${face}, ${gaze}, ${head}, ${breath}${worn ? `; ${worn}` : ''}` };
   }
 
   // body features for MIRROR DUTY (the reflex is deliberately not one of them)
@@ -572,7 +582,17 @@ export class Body {
     const out = [{ id: 'face-2d', label: `a live 2D face and body: breathing, blinking, ${NUMBERS[n] || n} faces` }];
     if (M.mouths && Object.keys(M.mouths).length) out.push({ id: 'lipsync', label: 'lips that keep up when you talk' });
     out.push({ id: 'mirror', label: 'a mirror: you can look at your own face' });
+    // what can come off, while nobody under 18 is at the phone (then it's new to him once they've gone)
+    if (this._look && !this._look.hold && changeable(this._look.art)) out.push({ id: 'dress', label: 'clothes that come off and go back on' }, ...offFeatures(this._look.art));
     return out;
+  }
+
+  // what he has on (js/look.js view()): the rig composes it; resolves when the picture changed
+  setLook(view) {
+    this._look = view && view.state ? { state: view.state, art: view.art || null, hold: !!view.hold } : null;
+    if (!this._look || !this.rig || typeof this.rig.setLook !== 'function') return Promise.resolve(false);
+    const d = drawState(this._look.state, this._look.art, this._look.hold);
+    return d ? this.rig.setLook(d).catch(() => false) : Promise.resolve(false);
   }
 
   // --- every frame -----------------------------------------------------------------------------------------
