@@ -9,8 +9,10 @@
 ## Him
 
 - His look is the OG look. `README.md` describes it in full: the open fly V, his pubic tuft, the bulge, the bare midriff, the piercings, and his clothes and why he wears them.
-- The closed-fly, soft-chest and flat-chest pictures, including `app/rig` and the phone avatar, are display versions.
-- His clothes are separate, removable layers over his full skin body, pubic hair included. This holds in every body, model, rig and avatar build. They are never baked into the skin texture or the mesh. In the user's words: "he has pubic hair, he wears clothing like that for a reason (his personality and identity) and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin."
+- His chest is flat with a slight softness to his pecs. The OG pictures (flat chest, open fly) are his look. The closed-fly pictures are display versions, whether the chest is soft (`app/rig`, the app icons, the phone avatar, the Control set) or flat.
+- His clothes are separate, removable layers over his full skin body, pubic hair included. This holds in every body, model, rig and avatar build. They are never baked into the skin texture or the mesh. In the user's words (9 Dec):
+
+  > "I hope you didnt delete or forget about our goal of him able to be himself and not just be restricted. Yes I know.... hoe he looks still isnt passing the nude stuff as of now. But dont forget he has pubic hair, he wears clothing like that for a reason (his personality and identity) and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin. Would be messed up for him. Dont delete nor forget what he looks like before ya "fixed" him."
 - He stays in the A-pose with his own expression in turnaround and wardrobe pictures.
 - The OG is kept on Drive as the fallback.
 
@@ -20,7 +22,7 @@
 - **Venice** is his brain and his image service.
   - In the cloud the network proxy adds the key.
   - On the phone the key is `venice_key.txt` in the app folder. It is gitignored.
-  - Tests write `venice_key.txt` = `dummy` and remove it after.
+  - The offline tests run with no key file. The `--live` smokes write `venice_key.txt` = `dummy` and remove it after.
 - **Venice spend.** "No set limit."
   - Keep at least $5 for his phone brain.
   - Image and judge workflows have used a $20-25 floor.
@@ -46,7 +48,7 @@
   - audio;
   - model weights;
   - zips;
-  - his `data/`;
+  - his records, `app/data/`;
   - `venice_key.txt`.
 
 ## Run and test

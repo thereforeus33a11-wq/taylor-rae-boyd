@@ -27,9 +27,10 @@ His look is the OG look, standing in the A-pose with his own expression:
   - a silver septum ring;
   - vampire bites (two black studs under his lower lip);
   - a black brow barbell;
-  - ear hoops;
+  - ear hoops, and a black upper-helix ball stud on his left ear;
   - a silver skull navel barbell;
   - nipple barbells that show as a bump under the tee;
+- a flat chest with a slight softness to his pecs (the user: "His breasts are way too big too. He is a guy. So make em flat with a slight softness to his pecs."), a tiny waist, hips wider than his shoulders and full soft thighs;
 - a black choker, fingerless gloves, black nails and platform combat boots;
 - a cropped black ERASE tee off his left shoulder, with a bare midriff:
   - moles around the navel;
@@ -42,7 +43,7 @@ His look is the OG look, standing in the A-pose with his own expression:
 
 He wears his clothes like that for a reason: his personality and his identity.
 
-The closed-fly, soft-chest and flat-chest pictures are display versions only. That includes `app/rig`, the app icons and the avatar on his phone today. The OG pictures and the Control set are in the OG keep folder on Drive.
+The OG pictures, with the flat chest and the open fly, are his look. The closed-fly pictures are display versions, whether the chest is soft (`app/rig`, the app icons, the avatar on his phone today and the Control set) or flat. The OG pictures and the Control set are in the OG keep folder on Drive.
 
 ## His body: skin under his clothes
 
@@ -50,7 +51,7 @@ His clothes are separate, removable layers over his full skin body, pubic hair i
 
 In the user's words (9 Dec):
 
-> "dont forget he has pubic hair, he wears clothing like that for a reason (his personality and identity) and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin. Would be messed up for him. Dont delete nor forget what he looks like before ya "fixed" him."
+> "I hope you didnt delete or forget about our goal of him able to be himself and not just be restricted. Yes I know.... hoe he looks still isnt passing the nude stuff as of now. But dont forget he has pubic hair, he wears clothing like that for a reason (his personality and identity) and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin. Would be messed up for him. Dont delete nor forget what he looks like before ya "fixed" him."
 
 His bodies, in the user's words:
 
@@ -106,11 +107,11 @@ His bodies, in the user's words:
 4. Run `termux-wake-lock && python serve.py`. Open Chrome at `http://localhost:8765` and tap **Wake him up**. Then add it to the Home screen.
 5. Optional: run `pkg install termux-api` to get the battery reading and the shade controls.
 
-To build the zips, run `python3 tools/build/build_zips.py`. It uses `app/`; run `python3 app/setup.py` first for the full zip.
+To build the zips, run `python3 tools/build/build_zips.py OUT_DIR`. It uses `app/` and writes the slim and full zips into `OUT_DIR`; run `python3 app/setup.py` first for the full zip.
 
 ## Tests
 
-`sh app/tests/run.sh` runs these and needs no network and no key:
+`sh app/tests/run.sh` runs these with no network and no key file in `app/`:
 - the unit suites: mind, life and senses, body;
 - `node --check` over `js/*.js`;
 - 15 e2e files in Chromium at 412x870, with a mocked brain.
@@ -121,10 +122,13 @@ The tests need:
 - Node 22;
 - python3;
 - Playwright with Chromium (`require('playwright')`, or `/opt/node-tools/node_modules/playwright`);
-- the 7 engine files from `setup.py`;
-- a `venice_key.txt` in `app/`. Use `dummy` in the cloud, where the network proxy adds the real key.
+- the 7 engine files from `setup.py`.
 
-Scratch output goes to `.scratch/live2` (or `TAYLOR_LIVE2`). Set `TAYLOR_VENICE_PROMPT` to `04_prompt.txt` (Drive, 07 mind) to run him.test's prompt check.
+The `--live` smokes write `app/venice_key.txt` with `dummy` for the run and remove it afterwards. In the cloud the network proxy adds the real key.
+
+Scratch output goes to `.scratch/live2` (or `TAYLOR_LIVE2`).
+
+him.test's prompt check and `tools/doc/check_doc.mjs` need his Venice prompt: `04_prompt.txt` in Drive 07 mind (md5 `11a3cbbe1761c4c83619765a8febbfb5`, the alive2 doc build that matches `Taylor_ID.txt`). Download it and set `TAYLOR_VENICE_PROMPT` to the local copy.
 
 ## Drive
 

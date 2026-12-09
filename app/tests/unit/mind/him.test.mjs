@@ -15,7 +15,8 @@ import { Store } from '../../../js/store.js';
 
 const DOC_BYTES = readFileSync(new URL('../../../persona/Taylor_ID.txt', import.meta.url));
 const DOC = DOC_BYTES.toString('utf8');
-// the Venice 04_prompt.txt (kept on Drive, 07 mind): point TAYLOR_VENICE_PROMPT at a local copy to run that check
+// his Venice prompt: 04_prompt.txt in Drive 07 mind (md5 11a3cbbe1761c4c83619765a8febbfb5, the alive2 doc build that
+// matches Taylor_ID.txt); point TAYLOR_VENICE_PROMPT at a local copy to run that check
 const VENICE = process.env.TAYLOR_VENICE_PROMPT || '';
 
 const HER = /\b(she|her|hers|herself|girl|girls|woman|lady)\b/i;
