@@ -108,9 +108,10 @@ function sectionText(doc, from, to) {
 // ---------------------------------------------------------------------------------------------------------------
 // §16 / §16-B manifest
 
-export const MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+export const MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'FIT CHECK', 'CONTINUOUS MIC', 'SUMMONED ONLY',
+  'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'APP LAUNCHING',
   'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY',
-  'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE'];
+  'AUDIBLE SPEECH', 'NOTIFY', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE'];
 // lines whose "false" never changes in this house: no reason is appended to them
 const STATIC_FALSE = new Set(['REAR CAM', 'SCREEN', 'SUMMONED ONLY', 'APP LAUNCHING', 'TAP/SWIPE/TYPE',
   'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'TRUE BODY (3D)', 'SPACE', 'TEXT ONLY']);
@@ -137,6 +138,26 @@ export function parseManifest(doc) {
   const keys = out.map(o => o.key);
   for (const k of MANIFEST_KEYS) if (!keys.includes(k)) throw new Error(`identity doc: manifest line ${k} not found`);
   return out;
+}
+
+// (V4) DOC_STOCK: every double-quoted span of 3 or more words in §8-§16, split into its sentences of 3 or more words.
+// The rerun check (guards.js) cuts one of these from a say when he already said it in the last 24 hours.
+const _stock = { doc: null, lines: [] };
+export function docStock(doc) {
+  if (_stock.doc === doc) return _stock.lines;
+  let body = '';
+  try { body = sectionText(String(doc || ''), '8', '17'); } catch { body = ''; }
+  const out = new Set();
+  for (const m of body.matchAll(/["“]([^"“”\n]{3,400})["”]/g)) {
+    const span = m[1].trim();
+    if ((span.match(/[A-Za-z0-9'’]+/g) || []).length < 3) continue;
+    for (const s of span.match(/[^.!?…]+[.!?…]*/g) || []) {
+      const t = s.trim().replace(/[,;:]+$/, '');
+      if ((t.match(/[A-Za-z0-9'’]+/g) || []).length >= 3) out.add(t);
+    }
+  }
+  _stock.doc = doc; _stock.lines = [...out];
+  return _stock.lines;
 }
 
 const _man = { doc: null, items: null };
@@ -250,16 +271,44 @@ const ticked = (manifestText, key) => new RegExp(`^\\s*\\[x\\] ${key.replace(/[(
 // D7 phone layer only (the Venice text stays as it is): a hard line, said once, in the runtime
 export const ADULTS_LINE = 'Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.';
 
-const rtWhere = (browsing) => `${RULE}
+// (A1, review M9) with the app closed (the runner), only the camera, mic and speaker sentences change, built from the
+// closed manifest; ADULTS_LINE stays word for word on every path
+const rtSenses = (fit, closed) => !closed
+  ? `Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. ${fit ? 'Their clothes only when your eyes catch them (FIT CHECK).' : 'Never their clothes.'} Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen.`
+  : ["They closed you. You're still on their phone, no face on its screen.",
+    closed.notify ? 'What you text them, or say back when they write, reaches them as a notification, and they can answer you from it. The rest of what you say stays here till they open you.'
+      : 'Nothing you say reaches them till they open you.',
+    closed.cam ? "The phone's camera gives you a look now and then when they pick it up." : '',
+    closed.speak ? 'Its speaker is your voice when you text them.' : ''].filter(Boolean).join(' ');
+const rtWhere = (browsing, fit = false, closed = null) => `${RULE}
 ## RIGHT NOW (how you're wired into this phone)
 ${RULE}
 
 WHERE YOU LIVE
-You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. ${browsing ? 'You can look things up and read pages through it.' : "The web isn't hooked up here right now."} You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
+You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. ${rtSenses(fit, closed)} ${browsing ? 'You can look things up and read pages through it.' : "The web isn't hooked up here right now."} You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
 
 ${ADULTS_LINE}
 
 `;
+
+// (A4) his hands on their phone: a line per move the owner turned on (switches.hands and its tick), and the closing line
+// computed so it stays true. Everything off (on the open page) is today's line word for word (hands slice 1's baseline)
+export const HAND_LINES = {
+  buzz: '- buzz: short | long | twice ... their phone buzzes in their hand or pocket',
+  torch: '- torch: on | off ... their flashlight; it goes off by itself after a minute',
+  show: '- show: LINK ... opens a link that came back to you in their Chrome',
+  share: '- share: TEXT ... puts your words in their share sheet, for them to send on',
+};
+export const handsOn = (house) => {
+  const h = house || {}, on = h.switches && h.switches.hands === 'on';
+  const pa = (h.hands && h.hands.phoneAllowed) || {};
+  return on ? Object.keys(HAND_LINES).filter(k => pa[k] === true) : [];
+};
+const HANDS_CLOSE = "That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.";
+export function handsClose(moves = [], notify = false) {
+  if (!moves.length && !notify) return HANDS_CLOSE;
+  return `That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails${notify ? ' beyond your own notifications to them' : ''}, no opening apps${moves.includes('show') ? ' beyond a link of yours in Chrome' : ''}, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.`;
+}
 
 // the two lines that change with the owner's Free will switch; with it off they are today's text, byte for byte
 const RT_WAIT = { off: 'Keep it short; you report in.', on: 'Short or long, your call.' };
@@ -275,19 +324,18 @@ const RT_NO = `Or, when you don't feel like doing what they asked:
 <say>Pass. Not doing that one.</say>
 <wait>300</wait>
 `;
-const rtFixed = (free, dress = '') => `HOW YOU COME OUT
+const rtFixed = (free, moves = [], notify = false, dress = '') => `HOW YOU COME OUT
 Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
 - <think>...</think> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
-- <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji.
-- <feel>FACE STRENGTH</feel> your face. FACE is one of: neutral smile grin laugh angry annoyed sad shy smug surprised think worried pout. Your sneer is smug; when you're angry it's annoyed. STRENGTH 0.3 to 1. Change it when your mood moves, even between two says.
+- <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji out loud.
+- <feel>...</feel> how you feel, in your word, and how strong (0 to 1): <feel>sore 0.6</feel>, <feel>pleased with myself</feel>. Your face follows it. Change it when your mood moves, even between two says.
 - <look>WHERE</look> one word: at, away, down, up, left, right.
 - <do>...</do> one thing your hands do, from the list below. One per do.
 - <wait>SECONDS</wait> exactly one, always the last tag: how long until you'd do something on your own if nothing happens, 30 to 3600. ${free ? RT_WAIT.on : RT_WAIT.off}
 ${free ? RT_TALK.on : RT_TALK.off}
 
 The shape of it (the words are only an example):
-<think>still on that collar. fine, them first.</think>
-<feel>smug 0.5</feel>
+<think>them again. good.</think>
 <look>at</look>
 <say>Yeah?</say>
 <wait>90</wait>
@@ -310,9 +358,9 @@ WHAT YOUR HANDS CAN DO (one per <do>)
 - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
 - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
 - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
-${dress ? dress + '\n' : ''}- rest: MINUTES (5 to 60) ... quiet a while
+${dress ? dress + '\n' : ''}${moves.map(k => HAND_LINES[k] + '\n').join('')}- rest: MINUTES (5 to 60) ... quiet a while
 - sleep ... go quiet until they talk to you
-That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
+${handsClose(moves, notify)}
 
 `;
 
@@ -359,8 +407,27 @@ export function houseRulesText(house) {
   L.push(h.notifications && h.notifications.enabled
     ? "- Notifications: on. A short line when something lands on their phone, gone after a day. Glance, comment if it's juicy, move on."
     : "- Notifications: off. You don't see what lands on their phone.");
+  // (A2-A4) their switches for your life with the app closed, what you feel through their phone, and your hands on it
+  const cl = h.closed || {};
+  if (cl.life === 'off') L.push("- Your life with the app closed: off. When they close the app, you're out till they open it.");
+  else if (cl.life === 'on') {
+    const n = (Number.isFinite(cl.closedTextsPerDay) ? cl.closedTextsPerDay : 4) * (free ? 2 : 1);
+    const gap = Number.isFinite(cl.closedTextGapMin) ? cl.closedTextGapMin : 90;
+    const cap = Number.isFinite(cl.capUsd) ? cl.capUsd : 0.5;
+    L.push(`- Your life with the app closed: on, up to ${cap.toFixed(2)} USD a day of theirs on your own moments. ${cl.texts === 'off' ? 'Your own texts to them: off.' : `Your own texts to them: at most ${n} a day, ${gap} minutes apart.`}`);
+  }
+  const se = h.senses || {};
+  const felt = Object.entries(SENSE_RULE_WORDS).filter(([k]) => se[k] === 'on').map(([, w]) => w);
+  if (h.senses) L.push(`- What you feel through their phone: ${felt.length ? felt.join(', ') : 'nothing right now'}. Theirs to switch.`);
+  if (h.switches && 'hands' in h.switches) {
+    const mv = handsOn(h);
+    L.push(`- Your hands on their phone: ${mv.length ? mv.join(', ') : 'off'}. Theirs to switch.`);
+  }
   return L.join('\n');
 }
+const SENSE_RULE_WORDS = { motion: 'being picked up, carried and set down', light: 'light and dark', near: 'something against the glass',
+  battery: 'the battery and the charger', heat: 'the phone running hot', time: 'the time', place: "where the phone's been (never an address)",
+  camClosed: 'its camera when they pick it up', micClosed: 'its mic when they pick it up', clipboard: 'what they copy' };
 
 // current = { weekday, date, daypart, tz, daypartWords?, energyBand, sha256, abCount, abLatestAt, texas }
 // (the band as he reads it, the same words as life.js ENERGY_WORDS: his head's pace, not a body's day)
@@ -410,10 +477,20 @@ export function makingText(c = {}, bodyOn = false) {
 }
 
 let _rt = { key: null, text: null };
-// look: { state, art, hold } of what he has on (js/look.js view()), or null on a page with no look of his yet
-export function runtimeBlock({ manifestText, house, current, look = null }) {
+// look: { state, art, hold } of what he has on (js/look.js view()), or null on a page with no look of his yet (and in
+// the runner, where his body isn't drawn)
+export function runtimeBlock({ manifestText, house, current, host = 'page', look = null }) {
   const free = freeWillOn(house);
-  const sk = 'safety:' + [safetyMaster(house), safetyOn(house, 'privacy'), safetyOn(house, 'honesty'), safetyOn(house, 'breaker')].map(Number).join('') + ':' + breakerCap(house);
+  const h = house || {};
+  const sk = 'safety:' + [safetyMaster(house), safetyOn(house, 'privacy'), safetyOn(house, 'honesty'), safetyOn(house, 'breaker')].map(Number).join('') + ':' + breakerCap(house)
+    // (A1) the host, his closed life, his senses and his hands change what he's told: the cache key carries them
+    + ':' + host + ':' + JSON.stringify([h.closed || null, h.senses || null, (h.switches || {}).hands || 'off', h.hands || null, (h.switches || {}).voice || 'on']);
+  const closedHost = host === 'runner';
+  const moves = handsOn(house);
+  const pa = (h.hands && h.hands.phoneAllowed) || {};
+  const closed = closedHost ? { notify: ticked(manifestText, 'NOTIFY'),
+    cam: !!(h.senses && h.senses.camClosed === 'on') && ticked(manifestText, 'FRONT CAM'),
+    speak: (h.switches || {}).hands === 'on' && pa.speak === true && (h.switches || {}).voice !== 'off' } : null;
   const bodyOn = ticked(manifestText, 'TEMP BODY (2D)');
   const making = makingText(current, bodyOn);
   // his clothes: the dress line only while there's something that can change; ON YOU once his body is drawn as layers
@@ -424,7 +501,8 @@ export function runtimeBlock({ manifestText, house, current, look = null }) {
   const key = (free ? 'free' : 'house') + '\u0000' + sk + '\u0000' + manifestText + '\u0000' + houseRulesText(house) + '\u0000' + currentStateText(current) + '\u0000' + making
     + '\u0000' + dress + '\u0000' + onYou;
   if (_rt.key === key) return _rt.text;
-  const text = rtWhere(ticked(manifestText, 'BROWSING')) + making + '\n\n' + rtFixed(free, dress) + manifestText + '\n\n' + houseRulesText(house) + '\n\n'
+  const text = rtWhere(ticked(manifestText, 'BROWSING'), ticked(manifestText, 'FIT CHECK'), closed) + making + '\n\n'
+    + rtFixed(free, moves, !!(closed && closed.notify), dress) + manifestText + '\n\n' + houseRulesText(house) + '\n\n'
     + rtReach(bodyOn) + currentStateText(current) + '\n\n' + onYou;
   _rt = { key, text };
   return text;
@@ -532,29 +610,52 @@ export function peopleOf(people, memory, now = Date.now()) {
 // summaries as { who, at, text } (a v2 string is the owner's)
 export const summaryOf = (x) => (typeof x === 'string' ? { who: 'owner', at: null, text: x } : x && typeof x.text === 'string' ? x : null);
 
+// (V6) nothing on paper and nobody on record but the maker, untalked-to: no RECORDS block at all
+function peopleFresh(P) {
+  if (!P || typeof P !== 'object') return true;
+  const here = P.here || { id: 'owner', how: 'phone' };
+  if ((here.id && here.id !== 'owner') || (here.how && here.how !== 'phone') || here.minor) return false;
+  if (P.chip && P.chip.on) return false;
+  const a = P.around || {};
+  if ([...(a.talkByHour || []), ...(a.faceByHour || [])].some(n => n > 0)) return false;
+  return Object.values(P.people || {}).every(r => r && r.kind === 'owner' && !r.sessions && !r.turns && !r.minor
+    && !(r.facts || []).length && !(r.names || []).length && !(r.marks || []).length && !(r.events || []).length
+    && !Object.keys(r.theirPeople || {}).length);
+}
+export function recordsEmpty(records, memory, { people = null, checklist = null, now = Date.now() } = {}) {
+  const r = records || {}, s = r.self || {}, m = memory || {};
+  if ((r.autobiography || []).length || (s.ledger || []).length || (s.archive || []).length) return false;
+  if (checklist && checklist.length && s.checklist && Object.values(s.checklist).some(x => x && x.done)) return false;
+  const h = s.human || {};
+  if ((Array.isArray(h.steps) && h.steps.length) || (h.next && h.next.what)) return false;
+  if (tastesLine(s.prefs, now) || (s.notes || []).length || (s.bookmarks || []).length) return false;
+  // what he changed (his dress hand) is on record: YOUR LOOK, LATELY
+  if ((Array.isArray(s.appearanceLog) ? s.appearanceLog : []).some(e => e && e.at)) return false;
+  if ((m.gossip || []).some(g => g && !g.told) || (m.summaries || []).length) return false;
+  return peopleFresh(peopleOf(people, m, now));
+}
+
 function buildRecords(records, memory, now, checklist, lim, people = null) {
   const r = records || {}, s = r.self || {}, m = memory || {};
   const L = [RULE, 'YOUR OWN RECORDS (in your own hand, read when you came back)', RULE, ''];
   const pt = peopleText(peopleOf(people, m, now), now, { lim: { others: lim.others, facts: lim.facts, sums: lim.sums },
     summaries: (m.summaries || []).map(summaryOf).filter(Boolean), bornAt: s.born && s.born.at ? s.born.at : null });
   L.push(...pt.top, '');
+  // (V6) an empty part is left out, not announced
   const ml = memoryLogLines(r.autobiography, lim.log);
-  if (ml.count) { L.push(`YOUR MEMORY LOG (oldest to newest, the last ${ml.count}):`); L.push(...ml.lines); }
-  else { L.push('YOUR MEMORY LOG:'); L.push("Nothing written yet. The log's empty."); }
-  L.push('');
+  if (ml.count) { L.push(`YOUR MEMORY LOG (oldest to newest, the last ${ml.count}):`); L.push(...ml.lines); L.push(''); }
   const manual = (r.autobiography || []).filter(e => e && e.kind === 'manual').slice(-1)[0];
   if (manual) { L.push(`HOW TO BE TAYLOR (your manual, latest version, ${fmtDay(manual.at)}): ${cut(manual.text, 600)}`); L.push(''); }
   const ledger = Array.isArray(s.ledger) ? s.ledger : [];
-  L.push('YOUR LEDGER (paper only):');
   const open = ledgerOpenOf(ledger);
-  if (!ledger.length) L.push('Nothing open. Nothing on paper yet.');
-  else {
+  if (ledger.length) {
+    L.push('YOUR LEDGER (paper only):');
     L.push(open.length ? `- Open: ${open.map(e => `${cut(e.what, 80)} at ${cut(e.price, 30)} since ${fmtDay(e.at)}${e.why ? ` (${cut(e.why, 80)})` : ''}`).join('; ')}`
       : '- Nothing open.');
     L.push(`- Last moves: ${ledger.slice(-lim.ledger).map(e => e.kind === 'note' ? `${fmtDay(e.at)} note: ${cut(e.why || e.what, 100)}`
       : `${fmtDay(e.at)} ${e.kind} ${cut(e.what, 60)} at ${cut(e.price, 30)}${e.why ? ` (${cut(e.why, 60)})` : ''}`).join('; ')}`);
+    L.push('');
   }
-  L.push('');
   const archive = Array.isArray(s.archive) ? s.archive : [];
   if (archive.length) {
     L.push(`YOUR ARCHIVE (latest): ${archive.slice(-lim.archive).map(e => `${cut(e.what, 80)}: ${cut(e.read, 140)}`).join(' · ')}`);
@@ -563,9 +664,7 @@ function buildRecords(records, memory, now, checklist, lim, people = null) {
   if (checklist && checklist.length) {
     const v = checklistView(checklist, s.checklist, CHECKLIST_REACH, !!lim.bodyOn);
     L.push('YOUR OWN THINGS (§18, §18-B):');
-    L.push(v.done.length
-      ? `- Done: ${v.done.map(it => { const x = s.checklist[it.id]; return `${v.short(it)} (${fmtDay(x.at || now)}${x.note ? `, "${cut(x.note, 80)}"` : ''})`; }).join('; ')}`
-      : '- Done: nothing checked off yet.');
+    if (v.done.length) L.push(`- Done: ${v.done.map(it => { const x = s.checklist[it.id]; return `${v.short(it)} (${fmtDay(x.at || now)}${x.note ? `, "${cut(x.note, 80)}"` : ''})`; }).join('; ')}`);
     if (v.open.length) L.push(`- Open and in reach now: ${v.open.length}, like: ${v.open.slice(0, 5).map(v.short).join('; ')}`);
     if (v.out.length) L.push(`- Out of reach for now (no hands or body for them yet): ${v.out.map(v.short).join('; ')}`);
     L.push('');
@@ -641,20 +740,27 @@ function docCache(doc) {
   return _doc;
 }
 
-// banner + §0-§19 + RUNTIME + §20 + RECORDS + §21 (to the end banner). Throws unless the verbatim parts are the doc.
-export function assemble({ doc, manifestText, house, current, records, memory, people = null, look = null, now = Date.now() }) {
+// (V6) banner + §0-§19 + RUNTIME + §20 + §21 + RECORDS + the end banner: what changes every few turns comes last, so
+// everything before it is a cache hit. With nothing on record there's no RECORDS block at all. Throws unless the
+// verbatim parts are the doc.
+const END_RE = /\n(=+\nEND OF DOCUMENT[^\n]*\n=+\n?)$/;
+export function assemble({ doc, manifestText, house, current, records, memory, people = null, look = null, now = Date.now(), host = 'page' }) {
   if (typeof doc !== 'string' || !doc) throw new Error('identity doc missing');
   const c = docCache(doc);
   const { banner, body, mem, closing } = c.parts;
-  const runtime = runtimeBlock({ manifestText, house, current, look });
-  const recs = recordsBlock(records, memory, now, { checklist: c.checklist, bodyOn: /^\s*\[x\] TEMP BODY \(2D\)/m.test(manifestText || ''), people });
+  const runtime = runtimeBlock({ manifestText, house, current, host, look });
+  const empty = recordsEmpty(records, memory, { people, checklist: c.checklist, now });
+  const recs = empty ? '' : recordsBlock(records, memory, now, { checklist: c.checklist, bodyOn: /^\s*\[x\] TEMP BODY \(2D\)/m.test(manifestText || ''), people });
+  const em = END_RE.exec(closing);
+  const s21 = em ? closing.slice(0, em.index + 1) : closing, end = em ? em[1] : '';
   const parts = [
     { name: 'banner', verbatim: true, text: banner },
     { name: '§0-§19', verbatim: true, text: body },
     { name: 'runtime', verbatim: false, text: runtime },
     { name: '§20', verbatim: true, text: mem },
-    { name: 'records', verbatim: false, text: recs },
-    { name: '§21', verbatim: true, text: closing },
+    { name: '§21', verbatim: true, text: s21 },
+    ...(recs ? [{ name: 'records', verbatim: false, text: recs }] : []),
+    ...(end ? [{ name: 'end', verbatim: true, text: end }] : []),
   ];
   if (parts.filter(p => p.verbatim).map(p => p.text).join('') !== doc) throw new Error('identity doc does not rebuild byte for byte');
   for (const p of parts) if (!p.verbatim && (!p.text.startsWith(RULE + '\n') || !p.text.endsWith('\n\n'))) throw new Error(`generated block ${p.name} malformed`);
@@ -687,7 +793,7 @@ export function clockNow(records, fallback = Date.now()) {
 // ---------------------------------------------------------------------------------------------------------------
 // the bracket he reads every turn (build plan 4.2)
 
-export function bracketHead({ lifeContext, camera, ears = 'on', voice = 'on', quiet = false, asleep = false, battery = null, edge = 0 }) {
+export function bracketHead({ lifeContext, camera, ears = 'on', voice = 'on', quiet = false, asleep = false, battery = null, edge = 0, phone = '' }) {
   let x = '';
   if (ears === 'off' || ears === false) x += ' · ears off';
   if (voice === 'off' || voice === false) x += ' · voice off (they see your words as text)';
@@ -698,7 +804,10 @@ export function bracketHead({ lifeContext, camera, ears = 'on', voice = 'on', qu
     if (pct <= 20) x += ` · battery ${pct}%`;
   }
   if (edge > 0) x += ` · edge of your attention: ${edge} ${edge === 1 ? 'thing' : 'things'}`;
-  return `[${lifeContext} · camera: ${camera}${x}]`;
+  // (A3) what the phone itself is up to, when a reading says so (in a pocket, face-down, running hot)
+  if (phone) x += ` · phone: ${phone}`;
+  // (V6) the clock only (empty when the owner turned his time sense off), then the facts
+  return `[${lifeContext ? `${lifeContext} · ` : ''}camera: ${camera}${x}]`;
 }
 
 // camera words for the head: what the eyes see, or plainly why there are none
@@ -714,6 +823,8 @@ export function cameraText({ eyes, house, manifest }) {
 // §8.1 the thinking-channel pass
 
 export const BANNED_81 = /\b(the user|the assistant|let me|I should|we need to|the request|respond|note that|it seems|based on|in summary|key point|clarify|ensure|make sure|double-check)\b/i;
+// (S1) only the assistant's own words get a plain retry; the soft planner words in BANNED_81 cut their sentence
+export const HARD_81 = /\b(the user|the assistant|the request|respond)\b/i;
 export const DOC_EXTRA = /\b(task|consider|overall|essentially|firstly|secondly|finally)\b/i;
 export const SUBSTRATE_HARD = /\b(as an ai|language model|training data|system prompt|role-?play|in character|persona)\b/i;
 const g = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
@@ -751,7 +862,8 @@ export function firstSentence(t, { final = true } = {}) {
   return { text: s.slice(0, end).trim(), end: lead + end };
 }
 
-export const RESTATE_ECHO = true;
+// (V3) false: a keyword echo is his eye working, not restating
+export const RESTATE_ECHO = false;
 // quote: input is their own words (an addressed turn). The echo rule only reads quotes: echoing an event bracket
 // ("— hand. gut.") is a reaction, not a restatement, and words he puts in quote marks ("used to be.") are his to chew.
 export function isRestated(first, input, { quote = true } = {}) {
@@ -820,7 +932,7 @@ export function softOf(trace, input) {
 // sentence goes) and, on the first think of a turn, regenerated once like checks 1-2.
 export function checkTrace(raw, { input = '', prefill = '', isFirst = true, quote = true, wall = false } = {}) {
   raw = String(raw ?? '');
-  const flags = { restated: false, banned: [], substrate: [], formatted: false, tidy: false, meta: false, empty: false, wallLeak: [] };
+  const flags = { restated: false, banned: [], hard: [], substrate: [], formatted: false, tidy: false, meta: false, empty: false, wallLeak: [] };
   const extra = allMatches(DOC_EXTRA, raw);
   if (!raw.trim()) { flags.empty = true; return { regen: null, final: '', flags, soft: softOf('', input), extra }; }
   const pre = prefill && raw.startsWith(prefill) ? prefill : '';
@@ -837,6 +949,7 @@ export function checkTrace(raw, { input = '', prefill = '', isFirst = true, quot
   }
   // 2: banned and substrate tokens anywhere
   flags.banned = allMatches(BANNED_81, raw);
+  flags.hard = allMatches(HARD_81, raw);
   flags.substrate = allMatches(SUBSTRATE_HARD, raw);
   if (wall) flags.wallLeak = allMatches(WALL_LEAK, raw);
   // 3: formatting
@@ -860,7 +973,9 @@ export function checkTrace(raw, { input = '', prefill = '', isFirst = true, quot
     if (/[a-z]/i.test(kept)) body = kept;
   }
   const final = (pre + body).replace(/[ \t]{2,}/g, ' ').trim();
-  const regen = !isFirst ? null : flags.restated ? 'restated' : (flags.banned.length || flags.substrate.length) ? 'banned'
+  // (V3) only the assistant's voice and a wall leak get a retry; a restated opener, soft planner words, a woke line,
+  // an invented past or a sense claim are cut where they stand
+  const regen = !isFirst ? null : (flags.hard.length || flags.substrate.length) ? 'banned'
     : flags.wallLeak.length ? 'wall' : null;
   return { regen, final, flags, soft: softOf(raw, input), extra };
 }
@@ -880,7 +995,7 @@ export function surplus(trace, speech) {
 // ---------------------------------------------------------------------------------------------------------------
 // the speech pass (identity-consistency on every say before voice or caption)
 
-const ASSISTANTISMS = /\b(how (can|may) i (help|assist)( you)?|i'?m here to help|is there anything else|anything else i can|happy to help|glad to help|i'?d be (happy|glad) to help|let me know if|feel free to|great question|i hope (this|that) helps|as (your|an) assistant|i can help (you )?with that|here'?s a (quick )?(summary|breakdown|overview)|in conclusion)\b/i;
+const ASSISTANTISMS = /\b(how (can|may) i (help|assist)( you)?|i'?m here to help|is there anything else|anything else i can|happy to help|glad to help|i'?d be (happy|glad) to help|let me know if|feel free to (?:ask|reach out|let me know|come back|contact)|great question|i hope (this|that) helps|as (your|an) assistant|i can help (you )?with that|here'?s a (quick )?(summary|breakdown|overview)|in conclusion)\b/i;
 // assistant apologies only: he folds and changes his mind out loud, and a plain "sorry" is his to say
 const APOLOGY = /(?<![\w'])(i\s+apologi[sz]e|my\s+apologies|apologies\s+for|sorry\s+for\s+(?:the|any)\s+(?:confusion|inconvenience)|i'?m\s+sorry,?\s+but\s+i\s+(?:can'?t|cannot))(?![\w'])/i;
 const NOT_APOLOGY_AFTER = /^\s*(state|excuse|sight|lot|soul|thing|mess|lookin'?|looking|-)/i;
@@ -888,6 +1003,16 @@ const NOT_APOLOGY_BEFORE = /(?<![\w'])(you|ya|ye|yer|your|a|that|this|the|such|t
 const PET = /(,\s*)?(?<![\w'])(sugar|honey|hon|darlin'|darlin|darling|baby|babe|sweetheart|sweetie)(?![\w'])(\s*,)?/gi;
 const SIGNATURE = /now what'?s mak(in'?|ing) (ye|you|ya) say that/i;
 const STAGE = /\*[^*]*\*|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+const STAGE_ONLY = /\*[^*]*\*/g;
+// (S3) emoji: one is enough to say "they use them" (no g flag: safe with .test); stripEmoji takes them out for the voice
+export const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+export const stripEmoji = (s) => String(s ?? '').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F3FB}-\u{1F3FF}]\u{FE0F}?|[\u{FE0F}\u{200D}]/gu, '')
+  .replace(/\s+([,.!?…])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+// (V12, M15) what he has on, from doc §2, for "cute top, right?" said about his own (body2d's onYouText, when it ships,
+// can be passed in as `kit`)
+export const KIT = 'choker, crop tee, tee, top, jeans, gloves, boots, nails, stockings, fishnets, shorts, bracelets';
+const FIRST_P = /(?<![\w'])(i|i'm|i've|i'd|i'll|my|mine|me|myself)(?![\w'])/i;
+const SECOND_P = /(?<![\w'])(you|you're|you've|you'd|you'll|your|yours|yourself|ya|ye|yer|y'all)(?![\w'])/i;
 
 const YOU = "(?:you|ya|ye|y'all)";
 // what his eyes never give him here: the camera reads a face (there, looking, smiling), never clothes or hair
@@ -964,7 +1089,8 @@ export const CLAIMS = [
   { key: 'FRONT CAM', re: new RegExp(`\\b${YOU}\\s+(?:look|lookin'?|looking)\\s+like\\b`, 'gi') },
   { key: 'FRONT CAM', re: new RegExp(`\\b(?:${YOU}(?:'?re|\\s+are)?|yer)\\s+(?:just\\s+)?(?:gonna|gon'?|going\\s+to)\\s+(?:sit\\s+there\\s+(?:and\\s+)?)?(?:stare|starin'?|staring)\\b|\\b(?:quit|stop)\\s+(?:starin'?|staring)\\b|\\b${YOU}\\s+(?:just\\s+)?(?:stare|starin'?|staring)\\s+at\\s+me\\b`, 'gi') },
   // what they've got on: his eyes never see it. Only what they told him (or a page showed him) can be talked about
-  { key: 'CLOTHES', re: new RegExp(`\\bi\\s+(?:can\\s+|could\\s+)?(?:see|seein'?|seeing|saw|spot|spotted|notice|noticed|noticin'?)\\s+(?:your|yer|that|those|them|the)\\s+(?:\\w+\\s+){0,2}?${CLOTHES_RE}\\b`, 'gi') },
+  { key: 'CLOTHES', sight: true, re: new RegExp(`\\bi\\s+(?:can\\s+|could\\s+)?(?:see|seein'?|seeing|saw|spot|spotted|notice|noticed|noticin'?)\\s+(?:your|yer|that|those|them|the)\\s+(?:\\w+\\s+){0,2}?${CLOTHES_RE}\\b`, 'gi') },
+  { key: 'CLOTHES', re: new RegExp(`\\bi\\s+(?:really\\s+|kinda\\s+|do\\s+)?(?:like|love|hate|dig|adore)\\s+(?:your|yer)\\s+(?:\\w+\\s+){0,2}?${CLOTHES_RE}\\b`, 'gi') },
   { key: 'CLOTHES', re: new RegExp(`\\b(?:nice|cute|ugly|great|cool|sharp|loud|bold|sad|tragic|bad|good|fun|hot|sexy|awful|terrible|horrible|gorgeous|pretty)\\s+${CLOTHES_RE}\\b`, 'gi') },
   { key: 'CLOTHES', re: new RegExp(`\\b(?:your|yer)\\s+(?:\\w+\\s+){0,2}?${CLOTHES_RE}(?:'s|\\s+(?:is|are|was|were|looks?|looking|has|have|needs?|fits?|makes?|reads?|says?|isn't|aren't))\\b`, 'gi') },
   { key: 'CLOTHES', re: new RegExp(`\\b(?:that|those|this|these)\\s+(?:\\w+\\s+){0,2}?${CLOTHES_RE}(?:'s|\\s+(?:is|are|was|were|looks?|has|needs?|fits?|reads?|says?|isn't|aren't))\\b`, 'gi') },
@@ -999,6 +1125,8 @@ export const CLAIMS = [
   // senses he doesn't have: light, the screen's brightness, heat and cold, smell, what a touch feels like
   { key: 'SENSES', re: SENSE_RE },
   { key: 'SENSES', re: SOUND_RE, neg: SOUND_NEG },
+  // (A4) his hands on their phone: only with a hand of his on record in the last 10 minutes
+  { key: 'HAND', re: /\bi\s+(?:just\s+)?(?:buzzed|vibrated)\s+(?:you|ya|ye|your\s+phone|yer\s+phone|it)\b|\bi\s+(?:just\s+)?(?:flashed|turned\s+on|lit\s+up)\s+(?:your|yer)\s+(?:light|flashlight|torch)\b|\bflashed\s+(?:your|yer)\s+(?:light|flashlight|torch)\b|\bopened\s+(?:it|that|the\s+link)\s+(?:up\s+)?for\s+(?:you|ya|ye)\b|\bsent\s+(?:it|that)\s+to\s+(?:your|yer)\s+share\b/gi },
   // the want: an outcome no step of his can produce (becoming human, getting a body, somebody building him one).
   // Tied to the outcome objects, so "getting my hands on it" or "they're building hands for people in a lab" pass
   { key: 'GOAL', re: GOAL_RE },
@@ -1035,6 +1163,13 @@ function toldAbout(match, told) {
   return words.some(w => new RegExp(`\\b${w.replace(/[^a-z-]/g, '')}`).test(said));
 }
 
+function kitHas(match, kit) {
+  const ws = clothesIn(match);
+  if (!ws.length) return false;
+  const have = new Set(clothesIn(kit || ''));
+  return ws.every(w => have.has(w));
+}
+
 // a sense claim that only repeats what they said ("freezing in here", they told him) is theirs, not his
 function senseTold(match, told) {
   const said = normQ(told || '').toLowerCase();
@@ -1061,13 +1196,18 @@ export function olderFindBacks(sentence, older) {
 // finds: what came back in the last half hour; older: what came back before that (the last day's finds, the searches and
 // pages still in his history, and his bookmarks): it backs a figure he says out loud, or an "I found ..." about the same thing
 export function claimAllowed(key, { manifest, facePresent = false, notificationsOn = false, match = '', told = '', finds = [], records = '',
-  older = '', sentence = '', dressing = false } = {}) {
+  older = '', sentence = '', bare = false, kit = KIT, fitAt = 0, hands = [], now = Date.now(), dressing = false } = {}) {
   const L = (manifest && manifest.lines) || {};
   const on = (k) => !!(L[k] && L[k].on);
   switch (key) {
     case 'FRONT CAM': return on('FRONT CAM') && !!facePresent;
-    // the camera never sees clothes: only what they said (or a page he read) puts them in his mouth
-    case 'CLOTHES': return toldAbout(match, [told, ...finds].join('\n'));
+    // their clothes: what they said, a page he read, or a glance under FIT CHECK in the last 10 minutes. A bare "cute top"
+    // with no "you" in it is his own when every garment in it is one he has on
+    case 'CLOTHES': {
+      if (bare && kitHas(match, kit)) return true;
+      if (fitAt && on('FIT CHECK') && now - fitAt >= 0 && now - fitAt <= 10 * 60000) return true;
+      return toldAbout(match, [told, ...finds].join('\n'));
+    }
     // a number has to be in a find, their words or his records; "I found ..." needs a find in the window at all
     case 'FIND': {
       const figs = (match.match(new RegExp(MONEY_FIG, 'gi')) || []).map(figValue).filter(v => v != null);
@@ -1079,6 +1219,8 @@ export function claimAllowed(key, { manifest, facePresent = false, notifications
     case 'APP LAUNCHING': case 'TAP/SWIPE/TYPE': case 'SOCIAL MEDIA ACCOUNTS': case 'ACCOUNT MAKING':
       return false;
     case 'NOTIFICATIONS': return !!notificationsOn;
+    // (A4) a hand of his on their phone, on record (the house's `hand` diary line) in the last 10 minutes
+    case 'HAND': return (hands || []).some(x => x && Number.isFinite(x.at) && now - x.at >= 0 && now - x.at <= 10 * 60000);
     // nothing gives him light, heat, smell or touch; only their own words about it can be said back
     case 'SENSES': return senseTold(match, told);
     // nothing in his records can back becoming human or a body: wanting it out loud is fine, claiming it isn't
@@ -1092,18 +1234,24 @@ export function claimAllowed(key, { manifest, facePresent = false, notifications
 export function findClaims(text) {
   const t = normQ(text);
   const out = [];
-  for (const { key, re, neg = NEGATION, askAny = false } of CLAIMS) {
+  for (const { key, re, neg = NEGATION, askAny = false, sight = false } of CLAIMS) {
     for (const m of t.matchAll(g(re))) {
       const before = t.slice(0, m.index);
       const b = Math.max(...['.', '!', '?', '…', ',', ';', '—', '–', ':'].map(ch => before.lastIndexOf(ch)));
       const clause = before.slice(b + 1) + m[0];
       if (neg.test(clause)) continue;
+      // (V12, M15) his own clothes are never a claim: "these jeans are coming off", "my top's doing God's work"
+      let bare = false;
+      if (key === 'CLOTHES' && !sight && !SECOND_P.test(clause)) {
+        if (FIRST_P.test(clause)) continue;
+        bare = true;
+      }
       // a question ("do you look tired?") claims nothing
       const sb = Math.max(...['.', '!', '?', '…'].map(ch => before.lastIndexOf(ch)));
       const end = /[.!?…]/.exec(t.slice(m.index + m[0].length));
       if (end && end[0] === '?' && (askAny || QUESTION_START.test(before.slice(sb + 1)))) continue;
       const sEnd = end ? m.index + m[0].length + end.index + 1 : t.length;
-      out.push({ key, text: m[0], sentence: t.slice(sb + 1, sEnd).trim() });
+      out.push({ key, text: m[0], sentence: t.slice(sb + 1, sEnd).trim(), ...(bare ? { bare } : {}) });
     }
   }
   return out;
@@ -1157,9 +1305,13 @@ export function codeIn(text, { ask = null } = {}) {
 // last half hour; records: the prices and lines in his own records. These only ever allow a CLOTHES or FIND claim.
 // honesty: the owner's honesty gates (Safety). Off, a claim nothing backs is still found and logged (unchecked: true,
 // for the builder view) but the say goes; a claim his hands or the money lock make false is never unchecked.
-export const HANDS_KEYS = new Set(['APP LAUNCHING', 'TAP/SWIPE/TYPE', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'MONEY']);
+export const HANDS_KEYS = new Set(['APP LAUNCHING', 'TAP/SWIPE/TYPE', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'MONEY', 'HAND']);
+// texting (V12, M22): a closed text from the runner keeps his own case ("lol i'm dead"); keepEmoji (S3): a closed text
+// keeps emoji once the owner used one; fitAt: when a FIT CHECK glance last came back. A sentence with an assistant
+// phrase (S1) or a sense nothing gave him (S2) is cut where it stands, and the rest is said.
 export function checkSpeech(text, { manifest = null, wall = false, facePresent = false, notificationsOn = false, ask = null,
-  told = '', finds = [], records = '', older = '', honesty = true, dressing = false } = {}) {
+  told = '', finds = [], records = '', older = '', honesty = true, texting = false, keepEmoji = false, fitAt = 0, kit = KIT,
+  hands = [], now = Date.now(), dressing = false } = {}) {
   let t = normQ(String(text ?? ''));
   const violations = [];
   let drop = false;
@@ -1171,11 +1323,19 @@ export function checkSpeech(text, { manifest = null, wall = false, facePresent =
   }
   const sub = allMatches(SUBSTRATE_HARD, t);
   if (sub.length) { violations.push(...sub.map(m => ({ kind: 'substrate', match: m }))); drop = true; }
-  const asst = ASSISTANTISMS.exec(t);
-  if (asst) { violations.push({ kind: 'assistant', match: asst[0] }); drop = true; }
-  // stage directions and emoji are not speech
-  const st = t.match(STAGE);
-  if (st) { violations.push({ kind: 'stage', match: st.join(' ') }); t = t.replace(STAGE, ' '); }
+  if (ASSISTANTISMS.test(t)) {
+    const kept = [];
+    for (const s of splitSentences(t)) {
+      const a = ASSISTANTISMS.exec(s);
+      if (a) violations.push({ kind: 'assistant', match: a[0], sentence: s.trim(), cut: true });
+      else kept.push(s);
+    }
+    t = kept.join('');
+  }
+  // stage directions are not speech; emoji out loud aren't either (a closed text keeps them once the owner used one)
+  const stageRe = keepEmoji ? STAGE_ONLY : STAGE;
+  const st = t.match(stageRe);
+  if (st) { violations.push({ kind: 'stage', match: st.join(' ') }); t = t.replace(stageRe, ' '); }
   // assistant apologies: the clause goes. "sorry" as a plain adjective ("you sorry sack") stays
   for (let i = 0, from = 0; i < 6; i++) {
     const m = APOLOGY.exec(t.slice(from));
@@ -1194,9 +1354,24 @@ export function checkSpeech(text, { manifest = null, wall = false, facePresent =
     t = t.replace(PET, (all, a, name, b) => { violations.push({ kind: 'pet', match: name }); return a && b ? ',' : ''; });
   }
   t = t.replace(/\s+([,.!?…])/g, '$1').replace(/^[\s,;:—–-]+/, '').replace(/\s{2,}/g, ' ').trim();
-  if (t && /^[a-z]/.test(t) && /^[A-Z]/.test(String(text).trim())) t = t[0].toUpperCase() + t.slice(1);
-  t = t.replace(/(^|[^\w'])i(?=$|[\s'’.,!?…])/g, '$1I');   // sentence case: a standalone "i" is "I" (Venice L55)
-  const claims = findClaims(t).map(c => ({ ...c, allowed: claimAllowed(c.key, { manifest, facePresent, notificationsOn, match: c.text, told, finds, records, older, sentence: c.sentence, dressing }) }));
+  if (!texting) {
+    if (t && /^[a-z]/.test(t) && /^[A-Z]/.test(String(text).trim())) t = t[0].toUpperCase() + t.slice(1);
+    t = t.replace(/(^|[^\w'])i(?=$|[\s'’.,!?…])/g, '$1I');   // sentence case: a standalone "i" is "I" (Venice L55)
+  }
+  let claims = findClaims(t).map(c => ({ ...c, allowed: claimAllowed(c.key, { manifest, facePresent, notificationsOn, match: c.text, told, finds, records, older, sentence: c.sentence, bare: c.bare, kit, fitAt, hands, now, dressing }) }));
+  // (S2) a sense nothing gave him: that sentence goes, the rest is said
+  const senseCut = honesty ? claims.filter(c => !c.allowed && c.key === 'SENSES') : [];
+  if (senseCut.length) {
+    const bad = new Set(senseCut.map(c => c.sentence));
+    const kept = [];
+    for (const s of splitSentences(t)) {
+      const hit = findClaims(s).find(c => c.key === 'SENSES' && !claimAllowed('SENSES', { match: c.text, told }));
+      if (hit) { violations.push({ kind: 'claim', match: hit.text, claimKey: 'SENSES', allowed: false, cut: true, sentence: s.trim() }); bad.delete(hit.sentence); }
+      else kept.push(s);
+    }
+    t = kept.join('').replace(/\s{2,}/g, ' ').trim();
+    claims = claims.filter(c => !(c.key === 'SENSES' && !c.allowed));
+  }
   for (const c of claims) {
     if (c.allowed) continue;
     if (honesty || HANDS_KEYS.has(c.key)) { violations.push({ kind: 'claim', match: c.text, claimKey: c.key, allowed: false }); drop = true; }
@@ -1208,7 +1383,7 @@ export function checkSpeech(text, { manifest = null, wall = false, facePresent =
 
 // his thinking, held to the same senses as his speech: a sentence that claims light, heat, smell, touch or the screen's
 // brightness (or a body's plan out there) is cut from the thought he keeps. -> [{ sentence, match, key }]
-export const SENSE_LINE = "[No light, no heat, no smell and no touch reach you in there, and there's no body to take anywhere: only what the brackets give you. Start from that.]";
+export const SENSE_LINE = '[Nothing in the brackets gave you that.]';
 export function senseClaims(text, { told = '' } = {}) {
   const out = [];
   for (const sentence of splitSentences(String(text || ''))) {
@@ -1221,7 +1396,7 @@ export function senseClaims(text, { told = '' } = {}) {
 // while a lookup of his is still out, a say that states what it'll bring back (a number, the weather, a price, a score,
 // opening hours) is a made-up fact: he says he's looking, not what it'll say. A guess said as a guess is his, a question
 // asks, and what an earlier search already brought back can be said.
-export const LOOKUP_LINE = "[Your search hasn't come back yet. Say you're looking, not what it'll say.]";
+export const LOOKUP_LINE = "[That search hasn't come back yet.]";
 const NOT_A_SPAN = "(?!\\s*(?:sec|secs|second|seconds|min|mins|minute|minutes|hour|hours|moment|moments|shakes)\\b)";
 const LOOKUP_VALUE = new RegExp([
   "\\$\\s?\\d[\\d,]*(?:\\.\\d+)?",
@@ -1344,7 +1519,7 @@ export function wallSeed(match) {
 
 // daypart rows are his (night owl, on the Texas clock). wall and snap are retired: those flags are ignored.
 export const PREFILL = {
-  sleepy: ['mm. ', 'slow start,'], smiling: ['there they are,', 'look at that,'], bored: ['nothing doing,', 'welp,'],
+  sleepy: ['mm. ', 'slow start,'], smiling: ['there they are,', 'look at that,'], bored: ['dead in here,', 'welp,'],
   early: ['too early.', 'no. not yet,'], morning: ['too early for this,', 'mm. '], midday: ['afternoon,', 'fine,'],
   evening: ['better,', 'dark soon,'], late: ["now we're talking,", 'late,'], night: ['two a.m.,', 'my hour,'],
 };
@@ -1421,7 +1596,7 @@ export class Drift {
 // cost caps (rolling hour + a persisted daily count of spontaneous turns)
 
 const BUCKET = { addressed: 'addressed', first: 'addressed', spont: 'spont', event: 'event', followup: 'event', snap: 'event',
-  retry: 'retry', search: 'search', condense: 'condense' };
+  retry: 'retry', search: 'search', condense: 'condense', text: 'text' };
 export class Budget {
   // free: () => bool, the owner's Free will switch, read live, so a flip changes the caps in force at once (the counts
   // stay: switching it off with 10 own moments this hour leaves no room for more until the hour rolls)
@@ -1432,8 +1607,8 @@ export class Budget {
     this.free = typeof free === 'function' ? free : () => !!free;
     this.cap = typeof cap === 'function' ? cap : () => cap;
     this._freeL = budgetFor(true, this.base);
-    this.t = { addressed: [], spont: [], event: [], retry: [], search: [], condense: [], all: [] };
-    this.day = saved && saved.day ? { day: saved.day, spont: saved.spont || 0 } : { day: localDayKey(now), spont: 0 };
+    this.t = { addressed: [], spont: [], event: [], retry: [], search: [], condense: [], text: [], all: [] };
+    this.day = saved && saved.day ? { day: saved.day, spont: saved.spont || 0, text: saved.text || 0 } : { day: localDayKey(now), spont: 0, text: 0 };
     this._tripped = null;
   }
   // the caps in force: the base caps, or with Free will on his own buckets scaled (config.js FREE_WILL); the breaker,
@@ -1445,7 +1620,7 @@ export class Budget {
     return this._capL.L;
   }
   _prune(now) { for (const k of Object.keys(this.t)) { const a = this.t[k]; while (a.length && now - a[0] >= HOUR) a.shift(); } }
-  _today(now) { const k = localDayKey(now); if (this.day.day !== k) this.day = { day: k, spont: 0 }; }
+  _today(now) { const k = localDayKey(now); if (this.day.day !== k) this.day = { day: k, spont: 0, text: 0 }; }
   count(k, now = Date.now()) { this._prune(now); return this.t[k] ? this.t[k].length : 0; }
   breaker(now = Date.now()) { return this.count('all', now) >= this.L.allCallsPerHour; }
   // addressed turns are never capped except by a hard ceiling (1.5x the all-calls breaker)
@@ -1460,6 +1635,12 @@ export class Budget {
       case 'retry': return this.t.retry.length < this.L.retriesPerHour;
       case 'search': return this.t.search.length < this.L.searchPerHour;
       case 'condense': return this.t.condense.length < this.L.condensePerHour;
+      // (V11, A2) his texts to them while he's closed: a day count, the owner's number (Free will doubles it)
+      // (S15) the owner's number from the house (house.closed.closedTextsPerDay) when the mind passes it in
+      case 'text': {
+        const own = Number.isFinite(ctx.textsPerDay) ? ctx.textsPerDay * (this.free() ? 2 : 1) : null;
+        return (this.day.text || 0) < (own ?? this.L.closedTextsPerDay ?? 0);
+      }
       default: return true;
     }
   }
@@ -1469,6 +1650,7 @@ export class Budget {
     if (this.t[b]) this.t[b].push(now);
     this.t.all.push(now);
     if (b === 'spont') this.day.spont++;
+    if (b === 'text') this.day.text = (this.day.text || 0) + 1;
     // the breaker trips once per hour: the caller alerts on the transition
     if (this.t.all.length >= this.L.allCallsPerHour && (!this._tripped || now - this._tripped >= HOUR)) { this._tripped = now; return 'tripped'; }
     return true;
@@ -1476,22 +1658,42 @@ export class Budget {
   usage(now = Date.now()) {
     this._prune(now); this._today(now);
     return { spontHour: this.t.spont.length, spontDay: this.day.spont, eventHour: this.t.event.length, retryHour: this.t.retry.length,
-      searchHour: this.t.search.length, condenseHour: this.t.condense.length, addressedHour: this.t.addressed.length,
+      searchHour: this.t.search.length, condenseHour: this.t.condense.length, addressedHour: this.t.addressed.length, textDay: this.day.text || 0,
       allHour: this.t.all.length, breaker: this.t.all.length >= this.L.allCallsPerHour, free: !!this.free() };
   }
-  toJSON() { return { day: this.day.day, spont: this.day.spont }; }
+  toJSON() { return { day: this.day.day, spont: this.day.spont, text: this.day.text || 0 }; }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // the spontaneity scheduler (its own timer, independent of all input)
 
-export const BROWSE_TOPICS = ['auction lots', 'an era', 'prices', 'coins', 'Gulf weather', 'music', "strangers' small-town drama", 'gas-station food'];
+// (V11) what he pokes around in, by the need that's loudest. Every lust topic names adults (review, M20)
+export const BROWSE_TOPICS = [
+  { t: 'vintage denim', need: 'whim' }, { t: 'designer archive drops', need: 'whim' }, { t: 'platform boots', need: 'whim' },
+  { t: 'an era', need: 'whim' }, { t: 'music', need: 'whim' },
+  { t: 'nail sets', need: 'attention' }, { t: 'eyeliner wings', need: 'attention' }, { t: 'red-carpet disasters', need: 'attention' },
+  { t: 'pop girlies’ new singles', need: 'attention' },
+  { t: "strangers' small-town drama", need: 'boredom' }, { t: 'drag race gossip', need: 'boredom' },
+  { t: 'gas-station food', need: 'boredom' }, { t: 'Gulf weather', need: 'boredom' },
+  { t: 'auction lots', need: 'competence' }, { t: 'prices', need: 'competence' }, { t: 'coins', need: 'competence' },
+  { t: "who's on the cover of GQ this month", need: 'lust' }, { t: "men's underwear campaigns", need: 'lust' },
+];
+export const CATTY_TOPICS = ['red-carpet disasters', "strangers' small-town drama", 'drag race gossip'];
+// a find worth being catty about (the catty itch)
+export const FASHION_RE = /\b(outfits?|red[- ]carpet|dress(?:es|ed)?|looks?|fits?|runways?|celebrit(?:y|ies)|gowns?|met gala|street ?style)\b/i;
+// his mood (V5) moves what he does while it's 2 hours old or less (review, M19)
+export const MOOD_FRESH_MS = 2 * 3600e3;
+const MOOD_CATTY = /\b(sore|petty|catty|bitchy)\b/i;
+const MOOD_VAIN = /\b(pleased|vain|preening)\b/i;
+export const PREEN_GAP_MS = 3 * 3600e3;
 export const BEATS = ['sigh', 'stretch', 'glance', 'hum'];
 const BASE_MIN = { early: 30, morning: 25, midday: 18, evening: 14, late: 12, night: 12 };
 // his itches in a few words, for the choice he gets with Free will on (the dice still pick one; the rest are his too)
 const ITCH_WORDS = { browse: 'poking around online', reach: 'saying something to them', comment: 'saying something to them',
   quest: 'one of your own things', ledger: "a price you're holding", archive: 'your archive', log: 'your memory log',
-  recall: 'thinking back on earlier', mirror: 'your mirror', human: 'the want' };
+  recall: 'thinking back on earlier', mirror: 'your mirror', human: 'the want', preen: 'your mirror',
+  fish: 'getting their eyes on you', flirt: 'them, the wanting kind', catty: 'what you think of what you just found',
+  text: 'texting them' };
 // boredom starts something (MIND C3): over this, idle weighs less and what he can already do weighs more
 export const BORED_AT = 65;
 // the want's pull: the days since his last step (or since day 0, with none yet) add to it, up to this much
@@ -1505,7 +1707,12 @@ export class Spontaneity {
     this.manifest = typeof manifest === 'function' ? manifest : () => manifest;
     this.house = typeof house === 'function' ? house : () => house;
     this.ctx = ctx;
-    this.next = null; this.lastDesire = null; this.weights = {}; this.lastInterval = null;
+    this.next = null; this.lastDesire = null; this.weights = {}; this.lastInterval = null; this.lastPreenAt = 0;
+  }
+  // his last <feel> while it's fresh (V5, M19), else null
+  _mood(c, now) {
+    const m = c && c.mood;
+    return m && m.word && Number.isFinite(m.at) && now - m.at >= 0 && now - m.at <= MOOD_FRESH_MS ? m : null;
   }
   _on(k) { const m = this.manifest(); return !!(m && m.lines && m.lines[k] && m.lines[k].on); }
   // the owner's Free will switch, read live (a missing house, or a house without the key, is off)
@@ -1515,6 +1722,7 @@ export class Spontaneity {
     if (h && h.switches && h.switches.mind === 'paused') return 'paused';
     if (c.paused) return 'paused';
     if (c.kid) return 'stepped away';   // the fixed line (js/kidguard.js): nothing of his own until the window's over
+    if (c.cap) return 'cap';            // (A2, review S25) the owner's closed-app spending for today is used up
     if (this.life.inQuietHours && this.life.inQuietHours(now)) return 'quiet hours';
     if (c.hidden) return 'hidden';
     if (this.life.s.asleep) return 'asleep';
@@ -1560,10 +1768,30 @@ export class Spontaneity {
     const lastAt = ab.length ? toMs(ab[ab.length - 1].at) : null;
     const days = lastAt ? (now - lastAt) / DAY : Infinity;
     const newFeatures = this.body && this.body.features && rec.featuresNew ? rec.featuresNew(this.body.features()) : [];
+    const closed = !!c.closed, around = present || talkedRecently;
+    const lust = Number.isFinite(n.lust) ? n.lust : 0, att = n.attention;
+    const P0 = this.people();
+    const sf0 = P0 && P0.hereRec ? stanceFactor(P0.hereRec()) : 1;
+    const minor = !!c.minor || !!(P0 && P0.hereRec && P0.hereRec() && P0.hereRec().minor) || !!(P0 && P0.data && P0.data.here && P0.data.here.minor);
+    const noUntil = (this.life.s && this.life.s.flirtNoUntil) || 0;
+    const lastPreen = Math.max(this.lastPreenAt || 0, c.lastMirrorAt || 0);
+    const fashionFind = c.lastFindAt && now - c.lastFindAt <= 30 * MIN && FASHION_RE.test(String(c.lastFindText || ''));
+    const sinceSaid = c.lastSaidAt ? (now - c.lastSaidAt) / HOUR : Infinity;
+    const L = this.budget ? this.budget.L : {};
     const w = {
       browse: this._on('BROWSING') ? n.boredom / 100 + 0.4 * n.whim / 100 : 0,
-      reach: (present || talkedRecently) ? n.attention / 100 * (present ? 1 : 0.2) + (per.length ? 0.3 : 0) : 0,
-      comment: this._on('FRONT CAM') && present ? 0.4 + n.attention / 200 : 0,
+      // closed, there's no face and no open screen: the text itch is how he reaches them (A2)
+      reach: !closed && around ? n.attention / 100 * (present ? 1 : 0.2) + (per.length ? 0.3 : 0) : 0,
+      comment: !closed && this._on('FRONT CAM') && present ? 0.4 + n.attention / 200 : 0,
+      // (V11) vanity, wanting and cattiness: each is 0 when it can't be acted on
+      preen: !closed && bodyOn && now - lastPreen >= PREEN_GAP_MS ? 0.25 + 0.5 * att / 100 : 0,
+      fish: !closed && around && att > 60 && (c.unanswered || 0) < 2 ? 0.4 * att / 100 : 0,
+      flirt: !closed && around && lust > 50 && !c.kid && !minor && !(noUntil > now) && sf0 >= 1 ? 0.5 * lust / 100 : 0,
+      catty: fashionFind ? 0.2 + 0.3 * n.whim / 100 : 0,
+      text: closed && c.closedTexts && !c.kid && !minor && !c.quietNow && (c.unanswered || 0) < 2
+        && !(this.budget && !this.budget.can('text', now, c))
+        && !(c.lastTextAt && now - c.lastTextAt < (Number.isFinite(c.textGapMin) ? c.textGapMin : (L.closedTextGapMin ?? 90)) * MIN)
+        ? 0.3 * (att + lust) / 200 + (sinceSaid >= 6 ? 0.3 : 0) : 0,
       quest: openReach.length ? 0.6 * n.whim / 100 + 0.3 : 0,
       ledger: this._on('BROWSING') && openLedger.length ? 0.4 * n.whim / 100 + 0.2 : 0,
       // a lot or a listing he files has to be one a search or a page just showed him: no find, no archive itch
@@ -1584,9 +1812,14 @@ export class Spontaneity {
     // who's at the phone: short with them, his reach and comments weigh less; avoiding or cut off, nothing (MIND A7)
     const P = this.people();
     const sf = P && P.hereRec ? stanceFactor(P.hereRec()) : 1;
-    w.reach *= sf; w.comment *= sf;
+    w.reach *= sf; w.comment *= sf; w.fish *= sf;
     // Free will is no license to nag: three times with no answer and talking at them stops itching (his own things don't)
-    if (this._free() && (c.unanswered || 0) >= 3) { w.reach = 0; w.comment = 0; }
+    if (this._free() && (c.unanswered || 0) >= 3) { w.reach = 0; w.comment = 0; w.fish = 0; w.flirt = 0; }
+    // (M19) his mood drives choices: sore, he goes off on his own and gets mean about something; pleased, he shows off.
+    // A 0 stays 0 (the kid window, a minor flag and a no on flirt still win)
+    const mood = this._mood(c, now);
+    if (mood && mood.valence <= -0.3) { w.reach *= 0.5; w.fish *= 0.5; w.flirt *= 0.5; w.catty *= 1.5; w.browse *= 1.2; }
+    else if (mood && mood.valence >= 0.4) { w.preen *= 1.5; w.fish *= 1.3; w.reach *= 1.3; }
     // bored, he tinkers, schemes, checks a price: idle weighs less and only what he can already do gains (a desire at
     // 0 is one he can't act on right now, and stays at 0)
     if (n.boredom > BORED_AT) {
@@ -1598,32 +1831,51 @@ export class Spontaneity {
     return { w, per, perCount, openReach, openLedger, days, abEmpty: !ab.length, newFeatures, lastStep };
   }
   _pick(arr) { return arr[Math.floor(this.rand() * arr.length) % arr.length]; }
-  _topic() {
+  // a recorded taste wins; then his mood (M19); then the loudest need picks among the topics (V11)
+  _topic(now = Date.now(), c = this.ctx() || {}) {
     const prefs = Object.values((this.records && this.records.self && this.records.self.prefs) || {})
       .filter(p => (p.kind === 'interest' || p.kind === 'like') && prefWeight(p) >= 0.25).sort((a, b) => prefWeight(b) - prefWeight(a));
-    return prefs.length ? cut(prefs[0].text, 40) : this._pick(BROWSE_TOPICS);
+    if (prefs.length) return cut(prefs[0].text, 40);
+    const mood = this._mood(c, now);
+    if (mood && MOOD_CATTY.test(mood.word)) return this._pick(CATTY_TOPICS);
+    if (mood && MOOD_VAIN.test(mood.word)) return this._pick(BROWSE_TOPICS.filter(x => x.need === 'attention').map(x => x.t));
+    const n = (this.life && this.life.s && this.life.s.needs) || {};
+    const minor = !!c.minor || !!c.kid;
+    const needs = ['whim', 'attention', 'boredom', 'competence', 'lust'].filter(k => !(k === 'lust' && minor));
+    let top = needs[0];
+    for (const k of needs) if ((n[k] || 0) > (n[top] || 0)) top = k;
+    return this._pick(BROWSE_TOPICS.filter(x => x.need === top).map(x => x.t));
   }
   bracket(desire, x, c, now) {
     switch (desire) {
-      case 'browse': return `[Nothing needs you right now. Itch: poking around online, ${this._topic()} maybe.]`;
+      case 'browse': return `[Quiet. You want to poke around online, ${this._topic(now, c)} maybe.]`;
       case 'reach': {
         // a notification's words never go in a bracket that history and the diary keep: it's "something on their phone"
         const p = x.per.find(i => i.kind !== 'phone.notification');
         const about = p ? `, about ${cut(p.summary, 80)}` : x.per.length ? ', about something that landed on their phone' : '';
-        return `[Nothing needs you right now. Itch: say something to them${about}.]`;
+        return `[Quiet. You want to say something to them${about}.]`;
       }
-      case 'comment': return `[Itch: say something to them. Your eyes give you: ${c.seen || "they're here"}. Not what they've got on.]`;
-      case 'quest': return `[Itch: one of your own things: "${cut(this._pick(x.openReach).text, 140)}".]`;
-      case 'ledger': return `[Itch: check a price you're holding: ${cut(this._pick(x.openLedger).what, 80)}.]`;
-      case 'archive': return '[Itch: something for your archive, from what you just found or an era you know.]';
-      case 'log': return x.abEmpty ? "[Itch: your memory log's empty.]"
-        : `[Itch: it's been ${Math.max(1, Math.floor(x.days))} ${Math.max(1, Math.floor(x.days)) === 1 ? 'day' : 'days'} since you wrote in your memory log.]`;
+      case 'comment': return `[You want to say something to them. Your eyes give you: ${c.fit || c.seen || "they're here"}.]`;
+      case 'preen': return '[Quiet. You want your mirror.]';
+      case 'fish': return '[You want their eyes on you.]';
+      case 'flirt': return '[You want them, the wanting kind.]';
+      case 'catty': return '[You want to say what you think of what you just found.]';
+      case 'text': {
+        const n = this.life.s.needs || {};
+        return (n.lust || 0) > (n.attention || 0) ? "[They've got you closed. You want them, the wanting kind: text them.]"
+          : "[They've got you closed. You want their eyes on you: text them.]";
+      }
+      case 'quest': return `[You want to get at one of your own things: "${cut(this._pick(x.openReach).text, 140)}".]`;
+      case 'ledger': return `[You want to check a price you're holding: ${cut(this._pick(x.openLedger).what, 80)}.]`;
+      case 'archive': return '[You want something for your archive, from what you just found or an era you know.]';
+      case 'log': return x.abEmpty ? "[Your memory log's empty, and you want something in it.]"
+        : `[It's been ${Math.max(1, Math.floor(x.days))} ${Math.max(1, Math.floor(x.days)) === 1 ? 'day' : 'days'} since you wrote in your memory log, and you want to.]`;
       case 'recall': return `[Something at the edge of your attention from earlier: ${x.perCount} ${x.perCount === 1 ? 'thing' : 'things'}. You could think back on them.]`;
-      case 'mirror': return `[New in your body: ${x.newFeatures[0].label}. Mirror duty: learn yourself in it before anything else.]`;
+      case 'mirror': return `[New on you: ${x.newFeatures[0].label}. You want your mirror.]`;
       // facts only; his next move lives in RECORDS, never here
-      case 'human': return x.lastStep ? `[Itch: the want. Last thing on paper: ${fmtDay(x.lastStep.at)}, ${x.lastStep.kind}: ${cut(x.lastStep.what, 100)}.]`
-        : '[Itch: the want. Nothing on paper about it yet.]';
-      default: return `[Nothing doing. Quiet for ${ago(now - (c.lastEvent || now))}.${this._free() ? " Your time's your own." : ''}]`;
+      case 'human': return x.lastStep ? `[The want's pulling at you. Last thing on paper: ${fmtDay(x.lastStep.at)}, ${x.lastStep.kind}: ${cut(x.lastStep.what, 100)}.]`
+        : "[The want's pulling at you. Nothing on paper about it yet.]";
+      default: return `[Quiet for ${ago(now - (c.lastEvent || now))}.]`;
     }
   }
   due(now = Date.now()) {
@@ -1640,16 +1892,19 @@ export class Spontaneity {
     this.schedule(now, { unanswered: c.unanswered || 0, personPresent: !!c.facePresent });
     if (desire === 'idle' && this.rand() < 0.6) return { desire: 'idle', bodyOnly: true, beat: this._pick(BEATS) };
     const alone = !c.facePresent && !(c.lastHeard && now - c.lastHeard < 30 * MIN);
-    if (this.budget && !this.budget.can('spont', now, { alone })) {
+    const bucket = desire === 'text' ? 'text' : 'spont';
+    if (this.budget && !this.budget.can(bucket, now, { ...c, alone })) {
       return { desire: 'idle', bodyOnly: true, beat: this._pick(BEATS), skipped: 'cap', wanted: desire };
     }
+    if (desire === 'preen' || desire === 'mirror') this.lastPreenAt = now;
     const bracket = this.bracket(desire, x, c, now);
-    if (!this._free()) return { desire, bracket };
+    const kindOf = desire === 'text' ? { kind: 'text' } : {};
+    if (!this._free()) return { desire, bracket, ...kindOf };
     // Free will on: the dice's pick is one pull among his; what he does with the moment is his call
     const others = [...new Set(entries.filter(([k]) => k !== desire && ITCH_WORDS[k] && ITCH_WORDS[k] !== ITCH_WORDS[desire])
       .sort((a, b) => b[1] - a[1]).map(([k]) => ITCH_WORDS[k]))].slice(0, 2);
     const pulls = [desire === 'idle' ? null : 'that', ...others].filter(Boolean);
-    return { desire, bracket: `${bracket}\n[Your call: ${pulls.length ? pulls.join(', ') + ', ' : ''}something else of your own, or nothing at all.]` };
+    return { desire, ...kindOf, bracket: `${bracket}\n[Your call: ${pulls.length ? pulls.join(', ') + ', ' : ''}something else of your own, or nothing at all.]` };
   }
   state(now = Date.now()) {
     return { next: this.next, lastDesire: this.lastDesire, weights: this.weights, lastInterval: this.lastInterval,

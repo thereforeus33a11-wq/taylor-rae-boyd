@@ -26,8 +26,9 @@ export function manifestObj(on = ['CONTINUOUS MIC', 'BROWSING', 'FILES/MEDIA', '
   return { at: Date.now(), lines: Object.fromEntries(MANIFEST_KEYS.map(k => [k, on.includes(k) ? { on: true, why: 'running' } : { on: false, why: 'not wired in this house' }])) };
 }
 
+// condense: his memory-log reply, put in <keep></keep> unless it has one (alive3 V8); condenseRaw: the reply exactly as given
 export function brain(replies = [], { search = '- the big storm of 1953 (example.org https://example.org/storms)', condense = 'we talked about pie and the heat.',
-  page = { title: 'Storms', text: 'the big one came through in 1953' }, route = null } = {}) {
+  condenseRaw = null, page = { title: 'Storms', text: 'the big one came through in 1953' }, route = null } = {}) {
   const calls = [], chats = [], order = [];
   let k = 0;
   const enc = new TextEncoder();
@@ -39,7 +40,7 @@ export function brain(replies = [], { search = '- the big storm of 1953 (example
     if (route) { const r = await route(path, body, opts, { json, calls }); if (r) return r; }
     if (path === '/api/chat' && body.stream !== true) {
       const sys = body.messages[0].content;
-      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : condense } }] });
+      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : condenseRaw != null ? condenseRaw : (/<keep>/i.test(condense) ? condense : `<keep>${condense}</keep>`) } }] });
     }
     if (path === '/api/chat') {
       const chat = { body, i: chats.length, sent: 0, total: 0, done: false };
@@ -53,7 +54,8 @@ export function brain(replies = [], { search = '- the big storm of 1953 (example
         start(c) { opts.signal && opts.signal.addEventListener('abort', () => { try { c.error(new DOMException('aborted', 'AbortError')); } catch (e) { /* closed */ } }); },
         async pull(c) {
           if (r.delay) await sleep(r.delay); else await tick();
-          if (i < pieces.length) { c.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: pieces[i++] } }] })}\n\n`)); chat.sent = i; }
+          // r.finish: the brain's finish_reason on the last piece (alive3 V9: 'length' when it ran out of room)
+          if (i < pieces.length) { const last = i === pieces.length - 1; c.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: pieces[i++] }, ...(last && r.finish ? { finish_reason: r.finish } : {}) }] })}\n\n`)); chat.sent = i; }
           else { c.enqueue(enc.encode('data: [DONE]\n\n')); c.close(); chat.done = true; }
         },
       });
@@ -67,11 +69,13 @@ export function brain(replies = [], { search = '- the big storm of 1953 (example
   return { f, calls, chats, order };
 }
 
-export function setup({ replies = [], house = houseObj(), manifest = manifestObj(), brainOpts = {}, bus = null, stats = null, look = null } = {}) {
+export function setup({ replies = [], house = houseObj(), manifest = manifestObj(), brainOpts = {}, bus = null, stats = null, look = null, settings = {}, host = 'page', history = null } = {}) {
   const B = brain(replies, brainOpts);
   const order = B.order;
   const store = new Store({ fetch: B.f });
   if (stats) Object.assign(store.data.stats, stats);
+  // history: his stored history as a reload finds it (a fresh page, a restart)
+  if (Array.isArray(history)) store.data.history = JSON.parse(JSON.stringify(history));
   const R = new Records({ fetch: B.f });
   R._fetch = (u, o) => B.f(u, o);
   const H = typeof house === 'function' ? house : () => house;
@@ -86,7 +90,7 @@ export function setup({ replies = [], house = houseObj(), manifest = manifestObj
   const ui = { log: [] };
   for (const m of ['caption', 'heard', 'toast', 'error', 'thought', 'action', 'speech', 'alert', 'refresh', 'quiet']) ui[m] = (...a) => { ui.log.push([m, ...a]); order.push(['ui.' + m, ...a]); };
   const mind = new Mind({ store, records: R, life, voice, body, ui, doc: { text: DOC, sha256: IDENTITY.expectedSha256 }, house: H,
-    manifest: () => manifest, fetch: B.f, rand: seeded(), bus, look: typeof look === 'function' ? look(B) : look });
+    manifest: () => manifest, fetch: B.f, rand: seeded(), bus, look: typeof look === 'function' ? look(B) : look, settings, host });
   const diary = () => B.calls.filter(c => c.url === '/api/diary').map(c => c.body);
   const lastUser = (i) => B.chats[i].body.messages.filter(x => x.role === 'user').at(-1).content;
   const sys = (i) => B.chats[i].body.messages[0].content;

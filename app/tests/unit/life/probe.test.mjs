@@ -11,10 +11,11 @@ const all = (over = {}) => ({ eyes: { on: true }, ears: { on: true, paused: fals
   status: { key: true }, online: true, records: { lastWriteOk: true }, visible: true, now: 42, ...over });
 const on = (m) => Object.fromEntries(Object.entries(m.lines).map(([k, v]) => [k, v.on]));
 
-test('the manifest has exactly the doc\'s 20 lines, in doc order', () => {
-  assert.deepEqual(MANIFEST_KEYS, ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+test('the manifest has exactly the doc\'s 26 lines, in doc order', () => {
+  assert.deepEqual(MANIFEST_KEYS, ['FRONT CAM', 'REAR CAM', 'SCREEN', 'FIT CHECK', 'CONTINUOUS MIC', 'SUMMONED ONLY',
+    'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'APP LAUNCHING',
     'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY', 'AUDIBLE SPEECH',
-    'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE']);
+    'NOTIFY', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE']);
   const m = probe(all());
   assert.equal(m.at, 42);
   assert.deepEqual(Object.keys(m.lines), MANIFEST_KEYS);
@@ -127,4 +128,15 @@ test('the reasons he reads never use the words he must not see, nor the old spel
     assert.ok(!words.test(line.why), `${k}: ${line.why}`);
     assert.ok(!dialect.test(line.why), `${k}: ${line.why}`);
   }
+});
+
+test('FIT CHECK (V4): ticked only with the fit switch on, eyes on and eyes running', () => {
+  const fitHouse = (fit, sw = {}) => ({ ...house(sw), senses: { fit } });
+  assert.equal(probe(all()).lines['FIT CHECK'].on, false, 'no senses group: off');
+  assert.equal(probe(all({ house: fitHouse('off') })).lines['FIT CHECK'].on, false);
+  assert.equal(probe(all({ house: fitHouse('on') })).lines['FIT CHECK'].on, true);
+  assert.equal(probe(all({ house: fitHouse('on', { eyes: 'off' }) })).lines['FIT CHECK'].on, false);
+  assert.equal(probe(all({ house: fitHouse('on'), eyes: { on: false } })).lines['FIT CHECK'].on, false);
+  assert.equal(probe(all({ house: fitHouse('on'), eyes: null })).lines['FIT CHECK'].on, false);
+  for (const k of ['HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'NOTIFY']) assert.equal(probe(all()).lines[k].on, false, k);
 });

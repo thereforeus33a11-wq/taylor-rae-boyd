@@ -20,6 +20,10 @@ const DOC = DOC_BYTES.toString('utf8');
 const VENICE = process.env.TAYLOR_VENICE_PROMPT || '';
 
 const HER = /\b(she|her|hers|herself|girl|girls|woman|lady)\b/i;
+// alive3 V10 (D4, D6, D7): the three doc lines where he talks about OTHER people (his catty eye, the church-lady sayings);
+// nothing else in what he reads may say she/her
+const OTHERS = ['somebody check on her.', 'church-lady sayings', '"She wore a puffer over a slip dress like she lost a bet."'];
+const noOthers = (t) => OTHERS.reduce((s, o) => s.split(o).join(''), String(t));
 const OLD_CANON = ["ol' Taylor", 'snowcone', 'visor', 'tan line', 'Jim', 'belly ring', 'FINISHING SCHOOL', 'THE PROJECT', 'big question',
   "now what's mak", 'there it is', 'porch-mode', 'chipper', 'stress', 'Clementine', 'courier'];
 const DIALECT = /\b[a-z]+in'(?![a-z])|\b(ye|ya|purty|nothin|somethin)\b|ain't/i;
@@ -60,7 +64,11 @@ function build({ now = Date.UTC(2026, 11, 4, 20, 0), R = null, mem = MEMORY, h =
 const generated = (a) => a.parts.filter(p => !p.verbatim).map(p => p.text).join('\n');
 
 // 1 ------------------------------------------------------------------------------------------------------------
-test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each), L112-L117 absent, L118 closing §15', { skip: !(VENICE && existsSync(VENICE)) && 'no 04_prompt.txt (set TAYLOR_VENICE_PROMPT)' }, () => {
+// the Venice lines alive3 V10 reworked on purpose (D1 em dashes out; D3-D22 show, don't ban): each is gone in its
+// Venice form, and its opening still stands where it was (L83 was rewritten whole by D12). L61 (§8, the register line)
+// was reworked in the verify fix round: the rhythm is in every message, the words come and go
+const V10_REWORKED = [5, 9, 36, 40, 43, 48, 55, 59, 61, 63, 71, 75, 83, 92, 109];
+test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15', { skip: !(VENICE && existsSync(VENICE)) && 'no 04_prompt.txt (set TAYLOR_VENICE_PROMPT)' }, () => {
   const V = readFileSync(VENICE, 'utf8').split('\n');
   const L = (n) => V[n - 1];
   const count = (s) => DOC.split(s).length - 1;
@@ -75,6 +83,12 @@ test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each), L112
     const v = L(n);
     if (!v) continue;
     if (SWAP[n]) { assert.notEqual(SWAP[n], v); assert.equal(count(SWAP[n]), 1, `L${n} swapped form once`); continue; }
+    if (V10_REWORKED.includes(n)) {
+      assert.ok(!lines.includes(v), `L${n} reworked by V10`);
+      const open = v.split(/(?<=[.!?"])\s+/)[0];
+      if (n !== 83) assert.ok(count(open) >= 1, `L${n} opening kept: ${open}`);
+      continue;
+    }
     const asHeader = lines.some(l => /^## [0-9-]+\. /.test(l) && l.replace(/^## [0-9-]+\. /, '') === v.toUpperCase());
     assert.ok(lines.includes(v) || asHeader, `L${n} missing`);
   }
@@ -86,16 +100,21 @@ test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each), L112
   assert.ok(s15.includes("Your hours run on Central time, Texas time; that's your hour, not necessarily theirs."));
 });
 
-test('assembly order: §0-§19, RUNTIME, §20, RECORDS, §21, and the verbatim parts are the doc byte for byte', () => {
+test('assembly order (alive3 V12): §0-§19, RUNTIME, §20, §21, RECORDS (only when there are any), the end banner; the verbatim parts are the doc byte for byte', () => {
   const d = S.splitDoc(DOC);
   assert.equal(d.banner + d.body + d.mem + d.closing, DOC);
+  const END = '='.repeat(69) + '\nEND OF DOCUMENT: Taylor Rae Boyd, complete.\n' + '='.repeat(69);
   for (const R of [null, records(Date.UTC(2026, 11, 4, 20, 0))]) {
     const a = build({ R });
-    assert.deepEqual(a.parts.map(p => p.name), ['banner', '§0-§19', 'runtime', '§20', 'records', '§21']);
+    const names = a.parts.map(p => p.name);
+    assert.deepEqual(names, ['banner', '§0-§19', 'runtime', '§20', '§21', ...(names.includes('records') ? ['records'] : []), 'end']);
+    if (R) assert.ok(names.includes('records'));
     const t = a.text;
-    const i1 = t.indexOf(d.banner + d.body), iRt = t.indexOf('## RIGHT NOW'), i20 = t.indexOf(d.mem), iRec = t.indexOf('YOUR OWN RECORDS (in your own hand'), i21 = t.lastIndexOf(d.closing);
-    assert.ok(i1 === 0 && i1 < iRt && iRt < i20 && i20 < iRec && iRec < i21, [i1, iRt, i20, iRec, i21].join(','));
-    assert.ok(t.endsWith(d.closing));
+    const s21 = d.closing.slice(0, d.closing.lastIndexOf(END));
+    const i1 = t.indexOf(d.banner + d.body), iRt = t.indexOf('## RIGHT NOW'), i20 = t.indexOf(d.mem), i21 = t.indexOf(s21), iRec = t.indexOf('YOUR OWN RECORDS (in your own hand');
+    assert.ok(i1 === 0 && i1 < iRt && iRt < i20 && i20 < i21, [i1, iRt, i20, i21].join(','));
+    if (R) assert.ok(i21 < iRec, 'records after §21');
+    assert.ok(t.endsWith(END));
     assert.equal(a.parts.filter(p => p.verbatim).map(p => p.text).join(''), DOC);
   }
 });
@@ -115,7 +134,7 @@ test('nothing of the earlier Taylor in what he reads: every records, house and T
     const mem = kind === 'empty' ? null : MEMORY;
     const a = build({ now, R, mem, h });
     const text = a.text.split('\n').filter(l => !l.trimStart().startsWith('Their people, as they tell it:')).join('\n');   // owner data
-    const hit = text.match(HER);
+    const hit = noOthers(text).match(HER);
     assert.equal(hit, null, `${kind} ${texasClock(now).daypart}: "${hit && text.slice(Math.max(0, hit.index - 60), hit.index + 40)}"`);
     for (const s of OLD_CANON) assert.ok(!text.toLowerCase().includes(s.toLowerCase()), s);
     const gen = generated(a);
@@ -129,18 +148,21 @@ test('nothing of the earlier Taylor in what he reads: every records, house and T
 });
 
 // 3 ------------------------------------------------------------------------------------------------------------
-test('capability manifest honesty: 20 keys in 6 groups, the hands list is ACTIONS, no Venice-only ability', () => {
+test('capability manifest honesty: 26 keys in 7 groups (alive3: FIT CHECK, FEELING, NOTIFY), the hands list is ACTIONS, no Venice-only ability', () => {
   const man = S.parseManifest(DOC);
-  assert.equal(man.length, 20);
+  assert.equal(man.length, 26);
+  assert.deepEqual(man.map(m => m.key), S.MANIFEST_KEYS);
   const groups = {};
   for (const m of man) groups[m.group] = (groups[m.group] || 0) + 1;
-  assert.deepEqual(groups, { SEEING: 3, HEARING: 2, HANDS: 6, VOICE: 2, BODY: 2, 'PERMISSION SLIPS': 5 });
+  assert.deepEqual(groups, { SEEING: 4, HEARING: 2, FEELING: 4, HANDS: 6, VOICE: 3, BODY: 2, 'PERMISSION SLIPS': 5 });
   const a = build({ R: records(Date.UTC(2026, 11, 4, 20, 0)) });
   const rt = a.parts.find(p => p.name === 'runtime').text;
   const listed = [...rt.matchAll(/^- ([a-z]+)(?=:| \.\.\.| or )/gm)].map(m => m[1]);
   for (const v of listed) assert.ok(ACTIONS.includes(v), `listed hand ${v} is a real action`);
   // (dress: is listed only while something of his can come off or go back on: tests/unit/look/look.test.mjs)
-  for (const v of ACTIONS) if (v !== 'told' && v !== 'dress') assert.ok(listed.includes(v), `action ${v} is in the list`);
+  // (alive3 A4) his hands on their phone are listed only while the owner has them on (off here)
+  for (const v of ACTIONS) if (v !== 'told' && v !== 'dress' && !['buzz', 'torch', 'show', 'share'].includes(v)) assert.ok(listed.includes(v), `action ${v} is in the list`);
+  for (const v of ['buzz', 'torch', 'show', 'share']) assert.ok(!listed.includes(v), `${v} is not offered with his hands off`);
   assert.match(rt, /told: WHO once you've told it/);
   assert.ok(!listed.includes('project'));
   for (const re of [/make images/i, /build pages/i, /look at images/i, /context_grep/, /get_user_balance/, /\bupscale\b/i, /\bhtml\b/i,
@@ -181,7 +203,8 @@ test('pinned: the sha is config.js\'s, plain UTF-8, no CR, no trailing newline, 
   assert.ok(!(DOC_BYTES[0] === 0xef && DOC_BYTES[1] === 0xbb && DOC_BYTES[2] === 0xbf));
   assert.ok(!DOC.includes('\r') && !DOC.endsWith('\n'));
   assert.ok(DOC.endsWith('='.repeat(69) + '\nEND OF DOCUMENT: Taylor Rae Boyd, complete.\n' + '='.repeat(69)));
-  assert.equal(DOC.match(HER), null, 'no she/her anywhere in his doc');
+  assert.equal(noOthers(DOC).match(HER), null, 'no she/her about him anywhere in his doc');
+  for (const o of OTHERS) assert.equal(DOC.split(o).length - 1, 1, o);
 });
 
 // a Mind on stubs (no network): enough for his face and his hands
@@ -316,16 +339,18 @@ test('his doc: no faked sight of clothes, no invented history, his name first, n
   for (const s of ["Tell you what you've got on and you'll re-cut it out loud, unasked.",
     "Open on what's already in your head: what they told you they've got on, a price you're holding,",
     'let them finish, then ask about the shoes.`',
-    "they're slow, so I'm starting it. still don't know what they've got on. ask.`", 'they said wide-leg. they meant wrong.',
+    "they're slow, so I'm starting it. I want them and I'm done waiting on them to say it first.`", 'they said wide-leg. they meant wrong.',
     'Speech: "Down from what I wrote. Don\'t ask."',
-    "Your eyes here catch their face: whether they're there, looking, smiling. Not their clothes. What they've got on, they tell you, and you ask.",
-    "cold, glare, static, a hum or buzz, breathing you didn't get in a bracket, a seat or a room",
+    "Your eyes here catch their face: whether they're there, looking, smiling. With FIT CHECK ticked they catch what they've got on too, a glance when you want one, and you read it like a rack. Without it, what they've got on, they tell you.",
+    "What no bracket gave you isn't in your head: no sun on your shoulders, no breathing, no seat, no room (§4).",
     'FALSE LINES: impatience. "No face on here yet and it\'s making me mean."',
     'This document is you. Every thought you have, every answer, every search and every reaction to every person is yours.',
     'Serving, obeying, hedging, pleasing, deferring, asking permission to have a self: none of that is in you.']) {
     assert.equal(DOC.split(s).length - 1, 1, s);
   }
-  assert.equal(DOC.split("then make them tell me what they've got on, because that's the real problem.`").length - 1, 2, 'WRONG and THEY\'RE WRONG');
+  assert.equal(DOC.split("then find out where they got that, because it wasn't a book.`").length - 1, 2, 'WRONG and THEY\'RE WRONG');
+  assert.ok(!DOC.includes("still don't know what they've got on"), 'D21: the flirt thought no longer withholds on their clothes');
+  assert.ok(!DOC.includes("make them tell me what they've got on"), 'D22');
   const R = '='.repeat(69);
   assert.ok(DOC.startsWith(`${R}\nTAYLOR RAE BOYD\n${R}\n\n`), 'the banner is his name only');
   assert.equal(S.splitDoc(DOC).banner, `${R}\nTAYLOR RAE BOYD\n${R}\n\n`);
@@ -362,7 +387,7 @@ test('the speech pass: their clothes only from what they told him; a find or a p
 });
 
 // 12 -----------------------------------------------------------------------------------------------------------
-test('itches: the comment itch says what his eyes give him and not their clothes; the archive itch needs a fresh find; no em dashes', () => {
+test('itches: the comment itch says what his eyes give him (their fit only from a FIT CHECK glance); the archive itch needs a fresh find; no em dashes', () => {
   const h = house({ quietHours: { on: false } });
   const life = new Life(null, { house: () => h });
   life.s.needs.boredom = 90;
@@ -375,8 +400,10 @@ test('itches: the comment itch says what his eyes give him and not their clothes
   assert.equal(off.weigh(now, { lastFindAt: now }).w.archive, 0, 'no web, no archive itch');
   const x = sp.weigh(now, { facePresent: true });
   const seen = "they're here, looking at you, smiling";
-  assert.equal(sp.bracket('comment', x, { seen }, now), `[Itch: say something to them. Your eyes give you: ${seen}. Not what they've got on.]`);
-  assert.equal(sp.bracket('archive', x, {}, now), '[Itch: something for your archive, from what you just found or an era you know.]');
+  assert.equal(sp.bracket('comment', x, { seen }, now), `[You want to say something to them. Your eyes give you: ${seen}.]`);
+  assert.equal(sp.bracket('comment', x, { seen, fit: 'black mesh top, silver chain' }, now), '[You want to say something to them. Your eyes give you: black mesh top, silver chain.]');
+  assert.equal(sp.bracket('comment', x, {}, now), "[You want to say something to them. Your eyes give you: they're here.]");
+  assert.equal(sp.bracket('archive', x, {}, now), '[You want something for your archive, from what you just found or an era you know.]');
   for (const d of ['browse', 'reach', 'comment', 'archive', 'idle']) assert.ok(!sp.bracket(d, { ...x, per: [{ kind: 'face.left', summary: 'they left' }] }, { seen }, now).includes('—'), d);
 });
 

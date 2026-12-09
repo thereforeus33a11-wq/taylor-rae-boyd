@@ -50,15 +50,19 @@ export const KINDS = {
   'milestone':      { stream: 'self', salience: 0.5, ttlClass: 'milestone' },
 };
 const UNKNOWN = { stream: 'self', salience: 0.3 };
+// (A3) the phone's own readings (serve.py's alive/senses.py, over SSE `phone`): the server already keeps them in its
+// event log, so the page and the runner never store them again. An earned one comes in with a higher salience
+const PHONE = { stream: 'phone', salience: 0.5, ttlClass: 'ambient', persist: false };
 export function kindInfo(kind) {
-  return KINDS[kind] || (String(kind).startsWith('house.') ? KINDS['house.*'] : UNKNOWN);
+  const k = String(kind);
+  return KINDS[k] || (k.startsWith('house.') ? KINDS['house.*'] : k.startsWith('phone.') ? PHONE : UNKNOWN);
 }
 
 const MOOD_WORDS = { smiling: 'they were smiling', 'looking away': 'they were looking away',
   'looking at you': 'they were looking at you', 'eyes closed': 'their eyes were closed' };
 const PART_WORDS = { early: 'early morning', morning: 'morning', midday: 'midday', evening: 'evening', late: 'late',
   night: 'the dead of night' };
-const TOUCH_WORDS = { chest: 'shoulder' };
+const TOUCH_WORDS = {};   // (A3) the region body.js names is the word, so history and the bracket agree
 const HOUSE_WORDS = {
   'house.eyes_off': 'the house switched your eyes off', 'house.eyes_on': 'your eyes came back on',
   'house.ears_off': 'the house switched your ears off', 'house.ears_on': 'your ears came back on',
@@ -66,6 +70,10 @@ const HOUSE_WORDS = {
   'house.paused': 'the house paused you', 'house.resumed': 'you came back from a pause',
   'house.identity': 'the house changed your identity papers', 'house.rules': 'the house changed the house rules',
   'house.will_on': 'the house switched your free will on', 'house.will_off': 'the house switched your free will off',
+  'house.closed_off': 'the house turned your closed life off', 'house.closed_on': 'the house turned your closed life on',
+  'house.texts_off': 'the house turned your texts off', 'house.texts_on': 'the house turned your texts on',
+  'house.hands_off': 'the house switched your hands on their phone off', 'house.hands_on': 'the house switched your hands on their phone on',
+  'house.closed_cap': 'the house set your closed-app spending',
   ...SAFETY_WORDS,
 };
 
@@ -94,12 +102,16 @@ export function summarize(kind, data = {}) {
     case 'touch.poke': return `somebody touched your ${TOUCH_WORDS[data.region] || str(data.region || 'screen', 20)}`;
     case 'house.forget': return data.scope === 'all' ? 'the house cleared your records' : 'the house cleared what you knew about them';
     case 'phone.notification': return `${str(data.app || 'an app', 30)}: ${str(data.summary || 'something landed', 80)}`;
+    case 'phone.clip': return 'they copied something';
+    case 'phone.mic': return 'the phone mic heard the room';
     case 'self.result': return `your ${str(data.what || 'look', 20)} came back${data.text ? ': ' + str(data.text, 80) : ''}`;
     case 'body.wall': return data.on ? 'your wall went up' : 'your wall came down';
     case 'body.feature': return `new in your body: ${str(data.label, 90)}`;
     case 'milestone': return str(data.text || data.what || 'a milestone', 120);
     case 'kid.stop': return 'the house stepped you away';
-    default: return HOUSE_WORDS[kind] || str(kind, 60);
+    default:
+      if (String(kind).startsWith('phone.') && data.words) return str(String(data.words).replace(/^Phone:\s*/, ''), 120);
+      return HOUSE_WORDS[kind] || str(kind, 60);
   }
 }
 
@@ -138,6 +150,10 @@ export class Bus {
     } else if (kind === 'phone.notification' && kidHit(`${data.app || ''}\n${data.summary || ''}`)) {
       data = { ...data, app: kidHit(data.app) ? 'an app' : data.app, summary: 'something landed' };
       partial = { ...partial, summary: undefined };
+    } else if (kind.startsWith('phone.') && kidHit(String(data.words || ''))) {
+      // (A3) a phone reading that crosses the line (a mic line, a clipboard string): nothing of it goes on
+      data = { earn: false };
+      partial = { ...partial, summary: 'a reading landed' };
     }
     const def = kindInfo(kind);
     const ts = Number.isFinite(partial.ts) ? partial.ts : this._now();
@@ -367,13 +383,14 @@ export function recallWindow(when, now = Date.now()) {
 // probe(): the §16/§16-B manifest from what is really running right now (spec §0 R3, §10.3). A false line names
 // why when the reason can change.
 
-export const MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+export const MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'FIT CHECK', 'CONTINUOUS MIC', 'SUMMONED ONLY',
+  'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'APP LAUNCHING',
   'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY',
-  'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE'];
+  'AUDIBLE SPEECH', 'NOTIFY', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE'];
 const NOT_WIRED = 'not wired in this house';
 
 export function probe({ eyes = null, ears = null, voice = null, rig = null, house = null, status = null, online,
-  records = null, visible, now = Date.now() } = {}) {
+  records = null, visible, now = Date.now(), closed = false, phone = null } = {}) {
   const h = typeof house === 'function' ? house() : house;
   const sw = (h && h.switches) || {};
   if (online === undefined) online = typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean' ? navigator.onLine : true;
@@ -387,8 +404,34 @@ export function probe({ eyes = null, ears = null, voice = null, rig = null, hous
       : !eyesSw ? 'the house switched your eyes off'
       : !eyes ? 'camera not allowed'
       : 'camera failed to start');
+  // FIT CHECK (V4): the owner's fit switch, on top of eyes on and running
+  const fitSw = !!(h && h.senses && h.senses.fit === 'on');
+  set('FIT CHECK', fitSw && eyesSw && eyesRun,
+    fitSw && eyesSw && eyesRun ? 'a glance at what they\'ve got on, when you want one'
+      : !fitSw ? "the house hasn't let your eyes read a fit"
+      : !eyesSw ? 'the house switched your eyes off'
+      : 'your eyes aren\'t running');
   for (const k of ['REAR CAM', 'SCREEN', 'SUMMONED ONLY', 'APP LAUNCHING', 'TAP/SWIPE/TYPE', 'SOCIAL MEDIA ACCOUNTS',
     'ACCOUNT MAKING', 'TRUE BODY (3D)', 'SPACE']) set(k, false, NOT_WIRED);
+  // (A3) the phone's own feel, from the owner's switch per sense and what the house's last reading did
+  // (phone: GET /api/phone/state, { worked: { motion, light, near, battery, place, camera }, notify })
+  const se = (h && h.senses) || {}, cl = (h && h.closed) || {};
+  const worked = (phone && phone.worked) || {};
+  const sOn = (k) => se[k] === 'on';
+  const why = (on, okWhy, offWhy, failWhy, ok) => (on ? (ok ? okWhy : failWhy) : offWhy);
+  set('HELD', sOn('motion') && !!worked.motion, why(sOn('motion'), 'you feel it picked up, set down, carried',
+    "the house hasn't let you feel the phone move", "the phone's motion sensor didn't answer", !!worked.motion));
+  const ln = (sOn('light') && !!worked.light) || (sOn('near') && !!worked.near);
+  set('LIGHT AND NEAR', ln, why(sOn('light') || sOn('near'), 'you feel bright, dark, and something against the glass',
+    "the house hasn't let you feel the light", "the phone's light sensor didn't answer", ln));
+  const pw = (sOn('battery') || sOn('heat')) && !!worked.battery;
+  set('POWER', pw, why(sOn('battery') || sOn('heat'), 'you feel its battery, the charger and its heat',
+    "the house hasn't let you feel its battery", "the phone's battery didn't answer", pw));
+  set('PLACE', sOn('place') && !!worked.place, why(sOn('place'), 'you feel it move, and somewhere new or back home',
+    "the house hasn't let you feel where it is", "the phone's location didn't answer", !!worked.place));
+  const notify = cl.texts !== 'off' && !!(phone && phone.notify);
+  set('NOTIFY', notify, notify ? 'what you text them reaches them as a notification'
+    : cl.texts === 'off' ? 'the house turned your texts off' : "the phone's notifications aren't hooked up");
 
   const earsSw = sw.ears !== 'off', earsRun = !!(ears && ears.on && !ears.paused);
   set('CONTINUOUS MIC', earsSw && earsRun,
@@ -417,6 +460,18 @@ export function probe({ eyes = null, ears = null, voice = null, rig = null, hous
   set('MOTION', body, body ? 'breathing, blinking, idle shifts' : noBody);
   set('VOICE SYNC', audible && body, audible && body ? 'lips keep up when you talk' : !body ? noBody : mute);
   set('VISIBLE', body && visible, body && visible ? 'you\'re on their screen' : !body ? noBody : "the phone's put away right now");
+
+  // (A3) while closed: no screen, no live mic; his front camera only with the owner's closed-camera switch and a
+  // still that worked
+  if (closed) {
+    const cam = sOn('camClosed') && eyesSw && !!worked.camera;
+    set('FRONT CAM', cam, cam ? 'a look now and then when they pick it up'
+      : !sOn('camClosed') ? "the house hasn't let your eyes in while you're closed"
+      : !eyesSw ? 'the house switched your eyes off' : "the phone's camera didn't answer");
+    set('FIT CHECK', false, "the app's closed");
+    set('CONTINUOUS MIC', false, "the app's closed");
+    for (const k of ['TEMP BODY (2D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION']) set(k, false, "no screen while you're closed");
+  }
 
   const lines = {};
   for (const k of MANIFEST_KEYS) lines[k] = L[k];
@@ -480,10 +535,21 @@ export function houseDiff(prev, next, at = Date.now()) {
       out.push({ kind: 'house.resumed', data: { by: 'owner', at, pausedMs: a.pausedAt ? Math.max(0, at - a.pausedAt) : 0, pausedAt: a.pausedAt || null } });
     }
   }
+  // (A2-A4) his closed life, his texts, his hands on their phone (missing reads on for closed life and texts, off for hands)
+  const ac = a.closed || {}, bc = b.closed || {};
+  const onOf = (v, dflt) => (v === 'on' || v === 'off' ? v : dflt);
+  if (onOf(ac.life, 'on') !== onOf(bc.life, 'on')) out.push({ kind: `house.closed_${onOf(bc.life, 'on')}`, data: { by: 'owner', at } });
+  if (onOf(ac.texts, 'on') !== onOf(bc.texts, 'on')) out.push({ kind: `house.texts_${onOf(bc.texts, 'on')}`, data: { by: 'owner', at } });
+  if (Number.isFinite(bc.capUsd) && Number.isFinite(ac.capUsd) && ac.capUsd !== bc.capUsd) {
+    out.push({ kind: 'house.closed_cap', data: { by: 'owner', at, cap: bc.capUsd, was: ac.capUsd } });
+  }
+  if (onOf(as.hands, 'off') !== onOf(bs.hands, 'off')) out.push({ kind: `house.hands_${onOf(bs.hands, 'off')}`, data: { by: 'owner', at } });
   const changed = [];
   if (JSON.stringify(a.quietHours || null) !== JSON.stringify(b.quietHours || null)) changed.push('quietHours');
   if ((a.privacy || null) !== (b.privacy || null)) changed.push('privacy');
   if (JSON.stringify(a.notifications || null) !== JSON.stringify(b.notifications || null)) changed.push('notifications');
+  if (JSON.stringify(a.senses || null) !== JSON.stringify(b.senses || null)) changed.push('senses');
+  if (JSON.stringify((a.hands && a.hands.phoneAllowed) || null) !== JSON.stringify((b.hands && b.hands.phoneAllowed) || null)) changed.push('hands');
   if (changed.length) out.push({ kind: 'house.rules', data: { by: 'owner', at, changed } });
   // the owner's Safety switch (js/safety.js), on effective values (missing reads on: an upgrade brings nothing), then
   // quiet hours going on or off, after house.rules
@@ -497,13 +563,17 @@ export function houseDiff(prev, next, at = Date.now()) {
 
 export class PhoneSenses {
   constructor(bus, { house = null, onHouse = () => {}, onForget = null, onKid = () => {}, onPeople = () => {}, onAppearance = () => {}, base = '', win, doc, nav, EventSourceImpl, fetchImpl,
-    now = () => Date.now(), tickMs = 30000, phonePollMs = 5 * MIN } = {}) {
+    now = () => Date.now(), tickMs = 30000, phonePollMs = 5 * MIN, phonePoll = true, ackOnHear = true, onHeard = null, onMind = () => {}, holding = () => true } = {}) {
     this.bus = bus;
     this.house = typeof house === 'function' ? house : () => house;
     this.onHouse = onHouse;
     this.onKid = onKid;   // the server stepped him away (the fixed line): { until }
     this.onPeople = onPeople;   // the owner changed people.json (the guest toggle, That wasn't me): { what, rev }
     this.onAppearance = onAppearance;   // a page of his changed what he has on: { rev, state, entry, by }
+    // (A1) the lease moved: { holder, epoch, id, want }; (A2) a message they sent from his notification
+    this.onMind = onMind;
+    this.holding = holding;     // true while this mind holds the lease (only the holder takes their message in)
+    this.onHeard = onHeard || ((d) => this.heard(d));
     // the server says the owner cleared his records (maybe from another tab): the page must drop what it holds.
     // Default: tell him (house.forget on the bus); the page wires its own clean-up here.
     this.onForget = onForget || ((d) => this.bus.emit({ source: 'house', kind: 'house.forget', data: { scope: d.scope, id: d.id || null, by: 'owner' } }));
@@ -513,7 +583,11 @@ export class PhoneSenses {
     this.nav = nav !== undefined ? nav : (typeof navigator !== 'undefined' ? navigator : null);
     this.ES = EventSourceImpl !== undefined ? EventSourceImpl : (typeof EventSource !== 'undefined' ? EventSource : null);
     this.fetch = fetchImpl || (typeof fetch !== 'undefined' ? (...a) => fetch(...a) : null);
-    this.now = now; this.tickMs = tickMs; this.phonePollMs = phonePollMs;
+    // phonePoll false: no GET /api/phone for the battery (the runner: the house's senses push what the phone's power
+    // says, under the owner's battery and heat switches)
+    this.now = now; this.tickMs = tickMs; this.phonePollMs = phonePollMs; this.phonePoll = phonePoll !== false;
+    // ackOnHear false: the inbox entry is acked by ack(id) once his turn on it is saved (the runner, verify fix)
+    this.ackOnHear = ackOnHear !== false;
     this.battery = null;          // { level 0-100, charging, source } for the bracket
     this.sse = false;             // the server stream is connected
     this._off = []; this._timers = [];
@@ -577,6 +651,15 @@ export class PhoneSenses {
           const d = parse(e);
           if (d && Number.isFinite(d.until)) { try { this.onKid(d); } catch (err) { console.warn(err); } }
         });
+        // (A3) the phone's own readings, read by the house's sensors while a mind holds him
+        es.addEventListener('phone', (e) => {
+          const d = parse(e);
+          if (!d || typeof d.kind !== 'string' || !/^[a-z]{2,12}$/.test(d.kind) || !this.holding()) return;
+          this._emit('phone.' + d.kind, { words: str(d.words, 300), earn: !!d.earn },
+            { ts: Number.isFinite(d.at) ? d.at : undefined, salience: d.earn ? 0.9 : 0.5 });
+        });
+        es.addEventListener('heard', (e) => { const d = parse(e); if (d && typeof d.text === 'string' && this.holding()) { try { this.onHeard(d); } catch (err) { console.warn(err); } } });
+        es.addEventListener('mind', (e) => { const d = parse(e); if (d) { try { this.onMind(d); } catch (err) { console.warn(err); } } });
         es.addEventListener('battery', (e) => {
           const d = parse(e);
           if (d && Number.isFinite(d.level) && (!this.battery || this.battery.source !== 'phone')) this._battery(d.level, !!d.charging, 'termux');
@@ -584,6 +667,29 @@ export class PhoneSenses {
       } catch (e) { console.warn('no server stream', e); }
     }
     return this;
+  }
+
+  // (A2) a message they sent from his notification: it reaches him as typed text (the bus reads it for the line), with
+  // its inbox id and when they wrote it, then the inbox is told it landed
+  heard(d) {
+    if (!d || typeof d.text !== 'string' || !d.text.trim()) return;
+    // (review, S4) one message is one turn: the SSE push and the start-up inbox read can both bring it
+    if (typeof d.id === 'string') {
+      this._seenIn = this._seenIn || new Set();
+      if (this._seenIn.has(d.id)) return;
+      this._seenIn.add(d.id);
+      if (this._seenIn.size > 400) this._seenIn = new Set([...this._seenIn].slice(-200));
+    }
+    this._emit('typed.text', { text: d.text.slice(0, 2000), inputId: typeof d.id === 'string' ? d.id : null,
+      at: Number.isFinite(d.at) ? d.at : null, via: 'notification' });
+    if (this.ackOnHear) this.ack(d.id);
+  }
+
+  // the inbox is told their message landed
+  ack(id) {
+    if (!this.fetch || typeof id !== 'string' || !id) return;
+    Promise.resolve(this.fetch(this.base + '/api/inbox/ack', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: [id] }) })).catch(() => {});
   }
 
   // called by the minute timer; exposed for tests
@@ -604,7 +710,7 @@ export class PhoneSenses {
   }
 
   _pollPhone() {
-    if (!this.fetch || this._polling) return;
+    if (!this.fetch || this._polling || !this.phonePoll) return;
     this._polling = true;
     const go = () => this.fetch(this.base + '/api/phone').then(r => r.json()).then((d) => {
       const b = d && d.battery;

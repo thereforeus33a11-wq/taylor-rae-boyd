@@ -1,6 +1,7 @@
 // A2: they can always cut in. Mid-speech and mid-spontaneous-turn, a typed message stops her voice at once and her
 // next brain request goes out right away with the cut bracket and the current-state head. Her identity doc is
-// fetched once per wake, never between turns.
+// fetched once per wake, never between turns. (alive3 V2) The brain here answers in his wire tag, <mind>: the whole
+// flow runs the same, and nothing the page sends carries a <think.
 import { test, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, open, wake, MockBrain, until, chromium, sleep } from './lib/harness.mjs';
@@ -8,7 +9,8 @@ import { startServer, launch, open, wake, MockBrain, until, chromium, sleep } fr
 const skip = !chromium && 'no playwright';
 let browser, srv, T, brain;
 const STORY = "So there's this old bridge out past the feed store, and every spring somebody swears it's gonna wash out, and every spring it just sits there, stubborn as a mule.";
-const HEAD = /^\[\w{3} \w{3} \d+ · \d+:\d\d [AP]M · you: [^·]+ · (?:feeling: [^·]+ · )?camera: [^\]]+\]/;
+// (alive3 V6) the head is the clock and the facts, no machine words about his day
+const HEAD = /^\[\w{3} \w{3} \d+ · \d+:\d\d [AP]M · camera: [^\]]+\]/;
 before(async () => {
   if (!chromium) return;
   browser = await launch();
@@ -16,9 +18,9 @@ before(async () => {
   brain = new MockBrain([
     { match: (b, c) => /You're back|first time/.test(c.user), text: '<think>quiet. bright screen.</think><wait>200</wait>' },
     { match: (b, c) => /They type: "tell me about the bridge"/.test(c.user), text: `<think>ha. that old thing out past the feed store.</think><say>${STORY}</say><say>${STORY}</say><wait>120</wait>` },
-    { match: (b, c) => /Itch|Nothing doing|Quiet for|memory log|archive|price you're holding|edge of your attention|New in your body/.test(c.user) && !/They type/.test(c.user),
+    { match: (b, c) => /Itch|You want|The want's|Quiet for|memory log|archive|price you're holding|edge of your attention|New in your body/.test(c.user) && !/They type/.test(c.user),
       keep: true, delayMs: 5000, text: "<think>bored. what's online.</think><say>Huh.</say><wait>200</wait>" },
-  ], { fallback: '<think>ok then.</think><wait>200</wait>' });
+  ], { fallback: '<think>ok then.</think><wait>200</wait>', tag: 'mind' });
   T = await open(browser, srv, { brain });
   await wake(T.page);
   await until(() => brain.streams.length >= 1, { what: 'the wake request' });
@@ -76,4 +78,15 @@ test('his identity doc is fetched once per wake', { skip }, async () => {
   const docs = T.requests.filter(r => /\/api\/identity\/doc$/.test(r.url));
   assert.equal(docs.length, 1);
   assert.ok(brain.streams.length >= 4);
+});
+
+test('the wire tag (V2): no request carries a <think; his system text and his history say <mind>; his saved history says <think>', { skip }, async () => {
+  assert.ok(brain.requests.length >= 4);
+  assert.ok(brain.requests.every(r => !r.thinkOut), 'a <think went out');
+  const last = brain.last();
+  assert.match(last.system, /<mind>/);
+  assert.ok(last.body.messages.some(m => m.role === 'assistant' && /<mind>/.test(String(m.content))), 'his history goes out in <mind>');
+  assert.ok(T.speech.some(s => /bridge/.test(s.text || '')), 'what he said in a <mind> reply was said');
+  const hist = await T.page.evaluate(() => window.__taylor.store.data.history.filter(m => m.role === 'assistant').map(m => m.content));
+  assert.ok(hist.some(h => /<think>/.test(h)) && !hist.some(h => /<\/?mind>/.test(h)), 'inside the app it is <think>');
 });

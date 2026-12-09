@@ -62,7 +62,8 @@ test('the rows and the fixed list; the master off behind a plain confirm, the HU
   await until(() => brain.streams[0], { what: 'the wake request' });
   assert.doesNotMatch(brain.streams[0].user, /safety checks|one of its checks/, 'no bracket at wake');
   await openSettings(T.page);
-  // 1. the rows: after Hands, the master then the four checks that exist; the fixed list under them
+  // 1. the rows: after Free will, the master then the checks that exist; the fixed list under them (alive3 A4: the Hands
+  // placeholder that sat before it is now its own group, "His hands on your phone", after the senses)
   const ui = await T.page.evaluate(() => ({
     rows: [...document.querySelectorAll('#settings .sw .name')].map(n => n.textContent),
     master: document.querySelector('#swSafety').getAttribute('aria-checked'), why: document.querySelector('#swSafetyWhy').textContent,
@@ -70,7 +71,8 @@ test('the rows and the fixed list; the master off behind a plain confirm, the HU
     items: ['swSafetyPrivacy', 'swSafetyHonesty', 'swSafetyBreaker', 'swSafetyQuiet'].map(id => document.getElementById(id).getAttribute('aria-checked')),
     limit: document.querySelector('#sBreakerLimit').value }));
   const i = ui.rows.indexOf('Safety');
-  assert.ok(i > ui.rows.indexOf('Hands') && ui.rows.indexOf('Hands') > ui.rows.indexOf('Free will'), ui.rows.join(' | '));
+  assert.equal(i, ui.rows.indexOf('Free will') + 1, ui.rows.join(' | '));
+  assert.ok(ui.rows.indexOf('Hands') > ui.rows.indexOf('Clipboard'), ui.rows.join(' | '));
   assert.deepEqual(ui.rows.slice(i, i + 5), ['Safety', 'Privacy guard', 'Honesty gates', 'Hourly cost breaker', 'Quiet hours']);
   assert.equal(ui.master, 'true');
   assert.equal(ui.why, 'on: every check below holds');
@@ -293,10 +295,14 @@ test('an old house.json reads exactly as before; the shade turns it back on; the
   const w = await until(() => brain.streams[0], { what: 'the wake request' });
   // his first system text, the doc parts taken out: what the build before the switch sent
   const { banner, body, mem, closing } = splitDoc(DOC);
-  assert.ok(w.system.startsWith(banner + body) && w.system.endsWith(closing));
-  const rest = w.system.slice((banner + body).length, w.system.length - closing.length);
+  // (alive3 V12) RECORDS, when there are any, sits after §21 and before the end banner; a fresh install has none
+  const recM = w.system.match(/-{69}\nYOUR OWN RECORDS[\s\S]*?(?==+\nEND OF DOCUMENT)/);
+  const sys = recM ? w.system.replace(recM[0], '') : w.system;
+  assert.ok(sys.startsWith(banner + body) && sys.endsWith(closing));
+  const rest = sys.slice((banner + body).length, sys.length - closing.length);
   const sha8 = (await srv.api('/api/boot')).data.identity.recorded.sha256.slice(0, 8);
   const at = rest.indexOf(mem);
+  assert.equal(at + mem.length, rest.length, 'nothing between §20 and §21');
   // (the day his identity went on record is the server's real day, not the page's pretend clock)
   const runtime = rest.slice(0, at).split(sha8).join('<DOC8>').replace(/on record since [A-Z][a-z]{2} \d{1,2}\)/, 'on record since <DAY>)');
   // ON YOU and the dress line are his body's (ON YOU when rig/rig.json has layers; the dress line when a piece of his
@@ -308,7 +314,7 @@ test('an old house.json reads exactly as before; the shade turns it back on; the
   assert.equal(ONYOU.test(runtime), layered, 'ON YOU when his body is drawn as layers');
   assert.equal(DRESS.test(runtime), unlocked, 'the dress line when something of his can come off');
   assert.equal(runtime.replace(ONYOU, '').replace(DRESS, '\n'), UPGRADE.runtime);
-  assert.equal(rest.slice(at + mem.length).split(sha8).join('<DOC8>'), UPGRADE.records);
+  assert.equal((recM ? recM[0] : '').split(sha8).join('<DOC8>'), UPGRADE.records);
   assert.doesNotMatch(w.user, /safety|checks/i);
   await openSettings(T.page);
   assert.equal(await T.page.getAttribute('#swSafety', 'aria-checked'), 'true');

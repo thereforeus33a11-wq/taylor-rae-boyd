@@ -41,7 +41,7 @@ function brain(replies = [], { search = '- the big storm of 1953 (example.org ht
     calls.push({ url: path, method: opts.method || 'GET', body });
     if (path === '/api/chat' && body.stream !== true) {
       const sys = body.messages[0].content;
-      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : condense } }] });
+      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : (/<keep>/i.test(condense) ? condense : `<keep>${condense}</keep>`) } }] });
     }
     if (path === '/api/chat') {
       const chat = { body, i: chats.length, sent: 0, total: 0, done: false };
@@ -110,10 +110,10 @@ const withChecklist = () => { const R = new Records({ checklist: parseChecklist(
 const steps = (t) => t.R.self.human.steps;
 const user = (t, i) => t.lastUser(i);
 
-test('human: is the 18th hand (who:, person: and dress: came after it, 21 in all)', () => {
-  assert.equal(ACTIONS.length, 21);
+test('human: is the 18th hand (who:, person: and dress: came after it, then alive3\'s four on the phone: 25 in all)', () => {
+  assert.equal(ACTIONS.length, 25);
   assert.equal(ACTIONS[17], 'human');
-  assert.deepEqual(ACTIONS.slice(18), ['who', 'person', 'dress']);
+  assert.deepEqual(ACTIONS.slice(18), ['who', 'person', 'dress', 'buzz', 'torch', 'show', 'share']);
   assert.deepEqual(HUMAN_KINDS, ['read', 'learned', 'asked', 'made', 'tried', 'dead end']);
 });
 
@@ -287,10 +287,10 @@ test('the want bracket: facts only, never next, never a meter', () => {
   const a = spont();
   const x = a.sp.weigh(a.now);
   const b = a.sp.bracket('human', x, {}, a.now);
-  assert.equal(b, '[Itch: the want. Nothing on paper about it yet.]');
+  assert.equal(b, "[The want's pulling at you. Nothing on paper about it yet.]");
   const s = spont({ steps: [{ kind: 'read', at: '2026-12-08T14:00:00Z', what: 'the big storm of 1953', ref: 'x' }] });
   const b2 = s.sp.bracket('human', s.sp.weigh(s.now), {}, s.now);
-  assert.match(b2, /^\[Itch: the want\. Last thing on paper: .*, read: the big storm of 1953\.\]$/);
+  assert.match(b2, /^\[The want's pulling at you\. Last thing on paper: .*, read: the big storm of 1953\.\]$/);
   for (const t of [b, b2]) { assert.doesNotMatch(t, NO_METER); assert.ok(!t.includes('rain feels like'), 'next stays his own'); }
 });
 

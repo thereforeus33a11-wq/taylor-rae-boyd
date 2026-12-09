@@ -68,7 +68,8 @@ async function oneRun(runNo, PROMPTS, M) {
   const dir = path.join(OUT, `${SET}-${stamp}-${runNo}`);
   const DATA = path.join(dir, 'data');
   mkdirSync(DATA, { recursive: true });
-  const env = { ...process.env, PYTHONPYCACHEPREFIX: path.join(LIVE2, 'pycache') };
+  // (A1) this tool's own Mind is the only one: no runner, so nothing else claims his lease while it runs
+  const env = { ...process.env, PYTHONPYCACHEPREFIX: path.join(LIVE2, 'pycache'), TAYLOR_NO_RUNNER: '1' };
   delete env.VENICE_API_KEY;
   srv = spawn('python3', ['-B', path.join(LIVE, 'serve.py'), '--port', String(PORT), '--data', DATA], { cwd: LIVE, env, stdio: ['ignore', 'ignore', 'pipe'] });
   let serr = '';

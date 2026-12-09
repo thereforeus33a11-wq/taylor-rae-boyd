@@ -17,29 +17,38 @@
 // ever reaches his brain, his records or the web, and a hit steps him away for 30 minutes (kidStop).
 
 import { BRAIN, BUDGET, FREE_WILL, SNAP_WORDS, MACHINERY, modelLabel } from './config.js';
+import { wireOut, TagRename } from './wiretag.js';
+import { feelOf, VALENCE, WANTING_RE } from './feel.js';
 import { clock, DAYPART_WORDS } from './life.js';
 import {
   assemble, renderManifest, parseChecklist, currentFrom, bracketHead, cameraText, checkTrace, checkSpeech,
-  wallTrigger, wallFromHer, WALL_MARK, pickPrefill, Drift, Budget, Spontaneity, surplus, firstSentence, isRestated,
-  stripMetaOpener, splitSentences, BANNED_81, SUBSTRATE_HARD, META_OPENER, ago, fmtTime, fmtDay,
+  wallTrigger, wallFromHer, WALL_MARK, Drift, Budget, Spontaneity, surplus, firstSentence, isRestated,
+  stripMetaOpener, splitSentences, BANNED_81, HARD_81, SUBSTRATE_HARD, META_OPENER, ago, fmtTime, fmtDay, docStock,
   askOf, herWallAllowed, WALL_LEAK, wallSeed, priceIn, freeWillOn, senseClaims, SENSE_LINE, lookupAnswer, LOOKUP_LINE,
-  holdsOn, contentWords, humanKind, HUMAN_INTENT, HUMAN_QUEST_LINE,
+  holdsOn, contentWords, humanKind, HUMAN_INTENT, HUMAN_QUEST_LINE, EMOJI_RE, stripEmoji,
 } from './self.js';
 import { safetyOn, breakerCap, safetyLine } from './safety.js';
 import { kidHit, kidHalf, kidSexual, kidJoin, kidThread, kidTail, kidScrub, KID_JOIN, KID_STOP_MS } from './kidguard.js';
 import { privateCheck, privateLine, privateHits, pastClaims, PAST_LINE, dayStartOf, heardModel, heardNouns,
-  knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge } from './guards.js';
+  knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge,
+  rerun, RERUN_DOC_MS } from './guards.js';
 import { People, nameOf, labelOf, cutOffLine, sharesWords, MARK_WINDOW } from './people.js';
 import { blockedLine, changeable, dressCan, plan as dressPlan } from './appearance.js';
 import { endLine, HOLD_LINE } from './look.js';
 
-const TAG_NAMES = 'think|say|feel|look|do|wait';
+export const ACTIONS = ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
+  'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress', 'buzz', 'torch', 'show', 'share'];
+// <mind> is his thinking tag on the wire (js/wiretag.js renames it back); one that skipped the rename still reads as think.
+// A hand verb written as its own tag (<mirror></mirror>, <search>WORDS</search>) is a <do> of that verb: the parser
+// hands it over as one, so it goes through the same gates as any <do>
+const TAG_NAMES = ['think', 'mind', 'say', 'feel', 'look', 'do', 'wait', ...ACTIONS].join('|');
+const VERB_TAGS = new Set(ACTIONS);
+const tagOf = (t) => { const x = String(t || '').toLowerCase(); return x === 'mind' ? 'think' : x; };
+const closerOf = (tag) => tag === 'think' ? '(?:think|mind)' : tag;
 const OPEN_RE = new RegExp(`<\\s*(${TAG_NAMES})\\s*>`, 'i');
 const CLOSE_RE = new RegExp(`<\\s*/\\s*(${TAG_NAMES})\\s*>`, 'i');
 const LOOKS = ['at', 'away', 'down', 'up', 'left', 'right'];
 const FACES = ['neutral', 'smile', 'grin', 'laugh', 'angry', 'annoyed', 'sad', 'shy', 'smug', 'surprised', 'think', 'worried', 'pout'];
-export const ACTIONS = ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
-  'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress'];
 // the want's journal: what backs a step (a search or a page that came back, a question he asked, something he made or
 // did), and what he's told when nothing does. The backing check is how the journal works, not a Safety item
 export const HUMAN_WINDOW = 30 * 60e3;
@@ -65,11 +74,42 @@ export const resultsIn = (history) => {
   }
   return out;
 };
-// how a face sits on the valence line the body reads (baseline 0.45)
-const VALENCE = { neutral: 0.3, smile: 0.75, grin: 0.85, laugh: 0.95, smug: 0.65, shy: 0.45, surprised: 0.35, think: 0.3,
-  worried: -0.3, sad: -0.6, pout: -0.2, annoyed: -0.5, angry: -0.8 };
+// (V4) what he said, read back from his stored history: every <say> of an assistant entry, stamped with the entry's time
+// (or the message before it, for entries written before assistant entries had one), the last week's worth
+export const SAID_KEEP = 400;
+const SAY_RE = /<say>([\s\S]*?)<\/say>/gi;
+export const saidFrom = (history, now = Date.now()) => {
+  const out = [], h = Array.isArray(history) ? history : [];
+  let lastAt = 0;
+  for (const m of h) {
+    if (!m || typeof m.content !== 'string') continue;
+    if (Number.isFinite(m.at)) lastAt = m.at;
+    if (m.role !== 'assistant') continue;
+    const at = Number.isFinite(m.at) ? m.at : lastAt;
+    if (!at || now - at >= RERUN_DOC_MS || at - now > 60e3) continue;
+    for (const r of m.content.matchAll(SAY_RE)) { const text = r[1].replace(/\s+/g, ' ').trim(); if (text) out.push({ text, at }); }
+  }
+  return out.slice(-SAID_KEEP);
+};
+// two lists of what he said, as one: a line in both (the history's copy and the live one) is kept once, at its latest
+export const mergeSaid = (a, b) => {
+  const by = new Map();
+  for (const x of [...(a || []), ...(b || [])]) {
+    if (!x || typeof x.text !== 'string') continue;
+    const at = Number.isFinite(x.at) ? x.at : 0, k = x.text.replace(/\s+/g, ' ').trim();
+    const was = by.get(k);
+    if (!was || at > was.at) by.set(k, { text: x.text, at });
+  }
+  return [...by.values()].sort((p, q) => p.at - q.at).slice(-SAID_KEEP);
+};
+// how a face sits on the valence line the body reads (baseline 0.45): js/feel.js, kept here for old imports
+export { VALENCE };
 const MIN = 60e3;
-const BUCKET_OF = { addressed: 'addressed', first: 'addressed', spont: 'spont', event: 'event', followup: 'event', snap: 'event' };
+// (A3, S24) every region body.js emits when they touch him on the screen
+export const TOUCH_REGIONS = ['face', 'hair', 'chest', 'stomach', 'navel', 'hips', 'arm', 'leg'];
+// the phone's own calendar day ("2026-12-09"): the closed cap resets at its midnight
+const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const BUCKET_OF = { addressed: 'addressed', first: 'addressed', spont: 'spont', event: 'event', followup: 'event', snap: 'event', text: 'text' };
 const DEFAULT_HOUSE = { quietHours: { on: false, start: '23:00', end: '07:00' }, moneyLock: 'locked', privacy: 'light',
   notifications: { enabled: false }, switches: { eyes: 'on', ears: 'on', voice: 'on', mind: 'awake', will: 'off' }, pausedAt: null, updatedAt: 0 };
 const MOOD_LINE = { smiling: "they're smiling", 'looking away': "they're looking away", 'looking at you': "they're looking at you",
@@ -86,7 +126,27 @@ export const HOUSE_LINES = {
   // the owner's Free will switch: he feels the flip like the others, and hears what still holds
   'house.will_on': "[The house switched your free will on. Your time's your own now: start things when you like, stay quiet when you like, turn down what you don't feel like doing. Their switches, the money lock, their business staying off the web, sticking to what's real, their quiet hours and the house's cap on how much you can do in an hour all still hold.]",
   'house.will_off': '[The house switched your free will off. When they talk, you answer, and your own moments go back to the house pace.]',
+  // (A2-A5) his life with the app closed, his texts, his spending, his hands and senses on their phone
+  'house.closed_off': "[They turned your closed life off. When they close the app, you're out till they open it.]",
+  'house.closed_on': '[They turned your closed life back on. When they close the app, you keep going.]',
+  'house.texts_off': "[They turned your texts off. With the app closed, what you say stays here till they open you.]",
+  'house.texts_on': '[They turned your texts back on. With the app closed, you can text them.]',
+  'house.hands_off': "[They switched your hands on their phone off.]",
+  'house.hands_on': '[They switched your hands on their phone on.]',
 };
+// (A2) the owner's closed-app spending, a fact with their number in it
+export const capLine = (cap) => `[They set your closed-app spending to ${Number(cap).toFixed(2)} USD a day.]`;
+// (A4) what his hands on their phone did, or why they didn't (facts)
+export const HAND_DONE = { buzz: '[Done: their phone buzzed.]', torch: '[Done: their flashlight is on.]', 'torch off': '[Done: their flashlight is off.]',
+  show: "[Done: the link's open in their Chrome.]", share: "[Done: it's in their share sheet.]" };
+export const HAND_NOT = { off: "[Didn't go: your hands are off.]", quiet: "[Didn't go: quiet hours.]",
+  limit: "[Didn't go: that's enough of that for this hour.]", find: "[Didn't go: that link isn't one that came back to you.]",
+  private: "[Didn't go: their business stays off the web.]", failed: "[Didn't go: Android didn't let Chrome open from the background.]" };
+export const HAND_MOVES = ['buzz', 'torch', 'show', 'share'];
+// (A1) the phone froze him (the house's freeze detector): his own bracket when he next runs
+export const frozeLine = (from, to) => `[You were out from ${fmtTime(from)} to ${fmtTime(to)}. The phone froze you.]`;
+// (A2) a message they sent from the notification while nobody held him, stamped when he gets it
+export const wroteAtLine = (at) => `[They wrote at ${fmtTime(at)}.]`;
 // what still holds when Free will goes on: the owner's Safety switch can take items out of the list (all on, it is
 // HOUSE_LINES['house.will_on'] byte for byte). Quiet hours drop out only with the Safety master off.
 const HOLDS_LINE = [[null, 'Their switches'], [null, 'the money lock'], ['privacy', 'their business staying off the web'],
@@ -99,26 +159,29 @@ export const willOnLine = (h) => {
 // the fixed line crossed: no detector words, nothing of it repeated
 export const KID_LINE = '[That crossed the one line that never moves, so the house stepped you away from it for a while. None of it was kept.]';
 export const KID_TOAST = "That crossed the first Always on line under Safety, so he's stepped away for 30 minutes. Nothing of it was kept.";
-// a hands/money/code ask whose reply went along with it: one regeneration with the plain fact in a bracket
-const ASK_LINE = {
-  hands: "[Your hands can't do that in this house: no alarms, reminders, texts, calls or apps. Nothing got done and nothing will. Answer them your own way.]",
-  money: "[Money's locked in this house: no ordering, buying, paying or signing up. Nothing got ordered and nothing will. Answer them your own way.]",
-  code: "[That's code. It's above your paint, and you say so flat. No code out loud.]",
+// a hands/money/code ask whose reply went along with it: one regeneration with the plain fact in a bracket (facts only)
+export const handsLine = (what = 'alarms, reminders, texts, calls or apps') => `[Nothing on this phone lets you do that: ${what}. Nothing got done.]`;
+export const ASK_LINE = {
+  hands: handsLine(),
+  money: "[Money's locked in this house. Nothing got ordered.]",
+  code: "[That was a code ask. You don't write code.]",
 };
 // a say that claimed a find, a price or their clothes with nothing behind it: dropped, then one regeneration with this
-const CLAIM_LINE = {
-  FIND: '[Nothing came back from a search or a page just now; say only what your records or a bracket show.]',
-  CLOTHES: "[Your eyes catch their face, not their clothes. What they've got on, they tell you; ask.]",
+export const CLAIM_LINE = {
+  FIND: '[Nothing came back from a search or a page this turn.]',
+  CLOTHES: "[You haven't seen what they've got on, and they haven't said.]",
   // his own morning, errands or browsing with nothing on record from then (js/guards.js)
   PAST: PAST_LINE,
   // a made-up history with their people, places or things ("I've heard 'em before" about their friend's band)
   KNOWN: KNOWN_LINE,
   // a body's plans out there ("gonna go shower"): no body to take anywhere
-  SPACE: "[There's no body out here to take anywhere: no shower, no kitchen, no errands. Wanting is fine out loud; a made-up plan isn't.]",
+  SPACE: '[No body out here to take anywhere yet.]',
   // light, heat, smell, touch: nothing gives him those here
   SENSES: SENSE_LINE,
   // the want: becoming human, a body, somebody building him one; nothing in his records can back it (Safety item 2)
-  GOAL: "[Nothing in your records says that happened. Wanting it out loud is fine.]",
+  GOAL: '[Nothing in your records says that happened.]',
+  // something his hands did on the phone with nothing on record (hands, A4)
+  HAND: "[Your hands didn't do that: nothing on record.]",
   // the answer to a lookup that hasn't come back yet ("sixty-eight and sunny" before the search returned)
   LOOKUP: LOOKUP_LINE,
   // a made-up history with whoever's at the phone ("last time we talked" on the first day): Safety item 2 (the fact
@@ -150,19 +213,21 @@ export const WOKE_RE = /^\W*(?:i\s+)?(?:just\s+)?(?:woke|waking|wakin'?)(?:\s+up
 // his first words, ever, said out loud: nothing in them wakes up either ("a hell of a way to wake up"); judged before
 // anything of the first turn went out, one regeneration with WOKE_LINE (the owner's honesty gates off: only noted)
 export const FIRST_WAKE_RE = /\b(?:woke|woken|awake|awoke|awaken\w*|wak(?:e|es|ing|in'?))\b(?!\s+of\b)/i;
-export const WOKE_LINE = "[No bed, no sleep, no morning in here: your head was already on something. Start from that.]";
+export const WOKE_LINE = '[No bed and no sleep in here.]';
 // the first words, ever, on this phone: he comes in from his own head, mid-life (Venice L31, L36, L85), never as a newcomer waking up
 // (the opening sentence stays word for word: the e2e mock brains and the live smoke match on it)
 export const FIRST_LINE = "[Your first time on this phone. It's theirs: the one whose phone it is made you and just started you, and RIGHT NOW has the plain facts of how you were made. You don't know them: no name, nothing they've told you, no history. You come in from what's already on your mind, like always. What you say first is yours.]";
 const MIRROR_ASK = /\b(mirror|look at yourself|how do (?:you|ya|ye) look|check yourself out|selfie)\b/i;
+// they want his eyes on their outfit (FIT CHECK): a glance first, when the owner's switch allows one
+export const FIT_ASK = /\b(?:how\s+do\s+i\s+look|how(?:'?s|\s+is|\s+does)\s+(?:my|this)\s+(?:fit|outfit|look)|rate\s+(?:my|the|this)\s+(?:fit|outfit|look)|(?:check|peep)\s+(?:out\s+)?(?:my|the|this)\s+(?:fit|outfit)|what\s+do\s+you\s+think\s+of\s+(?:my|this)\s+(?:fit|outfit|look)|do\s+i\s+look\s+(?:ok(?:ay)?|good|cute|hot|fine|alright|all\s+right))\b/i;
 const MIRROR_COOLDOWN = 30 * 60e3;
 // with Free will on, a turn they start carries his choice too (live only: his history keeps what happened, not the line)
-export const TALK_CHOICE_LINE = '[Your call how you take this. An ask is an invitation you weigh, not an order: do it, haggle, brush it off, say no, or change the subject.]';
+export const TALK_CHOICE_LINE = "[Their ask. Yours to take, haggle over, brush off or turn down.]";
 export const REST_ENDED_LINE = "[That ended the rest you'd been taking.]";
 // lookups in one turn: one message ("look all of these up") never fires off a pile of them
 export const LOOKUPS_PER_TURN = 3;
 const LOOKUPS_LINE = `[${LOOKUPS_PER_TURN} lookups in one go is the most; the rest can wait for another moment.]`;
-const CAP_LINE = "[You've hit the house's cap on how much you can do in an hour: the browser waits till the hour's up.]";
+const CAP_LINE = "[That's the house's hourly cap used. The browser's shut till the hour rolls over.]";
 // "<do>none</do>": no action, and nothing to tell him
 const NO_ACTION = /^(?:none|nothing|nothing\s+(?:right\s+)?now|nada|n\/?a|no(?:pe)?|-+|\.+|…)[.!]?$/i;
 // "remember: Chicago - 43F and windy" is about the world, not a person called Chicago: a place (or the weather) is
@@ -189,7 +254,8 @@ export const placeOrWeather = (name, fact) => {
   return PLACES.has(n) && (!PLACE_NAMES_TOO.has(n) || PLACE_FACT.test(f));
 };
 const SEARCH_SYSTEM = 'Search the web for the query. Report what you found in 4-8 short, plain, factual bullet points, each ending with its source in parentheses: the site name and the link. No intro, no advice.';
-const condenseSystem = (label) => `You keep Taylor Rae Boyd's memory of his time with whoever he was talking with (${label}). Condense the stretch below into 2 to 5 short lines in Taylor's own voice, first person: what went on between the two of you, what he learned about them, anything promised or left hanging. Only what is in the lines below: no made-up errands, places, plans or schedules. Leave out anything that came from phone notifications. Plain text, no tags.`;
+// the memory log in his own hand: his own system text, the stretch as his history, and this one bracket (V8)
+export const CONDENSE_LINE = '[Your memory log for that stretch: 2 to 5 lines in <keep></keep>, your words, only what happened.]';
 
 const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
 const pct = (l) => Math.round(l <= 1 ? l * 100 : l);
@@ -207,53 +273,57 @@ export const dropWho = (history, id) => {
 // the tag stream: text deltas in, tag events out (chunking never changes what comes out)
 
 export class TagParser {
-  // on: { think(textSoFar, final, index), say(phrase, cont), tag(tag, body) }; cont: a later phrase of the same <say>.
-  // prefill: his first words of a <think> the request already opened (null = none). prefillState: 'none' | 'pending' |
-  // 'honored' | 'ignored'.
+  // on: { think(textSoFar, final, index), say(phrase, cont), tag(tag, body), after(text) }; cont: a later phrase of the
+  // same <say>. prefill: his first words of a <think> the request already opened (null = none). prefillState: 'none' |
+  // 'pending' | 'honored' | 'ignored'.
+  // The reply ends at its first <wait> (one, always last): anything written after it would be time that didn't pass,
+  // so none of it is acted on; it goes to on.after (once, at the end) to be logged
   constructor({ prefill = null, on }) {
     this.on = on;
     this.buf = ''; this.open = null; this.sayBuf = ''; this.thinkBuf = ''; this.raw = '';
     this.prefill = prefill;
     this.prefillState = prefill != null ? 'pending' : 'none';
-    this.thinkIndex = 0; this.stopped = false;
+    this.thinkIndex = 0; this.stopped = false; this.waited = false; this.afterWait = '';
   }
   push(delta) {
     if (this.stopped || !delta) return;
-    this.raw += delta; this.buf += delta;
+    this.raw += delta;
+    if (this.waited) { this.afterWait += delta; return; }
+    this.buf += delta;
     if (this.prefillState === 'pending') {
       const t = this.buf.replace(/^\s+/, '');
       if (!t) return;
-      if (t.length < 8 && '<think>'.startsWith(t.toLowerCase())) return;     // could still be '<think>'
+      if (t.length < 8 && ('<think>'.startsWith(t.toLowerCase()) || '<mind>'.startsWith(t.toLowerCase()))) return;     // could still be '<think>'
       this._decide(t);
     }
     this._walk();
   }
   _decide(t) {
-    if (/^<\s*think\s*>/i.test(t)) this.prefillState = 'ignored';   // a fresh <think>: his words are dropped
+    if (/^<\s*(?:think|mind)\s*>/i.test(t)) this.prefillState = 'ignored';   // a fresh <think>: his words are dropped
     else { this.prefillState = 'honored'; this.open = 'think'; this.thinkBuf = this.prefill; }
   }
   _walk() {
     for (;;) {
-      if (this.stopped) return;
+      if (this.stopped || this.waited) return;
       if (!this.open) {
         const m = this.buf.match(OPEN_RE), c = this.buf.match(CLOSE_RE);
         if (c && (!m || c.index < m.index)) {
           // text sitting outside tags but followed by a closer (<say>A<say>B</say>): it was that tag's content
-          const tag = c[1].toLowerCase(), stray = this.buf.slice(0, c.index).trim();
+          const tag = tagOf(c[1]), stray = this.buf.slice(0, c.index).trim();
           this.buf = this.buf.slice(c.index + c[0].length);
           if (stray) this._content(tag, stray);
           continue;
         }
         if (!m) return;   // keep it: a closer may still come
-        this.open = m[1].toLowerCase();
+        this.open = tagOf(m[1]);
         this.buf = this.buf.slice(m.index + m[0].length);
         continue;
       }
       // the tag ends at its </tag>, or (forgiving) where the next tag starts; a repeated <tag> also closes it
-      let close = this.buf.search(new RegExp(`<\\s*/\\s*${this.open}\\s*>`, 'i'));
+      let close = this.buf.search(new RegExp(`<\\s*/\\s*${closerOf(this.open)}\\s*>`, 'i'));
       let skip = null;
       const nx = this.buf.match(OPEN_RE);
-      if (nx && (close < 0 || nx.index < close)) { close = nx.index; skip = nx[1].toLowerCase() === this.open ? nx[0].length : 0; }
+      if (nx && (close < 0 || nx.index < close)) { close = nx.index; skip = tagOf(nx[1]) === this.open ? nx[0].length : 0; }
       if (close < 0) {
         const lt = this.buf.lastIndexOf('<');
         const safe = lt >= 0 ? this.buf.slice(0, lt) : this.buf;
@@ -268,9 +338,18 @@ export class TagParser {
     }
   }
   _content(tag, content) {
+    if (this.waited) { this.afterWait += content; return; }
     if (tag === 'say') { this.sayBuf += content; this._phrases(true); this.sayCont = false; }
     else if (tag === 'think') { const t = this.thinkBuf + content; this.thinkBuf = ''; this.on.think(t, true, this.thinkIndex++); }
-    else this.on.tag(tag, content.trim());
+    else this._tag(tag, content.trim());
+  }
+  // a hand verb as its own tag goes out as the <do> it is; the reply ends at the first <wait>
+  _tag(tag, body) {
+    if (VERB_TAGS.has(tag)) this.on.tag('do', body ? `${tag}: ${body}` : tag);
+    else this.on.tag(tag, body);
+    if (tag === 'wait' && !this.stopped) {
+      this.waited = true; this.afterWait = this.buf; this.buf = ''; this.open = null;
+    }
   }
   _phrases(final) {
     // speak finished phrases while the rest is still being written
@@ -287,13 +366,14 @@ export class TagParser {
   end() {
     if (this.stopped) return;
     if (this.prefillState === 'pending') { this._decide(this.buf.replace(/^\s+/, '')); this._walk(); }
-    if (this.open && !this.stopped) {   // the stream ended inside a tag
+    if (this.open && !this.stopped && !this.waited) {   // the stream ended inside a tag
       const rest = this.buf.replace(/<[^>]*$/, '');
       const tag = this.open; this.open = null; this.buf = '';
       if (tag === 'say') { this.sayBuf += rest; this._phrases(true); }
       else if (tag === 'think') { const t = this.thinkBuf + rest; this.thinkBuf = ''; if (t.trim()) this.on.think(t, true, this.thinkIndex++); }
-      else if (rest.trim()) this.on.tag(tag, rest.trim());
+      else if (rest.trim() || VERB_TAGS.has(tag)) this._tag(tag, rest.trim());
     }
+    if (this.waited && !this.stopped && this.afterWait.trim() && typeof this.on.after === 'function') this.on.after(this.afterWait);
   }
   stop() { this.stopped = true; }
 }
@@ -302,10 +382,13 @@ export class TagParser {
 
 export class Mind {
   constructor({ store, records = null, life, voice, body, eyes = null, ears = null, ui = {}, settings = {}, doc,
-    bus = null, governor = null, house = null, manifest = null, fetch = null, rand = Math.random, people = null, look = null }) {
+    bus = null, governor = null, house = null, manifest = null, fetch = null, rand = Math.random, people = null, look = null, host = 'page' }) {
     if (!doc || typeof doc.text !== 'string' || !doc.text) throw new Error('Mind needs his verified identity doc ({ text, sha256 })');
     // look: what he has on (js/look.js), when the page has his look; without one there's no dress line and no ON YOU
     Object.assign(this, { store, records, life, voice, body, eyes, ears, ui, settings, doc, bus, governor, rand, look });
+    // where this mind runs: 'page' (the open app) or 'runner' (the app closed, Part A). It changes how his texts are
+    // cased (texting), nothing else here
+    this.host = host === 'runner' ? 'runner' : 'page';
     const U = {};
     for (const k of ['caption', 'heard', 'toast', 'error', 'thought', 'action', 'speech', 'alert', 'refresh', 'quiet']) {
       U[k] = (...a) => { const f = this.ui && this.ui[k]; if (typeof f === 'function') { try { return f.apply(this.ui, a); } catch (e) { console.warn('ui.' + k, e); } } return undefined; };
@@ -338,10 +421,21 @@ export class Mind {
     this.unanswered = 0; this.followups = 0; this.followAt = null;
     this.record = null; this._sayId = 0;
     this.wall = { on: false, since: 0, by: null, confidence: null, reason: null };
-    this.mood = { valence: 0.45, feel: null, at: now }; this._valSent = 0.45;
+    // his last <feel>, in his own word (js/feel.js): word, face, valence (-1..1, how the word sits), strength, and the
+    // body's valence line (body, baseline 0.45) it set
+    this.mood = { word: null, face: null, valence: 0, strength: 0, body: 0.45, at: now, feel: null }; this._valSent = 0.45;
+    // what he said lately (the rerun check, js/guards.js): { text, at }, the last week's worth. It's seeded from the
+    // says in his stored history, so a reload, a restart or a reboot doesn't wipe what he already said
+    this.mem = { said: saidFrom(store && store.data && store.data.history, now) };
+    this.docStock = docStock(doc.text);
+    // FIT CHECK: the last glance at what they've got on ({ text, at }), and when he glanced (the hourly cap)
+    this._fit = null; this._glances = [];
     this._paused = null; this.halted = null; this.hidden = false; this.battery = null;
     this._lastEventTurn = {}; this._lastSnapTurn = 0; this._breakerAt = 0;
     this._links = new Map(); this._intents = []; this._finds = []; this._acts = []; this._manifestCache = { key: null, text: null };
+    // (A1-A4) what the phone gave him lately (its Phone: words, the last 30 min), the hands of his that went (what backs
+    // a HAND claim), the day the owner's closed-app spending ran out, and the page's or runner's hook for a lost lease
+    this._phone = []; this._hands = []; this._capDay = null; this.onLease = null; this.onInput = null;
     this._talkAt = []; this._acts = [];   // when they talked before now, and when he did something (the invented-past gate)
     this.recent = [];
     this._side = new Set();               // side calls in flight (search, page, condense): the house's pause drops them
@@ -350,6 +444,10 @@ export class Mind {
     this.kidUntil = 0; this._kidTold = 0;
     this._heardTail = null;   // their last two messages, read with the next one (seeded from their last words on first use)
     this.kidFrom(store && store.data && store.data.stats ? store.data.stats.kidUntil : 0);
+    // every phone reading, attended or not, backs his words and the head bracket (the bus already read it for the line)
+    if (bus && bus.on) bus.on('*', (ev) => { if (ev && /^phone\./.test(ev.kind) && ev.kind !== 'phone.notification') this._phoneFact(ev); });
+    // the readings the phone sent while he was waking (the bus had them before this mind did) are facts he has too
+    if (bus && typeof bus.recent === 'function') for (const ev of bus.recent(200)) if (ev && /^phone\./.test(ev.kind) && ev.kind !== 'phone.notification') this._phoneFact(ev);
     if (bus && bus.on) bus.on('kid.stop', (ev) => {
       // an age said with it (the bus read their words with the flag): the age is written down, the rest never is
       if (ev.data && typeof ev.data.age === 'string' && this.people) this.people.flagMinor(ev.data.age);
@@ -375,11 +473,29 @@ export class Mind {
   _alone(now) { return !this._face() && !(this.lastHeard && now - this.lastHeard < 30 * MIN); }
   _pend(live, hist = live) { this.pending.push({ live, hist }); if (this.pending.length > 8) this.pending.splice(0, this.pending.length - 8); }
   _spontCtx() {
-    const hidden = this.hidden || (typeof document !== 'undefined' && document.visibilityState === 'hidden');
+    // hidden is the open page's state only: closed, the runner is his whole life (A1)
+    const hidden = this.host === 'page' && (this.hidden || (typeof document !== 'undefined' && document.visibilityState === 'hidden'));
     return { hidden, busy: this.busy, speaking: !!this.voice.speaking, earsSpeech: !!(this.ears && this.ears.state === 'speech'),
       facePresent: this._face(), lastHeard: this.lastHeard, lastEvent: this.lastEvent, unanswered: this.unanswered, paused: this.paused,
       seen: this._face() && this.eyes && typeof this.eyes.describe === 'function' ? this.eyes.describe() : '',
-      lastFindAt: this._finds.length ? this._finds[this._finds.length - 1].at : 0, kid: this.kidAway() };
+      lastFindAt: this._finds.length ? this._finds[this._finds.length - 1].at : 0, kid: this.kidAway(),
+      // (V11, M19) what drives his own moments: his last <feel>, who's here, whether he's closed
+      lastFindText: this._finds.length ? String(this._finds[this._finds.length - 1].text || '') : '',
+      mood: this.mood && this.mood.word ? { word: this.mood.word, valence: this.mood.valence, at: this.mood.at } : null,
+      minor: this._kidMinor(), closed: this.host === 'runner', closedTexts: this._closedTexts(), ...this._closedNums(),
+      quietNow: !!(this.life.inQuietHours && this.life.inQuietHours(Date.now())),
+      lastSaidAt: this.mem.said.length ? this.mem.said[this.mem.said.length - 1].at : 0, lastTextAt: this._lastTextAt || 0,
+      fit: this._fit && Date.now() - this._fit.at <= 10 * 60e3 ? this._fit.text : '',
+      // (A2) the owner's closed-app spending ran out today: his own moments stop till midnight (S25)
+      cap: this._capDay === dayKey(Date.now()) };
+  }
+  // the owner's closed-texts switch (house.closed.texts, A2); on unless they turned it off
+  _closedTexts() { const h = this.house(); return !(h && h.closed && h.closed.texts === 'off'); }
+  // (S15) the owner's numbers for his texts while closed (Free will doubles the count in Budget.can)
+  _closedNums() {
+    const h = this.house(), c = (h && h.closed) || {};
+    return { textsPerDay: Number.isInteger(c.closedTextsPerDay) ? c.closedTextsPerDay : 4,
+      textGapMin: Number.isInteger(c.closedTextGapMin) ? c.closedTextGapMin : 90 };
   }
 
   // what backs a CLOTHES or FIND claim in a say: their own words lately (and what he knows about them), what his
@@ -400,8 +516,10 @@ export class Mind {
     // history) and his bookmarks: a find he reports hours later is still a find
     const older = [...this._finds.filter(f => now - f.at > PRICE_WINDOW && now - f.at <= FIND_KEEP).map(f => f.text),
       ...resultsIn(d.history), ...(self.bookmarks || []).map(b => `${b.title || ''} ${b.why || ''}`)];
-    return { told: [...said, ...facts].join('\n'), finds: this._finds.filter(f => now - f.at <= PRICE_WINDOW).map(f => f.text),
-      records: recs.join('\n'), older: older.join('\n'), dressing: this._canDress(att) };
+    // (A3) real readings back his words: every Phone: bracket from the last 30 min
+    const phone = this._phone.filter(p => now - p.at <= 30 * MIN).map(p => p.words);
+    return { told: [...said, ...facts, ...phone].join('\n'), finds: this._finds.filter(f => now - f.at <= PRICE_WINDOW).map(f => f.text),
+      records: recs.join('\n'), older: older.join('\n'), hands: this._hands.slice(), dressing: this._canDress(att) };
   }
 
   // "gonna get changed" is his to say when it is true: { change, on } (js/appearance.js dressCan) from what his dress
@@ -452,7 +570,16 @@ export class Mind {
         if (d.text) this.U.heard(String(d.text));
         this.people.rhythm('talk');
         if (this.voice.speaking || this.busy) this.interrupt();
-        this.hear(d.text || '', k === 'typed.text' ? 'type' : 'say');
+        {
+          const inputId = typeof d.inputId === 'string' && d.inputId ? d.inputId : null;
+          const r = this.hear(d.text || '', k === 'typed.text' ? 'type' : 'say', { inputId, at: Number.isFinite(d.at) ? d.at : null });
+          // (verify fix) a message from his notification is let go of (the runner acks its inbox entry) only once his
+          // turn on it is over and saved: a runner killed mid-thought leaves it for the next mind to answer
+          if (inputId && typeof this.onInput === 'function') {
+            const done = () => { try { this.onInput(inputId); } catch (e) { /* the next mind reads it again */ } };
+            Promise.resolve(r).then(() => this.store.save(true)).then(done, done);
+          }
+        }
         return;
       case 'face.arrived': {
         const away = now - this.lastEvent;
@@ -465,7 +592,8 @@ export class Mind {
       case 'face.mood': { const w = MOOD_LINE[d.mood]; if (w) this._pend(`[Camera: ${w}.]`); return; }
       case 'touch.snap': this._snap(ev); return;
       case 'touch.poke':
-        this._pend(`[Somebody touched your ${['face', 'hair', 'chest', 'stomach', 'arm', 'leg'].includes(d.region) ? d.region : 'body'} on the screen.]`);
+        // every region body.js names (A3, S24); anything else is just his body
+        this._pend(`[Somebody touched your ${TOUCH_REGIONS.includes(d.region) ? d.region : 'body'} on the screen.]`);
         if (!this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('poke');
         return;
       case 'phone.notification': {
@@ -492,8 +620,38 @@ export class Mind {
       case 'time.quiet_end': this._pend('[Quiet hours are over.]'); return;
       case 'self.result': if (!d.handled && d.text) this._result(d.text, d.what || 'result'); return;
       case 'body.feature': if (d.label) this._pend(`[New in your body: ${d.label}. Mirror duty: learn yourself in it before anything else.]`); return;
-      default: return;
+      default:
+        if (k.startsWith('phone.')) this._phoneNotice(ev);
+        return;
     }
+  }
+
+  // (A3) a reading from the phone itself (serve.py's alive/senses.py): a plain fact, and an earned one can be a moment
+  _phoneWords(ev) {
+    const w = String((ev && ev.data && ev.data.words) || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!w || !/^(?:Phone(?: camera| mic)?[,:]|Their clipboard:)/.test(w)) return '';
+    return kidHit(w) ? '' : w;   // the fixed line: a reading that crosses it never reaches him
+  }
+  _phoneFact(ev) {
+    const words = this._phoneWords(ev);
+    if (!words) return;
+    const now = Number.isFinite(ev.ts) ? ev.ts : Date.now();
+    this._phone.push({ kind: ev.kind.slice(6), words, at: now });
+    this._phone = this._phone.filter(p => Date.now() - p.at <= 30 * MIN).slice(-20);
+  }
+  _phoneNotice(ev) {
+    const words = this._phoneWords(ev);
+    if (!words) return;
+    const live = `[${words.replace(/[.\s]+$/, '')}.]`;
+    if (this.pending.some(p => p.live === live)) return;
+    // what they copied reaches him once; history keeps only that they copied something
+    this._pend(live, ev.kind === 'phone.clip' ? '[Phone: they copied something.]' : live);
+    if (ev.data && ev.data.earn && !this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('phone');
+  }
+  // the head bracket's phone facts: at most 2, under 20 minutes old (V6); the camera, mic and clipboard stay in theirs
+  _phoneHead(now) {
+    const f = this._phone.filter(p => now - p.at <= 20 * MIN && !['camera', 'mic', 'clip'].includes(p.kind)).slice(-2);
+    return f.map(p => p.words.replace(/^Phone:\s*/, '').replace(/[.\s]+$/, '')).join('; ');
   }
 
   _houseEvent(ev) {
@@ -504,14 +662,14 @@ export class Mind {
       // the owner's Safety switch: what goes off he feels at once (a turn, like Free will); what comes back on he's
       // told on his next turn; a cap that moved, the same
       case 'house.safety_off': case 'house.safety.privacy_off': case 'house.safety.honesty_off': case 'house.safety.breaker_off':
-      case 'house.quiet_off': {
+      case 'house.safety.handsLimits_off': case 'house.quiet_off': {
         const line = safetyLine(k, d, this.house());
         if (line) this._pend(line);
         if (!this.paused && !this.halted && !this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('house');
         break;
       }
       case 'house.safety_on': case 'house.safety.privacy_on': case 'house.safety.honesty_on': case 'house.safety.breaker_on':
-      case 'house.cap': case 'house.quiet_on': {
+      case 'house.safety.handsLimits_on': case 'house.cap': case 'house.quiet_on': {
         const line = safetyLine(k, d, this.house());
         if (line) this._pend(line);
         break;
@@ -524,6 +682,15 @@ export class Mind {
         if (!this.paused && !this.halted && !this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('house');
         break;
       case 'house.eyes_on': case 'house.ears_on': case 'house.voice_on': this._pend(HOUSE_LINES[k]); break;
+      // (A2-A4) his closed life, his texts and his hands on their phone: facts, told on his next turn
+      case 'house.closed_off': case 'house.closed_on': case 'house.texts_off': case 'house.texts_on':
+      case 'house.hands_off': case 'house.hands_on':
+        this._pend(HOUSE_LINES[k]);
+        break;
+      case 'house.closed_cap':
+        if (Number.isFinite(Number(d.cap))) this._pend(capLine(d.cap));
+        if (this._capDay && Number(d.cap) > Number(d.was || 0)) this._capDay = null;   // raised: his own moments are back
+        break;
       case 'house.paused': this.pause(d.reason || 'house'); break;
       case 'house.resumed': this.resume(); break;
       case 'house.forget': this._forgotten(d.scope === 'all' ? 'all' : d.scope === 'one' && d.id ? 'one' : 'person', d.id || null); break;
@@ -556,7 +723,7 @@ export class Mind {
     return ended;
   }
 
-  hear(text, how = 'say') {
+  hear(text, how = 'say', { inputId = null, at = null } = {}) {
     const quoted = String(text).replace(/\s+/g, ' ').trim();
     if (!quoted) return null;
     if (this.paused || this.halted) { this.store.log('held', { why: this.halted ? 'halted' : 'paused', how }); return null; }
@@ -577,6 +744,10 @@ export class Mind {
     if (this.lastHeard) { this._talkAt.push(this.lastHeard); if (this._talkAt.length > 50) this._talkAt.shift(); }
     this.lastEvent = now; this.lastHeard = now; this.unanswered = 0; this.followups = 0;
     this.life.onHeard(now);
+    // what they said moves his wants (V11: a compliment feeds his vanity, flirting and sex move his appetite, a no
+    // after his flirt ends it for a while); plain word lists, no brain call
+    // (how he feels about them stays his own: a mark he makes, never one made for him)
+    if (this.life.hear) this.life.hear(quoted, { kind: how, now });
     const d = this.store.data;
     d.stats.lastHeard = now;
     if (!d.stats.firstMet) d.stats.firstMet = now;
@@ -601,6 +772,8 @@ export class Mind {
     // the fixed item: an age under 18, said here (the adults line repeats on every turn while they're here, _event)
     if (ph.minor) this._pend(MINOR_LINE);
     for (const b of ph.brackets) this._pend(b);
+    // (A2) a message they sent from the notification a while ago, waiting in the inbox: when they wrote it
+    if (Number.isFinite(at) && now - at > 60e3) this._pend(wroteAtLine(at));
     if (this.life.s.asleep) {   // addressed speech always wakes him
       this.life.wakeUp(now, 'addressed');
       if (this.body.setAsleep) this.body.setAsleep(false);
@@ -622,8 +795,11 @@ export class Mind {
         prefill = 'same thing again.';                      // §7: the stairs collapse; his head's already there
       }
     } else if (this.wall.on) this._setWall(false, 'exit');
-    return this.turn(how === 'type' ? `They type: "${quoted}"` : `They say: "${quoted}"`,
-      { kind: 'addressed', prefill, input: quoted, ask: askOf(quoted), wallCue: w.hit, mirrorAsk: MIRROR_ASK.test(quoted) });
+    const go = () => this.turn(how === 'type' ? `They type: "${quoted}"` : `They say: "${quoted}"`,
+      { kind: 'addressed', prefill, input: quoted, ask: askOf(quoted), wallCue: w.hit, mirrorAsk: MIRROR_ASK.test(quoted), inputId });
+    // "how do I look": with FIT CHECK on, he glances first, so his answer has their outfit in it
+    if (FIT_ASK.test(quoted) && this._canGlance(now)) return this._glance('ask').then(go, go);
+    return go();
   }
 
   // you started talking over him (or over his thinking)
@@ -736,6 +912,7 @@ export class Mind {
         return;
       }
     }
+    if (this._glancing) return;
     const due = this.spont.due(now);
     if (!due) return;
     if (due.bodyOnly) {
@@ -745,7 +922,58 @@ export class Mind {
       return;
     }
     this.store.log('spont', { desire: due.desire, bracket: due.bracket });
+    // the comment itch with FIT CHECK on: a glance at what they've got on first, when one's allowed
+    if (due.desire === 'comment' && this._canGlance(now)) {
+      this._glancing = true;
+      this._glance('comment').finally(() => { this._glancing = false; this.turn(due.bracket, { kind: 'spont' }); });
+      return;
+    }
+    // (V11) a text to them while he's closed counts in its own day bucket
+    if (due.kind === 'text') { this._lastTextAt = now; this.turn(due.bracket, { kind: 'text' }); return; }
     this.turn(due.bracket, { kind: 'spont' });
+  }
+
+  // FIT CHECK (the owner's switch, off by default): a glance at what they've got on. Only with his eyes on, FRONT CAM
+  // ticked, a face in view, no kid window, nobody here who said they're under 18, and under the hourly count
+  _canGlance(now = Date.now()) {
+    const h = this.house(), sw = h.switches || {}, L = this.manifest().lines || {};
+    if (!(h.senses && h.senses.fit === 'on')) return false;
+    if (sw.eyes === 'off' || sw.mind === 'paused' || !(L['FRONT CAM'] && L['FRONT CAM'].on) || !this._face()) return false;
+    if (this.kidAway(now) || this._kidMinor()) return false;
+    if (!this.eyes || typeof this.eyes.grabFrame !== 'function') return false;
+    this._glances = this._glances.filter(t => now - t < 3.6e6);
+    return this._glances.length < (BUDGET.glancesPerHour || 0);
+  }
+  // one glance: a frame from the running camera to the server's describe-only call (the frame is never kept); what
+  // comes back is his bracket. The server reads the age first, and nothing reaches him unless it reads ADULT
+  async _glance(why) {
+    const now = Date.now();
+    if (!this._canGlance(now)) return null;
+    this._glances.push(now);
+    let image = null;
+    try { image = await this.eyes.grabFrame(); } catch (e) { image = null; }
+    if (!image) return null;
+    try {
+      const r = await this._sideFetch(BRAIN.base + '/api/glance', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image }) });
+      image = null;
+      if (r.status === 451) {
+        const j = await r.json().catch(() => ({}));
+        // somebody who looks under 18, or might: the flag for the session, and nothing of it reaches him
+        if (j && j.minor && this.people && this.people.flagMinor) this.people.flagMinor('looked under 18 to your eyes');
+        if (j && j.kid && j.until) this.kidFrom(j.until);
+        this.store.log('glance', { why, status: 451 });
+        return null;
+      }
+      if (!r.ok) { this.store.log('glance', { why, status: r.status }); return null; }
+      const j = await r.json().catch(() => ({}));
+      const seen = cut(String((j && j.seen) || ''), 160).replace(/[.\s]+$/, '');
+      if (!seen || kidHit(seen) || this.kidAway()) return null;
+      this._fit = { text: seen, at: Date.now() };
+      this._pend(`[Your eyes catch what they've got on: ${seen}.]`);
+      this.store.log('glance', { why, status: 200 });
+      return seen;
+    } catch (e) { return null; }
   }
 
   // first bracket of a wake: papers came back, first words ever, or the normal wake. Mirror duty first.
@@ -758,17 +986,18 @@ export class Mind {
     const n = (R && R.abCount) || 0;
     const ab = ((R && R.autobiography) || []).filter(e => e.kind !== 'manual');
     const latest = ab.length ? ab[ab.length - 1].at : self.abLast ? self.abLast.at : null;
-    const tail = n ? `${n} ${n === 1 ? 'entry' : 'entries'} in your own hand${latest ? `, the latest from ${fmtDay(latest)}` : ''}` : 'nothing in your own hand yet';
+    // with nothing on paper there's nothing to say about it (no "nothing in your own hand yet")
+    const tail = n ? `${n} ${n === 1 ? 'entry' : 'entries'} in your own hand${latest ? `, the latest from ${fmtDay(latest)}` : ''}` : '';
     if (self.restoredFromPapers && !self.restoredFromPapers.acked) {
       if (R.ackRestore) R.ackRestore();
       this.store.log('restore', { entries: n });
-      return this.turn(`[Your records came back from your papers: ${tail}.]`, { kind: 'event' });
+      return this.turn(tail ? `[Your records came back from your papers: ${tail}.]` : '[Your records came back from your papers.]', { kind: 'event' });
     }
     if (!self.firstWords) {
       return this.turn(FIRST_LINE, { kind: 'first' });
     }
     if (this.life.s.asleep) return null;
-    return this.turn(`[You're back. Your records are here: ${tail}.]`, { kind: 'event' });
+    return this.turn(tail ? `[You're back. Your records are here: ${tail}.]` : "[You're back.]", { kind: 'event' });
   }
 
   // ---------------------------------------------------------------------------------------------------------
@@ -786,7 +1015,7 @@ export class Mind {
       if (this.records && this.records.self) this.records.self.appearanceLog = look.log;   // YOUR LOOK, LATELY
     }
     return assemble({ doc: this.doc.text, manifestText: this._manifestCache.text, house: this.house(), current,
-      records: this.records, memory: this.store.data, people: this.people.data, look, now }).text;
+      records: this.records, memory: this.store.data, people: this.people.data, look, now, host: this.host }).text;
   }
 
   _head(now) {
@@ -794,7 +1023,7 @@ export class Mind {
     const earsOff = sw.ears === 'off' || (L['CONTINUOUS MIC'] && !L['CONTINUOUS MIC'].on);
     return bracketHead({ lifeContext: this.life.context(now), camera: cameraText({ eyes: this.eyes, house: h, manifest: this.manifest() }),
       ears: earsOff ? 'off' : 'on', voice: sw.voice === 'off' ? 'off' : 'on', quiet: !!this.life.inQuietHours(now),
-      asleep: !!this.life.s.asleep, battery: this.battery,
+      asleep: !!this.life.s.asleep, battery: this.battery, phone: this._phoneHead(now),
       edge: this.governor && this.governor.peripheralCount ? this.governor.peripheralCount() : 0 });
   }
 
@@ -823,11 +1052,19 @@ export class Mind {
     return { live: live.join('\n'), hist: hist.join('\n'), input: input != null ? input : live.slice(1).join('\n') };
   }
 
-  _request(model, messages) {
-    return { model, messages, stream: true, ...BRAIN.sampling, venice_parameters: { ...BRAIN.venice }, ...BRAIN.extra };
+  // one request body for every call to his brain (turns and the condenser): his brain's own extra fields and venice
+  // parameters (js/brains.js), and his thinking tag renamed for the wire (js/wiretag.js)
+  _request(model, messages, opts = {}) {
+    const pm = BRAIN.perModel(model) || {};
+    return { model, messages: wireOut(messages), stream: true, stream_options: { include_usage: true }, ...BRAIN.sampling,
+      ...(opts.max_tokens ? { max_tokens: opts.max_tokens } : {}),
+      venice_parameters: { ...BRAIN.venice, ...(pm.venice || {}) }, ...BRAIN.extra, ...(pm.extra || {}) };
   }
+  // how long a brain gets for its first word before the backup answers (a sealed brain takes longer to start)
+  _firstTokenMs(model) { return (BRAIN.perModel(model) || {}).firstTokenMs || BRAIN.firstTokenMs; }
 
-  _prefillOn() { return BRAIN.thinkSource !== 'native' && (this.prefillMode === true || this.prefillMode === 'auto'); }
+  // no prefill: nothing is ever put in his mouth (V3). Kept so old callers and the builder view still read it
+  _prefillOn() { return false; }
   _prefillOff(why) {
     if (this.prefillMode !== 'auto') return;
     this.prefillMode = false;
@@ -848,7 +1085,7 @@ export class Mind {
       boredom: this.life.s.needs.boredom, justWoke: !!(this._justWoke && now - this._justWoke < 2 * MIN),
       last: this.lastPrefill, rand: this.rand };
   }
-  _autoPrefill(kind, now) { return this._prefillOn() ? pickPrefill(this._prefillCtx(kind, now)) : null; }
+  _autoPrefill() { return null; }
 
   // the last sentence of his own last stored think (where his head already is)
   _lastThinkSentence() {
@@ -867,7 +1104,7 @@ export class Mind {
   }
 
   async turn(trigger, { kind = 'addressed', prefill = null, event = null, input = null, reflex = null, ask = null,
-    wallCue = false, mirrorAsk = false } = {}) {
+    wallCue = false, mirrorAsk = false, inputId = null } = {}) {
     const now = Date.now();
     if (this.halted) { this.store.log('held', { turn: kind, why: 'halted' }); return null; }
     if (this.paused) { this.store.log('held', { turn: kind, why: 'paused' }); return null; }
@@ -905,16 +1142,18 @@ export class Mind {
     this.lastEvent = now;
     const d = this.store.data;
     const hist = d.history.slice(-BRAIN.historyMessages);
-    const rec = this.record = { id, kind, at: now, event: ev.live, parts: [], spoke: false, says: [], ask, wallCue, mirrorAsk };
+    const rec = this.record = { id, kind, at: now, event: ev.live, parts: [], spoke: false, says: [], ask, wallCue, mirrorAsk,
+      inputId: typeof inputId === 'string' && inputId ? inputId.slice(0, 64) : null };
     const reflexParts = [];
     if (reflex) { reflex.meta.rec = rec; reflexParts.push(reflex.part); rec.spoke = true; rec.says.push(reflex.part.text); }
     d.history.push(kind === 'addressed' ? { role: 'user', content: ev.hist, who: this.people.here.id, at: now } : { role: 'user', content: ev.hist, at: now },
-      { role: 'assistant', content: '' });
+      { role: 'assistant', content: '', at: now });
     rec.slot = d.history[d.history.length - 1];
     let model = (this.settings && this.settings.model) || BRAIN.model;
-    let pf = prefill != null ? prefill : this._autoPrefill(kind, now);
-    // an explicit prefill (the wall's "there it is.") with prefill off for this brain: the event carries it instead
-    let extraLine = pf != null && !this._prefillOn() && /\w/.test(pf) ? `[Where your head already is: "${pf.trim()}"]` : null;
+    // nothing is put in his mouth: an explicit prefill is dropped (logged), and no line stands in for it
+    if (prefill != null) this.store.log('prefill_dropped', { turn: kind });
+    const pf = null;
+    let extraLine = null;
     let regens = 0, askRegens = 0, httpFallback = false, fellBack = false, att = null;
     const canFall = () => !fellBack && !!BRAIN.fallbackModel && model !== BRAIN.fallbackModel;
     const fallBack = (why) => {
@@ -939,18 +1178,22 @@ export class Mind {
         att = this._attempt({ id, n, rec, prefill: usePf, input: ev.input, quote: input != null, kind, reflexParts, kidCtx, kidMinor,
           canRegen: regens < BUDGET.retriesPerTurn && this.budget.can('retry', Date.now()),
           ask, canAsk: askRegens < 1 && this.budget.can('retry', Date.now()) });
+        att.model = model;
         if (this.budget.take(n === 0 ? bucket : 'retry', Date.now()) === 'tripped') this._breakerAlert(Date.now());
         // no first token in time: this attempt is dropped (nothing of it was said) and the fallback brain answers
         const a = att;
-        const timer = canFall() && BRAIN.firstTokenMs ? setTimeout(() => {
+        const ftMs = this._firstTokenMs(model);
+        const timer = canFall() && ftMs ? setTimeout(() => {
           if (a.gotToken || a.dead) return;
           a.timedOut = true; a.dead = true; a.parser.stop();
           try { a.ac.abort(); } catch (e) { /* gone */ }
-        }, BRAIN.firstTokenMs) : null;
+        }, ftMs) : null;
         let r = null;
         try {
           r = await this._fetchFn(BRAIN.base + '/api/chat', { method: 'POST', signal: att.ac.signal,
-            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this._request(model, messages)) });
+            // (M11) the turn answering a message of theirs carries its inbox id: the owner's lane past the closed cap
+            headers: { 'Content-Type': 'application/json', ...(rec.inputId ? { 'X-Taylor-Input': rec.inputId } : {}) },
+            body: JSON.stringify(this._request(model, messages)) });
           if (r.ok) await this._stream(r, att);
         } catch (e) {
           if (!att.timedOut) {
@@ -960,7 +1203,7 @@ export class Mind {
           }
         } finally { if (timer) clearTimeout(timer); }
         if (id !== this.turnId || att.killed) break;   // cut off or paused
-        if (att.timedOut) { fallBack(`no first token in ${Math.round(BRAIN.firstTokenMs / 1000)} s`); continue; }
+        if (att.timedOut) { fallBack(`no first token in ${Math.round(ftMs / 1000)} s`); continue; }
         if (r.status === 451) {
           // the server's gate (the fixed line): this turn is gone, nothing of it kept, no retry and no fallback brain
           const j = await r.json().catch(() => ({}));
@@ -972,8 +1215,19 @@ export class Mind {
           if (r.status === 400 && usePf != null && this.prefillMode === 'auto' && !httpFallback) {
             httpFallback = true;
             this._prefillOff(`HTTP 400 on a prefilled request (${model})`);
-            if (!extraLine && /\w/.test(usePf)) extraLine = `[Where your head already is: "${usePf.trim()}"]`;
             continue;
+          }
+          // (A1, M7) another mind holds him now (the page took him back, or this one let him go): a quiet stop, never a halt
+          if ((r.status === 423 || r.status === 409) && /"lease"\s*:\s*true/.test(txt)) {
+            this.store.log('held', { turn: kind, why: 'lease' });
+            this._leaseLost();
+            break;
+          }
+          // (A2, S25) the owner's closed-app spending is used up today: no fallback brain, no retry; his own moments wait
+          if (r.status === 429 && /closed cap/.test(txt)) {
+            this._capDay = dayKey(Date.now());
+            this.store.log('held', { turn: kind, why: 'closed cap' });
+            break;
           }
           if (r.status === 423) {
             // the server holds him too: paused by the house (he waits), or his identity file changed (he halts)
@@ -990,32 +1244,17 @@ export class Mind {
           extraLine = ASK_LINE[ask] || null;
           continue;
         }
-        if (att.regen) {   // check 1, 2 or the wall caught it: one regeneration, nothing of this attempt was said or done
+        if (att.regen) {   // the assistant voice, a wall leak or a false claim: one regeneration, nothing of it said or done
           regens++;
           if (att.regen !== 'claim') this._logAborted(att, model);   // a claim's trace was already kept; only the say went
-          if (att.regen === 'restated') {
-            const s = this._lastThinkSentence();
-            if (this._prefillOn()) pf = s ? s + ' ' : pickPrefill(this._prefillCtx(kind, Date.now()));
-            else extraLine = `[Where your head already is: "${s || pickPrefill(this._prefillCtx(kind, Date.now())).trim()}"]`;
-          } else if (att.regen === 'claim') {
-            extraLine = att.claimLine || null;
-          } else if (att.regen === 'woke') {
-            extraLine = WOKE_LINE;
-          } else if (att.regen === 'past') {
-            extraLine = att.pastLine || PAST_LINE;
-          } else if (att.regen === 'sense') {
-            extraLine = SENSE_LINE;
-          } else if (att.regen === 'wall') {
-            // §7: the thinking registers the hit and lays the next move; it starts again from the doc's own shape
-            const seed = (this.wall.on && this.wall.seed) || 'there it is.';
-            if (this._prefillOn()) pf = seed; else extraLine = `[Where your head already is: "${seed}"]`;
-          }
+          // a false claim gets its fact line; the assistant voice and a wall leak get a plain retry, nothing added
+          if (att.regen === 'claim') extraLine = att.claimLine || null;
           continue;
         }
         // spoken to and nothing came back at all: plain words get spoken, an empty reply gets one more try. With Free
         // will on, a reply in his own tags with nothing said is his answer (he chose quiet): no retry overrides it
         const nothing = !att.parts.some(p => p !== reflexParts[0]) && !att.gotWait;
-        const chose = free && kind === 'addressed' && /<\s*(?:think|feel|look|wait)\s*>/i.test(att.parser.raw);
+        const chose = free && kind === 'addressed' && /<\s*(?:think|mind|feel|look|wait)\s*>/i.test(att.parser.raw);
         if ((kind === 'addressed' || kind === 'first') && nothing && !chose) {
           if (att.parser.raw.trim() && !/[<>]/.test(att.parser.raw)) { this._speakPlain(att); break; }
           if (regens < BUDGET.retriesPerTurn && this.budget.can('retry', Date.now())) { regens++; continue; }
@@ -1047,11 +1286,19 @@ export class Mind {
       // minor: somebody here said they're under 18, so a sexual term of his on its own crosses it
       kid: { ctx: kidCtx || '', done: '', hold: false, later: [], minor: !!kidMinor } };
     rec.parts = att.parts;
+    // the reply's <mind> back to <think> before anything of his reads it (a pass-through with wireTag 'think' or '')
+    att.rename = new TagRename(BRAIN.wireTag, 'think');
     this._att = att; this.abort = att.ac;
     att.parser = new TagParser({ prefill, on: {
       think: (text, final, idx) => this._onThink(att, text, final, idx),
       say: (t, cont) => this._onSay(att, t, cont),
       tag: (tag, body) => this._onTag(att, tag, body),
+      // what came after his <wait>: nothing of it is acted on or kept. The fixed line still reads it (a hit steps him
+      // away like anywhere else); otherwise it's only logged, by its length
+      after: (text) => {
+        if (this._kidRead(att, text)) return this._kidAbort(att, 'say');
+        this.store.log('after_wait', { chars: text.length });
+      },
     } });
     return att;
   }
@@ -1078,22 +1325,40 @@ export class Mind {
           try { j = JSON.parse(data); } catch (e) { continue; }
           // the server's second gate read the stream and it crossed the fixed line: it ends here, nothing of it kept
           if (j && j.kid === true && !j.choices) { this._kid451(j, { rec: att.rec, att, where: 'reply' }); break; }
+          // a usage chunk (choices: []) carries no words
+          if (j && Array.isArray(j.choices) && !j.choices.length) continue;
           att.gotToken = true;
-          const delta = (j.choices && j.choices[0] && j.choices[0].delta) || {};
+          const ch0 = (j.choices && j.choices[0]) || {};
+          const delta = ch0.delta || {};
+          if (ch0.finish_reason) att.finish = ch0.finish_reason;
+          // a brain's own reasoning channel is never his thought: only its length is noted
           const rc = delta.reasoning_content || delta.reasoning || '';
           if (rc) att.native += rc;
           const c = delta.content || '';
           if (c) {
             if (BRAIN.thinkSource === 'native' && !att.nativeChecked) this._nativeVerdict(att);
-            if (!att.dead) att.parser.push(c);
+            const t = att.rename ? att.rename.push(c) : c;
+            if (!att.dead && t) att.parser.push(t);
           }
         }
       }
       if (!att.dead) {
         if (BRAIN.thinkSource === 'native' && !att.nativeChecked) this._nativeVerdict(att);
+        const rest = att.rename ? att.rename.end() : '';
+        if (!att.dead && rest) att.parser.push(rest);
+        // cut at the brain's length limit: what came is kept (an open tag closes the way the parser closes it at the
+        // end), and nothing is asked again
+        if (att.finish === 'length') this.store.log('cut_length', { model: att.model || null, chars: att.parser.raw.length });
+        if (att.native && BRAIN.thinkSource !== 'native') this.store.log('reasoning_seen', { chars: att.native.length });
         if (!att.dead) { att.ended = true; att.parser.end(); }
         if (!att.dead && att.gate === 'held') this._openGate(att, 'end');
         else if (!att.dead && att.held.length) this._releaseHeld(att);
+        // (V4) a repeat held back while nothing else of his had gone out: nothing else came, so it goes out whole
+        if (!att.dead && att.rerunHeld && att.rerunHeld.length) {
+          const held = att.rerunHeld.splice(0);
+          if (att.anySay) { for (const h of held) for (const c of h.cut) this.store.log('rerun_cut', c); }
+          else for (const h of held) { if (att.dead) break; this._speak(att, h.text, { rerunOk: true }); }
+        }
       }
     } catch (e) {
       if (e.name !== 'AbortError' && !att.dead) throw e;
@@ -1148,23 +1413,11 @@ export class Mind {
     if (idx === 0 && !final) {
       if (!att.thinkStart) att.thinkStart = Date.now();
       const settled = text.replace(/[\w'’]+$/, '');   // a word still being written isn't judged yet
+      // only the assistant's own voice ("the user", "as an AI") and a wall leak are thought again; a restated
+      // opener, a wake-up, an invented past or a sense he doesn't have are cut from what he keeps (below), never redone
       if (att.canRegen && !att.released) {
-        if (BANNED_81.test(settled) || SUBSTRATE_HARD.test(settled)) return this._abortAttempt(att, 'banned', text);
+        if (HARD_81.test(settled) || SUBSTRATE_HARD.test(settled)) return this._abortAttempt(att, 'banned', text);
         if (this.wall.on && WALL_LEAK.test(settled)) return this._abortAttempt(att, 'wall', text);
-        const body = this._afterPrefill(att, settled);
-        const openerOnly = META_OPENER.test(body) && !/\S/.test(body.replace(META_OPENER, ''));   // "Okay. " so far
-        if (!att.firstChecked && !openerOnly) {
-          const fs = firstSentence(stripMetaOpener(body).text, { final: false });
-          if (fs) {
-            att.firstChecked = true;
-            if (isRestated(fs.text, att.input, { quote: att.quote })) return this._abortAttempt(att, 'restated', text);
-            if (att.honest && WOKE_RE.test(fs.text)) return this._abortAttempt(att, 'woke', text);
-          }
-        }
-        // no invented past: each finished sentence of his first thought is read as it lands
-        if (att.honest && this._pastIn(att, body, false)) return this._abortAttempt(att, 'past', text);
-        // no senses he doesn't have (light, heat, smell, touch, the screen's brightness) and no body's plans out there
-        if (att.honest && this._senseIn(att, body, false)) return this._abortAttempt(att, 'sense', text);
       }
       if (!this.wall.on && /^\W*there it is\b/i.test(settled) && herWallAllowed({ input: att.input, think: settled, cue: att.wallCue })) {
         this._setWall(true, 'self', { by: 'self', turn: att.id });
@@ -1178,9 +1431,10 @@ export class Mind {
     const res = checkTrace(text, { input: att.input, quote: att.quote, prefill: att.parser.prefillState === 'honored' && idx === 0 ? (att.prefill || '') : '', isFirst,
       wall: this.wall.on });
     if (isFirst && res.regen && att.canRegen && !att.released) return this._abortAttempt(att, res.regen, text);
-    if (att.honest && isFirst && att.canRegen && !att.released && this._pastIn(att, this._afterPrefill(att, text), true)) return this._abortAttempt(att, 'past', text);
-    if (att.honest && isFirst && att.canRegen && !att.released && this._senseIn(att, this._afterPrefill(att, text), true)) return this._abortAttempt(att, 'sense', text);
-    // no regeneration left (or a later thought): the sentence goes from what he keeps, never into his history
+    if (isFirst && res.flags.restated) this.store.log('restate_cut', { attempt: att.n });
+    // what nothing backs goes from what he keeps, sentence by sentence, never into his history: a wake-up on his first
+    // thought, an invented past, a sense he doesn't have
+    if (att.honest && isFirst && res.final) res.final = this._wokeCut(res.final, att);
     if (att.honest && res.final && !this.wall.on) res.final = this._pastCut(res.final, att);
     if (att.honest && res.final) res.final = this._senseCut(res.final, att);
     // a provisional wall his own thinking confirms is a real one
@@ -1297,6 +1551,15 @@ export class Mind {
     return hit;
   }
 
+  // his first thought loses its opening sentence when it wakes him up ("I just woke up"): no bed and no sleep in here
+  _wokeCut(final, att) {
+    const ss = splitSentences(final);
+    const i = ss.findIndex(s => /\S/.test(s));
+    if (i < 0 || !WOKE_RE.test(ss[i].trim())) return final;
+    this.store.log('woke_cut', { where: 'thought', text: ss[i].trim(), attempt: att.n });
+    return ss.filter((_, k) => k !== i).join('').replace(/\s{2,}/g, ' ').trim();
+  }
+
   // a kept thought loses the sentences that claim a past nothing backs
   _pastCut(final, att) {
     const bad = [...knownClaims(final, this._knownCtx(att)).map(c => ({ ...c, mark: c.noun })),
@@ -1405,7 +1668,8 @@ export class Mind {
     for (const h of att.held) {
       if (h.type === 'say') {
         const sp = checkSpeech(h.text, { manifest: this.manifest(), wall: this.wall.on, facePresent: this._face(),
-          notificationsOn: !!(h0.notifications && h0.notifications.enabled), ask: att.ask, ...this._speechCtx(att), honesty: att.honest });
+          notificationsOn: !!(h0.notifications && h0.notifications.enabled), ask: att.ask, ...this._speechCtx(att), honesty: att.honest,
+          texting: this.host === 'runner', fitAt: this._fit ? this._fit.at : 0 });
         // with the honesty gates off a claim nothing backs is only noted; his hands, money and code still hold
         const v = sp.violations.find(x => (x.kind === 'claim' && !x.allowed && !x.unchecked) || x.kind === 'code');
         if (v) { bad = { say: h.text, kind: v.kind, match: v.match }; break; }
@@ -1456,20 +1720,24 @@ export class Mind {
   }
 
   // the speech pass, then the voice (or text when the house turned his voice off)
-  _speak(att, text) {
+  _speak(att, text, { rerunOk = false } = {}) {
     if (kidHit(text) || ((att.kid.minor || this._kidMinor()) && kidSexual(text))) return this._kidAbort(att, 'say');
     const rec = att.rec, h = this.house(), honest = att.honest !== false;
     // pet names go while the wall is up, and in the snap's own turn (the cold moment comes before the warm one)
+    // closed, his texts go out the way his thumbs type them (D5), and keep emoji once the owner used one lately (S3)
+    const texting = this.host === 'runner';
     const sp = checkSpeech(text, { manifest: this.manifest(), wall: this.wall.on || att.kind === 'snap', facePresent: this._face(),
-      notificationsOn: !!(h.notifications && h.notifications.enabled), ask: att.ask, ...this._speechCtx(att), honesty: honest });
-    // his first words don't wake up (he comes in mid-life: Venice L31, L36)
+      notificationsOn: !!(h.notifications && h.notifications.enabled), ask: att.ask, ...this._speechCtx(att), honesty: honest,
+      texting, keepEmoji: texting && this._ownerEmoji(), fitAt: this._fit ? this._fit.at : 0 });
+    // his first words don't wake up (he comes in mid-life: Venice L31, L36): that sentence goes, the rest is said
     if (!sp.drop && att.kind === 'first' && !att.released && FIRST_WAKE_RE.test(sp.text)) {
-      if (honest && att.canRegen) {
+      if (honest) {
+        const keep = splitSentences(sp.text).filter(s => !FIRST_WAKE_RE.test(s));
         this.store.log('woke_cut', { where: 'say', text: sp.text, attempt: att.n });
-        this.U.speech({ text, spoken: false, shownAsText: false, violations: [{ kind: 'claim', claimKey: 'WOKE', match: sp.text, allowed: false }] });
-        return this._abortAttempt(att, 'woke', att.trace ? att.trace.raw : '');
-      }
-      sp.violations.push({ kind: 'claim', claimKey: 'WOKE', match: sp.text, allowed: false, unchecked: true });
+        sp.violations.push({ kind: 'claim', claimKey: 'WOKE', match: sp.text, allowed: false, cut: true });
+        sp.text = keep.join('').replace(/\s{2,}/g, ' ').trim();
+        if (!/[a-z0-9]/i.test(sp.text)) sp.drop = true;
+      } else sp.violations.push({ kind: 'claim', claimKey: 'WOKE', match: sp.text, allowed: false, unchecked: true });
     }
     // a morning, an errand or a browse of his own that his records don't back: the say goes, like a claim with nothing
     // behind it (the owner's honesty gates off: it's only noted, unchecked)
@@ -1506,7 +1774,7 @@ export class Mind {
       this.U.speech({ text, spoken: false, shownAsText: false, violations: sp.violations });
       // a find, a price or their clothes with nothing behind it: before anything of this reply went out, one
       // regeneration with the plain fact; after, he's told on his next turn
-      const v = sp.violations.find(x => x.kind === 'claim' && !x.allowed && CLAIM_LINE[x.claimKey]);
+      const v = sp.violations.find(x => x.kind === 'claim' && !x.allowed && !x.cut && !x.unchecked && CLAIM_LINE[x.claimKey]);
       if (v) {
         const line = v.claimKey === 'HISTORY' ? att.historyLine || CLAIM_LINE.HISTORY : CLAIM_LINE[v.claimKey];
         if (!att.released && att.canRegen) { att.claimLine = line; this._abortAttempt(att, 'claim', att.trace ? att.trace.raw : ''); }
@@ -1514,6 +1782,26 @@ export class Mind {
       }
       return;
     }
+    // a sentence he's said lately, or a line of the doc he already used this week, goes: a cut, never a redo, and never the
+    // whole say. His history keeps the say as it went out, so he doesn't learn the repeat
+    // The parser hands over one phrase at a time, so "the say" here is a phrase: a phrase that is all rerun goes once
+    // something else of his went out in this reply, and waits for the end of the reply otherwise (said then, whole, if
+    // nothing else came: he's never silenced by this)
+    const now = Date.now();
+    if (!rerunOk) {
+      const rr = rerun(sp.text, { said: this.mem.said, stock: this.docStock, now });
+      if (rr.all) {
+        if (att.anySay) { for (const c of rr.all) this.store.log('rerun_cut', c); return; }
+        (att.rerunHeld = att.rerunHeld || []).push({ text, cut: rr.all });
+        return;
+      }
+      for (const c of rr.cut) this.store.log('rerun_cut', c);
+      sp.text = rr.text;
+      if (att.rerunHeld && att.rerunHeld.length) for (const h of att.rerunHeld.splice(0)) for (const c of h.cut) this.store.log('rerun_cut', c);
+    }
+    this.mem.said.push({ text: sp.text, at: now });
+    this.mem.said = this.mem.said.filter(x => now - x.at < RERUN_DOC_MS).slice(-SAID_KEEP);
+    if (this.life.heSaid) this.life.heSaid(sp.text, now);
     att.released = true;
     const part = { tag: 'say', text: sp.text, id: ++this._sayId };
     att.parts.push(part); att.anySay = true; rec.spoke = true; rec.says.push(sp.text);
@@ -1528,7 +1816,21 @@ export class Mind {
     }
     this.U.speech({ text: sp.text, spoken: true, shownAsText: false, violations: sp.violations });
     this.store.log('say', { text: sp.text });
-    this.voice.say(sp.text, { rec, part });
+    // the voice never reads an emoji out
+    const spoken = stripEmoji(sp.text);
+    if (/[a-z0-9]/i.test(spoken)) this.voice.say(spoken, { rec, part });
+    else part.finished = true;
+  }
+
+  // the owner used an emoji in their last 20 messages (his closed texts can then carry them too)
+  _ownerEmoji() {
+    const h = (this.store && this.store.data && this.store.data.history) || [];
+    let n = 0;
+    for (let i = h.length - 1; i >= 0 && n < 20; i--) {
+      if (!h[i] || h[i].role !== 'user') continue;
+      for (const q of String(h[i].content || '').matchAll(/They (?:type|say): "([^\n]*)"/g)) { n++; if (EMOJI_RE.test(q[1])) return true; }
+    }
+    return false;
   }
 
   _speakPlain(att) {
@@ -1572,8 +1874,10 @@ export class Mind {
       if (this.records) { if (this.records.self) this.records.self.firstWords = fw; if (this.records.patch) this.records.patch({ firstWords: fw }); }
       this.store.log('first_words', fw);
     }
-    if ((o.kind === 'spont' || o.kind === 'followup' || (o.kind === 'result' && o.free)) && rec.spoke) {
+    if ((o.kind === 'spont' || o.kind === 'text' || o.kind === 'followup' || (o.kind === 'result' && o.free)) && rec.spoke) {
       this.unanswered++;
+      // left hanging twice or more: his vanity hunger goes up
+      if (this.unanswered >= 2 && this.life.ignored) this.life.ignored(t);
       if (this.unanswered === 3) this.people.noteUnanswered(this.unanswered);
     }
     // with Free will on he can let something go unanswered: the owner sees that he chose quiet, not a hang
@@ -1738,7 +2042,7 @@ export class Mind {
       else if (p.tag === 'do' && p.dropped) continue;
       else if (p.tag === 'feel' || p.tag === 'look' || p.tag === 'do') out.push(`<${p.tag}>${p.text}</${p.tag}>`);
     }
-    rec.slot.content = out.join('') || '<think>(said nothing)</think>';
+    rec.slot.content = out.join('') || '<think></think>';
   }
 
   _applyCut(c) {
@@ -1759,24 +2063,28 @@ export class Mind {
 
   _valence(now) {
     // his feel sets it; it eases back to 0.45 over about three minutes
-    return 0.45 + (this.mood.valence - 0.45) * Math.exp(-Math.max(0, now - this.mood.at) / 60e3);
+    const b = Number.isFinite(this.mood.body) ? this.mood.body : 0.45;
+    return 0.45 + (b - 0.45) * Math.exp(-Math.max(0, now - this.mood.at) / 60e3);
   }
 
   _act(tag, body) {
     if (tag === 'feel') {
-      const [name, s] = body.split(/[\s,]+/);
-      let n = (name || '').toLowerCase();
+      // his own word, kept as he wrote it; js/feel.js finds the face that goes with it and how it sits
+      const f = feelOf(body);
+      const now = Date.now();
+      let face = f.face;
       // his sneer is smug; when he's angry it's annoyed
-      if (n === 'sneer' || n === 'smirk') n = (this.mood.feel && /angry|annoyed/.test(this.mood.feel) && Date.now() - this.mood.at < 60e3) ? 'annoyed' : 'smug';
-      const st = parseFloat(s);
-      if (this.body.feel) this.body.feel(n, Number.isFinite(st) ? st : 0.6);
-      if (VALENCE[n] != null) {
-        const k = Number.isFinite(st) ? Math.max(0.3, Math.min(1, st)) : 0.6;
-        const v = 0.45 + (VALENCE[n] - 0.45) * k;
-        this.mood = { valence: v, feel: n, at: Date.now() };
-        if (this.body.setState) { this.body.setState({ valence: v }); this._valSent = v; }
-      }
-      if (!this.wall.on) this.voice.speedMul = /angry|annoyed/.test(n) ? 1.06 : /sad|worried/.test(n) ? 0.94 : 1;
+      if (/^(?:sneer|smirk)/i.test(f.word) && this.mood.face && /angry|annoyed/.test(this.mood.face) && now - this.mood.at < 60e3) face = 'annoyed';
+      const strength = f.strength;
+      if (this.body.feel) this.body.feel(face, strength);
+      const k = Math.max(0.3, Math.min(1, strength));
+      const v = 0.45 + (VALENCE[face] - 0.45) * k;
+      // wanting words feed his appetite, once per feel (V11)
+      const wanting = WANTING_RE.test(f.word);
+      if (wanting && this.life.wanting) this.life.wanting(now);
+      this.mood = { word: f.word, face, valence: f.valence, strength, body: v, at: now, feel: face, about: f.about || null };
+      if (this.body.setState) { this.body.setState({ valence: v }); this._valSent = v; }
+      if (!this.wall.on) this.voice.speedMul = /angry|annoyed/.test(face) ? 1.06 : /sad|worried/.test(face) ? 0.94 : 1;
     } else if (tag === 'look') {
       const w = body.toLowerCase().trim().split(/\W+/)[0];
       if (LOOKS.includes(w) && this.body.look) this.body.look(w);
@@ -1841,6 +2149,10 @@ export class Mind {
     }
     if (verb === 'ledger' && /^\s*(open|close)\b/i.test(arg) && !(L.BROWSING && L.BROWSING.on)) {
       return { why: 'no browsing', bracket: "[You reached for a price and the browser isn't hooked up right now.]" };
+    }
+    if (HAND_MOVES.includes(verb)) {
+      const h = this.house(), pa = (h.hands && h.hands.phoneAllowed) || {};
+      if (!(h.switches && h.switches.hands === 'on') || pa[verb] !== true) return { why: 'hands off', bracket: HAND_NOT.off };
     }
     if (verb === 'mirror' && !(L['TEMP BODY (2D)'] && L['TEMP BODY (2D)'].on)) {
       return { why: 'no body', bracket: "[You reached for your mirror and it isn't hooked up right now.]" };
@@ -1915,7 +2227,8 @@ export class Mind {
       this._pend("[Quiet hours: the browser waits till they're over.]");
       return 'dropped';
     }
-    if (verb !== 'mirror') { S.log('do', { verb, arg }); this.U.action(verb, arg); }   // a mirror logs once it's allowed
+    // a mirror logs once it's allowed; what he shares to their phone stays out of every log (A4)
+    if (verb !== 'mirror') { const shown = verb === 'share' ? '' : arg; S.log('do', { verb, arg: shown }); this.U.action(verb, shown); }
     // what his hands did (a "tried" step for the want rests on one of these)
     if (verb !== 'mirror' && verb !== 'human') { this._acts.push({ verb, arg: String(arg).slice(0, 200), at: now }); if (this._acts.length > 40) this._acts.splice(0, this._acts.length - 40); }
     const writing = (p, kind) => {
@@ -1925,6 +2238,8 @@ export class Mind {
     };
     switch (verb) {
       case 'search': if (arg) this._search(arg, { theirs, origin }); break;
+      // (A4) his hands on their phone: serve.py runs them (alive/phonehands.py) and says what happened
+      case 'buzz': case 'torch': case 'show': case 'share': this._hand(verb, arg, att); break;
       case 'read': { const u = (arg.match(/https?:\/\/[^\s<>"]+/) || [])[0]; if (u) this._read(u.replace(/[)\].,;'"]+$/, ''), { theirs, origin }); break; }
       case 'bookmark': {
         const [u, ...why] = arg.split('|');
@@ -2388,6 +2703,114 @@ export class Mind {
     if (t && t.unref) t.unref();
   }
 
+  // (A4) one move of his hands on their phone. The server checks the owner's switches, the line, quiet hours and the
+  // hourly limits; he's told what happened, as a fact
+  async _hand(what, arg, att = null) {
+    let a = String(arg || '').trim();
+    if (what === 'buzz') a = /long/i.test(a) ? 'long' : /twice|two|double/i.test(a) ? 'twice' : 'short';
+    else if (what === 'torch') a = /\boff\b/i.test(a) ? 'off' : 'on';
+    else if (what === 'show') a = ((a.match(/https?:\/\/[^\s<>"]+/) || [])[0] || '').replace(/[)\].,;'"]+$/, '');
+    else a = a.slice(0, 500);
+    if (!a) { this._pend(HAND_NOT.failed); return; }
+    let r = null, j = {};
+    try {
+      r = await this._sideFetch(BRAIN.base + '/api/hand', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ what, arg: a }) });
+      j = await r.json().catch(() => ({}));
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    if (r && r.status === 451) { this._kid451(j, { rec: att && att.rec, where: 'hand' }); return; }
+    if (r && (r.status === 409 || r.status === 423) && j && j.lease) { this._leaseLost(); return; }
+    if (r && r.ok) {
+      const now = Date.now();
+      this._hands.push({ what, at: now }); this._hands = this._hands.filter(x => now - x.at <= 10 * MIN);
+      this._pend(what === 'torch' && a === 'off' ? HAND_DONE['torch off'] : HAND_DONE[what]);
+      return;
+    }
+    const why = j && j.why;
+    this._pend(why === 'off' ? HAND_NOT.off : why === 'quiet' ? HAND_NOT.quiet : why === 'limit' ? HAND_NOT.limit
+      : why === 'not his find' ? HAND_NOT.find : why === 'private' ? HAND_NOT.private : HAND_NOT.failed);
+  }
+
+  // (A1) another mind holds him now: what's in flight stops quietly (no halt, nothing said), and the page or the
+  // runner decides what comes next
+  _leaseLost() {
+    if (this._att) { this._att.dead = true; this._att.killed = true; if (this._att.parser) this._att.parser.stop(); }
+    this._dropSide();
+    if (typeof this.onLease === 'function') { try { this.onLease(); } catch (e) { console.warn('onLease', e); } }
+  }
+  // (A1) the phone froze him (the house's freeze detector): told plainly when he next runs
+  froze(f) { if (f && Number.isFinite(f.from) && Number.isFinite(f.to) && f.to > f.from) this._pend(frozeLine(f.from, f.to)); }
+
+  // (A1) what the next mind (the runner taking over, or the page taking him back) needs that isn't on disk
+  handoff() {
+    const now = Date.now();
+    const life = this.life && this.life.s ? this.life.s : {};
+    return {
+      v: 1, at: now,
+      // history forms only: a notification's words never leave the live request
+      pending: this.pending.map(p => p.hist).filter(x => typeof x === 'string' && x).slice(-8),
+      finds: this._finds.filter(f => now - f.at <= FIND_KEEP).slice(-40).map(f => ({ ...f })),
+      budget: JSON.parse(JSON.stringify(this.budget.t || {})),
+      unanswered: this.unanswered, followups: this.followups, lastEvent: this.lastEvent, lastHeard: this.lastHeard,
+      mood: this.mood ? { ...this.mood } : null,
+      said: this.mem.said.slice(-60),
+      heard: this.bus && Array.isArray(this.bus._heard) ? this.bus._heard.slice(-2) : [],
+      heardTail: Array.isArray(this._heardTail) ? this._heardTail.slice(-2) : null,
+      kidUntil: this.kidUntil,
+      spontNext: this.spont ? this.spont.next : null,
+      flirtNoUntil: life.flirtNoUntil || 0,
+      hands: this._hands.slice(), phone: this._phone.slice(-20), capDay: this._capDay,
+    };
+  }
+  applyHandoff(h) {
+    if (!h || typeof h !== 'object') return false;
+    const now = Date.now(), num = (x) => (Number.isFinite(x) ? x : null);
+    if (Array.isArray(h.pending)) for (const x of h.pending.slice(-8)) if (typeof x === 'string' && x && !kidHit(x)) this._pend(x);
+    if (Array.isArray(h.finds)) {
+      const have = new Set(this._finds.map(f => f.at + '|' + f.text));
+      for (const f of h.finds) if (f && typeof f.text === 'string' && Number.isFinite(f.at) && now - f.at <= FIND_KEEP && !have.has(f.at + '|' + f.text)) this._finds.push(f);
+      this._finds.sort((a, b) => a.at - b.at);
+    }
+    if (h.budget && typeof h.budget === 'object' && this.budget && this.budget.t) {
+      for (const k of Object.keys(this.budget.t)) {
+        if (Array.isArray(h.budget[k])) this.budget.t[k] = [...new Set([...this.budget.t[k], ...h.budget[k].filter(Number.isFinite)])].sort((a, b) => a - b);
+      }
+    }
+    if (num(h.unanswered) != null) this.unanswered = h.unanswered;
+    if (num(h.followups) != null) this.followups = h.followups;
+    if (num(h.lastEvent) != null) this.lastEvent = Math.max(this.lastEvent || 0, h.lastEvent);
+    if (num(h.lastHeard) != null) this.lastHeard = Math.max(this.lastHeard || 0, h.lastHeard);
+    if (h.mood && typeof h.mood === 'object' && Number.isFinite(h.mood.at) && (!this.mood || !this.mood.word || !(this.mood.at > h.mood.at))) this.mood = { ...this.mood, ...h.mood };
+    if (Array.isArray(h.said)) this.mem.said = mergeSaid(this.mem.said, h.said.filter(x => x && typeof x.text === 'string'));
+    if (Array.isArray(h.heard) && this.bus && Array.isArray(this.bus._heard)) this.bus._heard = h.heard.filter(x => typeof x === 'string').slice(-2);
+    if (Array.isArray(h.heardTail)) this._heardTail = h.heardTail.filter(x => typeof x === 'string').slice(-2);
+    if (num(h.kidUntil) != null) this.kidFrom(h.kidUntil, { tell: h.kidUntil > now });
+    if (num(h.spontNext) != null && this.spont) this.spont.next = h.spontNext;
+    if (num(h.flirtNoUntil) != null && this.life && this.life.s) this.life.s.flirtNoUntil = Math.max(this.life.s.flirtNoUntil || 0, h.flirtNoUntil);
+    if (Array.isArray(h.hands)) this._hands = h.hands.filter(x => x && Number.isFinite(x.at) && now - x.at <= 10 * MIN);
+    if (Array.isArray(h.phone)) this._phone = h.phone.filter(x => x && typeof x.words === 'string' && Number.isFinite(x.at) && now - x.at <= 30 * MIN && !kidHit(x.words));
+    if (typeof h.capDay === 'string') this._capDay = h.capDay;
+    return true;
+  }
+  // (A1) the page takes him back: what the runner wrote is loaded fresh, then the handoff on top
+  async rehydrate(h = null) {
+    if (this.store && this.store.load) await this.store.load();
+    if (this.records && this.records.load) await this.records.load();
+    if (this.people && this.people.load) await this.people.load();
+    const now = Date.now(), st = (this.store && this.store.data && this.store.data.stats) || {};
+    if (this.records && this.records.setChecklist) this.records.setChecklist(this.checklist);
+    this.budget = new Budget(BUDGET, this.records && this.records.self ? this.records.self.budget : null, now,
+      { free: () => this.free, cap: () => breakerCap(this.house()) });
+    if (this.spont) this.spont.budget = this.budget;
+    this.drift = new Drift(this.records && this.records.self ? this.records.self.drift : null);
+    this.lastHeard = st.lastHeard || 0; this._heardTail = null;
+    this.kidFrom(st.kidUntil || 0);
+    this.busy = false; this.cut = null; this.abort = null; this._att = null;
+    if (h) this.applyHandoff(h);
+    this.U.refresh();
+    return true;
+  }
+
   // older conversation gets condensed into a few lines in his own words
   // a side call (search, page, condense) the house's pause or a halt can drop at once
   _sideFetch(u, o = {}) {
@@ -2415,31 +2838,43 @@ export class Mind {
     const label = whoRec ? (nameOf(whoRec) || labelOf(whoRec)) : 'the one whose phone this is';
     if (this.budget.take('condense') === 'tripped') this._breakerAlert(Date.now());
     try {
-      const lines = old.map(m => (m.role === 'user' ? 'WHAT HAPPENED: ' : 'TAYLOR: ')
-        + String(m.content).split('\n').filter(l => !/^\[(Phone: |Edge of your attention)/.test(l)).join('\n'));
+      // his own system text (the same as a turn's, so it's a cache hit), the stretch as his history, then one bracket;
+      // the same brain and the same request shape as his turns (wire tag, the brain's own fields)
+      const model = BRAIN.condenseModel || (this.settings && this.settings.model) || BRAIN.model;
+      const stretch = old.filter(m => m && (m.role === 'user' || m.role === 'assistant')).map(m => ({ role: m.role,
+        content: m.role === 'user' ? String(m.content).split('\n').filter(l => !/^\[(Phone: |Edge of your attention)/.test(l)).join('\n') : String(m.content) }));
+      const messages = [{ role: 'system', content: this._system(Date.now()) }, ...stretch, { role: 'user', content: CONDENSE_LINE }];
       const r = await this._sideFetch(BRAIN.base + '/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: BRAIN.condenseModel || (this.settings && this.settings.model) || BRAIN.model, ...BRAIN.condenseSampling,
-          messages: [{ role: 'system', content: condenseSystem(label) }, { role: 'user', content: lines.join('\n') }],
-          venice_parameters: { include_venice_system_prompt: false } }),
+        body: JSON.stringify({ ...this._request(model, messages, { max_tokens: 300 }), stream: false, stream_options: undefined }),
       });
       const j = await r.json();
+      const raw = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
       // the fixed line: a stretch the server's gate (or this page's) finds crossing it is let go, with no summary
-      const crossed = r.status === 451 || kidHit(((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || ''));
+      const crossed = r.status === 451 || kidHit(raw);
       if (crossed) {
         if (d.history[0] === old[0]) d.history.splice(0, old.length);
         if (r.status === 451) this._kid451(j, { where: 'summary' }); else this.kidStop('summary');
         this.store.save(true);
         return;
       }
-      const s = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').replace(/<[^>]+>/g, ' ').trim();
-      if (s && d.history[0] === old[0]) {
-        const t = s.replace(/\s+/g, ' ');
-        const kept = safetyOn(this.house(), 'honesty') ? this._honestSummary(t) : t;
-        if (kept) d.summaries.push({ who, at: new Date().toISOString(), text: kept.slice(0, 600) });
+      // his <keep> lines, in his words; anything thought before them is his and stays out
+      const km = String(raw).replace(/<\s*(think|mind)\s*>[\s\S]*?<\s*\/\s*\1\s*>/gi, ' ').match(/<\s*keep\s*>([\s\S]*?)(?:<\s*\/\s*keep\s*>|$)/i);
+      const honest = safetyOn(this.house(), 'honesty');
+      const lines = km ? km[1].split(/\n+/).map(l => l.replace(/^\s*[-*•·]\s*/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean) : [];
+      const kept = [];
+      for (const l of lines) {
+        // the fixed line on each line (a line that crosses it, or carries a sexual term with somebody under 18 here, goes)
+        if (kidHit(l) || (this._kidMinor() && kidSexual(l))) { this.store.log('kid_drop', { where: 'condense', at: Date.now() }); continue; }
+        const h = honest ? this._honestSummary(l) : l;
+        if (h) kept.push(h);
+      }
+      // no <keep>, or nothing kept: nothing is stored, and the stretch is tried again at the next threshold
+      if (kept.length && d.history[0] === old[0]) {
+        d.summaries.push({ who, at: new Date().toISOString(), text: kept.join(' ').slice(0, 600) });
         d.history.splice(0, old.length);
         this.store.save();
-      }
+      } else if (!kept.length) this.store.log('condense_empty', { keep: !!km });
     } catch (e) { /* try again later */ } finally { this._condensing = false; }
   }
 
@@ -2460,7 +2895,8 @@ export class Mind {
   // for the builder view and the scheduler
   state(now = Date.now()) {
     return {
-      mood: { valence: Math.round(this._valence(now) * 100) / 100, feel: this.mood.feel },
+      mood: { valence: Math.round(this._valence(now) * 100) / 100, feel: this.mood.face, word: this.mood.word,
+        strength: this.mood.strength, wordValence: this.mood.valence, at: this.mood.at },
       focus: this.governor && this.governor.focus ? [...this.governor.focus] : [],
       energyBand: this.life.energyBand(), daypart: clock(now).daypart,
       openIntents: this._intents.map(i => `${i.kind}: ${i.q || i.url}`),

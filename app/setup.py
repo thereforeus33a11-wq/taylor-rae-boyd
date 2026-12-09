@@ -3,13 +3,15 @@
 One-time setup on the phone: fetches the big engine files Taylor runs on (about 200 MB, once),
 straight from their official sources, and checks every byte against a fingerprint before using it.
 
-    python setup.py          download whatever is missing or damaged
-    python setup.py --check  only check, download nothing
+    python setup.py          download whatever is missing or damaged; in Termux, also Node.js, Termux:API and curl
+    python setup.py --check  only check, download and install nothing
+    python setup.py --boot   also start him when the phone starts (Termux:Boot), with a watchdog every 15 min
 
 After this he needs the internet only for his brain (Venice). His voice, ears, eyes and face all run on the phone.
-Only Python's standard library is used, so it works in Termux with just `pkg install python`.
+Only Python's standard library is used, so it works in Termux with just `pkg install python`. It never reads, prints
+or moves your Venice key.
 """
-import hashlib, io, os, sys, tarfile, urllib.request
+import hashlib, io, os, shutil, subprocess, sys, tarfile, urllib.request
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -101,7 +103,118 @@ def main():
     if bad:
         print(f'\n{bad} file(s) still missing. Run `python setup.py` again.')
         sys.exit(1)
+    if in_termux():
+        phone(check_only)
+    if '--boot' in sys.argv and not check_only:
+        install_boot()
+    checklist()
     print('\nAll set. Next: put your Venice key in venice_key.txt, then run `python serve.py`.')
+
+
+# --- the phone (A5): what his life with the app closed, his senses and his hands need ----------------------------------
+def in_termux():
+    return 'com.termux' in (os.environ.get('PREFIX') or '')
+
+
+def run(args, timeout=60):
+    try:
+        r = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
+        return r.returncode, r.stdout.decode('utf-8', 'replace')
+    except (OSError, subprocess.TimeoutExpired):
+        return None, ''
+
+
+def node_major():
+    code, out = run(['node', '--version'], 10) if shutil.which('node') else (None, '')
+    try:
+        return int(out.strip().lstrip('v').split('.')[0]) if code == 0 else 0
+    except ValueError:
+        return 0
+
+
+def pkg(args, check_only):
+    print('    ' + ' '.join(['pkg'] + args) + (' (skipped: --check)' if check_only else ''), flush=True)
+    if not check_only:
+        subprocess.run(['pkg'] + args)
+
+
+def ask(q):
+    """input() that reads end-of-input (no keyboard, a closed pipe) as a no."""
+    try:
+        return input(q).strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return 'n'
+
+
+def phone(check_only):
+    print('\nOn this phone:')
+    n = node_major()
+    if n >= 20:
+        print(f'  ok   Node.js {n}')
+    else:
+        print('  Node.js 20 or later runs his life when the app is closed.' + (f' This phone has {n}.' if n else ''))
+        # (review, S28) nodejs-lts conflicts with an installed nodejs: upgrade that one instead. The question names
+        # the exact command (verify fix), and no answer (no keyboard, a pipe) is a no
+        args = ['upgrade', '-y', 'nodejs'] if shutil.which('node') else ['install', '-y', 'nodejs-lts']
+        ans = 'n' if check_only else ask('  Run "pkg %s" for his life when the app is closed? [Y/n] ' % ' '.join(args))
+        if ans in ('', 'y', 'yes'):
+            pkg(args, check_only)
+    if shutil.which('termux-battery-status'):
+        print('  ok   Termux:API commands')
+    else:
+        pkg(['install', '-y', 'termux-api'], check_only)
+    if shutil.which('termux-battery-status'):
+        code, out = run(['termux-battery-status'], 8)
+        if code == 0 and out.strip().startswith('{'):
+            print('  ok   Termux:API app answers')
+        else:
+            print('  Install the Termux:API app from F-Droid, the same place you got Termux, then run setup again.')
+    if shutil.which('curl'):
+        print('  ok   curl')
+    else:
+        pkg(['install', '-y', 'curl'], check_only)
+
+
+WATCHDOG_JOB_ID = 8765
+
+
+def install_boot():
+    home = os.path.expanduser('~')
+    boot_dir = os.path.join(home, '.termux', 'boot')
+    os.makedirs(boot_dir, exist_ok=True)
+    for src, dst in (('boot/taylor-boot.sh', os.path.join(boot_dir, 'taylor')),
+                     ('boot/taylor-watchdog.sh', os.path.join(home, '.termux', 'taylor-watchdog.sh'))):
+        with open(os.path.join(ROOT, src), encoding='utf-8') as f:
+            body = f.read().replace('@APPDIR@', ROOT)
+        with open(dst + '.part', 'w', encoding='utf-8') as f:
+            f.write(body)
+        os.replace(dst + '.part', dst)
+        os.chmod(dst, 0o700)
+        print(f'  ok   {dst}')
+    # (review, S11) the watchdog: every 15 min, kept across restarts
+    if shutil.which('termux-job-scheduler'):
+        # a fixed job id (verify fix): running --boot again replaces the job, never adds a second one
+        code, _ = run(['termux-job-scheduler', '--job-id', str(WATCHDOG_JOB_ID), '--script',
+                       os.path.join(home, '.termux', 'taylor-watchdog.sh'), '--period-ms', '900000', '--persisted', 'true'], 20)
+        print('  ok   watchdog every 15 min' if code == 0 else '  The watchdog did not schedule. Is the Termux:API app installed?')
+    print('  Install Termux:Boot from F-Droid and open it once, so Android lets it start him after a restart.')
+
+
+def checklist():
+    """The same rows the Permissions page shows (alive/perms.py), as plain text."""
+    try:
+        sys.path.insert(0, ROOT)
+        from alive.perms import ITEMS
+    except Exception:
+        return
+    print('\nHis permissions (the Permissions page in Settings checks these live):')
+    group = None
+    for pid, grp, name, gives, fix, kind, confirm in ITEMS:
+        if grp != group:
+            group = grp
+            print(f'  {grp}')
+        print(f'    - {name}: {gives}.\n      fix: {fix}')
 
 
 SHA256.update({

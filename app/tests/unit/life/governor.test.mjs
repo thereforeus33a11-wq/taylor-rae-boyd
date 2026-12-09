@@ -74,7 +74,8 @@ test('summaries are plain and never use the words he must not see', () => {
     assert.ok(s && s.length <= 120, k);
     assert.ok(!words.test(s), `${k}: ${s}`);
   }
-  assert.equal(summarize('touch.poke', { region: 'chest' }), 'somebody touched your shoulder');
+  // (alive3 A3) the region body.js names is the word now (TOUCH_WORDS no longer turns chest into shoulder)
+  assert.equal(summarize('touch.poke', { region: 'chest' }), 'somebody touched your chest');
   assert.equal(summarize('house.forget', { scope: 'person' }), 'the house cleared what you knew about them');
 });
 

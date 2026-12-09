@@ -18,6 +18,16 @@
 
 ### What is running
 
+- **alive3 is merged and installed** (9 Dec, `app/` synced from live, BUILD_ID `alive3-a`, identity sha `cf7c…3d87f`).
+  - His voice: the main brain is DeepSeek V4.1 Flash uncensored, with GLM 5.3 as backup. His thinking goes to the brain as `<mind>` (`js/wiretag.js`); `<feel>` takes his own word (`js/feel.js`). He doesn't repeat a doc line within 7 days. No stock word is injected on redos.
+  - His life with the app closed: `alive/` (lease, supervisor, a 0.50 USD/day spend cap, notifications with Reply, phone senses, phone hands, the Permissions page), plus `runner/` and `boot/`.
+  - The merge with the 2D body resolved 27 conflict regions. Two independent verifiers passed it.
+  - Suite on live: 1165 tests, 1163 pass, 1 skip. 1 fails, the known key-file case in item 9.
+  - Before the zip goes to the user, a fix is in progress:
+    - the page saves the minor flag to the server at once, not after the 1.5 s debounce, so `/api/appearance` is held immediately;
+    - the speech `kit` check uses what he has on now.
+  - Phone zips are in the build container's `phone_swap/zips_alive3`. The empty `data/` folder is now stored as a 0755 folder; the body2d zips stored it 0600.
+- **New body** (user, 9 Dec; see Decisions). Blind age test 4 is running on a temp-outfit test image, with the ladder and confirmation pre-registered.
 - **The 2D body is installed** (9 Dec, `app/` synced from live). His body is layered: skin at the bottom, then the tee, jeans, socks, boots, gloves, nail polish, choker and every piercing as their own layers, all through the same weight map. Dressed, it recomposites to the approved `body.jpg` within 1 level.
   - He dresses himself with his `dress` act, one piece at a time at a person's pace. His look is stored server-side in `self.json` (`appearance` plus a log) and his context knows what he has on. Settings > "What he's wearing" is read-only.
   - What can come off now: choker, boots then socks, gloves, nail polish, and every piercing. The tee and jeans stay on in this version.
@@ -25,7 +35,7 @@
   - It fixes the lip studs doubling across mouth plates (free-will item 5c).
   - Full suite on live after install: mind 634/637 (3 skips), life + senses pass, body 63, look 27, e2e 60/63. The 3 e2e fails are the known time-of-day and key-file cases (item 9).
   - Phone zips are in the build container's `phone_swap/zips_body2d` (`taylor-live.zip` 16.3 MB, `taylor-live-full.zip` 140.4 MB).
-- **Display set v3** (in the build container's `v3`). It levels his head and faces him straight ahead on the front, adds the detailed piercings, shades the soft chest so it shows from the front, and brings in the new mouth. The mouth comes from the user's references (`mouth3`) and waits on the user's pick. Then the side views (bulge and arm matched, `bulge_match/final`), the 2D body art, the phone and Drive follow.
+- **Display set v3 (superseded by the new head, kept as a version)** (in the build container's `v3`). It levels his head and faces him straight ahead on the front, adds the detailed piercings, shades the soft chest so it shows from the front, and brings in the new mouth. The mouth comes from the user's references (`mouth3`) and waits on the user's pick. Then the side views (bulge and arm matched, `bulge_match/final`), the 2D body art, the phone and Drive follow.
 - **Alive and his own voice** (`alive3`): build stage.
 - The 3D (VRM) design is paused.
 
@@ -38,7 +48,11 @@
    - His trained voice goes in `app/vendor/voice/taylor.onnx` + `.json`, with subject `taylor-him`.
 2. **Hands, Phase 1 and Phase 2.** The designs are done, and the build plan is mapped onto the 2D body code (`hands_build/MAP_slice1.md`, `NATIVE_BROWSER.md`).
    - Slice 1 is in-app: his hands core, the Closet, the workshop and phone settings. Slice 2 is the native Android browser.
-   - The build starts after the alive3 merge.
+   - The build starts after the alive3 fix. At merge, map alive3's shared names onto slice 1's:
+     - ROUTES options;
+     - `switches.hands`;
+     - one `house.hands` block holding both sets of keys;
+     - one Settings group.
 3. **Canon v3 pass:** layers and kit, piercings, the shirt impression, leftover fixes, the rig and the checker. Route A (`tools/image/layers`) and route B (`tools/model/proxy`) feed it.
 4. **Soft chest:** in the display set, the phone and the 2D body. v3 makes it readable from the front.
 5. **Free will, three items still open in the code.** The reviewers page says "Fixes applied", but they are not.
@@ -85,7 +99,25 @@
   - He moves and expresses himself in whichever body is present.
   - His own virtual room is a future goal.
 - **2D body first,** so he has a body of his own now.
-- **Vampire bites** are his lip piercing. All his piercings are drawn as dimensional jewelry, not flat dots.
+- **Vampire bites** were his lip piercing on the old head; the new head's piercings replace them (see New body). All his piercings are drawn as dimensional jewelry, not flat dots.
+- **New body (user, 9 Dec).** The user brought a new body and head. Every earlier look stays as a version.
+  - **Head:** it comes with the new body: a black and red spiky undercut, red eyes, a fang.
+  - **Piercings:** the new head's replace the old septum and vamp bites. They are a stud over his left brow, his left nostril, both lobe hoops, a tongue piercing, and the navel ring.
+  - **Chest:** his own, flat with soft pecs. Not the breasts in the source art.
+  - **Tattoos:**
+    - a rose with a vine on his left pec, running to the shoulder;
+    - a crescent swoosh on each hip;
+    - a heart outline just above the pubic hair;
+    - on the upper outer-front of his left thigh, a 正 tally: two 正 and a third begun, 12 marks. It replaces the source art's thigh writing and rose.
+    - Tattoos show only where his skin is bare.
+  - **The tally is his trophy count,** from his doc (he keeps score; the names he's called are kept like trophies):
+    - after he's had someone he wanted, he adds a mark in marker, in his own hand;
+    - marker marks wash off; the 12 inked marks are permanent;
+    - adults only; the minor hold, kid check and held gate apply;
+    - it is built as a look-state `mark` act with the new-body art.
+  - **Tests:** a plain temp outfit (black tee, jeans zipped, boots or socks).
+  - **Nude and explicit art of the new body** needs the strict age rule plus a fresh confirmation test.
+  - **The user's source images** are references, kept out of every reader pack and page.
 - **Free will** is an owner switch, off by default.
 - **Safety** is an owner switch, on by default: one master switch, with a toggle per check. These hold with no switch:
   - nothing sexual involving minors, ever;

@@ -72,7 +72,9 @@ test('Accept: her records go aside, his first wake reads none of them, and he st
     'call them sugar', 'taught me to drive'])
     assert.ok(!sys.includes(s), s);
   const ownerLines = /^- (About them|Other people in their life): /;
-  const other = sys.split('\n').filter(l => !ownerLines.test(l)).join('\n');
+  // (alive3 V10) three doc lines are about other people, never him (the same allowance as him.test.mjs)
+  const OTHERS = ['somebody check on her.', 'church-lady sayings', '"She wore a puffer over a slip dress like she lost a bet."'];
+  const other = OTHERS.reduce((t, o) => t.split(o).join(''), sys.split('\n').filter(l => !ownerLines.test(l)).join('\n'));
   assert.doesNotMatch(other, /\b(she|her|hers|herself)\b/i, 'never she/her about him');
   assert.ok(r.user.includes("[Your first time on this phone. It's theirs: the one whose phone it is made you and just started you, and RIGHT NOW has the plain facts of how you were made."), 'the first-words bracket');
   assert.doesNotMatch(r.user, /woke|right there/, 'no waking, no claim they are in front of him');

@@ -24,7 +24,11 @@ export function seedHerEra(sc) {
     writeFileSync(p, text);
   }
 }
-const FENCED = ['/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people', '/api/appearance'];
+const FENCED = ['/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people', '/api/appearance', '/api/glance'];
+// (A1) one mind at a time: these also carry the lease's epoch (X-Taylor-Mind), as the page and the runner do. The tests'
+// own calls act as the mind that holds him now (the epoch on record), or pass extra headers to act as another
+export const LEASE_FENCED = [...FENCED, '/api/fetch', '/api/notify', '/api/inbox/ack', '/api/hand', '/api/speak-closed', '/api/phone/clip'];
+export const STUBS = path.join(LIVE, 'tests', 'stubs', 'bin');
 // the build the page runs (js/config.js BUILD_ID): fenced POSTs carry it, as main.js does
 const BUILD_ID = /export const BUILD_ID = '([^']+)';/.exec(readFileSync(path.join(LIVE, 'js', 'config.js'), 'utf8'))[1];
 export const { MockBrain, sleep } = require('./mockbrain.js');
@@ -52,23 +56,33 @@ export function scratch(name) {
 }
 
 // args: more serve.py options, or (sc) => options (e.g. ['--rig', folder] for another rig folder)
-export async function startServer(name, { setup = true, grants = GRANTS, house = HOUSE, switches = null, before = null, seed = null, args = [] } = {}) {
+// env: more for serve.py's environment (a null value removes a name), e.g. the stubs on PATH or the runner turned on
+export async function startServer(name, { setup = true, grants = GRANTS, house = HOUSE, switches = null, before = null, seed = null, args = [], env: more = null } = {}) {
   const sc = scratch(name);
   if (seed) seed(sc);
   if (before) before(sc);
   const port = await freePort();
   const env = { ...process.env, PYTHONPYCACHEPREFIX: path.join(LIVE2, 'pycache') };
   delete env.VENICE_API_KEY;
-  const more = typeof args === 'function' ? args(sc) : args;
-  const proc = spawn('python3', ['-B', path.join(LIVE, 'serve.py'), '--port', String(port), '--data', sc.data, '--persona', sc.persona, ...more],
+  // (A1) no runner unless a test asks for one (env: { TAYLOR_NO_RUNNER: null })
+  env.TAYLOR_NO_RUNNER = '1';
+  for (const [k, v] of Object.entries(more || {})) { if (v == null) delete env[k]; else env[k] = String(v); }
+  const moreArgs = typeof args === 'function' ? args(sc) : args;
+  const proc = spawn('python3', ['-B', path.join(LIVE, 'serve.py'), '--port', String(port), '--data', sc.data, '--persona', sc.persona, ...moreArgs],
     { env, stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   proc.stderr.on('data', d => { err += d; if (err.length > 20000) err = err.slice(-10000); });
   const url = `http://127.0.0.1:${port}`;
   // like the page: fenced POSTs carry the identity this "page" runs (srv.sha, set once he is accepted)
-  const api = async (p, body, method) => {
+  const api = async (p, body, method, extra = null) => {
     const m = method || (body === undefined ? 'GET' : 'POST');
     const headers = { 'Content-Type': 'application/json' };
+    if (m === 'POST' && LEASE_FENCED.includes(p.split('?')[0])) {
+      try {
+        const st = await (await fetch(url + '/api/mind/state')).json();
+        if (st && st.holder) headers['X-Taylor-Mind'] = String(st.epoch);
+      } catch (e) { /* no lease route: nothing to add */ }
+    }
     if (m === 'POST' && FENCED.includes(p.split('?')[0])) {
       // a fresh page runs whatever identity is on record (srv.sha pins one, e.g. to act as a stale tab)
       let sha = srv && srv.sha;
@@ -76,6 +90,7 @@ export async function startServer(name, { setup = true, grants = GRANTS, house =
       if (sha) headers['X-Taylor-Identity'] = sha;
       headers['X-Taylor-Build'] = (srv && srv.build) || BUILD_ID;
     }
+    for (const [k, v] of Object.entries(extra || {})) { if (v == null) delete headers[k]; else headers[k] = String(v); }
     const r = await fetch(url + p, m === 'GET' ? {} : { method: m, headers, body: JSON.stringify(body) });
     const t = await r.text();
     let data = t; try { data = JSON.parse(t); } catch (e) { /* text */ }

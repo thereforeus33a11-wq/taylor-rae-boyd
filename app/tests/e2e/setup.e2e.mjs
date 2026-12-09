@@ -56,7 +56,7 @@ test('setup: grants, identity, manifest, house rules, first words', { skip: !chr
   assert.equal(await page.getAttribute('#manList li[data-key="CONTINUOUS MIC"]', 'class'), 'off');
   assert.match(await page.textContent('#manList li[data-key="CONTINUOUS MIC"] .why'), /microphone not allowed/);
   assert.equal(await page.getAttribute('#manList li[data-key="SCREEN"]', 'class'), 'off');
-  assert.equal(await page.locator('#manList li[data-key]').count(), 20);
+  assert.equal(await page.locator('#manList li[data-key]').count(), 26, 'every manifest key (alive3: 26 in 7 groups)');
   await shot(page, 'setup_3_manifest');
   await page.click('#manNext');
 
@@ -84,14 +84,15 @@ test('setup: grants, identity, manifest, house rules, first words', { skip: !chr
   await page.waitForFunction(() => window.__taylor && window.__taylor.mind && !document.querySelector('#hud').hidden, null, { timeout: 60000 });
   await until(() => brain.streams.length >= 1, { timeout: 15000, what: 'the first brain request' });
   const first = brain.streams[0];
-  assert.match(first.user, /^\[\w{3} \w{3} \d+ · \d+:\d\d [AP]M · you: .* · camera: [^\]]+\]/);
+  assert.match(first.user, /^\[\w{3} \w{3} \d+ · \d+:\d\d [AP]M · camera: [^\]]+\]/);   // (alive3 V6) the clock, then the facts
   assert.match(first.user, /\[Your first time on this phone\. It's theirs: the one whose phone it is made you and just started you, and RIGHT NOW has the plain facts of how you were made\. You don't know them: no name, nothing they've told you, no history\./);
   assert.doesNotMatch(first.user, /woke|right there/);
   const DOC = readFileSync(srv.persona, 'utf8');
   assert.equal(sha256(DOC), EXPECTED);
   const sys = first.system;
-  assert.ok(sys.includes('## RIGHT NOW') && sys.includes('YOUR OWN RECORDS'));
-  assert.equal(sys.replace(/-{69}\n## RIGHT NOW[\s\S]*?(?=-{69}\n## 20\. )/, '').replace(/-{69}\nYOUR OWN RECORDS[\s\S]*?(?=-{69}\n## 21\. )/, ''), DOC,
+  assert.ok(sys.includes('## RIGHT NOW'));
+  // (alive3 V12) RECORDS, only when there's something on record, sits after §21 and before the end banner
+  assert.equal(sys.replace(/-{69}\n## RIGHT NOW[\s\S]*?(?=-{69}\n## 20\. )/, '').replace(/-{69}\nYOUR OWN RECORDS[\s\S]*?(?==+\nEND OF DOCUMENT)/, ''), DOC,
     'the doc byte for byte around the two runtime blocks');
   const block = await page.evaluate(async () => { const S = await import('/js/self.js'); return S.renderManifest(window.__taylor.doc.text, window.__taylor.manifest); });
   assert.ok(sys.includes(block), 'the manifest block equals the live probe');

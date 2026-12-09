@@ -34,6 +34,14 @@ const CASES = {
     [['think', 'one.', 0], ['say', 'Hey.'], ['think', 'two.', 1], ['say', 'Bye.']]],
   longClause: ['<think>x</think><say>this one runs a long way before it stops, and then it keeps on going</say>',
     [['think', 'x', 0], ['say', 'this one runs a long way before it stops,'], ['say', 'and then it keeps on going']]],
+  // (verify fix) a hand verb as its own tag is the <do> it is
+  verbTag: ['<think>look.</think><mirror></mirror><search>1909 cent prices</search><say>Hm.</say><wait>60</wait>',
+    [['think', 'look.', 0], ['do', 'mirror'], ['do', 'search: 1909 cent prices'], ['say', 'Hm.'], ['wait', '60']]],
+  verbTagEnd: ['<think>look.</think><mirror>smile',
+    [['think', 'look.', 0], ['do', 'mirror: smile']]],
+  // (verify fix) the reply ends at its first <wait>: what comes after would be time that didn't pass
+  afterWait: ['<mind>you up?</mind><say>You awake?</say><wait>120</wait><mind>still nothing.</mind><say>Guess not.</say><wait>60</wait>',
+    [['think', 'you up?', 0], ['say', 'You awake?'], ['wait', '120']]],
 };
 
 for (const [name, [text, want]] of Object.entries(CASES)) {
@@ -82,4 +90,18 @@ test('stop() silences everything after it', () => {
   p.push(' three.</say><feel>grin</feel>');
   p.end();
   assert.deepEqual(out, ['a.', 'One.']);
+});
+
+test('(verify fix) what came after the first <wait> goes to on.after once, never to the other handlers', () => {
+  const text = '<think>a.</think><say>Hi.</say><wait>60</wait><think>no answer yet.</think><say>Hello?</say>';
+  for (const size of [1, 5, 50]) {
+    const out = [], after = [];
+    const p = new TagParser({ on: { think: (t, f) => { if (f) out.push(['think', t]); }, say: (s) => out.push(['say', s]), tag: (tg, b) => out.push([tg, b]),
+      after: (x) => after.push(x) } });
+    for (let i = 0; i < text.length; i += size) p.push(text.slice(i, i + size));
+    p.end();
+    assert.deepEqual(out, [['think', 'a.'], ['say', 'Hi.'], ['wait', '60']], `size ${size}`);
+    assert.equal(after.length, 1);
+    assert.match(after[0], /no answer yet[\s\S]*Hello\?/);
+  }
 });

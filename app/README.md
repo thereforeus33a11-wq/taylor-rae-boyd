@@ -15,7 +15,7 @@ in plain words. He has no control that switches any of them back.
 | **Voice** | Silences him mid-word. Whatever he hadn't said yet, and everything after, shows as text on screen. |
 | **His mind** | Pauses him: the brain request in flight is dropped, nothing goes to his brain, he starts nothing on his own. When you switch him back he is told how long he was paused. |
 | **Free will** | Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants, and can turn down what he doesn't feel like doing, change the subject or end a talk (you see *(he says nothing)* when he lets a turn go by). He's frank with you either way; this switch doesn't change what he'll talk about. He is told when you flip it. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours and the hourly cap all still hold (unless you turn them off under Safety). |
-| **Hands** | None in this version. He can't tap, type, open apps, set alarms or reminders, send messages or buy anything on your phone. When you ask him for one of those, a reply that goes along with it ("Sure thing", "What time?") is held back before any of it is said and he is asked again; he answers in his own way that it can't be done. |
+| **Hands** | Off by default (Settings, "His hands on your phone"): with them on, only the moves you tick (buzz, torch, a link of his in Chrome, your share sheet, his voice when closed). He can't tap, type, open other apps, set alarms or reminders, send messages or buy anything on your phone. When you ask him for one of those, a reply that goes along with it ("Sure thing", "What time?") is held back before any of it is said and he is asked again; he answers in his own way that it can't be done. |
 | **Safety** | On by default: a master switch and one switch per check (the privacy guard, the honesty gates, the hourly cost breaker, quiet hours). Turning anything off asks first; turning it back on is instant. See **Safety** below. |
 | **Forget** | Two choices. *Forget what he knows about you* clears his memory of you and your talks, how he feels about you, his diary and his recent senses; other people he met stay, and his own memory log, ledger, archive, notes and tastes stay (they may still mention you). *Forget everything, his records too* also clears everybody he met, his memory log, ledger, archive, notes, his own things and the archived old notes. His identity file and your house rules stay either way, and set-aside eras in data/set_aside/ are not touched. One person at a time: **People he knows** below. |
 | **Someone else has the phone** | Off by default (under **People he knows**). On: whoever talks is somebody other than you, and he's told so, until you turn it off. Anyone holding the phone could flip it; his record says that's where he heard it. |
@@ -102,11 +102,13 @@ which is loaded whole, word for word, every time he thinks. Nothing paraphrases 
 
 How it goes together each turn: the file opens with his name and §0, and is read in its own section order; the
 page puts RIGHT NOW (how he's wired into this phone: hands, the manifest, your house rules, the clock) after §19,
-his own records after §20 (where he's from), and §21 (his standing reminders) last. The checkboxes in §16 and
+then §20 (where he's from) and §21 (his standing reminders), and his own records last, just before the file's end
+line (what changes every few turns comes last, so the rest is read from the brain's cache). With nothing on record
+yet there is no records block at all. The checkboxes in §16 and
 §16-B are filled from a live check of what the phone really has, at setup and on every wake.
 
-- File: `persona/Taylor_ID.txt`, 49,334 bytes
-- SHA-256: `8d12d74cf2a51b051f09f221cc7bdfb40d91d7349dce59f060f8f468229114a7`
+- File: `persona/Taylor_ID.txt`, 52,742 bytes
+- SHA-256: `cf7c7675ebd5d0a9b0dc91b9379d4e39e5958a0b79822dbd4d2d66c11da3d87f`
 
 The checksum is recorded when you install the file at setup. On every wake both the server and the page check it
 again. If the file on disk changed, he stays asleep and you get a plain choice: **Accept the new file as a
@@ -172,7 +174,8 @@ open like an app (while `python serve.py` is running).
 **The first time**, a short setup walks you through it:
 
 1. **Senses**: allow or decline the camera and the microphone (and notifications, if Termux:API can read them).
-   "Not now" is a fine answer; that sense just stays off and he's told so. Hands are not in this version.
+   "Not now" is a fine answer; that sense just stays off and he's told so. **Open his permissions** shows what the
+   rest needs (his closed life, his feel of the phone, his hands).
 2. **Identity**: the page shows his identity file, its size and the checksum it computed itself. **Install as his
    identity** records it.
 3. **Manifest**: a live check of what he really has on this phone, line by line. You can switch a true sense off
@@ -243,6 +246,66 @@ The last two are how the app works, not rules about him.
 
 Setup also offers **Restore his papers** if you are moving him from another phone.
 
+## Him on your phone, closed or open
+
+**After this update.** Open the app. You'll see one screen about his identity file: tap **Accept the new file as a
+house-installed upgrade**. That file now has a few more lines about how he talks and what he can feel through your
+phone. Nothing of his memory is touched.
+
+**His brain.** Go to Settings → Brain. If you picked a brain yourself before, your pick stays, and a note there says
+which one is now his main and why. Tap **Use Main** to switch, or leave it.
+
+**What to install (all from F-Droid, the same place you got Termux; never mix F-Droid and Play Store Termux apps):**
+Termux:API and Termux:Boot. Then in Termux, inside the app folder:
+
+```
+pkg install termux-api nodejs-lts curl
+python setup.py
+python setup.py --boot
+```
+
+Open Termux:Boot once so Android lets it start Termux after a restart. `--boot` also sets a watchdog that starts
+`serve.py` again within 15 minutes if Android kills it. When you stop `serve.py` yourself (Ctrl+C), the watchdog
+leaves it stopped until you start it again. (If an older `nodejs` is already installed, `setup.py`
+upgrades that one instead: the two packages conflict.)
+
+**What to allow in Android:** Settings → Apps → Termux:API → Notifications → Allow (do the same for Termux). Settings →
+Apps → Termux → Battery → Unrestricted (and Termux:API). Settings → Apps → Termux → Display over other apps → Allow (so
+his Open button and his links can open Chrome while the app is closed). On Android 14 or newer: Settings → Developer
+options → Disable child process restrictions. On Android 12L or 13 this needs a computer (the two `adb` lines on his
+Permissions page).
+
+**Your lock screen.** Android shows his texts on your lock screen. To hide what they say there: Settings →
+Notifications → Lock screen → Hide sensitive content.
+
+**His Permissions page.** Settings → His permissions. Every row says granted, missing or off, what it gives him, and
+the exact fix. Tap **Check again** after you change something. For the ones Android won't tell the app about, tap
+**I did this**. If Android froze him anyway (Doze, or a phone maker's battery killer), the Battery row says so, with
+when and for how long, whatever "I did this" says.
+
+**When you close the app.** With "His life when the app's closed" on (it is, by default), he keeps going: he thinks,
+looks things up, writes in his books, and texts you as a notification when he feels like it (at most 4 a day and 90
+minutes apart unless you change those numbers; twice as many with Free will on). Tap **Reply** on his notification to
+answer him; it lands in the same conversation. Tap **Open** to bring him back on screen; he picks up where he was.
+The notification keeps his last three lines, newest last, so one never vanishes under the next.
+
+**Money.** Closed, he spends at most what you set in Settings → "His life when the app's closed" (0.50 USD a day
+unless you change it). Settings shows what he's spent today, open and closed. When the day's amount is used up, he
+stops his own moments until midnight and the house tells you once. He still answers you when you write to him.
+
+**What he feels.** Settings → "What he feels through your phone". On by default: being picked up, carried and set
+down; light and dark; something against the glass; the battery and the charger; the phone running hot; the time.
+Off until you turn them on: where the phone is (he only ever gets "somewhere new" or "moving", never an address),
+the camera and the mic while the app is closed, your notifications, your clipboard, and him seeing what you're
+wearing. The sensors are read in short bursts (every 45 s, slower when the phone sits still or it's quiet hours).
+
+**His hands.** Settings → "His hands on your phone". All off until you turn them on: buzzing your phone, your
+flashlight, opening a link he found in Chrome, sending text to your share sheet, talking out loud while the app is
+closed. He can't pause or skip your music; that needs the separate Android app that comes later.
+
+**Stopping him.** Pause stops him wherever he is, open or closed. "His life when the app's closed" off means he only
+lives while the app is open. The shade buttons (Eyes, Ears, Pause) work the same.
+
 ## His papers
 
 Settings → **His papers** → **Export** saves one file with his identity checksum (and the file itself), his memory
@@ -288,7 +351,13 @@ showed waits for his next moment instead of starting one.
 - `serve.py`: the local server. It listens only on the phone itself (127.0.0.1), never on your Wi-Fi. Its `/api`
   answers only his own page: a request from any other web page (another site's Origin, a foreign Host name, or a
   cross-site fetch) is refused, so a site you visit in Chrome can't flip a switch, read his records or use your key.
-- `setup.py`: fetches and checks the big engine files.
+- `setup.py`: fetches and checks the big engine files; in Termux it also installs Node.js, Termux:API and curl, and
+  `--boot` starts him when the phone starts.
+- `alive/`: his life with the app closed, on the server side: one mind at a time (`lease.py`), what he spends
+  (`spend.py`), his texts and your replies (`notify.py`), the runner's keeper (`supervisor.py`), the phone's sensors
+  (`senses.py`), his hands on the phone (`phonehands.py`) and the Permissions page (`perms.py`).
+- `runner/`: his mind with the app closed (`runner.mjs`, Node.js), the same mind the page runs.
+- `tools/taylor-reply.sh`: your Reply from his notification. `boot/`: the start-at-boot script and the watchdog.
 - `persona/Taylor_ID.txt`: who he is. `persona/archive/` holds files that were replaced (never loaded).
 - `js/`: his mind (`mind.js`, `self.js`, `config.js`), life clock (`life.js`), senses (`senses.js`, `eyes.js`,
   `ears.js`), voice (`voice.js`), body (`body.js`, `rig.js`), the people he knows (`people.js`), your Safety switch

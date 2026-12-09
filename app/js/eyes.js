@@ -109,6 +109,18 @@ export class Eyes {
     this.onChange(present ? 'arrived' : 'left', f);
   }
 
+  // FIT CHECK (V4): one frame from the running camera as a 512 px JPEG data URL, for the server's describe-only glance.
+  // Nothing is kept here: the canvas is dropped with the call. null when the camera isn't running.
+  grabFrame(max = 512) {
+    const v = this.video;
+    if (!this.on || !v || v.readyState < 2 || !v.videoWidth || typeof document === 'undefined') return null;
+    const k = Math.min(1, max / Math.max(v.videoWidth, v.videoHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+    try { c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.8); }
+    catch (e) { return null; }
+  }
+
   // what he sees, in a few words
   describe() {
     if (!this.on) return 'camera off';

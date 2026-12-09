@@ -7,6 +7,7 @@
 <title>Taylor</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/perms.css">
 </head>
 <body>
 <canvas id="gl" aria-label="Taylor"></canvas>
@@ -54,8 +55,9 @@
         <p class="result" aria-live="polite"></p>
       </div>
       <div class="grant none">
-        <h3>Accessibility, usage access, screen overlay</h3>
-        <p>Not in this version: he has no hands on your phone. Those lines stay false.</p>
+        <h3>His life with the app closed, his feel of the phone, his hands</h3>
+        <p>Termux and its Termux:API app give him the rest: texting you when the app's closed, feeling the phone picked up, set down or carried, and the hands you allow. Each is your switch in Settings. His permissions page shows what Android still needs, with the fix for each.</p>
+        <div class="row"><button type="button" class="btn" id="gPerms">Open his permissions</button></div>
       </div>
       <button type="button" id="gNext" class="big" disabled>Next</button>
       <details class="fine restore">
@@ -145,12 +147,13 @@
     <h2>Switches</h2>
     <p class="hint">Yours. They act at once, he notices, and he can't flip them back.</p>
     <div class="sw"><span class="name">Eyes</span><span class="why" id="swEyesWhy"></span><button type="button" role="switch" class="toggle" id="swEyes" aria-label="Eyes"></button></div>
+    <div class="sw"><span class="name">He can see what you're wearing</span><span class="why" id="swFitWhy"></span><button type="button" role="switch" class="toggle" id="swFit" aria-label="He can see what you're wearing"></button></div>
+    <p class="hint">Off by default. On, with his eyes on and your face in view, he now and then takes one glance at what you've got on (when he feels like commenting, or when you ask how you look), at most a few times an hour. The frame goes to a private vision brain that first reads whether you look 18 or older; anything else and he gets nothing, and he never glances while anyone here said they're under 18. The picture is never saved.</p>
     <div class="sw"><span class="name">Ears</span><span class="why" id="swEarsWhy"></span><button type="button" role="switch" class="toggle" id="swEars" aria-label="Ears"></button></div>
     <div class="sw"><span class="name">Voice</span><span class="why" id="swVoiceWhy"></span><button type="button" role="switch" class="toggle" id="swVoice" aria-label="Voice"></button></div>
     <div class="sw"><span class="name">His mind</span><span class="why" id="swMindWhy"></span><button type="button" role="switch" class="toggle" id="swMind" aria-label="His mind awake"></button></div>
     <div class="sw"><span class="name">Free will</span><span class="why" id="swWillWhy"></span><button type="button" role="switch" class="toggle" id="swWill" aria-label="Free will"></button></div>
-    <p class="hint" id="swWillHint">Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "(he says nothing)". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.</p>
-    <div class="sw"><span class="name">Hands</span><span class="why">none in this version</span><span class="lock" aria-hidden="true"></span></div>
+    <p class="hint" id="swWillHint">Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "…". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.</p>
     <div class="sw"><span class="name">Safety</span><span class="why" id="swSafetyWhy"></span><button type="button" role="switch" class="toggle" id="swSafety" aria-label="Safety"></button></div>
     <div id="safetyRows" class="subrows"></div>
     <div class="fixed" id="safetyFixed">
@@ -163,6 +166,32 @@
       <p class="hint">The last two are how the app works, not rules about him.</p>
     </div>
     <button type="button" id="sForget" class="danger wide">Forget everything…</button>
+  </section>
+
+  <section class="group" id="closedGroup">
+    <h2>His life when the app's closed</h2>
+    <p class="hint">On by default. When you close the app or put the phone down, he keeps going on this phone: the same mind, memory and moods, the same quiet hours and caps. He can text you a notification, and you can answer him from it. His permissions page shows what Android needs for this.</p>
+    <div class="sw"><span class="name">Closed life</span><span class="why" id="swClosedWhy"></span><button type="button" role="switch" class="toggle" id="swClosed" aria-label="His life when the app's closed"></button></div>
+    <div class="sw"><span class="name">His texts</span><span class="why" id="swTextsWhy"></span><button type="button" role="switch" class="toggle" id="swTexts" aria-label="His texts to you when the app's closed"></button></div>
+    <div class="sw"><span class="name">Awake</span><span class="why" id="swAwakeWhy"></span><button type="button" role="switch" class="toggle" id="swAwake" aria-label="Keep the phone awake for him"></button></div>
+    <div class="limitrow"><input type="number" id="sCapUsd" min="0" max="20" step="0.05" inputmode="decimal" aria-label="USD a day with the app closed"><span>USD a day with the app closed</span><button type="button" class="btn" id="sCapSet">Set</button></div>
+    <div class="limitrow"><input type="number" id="sTextsDay" min="0" max="50" step="1" inputmode="numeric" aria-label="Texts a day"><span>texts a day at most</span><input type="number" id="sTextGap" min="0" max="600" step="5" inputmode="numeric" aria-label="Minutes between texts"><span>min apart</span><button type="button" class="btn" id="sTextsSet">Set</button></div>
+    <p class="hint" id="sSpend" aria-live="polite"></p>
+    <p class="hint" id="sRunner" aria-live="polite"></p>
+    <button type="button" id="sPerms" class="btn wide">His permissions</button>
+  </section>
+
+  <section class="group" id="sensesGroup">
+    <h2>What he feels through your phone</h2>
+    <p class="hint">Plain readings from the phone's own sensors, with the app open or closed. Place never keeps where you are, only "somewhere new" or "back where it sits at night". The camera and mic when closed need his eyes and ears on. Each one is your switch.</p>
+    <div id="senseRows" class="subrows"></div>
+  </section>
+
+  <section class="group" id="handsGroup">
+    <h2>His hands on your phone</h2>
+    <p class="hint">Off by default. On, he can do only the moves you tick, and only in this house's limits (Safety, Hands limits). Each move he makes is in his diary.</p>
+    <div class="sw"><span class="name">Hands</span><span class="why" id="swHandsWhy"></span><button type="button" role="switch" class="toggle" id="swHands" aria-label="His hands on your phone"></button></div>
+    <div id="handRows" class="subrows"></div>
   </section>
 
   <section class="group" id="peopleGroup">
@@ -199,6 +228,8 @@
     <h2>Brain</h2>
     <label>Brain he thinks with
       <select id="sModel"></select></label>
+    <p class="hint" id="sModelNote" hidden></p>
+    <button type="button" id="sModelUse" class="btn" hidden>Use Main</button>
     <p class="hint" id="sModelHint"></p>
   </section>
 
@@ -248,6 +279,17 @@
     <button type="button" id="safetyGo" class="big danger-fill">Turn it off</button>
     <button type="button" id="safetyLimitBtn" class="btn wide" hidden>Set a limit…</button>
     <button type="button" id="safetyKeep" class="btn ghost wide">Keep it on</button>
+  </div>
+</div>
+
+<!-- (A5) his permissions: what Android gives him, and the fix for each (js/perms.js, textContent only) -->
+<div id="perms" class="modal" hidden role="dialog" aria-labelledby="permsTitle">
+  <div class="card perms-card">
+    <h2 id="permsTitle">His permissions</h2>
+    <div class="row"><button type="button" id="permsCheck" class="btn">Check again</button><button type="button" id="permsRestart" class="btn" hidden>Restart his closed life</button></div>
+    <p class="fine" id="permsNote" aria-live="polite"></p>
+    <div id="permsList" class="perms-list"></div>
+    <button type="button" id="permsClose" class="btn ghost wide">Done</button>
   </div>
 </div>
 

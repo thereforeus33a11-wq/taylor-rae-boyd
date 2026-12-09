@@ -37,7 +37,9 @@ test('settings: every switch, forget, papers, house rules and the brain picker',
   await T.page.click('#menu');
   await T.page.waitForSelector('#settings:not([hidden])');
   for (const id of ['#swEyes', '#swEars', '#swVoice', '#swMind']) assert.equal(await T.page.getAttribute(id, 'aria-checked'), 'true', id);
-  assert.match(await T.page.textContent('#settings'), /none in this version/i);
+  // (alive3 A4) the Hands placeholder ("none in this version") is now the group "His hands on your phone", off by default
+  assert.match(await T.page.textContent('#handsGroup'), /His hands on your phone/);
+  assert.equal(await T.page.getAttribute('#swHands', 'aria-checked'), 'false');
   // the brain picker lists the config models, default first
   const opts = await T.page.$$eval('#sModel option', os => os.map(o => [o.value, o.textContent]));
   assert.equal(opts[0][0], '');

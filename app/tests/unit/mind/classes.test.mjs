@@ -160,7 +160,8 @@ test('Spontaneity: over three seeded hours, turns stay under the caps; idle beat
   assert.ok(turns.length >= 1, 'she does something on her own');
   for (let h = 0; h < 3; h++) assert.ok(turns.filter(x => x.t >= t0 + h * HOUR && x.t < t0 + (h + 1) * HOUR).length <= BUDGET.spontPerHourAlone);
   const desires = new Set(turns.map(x => x.desire));
-  for (const d of desires) assert.ok(['browse', 'reach', 'comment', 'quest', 'project', 'log', 'recall', 'mirror', 'idle', 'human'].includes(d), d);
+  for (const d of desires) assert.ok(['browse', 'reach', 'comment', 'quest', 'project', 'log', 'recall', 'mirror', 'idle', 'human',
+    'preen', 'fish', 'flirt', 'catty'].includes(d), d);
   // the same seed gives the same day
   const sim = () => {
     const b2 = new Budget(BUDGET, null, t0);
@@ -185,7 +186,7 @@ test('Spontaneity: infeasible desires weigh 0; a new body feature makes mirror d
   assert.equal(w.mirror, 0, 'no body on the manifest');
   const sp2 = new Spontaneity({ life, budget: new Budget(BUDGET), records: R, body, rand: seeded(), manifest: manOn('TEMP BODY (2D)') });
   assert.equal(sp2.weigh(0, {}).w.mirror, 5);
-  assert.match(sp2.bracket('mirror', sp2.weigh(0, {}), {}, 0), /New in your body: freckles on your shoulders\. Mirror duty/);
+  assert.equal(sp2.bracket('mirror', sp2.weigh(0, {}), {}, 0), '[New on you: freckles on your shoulders. You want your mirror.]');
   assert.match(sp2.bracket('log', { abEmpty: true }, {}, 0), /memory log's empty/);
 });
 
@@ -275,7 +276,10 @@ test('Records: his own things check off only what is in reach, fuzzy', async () 
 
 test('Records: the checklist ids are his doc\'s, in order', () => {
   assert.deepEqual(parseChecklist(DOC).map(i => i.id), Object.keys(CHECKLIST_REACH));
-  assert.equal(BROWSE_TOPICS.length, 8);
+  // (V11) topics by need; every one is a { t, need }, and the old eight are still in it
+  assert.equal(BROWSE_TOPICS.length, 18);
+  for (const x of BROWSE_TOPICS) assert.ok(typeof x.t === 'string' && ['whim', 'attention', 'boredom', 'competence', 'lust'].includes(x.need), JSON.stringify(x));
+  for (const t of ['auction lots', 'an era', 'prices', 'coins', 'Gulf weather', 'music', "strangers' small-town drama", 'gas-station food']) assert.ok(BROWSE_TOPICS.some(x => x.t === t), t);
 });
 
 test('Records: a failed write marks her papers unwritable, never throws', async () => {

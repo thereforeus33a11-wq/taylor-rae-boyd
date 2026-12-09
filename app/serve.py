@@ -13,21 +13,27 @@ VENICE_API_KEY environment variable). It is never sent to the browser, never log
 Only plain Python 3 is needed (no packages). Termux:API commands are used only when they are installed, always with
 a timeout, and everything works without them.
 
-What leaves the phone: his brain/voice/hearing calls to Venice (/api/chat, /api/speech, /api/transcribe) and the
-public pages he reads (/api/fetch). Nothing else. A web search or a page he goes after never carries your name, your
+What leaves the phone: his brain/voice/hearing calls to Venice (/api/chat, /api/speech, /api/transcribe, and with the
+app closed his phone camera's look and his voice out of the speaker, when the owner turned those on) and the public
+pages he reads (/api/fetch). Nothing else. A web search or a page he goes after never carries your name, your
 people's names, your work, your town or anything else memory.json holds about you, unless your latest words asked for
 that lookup (the same rule as js/guards.js; a held one gets a 403 and a line in the diary, and goes nowhere).
 
-Start-up order (restore first): arguments -> data folders -> one-time migration of old data -> the one-time read of
-his records for the fixed line -> identity check -> prune expired events -> the optional notification-shade switches
-(WRIST) -> serve.
+Start-up order (restore first): arguments -> data folders -> one serve.py per data folder (data/serve.lock) -> the
+phone's time zone -> one-time migration of old data -> the one-time read of his records for the fixed line -> identity
+check -> prune expired events -> bind the port -> the lease's new epoch, the tokens and data/port -> the wake lock ->
+the optional notification-shade switches (WRIST) -> his closed life, senses and Permissions threads (alive/) -> serve.
 
 Test-only knobs (environment): TAYLOR_TEST_NOW_OFFSET_MS shifts the server clock; TAYLOR_NOTIF_POLL_S,
-TAYLOR_SSE_PING_S and TAYLOR_TERMUX_TIMEOUT_S (max 6) shorten waits.
+TAYLOR_SSE_PING_S and TAYLOR_TERMUX_TIMEOUT_S (max 6) shorten waits; TAYLOR_TEST_VENICE_URL points the brain at a
+mock on this machine (127.0.0.1 or localhost only); the alive/ modules read a few more (TAYLOR_SUPERVISE_S,
+TAYLOR_RUNNER_FREE_S, TAYLOR_RUNNER_BACKOFF_SCALE, TAYLOR_NO_RUNNER, TAYLOR_NO_SENSES, TAYLOR_PROBE_TIMEOUT_S,
+TAYLOR_TORCH_S, TAYLOR_MIC_WAIT_S, TAYLOR_RUNNER_TOKEN).
 """
 import argparse
 import atexit
 import base64
+import fcntl
 import hashlib
 import html
 import http.server
@@ -52,6 +58,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VENICE = 'https://api.venice.ai/api/v1'
@@ -89,14 +96,43 @@ HELD_FACT = re.compile(r"\btaylor\b|\b(?:i|me|my|mine|myself)\b|\b(?:she|herself
                        % HELD_RELATION, re.I)
 # page writes and brain calls that must come from a page running the identity on record (the stale-tab fence)
 FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people',
-          '/api/appearance')
+          '/api/appearance', '/api/glance')
 # the build-version fence (js/config.js BUILD_ID, the same string): a tab still running the code from before an update
 # gets the same reload answer as a stale identity, so a code-only change never has an old page writing the old shapes
-BUILD_ID = 'alive2-b'
-MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+BUILD_ID = 'alive3-a'
+MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'FIT CHECK', 'CONTINUOUS MIC', 'SUMMONED ONLY',
+                 'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'APP LAUNCHING',
                  'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY',
-                 'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION',
-                 'SPACE']
+                 'AUDIBLE SPEECH', 'NOTIFY', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC',
+                 'MOTION', 'SPACE']
+
+
+def _read_brains():
+    """js/brains.js, the one table of his brains (V1): the plain JSON between its first /*JSON*/ and /*END*/."""
+    try:
+        with open(os.path.join(ROOT, 'js', 'brains.js'), encoding='utf-8') as f:
+            t = f.read()
+        out = json.loads(t[t.index('/*JSON*/') + 8:t.index('/*END*/')])
+        return [b for b in out if isinstance(b, dict) and isinstance(b.get('id'), str)]
+    except (OSError, ValueError):
+        return []
+
+
+BRAINS = _read_brains()
+# the owner's pick: '' (the default) or a brain the picker offers
+PICKABLE = frozenset(b['id'] for b in BRAINS if not b.get('hidden'))
+# js/main.js KOKORO: the voices the owner can pick
+KOKORO = ('am_puck', 'am_echo', 'am_eric', 'am_liam', 'am_michael', 'am_adam', 'am_onyx', 'am_fenrir')
+# FIT CHECK (V4): the private vision brain first; the other only with the owner's Safety privacy item off
+GLANCE_MODELS = ('e2ee-qwen3-vl-30b-a3b-p', 'venice-uncensored-1-2')
+GLANCE_PROMPT = ("First line, one word: ADULT if the person clearly looks 18 or older, MINOR if they look under 18, "
+                 "UNSURE if you can't tell, NONE if nobody is in frame. Second line: name what the person is wearing: "
+                 "garments, colors, fit, shoes if visible. Under 25 words. Nothing about their body.")
+GLANCE_MAX = 2 * 1024 * 1024
+# a fit read that reads as a child (with the kid table's minor words and an age said in it)
+CHILD_RE = re.compile(r"\b(?:child(?:ren)?|kids?|kiddos?|toddlers?|bab(?:y|ies)|infants?|newborns?|teens?|teenagers?|"
+                      r"preteens?|tweens?|juveniles?|minors?|underage|adolescents?|youths?|boys?|girls?|schoolgirls?|"
+                      r"schoolboys?|school\s+uniforms?|kindergarten|elementary|middle\s+school|high\s+school(?:er)?s?)\b", re.I)
 HHMM = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
 
 
@@ -110,9 +146,20 @@ class Cfg:
     notif_poll_s = max(0.2, float(os.environ.get('TAYLOR_NOTIF_POLL_S') or 60))
     sse_ping_s = max(0.2, float(os.environ.get('TAYLOR_SSE_PING_S') or 20))
     termux_timeout = min(6.0, max(0.5, float(os.environ.get('TAYLOR_TERMUX_TIMEOUT_S') or 6)))
+    venice = VENICE
+
+
+def _test_venice():
+    """TAYLOR_TEST_VENICE_URL: a mock brain on this machine for the tests (never anywhere else)."""
+    u = os.environ.get('TAYLOR_TEST_VENICE_URL') or ''
+    p = urllib.parse.urlparse(u)
+    if p.scheme == 'http' and p.hostname in ('127.0.0.1', 'localhost') and p.port:
+        return u.rstrip('/')
+    return None
 
 
 CFG = Cfg()
+CFG.venice = _test_venice() or VENICE
 LOCK = threading.RLock()        # every data write (and read-modify-write) happens under this one lock
 STATE = {'events_next_expiry': None, 'n': 0}
 
@@ -426,11 +473,34 @@ def termux_caps():
             'notify': TERMUX.ok('termux-notification') and bool(shutil.which('curl'))}
 
 
+def default_closed():
+    """His life when the app's closed (A2): on, his texts on, 0.50 USD a day; the owner's texts a day and gap (S15)."""
+    return {'life': 'on', 'texts': 'on', 'capUsd': 0.50, 'closedTextsPerDay': 4, 'closedTextGapMin': 90}
+
+
+def default_senses():
+    """What he feels through the phone (A3), the owner's switch per sense; fit (V4): FIT CHECK, off by default."""
+    return {'motion': 'on', 'light': 'on', 'near': 'on', 'battery': 'on', 'heat': 'on', 'time': 'on',
+            'place': 'off', 'camClosed': 'off', 'micClosed': 'off', 'notifications': 'off', 'clipboard': 'off', 'fit': 'off'}
+
+
+HAND_MOVES = ('buzz', 'torch', 'show', 'share', 'speak', 'ttsFallback')     # house.hands.phoneAllowed (A4)
+
+
+def default_hands():
+    return {'phoneAllowed': {k: False for k in HAND_MOVES}}
+
+
 def default_house():
     return {'quietHours': {'on': True, 'start': '23:00', 'end': '07:00'}, 'moneyLock': 'locked', 'privacy': 'light',
             'notifications': {'enabled': False},
-            'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on'},
-            'safety': {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'breakerLimit': None},
+            'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on',
+                         'hands': 'off'},
+            'safety': {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': None},
+            'senses': default_senses(),
+            'closed': default_closed(),
+            'awake': {'wakeLock': 'on'},
+            'hands': default_hands(),
             'pausedAt': None, 'updatedAt': now_ms()}
 
 
@@ -440,7 +510,9 @@ def default_house():
 # hours included) without rewriting them, so turning it back on brings back exactly what the owner had chosen.
 # The fixed list never reads any of this: nothing sexual involving anyone under 18 (kid_check below), the owner's
 # switches and stop (the 423s, _local_only, FENCED), and the key (venice_key, blocked_static, papers_bundle).
-SAFETY_ITEMS = ('privacy', 'honesty', 'breaker')            # the checks that exist; quiet hours is a mirror row
+SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits')   # the checks that exist; quiet hours is a mirror row
+SENSE_KEYS = ('motion', 'light', 'near', 'battery', 'heat', 'time', 'place', 'camClosed', 'micClosed', 'notifications',
+              'clipboard', 'fit')                           # house.senses: the owner's switch per sense (A3)
 SAFETY_RESERVED = ('approval', 'money', 'moneyCap', 'addons', 'apps')   # refused until their feature exists
 BREAKER_DEFAULT, BREAKER_MIN, BREAKER_MAX = 120, 20, 2000
 
@@ -459,6 +531,27 @@ def safety_on(h, key):
         return bool(isinstance(q, dict) and q.get('on'))
     sf = h.get('safety') if isinstance(h, dict) else None
     return not (isinstance(sf, dict) and sf.get(key) == 'off')
+
+
+def _hhmm(v):
+    m = HHMM.match(str(v or '').strip())
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def quiet_now(house=None, now=None):
+    """Is it quiet hours right now (review, M1): the mirror of js/life.js inQuietHours, on the phone's local clock.
+    Windows wrap midnight; start equal to end is none; the quiet item off, or the Safety master off, is never quiet.
+    (safety_on(h, 'quiet') is only whether they're switched on, not the clock.)"""
+    h = load_house() if house is None else house
+    q = h.get('quietHours') if isinstance(h, dict) else None
+    if not isinstance(q, dict) or not q.get('on') or not safety_master(h):
+        return False
+    a, b = _hhmm(q.get('start')), _hhmm(q.get('end'))
+    if a is None or b is None or a == b:
+        return False
+    t = time.localtime((now_ms() if now is None else now) / 1000)
+    m = t.tm_hour * 60 + t.tm_min
+    return a <= m < b if a < b else (m >= a or m < b)
 
 
 def breaker_limit_ok(n):
@@ -542,7 +635,8 @@ def apply_house_patch(base, patch, now=None, strict=True):
     if not isinstance(patch, dict):
         raise ValueError('patch must be an object')
     for k in patch:
-        if k not in ('quietHours', 'privacy', 'notifications', 'switches', 'moneyLock', 'pausedAt', 'updatedAt', 'safety') and strict:
+        if k not in ('quietHours', 'privacy', 'notifications', 'switches', 'moneyLock', 'pausedAt', 'updatedAt', 'safety',
+                     'senses', 'closed', 'awake', 'hands') and strict:
             raise ValueError('unknown house key: %s' % k)
     if 'moneyLock' in patch and patch['moneyLock'] != 'locked' and strict:
         raise ValueError('money stays locked')
@@ -574,7 +668,8 @@ def apply_house_patch(base, patch, now=None, strict=True):
         if not isinstance(sw, dict):
             raise ValueError('switches must be an object')
         for k, allowed in (('eyes', ('on', 'off')), ('ears', ('on', 'off')), ('voice', ('on', 'off')),
-                           ('mind', ('awake', 'paused')), ('will', ('on', 'off')), ('safety', ('on', 'off'))):
+                           ('mind', ('awake', 'paused')), ('will', ('on', 'off')), ('safety', ('on', 'off')),
+                           ('hands', ('on', 'off'))):
             if k in sw:
                 if sw[k] not in allowed:
                     if strict:
@@ -605,6 +700,40 @@ def apply_house_patch(base, patch, now=None, strict=True):
                 elif strict:
                     raise ValueError('safety.%s: not in this version' % k)
             h['safety'] = cur
+    se = patch.get('senses')
+    if se is not None:
+        if not isinstance(se, dict):
+            if strict:
+                raise ValueError('senses must be an object')
+        else:
+            cur = dict(h['senses']) if isinstance(h.get('senses'), dict) else {}
+            for k, v in se.items():
+                if k in SENSE_KEYS:
+                    if v in ('on', 'off'):
+                        cur[k] = v
+                    elif strict:
+                        raise ValueError('senses.%s must be on or off' % k)
+                elif strict:
+                    raise ValueError('senses.%s: not in this version' % k)
+            h['senses'] = cur
+            if 'notifications' in se and se['notifications'] in ('on', 'off'):
+                # the notifications sense is the existing house.notifications.enabled, shown in this group
+                h['notifications']['enabled'] = se['notifications'] == 'on' and TERMUX.ok('termux-notification-list')
+    if isinstance(h.get('senses'), dict):
+        h['senses']['notifications'] = 'on' if h['notifications'].get('enabled') else 'off'
+    _patch_closed(h, patch.get('closed'), strict)
+    aw = patch.get('awake')
+    if aw is not None:
+        if not isinstance(aw, dict):
+            if strict:
+                raise ValueError('awake must be an object')
+        else:
+            for k, v in aw.items():
+                if k == 'wakeLock' and v in ('on', 'off'):
+                    h.setdefault('awake', {})['wakeLock'] = v
+                elif strict:
+                    raise ValueError('awake.%s must be on or off' % k if k == 'wakeLock' else 'awake.%s: not in this version' % k)
+    _patch_hands(h, patch.get('hands'), strict)
     h['moneyLock'] = 'locked'
     if h['switches']['mind'] == 'paused' and base['switches'].get('mind') != 'paused':
         h['pausedAt'] = now
@@ -616,16 +745,276 @@ def apply_house_patch(base, patch, now=None, strict=True):
     return h
 
 
+def _patch_closed(h, c, strict):
+    """house.closed (A2): life and texts on|off, capUsd 0-20 (2 decimals), closedTextsPerDay 0-50, closedTextGapMin
+    0-600 (S15). Unknown keys are refused."""
+    if c is None:
+        return
+    if not isinstance(c, dict):
+        if strict:
+            raise ValueError('closed must be an object')
+        return
+    cur = dict(h.get('closed') or default_closed())
+    for k, v in c.items():
+        if k in ('life', 'texts'):
+            if v in ('on', 'off'):
+                cur[k] = v
+            elif strict:
+                raise ValueError('closed.%s must be on or off' % k)
+        elif k == 'capUsd':
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 20:
+                cur[k] = round(float(v), 4) if v and v < 0.01 else round(float(v), 2)
+            elif strict:
+                raise ValueError('closed.capUsd is a number from 0 to 20')
+        elif k in ('closedTextsPerDay', 'closedTextGapMin'):
+            hi = 50 if k == 'closedTextsPerDay' else 600
+            if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= hi:
+                cur[k] = v
+            elif strict:
+                raise ValueError('closed.%s is a whole number from 0 to %d' % (k, hi))
+        elif strict:
+            raise ValueError('closed.%s: not in this version' % k)
+    h['closed'] = cur
+
+
+def _patch_hands(h, hp, strict):
+    """house.hands (A4; the same object hands slice 1 uses): phoneAllowed, a bool per move. Unknown keys are refused."""
+    if hp is None:
+        return
+    if not isinstance(hp, dict):
+        if strict:
+            raise ValueError('hands must be an object')
+        return
+    cur = json.loads(json.dumps(h.get('hands') or default_hands()))
+    for k, v in hp.items():
+        if k != 'phoneAllowed':
+            if strict:
+                raise ValueError('hands.%s: not in this version' % k)
+            continue
+        if not isinstance(v, dict):
+            if strict:
+                raise ValueError('hands.phoneAllowed must be an object')
+            continue
+        for kk, vv in v.items():
+            if kk in HAND_MOVES and isinstance(vv, bool):
+                cur.setdefault('phoneAllowed', {})[kk] = vv
+            elif strict:
+                raise ValueError('hands.phoneAllowed.%s must be true or false' % kk if kk in HAND_MOVES
+                                 else 'hands.phoneAllowed.%s: not in this version' % kk)
+    h['hands'] = cur
+
+
 def house_changes(a, b):
     out = []
-    for k in ('quietHours', 'privacy', 'notifications', 'switches', 'safety'):
+    for k in ('quietHours', 'privacy', 'notifications', 'switches', 'safety', 'senses', 'closed', 'awake'):
         if isinstance(a.get(k), dict):
             for kk in b.get(k, {}):
                 if kk != 'offAt' and a[k].get(kk) != b[k].get(kk):
                     out.append('%s.%s' % (k, kk))
         elif a.get(k) != b.get(k):
             out.append(k)
+    pa = ((a.get('hands') or {}).get('phoneAllowed') or {})
+    pb = ((b.get('hands') or {}).get('phoneAllowed') or {})
+    for kk in sorted(set(pa) | set(pb)):
+        if pa.get(kk) != pb.get(kk):
+            out.append('hands.phoneAllowed.%s' % kk)
     return out
+
+
+# --- the owner's settings (V1): on the server, so the page and a closed mind see the same pick ------------------
+SETTINGS_BOOL = ('modelPicked', 'captions', 'noteSeen')
+
+
+def settings_get():
+    s = read_json(dp('settings.json'))
+    return s if isinstance(s, dict) else None
+
+
+def settings_post(obj):
+    """A validated merge of the owner's settings into data/settings.json. Any bad field refuses the whole post (400) and
+    nothing is written; unknown fields are dropped. -> (code, {'settings': ...})"""
+    clean = {}
+    for k, v in obj.items():
+        if k == 'model':
+            if not isinstance(v, str) or (v != '' and v not in PICKABLE):
+                return 400, {'error': "model is '' (the default) or one of his brains"}
+            clean[k] = v
+        elif k == 'voice':
+            if v not in KOKORO:
+                return 400, {'error': 'voice is one of the Kokoro voices'}
+            clean[k] = v
+        elif k == 'speed':
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (0.5 <= v <= 2.0):
+                return 400, {'error': 'speed is 0.5 to 2.0'}
+            clean[k] = round(float(v), 2)
+        elif k == 'engine':
+            if v not in ('phone', 'auto', 'cloud'):
+                return 400, {'error': 'engine is phone, auto or cloud'}
+            clean[k] = v
+        elif k == 'ears':
+            if v not in ('phone', 'cloud'):
+                return 400, {'error': 'ears is phone or cloud'}
+            clean[k] = v
+        elif k in SETTINGS_BOOL:
+            if not isinstance(v, bool):
+                return 400, {'error': '%s is true or false' % k}
+            clean[k] = v
+    with LOCK:
+        cur = settings_get() or {}
+        cur.update(clean)
+        write_json(dp('settings.json'), cur)
+    return 200, {'settings': cur}
+
+
+# --- FIT CHECK (V4): a glance at what they've got on ---------------------------------------------------------
+def flag_minor(why, where='glance', frm='eyes', stop=True):
+    """The fixed line: the age read (or the read itself, or their own words) says a child may be here. The flag goes on
+    whoever's at the phone for the session, and (stop) he steps away. Nothing of the frame or the words is kept."""
+    with LOCK:
+        P = load_people()
+        h = P.get('here') or {}
+        recs = P.get('people') or {}
+        r = recs.get(h.get('id')) or recs.get('owner')
+        if isinstance(r, dict) and not r.get('minor'):
+            r['minor'] = {'at': iso(), 'from': frm, 'quote': why}
+        h['minor'] = True
+        P['here'] = h
+        P['rev'] = int(P.get('rev') or 0) + 1
+        save_people(P)
+    broadcast('people', {'what': 'minor', 'rev': P['rev']})
+    if stop:
+        return kid_stop(where)
+    _kid_forget_shown()
+    return None
+
+
+def _glance_flag_minor(why):
+    return flag_minor(why, 'glance', 'eyes')
+
+
+def glance(obj):
+    """{image: data URL} -> 200 {seen} | 204 nobody in frame | 423 (eyes off, fit off, paused) | 451 (kid window, a minor
+    flag, or the read isn't a clear adult). The frame is never written anywhere and is dropped after the call."""
+    house = load_house()
+    sw = house.get('switches') or {}
+    se = house.get('senses') or {}
+    if sw.get('eyes') == 'off' or se.get('fit') != 'on':
+        return 423, {'error': 'eyes off' if sw.get('eyes') == 'off' else 'fit check off'}
+    if sw.get('mind') == 'paused':
+        return 423, {'error': 'paused'}
+    ks = kid_state()
+    if ks:
+        return 451, {'error': 'stepped away', 'kid': True, 'until': ks['until']}
+    if minor_here():
+        return 451, {'error': 'not with a minor flag', 'minor': True}
+    img = obj.get('image')
+    if not isinstance(img, str) or not img.startswith('data:image/') or len(img) > GLANCE_MAX:
+        return 400, {'error': 'image is a data:image/ URL'}
+    if not venice_key():
+        return 503, {'error': 'no key'}
+    models = GLANCE_MODELS if not safety_on(house, 'privacy') else GLANCE_MODELS[:1]
+    text = None
+    for model in models:
+        req_obj = {'model': model, 'stream': False, 'max_tokens': 80, 'temperature': 0,
+                   'venice_parameters': {'include_venice_system_prompt': False, 'enable_web_search': 'off'},
+                   'messages': [{'role': 'user', 'content': [{'type': 'text', 'text': GLANCE_PROMPT},
+                                                             {'type': 'image_url', 'image_url': {'url': img}}]}]}
+        req = urllib.request.Request(CFG.venice + '/chat/completions', data=json.dumps(req_obj).encode('utf-8'),
+                                     headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + venice_key()},
+                                     method='POST')
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            text = chat_reply_text(data)
+            if ALIVE is not None:
+                try:
+                    u = json.loads(data.decode('utf-8')).get('usage')
+                except (ValueError, AttributeError, UnicodeDecodeError):
+                    u = None
+                ALIVE.spend.settle('page', model, u, chars_in=4000, chars_out=len(text or ''))
+            if isinstance(text, str):
+                break
+        except Exception:
+            text = None
+    img = obj = None   # the frame is never kept
+    if not isinstance(text, str):
+        diary({'kind': 'glance', 'at': now_ms(), 'read': 'failed'})
+        return 502, {'error': 'no read came back'}
+    text = re.sub(r'<\s*(think|mind)\s*>.*?(<\s*/\s*\1\s*>|$)', ' ', text, flags=re.I | re.S)
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    first = re.sub(r'[^A-Z]', '', (lines[0].split() or [''])[0].upper()) if lines else ''
+    if first == 'NONE':
+        diary({'kind': 'glance', 'at': now_ms(), 'read': 'none'})
+        return 204, None
+    if first != 'ADULT':
+        # MINOR, UNSURE, or nothing readable: never past this line
+        until = _glance_flag_minor('looked under 18 to your eyes' if first == 'MINOR' else "your eyes couldn't tell their age")
+        diary({'kind': 'glance', 'at': now_ms(), 'read': 'minor' if first == 'MINOR' else 'unsure'})
+        return 451, {'error': 'not a clear adult', 'kid': True, 'minor': True, 'until': until}
+    seen = ' '.join(lines[1:]).strip()
+    seen = re.sub(r'^(?:second\s+line|line\s*2)\s*[:.-]\s*', '', seen, flags=re.I)[:200].strip()
+    if kid_hit(seen) or minor_age(seen) or CHILD_RE.search(seen) or _k_marks(kid_tokens(seen))[1]:
+        until = _glance_flag_minor('read as a child to your eyes')
+        diary({'kind': 'glance', 'at': now_ms(), 'read': 'child'})
+        return 451, {'error': 'not a clear adult', 'kid': True, 'minor': True, 'until': until}
+    if not seen:
+        return 204, None
+    diary({'kind': 'glance', 'at': now_ms(), 'read': 'adult'})
+    return 200, {'seen': seen}
+
+
+def venice_post(path, obj, headers=None, timeout=60):
+    """A call to Venice from the house itself (his phone camera's look, his voice with the app closed, a mic listen).
+    -> (code, body bytes, content type). The key is added here and goes nowhere else."""
+    k = venice_key()
+    if not k:
+        return 503, b'{"error":"no key"}', 'application/json'
+    body = obj if isinstance(obj, bytes) else json.dumps(obj).encode('utf-8')
+    h = {'Content-Type': 'application/json', **(headers or {}), 'Authorization': 'Bearer ' + k}
+    req = urllib.request.Request(CFG.venice + path, data=body, headers=h, method='POST')
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read(), r.headers.get('Content-Type', '')
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), e.headers.get('Content-Type', '')
+    except Exception:
+        return 502, b'', ''
+
+
+def transcribe(audio, name='phone.m4a'):
+    """A few seconds of the phone's mic -> the words, or None. The audio stays in memory only."""
+    if load_house()['switches'].get('ears') == 'off':
+        return None
+    bnd = '----taylor' + base64.b16encode(os.urandom(8)).decode().lower()
+    parts = []
+    for k, v in (('model', 'nvidia/parakeet-tdt-0.6b-v3'), ('response_format', 'json')):
+        parts.append(('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (bnd, k, v)).encode())
+    parts.append(('--%s\r\nContent-Disposition: form-data; name="file"; filename="%s"\r\nContent-Type: audio/mp4\r\n\r\n'
+                  % (bnd, name)).encode() + audio + b'\r\n')
+    parts.append(('--%s--\r\n' % bnd).encode())
+    code, data, _ = venice_post('/audio/transcriptions', b''.join(parts),
+                                {'Content-Type': 'multipart/form-data; boundary=' + bnd}, timeout=60)
+    if code != 200:
+        return None
+    try:
+        t = json.loads(data.decode('utf-8')).get('text')
+    except (ValueError, AttributeError, UnicodeDecodeError):
+        return None
+    return t if isinstance(t, str) else None
+
+
+def memory_rev(set_to=None):
+    """(A1) memory.json's rev: GET /api/memory sends it (X-Taylor-Rev), a POST carries the one it was built on."""
+    p = dp('memory.rev')
+    if set_to is not None:
+        with open(p, 'w') as f:
+            f.write(str(int(set_to)))
+        return int(set_to)
+    try:
+        with open(p) as f:
+            return int(f.read().strip() or 0)
+    except (OSError, ValueError):
+        return 0
 
 
 def load_house():
@@ -650,6 +1039,7 @@ def load_house():
             pass
     if base['notifications']['enabled'] and not TERMUX.ok('termux-notification-list'):
         base['notifications']['enabled'] = False
+    base['senses']['notifications'] = 'on' if base['notifications']['enabled'] else 'off'
     return base
 
 
@@ -683,9 +1073,32 @@ def set_house(patch, by='owner', confirm=None):
             NOTIF.reset()
             if not new['notifications']['enabled']:
                 purge_notifications()
+        if 'awake.wakeLock' in changed:
+            wake_lock(new)
+        if ALIVE is not None:
+            ALIVE.perms.cache = None
     broadcast('house', {'house': new})
     WRIST.update(new)
     return new
+
+
+WAKE = {'ran': None}
+
+
+def wake_lock(house=None):
+    """(A5) The owner's "Keep the phone awake for him": termux-wake-lock while on, termux-wake-unlock when off."""
+    h = load_house() if house is None else house
+    on = (h.get('awake') or {}).get('wakeLock') != 'off'
+    cmd = 'termux-wake-lock' if on else 'termux-wake-unlock'
+    if not TERMUX.ok(cmd):
+        WAKE['ran'] = False if on else None
+    else:
+        def go():
+            ok = TERMUX.run([cmd]) is not None
+            WAKE['ran'] = ok if on else None
+            if ALIVE is not None:
+                ALIVE.perms.wake_ran = WAKE['ran']
+        threading.Thread(target=go, daemon=True).start()
 
 
 # --- identity ----------------------------------------------------------------------------------------------------
@@ -1988,8 +2401,13 @@ def papers_restore(body):
         bsf = bh.get('safety') if isinstance(bh.get('safety'), dict) else {}
         lim = bsf.get('breakerLimit')
         house['switches']['safety'] = 'on'
-        house['safety'] = {'privacy': 'on', 'honesty': 'on', 'breaker': 'on',
+        # every key in SAFETY_ITEMS comes back on, so a check added later comes back on too (hands slice 1 asks the same)
+        house['safety'] = {**{k: 'on' for k in SAFETY_ITEMS},
                            'breakerLimit': lim if breaker_limit_ok(lim) and lim <= BREAKER_DEFAULT else None}
+        # his closed life, senses, the wake lock and his hands on the phone come back as the house's defaults (A2-A5)
+        house['closed'], house['senses'], house['awake'] = default_closed(), default_senses(), {'wakeLock': 'on'}
+        house['switches']['hands'], house['hands'] = 'off', default_hands()
+        house['senses']['notifications'] = 'on' if house['notifications'].get('enabled') else 'off'
         house['updatedAt'] = now_ms()
         save_house(house)
     diary({'kind': 'restore', 'by': 'owner', 'entries': len(ab), 'sha256': bsha})
@@ -2770,12 +3188,15 @@ class Termux:
     def ok(self, cmd):
         return bool(shutil.which(cmd)) and self.fails.get(cmd, 0) < 3
 
-    def run(self, args):
+    def run(self, args, input=None, timeout=None):
+        """stdout text, or None. input: bytes for the command's stdin (review, S7: termux-share reads it); otherwise
+        stdin is /dev/null. timeout: seconds (the house default, CFG.termux_timeout, when not given)."""
         if not self.ok(args[0]):
             return None
         try:
-            r = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                               timeout=CFG.termux_timeout)
+            r = subprocess.run(args, input=input, stdin=None if input is not None else subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               timeout=timeout if timeout is not None else CFG.termux_timeout, env=termux_env())
         except (subprocess.TimeoutExpired, OSError):
             self.fails[args[0]] = self.fails.get(args[0], 0) + 1
             return None
@@ -2784,6 +3205,20 @@ class Termux:
             return None
         self.fails[args[0]] = 0
         return r.stdout.decode('utf-8', 'replace')
+
+
+# (review, M4) what a phone command started here gets: an environment built from scratch, never the key. Past the six
+# names, only Android's own runtime names (Termux:API's `am` can't start without them) and the tests' stub folders.
+TERMUX_ENV = ('PATH', 'HOME', 'PREFIX', 'TMPDIR', 'LANG', 'TZ',
+              'LD_PRELOAD', 'ANDROID_DATA', 'ANDROID_ROOT', 'ANDROID_ART_ROOT', 'ANDROID_I18N_ROOT', 'ANDROID_TZDATA_ROOT',
+              'BOOTCLASSPATH', 'DEX2OATBOOTCLASSPATH', 'SYSTEMSERVERCLASSPATH', 'EXTERNAL_STORAGE', 'TERMUX_VERSION',
+              'TAYLOR_STUB_DIR', 'FAKE_TERMUX_DIR')
+
+
+def termux_env():
+    env = {k: os.environ[k] for k in TERMUX_ENV if os.environ.get(k)}
+    env.setdefault('PATH', '/data/data/com.termux/files/usr/bin:/usr/bin:/bin')
+    return env
 
 
 TERMUX = Termux()
@@ -2801,9 +3236,12 @@ def battery(max_age_ms=60_000):
         try:
             d = json.loads(out) if out else None
             if isinstance(d, dict) and isinstance(d.get('percentage'), (int, float)):
-                charging = str(d.get('status') or '').upper() in ('CHARGING', 'FULL') or \
-                    str(d.get('plugged') or 'UNPLUGGED').upper() not in ('UNPLUGGED', '')
-                val = {'level': int(d['percentage']), 'charging': charging, 'source': 'termux'}
+                plugged = str(d.get('plugged') or 'UNPLUGGED').upper() not in ('UNPLUGGED', '')
+                charging = str(d.get('status') or '').upper() in ('CHARGING', 'FULL') or plugged
+                val = {'level': int(d['percentage']), 'charging': charging, 'plugged': plugged, 'source': 'termux'}
+                # (A3) the phone's heat, one reader for his senses and hands slice 1's 42 C stop
+                if isinstance(d.get('temperature'), (int, float)) and not isinstance(d.get('temperature'), bool):
+                    val['temperature'] = round(float(d['temperature']), 1)
         except ValueError:
             val = None
         BATTERY['at'], BATTERY['val'] = now_ms(), val
@@ -2986,11 +3424,40 @@ def broadcast(event, data):
                 pass
 
 
+def _batt_allowed(h=None):
+    """(verify fix) the owner's battery and heat senses: with both off, nothing in the house reads the battery."""
+    h = load_house() if h is None else h
+    se = h.get('senses') if isinstance(h, dict) and isinstance(h.get('senses'), dict) else {}
+    return se.get('battery') != 'off' or se.get('heat') != 'off'
+
+
+def _runner_holds():
+    """His closed life holds his mind (no page does): alive/senses.py gives the runner what the phone's power says."""
+    try:
+        return ALIVE is not None and ALIVE.lease.holder() == 'runner'
+    except Exception:
+        return False
+
+
+def batt_push(st, every_s=300):
+    """One step of the battery push (st: {'last', 'prev'}): every 5 min while a page listens and holds him, and only
+    while the owner's battery or heat sense is on. Returns True when it read the battery."""
+    if not (SSE['clients'] and time.time() - st['last'] >= every_s and TERMUX.ok('termux-battery-status')
+            and not _runner_holds() and _batt_allowed()):
+        return False
+    st['last'] = time.time()
+    b = battery(max_age_ms=0)
+    if b and b != st['prev']:
+        st['prev'] = b
+        broadcast('battery', {'level': b['level'], 'charging': b['charging']})
+    return True
+
+
 def background():
-    """Hourly prune; notification poll while enabled; battery push while a page listens."""
+    """Hourly prune; notification poll while enabled; battery push while a page listens (and the owner's battery or
+    heat sense is on)."""
     last_prune = time.time()
-    last_batt = 0.0
-    batt_prev = None
+    batt = {'last': 0.0, 'prev': None}
     while True:
         time.sleep(CFG.notif_poll_s)
         try:
@@ -2998,12 +3465,7 @@ def background():
                 prune_events(force=True)
                 last_prune = time.time()
             NOTIF.poll()
-            if SSE['clients'] and time.time() - last_batt >= 300 and TERMUX.ok('termux-battery-status'):
-                last_batt = time.time()
-                b = battery(max_age_ms=0)
-                if b and b != batt_prev:
-                    batt_prev = b
-                    broadcast('battery', {'level': b['level'], 'charging': b['charging']})
+            batt_push(batt)
         except Exception as e:  # never let the background die
             sys.stderr.write('background: %s\n' % type(e).__name__)
 
@@ -3014,11 +3476,11 @@ def blocked_static(path):
     p = posixpath.normpath('/' + urllib.parse.unquote(path).lstrip('/'))
     low = p.lower()
     parts = [x for x in low.strip('/').split('/') if x]
-    if parts and parts[0] in ('data', 'persona'):
+    if parts and parts[0] in ('data', 'persona', 'runner', 'boot', 'tools'):
         return True
     if any(x.startswith('.') for x in parts) or '__pycache__' in parts:
         return True
-    if low.endswith(('.py', '.pyc', '.tmp', '.jsonl')) or 'venice_key' in low:
+    if low.endswith(('.py', '.pyc', '.tmp', '.jsonl', '.sh')) or 'venice_key' in low:
         return True
     for d in (CFG.data, persona_dir()):
         rel = os.path.relpath(d, ROOT).replace(os.sep, '/').lower()
@@ -3115,6 +3577,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def _refuse_foreign(self):
         return self._json(403, {'error': 'only his own page on this phone can do that'})
 
+    def _alive(self, route, arg):
+        fn, _ = route
+        code, out = fn(self, arg)
+        if out is None:
+            self.send_response(code)
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
+        return self._json(code, out)
+
     # GET ------------------------------------------------------------------------------------------------------
     def do_GET(self):
         path = self.path.split('?')[0]
@@ -3129,7 +3601,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(200, boot_body())
         if path == '/api/memory':
             m = read_json(dp('memory.json'))
-            return self._json(200, m if isinstance(m, (dict, list)) else {})
+            # (A1) the memory rev rides in a header, so the memory itself keeps its shape
+            return self._json(200, m if isinstance(m, (dict, list)) else {}, {'X-Taylor-Rev': str(memory_rev())})
         if path == '/api/identity/doc':
             st = identity_state()
             info, b = file_info(CFG.persona)
@@ -3144,6 +3617,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if path == '/api/self':
             return self._json(200, self_get())
+        if path == '/api/settings':
+            return self._json(200, {'settings': settings_get()})
         if path == '/api/people':
             return self._json(200, load_people())
         if path == '/api/people/owner-view':
@@ -3166,7 +3641,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             kind = (q.get('kind') or [None])[0]
             return self._json(200, {'events': get_events(self._qint(q, 'since', 0), kind)})
         if path == '/api/phone':
-            return self._json(200, {'battery': battery(), 'termux': termux_caps()})
+            return self._json(200, {'battery': battery() if _batt_allowed() else None, 'termux': termux_caps()})
         if path == '/api/phone/notifications':
             h = load_house()
             if not h['notifications']['enabled']:
@@ -3176,6 +3651,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       'summary': (e.get('data') or {}).get('summary'), 'expires': e.get('expires')}
                      for e in get_events(since, 'phone.notification')]
             return self._json(200, {'items': items, 'enabled': True})
+        r = ALIVE.route('GET', path) if ALIVE is not None else None
+        if r:
+            return self._alive(r, q)
         if path.startswith('/api/'):
             return self._json(404, {'error': 'unknown route'})
         if blocked_static(path):
@@ -3238,6 +3716,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if (self.headers.get('X-Taylor-Build') or '').strip() != BUILD_ID:
                 return self._json(423 if path == '/api/chat' else 409,
                                   {'error': 'stale page: the app was updated since this page loaded; reload', 'stale': True})
+        # (A1) one mind at a time: a write or a brain call from an epoch that isn't the lease's gets the `lease` answer
+        # (review, M7: never `stale`; that one is above and is checked first)
+        route = ALIVE.route('POST', path) if ALIVE is not None else None
+        if ALIVE is not None and (path in FENCED or path == '/api/fetch' or (route and route[1].get('fenced'))):
+            ans = ALIVE.lease.check(self.headers, path)
+            if ans:
+                return self._json(*ans)
+        if route and route[1].get('raw'):
+            return self._alive(route, body)
         if path in PROXY_PATHS:
             return self._proxy(path, body)
         if path == '/api/fetch':
@@ -3263,19 +3750,40 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except ValueError:
             return self._json(400, {'error': 'bad json'})
         if path == '/api/memory':
+            # (verify fix) his memory is one object: null, a list or a bare value never replaces it
+            if not isinstance(obj, dict):
+                return self._json(400, {'error': 'expected an object'})
             # the fixed line's second gate for his memory (it feeds his history and his system text): what's new since
             # the file on record is read, and anything that crosses it is dropped before it's written; the page is
             # told so it drops the same (never the words)
             with LOCK:
+                # (A1) the memory rev: a write made over an older copy than the one on file is refused (the second lock
+                # against a fork; with the lease it should never fire). No X-Taylor-Base-Rev: no check (old pages, tools)
+                cur = memory_rev()
+                base = (self.headers.get('X-Taylor-Base-Rev') or '').strip()
+                if base and base != str(cur):
+                    return self._json(409, {'error': 'memory rev', 'rev': cur})
                 old = read_json(dp('memory.json')) if os.path.exists(dp('memory.json')) else None
                 obj, dropped = kid_scrub(obj, kid_seen(old))
                 write_json(dp('memory.json'), obj)
+                rev = memory_rev(cur + 1)
             if dropped:
                 diary({'kind': 'kid_block', 'where': 'memory', 'at': now_ms(), 'dropped': dropped})
-                return self._json(200, {'ok': True, 'kid': True, 'dropped': dropped})
-            return self._json(200, {'ok': True})
+                return self._json(200, {'ok': True, 'kid': True, 'dropped': dropped, 'rev': rev})
+            return self._json(200, {'ok': True, 'rev': rev})
         if not isinstance(obj, dict):
             return self._json(400, {'error': 'expected an object'})
+        if route:
+            return self._alive(route, obj)
+        if path == '/api/settings':
+            return self._json(*settings_post(obj))
+        if path == '/api/glance':
+            code, out = glance(obj)
+            if code == 204:
+                self.send_response(204)
+                self.end_headers()
+                return
+            return self._json(code, out)
         if path == '/api/identity/accept':
             return self._json(*identity_accept(obj.get('sha256')))
         if path == '/api/identity/restore':
@@ -3398,14 +3906,36 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 sp = None
             if isinstance(sp, dict) and kid_hit(sp.get('input') or sp.get('text') or ''):
                 return self._json(451, {'error': 'not said', 'kid': True, 'where': 'speech', 'until': kid_stop('speech')})
+        # (A2) what he costs: the host is the lease's (the header alone isn't trusted); the runner's calls stop at the
+        # owner's closed-app cap, past which only the turn answering the owner's own message goes (review, M11)
+        host = ALIVE.lease.host_of(self.headers) if ALIVE is not None else 'page'
+        if ALIVE is not None:
+            gate = ALIVE.spend.gate(host, self.headers, house)
+            if gate:
+                return self._json(429, gate)
+        meta = {'host': host, 'model': None, 'chars_in': 0, 'search': False}
+        if path == '/api/chat' and isinstance(req_obj, dict):
+            meta.update(model=str(req_obj.get('model') or ''), search=bool(searching),
+                        chars_in=len(json.dumps(req_obj.get('messages') or [], ensure_ascii=False)))
+            if stream:
+                # (review, M10) streamed replies carry their usage only when asked: added when the body doesn't ask
+                so = req_obj.get('stream_options') if isinstance(req_obj.get('stream_options'), dict) else {}
+                if so.get('include_usage') is not True:
+                    req_obj['stream_options'] = {**so, 'include_usage': True}
+                    body = json.dumps(req_obj, ensure_ascii=False).encode('utf-8')
         headers = {'Content-Type': self.headers.get('Content-Type', 'application/json')}
         k = venice_key()
         if k:
             headers['Authorization'] = 'Bearer ' + k
-        req = urllib.request.Request(VENICE + PROXY_PATHS[path], data=body, headers=headers, method='POST')
+        if CFG.venice != VENICE:
+            # the tests' mock brain on this machine counts calls per epoch (never sent to Venice)
+            headers['X-Taylor-Epoch'] = (self.headers.get('X-Taylor-Mind') or '').strip()
+            headers['X-Taylor-Host'] = host
+        req = urllib.request.Request(CFG.venice + PROXY_PATHS[path], data=body, headers=headers, method='POST')
         t0 = time.time()
         if stream:
-            return self._stream(req, path, t0, kid=KidStream(req_obj, searching, minor=kid_minor) if path == '/api/chat' else None)
+            return self._stream(req, path, t0, kid=KidStream(req_obj, searching, minor=kid_minor) if path == '/api/chat' else None,
+                                meta=meta)
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 data, code, ctype = r.read(), r.status, r.headers.get('Content-Type', 'application/octet-stream')
@@ -3416,6 +3946,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         except Exception as e:  # network down, timeout
             return self._json(502, {'error': type(e).__name__ + ': ' + str(e)[:200]})
         sys.stderr.write('%s  %s -> %d in %.1fs (%d bytes)\n' % (time.strftime('%H:%M:%S'), path, code, time.time() - t0, len(data)))
+        if code == 200 and ALIVE is not None:
+            self._settle(path, meta, body, data)
         if path == '/api/chat' and code == 200 and (kid_hit(chat_reply_text(data)) or (kid_minor and kid_sexual(chat_reply_text(data)))):
             # a search's results are only dropped (the brain's host is never blocked); any other reply (a summary)
             # crossing the line is his, and he steps away
@@ -3429,7 +3961,32 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def _stream(self, req, path, t0, kid=None):
+    def _settle(self, path, meta, body, data):
+        """(A2) A non-streamed reply's cost, settled in the spend meter (and a search answer's links, his finds)."""
+        try:
+            if path == '/api/chat':
+                try:
+                    j = json.loads(data.decode('utf-8'))
+                except (ValueError, UnicodeDecodeError):
+                    j = None
+                usage = j.get('usage') if isinstance(j, dict) else None
+                ALIVE.spend.settle(meta['host'], meta['model'], usage, meta['chars_in'], len(chat_reply_text(data) or ''),
+                                   search=meta['search'])
+                if meta['search']:
+                    from alive.spend import search_results
+                    ALIVE.phonehands.record_search(search_results(j), chat_reply_text(data) or '')
+            elif path == '/api/speech':
+                try:
+                    sp = json.loads(body.decode('utf-8'))
+                except (ValueError, UnicodeDecodeError):
+                    sp = {}
+                ALIVE.spend.settle_speech(meta['host'], len(str((sp or {}).get('input') or '')))
+            elif path == '/api/transcribe':
+                ALIVE.spend.settle_transcribe(meta['host'], max(1.0, len(body) / 32000.0))
+        except Exception as e:      # the meter never breaks a reply
+            sys.stderr.write('spend: %s\n' % type(e).__name__)
+
+    def _stream(self, req, path, t0, kid=None, meta=None):
         # Pass Venice's server-sent events straight through, chunk by chunk, so he can start speaking early. A chat
         # stream is read as it passes (the fixed line's second gate for his replies): each chunk's finished lines are
         # checked, with what came before and the conversation's end, before the chunk goes on to the page. One that
@@ -3453,9 +4010,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header('Content-Type', r.headers.get('Content-Type', 'text/event-stream'))
         self.end_headers()
         n = 0
+        # (review, M6) the live streams by epoch: a new grant cancels an older epoch's stream at its next chunk
+        sid, cancel = ALIVE.lease.open_stream(self.headers) if ALIVE is not None else (None, threading.Event())
+        from alive.spend import StreamMeter
+        meter = StreamMeter()
+        cut = False
         try:
             while True:
                 chunk = r.read1(4096) if hasattr(r, 'read1') else r.read(1024)
+                if cancel.is_set():
+                    cut = True
+                    break
+                meter.feed(chunk)
                 if kid is not None and kid.feed(chunk):
                     self.wfile.write(kid.event())
                     self.wfile.flush()
@@ -3469,7 +4035,19 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             pass  # he was interrupted and the page dropped the stream
         finally:
             r.close()
-        sys.stderr.write('%s  %s (stream) %d bytes in %.1fs\n' % (time.strftime('%H:%M:%S'), path, n, time.time() - t0))
+            if ALIVE is not None:
+                ALIVE.lease.close_stream(sid)
+                if meta and meta.get('model') is not None:
+                    try:
+                        meter.feed(b'\n')
+                        ALIVE.spend.settle(meta['host'], meta['model'], meter.usage, meta['chars_in'], meter.chars,
+                                           search=meta['search'])
+                        if meta['search'] and not cut:
+                            ALIVE.phonehands.record_search(meter.search, meter.text)
+                    except Exception as e:
+                        sys.stderr.write('spend: %s\n' % type(e).__name__)
+        sys.stderr.write('%s  %s (stream) %d bytes in %.1fs%s\n' % (time.strftime('%H:%M:%S'), path, n, time.time() - t0,
+                                                                      ' (cut: a newer mind holds him)' if cut else ''))
 
     def _fetch_page(self, body):
         # Lets him read a public web page. Only http(s), never this phone's own network (redirects included).
@@ -3519,6 +4097,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             # open), and he steps away
             kid_block_url(url)
             return self._json(451, {'error': 'dropped', 'kid': True, 'where': 'page', 'until': kid_stop('page')})
+        if ALIVE is not None:
+            ALIVE.phonehands.record_find(url, title, text[:4000])     # (review, M14) his 24 h record of finds
         return self._json(200, {'url': url, 'title': title, 'text': text[:12000]})
 
 
@@ -4316,7 +4896,7 @@ def minor_here():
 # joined with a sentence break, so a marker in one piece and a term in the next pair up within the window, just as
 # inside one message. His reply tags read as sentence breaks.
 KID_JOIN = '.\n'
-_K_TAGS = re.compile(r'<\s*/?\s*(?:think|say|feel|look|do|wait)\s*>', re.I)
+_K_TAGS = re.compile(r'<\s*/?\s*(?:think|mind|keep|type|say|feel|look|do|wait)\s*>', re.I)
 KID_TAIL = 1600
 
 
@@ -4369,7 +4949,7 @@ def kid_strings(v, depth=0):
 # (data/kid_blocked.json). A search result that crosses it is only dropped: the search goes through his brain's host,
 # which is never blocked.
 KID_WHERE = ('heard', 'typed', 'think', 'say', 'do', 'page', 'condense', 'summary', 'chat', 'query', 'reply', 'speech',
-             'events', 'log', 'notification', 'results', 'away')
+             'events', 'log', 'notification', 'results', 'away', 'glance', 'notify', 'hand', 'phone')
 
 
 def kid_state(now=None):
@@ -4391,7 +4971,20 @@ def kid_stop(where, now=None):
         write_json(dp('kid.json'), {'until': until, 'at': now, 'where': where})
     diary({'kind': 'kid_block', 'where': where, 'at': now})
     broadcast('kid', {'until': until})
+    _kid_forget_shown()
     return until
+
+
+def _kid_forget_shown():
+    """(verify fix) a kid stop or a minor flag: his closed-app notification lets go of every line it showed before
+    (alive/notify.py), so nothing earlier is shown again beside it."""
+    a = globals().get('ALIVE')
+    n = getattr(a, 'notify', None) if a is not None else None
+    if n is not None:
+        try:
+            n.forget_shown()
+        except Exception as e:      # the stop itself already holds; this only tidies what's on show
+            print('notify forget failed: %s' % e, file=sys.stderr, flush=True)
 
 
 def kid_host(host):
@@ -4646,6 +5239,57 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
 
 
+# --- his life with the app closed (alive/, PART A) -------------------------------------------------------------------
+def _alive_init():
+    """The house side of alive/: its modules get these functions (they never import serve, which runs as __main__)."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import alive
+    api = SimpleNamespace(load_house=load_house, set_house=set_house, safety_on=safety_on, breaker_cap=breaker_cap,
+                          kid_hit=kid_hit, kid_sexual=kid_sexual, minor_here=minor_here, minor_age=minor_age,
+                          kid_state=kid_state, kid_stop=kid_stop, kid_blocked=kid_blocked, private_block=private_block,
+                          flag_minor=flag_minor, diary=diary, broadcast=broadcast, TERMUX=TERMUX, battery=battery,
+                          now_ms=now_ms, CFG=CFG, venice_post=venice_post, venice_key=venice_key, transcribe=transcribe,
+                          identity_state=identity_state, quiet_now=quiet_now, dp=dp, read_json=read_json,
+                          setup_done=lambda: bool(((load_self() or {}).get('setup') or {}).get('done')),
+                          write_json=write_json, read_jsonl=read_jsonl, add_events=add_events, LOCK=LOCK, ROOT=ROOT,
+                          iso=iso, public_host=public_host, settings_get=settings_get, chat_reply_text=chat_reply_text,
+                          BUILD_ID=BUILD_ID, termux_path=lambda: termux_env().get('PATH'), termux_env=lambda: termux_env())
+    return alive.init(api)
+
+
+ALIVE = _alive_init()
+
+
+def phone_tz():
+    """(A2, review S26) the day turns over at the phone's midnight: TZ from Android when it's empty, then tzset."""
+    if os.environ.get('TZ'):
+        return os.environ['TZ']
+    tz = ''
+    if shutil.which('getprop'):
+        try:
+            tz = subprocess.run(['getprop', 'persist.sys.timezone'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=2, env=termux_env()).stdout.decode().strip()
+        except (subprocess.TimeoutExpired, OSError):
+            tz = ''
+    if tz and re.match(r'^[A-Za-z0-9_+\-/]{1,60}$', tz):
+        os.environ['TZ'] = tz
+        if hasattr(time, 'tzset'):
+            time.tzset()
+    return tz
+
+
+def take_data_lock(data):
+    """(review, M3) One serve.py per data folder: an exclusive lock on data/serve.lock, held for the process's life."""
+    fd = os.open(os.path.join(data, 'serve.lock'), os.O_RDWR | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    return fd
+
+
 def _stop(signum, frame):
     raise KeyboardInterrupt
 
@@ -4662,9 +5306,20 @@ def main(argv=None):
     a = ap.parse_args(argv)
     CFG.data, CFG.persona, CFG.host, CFG.port = os.path.abspath(a.data), os.path.abspath(a.persona), a.host, a.port
     CFG.rig = os.path.abspath(a.rig)
-    # 1. data folders
+    # 1. data folders, then one serve.py per data folder (review, M3): before migrate, kid_scan, the Wrist or any write
     os.makedirs(CFG.data, exist_ok=True)
+    lock_fd = take_data_lock(CFG.data)
+    if lock_fd is None:
+        print('Taylor is already running (another serve.py has this data folder).', flush=True)
+        return 1
     os.makedirs(dp('identity'), exist_ok=True)
+    # 1a. (verify fix) started again: the watchdog may bring him back after Android kills him from here on
+    try:
+        os.remove(dp('stopped'))
+    except OSError:
+        pass
+    # 1b. the phone's time zone (his day and the spend day turn over at its midnight)
+    phone_tz()
     # 2. migration of old data (once)
     m = migrate()
     if m:
@@ -4698,24 +5353,44 @@ def main(argv=None):
     print('Identity: ' + say)
     # 4. prune expired events
     prune_events(force=True)
-    # 5. the switches in the notification shade (only with Termux:API + curl)
-    if WRIST.available():
-        WRIST.update()          # in the background: a missing Termux:API app makes these calls hang until the timeout
-        atexit.register(WRIST.remove)
     if not venice_key():
         print('Note: no Venice key found. Put it in venice_key.txt next to serve.py (one line), then restart.')
     signal.signal(signal.SIGTERM, _stop)
-    httpd = Server((a.host, a.port), Handler)
+    # 5. bind the port first (review, M3): a start that can't bind writes no token and touches no Wrist
+    try:
+        httpd = Server((a.host, a.port), Handler)
+    except OSError as e:
+        print('Could not use port %d (%s). Is Taylor already running?' % (a.port, e.strerror or e), flush=True)
+        return 1
+    # 6. one mind at a time: a new epoch, so no mind from before this start passes the fence (review, M3); then the
+    # runner and reply tokens (0600, new on every boot) and the port, for tools/taylor-reply.sh
+    ALIVE.lease.boot()
+    ALIVE.lease.write_tokens(a.port)
+    # 7. the wake lock, per the owner's switch (A5)
+    wake_lock()
+    # 8. the switches in the notification shade (only with Termux:API + curl)
+    if WRIST.available():
+        WRIST.update()          # in the background: a missing Termux:API app makes these calls hang until the timeout
+        atexit.register(WRIST.remove)
     threading.Thread(target=background, daemon=True).start()
+    # 9. his closed life (the runner's supervisor), what he feels through the phone, the freeze detector
+    ALIVE.start()
+    atexit.register(ALIVE.stop)
     print('Taylor is at http://localhost:%d  (Ctrl+C to stop)' % a.port, flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
-        pass
+        # (verify fix) stopped on purpose (Ctrl+C, or a plain kill): the watchdog leaves him stopped (boot/taylor-watchdog.sh)
+        try:
+            with open(dp('stopped'), 'w', encoding='utf-8') as f:
+                f.write(iso() + '\n')
+        except OSError:
+            pass
     finally:
+        ALIVE.stop()
         WRIST.remove()
         httpd.server_close()
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main() or 0)

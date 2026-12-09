@@ -232,8 +232,9 @@ test('past: "today" reaches back at least six hours and to midnight in Texas', (
 });
 
 test('past: what he is told', () => {
-  assert.match(PAST_LINE, /^\[Your records don't back that/);
-  assert.match(PAST_LINE, /No made-up morning, no made-up errands\./);
+  // (V3) a short fact, no orders
+  assert.equal(PAST_LINE, '[Nothing in your searches, ledger or notes from then.]');
+  assert.doesNotMatch(PAST_LINE, /\b(?:no made-up|don't|never|only)\b/i);
   assert.doesNotMatch(PAST_LINE, /—|\b(?:she|her|sorry)\b/i);
 });
 
@@ -371,7 +372,7 @@ test("known: no made-up history with their people, places or things; honest and 
   // "there" needs one of theirs nearby, and nothing of theirs means nothing to cut
   assert.deepEqual(knownClaims("I've been there, emotionally.", { nouns: NOUNS, refs: ['rough week?'] }), []);
   assert.deepEqual(knownClaims("I've heard 'em before.", { nouns: [], refs: [PEOPLE] }), []);
-  assert.match(KNOWN_LINE, /^\[You don't know them; they just told you about them\. No made-up history with their people, places or things\./);
+  assert.equal(KNOWN_LINE, '[Nothing on record about them.]');
   assert.doesNotMatch(KNOWN_LINE, /—|\b(?:she|her|sorry)\b/i);
 });
 

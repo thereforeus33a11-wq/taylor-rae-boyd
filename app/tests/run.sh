@@ -9,11 +9,23 @@ LIVE2="${TAYLOR_LIVE2:-$(cd .. && pwd)/.scratch/live2}"
 export TAYLOR_LIVE2="$LIVE2"
 export PYTHONPYCACHEPREFIX="$LIVE2/pycache"
 mkdir -p "$LIVE2/testdata" "$LIVE2/shots"
+# (A1) the tests that came before his closed life never start a runner (a page's claim would wait 3 s for one); the new
+# e2e files below turn it on for their own serve.py
+export TAYLOR_NO_RUNNER=1
 
 echo "== unit: mind (assembly, parser, trace checks, speech pass, scheduler, records) =="
 sh tests/unit/mind/run.sh
 echo "== unit: life + senses (clock, governor, probe, server, kill switches in Chromium) =="
 sh tests/unit/life/run.sh
+echo "== unit: alive (the owner's settings on the server, the fit-check glance) =="
+python3 -B tests/unit/alive/test_settings.py
+python3 -B tests/unit/alive/test_glance.py
+echo "== unit: alive, part A (one mind at a time, the runner's supervision, spend, texts and replies, senses, hands, permissions, quiet hours) =="
+# the stub Termux:API commands come first on PATH for these only: every other test keeps the phone with no Termux
+STUBPATH="$PWD/tests/stubs/bin:$PATH"
+for t in test_quiet test_lease test_supervisor test_spend test_notify test_reply test_senses test_hands test_perms; do
+  PATH="$STUBPATH" TAYLOR_STUB_DIR="$LIVE2/testdata/stubs" python3 -B "tests/unit/alive/$t.py"
+done
 echo "== unit: body (touch, mirror, features, the retired wall/snap machinery, rig in Chromium) =="
 sh tests/unit/body/run.sh
 echo "== unit: look (what he has on, his dress action, the server's copy) =="
@@ -24,7 +36,11 @@ for f in js/*.js; do node --check "$f"; done
 node --test --test-concurrency=1 tests/e2e/setup.e2e.mjs tests/e2e/identity.e2e.mjs tests/e2e/A2.e2e.mjs \
   tests/e2e/A3.e2e.mjs tests/e2e/A4.e2e.mjs tests/e2e/A5.e2e.mjs tests/e2e/retired.e2e.mjs tests/e2e/spont.e2e.mjs \
   tests/e2e/clean.e2e.mjs tests/e2e/views.e2e.mjs tests/e2e/review.e2e.mjs tests/e2e/upgrade.e2e.mjs \
-  tests/e2e/freewill.e2e.mjs tests/e2e/safety.e2e.mjs tests/e2e/people.e2e.mjs tests/e2e/look.e2e.mjs
+  tests/e2e/freewill.e2e.mjs tests/e2e/safety.e2e.mjs tests/e2e/people.e2e.mjs tests/e2e/look.e2e.mjs tests/e2e/settings_model.e2e.mjs
+echo "== e2e, part A: his life with the app closed (the runner, the handoff, the phone senses, the Permissions page) =="
+for f in runner/*.mjs; do node --check "$f"; done
+PATH="$PWD/tests/stubs/bin:$PATH" TAYLOR_STUB_DIR="$LIVE2/testdata/stubs" node --test --test-concurrency=1 \
+  tests/e2e/handoff.e2e.mjs tests/e2e/closed.e2e.mjs tests/e2e/senses.e2e.mjs tests/e2e/perms.e2e.mjs
 
 if [ "$1" = "--live" ]; then
   echo "== live smoke: his upgrade and five exchanges with the real brain (costs Venice credits, capped) =="

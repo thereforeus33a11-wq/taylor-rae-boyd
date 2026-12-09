@@ -101,11 +101,11 @@ test('quiet hours wrap midnight, can be off, and ignore nonsense', () => {
   assert.equal(inQuietHours({}, at(3)), false);
 });
 
-test('defaultLife has exactly the new wants and nothing from the old life', () => {
+test('defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life', () => {
   const d = defaultLife(at(10));
-  assert.deepEqual(Object.keys(d.needs).sort(), ['attention', 'boredom', 'competence', 'energy', 'whim']);
+  assert.deepEqual(Object.keys(d.needs).sort(), ['attention', 'boredom', 'competence', 'energy', 'lust', 'whim']);
   assert.equal(d.needs.energy, Math.round(energyFor(tx(at(10)))));
-  assert.deepEqual([d.needs.boredom, d.needs.attention, d.needs.competence, d.needs.whim], [30, 40, 40, 35]);
+  assert.deepEqual([d.needs.boredom, d.needs.attention, d.needs.competence, d.needs.whim, d.needs.lust], [30, 40, 40, 35, 35]);
   assert.equal(d.activity, 'idle');
   for (const k of ['fatigue', 'asleep', 'sleptAt', 'wokenAt', 'restUntil', 'activity', 'activityDetail', 'activityAt',
     'lastTick', 'lastAddressed', 'lastSelfStep']) assert.ok(k in d, k);
@@ -117,7 +117,8 @@ test('an old saved life loads clean (old keys dropped, numbers clamped)', () => 
   const old = { needs: { energy: 72, hunger: 35, social: 55, boredom: 300, comfort: 60, stress: 28 }, bike: 58,
     activity: 'on the morning routes', location: 'somewhere', temperature: 44, asleep: false, lastTick: at(9) };
   const life = new Life(old);
-  assert.deepEqual(Object.keys(life.s.needs).sort(), ['attention', 'boredom', 'competence', 'energy', 'whim']);
+  assert.deepEqual(Object.keys(life.s.needs).sort(), ['attention', 'boredom', 'competence', 'energy', 'lust', 'whim']);
+  assert.equal(life.s.needs.lust, 35, 'an old life gets the new want at its start');
   assert.equal(life.s.needs.boredom, 100);
   assert.equal(life.s.activity, 'idle');
   for (const k of ['bike', 'location', 'temperature']) assert.ok(!(k in life.s), k);
@@ -255,15 +256,19 @@ test('energy bands and feelings', () => {
   assert.doesNotMatch(life.feelings(), /sleep|awake/);
 });
 
-test('context() is exactly label · you: activity @ their phone · feeling: feelings (no body he doesn\'t have)', () => {
+test('context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner\'s time sense off', () => {
   const t0 = at(14, 14);
   const life = new Life({ ...defaultLife(t0), lastTick: t0 });
   Object.assign(life.s.needs, { energy: 60, boredom: 10, attention: 10, competence: 10, whim: 10 });
-  assert.equal(life.context(t0), 'Fri Dec 4 · 2:14 PM · you: loafing @ their phone · feeling: fine');
+  assert.equal(life.context(t0), 'Fri Dec 4 · 2:14 PM');
   life.setActivity('searching', 'storm warnings', t0);
   life.s.needs.boredom = 80;
-  assert.equal(life.context(t0), 'Fri Dec 4 · 2:14 PM · you: looking up "storm warnings" @ their phone · feeling: bored');
-  assert.match(life.context(), /^\w{3} \w{3} \d{1,2} · \d{1,2}:\d{2} (AM|PM) · you: .+ @ their phone · feeling: .+$/);
+  assert.equal(life.context(t0), 'Fri Dec 4 · 2:14 PM');
+  assert.match(life.context(), /^\w{3} \w{3} \d{1,2} · \d{1,2}:\d{2} (AM|PM)$/);
+  // the builder view still reads his wants by word
+  assert.equal(life.feelings(), 'bored');
+  const off = new Life({ ...defaultLife(t0), lastTick: t0 }, { house: () => ({ senses: { time: 'off' } }) });
+  assert.equal(off.context(t0), '');
 });
 
 test('onHeard / onResult / onSelfStep move the wants as specified', () => {
@@ -286,7 +291,7 @@ test('snapshot() for the governor and the builder view', () => {
   const t0 = at(23, 30);
   const life = new Life({ ...defaultLife(t0), lastTick: t0, lastAddressed: t0 }, { house: () => HOUSE });
   const s = life.snapshot(t0);
-  assert.deepEqual(Object.keys(s).sort(), ['asleep', 'attention', 'boredom', 'competence', 'daypart', 'energyBand', 'phoneDaypart', 'quiet', 'whim']);
+  assert.deepEqual(Object.keys(s).sort(), ['asleep', 'attention', 'boredom', 'competence', 'daypart', 'energyBand', 'lust', 'phoneDaypart', 'quiet', 'whim']);
   assert.equal(s.daypart, texasClock(t0).daypart, 'his day part is Texas time');
   assert.equal(s.phoneDaypart, 'late');
   assert.equal(s.quiet, true);
@@ -300,7 +305,9 @@ test('none of the old identity\'s assumptions remain in the life/senses files', 
   const bad = /workWindow|registerFor|\bregister\b|temperature|\bstress\b|\bfarm\b|\bdad\b|\bJim\b|Clementine|courier|blue thing|bedtime|\bwarm\(/i;
   // allowed: the migration's old-canon filter, its owner-relation words and archive labels in serve.py, the privacy
   // gate's owner-relation words ("dad" is how they name their people), and the AudioWorklet API in ears.js
-  const allowed = /OLD_PERSONA|OLD_CANON_PEOPLE|HELD_RELATION|PRIV_RELATION_WORDS|atexit\.register|registerProcessor|registered|registering/;
+  // (alive3: a request's sampling field, 'temperature': 0 on the FIT CHECK glance, is no weather; nor is the phone's own
+  // battery reading from termux-battery-status, A3's heat of the phone)
+  const allowed = /OLD_PERSONA|OLD_CANON_PEOPLE|HELD_RELATION|PRIV_RELATION_WORDS|atexit\.register|registerProcessor|registered|registering|'temperature': 0\b|d\.get\('temperature'\)|d\['temperature'\]/;
   const hits = [];
   for (const f of files) {
     readFileSync(path.join(LIVE, f), 'utf8').split('\n').forEach((line, i) => {

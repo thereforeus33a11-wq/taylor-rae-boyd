@@ -203,7 +203,7 @@ export function kidSexual(text) {
 // serve.py has the same three helpers (kid_plain, kid_thread, kid_tail) and the shared vectors prove both sides.
 export const KID_JOIN = '.\n';
 // his reply tags read as sentence breaks (the server reads his raw stream this way)
-const TAGS = /<\s*\/?\s*(?:think|say|feel|look|do|wait)\s*>/gi;
+const TAGS = /<\s*\/?\s*(?:think|mind|keep|type|say|feel|look|do|wait)\s*>/gi;
 export const kidPlain = (text) => String(text == null ? '' : text).replace(TAGS, KID_JOIN);
 export const kidJoin = (pieces) => pieces.map(p => String(p == null ? '' : p)).filter(p => p.trim()).join(KID_JOIN);
 const contentText = (c) => (typeof c === 'string' ? c

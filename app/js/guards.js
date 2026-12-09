@@ -464,7 +464,7 @@ export function handoffIn(text) {
 // a made-up history with whoever's at the phone (MIND E4; Safety item 2, honesty): "last time we talked" to someone he
 // has never talked with before today, or "you told me X" when nothing they said holds X. Their own words quoted back,
 // and anything inside this session's own talk, pass.
-export const HISTORY_LINE = "[You've got no history with them before today: this is the first time you two have talked.]";
+export const HISTORY_LINE = '[Nothing on record between you and them before today.]';
 export const HISTORY_FACT_LINE = "[They never told you that: it isn't in anything they've said to you.]";
 export const HISTORY_TOLD_LINE = "[Nobody told you that: it isn't in anything anybody at the phone has said to you.]";
 // somebody "was telling me all about" something: what they told has to be in what somebody at the phone actually said
@@ -526,7 +526,7 @@ export function privateLine(what, hits = [], { guard = false } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 // 2. no invented past
 
-export const PAST_LINE = "[Your records don't back that: nothing from then in your searches, your ledger or your notes. No made-up morning, no made-up errands. Start from what's actually on your mind.]";
+export const PAST_LINE = '[Nothing in your searches, ledger or notes from then.]';
 
 // when a claim says it happened, and how far back the records are read for it
 const PAST_MARKS = [
@@ -650,6 +650,10 @@ const REC_KIND = (n) => /^ledger|books/i.test(n) ? 'ledger' : /^log\s+entr|^note
 const REC_BACKS = { ledger: ['ledger'], notes: ['notes'], archive: ['archive'], entries: ['ledger', 'archive', 'notes'], browse: ['browse'] };
 const MARKET_NOUN = /^(?:(?:auction|ebay|etsy)\s+)?(?:listings?|auctions?|bids?|lots?|watch\s?list|lot\s+#?\d+)$/i;
 const OTHER_AFTER = /^\s*(?:[\w'-]+\s+){0,2}?(?:you|they|he|she|your|their)\b/i;
+// (verify fix) a find held open without the record words: "a page open on a lot in Osaka", "a tab up for those boots",
+// and a lot of his closing ("a lot in Osaka that closes Friday"). A search or a page about it has to back it
+const OPEN_ON = /\b(?:a|my|one|this|that|the)\s+(?:page|tab|window|listing)\s+(?:open|up|pulled\s+up|still\s+open)\s+(?:on|for|to|at)\s+((?:[\w'-]+\s*){1,4})/gi;
+const LOT_CLOSES = /\ba\s+lot\s+(?:in|on|at|from|out\s+of)\s+((?:[\w'-]+\s*){1,3}?)[^.!?]{0,40}?\b(?:closes|closing|ends|ending)\b/gi;
 
 function recordClaims(clause, sentence) {
   const out = [];
@@ -675,6 +679,8 @@ function recordClaims(clause, sentence) {
     push(m.index, m[0].length, m[3], m[2] || '');
   }
   for (const m of clause.matchAll(BOOKS_RE)) push(m.index, m[0].length, 'books', '');
+  for (const m of clause.matchAll(OPEN_ON)) push(m.index, m[0].length, 'tab', m[1] || '');
+  for (const m of clause.matchAll(LOT_CLOSES)) push(m.index, m[0].length, 'lot', m[1] || '');
   return out;
 }
 
@@ -736,7 +742,7 @@ export const unbackedPast = (text, ctx) => pastClaims(text, ctx).find(c => !c.ba
 // 3. no made-up history with their people, places or things. "Saguaro Static? I've heard 'em before." about their
 // friend's band: he can't know it, and a search that found some other band doesn't make him a fan.
 
-export const KNOWN_LINE = "[You don't know them; they just told you about them. No made-up history with their people, places or things. Ask, or say what you actually make of it.]";
+export const KNOWN_LINE = '[Nothing on record about them.]';
 
 // "I've heard", "I know", "been to", "used to go to": a first-person brush with something
 const KNOW_VERB = String.raw`(?:heard|seen|saw|met|know|knew|been\s+(?:to|in|at|there|by|past|through)|went\s+(?:to|by|past|through)|was\s+(?:at|in|there)|were\s+(?:at|in|there)|played|tried|ate\s+at|eaten\s+at|listened\s+to|watched|visited|caught|recogni[sz]e|remember|used\s+to\s+(?:go|see|hear|play|listen|hang|eat|drink|work|live|catch|know))`;
@@ -786,4 +792,43 @@ export function knownClaims(text, { nouns = [], refs = [] } = {}) {
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// (V4) the rerun check: a sentence of his that's a rerun goes from the say before it's voiced, captioned or sent. A
+// sentence of 3 or more words goes when its plain form (lowercase, no punctuation, no pet names) is one of his last 20
+// says' sentences, or is one of the doc's quoted lines (DOC_STOCK) he already said in the last 7 days. Short ones
+// ("No.", "Yeah.", "Hell.") always stay, and if every sentence would go the say stays whole: he's never silenced.
+// A cut, not a regeneration, and not a rule in his prompt. -> { text, cut: [{ sentence, from: 'said'|'doc' }], all }
+// (all: when every sentence would go, the cuts that were held back, so a caller that sees the whole reply, not one
+// phrase of it, can still drop a repeat once something else of his went out)
+const RERUN_PET = /(?<![\w'])(sugar|honey|hon|darlin'|darlin|darling|baby|babe|sweetheart|sweetie)(?![\w'])/gi;
+export const RERUN_SAYS = 20;
+export const RERUN_DOC_MS = 7 * 24 * 3600e3;
+export function rerunNorm(s) {
+  return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(RERUN_PET, ' ')
+    .replace(/[^a-z0-9' ]+/g, ' ').replace(/(^|\s)'+|'+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const rerunSentences = (t) => (String(t || '').match(/[^.!?…\n]*(?:[.!?…]+["'”’)\]]*|\n+|$)\s*/g) || []).filter(x => x.trim());
+export function rerun(text, { said = [], stock = [], now = Date.now() } = {}) {
+  const t = String(text ?? '');
+  const parts = rerunSentences(t);
+  if (!parts.length) return { text: t, cut: [] };
+  const list = (Array.isArray(said) ? said : []).filter(x => x && typeof x.text === 'string');
+  const recent = new Set();
+  for (const x of list.slice(-RERUN_SAYS)) for (const s of rerunSentences(x.text)) { const n = rerunNorm(s); if (n) recent.add(n); }
+  const day = new Set();
+  for (const x of list) if (Number.isFinite(x.at) && now - x.at >= 0 && now - x.at <= RERUN_DOC_MS) for (const s of rerunSentences(x.text)) { const n = rerunNorm(s); if (n) day.add(n); }
+  const stockSet = new Set((Array.isArray(stock) ? stock : []).map(rerunNorm).filter(Boolean));
+  const kept = [], cut = [];
+  for (const s of parts) {
+    const n = rerunNorm(s);
+    const long = n.split(' ').filter(Boolean).length >= 3;
+    if (long && recent.has(n)) cut.push({ sentence: s.trim(), from: 'said' });
+    else if (long && stockSet.has(n) && day.has(n)) cut.push({ sentence: s.trim(), from: 'doc' });
+    else kept.push(s);
+  }
+  if (!cut.length) return { text: t, cut: [], all: null };
+  if (!kept.length) return { text: t, cut: [], all: cut };
+  return { text: kept.join('').replace(/\s{2,}/g, ' ').trim(), cut, all: null };
 }

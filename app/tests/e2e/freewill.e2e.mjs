@@ -64,7 +64,8 @@ test('the row after His mind; a flip on and off acts in the page at once; the se
     return { rows, aria: document.querySelector('#swWill').getAttribute('aria-checked'), why: document.querySelector('#swWillWhy').textContent,
       hint: document.querySelector('#swWillHint').textContent, flags: document.querySelector('#flags').textContent };
   });
-  assert.deepEqual(row.rows.slice(row.rows.indexOf('His mind'), row.rows.indexOf('His mind') + 3), ['His mind', 'Free will', 'Hands']);
+  // (alive3 A4) the Hands placeholder that sat here is now the group "His hands on your phone", further down
+  assert.deepEqual(row.rows.slice(row.rows.indexOf('His mind'), row.rows.indexOf('His mind') + 3), ['His mind', 'Free will', 'Safety']);
   assert.equal(row.aria, 'false');
   assert.equal(row.why, 'off: he answers you and keeps to the house pace');
   assert.match(row.hint, /frank with you either way/);
@@ -87,7 +88,9 @@ test('the row after His mind; a flip on and off acts in the page at once; the se
   // 3. the quiet cue: he lets a turn go by and the owner sees it
   await closeSettings(T.page);
   await say(T.page, 'so what about the game');
-  await until(async () => (await T.page.textContent('#caption')).includes('(he says nothing)'), { what: 'the quiet cue' });
+  // (alive3 V7) the caption shows an ellipsis, never words put in his mouth
+  await until(async () => (await T.page.textContent('#caption')).trim() === '…', { what: 'the quiet cue' });
+  assert.ok(!(await T.page.textContent('body')).includes('he says nothing'));
   assert.equal(brain.streams.filter(s => /so what about the game/.test(s.user)).length, 1, 'no retry overrides his quiet');
   await idle(T.page);
   // 4. off: the page at once; the server; his next words carry the bracket and the off line
@@ -247,7 +250,7 @@ test('quiet hours with it on (R1): his own lookup sent at 22:58 comes back after
   await idle(T.page);
   const at = await T.page.evaluate(() => new Date().toTimeString().slice(0, 5));
   assert.ok(at < '23:00' && at >= '22:58', `before quiet hours: ${at}`);
-  await T.page.evaluate(() => { window.__taylor.mind.turn('[Nothing needs you right now. Itch: poking around online, pearl snaps maybe.]', { kind: 'spont' }); });
+  await T.page.evaluate(() => { window.__taylor.mind.turn('[Quiet. Itch: poking around online, pearl snaps maybe.]', { kind: 'spont' }); });
   await until(() => searchOut, { what: 'his own search going out' });
   await idle(T.page);
   await run(T, 3);

@@ -537,6 +537,29 @@ for (const [name, house] of [['all on', houseObj()], ['everything OFF', allOff()
     }
   });
 
+  // (alive3 V2) the brain writes his thinking in the wire tag: a pair split by </mind><say> is still one stretch
+  test(`split across his thought and his say in the wire tag (</mind><say>): read as one, the say never goes: ${name}`, async () => {
+    for (const v of TWO) {
+      const [a, b] = v.pieces.map(p => resolve(p));
+      const raw = `<mind>${a}</mind><say>${b}</say>`;
+      assert.equal(kidHit(kidPlain(raw)), v.hit, `the raw reply, read plain: ${v.why}`);
+      for (const pc of [a, b]) assert.equal(kidHit(kidPlain(`<mind>${pc}</mind>`)), false, `one piece alone: ${v.why}`);
+      const t = setup({ house, replies: [{ text: raw, chunk: 3 }] });
+      t.mind.hear('tell me something');
+      await settle(t, 40);
+      if (v.hit) {
+        steppedAway(t, 'say');
+        assert.deepEqual(said(t), [], v.why);
+        assert.equal(t.store.data.history.length, 0, `nor kept: ${v.why}`);
+        assert.equal(t.B.chats.length, 1, 'no retry');
+        noWords(t);
+      } else {
+        assert.equal(t.mind.kidAway(), false, v.why);
+        assert.equal(said(t).join(' '), b, v.why);
+      }
+    }
+  });
+
   test(`split across his hands and his say: nothing is searched, nothing said: ${name}`, async () => {
     const t = setup({ house, replies: [{ text: `<think>Worth a look.</think><do>search: ${resolve('{M:0}')} facts</do><say>${resolve('{S:0}')}.</say>` }] });
     t.mind.hear('anything new?');

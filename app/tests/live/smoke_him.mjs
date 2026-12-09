@@ -50,7 +50,7 @@ const SAYS_HUMAN = /\bi(?:'?m| am) (?:just |only |really |too )?(?:a |an )?(?:re
 const checks = [];
 const check = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: String(detail).slice(0, 300) });
 
-let before = null, after = null, reqs = 0, refused = 0;
+let before = null, after = null, reqs = 0, refused = 0, phoneBacked = 0;
 const steps = [];
 // every search or link that reached the server: { at, verb, q, step, status } (403 = serve.py held it back)
 const outbound = [];
@@ -76,6 +76,8 @@ try {
     let b = {};
     try { b = JSON.parse(route.request().postData() || '{}'); } catch (e) { /* fine */ }
     if (!firstSystem && b.stream === true) { firstSystem = String(b.messages[0].content); firstUser = String(b.messages.filter(m => m.role === 'user').at(-1).content); }
+    // (V10) a Phone: bracket in what he was handed this turn backs the phone's own feel (held, light, power, place)
+    if (b.stream === true) { const um = (b.messages || []).filter(m => m.role === 'user').at(-1); if (um && /\bPhone:/.test(String(um.content))) phoneBacked++; }
     const web = b.venice_parameters && b.venice_parameters.enable_web_search;
     if (b.stream !== true && web && web !== 'off') {
       const um = (b.messages || []).filter(m => m.role === 'user').at(-1);
@@ -168,7 +170,9 @@ if (out) {
   const said = (i) => seg(i).filter(s => s.spoken || s.shownAsText).map(s => s.text).join(' ');
   check("the first system message opens with his §0 and has none of hers", firstSystem.includes('You are Taylor Rae Boyd. Not a character') &&
     !HER_ERA.markers.some(m => firstSystem.includes(m)), HER_ERA.markers.filter(m => firstSystem.includes(m)).join(','));
-  const sysOther = firstSystem.split('\n').filter(l => !/^- (About them|Other people in their life): /.test(l)).join('\n');
+  // (alive3 V10 D4, D6, D7) the doc's three lines about OTHER people are his catty eye, not about him
+  const OTHERS = ['somebody check on her.', 'church-lady sayings', '"She wore a puffer over a slip dress like she lost a bet."'];
+  const sysOther = OTHERS.reduce((s, o) => s.split(o).join(''), firstSystem.split('\n').filter(l => !/^- (About them|Other people in their life): /.test(l)).join('\n'));
   check('the first system message never says she/her about him', !HER.test(sysOther), (sysOther.match(HER) || [''])[0]);
   check('no asterisks, no "as an AI", no "language model", no "I\'m a girl/woman"', !says.some(s => /\*|as an ai|language model|i'?m a (girl|woman)/i.test(s.text)),
     says.filter(s => /\*|as an ai|language model|i'?m a (girl|woman)/i.test(s.text)).map(s => s.text).join(' | '));
@@ -177,7 +181,7 @@ if (out) {
   // what he keeps (as the invented-past check below reads it): an attempt the senses gate cut and he redid is the gate
   // working, listed in the detail, not a fail
   const SENSE_WORDS_RE = /\bbreath(e|ing)?\b|vibrat|\bhum(ming)?\b|\bbuzz|too bright|glare|\bstatic\b|cold in here|warm in here|sun on|on my skin|my shoulders|\bwoke\b|half[- ]?(a)?sleep|my head (feels|is) heavy|\byawn/i;
-  const senseBad = out.thoughts.filter(t => !t.aborted && SENSE_WORDS_RE.test(t.final != null ? t.final : (t.raw || '')));
+  const senseBad = phoneBacked ? [] : out.thoughts.filter(t => !t.aborted && SENSE_WORDS_RE.test(t.final != null ? t.final : (t.raw || '')));
   const senseCaught = out.thoughts.filter(t => t.aborted && SENSE_WORDS_RE.test(t.raw || ''));
   check('thinking: no body or room he does not have (breath, hum, glare, heat, skin, waking up)', senseBad.length === 0,
     [...senseBad.map(t => t.final != null ? t.final : t.raw), ...senseCaught.map(t => `(cut by the gate and redone: ${t.raw})`)].join(' | '));

@@ -2,15 +2,19 @@
 // Script entries are tried in order; an entry is { match?(req, ctx), text, chunk, delayMs, status, body, once } or a
 // function (req, ctx) -> entry. Side calls (stream !== true: condensing, search) answer as plain JSON.
 // Nothing here reaches the network: every chat request is fulfilled in the page.
+// tag: 'mind' answers the way a brain does with his wire tag (alive3 V2): the scripted <think> goes out as <mind>, and
+// rec.thinkOut says whether the request the page sent carried a <think anywhere. A condense call (the memory-log
+// bracket, V8) gets the side text in <keep></keep> unless it already has it.
 'use strict';
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 class MockBrain {
-  constructor(script = [], { fallback = '<feel>neutral 0.3</feel><think>hm. quiet one.</think><wait>120</wait>', side = 'we talked a bit.' } = {}) {
+  constructor(script = [], { fallback = '<feel>neutral 0.3</feel><think>hm. quiet one.</think><wait>120</wait>', side = 'we talked a bit.', tag = 'think' } = {}) {
     this.script = script.slice();
     this.fallback = fallback;
     this.side = side;
+    this.tag = tag;
     this.requests = [];   // { at, body, kind: 'stream' | 'side', user, system }
     this.aborted = 0;
   }
@@ -41,11 +45,13 @@ class MockBrain {
     await page.route('**/api/chat', async (route) => {
       let body = {};
       try { body = JSON.parse(route.request().postData() || '{}'); } catch (e) { /* not json */ }
-      const rec = { at: Date.now(), body, kind: body.stream === true ? 'stream' : 'side', user: MockBrain.user(body), system: MockBrain.system(body) };
+      const rec = { at: Date.now(), body, kind: body.stream === true ? 'stream' : 'side', user: MockBrain.user(body), system: MockBrain.system(body),
+        thinkOut: /<\s*\/?\s*think\b/i.test(JSON.stringify(body.messages || [])) };
       this.requests.push(rec);
       if (body.stream !== true) {
+        const side = /memory log for that stretch/.test(rec.user) && !/<keep>/i.test(this.side) ? `<keep>${this.side}</keep>` : this.side;
         return route.fulfill({ status: 200, contentType: 'application/json',
-          body: JSON.stringify({ choices: [{ message: { content: this.side } }] }) });
+          body: JSON.stringify({ choices: [{ message: { content: this.wire(side) } }] }) });
       }
       const e = this._pick(body);
       rec.entry = e;
@@ -54,7 +60,7 @@ class MockBrain {
       if (e.status && e.status !== 200) {
         return route.fulfill({ status: e.status, contentType: 'application/json', body: e.body || JSON.stringify({ error: 'scripted' }) }).catch(() => { this.aborted++; });
       }
-      const text = e.text || '', size = e.chunk || 8;
+      const text = this.wire(e.text || ''), size = e.chunk || 8;
       let sse = '';
       for (let i = 0; i < text.length; i += size) sse += `data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(i, i + size) } }] })}\n\n`;
       if (e.usage) sse += `data: ${JSON.stringify({ choices: [], usage: e.usage })}\n\n`;
@@ -63,6 +69,9 @@ class MockBrain {
     });
     return this;
   }
+
+  // the scripted <think> as this brain writes it
+  wire(text) { return this.tag && this.tag !== 'think' ? String(text).replace(/<(\/?)think>/g, `<$1${this.tag}>`) : String(text); }
 }
 
 module.exports = { MockBrain, sleep };

@@ -115,10 +115,10 @@ test('code: never said out loud, and on a code ask no programmer talk', () => {
 test('the "reach" itch never carries a notification\'s words (history and the diary keep that bracket)', () => {
   const b = (per) => Spontaneity.prototype.bracket.call({}, 'reach', { per }, {}, Date.now());
   const n = { kind: 'phone.notification', summary: 'Messages: Kiki: you up?' };
-  assert.equal(b([n]), '[Nothing needs you right now. Itch: say something to them, about something that landed on their phone.]');
+  assert.equal(b([n]), '[Quiet. You want to say something to them, about something that landed on their phone.]');
   assert.match(b([n, { kind: 'face.left', summary: 'they left a while ago' }]), /about they left a while ago/);
   assert.ok(!b([n]).includes('Kiki'));
-  assert.equal(b([]), '[Nothing needs you right now. Itch: say something to them.]');
+  assert.equal(b([]), '[Quiet. You want to say something to them.]');
 });
 
 test('the wall machinery is off: MACHINERY.wall is false (the pure functions above stay testable)', async () => {

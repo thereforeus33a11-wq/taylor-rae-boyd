@@ -60,12 +60,13 @@ test('three hours of a quiet afternoon: under the caps, itch brackets, idle beat
   assert.equal(itchReqs.length, asked.length, 'one request per itch, none for body-only beats');
   assert.ok(reqs.length >= 1, 'he did something on his own');
   assert.ok(reqs.length <= 3 * BUDGET.spontPerHour, `${reqs.length} own turns in three hours`);
-  for (const r of reqs) assert.match(r.user, /\[(?:Nothing|Itch|Something at the edge|New in your body)/, r.user.slice(0, 300));
+  for (const r of reqs) assert.match(r.user, /\[(?:Quiet|Itch|You want|The want's|It's been|Your memory log|Something at the edge|New in your body|New on you)/, r.user.slice(0, 300));
   for (const r of reqs) {
     assert.doesNotMatch(r.user, /project|big question|finishing school/i, 'the project itch is retired');
     assert.doesNotMatch(r.user, /check a price you're holding/, 'no ledger itch without an open position');
   }
-  assert.ok(reqs.some(r => /Itch/.test(r.user)), 'itch brackets present');
+  // (verify fix) an itch is worded as his own want now, with no "Itch:" label
+  assert.ok(reqs.some(r => /\[(?:Quiet\. )?You want|\[The want's|and you want/.test(r.user)), 'itch brackets present');
   // the caps hold on her clock: no rolling hour holds more own turns than the alone cap allows
   const ownAt = asked.map(e => Date.parse(e.at));
   for (const t of ownAt) {

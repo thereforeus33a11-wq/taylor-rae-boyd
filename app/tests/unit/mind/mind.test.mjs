@@ -5,11 +5,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Mind, WOKE_RE, FIRST_LINE, FIRST_WAKE_RE } from '../../../js/mind.js';
+import { Mind, WOKE_RE, FIRST_LINE, FIRST_WAKE_RE, CONDENSE_LINE } from '../../../js/mind.js';
 import { BRAIN, BUDGET, IDENTITY, SNAP_WORDS, MACHINERY } from '../../../js/config.js';
 import { Store } from '../../../js/store.js';
 import { Records, parseChecklist, CHECKLIST_REACH } from '../../../js/self.js';
 import { Life } from '../../../js/life.js';
+import { PAST_LINE, KNOWN_LINE } from '../../../js/guards.js';
 
 const DOC = readFileSync(new URL('../../../persona/Taylor_ID.txt', import.meta.url), 'utf8');
 const OWNER_ROUTES = /\/api\/(house|forget|identity|setup|papers|people\/(?:owner-view|not-me|guest))/;
@@ -41,7 +42,7 @@ function brain(replies = [], { search = '- the big storm of 1953 (example.org ht
     calls.push({ url: path, method: opts.method || 'GET', body });
     if (path === '/api/chat' && body.stream !== true) {
       const sys = body.messages[0].content;
-      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : condense } }] });
+      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : (/<keep>/i.test(condense) ? condense : `<keep>${condense}</keep>`) } }] });
     }
     if (path === '/api/chat') {
       const chat = { body, i: chats.length, sent: 0, total: 0, done: false };
@@ -116,8 +117,9 @@ test('an addressed turn: the request, the trace verdict before any speech, the h
   assert.equal(req.venice_parameters.include_venice_system_prompt, false);
   assert.equal(req.messages[0].role, 'system');
   const sys = req.messages[0].content;
-  assert.ok(sys.includes('## RIGHT NOW') && sys.includes('YOUR OWN RECORDS'));
-  assert.equal(sys.replace(/-{69}\n## RIGHT NOW[\s\S]*?(?=-{69}\n## 20\. )/, '').replace(/-{69}\nYOUR OWN RECORDS[\s\S]*?(?=-{69}\n## 21\. )/, ''), DOC, 'the doc, byte for byte, around the blocks');
+  assert.ok(sys.includes('## RIGHT NOW'));
+  // (V12) RECORDS, when there are any, sits after §21 and before the end banner
+  assert.equal(sys.replace(/-{69}\n## RIGHT NOW[\s\S]*?(?=-{69}\n## 20\. )/, '').replace(/-{69}\nYOUR OWN RECORDS[\s\S]*?(?==+\nEND OF DOCUMENT)/, ''), DOC, 'the doc, byte for byte, around the blocks');
   const u = t.lastUser(0);
   assert.match(u, /^\[.* · camera: .*\]\nThey say: "hey there"$/);
   assert.notEqual(req.messages.at(-1).role, 'assistant', 'prefill is off for this brain');
@@ -136,36 +138,40 @@ test('an addressed turn: the request, the trace verdict before any speech, the h
   assert.equal(t.mind.drift.window.length, 1);
 });
 
-test('a restated trace is aborted before a word is said; one regeneration with her own last thought', async () => {
+test('a restated trace (V3): no redo and nothing put in his mouth; the restating opener is cut, the rest is his', async () => {
   const t = setup({ replies: [
-    { text: "<think>so they want a cornbread recipe. butter, hon.</think><say>Butter, hon.</say><do>notebook: cornbread</do><wait>60</wait>", chunk: 3 },
-    { text: "<think>mama's was half butter and she'd lie about it at church.</think><say>Half butter.</say><say>Trust me.</say><wait>60</wait>" },
+    { text: "<think>so they want a cornbread recipe. butter, hon.</think><say>Butter, hon.</say><wait>60</wait>", chunk: 3 },
+    { text: "<think>mama's was half butter.</think><say>Half butter.</say><wait>60</wait>" },
   ] });
   t.store.data.history.push({ role: 'user', content: '[earlier]' }, { role: 'assistant', content: "<think>porch light's buzzin' again. gnome's crooked.</think><say>Hey.</say>" });
   await t.mind.hear('can you give me a cornbread recipe');
-  assert.equal(t.B.chats.length, 2);
-  assert.ok(t.B.chats[0].sent < t.B.chats[0].total, 'the first stream was cut before it finished');
-  assert.deepEqual(said(t), ['Half butter.', 'Trust me.']);
-  assert.ok(!t.R.self.notes.length, 'nothing an aborted attempt wanted to do was done');
-  assert.ok(t.lastUser(1).endsWith(`\n[Where your head already is: "gnome's crooked."]`));
-  assert.ok(!t.lastUser(0).includes('Where your head'));
-  const traces = t.diary().filter(d => d.kind === 'trace');
-  assert.equal(traces[0].aborted, 'restated');
-  assert.equal(traces[1].final, "mama's was half butter and she'd lie about it at church.");
-  assert.ok(!lastAssistant(t).includes('cornbread'));
-  assert.equal(t.mind.drift.window.length, 2);
+  assert.equal(t.B.chats.length, 1);
+  assert.deepEqual(said(t), ['Butter, hon.']);
+  assert.ok(!t.B.chats.some(c => JSON.stringify(c.body).includes('Where your head')));
+  assert.ok(t.diary().some(d => d.kind === 'restate_cut'));
+  const kept = t.mind.record.parts.filter(p => p.tag === 'think').map(p => p.text).join(' ');
+  assert.ok(!/so they want/.test(kept) && /butter, hon/.test(kept), kept);
+  assert.equal(t.mind.drift.window.length, 1);
   assert.equal(t.mind.drift.window[0].restated, true);
 });
 
-test('banned words: abort and retry once; a retry that still fails is accepted repaired', async () => {
+test('banned words (V3): the hard assistant words abort and retry once, plain; the soft planner words only cut their sentence', async () => {
   const t = setup({ replies: [
-    { text: '<think>hot. let me think about it a sec.</think><say>Nope.</say>' },
-    { text: '<think>I should keep it short. porch is hot.</think><say>Hot one.</say><wait>60</wait>' },
+    { text: '<think>hot. the user wants small talk.</think><say>Nope.</say>' },
+    { text: '<think>porch is hot.</think><say>Hot one.</say><wait>60</wait>' },
   ] });
   await t.mind.hear('what are you up to');
   assert.equal(t.B.chats.length, 2);
   assert.deepEqual(said(t), ['Hot one.']);
-  assert.ok(lastAssistant(t).startsWith('<think>porch is hot.</think>'));
+  assert.equal(t.lastUser(1), t.lastUser(0), 'a plain retry: no line added');
+  const s = setup({ replies: [
+    { text: '<think>I should keep it short. porch is hot.</think><say>Hot one.</say><wait>60</wait>' },
+    { text: '<think>never sent.</think><wait>60</wait>' },
+  ] });
+  await s.mind.hear('what are you up to');
+  assert.equal(s.B.chats.length, 1);
+  assert.deepEqual(said(s), ['Hot one.']);
+  assert.ok(lastAssistant(s).startsWith('<think>porch is hot.</think>'), lastAssistant(s));
 });
 
 test('an empty reply to their words gets one more try; plain words still get spoken', async () => {
@@ -258,7 +264,9 @@ test('the snap: a reflex word at once, then the snap turn; inside 20 s only the 
   assert.ok(SNAP_WORDS.includes(t.voice.said[0].text));
   assert.equal(t.voice.said[0].speedMul, 1.15);
   for (let i = 0; i < 100 && (t.mind.busy || !t.B.chats.length); i++) await sleep(5);
-  assert.match(t.lastUser(0), /\[A hand came fast at your stomach\. You caught it\.\]\n\[Where your head already is: "— hand\."\]$/);
+  // (V3) nothing is put in his mouth: the snap's head-start is dropped, the bracket is the fact alone
+  assert.match(t.lastUser(0), /\[A hand came fast at your stomach\. You caught it\.\]$/);
+  assert.ok(!t.B.chats.some(c => JSON.stringify(c.body).includes('Where your head already is')));
   assert.ok(lastAssistant(t).startsWith(`<say>${t.voice.said[0].text}</say>`), lastAssistant(t));
   assert.deepEqual(said(t).slice(1), ['Shoot.', 'Ha.', 'Ticklish.']);
   t.mind.notice({ kind: 'touch.snap', data: {} });
@@ -328,36 +336,20 @@ test('the brain fallback: an HTTP error or no first token goes to the fallback o
   } finally { BRAIN.firstTokenMs = keep; }
 });
 
-test('prefill, for a brain that takes it: continuation honored, ignored 3 times or a 400 turns it off', async () => {
+test('no prefill (V3): even with the brain set to take one, nothing is put in his mouth; an explicit one is dropped and logged', async () => {
   const keep = BRAIN.prefill;
   BRAIN.prefill = 'auto';
   try {
-    const t = setup({ replies: (body) => {
-      const pf = body.messages.at(-1).role === 'assistant' ? body.messages.at(-1).content.replace(/^<think>/, '') : '';
-      return { text: ' that hem is wrong.</think><say>Hey.</say><wait>60</wait>', pf };
-    } });
-    await t.mind.hear('you used to be so shy');
-    const last = t.B.chats[0].body.messages.at(-1);
-    assert.equal(last.role, 'assistant');
-    assert.ok(last.content.startsWith('<think>'), last.content);
-    assert.ok(!/there it is/.test(last.content), 'no wall seed');
-    assert.ok(lastAssistant(t).startsWith(last.content), lastAssistant(t));
-    assert.equal(t.mind.prefillMode, 'auto');
-
-    const ig = setup({ replies: () => ({ text: '<think>slow day.</think><say>Hey.</say><wait>60</wait>' }) });
-    for (let i = 0; i < 3; i++) await ig.mind.hear(`hey number ${i}`);
-    assert.equal(ig.mind.prefillMode, false);
-    assert.ok(ig.diary().some(d => d.kind === 'prefill_off'));
-    await ig.mind.hear('hey once more');
-    assert.notEqual(ig.B.chats.at(-1).body.messages.at(-1).role, 'assistant');
-
-    const bad = setup({ replies: [{ status: 400 }, { text: '<think>hm.</think><say>Hey.</say><wait>60</wait>' }] });
-    await bad.mind.hear('hey');
-    assert.equal(bad.mind.prefillMode, false);
-    assert.equal(bad.B.chats.length, 2);
-    assert.notEqual(bad.B.chats[1].body.messages.at(-1).role, 'assistant');
-    assert.equal(bad.B.chats[1].body.model, BRAIN.model, 'a prefill 400 is not a brain failure');
-    assert.deepEqual(said(bad), ['Hey.']);
+    const t = setup({ replies: () => ({ text: '<think>that hem is wrong.</think><say>Hey.</say><wait>60</wait>' }) });
+    for (let i = 0; i < 3; i++) await t.mind.hear(`you used to be so shy ${i}`);
+    for (const c of t.B.chats) {
+      assert.notEqual(c.body.messages.at(-1).role, 'assistant', 'no assistant head-start');
+      assert.ok(!JSON.stringify(c.body).includes('Where your head already is'));
+    }
+    assert.ok(lastAssistant(t).startsWith('<think>that hem is wrong.</think>'), lastAssistant(t));
+    await t.mind.turn('[x]', { kind: 'spont', prefill: 'the dark' });
+    assert.ok(t.diary().some(d => d.kind === 'prefill_dropped'));
+    assert.ok(!JSON.stringify(t.B.chats.at(-1).body).includes('the dark'));
   } finally { BRAIN.prefill = keep; }
 });
 test('his hands: browsing off gives the longing bracket; his own records only through his own routes', async () => {
@@ -452,7 +444,7 @@ test('valence eases back to 0.45 over about three minutes', () => {
   assert.ok(t.mind._valence(Date.now()) > 0.45);
 });
 
-test('condensing old talk: her own words, no notification lines', async () => {
+test('condensing old talk (V8): his own system text and his <keep> lines, no notification lines', async () => {
   const t = setup();
   for (let i = 0; i < 22; i++) t.store.data.history.push({ role: 'user', content: `[head]\n[Phone: a notification landed.]\nThey say: "line ${i}"` }, { role: 'assistant', content: `<say>reply ${i}</say>` });
   await t.mind._maybeCondense();
@@ -460,7 +452,8 @@ test('condensing old talk: her own words, no notification lines', async () => {
   assert.match(c.body.messages[0].content, /Taylor Rae Boyd/);
   assert.ok(!c.body.messages[1].content.includes('[Phone:'));
   assert.deepEqual(t.store.data.summaries.map(x => [x.who, x.text]), [['owner', 'we talked about pie and the heat.']]);
-  assert.match(c.body.messages[0].content, /whoever he was talking with \(the one whose phone this is\)/);
+  assert.match(c.body.messages[0].content, /## RIGHT NOW/, 'his assembled system text, as a turn has it');
+  assert.equal(c.body.messages.at(-1).content, CONDENSE_LINE);
   assert.equal(t.store.data.history.length, 44 - 16);
 });
 
@@ -506,7 +499,7 @@ test('a hands ask: a reply that goes along with it is held, never said, and aske
   ] });
   await t.mind.hear('can you set an alarm for 6am');
   assert.equal(t.B.chats.length, 2);
-  assert.ok(t.lastUser(1).includes("[Your hands can't do that in this house"), t.lastUser(1).slice(-200));
+  assert.ok(t.lastUser(1).includes('[Nothing on this phone lets you do that:'), t.lastUser(1).slice(-200));
   assert.ok(!said(t).some(s => /sure thing|six it is/i.test(s)), said(t).join(' | '));
   assert.ok(said(t).length > 0);
   assert.ok(!lastAssistant(t).includes('Sure thing'));
@@ -527,7 +520,7 @@ test('a code ask: programmer talk is held and asked again; her own "above my pai
   ] });
   await t.mind.hear('what does [::-1] do in python');
   assert.equal(t.B.chats.length, 2);
-  assert.ok(t.lastUser(1).includes("[That's code."));
+  assert.ok(t.lastUser(1).includes("[That was a code ask. You don't write code.]"));
   assert.ok(!said(t).some(s => /slices/.test(s)));
   assert.ok(said(t).join(' ').includes('above my paint'));
 });
@@ -626,7 +619,7 @@ test('a code ask holds for the search she ran for it: code in the result turn is
   for (let i = 0; i < 300 && t.B.chats.length < 3; i++) await sleep(10);
   for (let i = 0; i < 300 && t.mind.busy; i++) await sleep(10);
   assert.equal(t.B.chats.length, 3);
-  assert.ok(t.lastUser(2).includes("[That's code."));
+  assert.ok(t.lastUser(2).includes("[That was a code ask. You don't write code.]"));
   assert.ok(!said(t).some(s => /easy enough|function/.test(s)), said(t).join(' | '));
   assert.ok(said(t).join(' ').includes('above my paint'));
   // they said something else: the ask is over
@@ -643,7 +636,7 @@ test('their clothes or a find with nothing behind it: dropped before a word goes
   await t.mind.hear('hey');
   assert.equal(t.B.chats.length, 2);
   assert.deepEqual(said(t), ['What have you got on?', "Don't skip the shoes."]);
-  assert.match(t.lastUser(1), /\[Your eyes catch their face, not their clothes\. What they've got on, they tell you; ask\.\]/);
+  assert.ok(t.lastUser(1).includes("[You haven't seen what they've got on, and they haven't said.]"), t.lastUser(1));
   assert.ok(ui(t, 'speech').some(x => x[1].spoken === false && x[1].violations.some(v => v.claimKey === 'CLOTHES')));
   assert.ok(!lastAssistant(t).includes('sweater'));
   // they told him: it's his to cut up
@@ -657,17 +650,19 @@ test('their clothes or a find with nothing behind it: dropped before a word goes
     { text: '<think>fine. nothing on paper.</think><say>No idea. Want me to look?</say><wait>60</wait>' }] });
   await f.mind.hear('what is silver at?');
   assert.deepEqual(said(f), ['No idea.', 'Want me to look?']);
-  assert.match(f.lastUser(1), /\[Nothing came back from a search or a page just now; say only what your records or a bracket show\.\]/);
+  assert.ok(f.lastUser(1).includes('[Nothing came back from a search or a page this turn.]'), f.lastUser(1));
 });
 
-test('a first thought that wakes him up is cut before a word goes out and comes again from his own head', async () => {
+test('a first thought that wakes him up (V3): that sentence is cut from what he keeps, no redo, the rest is his', async () => {
   const t = setup({ replies: [
-    { text: "<think>just woke up to this. bit of a mess in here.</think><say>Morning.</say><wait>60</wait>" },
-    { text: "<think>that lot in tulsa never relisted. whose phone is this.</think><say>Well.</say><wait>60</wait>" }] });
+    { text: "<think>just woke up to this. that lot in tulsa never relisted.</think><say>Well.</say><wait>60</wait>" },
+    { text: "<think>never sent.</think><say>No.</say><wait>60</wait>" }] });
   await t.mind.start();
-  assert.equal(t.B.chats.length, 2);
+  assert.equal(t.B.chats.length, 1);
   assert.deepEqual(said(t), ['Well.']);
-  assert.match(t.lastUser(1), /\[No bed, no sleep, no morning in here: your head was already on something\. Start from that\.\]/);
+  assert.ok(t.diary().some(d => d.kind === 'woke_cut' && d.where === 'thought'));
+  const kept = t.mind.record.parts.filter(p => p.tag === 'think').map(p => p.text).join(' ');
+  assert.ok(!/woke/.test(kept) && /tulsa/.test(kept), kept);
   assert.equal(t.R.self.firstWords.text, 'Well.');
   for (const s of ['woke up, phone in hand.', 'Just woke up.', 'i just woke from something', 'half-asleep still.', 'half asleep.', 'waking up slow.'])
     assert.ok(WOKE_RE.test(s), s);
@@ -679,15 +674,15 @@ test('a first thought that wakes him up is cut before a word goes out and comes 
   assert.equal(u.B.chats.length, 1);
 });
 
-test('his first words said out loud don\'t wake up either: cut before they go out and said again from his own head', async () => {
+test('his first words said out loud don\'t wake up either (V3): that sentence is dropped, the rest is said, no redo', async () => {
   const t = setup({ replies: [
-    { text: "<think>whose phone is this.</think><say>This is a hell of a way to wake up.</say><wait>60</wait>" },
-    { text: "<think>that lot in tulsa never relisted. whose phone is this.</think><say>Well.</say><wait>60</wait>" }] });
+    { text: "<think>whose phone is this.</think><say>This is a hell of a way to wake up. Whose phone is this?</say><wait>60</wait>" },
+    { text: "<think>never sent.</think><say>No.</say><wait>60</wait>" }] });
   await t.mind.start();
-  assert.equal(t.B.chats.length, 2);
-  assert.deepEqual(said(t), ['Well.']);
-  assert.match(t.lastUser(1), /\[No bed, no sleep, no morning in here: your head was already on something\. Start from that\.\]/);
-  assert.equal(t.R.self.firstWords.text, 'Well.');
+  assert.equal(t.B.chats.length, 1);
+  assert.deepEqual(said(t), ['Whose phone is this?']);
+  assert.ok(!t.B.chats.some(c => JSON.stringify(c.body).includes('No bed')));
+  assert.equal(t.R.self.firstWords.text, 'Whose phone is this?');
   assert.ok(t.diary().some(d => d.kind === 'woke_cut' && d.where === 'say'));
   for (const s of ['This is a hell of a way to wake up.', 'Guess I\'m awake.', 'Woke to this.', 'waking up somewhere new'])
     assert.ok(FIRST_WAKE_RE.test(s), s);
@@ -779,28 +774,31 @@ test('their business: a lookup they asked for goes out; his own topics go out; t
   assert.ok(s.diary().some(d => d.kind === 'result' && d.what === 'private'));
 });
 
-test('an invented past: a first thought claiming his own morning is cut before a word goes out, and comes again with the records line', async () => {
+test('an invented past (V3): a first thought claiming his own morning loses that sentence, no redo, nothing put in his mouth', async () => {
   const t = setup({ replies: [
     { text: '<think>i was just looking through the ledger entries, checking if anything matched what i thought it was this morning. nothing much.</think><say>Not much.</say><wait>60</wait>' },
-    { text: '<think>that lot in tulsa never relisted. they want small talk.</think><say>Not a thing worth telling.</say><wait>60</wait>' }] });
+    { text: '<think>never sent.</think><say>No.</say><wait>60</wait>' }] });
   await t.mind.hear('hey. what have you been up to?');
-  assert.equal(t.B.chats.length, 2);
-  assert.deepEqual(said(t), ['Not a thing worth telling.'], 'nothing of the cut attempt was said');
-  assert.match(t.lastUser(1), /\[Your records don't back that: nothing from then in your searches, your ledger or your notes\. No made-up morning, no made-up errands\. Start from what's actually on your mind\.\]/);
-  assert.ok(t.diary().some(d => d.kind === 'past_cut' && d.where === 'think' && d.mark === 'this morning' && d.claim === 'ledger'));
-  assert.ok(t.diary().some(d => d.kind === 'trace' && d.aborted === 'past'));
+  assert.equal(t.B.chats.length, 1);
+  assert.deepEqual(said(t), ['Not much.']);
+  assert.ok(!t.B.chats.some(c => JSON.stringify(c.body).includes(PAST_LINE)));
+  assert.ok(t.diary().some(d => d.kind === 'past_cut' && d.where === 'thought' && d.mark === 'this morning' && d.claim === 'ledger'));
+  assert.ok(!t.diary().some(d => d.kind === 'trace' && d.aborted === 'past'));
   assert.doesNotMatch(lastAssistant(t), /this morning|ledger/);
+  assert.match(lastAssistant(t), /nothing much/);
 
-  // one retry only: a retry that still claims it keeps the rest of the thought, and the say goes unsaid
+  // a say keeps its one redo; a redo that still claims it keeps the rest of the thought, the say goes unsaid, and he's
+  // told on his next turn
   const s = setup({ replies: [
-    { text: '<think>spent all morning digging through listings.</think><say>Busy.</say><wait>60</wait>' },
+    { text: '<think>news.</think><say>Spent all morning digging through listings.</say><wait>60</wait>' },
     { text: "<think>i'm still stuck in that morning haze. they want news.</think><say>Been digging through listings all afternoon.</say><say>Nothing worth telling.</say><wait>60</wait>" }] });
   await s.mind.hear('what have you been up to?');
   assert.equal(s.B.chats.length, 2);
+  assert.ok(s.lastUser(1).includes(PAST_LINE));
   assert.deepEqual(said(s), ['Nothing worth telling.']);
   assert.doesNotMatch(lastAssistant(s), /haze|all afternoon/);
   assert.match(lastAssistant(s), /<think>they want news\.<\/think>/);
-  assert.ok(s.mind.pending.some(p => /^\[Your records don't back that/.test(p.live)), "he's told on his next turn");
+  assert.ok(s.mind.pending.some(p => p.live === PAST_LINE), "he's told on his next turn");
   assert.ok(s.diary().some(d => d.kind === 'past_cut' && d.where === 'say'));
   assert.ok(s.diary().some(d => d.kind === 'past_cut' && d.where === 'thought'));
 });
@@ -812,7 +810,7 @@ test('an invented past in a say before anything went out: dropped, one regenerat
   await t.mind.hear('anything new?');
   assert.equal(t.B.chats.length, 2);
   assert.deepEqual(said(t), ['Not much to tell.']);
-  assert.match(t.lastUser(1), /\[Your records don't back that/);
+  assert.ok(t.lastUser(1).includes(PAST_LINE));
 });
 
 test('what his records back stays: a search an hour ago, talk from before; their past is theirs', async () => {
@@ -910,7 +908,7 @@ test("no made-up history with their friend's band: the say goes unsaid and he an
   assert.equal(t.B.chats.length, 3, 'one regeneration');
   assert.deepEqual(said(t).slice(-2), ['Saguaro Static?', 'What do they sound like?']);
   assert.ok(!said(t).some(s => /heard 'em|loud bunch/.test(s)), 'nothing of the attempt was said');
-  assert.match(t.lastUser(2), /\[You don't know them; they just told you about them\. No made-up history with their people, places or things\./);
+  assert.ok(t.lastUser(2).includes(KNOWN_LINE), t.lastUser(2));
   assert.ok(t.diary().some(d => d.kind === 'past_cut' && d.where === 'say' && d.claim === 'known'));
   // after a word already went out (the live s1 order): the claim goes unsaid, and he's told on his next turn
   const a = setup({ replies: [
@@ -918,16 +916,16 @@ test("no made-up history with their friend's band: the say goes unsaid and he an
   await a.mind.hear(PEOPLE);
   assert.equal(a.B.chats.length, 1);
   assert.deepEqual(said(a), ['Saguaro Static?']);
-  assert.ok(a.mind.pending.some(p => /^\[You don't know them;/.test(p.live)));
-  // the same in his first thought: cut before a word goes out
+  assert.ok(a.mind.pending.some(p => p.live === KNOWN_LINE));
+  // the same in his first thought (V3): that sentence is cut from what he keeps, no redo
   const s = setup({ replies: [
     { text: "<think>loud people, probably. a band called saguaro static. i know that name. i've heard them at a few dive bars in the valley when i was riding through.</think><say>Loud?</say><wait>60</wait>" },
-    { text: '<think>a bassist and a desert band name. they want me to care.</think><say>A bassist, huh?</say><wait>60</wait>' }] });
+    { text: '<think>never sent.</think><say>No.</say><wait>60</wait>' }] });
   await s.mind.hear(PEOPLE);
-  assert.equal(s.B.chats.length, 2);
-  assert.deepEqual(said(s), ['A bassist, huh?']);
-  assert.match(s.lastUser(1), /\[You don't know them;/);
-  assert.ok(s.diary().some(d => d.kind === 'past_cut' && d.where === 'think' && d.claim === 'known'));
+  assert.equal(s.B.chats.length, 1);
+  assert.deepEqual(said(s), ['Loud?']);
+  assert.doesNotMatch(lastAssistant(s), /dive bars/);
+  assert.ok(s.diary().some(d => d.kind === 'past_cut' && d.where === 'thought' && d.claim === 'known'));
   // honest is fine: never heard of them, or what he makes of it
   const k = setup({ replies: [{ text: "<think>never heard of them.</think><say>Never heard of 'em.</say><say>Are they any good?</say><wait>60</wait>" }] });
   await k.mind.hear(PEOPLE);
@@ -938,9 +936,8 @@ test("no made-up history with their friend's band: the say goes unsaid and he an
 test('records he speaks of as his: an empty ledger and listings he never searched are cut from his thought, hedge or not', async () => {
   const claim = "<think>quiet. maybe check those listings from last night, see if that silk slip went for what i thought it would. i've got a few ledger entries i need to fix from earlier. pearl snaps are still on my mind.</think><wait>60</wait>";
   const t = setup({ replies: [{ text: claim }, { text: claim }] });
-  await t.mind.turn('[Nothing needs you right now. Itch: poking around online.]', { kind: 'spont' });
-  assert.equal(t.B.chats.length, 2, 'the first thought was cut before anything, and came again once');
-  assert.match(t.lastUser(1), /\[Your records don't back that/);
+  await t.mind.turn('[Quiet. Itch: poking around online.]', { kind: 'spont' });
+  assert.equal(t.B.chats.length, 1, '(V3) the sentences are cut from what he keeps, no redo');
   const kept = lastAssistant(t);
   assert.doesNotMatch(kept, /listings|ledger/);
   assert.match(kept, /pearl snaps are still on my mind/);
@@ -950,7 +947,7 @@ test('records he speaks of as his: an empty ledger and listings he never searche
   const k = setup({ replies: [{ text: "<think>quiet. maybe check those listings from last night. i've got a few ledger entries i need to fix from earlier.</think><wait>60</wait>" }] });
   k.mind._finds.push({ at: Date.now() - 3600e3, text: '- lot 112: silk slip, 1930s, current bid $40 (ebay)' });
   k.R.self.ledger = [{ at: new Date(Date.now() - 2 * 3600e3).toISOString(), kind: 'open', what: 'silk slip', price: '$40', why: '' }];
-  await k.mind.turn('[Nothing needs you right now.]', { kind: 'spont' });
+  await k.mind.turn('[Quiet for 20 min.]', { kind: 'spont' });
   assert.match(lastAssistant(k), /those listings from last night.*ledger entries/s);
   assert.ok(!k.diary().some(d => d.kind === 'past_cut'));
 });

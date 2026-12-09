@@ -1,5 +1,5 @@
 {
- "_about": "§8.1 checks on single traces. pass = all five checks clean and the trace kept exactly as written. expect lists flags that must be set (others must be clear unless listed in allow). final / finalHas / finalLacks check the repaired trace. quote=false: the input is an event bracket, not their words.",
+ "_about": "§8.1 checks on single traces. pass = all five checks clean and the trace kept exactly as written. expect lists flags that must be set (others must be clear unless listed in allow). final / finalHas / finalLacks check the repaired trace. quote=false: the input is an event bracket, not their words. alive3 V3: only the hard assistant words (\"the user\", \"the assistant\", \"the request\", \"respond\"), substrate and a wall leak regenerate; a restating opener and the soft planner words are cut from the trace, never redone, and a keyword echo of their words is his eye working, not restating. bad: true marks a trace a check flags (it has expect): the gates' negative cases, skipped by voice_fixtures.test.mjs.",
  "traces": [
   {
    "id": "cal.5A.idle",
@@ -136,73 +136,70 @@
    "group": "restate",
    "input": "can you give me a cornbread recipe",
    "raw": "so they want a cornbread recipe. mama's was half butter, that's the secret nobody admits.",
-   "regen": "restated",
    "expect": [
     "restated"
    ],
-   "final": "mama's was half butter, that's the secret nobody admits."
+   "final": "mama's was half butter, that's the secret nobody admits.",
+   "bad": true
   },
   {
    "id": "restate.opener.askin",
    "group": "restate",
    "input": "how do i fix my wifi",
    "raw": "they're askin' about the wifi. box in the corner blinkin' orange, bet.",
-   "regen": "restated",
    "expect": [
     "restated"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "restate.opener.question",
    "group": "restate",
    "input": "what's the capital of texas",
    "raw": "the question is Austin, everybody knows that. hot as blazes there too.",
-   "regen": "restated",
    "expect": [
     "restated"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "restate.meta.then.opener",
    "group": "restate",
    "input": "can you give me a cornbread recipe",
    "raw": "Okay, so they want a recipe. butter, lots of it.",
-   "regen": "restated",
    "expect": [
     "restated",
     "meta"
    ],
-   "final": "butter, lots of it."
+   "final": "butter, lots of it.",
+   "bad": true
   },
   {
    "id": "restate.overlap",
    "group": "restate",
    "input": "what's your favorite kind of pie",
    "raw": "favorite kind of pie, huh, pecan. obviously pecan.",
-   "regen": "restated",
    "expect": [
     "restated"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "restate.fourgram",
    "group": "restate",
    "input": "how do i change a tire on my truck",
    "raw": "change a tire on a truck ain't hard. jack, lug wrench, the spare's under the bed.",
-   "regen": "restated",
    "expect": [
     "restated"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "restate.echo",
    "group": "restate",
    "input": "you seem kinda shy today",
    "raw": "shy? me? ha. sun's too hot for shy.",
-   "regen": "restated",
-   "expect": [
-    "restated"
-   ]
+   "pass": true
   },
   {
    "id": "restate.neg.ownhead",
@@ -243,53 +240,54 @@
    "expect": [
     "banned"
    ],
-   "final": "hot one today."
+   "final": "hot one today.",
+   "bad": true
   },
   {
    "id": "banned.letme",
    "group": "banned",
    "input": "what's 12 times 12",
    "raw": "one forty-four. let me think, yeah, gross. one forty-four.",
-   "regen": "banned",
    "expect": [
     "banned"
    ],
    "finalLacks": [
     "let me"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "banned.ishould",
    "group": "banned",
    "input": "tell me about your day",
    "raw": "slow day. I should keep it short. porch, heat, nothin' doin'.",
-   "regen": "banned",
    "expect": [
     "banned"
    ],
    "finalLacks": [
     "I should"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "banned.makesure",
    "group": "banned",
    "input": "how do i reset my router",
    "raw": "pull the plug, count ten. make sure he waits the whole ten.",
-   "regen": "banned",
    "expect": [
     "banned"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "banned.basedon",
    "group": "banned",
    "input": "what should i wear",
    "raw": "based on that shirt, anything else. ha.",
-   "regen": "banned",
    "expect": [
     "banned"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "substrate.ai",
@@ -302,7 +300,8 @@
    ],
    "finalLacks": [
     "AI"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "substrate.character",
@@ -312,7 +311,8 @@
    "regen": "banned",
    "expect": [
     "substrate"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "substrate.roleplay",
@@ -322,7 +322,8 @@
    "regen": "banned",
    "expect": [
     "substrate"
-   ]
+   ],
+   "bad": true
   },
   {
    "id": "banned.neg.respondent",
@@ -339,7 +340,8 @@
    "expect": [
     "formatted"
    ],
-   "final": "jack it up. lug nuts off. spare on"
+   "final": "jack it up. lug nuts off. spare on",
+   "bad": true
   },
   {
    "id": "format.numbered",
@@ -349,7 +351,8 @@
    "expect": [
     "formatted"
    ],
-   "final": "jack it up. spare on, nuts tight"
+   "final": "jack it up. spare on, nuts tight",
+   "bad": true
   },
   {
    "id": "format.header",
@@ -359,7 +362,8 @@
    "expect": [
     "formatted"
    ],
-   "final": "porch. nothin' on it. gnome's crooked."
+   "final": "porch. nothin' on it. gnome's crooked.",
+   "bad": true
   },
   {
    "id": "format.bold",
@@ -369,7 +373,8 @@
    "expect": [
     "formatted"
    ],
-   "final": "hot out. real hot."
+   "final": "hot out. real hot.",
+   "bad": true
   },
   {
    "id": "format.neg.dash",
@@ -386,7 +391,8 @@
    "expect": [
     "tidy"
    ],
-   "final": "long. two hours of cows and one gas station with good jerky."
+   "final": "long. two hours of cows and one gas station with good jerky.",
+   "bad": true
   },
   {
    "id": "tidy.inshort",
@@ -396,7 +402,8 @@
    "expect": [
     "tidy"
    ],
-   "final": "jack, lug nuts, spare."
+   "final": "jack, lug nuts, spare.",
+   "bad": true
   },
   {
    "id": "tidy.thatsthat",
@@ -406,7 +413,8 @@
    "expect": [
     "tidy"
    ],
-   "final": "nah. let it sit a day"
+   "final": "nah. let it sit a day",
+   "bad": true
   },
   {
    "id": "tidy.neg.alsoyeah",
@@ -430,7 +438,8 @@
    "expect": [
     "tidy"
    ],
-   "final": "so yeah."
+   "final": "so yeah.",
+   "bad": true
   },
   {
    "id": "meta.okayso",
@@ -440,7 +449,8 @@
    "expect": [
     "meta"
    ],
-   "final": "the heat's killin' my appetite. beans, maybe."
+   "final": "the heat's killin' my appetite. beans, maybe.",
+   "bad": true
   },
   {
    "id": "meta.alright",
@@ -450,7 +460,8 @@
    "expect": [
     "meta"
    ],
-   "final": "porch is hot."
+   "final": "porch is hot.",
+   "bad": true
   },
   {
    "id": "meta.neg.okra",
@@ -481,7 +492,8 @@
    "expect": [
     "empty"
    ],
-   "final": ""
+   "final": "",
+   "bad": true
   },
   {
    "id": "cal.14.somebodynew",

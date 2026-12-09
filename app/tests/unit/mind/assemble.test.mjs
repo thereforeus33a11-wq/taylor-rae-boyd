@@ -47,20 +47,42 @@ test('the identity file is the one on record', async () => {
   assert.ok(!DOC.startsWith('\ufeff') && !DOC.includes('\r') && !DOC.endsWith('\n'));
 });
 
-test('the verbatim parts rebuild the doc byte for byte, in the doc order with the blocks between', () => {
+test('the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)', () => {
   for (const records of [null, fullRecords(Date.UTC(2026, 11, 4, 20, 0))]) {
     const { text, parts } = build({ records });
-    assert.deepEqual(parts.map(p => p.name), ['banner', '§0-§19', 'runtime', '§20', 'records', '§21']);
+    const names = parts.map(p => p.name), hasRec = names.includes('records');
+    if (records) assert.ok(hasRec, 'records on paper: the block is there');
+    assert.deepEqual(names, ['banner', '§0-§19', 'runtime', '§20', '§21', ...(hasRec ? ['records'] : []), 'end']);
     assert.equal(parts.filter(p => p.verbatim).map(p => p.text).join(''), DOC);
     assert.equal(parts.map(p => p.text).join(''), text);
     const i0 = text.indexOf('## 0. '), i20 = text.indexOf('## 20. '), i21 = text.indexOf('## 21. ');
-    const iRt = text.indexOf('## RIGHT NOW'), iRec = text.indexOf('YOUR OWN RECORDS (in your own hand');
-    assert.ok(i0 < iRt && iRt < i20 && i20 < iRec && iRec < i21, 'order: §0-§19, runtime, §20, records, §21');
+    const iRt = text.indexOf('## RIGHT NOW'), iRec = text.indexOf('YOUR OWN RECORDS (in your own hand'), iEnd = text.lastIndexOf('END OF DOCUMENT');
+    assert.ok(i0 < iRt && iRt < i20 && i20 < i21 && i21 < iEnd, 'order: §0-§19, runtime, §20, §21, the end');
+    if (hasRec) assert.ok(i21 < iRec && iRec < iEnd, 'RECORDS after §21, before the end banner');
     const closing = DOC.slice(DOC.lastIndexOf(S.RULE + '\n## 21. '));
-    assert.ok(text.endsWith(parts[5].text) && parts[5].text === closing && parts[5].text.length === closing.length);
+    const end = parts.at(-1).text;
+    assert.equal(parts[4].text + end, closing);
+    assert.ok(text.endsWith(end) && /^=+\nEND OF DOCUMENT/.test(end));
+    // RECORDS comes after §21's last line
+    if (hasRec) assert.ok(text.indexOf(parts[4].text) + parts[4].text.length === text.indexOf(parts[5].text));
     // splitting the assembled text at the generated blocks gives the doc back exactly
-    assert.equal(text.replace(parts[2].text, '').replace(parts[4].text, ''), DOC);
+    let back = text.replace(parts[2].text, '');
+    if (hasRec) back = back.replace(parts[5].text, '');
+    assert.equal(back, DOC);
   }
+});
+
+test('(V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc', async () => {
+  const { MANIFEST_KEYS: SK } = await import('../../../js/senses.js');
+  const py = readFileSync(new URL('../../../serve.py', import.meta.url), 'utf8');
+  const m = /^MANIFEST_KEYS = \[([\s\S]*?)\]/m.exec(py);
+  const PK = [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]);
+  assert.deepEqual(SK, S.MANIFEST_KEYS);
+  assert.deepEqual(PK, S.MANIFEST_KEYS);
+  for (const a of S.MANIFEST_KEYS) for (const b of S.MANIFEST_KEYS) if (a !== b) assert.ok(!a.startsWith(b), `${a} starts with ${b}`);
+  const keys = S.parseManifest(DOC).map(it => it.key);
+  for (const k of S.MANIFEST_KEYS) assert.ok(keys.includes(k), k);
+  for (const k of ['FIT CHECK', 'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'NOTIFY']) assert.ok(keys.includes(k), k);
 });
 
 test('a doc with a missing rule line or out-of-order section refuses to assemble', () => {
@@ -93,7 +115,7 @@ test('the manifest block says exactly what the probe found', () => {
       assert.ok(line, it.key);
       assert.equal(line.slice(0, 4), man.lines[it.key].on ? '[x] ' : '[ ] ', `${it.key} ${JSON.stringify(man.lines[it.key])}`);
     }
-    assert.equal(text.split('\n').filter(l => /^\[[x ]\] /.test(l)).length, 20);
+    assert.equal(text.split('\n').filter(l => /^\[[x ]\] /.test(l)).length, 26);
     // a false line that can change says why, in the probe's words
     for (const k of ['FRONT CAM', 'CONTINUOUS MIC', 'BROWSING', 'AUDIBLE SPEECH']) {
       if (!man.lines[k].on) assert.ok(text.includes(`(${man.lines[k].why})`), k);
@@ -112,8 +134,12 @@ test('the records block stays under 9000 chars, dropping the oldest log entries 
   assert.ok(block.includes('day 29:'), 'newest entry kept');
   assert.ok(!block.includes('day 0:'), 'oldest entry dropped');
   assert.ok(block.startsWith(S.RULE + '\n') && block.endsWith('\n\n'));
-  const empty = S.recordsBlock(null, { them: { name: null, facts: [] }, people: {}, summaries: [] }, now);
-  assert.ok(empty.includes('YOUR MEMORY LOG'));
+  // (V6) nothing on paper: no block at all, and no filler line in one that has something
+  const emptyMem = { them: { name: null, facts: [] }, people: {}, summaries: [] };
+  assert.equal(S.recordsEmpty(null, emptyMem, { now }), true);
+  const empty = S.recordsBlock(null, emptyMem, now);
+  for (const s of ["Nothing written yet", "The log's empty", 'Nothing on paper yet', 'nothing checked off yet']) assert.ok(!empty.includes(s), s);
+  assert.ok(!block.includes("The log's empty"));
 });
 
 test('current state follows the clock it is handed and the papers', () => {

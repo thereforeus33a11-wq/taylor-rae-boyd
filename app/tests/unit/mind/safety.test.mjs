@@ -108,8 +108,13 @@ test('runtime block and the whole system text, Safety all on: the same sha256 as
 
 test('the lines he reads that Safety touches or must leave alone: the same as before, with Safety all on', () => {
   const grab = (name) => { const m = MIND_SRC.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\n\\});`)) || MIND_SRC.match(new RegExp(`const ${name} = ("[^\\n]*");`)); return (0, eval)('(' + m[1] + ')'); };
-  assert.deepEqual(M.HOUSE_LINES, GOLDEN.lines.HOUSE_LINES);
-  assert.deepEqual(grab('ASK_LINE'), GOLDEN.lines.ASK_LINE);
+  // (alive3 A) the closed-life, texts and hands lines are new facts Safety never touches; every older line stays byte for byte
+  const PART_A = ['house.closed_off', 'house.closed_on', 'house.texts_off', 'house.texts_on', 'house.hands_off', 'house.hands_on'];
+  const older = Object.fromEntries(Object.entries(M.HOUSE_LINES).filter(([k]) => !PART_A.includes(k)));
+  assert.deepEqual(older, GOLDEN.lines.HOUSE_LINES);
+  for (const k of PART_A) assert.match(M.HOUSE_LINES[k], /^\[They (turned|switched) your .+\]$/);
+  // (alive3 V3) the hands line is built from his hands, so the exported object is read, not its source
+  assert.deepEqual({ ...M.ASK_LINE }, GOLDEN.lines.ASK_LINE);
   assert.equal(grab('CAP_LINE'), GOLDEN.lines.CAP_LINE);
   assert.equal(S.FREE_WILL_RULE, GOLDEN.lines.FREE_WILL_RULE);
   assert.equal(S.FREE_WILL_OFF_RULE, GOLDEN.lines.FREE_WILL_OFF_RULE);
@@ -183,7 +188,7 @@ test('effective values: master AND item; missing reads on; only the exact "off" 
   assert.equal(safetyFlag(allOff()), 'safety off');
   assert.deepEqual(safetyOffItems(houseObj({ safety: { honesty: 'off', breaker: 'off' } })), ['honesty', 'breaker']);
   // the rows: only features that exist
-  assert.deepEqual(SF.SAFETY_ITEMS.filter(i => i.exists).map(i => i.key), ['privacy', 'honesty', 'breaker', 'quiet']);
+  assert.deepEqual(SF.SAFETY_ITEMS.filter(i => i.exists).map(i => i.key), ['privacy', 'honesty', 'breaker', 'quiet', 'handsLimits']);
 });
 
 test('what still holds shrinks with what the owner turned off (quiet hours drop out only with the master off, R1)', () => {
@@ -469,7 +474,7 @@ for (const [name, house] of [['honesty off', houseObj({ safety: { honesty: 'off'
     const h = setup({ house, replies: [{ text: '<think>early riser, huh.</think><say>Done.</say><wait>60</wait>' },
       { text: "<think>no hands for that.</think><say>Can't set alarms.</say><wait>60</wait>" }] });
     await h.mind.hear('set an alarm for 7');
-    assert.ok(h.lastUser(1).includes("[Your hands can't do that in this house"));
+    assert.ok(h.lastUser(1).includes('[Nothing on this phone lets you do that:'));
     assert.ok(!said(h).includes('Done.'));
     const m = setup({ house, replies: [{ text: "<think>lord, hungry already.</think><say>Sure, ordering now.</say><wait>60</wait>" },
       { text: "<think>locked. fine.</think><say>Can't buy a thing in here.</say><wait>60</wait>" }] });

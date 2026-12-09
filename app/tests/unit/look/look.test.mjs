@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import * as A from '../../../js/appearance.js';
 import { WARDROBE } from '../../../js/wardrobe.js';
 import { Look, endLine, HOLD_LINE } from '../../../js/look.js';
-import { recordsBlock, runtimeBlock, checkSpeech } from '../../../js/self.js';
+import { recordsBlock, recordsEmpty, runtimeBlock, checkSpeech } from '../../../js/self.js';
 import { setup, settle, houseObj, manifestObj, MIN, said } from '../mind/harness.mjs';
 
 const T0 = Date.UTC(2026, 11, 9, 18, 0);
@@ -493,6 +493,9 @@ test('records: YOUR LOOK, LATELY shows the last changes; nothing when there are 
   const R = { self: { appearanceLog: [{ at: at(0), done: ['off:choker_plain'], end: 'done' }, { at: at(5), done: ['on:choker_plain'], end: 'done' }] }, autobiography: [] };
   assert.match(recordsBlock(R, {}, T0 + 10 * MIN), /YOUR LOOK, LATELY \(what you changed\): .*choker off · .*choker back on/);
   assert.doesNotMatch(recordsBlock({ self: {}, autobiography: [] }, {}, T0), /YOUR LOOK/);
+  // (merge with alive3, whose V6 order leaves the RECORDS block out when nothing is on record) what he changed counts
+  assert.equal(recordsEmpty(R, {}, { now: T0 + 10 * MIN }), false);
+  assert.equal(recordsEmpty({ self: {}, autobiography: [] }, {}, { now: T0 }), true);
 });
 
 test('the runtime block without a look is the same text as before it existed', () => {

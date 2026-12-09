@@ -66,8 +66,8 @@ test('stripMetaOpener trims okay/alright openers only', () => {
   assert.equal(stripMetaOpener('Okay.').meta, false, 'nothing after it: kept');
 });
 
-test('restatement: echo reads their words only, quoted words are hers', () => {
-  assert.equal(isRestated('shy?', 'you seem shy'), true);
+test('restatement: a keyword echo of their words is his eye working (V3, RESTATE_ECHO off); the openers still count; quoted words are his', () => {
+  assert.equal(isRestated('shy?', 'you seem shy'), false);
   assert.equal(isRestated('shy?', 'you seem shy', { quote: false }), false);
   assert.equal(isRestated('"used to be."', 'you used to be so shy'), false);
   assert.equal(isRestated('they want a recipe.', ''), true, 'opener pattern needs no input');

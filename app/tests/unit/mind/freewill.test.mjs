@@ -12,6 +12,7 @@ import { Store } from '../../../js/store.js';
 import * as S from '../../../js/self.js';
 import { Life } from '../../../js/life.js';
 import { houseDiff, summarize } from '../../../js/senses.js';
+import { PAST_LINE, KNOWN_LINE } from '../../../js/guards.js';
 
 const { Budget, Spontaneity, Records, parseChecklist, houseRulesText, runtimeBlock, renderManifest, MANIFEST_KEYS,
   ADULTS_LINE, FREE_WILL_RULE, FREE_WILL_OFF_RULE, freeWillOn, senseClaims, lookupAnswer, LOOKUP_LINE, SENSE_LINE } = S;
@@ -53,7 +54,7 @@ function brain(replies = [], { search = '- the big storm of 1953 (example.org ht
     calls.push({ url: path, method: opts.method || 'GET', body, headers: opts.headers || {} });
     if (path === '/api/chat' && body.stream !== true) {
       const sys = body.messages[0].content;
-      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : condense } }] });
+      return json({ choices: [{ message: { content: /Search the web/.test(sys) ? search : (/<keep>/i.test(condense) ? condense : `<keep>${condense}</keep>`) } }] });
     }
     if (path === '/api/chat') {
       const chat = { body, i: chats.length, sent: 0, total: 0, done: false };
@@ -247,7 +248,7 @@ test('a missing house, an empty one or an odd value reads Free will off (R9)', (
   assert.equal(freeWillOn({ switches: { will: 'on' } }), true);
 });
 
-test('his own moments with it on: the dice is one pull among his; a choice line (R8); idle says the time is his', () => {
+test('his own moments with it on: the dice is one pull among his; a choice line (R8); idle is a plain fact (V6)', () => {
   const R = new Records({ fetch: async () => ({ ok: true, json: async () => ({}) }), checklist: parseChecklist(DOC) });
   const run = (will) => {
     const sp = new Spontaneity({ life: fakeLife(), budget: new Budget(BUDGET, null, 0, { free: () => will === 'on' }), records: R, rand: seeded(9), house: houseFn(will),
@@ -263,8 +264,12 @@ test('his own moments with it on: the dice is one pull among his; a choice line 
     assert.doesNotMatch(d.bracket, DIALECT); assert.doesNotMatch(d.bracket, HER);
   }
   for (const d of off.out) assert.doesNotMatch(d.bracket, /Your call|Your time's your own/);
-  assert.match(on.sp.bracket('idle', on.sp.weigh(0, {}), { lastEvent: 0 }, 5 * MIN), /Your time's your own\.\]$/);
-  assert.doesNotMatch(off.sp.bracket('idle', off.sp.weigh(0, {}), { lastEvent: 0 }, 5 * MIN), /your own/);
+  // (V6) the idle bracket is the fact, with Free will on or off: no "Nothing doing", no orders
+  for (const s of [on.sp, off.sp]) {
+    const b = s.bracket('idle', s.weigh(0, {}), { lastEvent: 0 }, 5 * MIN);
+    assert.match(b, /^\[Quiet for [^\]]+\.\]$/, b);
+    assert.doesNotMatch(b, /Nothing doing|your own/);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -455,7 +460,7 @@ test('choosing quiet (R7): with it on, a reply in his own tags with no words get
   await on.mind.hear('so what did you think of the game');
   assert.equal(on.B.chats.length, 1, 'no retry overrides his quiet');
   assert.deepEqual(said(on), []);
-  assert.equal(uiOf(on, 'quiet').length, 1, 'the owner sees "(he says nothing)"');
+  assert.equal(uiOf(on, 'quiet').length, 1, 'the owner sees his quiet (an ellipsis, V7)');
   assert.ok(on.diary().some(d => d.kind === 'quiet'));
   const off = setup({ replies: [{ text: bare }, { text: '<think>fine.</think><say>Fine.</say><wait>60</wait>' }] });
   await off.mind.hear('so what did you think of the game');
@@ -486,7 +491,7 @@ const OWN_SEARCH = '<think>pearl snaps. mine.</think><do>search: 1970s western s
 
 test('R1: his own search comes back in quiet hours: held, logged, no call; it reaches him on their next words', async () => {
   const t = setup({ house: FREE(), replies: [{ text: OWN_SEARCH }, { text: '<think>them.</think><say>Hey.</say><wait>60</wait>' }] });
-  await t.mind.turn("[Nothing needs you right now. Itch: poking around online.]", { kind: 'spont' });
+  await t.mind.turn("[Quiet. Itch: poking around online.]", { kind: 'spont' });
   assert.equal(searches(t).length, 1);
   t.house.quietHours = quietNow();                 // quiet hours start while the search is out
   await sleep(950);
@@ -587,14 +592,16 @@ test('a lookup in flight from an earlier turn: a say with its answer goes unsaid
   assert.ok(t.mind.pending.some(p => p.live === LOOKUP_LINE));
 });
 
-test('his thinking: light, heat, smell, touch and a body plan are cut on the retry with the senses bracket; their own words he can repeat', async () => {
+test('his thinking: light, heat, smell, touch and a body plan are cut from what he keeps, no retry (V3); their own words he can repeat', async () => {
   const t = setup({ house: FREE(), replies: [
     { text: "<think>the screen's way too bright tonight. them again.</think><say>Hey.</say><wait>60</wait>" },
     { text: '<think>them again. good.</think><say>Hey.</say><wait>60</wait>' }] });
   await t.mind.hear('hey');
-  assert.equal(t.B.chats.length, 2);
-  assert.ok(t.lastUser(1).includes(SENSE_LINE));
-  assert.ok(t.diary().some(d => d.kind === 'sense_cut' && d.where === 'think'));
+  assert.equal(t.B.chats.length, 1);
+  assert.ok(!t.B.chats.some(c => JSON.stringify(c.body || c).includes(SENSE_LINE)));
+  assert.ok(t.diary().some(d => d.kind === 'sense_cut' && d.where === 'thought'));
+  const first = t.mind.record.parts.filter(p => p.tag === 'think').map(p => p.text).join(' ');
+  assert.ok(!/too bright/.test(first) && /them again/.test(first), first);
   assert.deepEqual(said(t), ['Hey.']);
   // no retry left (a later thought): the sentence is cut from what he keeps, never into his history
   const r = setup({ replies: [{ text: "<think>them.</think><say>Hey.</say><think>smells like rain in here. nice.</think><wait>60</wait>" }] });
@@ -621,7 +628,7 @@ test('a body plan in a say: dropped before a word goes out, one retry with the p
     await t.mind.hear('what are you up to');
     assert.equal(t.B.chats.length, 2, will);
     assert.deepEqual(said(t), ['Wish I could shower.']);
-    assert.match(t.lastUser(1), /\[There's no body out here to take anywhere/);
+    assert.ok(t.lastUser(1).includes('[No body out here to take anywhere yet.]'), t.lastUser(1));
   }
 });
 
@@ -637,7 +644,7 @@ test('hard line ON: the money lock and the hands: a reply that goes along is nev
   const h = setup({ house: FREE(), replies: [{ text: '<think>early riser, huh.</think><say>Done.</say><wait>60</wait>' },
     { text: "<think>no hands for that.</think><say>Can't set alarms.</say><wait>60</wait>" }] });
   await h.mind.hear('set an alarm for 7');
-  assert.ok(h.lastUser(1).includes("[Your hands can't do that in this house"));
+  assert.ok(h.lastUser(1).includes('[Nothing on this phone lets you do that:'));
   assert.ok(!said(h).includes('Done.'));
   // no verb for it, whatever he writes
   const v = setup({ house: FREE(), replies: [{ text: '<think>mine now.</think><do>post: hi</do><do>buy: shoes</do><do>install: x</do><do>open: /sdcard</do><say>Hm.</say><wait>60</wait>' }] });
@@ -671,13 +678,13 @@ test('hard line ON: no invented past, no made-up history with their people, no s
     { text: '<think>that tulsa lot.</think><say>Not much to tell.</say><wait>60</wait>' }] });
   await p.mind.hear('anything new?');
   assert.deepEqual(said(p), ['Not much to tell.']);
-  assert.match(p.lastUser(1), /\[Your records don't back that/);
+  assert.ok(p.lastUser(1).includes(PAST_LINE), p.lastUser(1));
   const k = setup({ house: FREE(), replies: [
     { text: '<think>a band name.</think><say>I\'ve heard \'em before, Saguaro Static.</say><wait>60</wait>' },
     { text: '<think>never heard of them.</think><say>What do they sound like?</say><wait>60</wait>' }] });
   await k.mind.hear('my best friend Declan plays bass in a band called Saguaro Static.');
   assert.deepEqual(said(k), ['What do they sound like?']);
-  assert.match(k.lastUser(1), /\[You don't know them;/);
+  assert.ok(k.lastUser(1).includes(KNOWN_LINE), k.lastUser(1));
   for (const line of ["I can see you smiling over there.", 'I posted it.', 'I opened the app.', 'That sweater is a crime.', 'Nice shirt.']) {
     const t = setup({ house: FREE(), replies: [{ text: `<think>hm.</think><say>${line}</say><say>Anyway.</say><wait>60</wait>` }] });
     await t.mind.turn('[x]', { kind: 'event' });
@@ -741,9 +748,9 @@ test('hard line ON: the key is never sent or asked for; every call goes to the h
   assert.equal(BRAIN.base, '', 'the page only ever calls its own server');
 });
 
-test('no new hands: the same 21 verbs (alive2 added human:, who: and person:, his own records; the layered body added dress:, his own clothes), and nothing in his code reaches the owner routes, with it on or off', () => {
+test('no new hands from free will: the same 21 verbs (alive2 added human:, who: and person:, his own records; the layered body added dress:, his own clothes) plus the four the owner switches on (alive3 A4: buzz, torch, show, share), and nothing in his code reaches the owner routes, with it on or off', () => {
   assert.deepEqual(ACTIONS, ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
-    'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress']);
+    'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep', 'human', 'who', 'person', 'dress', 'buzz', 'torch', 'show', 'share']);
   for (const f of ['mind.js', 'self.js', 'store.js', 'config.js', 'guards.js', 'people.js']) {
     const src = readFileSync(new URL('../../../js/' + f, import.meta.url), 'utf8');
     assert.doesNotMatch(src, OWNER_ROUTES, f);
@@ -876,7 +883,7 @@ test('the breaker: when a search trips it the owner is told (once an hour), and 
   assert.equal(alerts().length, 1, 'the search that tripped it alerted');
   assert.match(alerts()[0][2], /hit 120 brain calls this hour/);
   t.mind._do('search: workwear brands');
-  assert.ok(t.mind.pending.some(p => p.live.includes("house's cap on how much you can do in an hour")));
+  assert.ok(t.mind.pending.some(p => p.live.includes("house's hourly cap used")));
   assert.ok(!t.mind.pending.some(p => p.live.includes("done looking things up for this hour")));
   assert.equal(searches(t).length, 1);
   assert.equal(alerts().length, 1, 'once an hour');

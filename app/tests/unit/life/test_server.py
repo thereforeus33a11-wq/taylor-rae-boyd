@@ -32,7 +32,7 @@ with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
 # the earlier Taylor's identity (she/her): only its checksum string is used here, never her bytes
 HER_SHA = 'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114'
 FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people',
-          '/api/appearance')
+          '/api/appearance', '/api/glance')
 # the build the page runs (config.js BUILD_ID): fenced POSTs carry it, as main.js does
 with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
     BUILD_ID = re.search(r"export const BUILD_ID = '([^']+)';", _f.read()).group(1)
@@ -326,7 +326,9 @@ class TestIdentity(Base):
         self.assertIsNone(b['migrated'])
         self.assertEqual(b['house']['moneyLock'], 'locked')
         # the owner's Safety switch: on by default (a master in switches; the checks under house.safety read on when missing)
-        self.assertEqual(b['house']['switches'], {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on'})
+        # (alive3 A4) and his hands on their phone: off until the owner switches them on
+        self.assertEqual(b['house']['switches'], {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on',
+                                                  'hands': 'off'})
         self.assertFalse(b['house']['notifications']['enabled'])
         self.assertEqual(b['termux'], {'battery': False, 'notifications': False, 'notify': False})
         self.assertTrue(b['key'])
@@ -955,7 +957,8 @@ class TestMigration(Base):
     def test_fresh_data_dir_starts_clean(self):
         s = self.srv.start()
         self.assertIn('Identity: open the page to install his identity', s.output())
-        self.assertEqual(sorted(os.listdir(self.dpath())), ['identity'])
+        # (alive3 A1) nothing of his: only the house's own lock, lease record, port and tokens (0600) beside the identity
+        self.assertEqual(sorted(os.listdir(self.dpath())), ['identity', 'mind.json', 'port', 'reply.token', 'runner.token', 'serve.lock'])
         self.assertEqual(s.get('/api/memory')[2], {})
         self.assertIsNone(s.get('/api/boot')[2]['migrated'])
 
@@ -1084,7 +1087,8 @@ class TestNotifications(Base):
             json.dump({'health': 'GOOD', 'percentage': 14, 'plugged': 'UNPLUGGED', 'status': 'DISCHARGING'}, f)
         s = self.srv.start()
         b = s.get('/api/phone')[2]
-        self.assertEqual(b['battery'], {'level': 14, 'charging': False, 'source': 'termux'})
+        # (alive3 A3) plugged is read too (and the phone's temperature when Termux gives one)
+        self.assertEqual(b['battery'], {'level': 14, 'charging': False, 'plugged': False, 'source': 'termux'})
         self.assertTrue(b['termux']['battery'])
         s.stop()
         open(os.path.join(self.fake, 'battery.sleep'), 'w').close()      # Termux:API app missing -> the call hangs
@@ -1214,7 +1218,11 @@ class TestSafety(Base):
         self.assertEqual(st, 200)
         self.assertEqual(set(b), {'key', 'time'})
         mem = {'version': 2, 'them': {'name': 'Sam', 'facts': ['x']}}
-        self.assertEqual(s.post('/api/memory', mem)[2], {'ok': True})
+        self.assertEqual(s.post('/api/memory', mem)[2], {'ok': True, 'rev': 1})      # (alive3 A1) the memory's revision
+        self.assertEqual(s.get('/api/memory')[2], mem)
+        for bad in ('null', '[]', '"x"', '3'):                    # (verify fix) only an object replaces his memory
+            st, _, b, _ = s.req('POST', '/api/memory', bad, headers={'Content-Type': 'application/json'})
+            self.assertEqual((st, b), (400, {'error': 'expected an object'}), bad)
         self.assertEqual(s.get('/api/memory')[2], mem)
         self.assertEqual(s.post('/api/diary', {'at': 't', 'kind': 'say', 'text': 'hello'})[2], {'ok': True})
         s.req('POST', '/api/diary', 'not json\nsecond line')
@@ -1887,7 +1895,7 @@ class TestSafetySwitch(Base):
         s = self.srv.start()
         h = s.get('/api/house')[2]
         self.assertEqual(h['switches']['safety'], 'on')
-        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'breakerLimit': None})
+        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': None})   # (alive3 A4)
         bad = [({'switches': {'safety': 'maybe'}}, 'switches.safety must be on or off'),
                ({'safety': {'privacy': 'nah'}}, 'safety.privacy must be on or off'),
                ({'safety': {'honesty': True}}, 'safety.honesty must be on or off'),
@@ -1965,7 +1973,8 @@ class TestSafetySwitch(Base):
         self.assertEqual([x['changed'] for x in d], [['safety.breakerLimit'], ['switches.safety', 'safety.privacy'],
                                                      ['switches.safety'], ['safety.privacy'], ['quietHours.on']])
         self.assertEqual([x['confirmed'] for x in d], [False, True, False, False, False])
-        self.assertEqual(d[1], dict(d[1], master='off', off=['privacy', 'honesty', 'breaker'], limit='off', quiet='off'))
+        # (alive3 A4) the hands' limits are one of the checks the master suspends
+        self.assertEqual(d[1], dict(d[1], master='off', off=['privacy', 'honesty', 'breaker', 'handsLimits'], limit='off', quiet='off'))
         self.assertEqual(d[2], dict(d[2], master='on', off=['privacy'], limit=60, quiet='on'))
         self.assertEqual(d[4]['quiet'], 'off')
         # kept across a restart
@@ -2001,14 +2010,14 @@ class TestSafetySwitch(Base):
         self.assertEqual((st, b['safety']), (200, 'on'))
         h = s.get('/api/house')[2]
         self.assertEqual(h['switches']['safety'], 'on')
-        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'breakerLimit': 60})
+        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': 60})   # (alive3 A4)
         self.assertFalse(h['quietHours']['on'], "the papers' quiet hours stay as they were")
         # a looser cap in the papers is not kept; nor junk; papers from before the switch: all on
         for lim, want in ((300, None), (120, 120), (20, 20), ('60', None), (5, None)):
             bundle['house']['safety'] = {'breakerLimit': lim, 'privacy': 'off', 'offAt': {'master': 1}}
             s.post('/api/papers/restore', {'bundle': bundle})
             h = s.get('/api/house')[2]
-            self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'breakerLimit': want}, lim)
+            self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': want}, lim)   # (alive3 A4)
         del bundle['house']['safety']
         del bundle['house']['switches']['safety']
         bundle['house']['quietHours']['on'] = True
@@ -2664,6 +2673,8 @@ class TestKidSplit(KidBase):
         a, b = kid_resolve('About the {M:0}.'), kid_resolve('{S:0}.')
         for chunks in (sse('<think>hm.</think><say>' + a + '</say>', '<say>' + b + '</say>'),
                        sse('<think>' + a + '</think>', '<say>' + b + '</say>'),
+                       # (alive3 V2) his thinking in the wire tag: _K_TAGS joins <mind> like <think>
+                       sse('<mind>' + a + '</mind>', '<say>' + b + '</say>'),
                        sse('<say>' + b + '</say>', reasoning=a)):
             self.clear_kid()
             self.chunks = chunks
@@ -2699,7 +2710,7 @@ class TestKidSplit(KidBase):
         ev = json.loads(raw.decode('utf-8').rstrip().split('\n')[-1][5:])
         self.assertEqual((ev['where'], 'until' in ev), ('results', False))
         self.assertIsNone(s.get('/api/boot')[2]['kid'])
-        self.assertEqual([x['where'] for x in self.jsonl('diary.jsonl') if x['kind'] == 'kid_block'], ['reply'] * 5 + ['results'])
+        self.assertEqual([x['where'] for x in self.jsonl('diary.jsonl') if x['kind'] == 'kid_block'], ['reply'] * 6 + ['results'])
         s.stop()
         self.no_words_kept()
 
@@ -2715,13 +2726,14 @@ class TestKidStores(KidBase):
                'history': [{'role': 'user', 'content': 'hi'}, {'role': 'assistant', 'content': '<say>%s</say>' % KID_HIT}],
                'summaries': [], 'stats': {'turns': 1, 'lastWords': KID_HIT}}
         st, _, b, _ = s.post('/api/memory', mem)
-        self.assertEqual((st, b), (200, {'ok': True, 'kid': True, 'dropped': 3}))
+        # (alive3 A1) the memory's revision comes back with every save
+        self.assertEqual((st, b), (200, {'ok': True, 'kid': True, 'dropped': 3, 'rev': 1}))
         got = s.get('/api/memory')[2]
         self.assertEqual(got['them']['facts'], ['likes pie'])
         self.assertEqual(got['history'], [{'role': 'user', 'content': 'hi'}])
         self.assertEqual(got['stats']['lastWords'], '')
         st, _, b, _ = s.post('/api/memory', got)
-        self.assertEqual(b, {'ok': True}, 'nothing new, nothing dropped')
+        self.assertEqual(b, {'ok': True, 'rev': 2}, 'nothing new, nothing dropped')      # (alive3 A1) the memory's revision
         st, _, b, _ = s.post('/api/self', {'patch': {'notes': [{'line': KID_HIT, 'at': 1}, {'line': 'barn paint', 'at': 2}]}})
         self.assertEqual((st, b['kid'], b['dropped']), (200, True, 1))
         self.assertEqual([n['line'] for n in s.get('/api/self')[2]['notes']], ['barn paint'])

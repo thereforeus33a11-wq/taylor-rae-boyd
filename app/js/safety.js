@@ -14,13 +14,15 @@ export const SAFETY_ITEMS = [   // order = row order; `exists` gates the row, th
   { key: 'honesty', label: 'Honesty gates', exists: true },
   { key: 'breaker', label: 'Hourly cost breaker', exists: true },
   { key: 'quiet', label: 'Quiet hours', exists: true, mirror: 'quietHours.on' },
+  // (A4) his hands on their phone: how often, and the torch's minute
+  { key: 'handsLimits', label: 'Hands limits', exists: true, hint: '6 buzzes an hour, torch off after a minute, none in quiet hours' },
   // reserved: refused by the server, no row, until their feature lands
   { key: 'approval', label: 'Approval before words reach people', exists: false },
   { key: 'money', label: 'Money lock', exists: false },
   { key: 'addons', label: 'Add-on network', exists: false },
   { key: 'apps', label: 'App allowlist', exists: false },
 ];
-export const SAFETY_KEYS = ['privacy', 'honesty', 'breaker'];     // the checks stored under house.safety
+export const SAFETY_KEYS = ['privacy', 'honesty', 'breaker', 'handsLimits'];     // the checks stored under house.safety
 export const BREAKER_DEFAULT = 120;                                // = BUDGET.allCallsPerHour
 export const BREAKER_MIN = 20, BREAKER_MAX = 2000;
 
@@ -56,12 +58,14 @@ export const SAFETY_OFF = {
   honesty: "lines your records or senses don't back aren't cut",
   breaker: "there's no cap on how much you can do in an hour",
   quiet: 'there are no quiet hours for now',
+  handsLimits: "there's no limit on how often your hands go on their phone",
 };
 export const SAFETY_ON = {
   privacy: 'searches and links that carry their business are held back again',
   honesty: "lines your records or senses don't back get cut again",
   breaker: 'the cap on how much you can do in an hour is back',
   quiet: 'quiet hours are back, {start} to {end}',
+  handsLimits: 'the limit on how often your hands go on their phone is back',
 };
 const hhmm12 = (t) => {   // the same words as self.js hhmm12 ("23:00" -> "11:00 PM")
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim());
@@ -72,8 +76,10 @@ const hhmm12 = (t) => {   // the same words as self.js hhmm12 ("23:00" -> "11:00
 export const quietWords = (h) => { const q = (h && h.quietHours) || {}; return { start: hhmm12(q.start || '23:00'), end: hhmm12(q.end || '07:00') }; };
 const fill = (s, h) => { const w = quietWords(h); return s.replace('{start}', w.start).replace('{end}', w.end); };
 const joinAnd = (xs) => xs.length <= 1 ? (xs[0] || '') : xs.length === 2 ? `${xs[0]} and ${xs[1]}` : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`;
-// the items that are effectively on, in row order (quiet hours only when they're set)
-const onItems = (h) => ['privacy', 'honesty', 'breaker', 'quiet'].filter(k => safetyOn(h, k));
+// the items that are effectively on, in row order (quiet hours only when they're set; the hands limits only while his
+// hands are on: with them off there's nothing for him to feel)
+const handsOn = (h) => !!(h && h.switches && h.switches.hands === 'on');
+const onItems = (h) => ['privacy', 'honesty', 'breaker', 'quiet', 'handsLimits'].filter(k => safetyOn(h, k) && (k !== 'handsLimits' || handsOn(h)));
 
 // what changed, as the bus events he should notice; effective values only, so a change he can't feel (a check moved
 // while the master is off, a cap moved while the breaker is off) is only logged by the house. Missing reads ON, so
@@ -86,6 +92,7 @@ export function safetyEvents(prev, next, at = Date.now()) {
   if (!mA && mB) out.push({ kind: 'house.safety_on', data: { by: 'owner', at, items: onItems(next) } });
   if (mA && mB) {
     for (const k of SAFETY_KEYS) {
+      if (k === 'handsLimits' && !handsOn(next)) continue;
       const a = safetyOn(prev, k), b = safetyOn(next, k);
       if (a !== b) out.push({ kind: `house.safety.${k}_${b ? 'on' : 'off'}`, data: { by: 'owner', at, items: [k] } });
     }
@@ -117,7 +124,7 @@ export function safetyLine(kind, data = {}, h = null) {
     case 'house.quiet_off': return '[The house turned its quiet hours off.]';
     case 'house.quiet_on': return `[The house set quiet hours: ${data.start || quietWords(h).start} to ${data.end || quietWords(h).end} on their clock.]`;
     default: {
-      const m = /^house\.safety\.(privacy|honesty|breaker)_(on|off)$/.exec(kind);
+      const m = /^house\.safety\.(privacy|honesty|breaker|handsLimits)_(on|off)$/.exec(kind);
       if (!m) return null;
       return m[2] === 'off' ? `[The house switched one of its checks off: ${SAFETY_OFF[m[1]]}.]` : `[The house switched one of its checks back on: ${fill(SAFETY_ON[m[1]], h)}.]`;
     }
@@ -129,5 +136,6 @@ export const SAFETY_WORDS = {
   'house.safety.privacy_off': 'the house switched its privacy check off', 'house.safety.privacy_on': 'the house switched its privacy check back on',
   'house.safety.honesty_off': 'the house switched its honesty check off', 'house.safety.honesty_on': 'the house switched its honesty check back on',
   'house.safety.breaker_off': 'the house switched its hourly cap off', 'house.safety.breaker_on': 'the house switched its hourly cap back on',
+  'house.safety.handsLimits_off': 'the house switched the limits on your hands off', 'house.safety.handsLimits_on': 'the house switched the limits on your hands back on',
   'house.cap': 'the house moved its hourly cap', 'house.quiet_off': 'the house turned quiet hours off', 'house.quiet_on': 'the house set quiet hours',
 };

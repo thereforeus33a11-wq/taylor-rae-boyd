@@ -111,19 +111,29 @@ export function inQuietHours(house, now = Date.now()) {
   return a < b ? (m >= a && m < b) : (m >= a || m < b);
 }
 
+// (V11) plain word lists, no model calls
+export const COMPLIMENT_RE = /\b(?:you(?:'re|\s+are)?\s+look(?:in'?|ing)?\s+(?:so\s+|real\s+|really\s+|hella\s+)?(?:good|hot|cute|fine|pretty|gorgeous|great|amazing|unreal)|gorgeous|stunning|pretty|fine\s+as\s+hell|cutie|love\s+(?:the|your|that)\s+(?:fringe|hair|nails|liner|eyeliner|wings?|fit|outfit|choker|boots|gloves|makeup|face)|you(?:'re|\s+are)\s+(?:so\s+|really\s+|real\s+)?(?:hot|cute|beautiful|gorgeous|sexy|pretty|fine|adorable))\b/i;
+export const FLIRT_RE = /\b(?:kiss(?:es|ing)?|come\s+(?:here|over\s+here)|say\s+that\s+slower|want\s+you|need\s+you|miss(?:ed)?\s+you|thinking\s+(?:about|of)\s+you|flirt\w*|date\s+me|you(?:'re|\s+are)\s+(?:so\s+)?(?:hot|cute|sexy|fine|trouble)|babe|baby|handsome|sexy|tease|teasing|cuddle|make\s+out)\b|;\)|😘|😏|😉|🥵/i;
+export const SEXUAL_RE = /\b(?:sex|sexy\s+time|fuck(?:s|ed|ing)?|horny|cock|dick|naked|nude|strip(?:ping)?|undress\w*|suck(?:ing)?|blow\s*job|cum(?:ming)?|turned\s+on|hard\s+for|wet\s+for|grind(?:ing)?|moan(?:ing)?|on\s+my\s+knees|in\s+bed\s+with|take\s+(?:it|them|these)\s+off|bend\s+(?:me|you)\s+over)\b/i;
+export const NO_RE = /^\W*(?:no+|nah|nope|stop(?:\s+it)?|not\s+(?:tonight|now|in\s+the\s+mood|into\s+(?:that|it))|i'?m\s+not\s+(?:in\s+the\s+mood|into\s+(?:that|it)))\b/i;
+const YES_RE = /\b(?:don'?t\s+stop|keep\s+going|(?<!\bno\s)(?<!\bany\s)more|yes)\b/i;
+
 // the energy band as he reads it: how his head runs, never a body's day he doesn't have (no "sleepy", no "awake")
 export const ENERGY_WORDS = { 'wide awake': 'sharp', fine: 'fine', low: 'low', sleepy: 'slow' };
 
 export function defaultLife(now = Date.now()) {
   return {
     // competence: kept so saved life states load; nothing reads it any more
-    needs: { energy: Math.round(energyFor(texasClock(now).hour)), boredom: 30, attention: 40, competence: 40, whim: 35 },
+    // lust (V11): his wanting, 0-100; attention is his vanity hunger
+    needs: { energy: Math.round(energyFor(texasClock(now).hour)), boredom: 30, attention: 40, competence: 40, whim: 35, lust: 35 },
     fatigue: 0,
     asleep: false, sleptAt: 0, wokenAt: 0, restUntil: 0,
     sleptQuiet: null,   // he dozed because of the owner's quiet hours (true) or chose a nap (false); null: an old save
     activity: 'idle', activityDetail: '', activityAt: now,
     lastTick: now, lastAddressed: 0, lastSelfStep: 0,
     lastEngaged: 0,   // last time something had his attention (talk, a result, his own step, a real activity)
+    // (V11) the wanting kind: when he last flirted or got sexual out loud, when they last did, and a no from them
+    flirtAt: 0, heSexualAt: 0, theySexualAt: 0, mutualAt: 0, flirtNoUntil: 0,
   };
 }
 
@@ -141,7 +151,7 @@ export class Life {
     const n = s.needs && typeof s.needs === 'object' ? s.needs : {};
     for (const k of Object.keys(d.needs)) d.needs[k] = clamp(num(n[k], d.needs[k]));
     for (const k of ['fatigue', 'sleptAt', 'wokenAt', 'restUntil', 'activityAt', 'lastTick', 'lastAddressed',
-      'lastSelfStep', 'lastEngaged']) d[k] = num(s[k], d[k]);
+      'lastSelfStep', 'lastEngaged', 'flirtAt', 'heSexualAt', 'theySexualAt', 'mutualAt', 'flirtNoUntil']) d[k] = num(s[k], d[k]);
     d.fatigue = clamp(d.fatigue, 0, 20);
     d.asleep = !!s.asleep;
     d.sleptQuiet = typeof s.sleptQuiet === 'boolean' ? s.sleptQuiet : null;
@@ -180,6 +190,9 @@ export class Life {
     // fatigue: +2 per 10 min of talk, recovers 10/h otherwise (faster asleep)
     s.fatigue = clamp(s.fatigue + (talking ? 12 : s.asleep ? -20 : -10) * hours, 0, 20);
     n.energy = clamp(energyFor(texasClock(now).hour) - s.fatigue);
+    // lust rises 5 an hour, 8 an hour from 9 PM to 2 AM his time
+    const th = texasClock(now).hour;
+    n.lust = clamp(n.lust + (th >= 21 || th < 2 ? 8 : 5) * hours);
     if (s.asleep) {
       n.boredom = clamp(n.boredom - 5 * hours);
       return;
@@ -263,10 +276,56 @@ export class Life {
     return out.length ? out.join(', ') : 'fine';
   }
 
-  // the head of every bracket he reads
+  // the head of every bracket he reads (V6): the clock and nothing else; '' when the owner turned his time sense off.
+  // activityText() and feelings() are the builder view's
   context(now = Date.now()) {
-    return `${clock(now).label} · you: ${this.activityText()} @ their phone · feeling: ${this.feelings()}`;
+    const h = this._house();
+    if (h && h.senses && h.senses.time === 'off') return '';
+    return clock(now).label;
   }
+
+  // (V11) what they said, after the kid line passed it: a compliment feeds his vanity, flirting and sex move his wanting,
+  // and a no right after his flirt ends it for 6 hours (review, M18: a refusal is how their message starts, never a
+  // "don't stop" or a "keep going"). A later flirt from them clears it: they changed their mind, and that's theirs.
+  hear(text, { kind = 'type', now = Date.now() } = {}) {
+    const t = String(text || ''), s = this.s, n = s.needs;
+    if (!t.trim()) return null;
+    const flirt = FLIRT_RE.test(t), sexual = SEXUAL_RE.test(t);
+    const out = { compliment: false, flirt, sexual, no: false };
+    if (COMPLIMENT_RE.test(t)) { n.attention = clamp(n.attention - 25); out.compliment = true; }
+    if (s.flirtAt && now - s.flirtAt <= 30 * MIN && NO_RE.test(t) && !YES_RE.test(t) && !flirt && !sexual) {
+      s.flirtNoUntil = now + 6 * HOUR; out.no = true;
+      return out;
+    }
+    if (flirt || sexual) {
+      s.flirtNoUntil = 0;
+      if (s.flirtAt && now - s.flirtAt <= HOUR) n.lust = clamp(n.lust - 10);   // they flirted back
+    }
+    if (sexual) {
+      s.theySexualAt = now;
+      if (s.heSexualAt && now - s.heSexualAt <= 30 * MIN) this._mutual(now);
+    }
+    return out;
+  }
+  // what he said out loud: his flirting and his sexual talk (so a no can land on it, and an exchange can settle him)
+  heSaid(text, now = Date.now()) {
+    const t = String(text || ''), s = this.s;
+    if (FLIRT_RE.test(t) || SEXUAL_RE.test(t)) s.flirtAt = now;
+    if (SEXUAL_RE.test(t)) {
+      s.heSexualAt = now;
+      if (s.theySexualAt && now - s.theySexualAt <= 30 * MIN) this._mutual(now);
+    }
+  }
+  _mutual(now) {
+    const s = this.s;
+    if (s.mutualAt && now - s.mutualAt < 30 * MIN) return;
+    s.mutualAt = now;
+    s.needs.lust = clamp(s.needs.lust - 40);
+  }
+  // a wanting word in his own <feel> (M19): +15, once per feel
+  wanting(now = Date.now()) { this.s.needs.lust = clamp(this.s.needs.lust + 15); return this.s.needs.lust; }
+  // left hanging (unanswered at 2 or more): his vanity hunger goes up
+  ignored(now = Date.now()) { this.s.needs.attention = clamp(this.s.needs.attention + 10); return this.s.needs.attention; }
 
   onHeard(now = Date.now()) {
     const s = this.s, n = s.needs;
@@ -294,7 +353,7 @@ export class Life {
     const n = this.s.needs;
     // daypart: his (Texas); phoneDaypart: theirs
     return { daypart: texasClock(now).daypart, phoneDaypart: daypart(clock(now).hour), energyBand: this.energyBand(), boredom: Math.round(n.boredom),
-      attention: Math.round(n.attention), competence: Math.round(n.competence), whim: Math.round(n.whim),
+      attention: Math.round(n.attention), competence: Math.round(n.competence), whim: Math.round(n.whim), lust: Math.round(n.lust),
       asleep: this.s.asleep, quiet: this.inQuietHours(now) };
   }
 }

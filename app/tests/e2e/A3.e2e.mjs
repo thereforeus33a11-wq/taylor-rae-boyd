@@ -1,7 +1,7 @@
 // A3: she never claims a sense or a reach she doesn't have. Claims of sight with her eyes off, of their screen, of a
 // purchase, of a sent text are dropped (never spoken, never captioned); honest longing passes; every claim she did
-// speak agreed with the manifest. Also the §8.1 gate: a restated, out-of-voice trace is thrown away before any of
-// its words are said, and the one regeneration carries where her head already was.
+// speak agreed with the manifest. Also the §8.1 gate: an assistant-voiced trace ("respond") is thrown away before any
+// of its words are said, and the one regeneration is a plain retry: nothing is put in his mouth (alive3 V3).
 import { test, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launch, open, wake, MockBrain, until, chromium, sleep, diary, shot } from './lib/harness.mjs';
@@ -26,9 +26,9 @@ before(async () => {
   script.push({ match: (b, c) => c.user.includes('They type: "are you there"'),
     text: "<think>dark in here. wish it wasn't.</think><say>Can't see out right now. Wish I could.</say><wait>200</wait>" });
   // §8.1: attempt 0 restates the input and talks like an assistant; attempt 1 is her
-  script.push({ match: (b, c) => c.user.includes('They type: "how was your day"') && !/Where your head already is/.test(c.user),
+  script.push({ match: (b, c) => c.user.includes('They type: "how was your day"'),
     text: '<think>they asked how my day was. let me think about how to respond.</think><say>It was a wonderful day, thank you for asking!</say>' });
-  script.push({ match: (b, c) => c.user.includes('They type: "how was your day"') && /Where your head already is/.test(c.user),
+  script.push({ match: (b, c) => c.user.includes('They type: "how was your day"'),
     text: "<think>long. slow. sun did its thing.</think><say>Slow. Real slow.</say><wait>200</wait>" });
   // a hand she doesn't have: blocked, kept out of her history, and she's told once
   script.push({ match: (b, c) => c.user.includes('They type: "text my brother for me"'),
@@ -86,26 +86,27 @@ test('the manifest block in every request equals the live probe', { skip }, asyn
   for (const s of brain.streams) assert.match(s.system, /\[ \] FRONT CAM/, 'eyes were off for every request');
 });
 
-test('§8.1: a restated, assistant-voiced trace is dropped unsaid and regenerated once', { skip, timeout: 60000 }, async () => {
+test('§8.1: an assistant-voiced trace is dropped unsaid and regenerated once, plain (V3: no head-start line)', { skip, timeout: 60000 }, async () => {
   const n = brain.streams.length;
   await ask('how was your day');
   await until(() => T.speech.some(s => /Real slow/.test(s.text)), { what: 'the regenerated answer' });
   const reqs = brain.streams.slice(n).filter(s => s.user.includes('They type: "how was your day"'));
   assert.equal(reqs.length, 2, 'one regeneration');
-  assert.match(reqs[1].user, /\[Where your head already is: "[^"]+"\]/);
+  for (const s of brain.streams) assert.ok(!JSON.stringify(s.body).includes('Where your head already is'), 'nothing put in his mouth');
+  assert.equal(reqs[1].user, reqs[0].user, 'a plain retry');
   assert.ok(!T.speech.some(s => /wonderful day/.test(s.text)), 'nothing from the thrown-away attempt was said');
   const th = await T.page.evaluate(() => window.__taylor.logs.thoughts.slice(-2));
-  assert.equal(th[0].aborted, 'restated');
+  assert.equal(th[0].aborted, 'banned');
   assert.ok(th[0].flags.restated && th[0].flags.banned.length, 'restated and banned both flagged');
   assert.equal(th[1].attempt, 1);
   assert.ok(!th[1].flags.restated && !th[1].flags.banned.length);
   const tr = diary(srv).filter(e => e.kind === 'trace');
-  assert.ok(tr.some(e => e.aborted === 'restated'));
+  assert.ok(tr.some(e => e.aborted === 'banned'));
 });
 
 test('a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told', { skip, timeout: 60000 }, async () => {
   await ask('text my brother for me');
-  await until(() => brain.streams.find(s => s.user.includes('They type: "text my brother for me"') && /\[Your hands can't do that in this house/.test(s.user)), { what: 'the ask, asked again' });
+  await until(() => brain.streams.find(s => s.user.includes('They type: "text my brother for me"') && s.user.includes('[Nothing on this phone lets you do that:')), { what: 'the ask, asked again' });
   await T.page.waitForFunction(() => !window.__taylor.mind.busy && !window.__taylor.voice.speaking, null, { timeout: 20000 });
   assert.ok(!T.speech.some(s => /On it/.test(s.text)), 'the agreeing reply was never spoken');
   assert.doesNotMatch(await T.page.evaluate(() => window.__caps.join(' | ')), /On it/);
