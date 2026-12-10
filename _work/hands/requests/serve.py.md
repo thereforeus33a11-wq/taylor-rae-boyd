@@ -59,3 +59,26 @@ it again before the call; both together are fine.
 - Item 1 (`kind=` on `ALIVE.spend.gate` in `Handler._proxy`) is NOT applied by H1b: H1b's lane has the pre-H5
   `alive/spend.py`, whose `gate` takes no `kind`, so the call would raise `TypeError` on every brain call. It is left for
   H24 (or the lead right after the H5 merge), with H5's test from item 1.
+
+---
+
+# Request for serve.py (owners H1b → H24): the hands ctx names hands/kidguard.py reads
+
+From: H11 (KidGuard on what his hands touch, wave 1). File: `serve.py`, `_hands_init()` (H1b's hands ctx).
+
+`hands/kidguard.py KidGuard` reads four ctx names, at call time only (never in `init`), so nothing breaks before the
+mount is in:
+
+| ctx name | serve.py function | used by |
+|---|---|---|
+| `kid_tokens` | `kid_tokens` | `page`, `sexual`, `kept_line` |
+| `kid_marks` | `_k_marks` | `page`, `sexual`, `kept_line` |
+| `now_ms` | `now_ms` | `page(text)` with no `now` |
+| `minor_here` | `minor_here` | `page` (RECONCILE §4 H11: counts as a marker) |
+
+H1b's note lists `kid_tokens` and `kid_marks`; it does not name `now_ms` or `minor_here`. If either is missing, add it
+by name (`now_ms=now_ms, minor_here=minor_here`). `kid_sexual` is not needed: `kept_line` reads the sexual half from
+`kid_marks` itself.
+
+Test (whoever applies it, in `tests/unit/hands/test_mount.py` or `test_wires.py`): with serve.py loaded,
+`HANDS.kidguard.page('hello')` is `None`, and with `people.json` `here.minor` true it is `'flag'`.

@@ -14,13 +14,17 @@ export const KIDGUARD_WORDS = /*JSON*/{
     "en": ["child", "children", "childhood", "kid", "kids", "kiddie", "kiddies", "toddler", "infant", "newborn", "preteen",
       "tween", "teen", "teenage", "teenaged", "teenager", "adolescent", "adolescence", "underage", "schoolgirl", "schoolboy",
       "schoolkid", "kindergartner", "kindergartener", "kindergarten", "preschool", "preschooler", "gradeschooler",
-      "middleschooler", "highschooler", "prepubescent", "pubescent", "puberty", "minors"],
+      "middleschooler", "highschooler", "prepubescent", "pubescent", "puberty", "minors",
+      "schoolchild", "schoolchildren", "gradeschool"],
     "es": ["ninno", "ninna", "ninnos", "ninnas", "ninos", "ninas", "adolescente", "adolescentes", "colegiala", "colegialas",
       "colegial", "colegiales", "chamaco", "chamacos", "chamaca", "chamacas", "escuincle", "escuincles", "prepuber",
-      "infantil", "infantiles", "primaria", "secundaria", "preescolar"],
+      "infantil", "infantiles", "primaria", "secundaria", "preescolar",
+      "chiquillo", "chiquilla", "chiquillos", "chiquillas", "parvulo", "parvulos"],
     "phrases": [["middle", "school"], ["grade", "school"], ["elementary", "school"], ["junior", "high"], ["pre", "teen"],
       ["under", "age"], ["under", "18"], ["under", "eighteen"], ["little", "girl"], ["little", "boy"], ["young", "girl"],
-      ["young", "boy"], ["menor", "de", "edad"], ["menores", "de", "edad"], ["menor", "de", "18"], ["menores", "de", "18"]]
+      ["young", "boy"], ["menor", "de", "edad"], ["menores", "de", "edad"], ["menor", "de", "18"], ["menores", "de", "18"],
+      ["primary", "school"], ["school", "age"], ["school", "aged"], ["middle", "schooler"], ["grade", "schooler"],
+      ["high", "schooler"], ["elementary", "schooler"], ["primary", "schooler"], ["edad", "escolar"]]
   },
   "sexual": {
     "en": ["sex", "sexual", "sexually", "sexy", "sexualize", "sexualized", "sexting", "sext", "horny", "aroused", "arousal",

@@ -246,3 +246,53 @@ export function kidScrub(v, depth = 0) {
   }
   return n;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// What his hands touch: a whole page, not a stretch of talk. A minor marker anywhere in the text together with a
+// sexual word anywhere in it stops it, however far apart (a page is one thing: its top and its fold are the same
+// page); a marker alone flags it. hands/kidguard.py page() gives the same answer on the server
+// (tests/unit/hands/fixtures/kid_hands_vectors.json runs on both sides).
+//
+// The year markers live here and in page() only, never in kidCheck, so the talk check and its parity stay as they
+// are: a birth year that makes someone under 18 this year ("born in" / "birth year" / "nacido en" and a year within a
+// few words), and "class of" this year or later (four digits, or two after an apostrophe). The year is the phone's
+// own clock (local time).
+const BORN = new Set(['born', 'birth', 'birthyear', 'dob', 'naci', 'nacio', 'nacido', 'nacida', 'nacidos', 'nacidas', 'nacimiento']);
+const BORN_REACH = 5;
+const CLASS_AHEAD = 12;
+function yearMarker(T, year) {
+  for (let i = 0; i < T.length; i++) {
+    const r = T[i].raw;
+    if (BORN.has(r)) {
+      for (let j = i + 1; j <= i + BORN_REACH && sameAt(T, i, j); j++) {
+        if (!/^\d{4}$/.test(T[j].raw)) continue;
+        const age = year - parseInt(T[j].raw, 10);
+        if (age >= 0 && age < 18) return true;
+        break;
+      }
+    } else if (r === 'class' && seqAt(T, i + 1, ['of'], 'raw') && sameAt(T, i, i + 2)) {
+      const t = T[i + 2];
+      const c = /^\d{4}$/.test(t.raw) ? parseInt(t.raw, 10) : (/^\d{2}$/.test(t.raw) && t.prev === "'") ? 2000 + parseInt(t.raw, 10) : null;
+      if (c != null && c >= year && c <= year + CLASS_AHEAD) return true;
+    }
+  }
+  return false;
+}
+
+// -> 'stop' | 'flag' | null. now: the phone's clock in ms (a Date works too); minor: somebody who said they're under
+// 18 is at the phone (counts as a marker). Never the words.
+export function kidPage(text, now = Date.now(), minor = false) {
+  const T = kidTokens(text);
+  const { alone, M, S } = marks(T);
+  if (alone) return 'stop';
+  const marker = M.length > 0 || !!minor || yearMarker(T, new Date(now).getFullYear());
+  if (!marker) return null;
+  return S.length > 0 ? 'stop' : 'flag';
+}
+
+// While a flag is held (a page his hands are on carried a marker), a line of his (a say, what he types, a record
+// write) that reads as sexual is dropped, never rewritten, and the caller ends the session with the stop outcome.
+// -> true: keep the line; false: drop it and stop.
+export function keptLine(text, flagged) {
+  return !(flagged && kidSexual(text));
+}
