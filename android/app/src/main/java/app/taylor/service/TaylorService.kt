@@ -45,6 +45,8 @@ class TaylorService : Service() {
             ACTION_STOP -> { Taylor.stop("notification"); repost(); return START_STICKY }
             ACTION_REPOST -> { repost(); return START_STICKY }
             ACTION_CLOSE -> {
+                // The owner closed him: unload the page first, whatever order onDestroy and his app's onPause run in.
+                Taylor.page?.hardStop()
                 RunState(this).wasRunning = false
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
@@ -73,13 +75,16 @@ class TaylorService : Service() {
             }
         }
         Taylor.ensurePage(this).webView()
+        Taylor.serviceUp = true
         RunState(this).wasRunning = true
         return START_STICKY
     }
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(screenOff) }
-        // A window still showing his page keeps it (review FIX2 11); otherwise it goes with the service.
+        Taylor.serviceUp = false
+        // A window still showing his page keeps it (review FIX2 11) until it lets go: PageHost.detach then drops it
+        // (FIX3 N5). Otherwise it goes with the service now.
         if (Taylor.page?.holder == null) Taylor.dropPage()
         super.onDestroy()
     }

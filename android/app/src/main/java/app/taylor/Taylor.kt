@@ -42,6 +42,9 @@ object Taylor {
      */
     @Volatile var showUnprovenThisProcess = false
 
+    /** His foreground service is running (set by TaylorService). With it down, a page no window holds is dropped. */
+    @Volatile var serviceUp = false
+
     @android.annotation.SuppressLint("StaticFieldLeak")
     private var linkStore: app.taylor.page.ServeLink.KeyStore? = null
     /** The link to his serve.py (pairing and proof). */
@@ -67,7 +70,11 @@ object Taylor {
     fun ensurePage(ctx: Context): PageHost =
         pageHost ?: synchronized(this) { pageHost ?: PageHost(ctx.applicationContext).also { pageHost = it } }
 
-    fun dropPage() = synchronized(this) { pageHost?.destroy(); pageHost = null }
+    /** Unloads and drops the page: tracks end (hardStop), timers stop, the web view is destroyed. */
+    fun dropPage() = synchronized(this) {
+        pageHost?.let { runCatching { it.hardStop() }; runCatching { it.pauseTimers() }; it.destroy() }
+        pageHost = null
+    }
 
     /** Anything that must go quiet at once on Stop or Pause: the hands service, the session window. */
     interface Stoppable { fun stopNow(source: String) }

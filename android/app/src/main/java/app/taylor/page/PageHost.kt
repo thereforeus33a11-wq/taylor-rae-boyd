@@ -100,8 +100,12 @@ class PageHost(
             container = null
             holder = null
             run(PageBridge.window("none"))
+            // No window and no service: nothing may keep him running (review FIX3 N5).
+            if (!Taylor.serviceUp && Taylor.page === this) Taylor.dropPage()
         }
     }
+
+    fun pauseTimers() { view?.pauseTimers() }
 
     fun run(js: String) { view?.evaluateJavascript(js, null) }
 

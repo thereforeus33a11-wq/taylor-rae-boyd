@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,857,171 bytes | `242928105012677f038019968a62a22979519c30223ffd9c559564f5732412e6` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,335,038 bytes | `60be5ab0111bda9d553c97a86f7f62a595b01d770e0ce0bf45ee3a3518ae5df2` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,857,643 bytes | `86d1f5b64f3106abc40f01a2c4274b80b822ebd24a41069755b8d15e9d81182a` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,336,018 bytes | `edfbf5e7b3797bd7724c27aee4fa338c2bb84e248c7475d97b0b2b8d4ab9a40a` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -99,7 +99,7 @@ All of it is in `android/`; `app/` is untouched.
 | 7 | `stopped` is written with `edit(commit = true)` | `stopMarkIsCommitted` |
 | 8 FAILED start | It can't come from an allowed `startForegroundService`: the allowed window covers the specialUse/untyped start, and only the mic type can be refused, which falls back. So FAILED is a sticky restart or a plain `startService`, with no deadline to call `startForeground`. A guarded `stopForeground` then `stopSelf` | `FixRoundPureTest.foregroundStartFallsBackAndNeverThrows` |
 | 9 Stale keyboard | `ImeSwap.switchBack` drops the saved id when the owner is on a third keyboard, and switches nothing | `staleOwnerKeyboardIsDropped` |
-| 10 Lint on the release APK | `checkReleaseBuilds = false` is gone, so `lintVitalRelease` runs inside `assembleRelease` on the APK that gets signed on his phone. Its first run found a real issue (item 11's Android 13 callback); it is fixed | `build.sh` fails if either lint fails |
+| 10 Lint on the release APK | `checkReleaseBuilds = false` is gone, so `lintVitalRelease` (the fatal-severity checks) runs inside `assembleRelease` on the APK that gets signed on his phone. The Android 13 callback in item 11 was flagged by **`lintDebug`** (`NewApi` is Error severity, which lintVital doesn't run). The SDK guard that fixed it stays | `build.sh` fails if either lint fails |
 | 11 Hardening | **Recognizer:** it also refuses `onCheckRecognitionSupport` explicitly (Android 13+), and touches nothing of his. **Service:** when it stops, it drops the page only if no window shows it; a showing page stays with that window until it detaches | `RulesTest.recognizerTouchesNothingOfHis` |
 
 Two of these were also checked by putting the old code back: the `MainActivity.onResume` call-up and `MediaGate`'s
@@ -113,6 +113,8 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N2 (low) Pause told apart | New `paused(source)` hook. Pause sends it, not `stopped`, then asks `mediaEnded()` the same way. A pause that had to unload the page leaves it blank after the server unpauses, until an owner touch. **This is intended:** an unloaded page is one the app couldn't confirm quiet, so only the owner brings it back | `pauseIsToldApartFromStop` |
 | N3 (low) Keyboard id spellings | `ImeSwap.canon` gives one spelling for both forms (`pkg/.Cls` = `pkg/pkg.Cls`), the same as `ComponentName.unflattenFromString(...).flattenToString()`, and every comparison uses it | `keyboardIdsMatchInEitherSpelling` (checked against `ComponentName`) |
 | N4 (info) | Open point 11 | none |
+| N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
+| N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
 
 ### How each plan item is met
 
@@ -258,7 +260,7 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **84 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **89 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -269,6 +271,7 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix3ServiceTest` | 5 | Robolectric: FIX3 N5, the page never outlives both its window and the service |
   | `Fix3Test` | 8 | Robolectric: one or more per FIX3 note (see the FIX3 table) |
   | `Fix2Test` | 8 | Robolectric: one or more per FIX2 item (see the FIX2 table) |
   | `FixRoundAndroidTest` | 4 | Robolectric: the Stop mark is set first and kept, and the owner clears it (S2); `RunState` follows the gate (S4); facts wait for the page (S5); the hands lock Stop and one listener over three connects (S8, S17) |
