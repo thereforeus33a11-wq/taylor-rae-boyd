@@ -1,0 +1,114 @@
+"""Governor (lite), forward kinematics and the switch state machines."""
+import math
+import unittest
+
+import numpy as np
+
+from common import context
+from ck_pose import Governor, ZSwitch, VariantSwitch, forward
+from ck_rig import Limits
+
+
+def lim(rows, cons=()):
+    return Limits({'channels': rows, 'constraints': list(cons)})
+
+
+class TestGovernor(unittest.TestCase):
+    def setUp(self):
+        self.L = lim([{'id': 'a', 'min': -10, 'max': 100, 'max2d': 60, 'art': 0, 'comfort': [0, 30]},
+                      {'id': 'b', 'min': 0, 'max': 135, 'art': 0}],
+                     [{'id': 'slr', 'kind': 'linear', 'channels': ['a', 'b'], 'a': [1.0, -0.5], 'b': 40.0, 'yield': ['a']}])
+        self.g = Governor(self.L, two_d=True)
+
+    def test_range_and_2d_cap(self):
+        out, notes = self.g.apply({'a': 90, 'b': 0})
+        self.assertEqual(out['a'], 40)  # 2D cap 60, then the linear limit a - 0.5 b <= 40
+        self.assertTrue(any(n['why'] == 'range' for n in notes))
+        self.assertTrue(any(n['why'] == 'slr' for n in notes))
+        g3 = Governor(self.L, two_d=False)
+        self.assertEqual(g3.apply({'a': 90, 'b': 135})[0]['a'], 90)  # 3D: 90 - 67.5 <= 40 holds
+
+    def test_comfort_gate(self):
+        self.assertEqual(self.g.apply({'a': 50, 'b': 100}, effort=False)[0]['a'], 30)
+        self.assertEqual(self.g.apply({'a': 50, 'b': 100}, effort=True)[0]['a'], 50)
+
+    def test_linear_moves_only_the_yielding_channel(self):
+        out, _ = self.g.apply({'a': 60, 'b': 20})
+        self.assertAlmostEqual(out['a'], 50.0)
+        self.assertEqual(out['b'], 20)
+
+    def test_sanitise(self):
+        for bad in (float('nan'), float('inf'), None):
+            out, notes = self.g.apply({'a': bad, 'b': 0}, last={'a': 12.0})
+            self.assertEqual(out['a'], 12.0)
+            self.assertEqual(notes[0]['why'], 'sanitise')
+
+
+class TestSwitches(unittest.TestCase):
+    def test_zswitch_hysteresis_above(self):
+        s = ZSwitch('p', {'channel': 'c', 'at': 10, 'hysteresis': 2, 'z': 5}, 0)
+        seq = [(11, False), (12.5, True), (9, True), (8.5, True), (7.9, False), (11.9, False), (12.1, True)]
+        for v, want in seq:
+            self.assertEqual(s.update(v), want, v)
+
+    def test_zswitch_below(self):
+        s = ZSwitch('p', {'channel': 'c', 'at': -3, 'hysteresis': 2, 'z': 5, 'dir': 'below'}, 0)
+        self.assertFalse(s.update(-4))
+        self.assertTrue(s.update(-5.5))
+        self.assertTrue(s.update(-1.5))
+        self.assertFalse(s.update(-0.9))
+
+    def test_bands_hand_over_without_a_gap(self):
+        a = VariantSwitch({'id': 'a', 'channel': 'c', 'at': [-90, -40], 'hysteresis': 8, 'pieces': ['x']}, -75)
+        b = VariantSwitch({'id': 'b', 'channel': 'c', 'at': [-40, 30], 'hysteresis': 8, 'pieces': ['y']}, -75)
+        for v in list(np.arange(-80, 25, 0.5)) + list(np.arange(25, -85, -0.5)):
+            a.update(v)
+            b.update(v)
+            self.assertTrue(a.on or b.on, v)          # never neither
+            self.assertFalse(a.on and b.on, v)        # never both
+        a2 = VariantSwitch({'id': 'a', 'channel': 'c', 'at': [-90, -40], 'hysteresis': 8, 'pieces': ['x']}, -75)
+        b2 = VariantSwitch({'id': 'b', 'channel': 'c', 'at': [-40, 30], 'hysteresis': 8, 'pieces': ['y']}, -75)
+        for v in (-35, -31.5):
+            a2.update(v)
+            b2.update(v)
+        self.assertTrue(b2.on and not a2.on)  # handed over at -40 + 8 going up
+
+    def test_pose_variant_stays_off(self):
+        v = VariantSwitch({'id': 'p', 'channel': 'c', 'at': 1, 'hysteresis': 0.1, 'pieces': ['x'], 'pose': True}, 5)
+        self.assertFalse(v.update(9))
+
+
+class TestForward(unittest.TestCase):
+    def test_identity_at_art(self):
+        ctx = context()
+        P = forward(ctx.rig, ctx.dmap, dict(ctx.part), ctx.part)
+        for bid, b in ctx.rig.bones.items():
+            self.assertLess(np.hypot(*(P.pivot[bid] - b.pivot)), 1e-9, bid)
+            self.assertAlmostEqual(P.depth_pivot[bid], 0.0)
+
+    def test_rotation_moves_children(self):
+        ctx = context()
+        pose = dict(ctx.part)
+        pose['elbowFlex_R'] = 90
+        P = forward(ctx.rig, ctx.dmap, pose, ctx.part)
+        e, h0 = ctx.rig.bones['forearm_R'].pivot, ctx.rig.bones['hand_R'].pivot
+        h = P.pivot['hand_R']
+        self.assertAlmostEqual(np.hypot(*(h - e)), np.hypot(*(h0 - e)), places=6)  # rigid swing about the elbow
+        ang = math.degrees(math.atan2(*(h - e)[::-1]) - math.atan2(*(h0 - e)[::-1]))
+        self.assertAlmostEqual(abs(ang) % 360, 90, places=6)
+
+    def test_fore_shortens_and_brings_forward(self):
+        ctx = context()
+        pose = dict(ctx.part)
+        pose['hipFlex_R'] = 60
+        P = forward(ctx.rig, ctx.dmap, pose, ctx.part)
+        k0 = ctx.rig.bones['shin_R'].pivot
+        hip = ctx.rig.bones['thigh_R'].pivot
+        self.assertAlmostEqual(np.hypot(*(P.pivot['shin_R'] - hip)), np.hypot(*(k0 - hip)) * 0.5, places=6)
+        L3 = ctx.rig.bones['thigh_R'].length / ctx.rig.px_per_mm
+        self.assertAlmostEqual(P.depth_pivot['shin_R'], L3 * math.sin(math.radians(60)), places=4)
+        self.assertGreater(P.depth_at('thigh_R', P.pivot['shin_R']), P.depth_at('thigh_R', hip))
+
+
+if __name__ == '__main__':
+    unittest.main()
