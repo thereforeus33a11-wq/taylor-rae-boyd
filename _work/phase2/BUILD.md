@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,885,887 bytes | `61baed872229c4b15c47c6bb53266915fcc32e0b8164606ddddf735c9482fae3` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,375,774 bytes | `0b7145638bc89544422feda9a66122a435849c1eeaeffe1732d1d95df6b1e65d` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,885,883 bytes | `73554a3ef877fa11079796b78eae579e25a122e228e240ffcb9858286fde41f4` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,375,774 bytes | `fe8a3f4f4c6b2d816b1c61ebc52ce0cde79589ff4ffe9c247400e8ff2a8a3786` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -153,9 +153,15 @@ of the real Android framework) over a real activity window:
   - case C: a split request 300 ms late under 1 arrival/ms survives 15/100 on the model (the verifier measured
     16/100). The test fails if it drops below 15.
   - case E: a young flood answers a split request 503, never a silent drop.
-- **The probe's margin:** a **1 s connect timeout** on localhost (`ServeLink.CONNECT_MS`). With `HttpURLConnection`
-  the challenge is part of the URL, so it can't be minted after the connection is up. A prove's `c` reaches serve.py
-  within about 3 s at worst, inside the 5 s bound. `X-Taylor-Link` stays at 5 s.
+- **The probe's margin (amended).** prove gets its own **15 s** past window (`PROVE_PAST`). Under a connection
+  flood a full accept backlog can cost SYN retransmits (1 s, then 3 s) before a prove leaves, and with a 5 s window
+  that would let a flood make the owner's page reconnect cheaply. Replaying a prove gains nothing; its `c` is
+  remembered until its time + 60 s. `X-Taylor-Link` stays at 5 s, `alive` at 60 s, the future side at +5 s.
+  - The connect timeout stays at 2 s. I had first set it to 1 s; that only fails sooner and ends the same way, so it
+    is reverted.
+  - Tests: `Fix10Test.proveWindowIsFifteenSeconds` (a prove 10 s old is answered, 16 s refused; `X-Taylor-Link`
+    still refused at 6 s).
+  - The mutation `proveWindow5` is caught; `linkWindow60` was re-run and is caught.
 
 ### What the tenth review round changed (FIX10 on `976cfd7`)
 

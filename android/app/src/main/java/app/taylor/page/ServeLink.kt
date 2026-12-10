@@ -111,7 +111,7 @@ class ServeLink(
         const val NO_CODE = "no code"
         private val HEX64 = Regex("[0-9a-f]{64}")
         const val BASE = "http://127.0.0.1:8765"
-        const val CONNECT_MS = 1000
+        const val CONNECT_MS = 2000
 
         fun prefsStore(ctx: Context) = object : KeyStore {
             private val prefs = ctx.getSharedPreferences("link", Context.MODE_PRIVATE)
@@ -123,8 +123,8 @@ class ServeLink(
         fun request(method: String, path: String, body: String?): String? = runCatching {
             val c = URL(BASE + path).openConnection() as HttpURLConnection
             c.requestMethod = method
-            // 1 s to connect on localhost (P2-SECRET margin): a prove's c, minted just before, reaches serve.py well
-            // inside its 5 s bound even behind the front reader's 2 s header deadline
+            // a prove's c is minted before connect; serve.py gives prove 15 s (P2-SECRET amendment), which covers the
+            // SYN retransmits a full accept backlog can cost, so the connect timeout stays at 2 s
             c.connectTimeout = CONNECT_MS; c.readTimeout = 3000
             try {
                 if (body != null) {

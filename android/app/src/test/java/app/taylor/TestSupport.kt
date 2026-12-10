@@ -14,14 +14,19 @@ fun provenPageFactory(): (Context) -> PageHost = { c -> PageHost(c, make = { Web
 /**
  * Request 8's challenge-time rules (FIX9 S3, FIX10 S-2, N-1), shared by the models. A c is "<unix seconds>.<32 hex>".
  * - The future side: at most +5 s (the same phone clock).
- * - The past side: 60 s for alive; 5 s for prove and X-Taylor-Link, which the app sends within milliseconds.
+ * - The past side: 60 s for alive; 15 s for prove (its connect can be delayed under a flood); 5 s for X-Taylor-Link,
+ *   which the app sends within milliseconds.
  * - Each c is remembered until timeOf(c) + 60 s, the end of its widest acceptance window, not 60 s from first sight.
  */
 object Request8Time {
     const val FUTURE = 5L
     const val ALIVE_PAST = 60L
     const val LINK_PAST = 5L
+    /** prove's own past window (P2-SECRET amendment): a flood can delay a prove's connect by SYN retransmits, and
+     *  replaying a prove gains nothing (it proves only the app's own c). */
+    const val PROVE_PAST = 15L
     var linkWindow60 = false        // a mutation hook
+    var proveWindow5 = false        // a mutation hook
     var seenFromFirstSight = false  // a mutation hook
 
     fun ok(c: String?, nowSec: Long, past: Long): Boolean {
@@ -29,6 +34,7 @@ object Request8Time {
         return t - nowSec <= FUTURE && nowSec - t <= past
     }
     fun linkPast() = if (linkWindow60) ALIVE_PAST else LINK_PAST
+    fun provePast() = if (proveWindow5) LINK_PAST else PROVE_PAST
     /** Until when a seen c must be remembered. */
     fun expiry(c: String, nowSec: Long): Long =
         if (seenFromFirstSight) nowSec + 60 else (app.taylor.page.LinkProof.timeOf(c) ?: nowSec) + 60
@@ -111,7 +117,7 @@ class Request8Serve(private var clock: Long = System.currentTimeMillis()) {
     fun prove(c: String?, m: String?): String? {
         logRequest("/api/native/prove?c=$c&m=$m")
         val k = key ?: return null
-        if (!Request8Time.ok(c, now(), Request8Time.linkPast()) || m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|prove|$c"))) return null
+        if (!Request8Time.ok(c, now(), Request8Time.provePast()) || m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|prove|$c"))) return null
         c!!
         proveSeen.entries.removeIf { it.value < now() }
         if (proveSeen.containsKey(c)) return null

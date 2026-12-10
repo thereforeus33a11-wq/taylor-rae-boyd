@@ -94,13 +94,16 @@ class Fix10Test {
         assertNotNull("4 s old works", g.pageLoad(link.pageHeader(LinkProof.timedNonce(now - 4))))
     }
 
-    @Test fun anOldProveGetsNothing() {
+    /** prove has its own 15 s window (P2-SECRET amendment); X-Taylor-Link keeps 5 s. */
+    @Test fun proveWindowIsFifteenSeconds() {
         val s = paired()
         val key = s.key!!
-        val c6 = LinkProof.timedNonce(s.now() - 6)
-        assertNull(s.prove(c6, LinkProof.mac(key, "app|prove|$c6")))
-        val c4 = LinkProof.timedNonce(s.now() - 4)
-        assertNotNull(s.prove(c4, LinkProof.mac(key, "app|prove|$c4")))
+        val c10 = LinkProof.timedNonce(s.now() - 10)
+        assertNotNull("10 s old prove is answered", s.prove(c10, LinkProof.mac(key, "app|prove|$c10")))
+        val c16 = LinkProof.timedNonce(s.now() - 16)
+        assertNull("16 s old prove is refused", s.prove(c16, LinkProof.mac(key, "app|prove|$c16")))
+        val g = Request8Gate(key)
+        assertNull("X-Taylor-Link still refused at 6 s", g.pageLoad(link.pageHeader(LinkProof.timedNonce(g.clock / 1000 - 6))))
     }
 
     // --- N-1: the future side and how long a c is remembered ---

@@ -223,9 +223,11 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
   `{"ok": false, "why": "unknown"}`, with no exception and no 500.
 - **Timed challenges (FIX9 S3, FIX10 S-2 and N-1).** Every `c` for `prove`, `alive` and `X-Taylor-Link` is
   `"<unix seconds>.<32 hex>"`, with the MAC over the whole string:
-  - **`X-Taylor-Link` and `prove` are refused when `c` is more than 5 s old; `alive` when it is more than 60 s old.
-    Every `c` dated more than 5 s in the future is refused** (the app and serve.py share the phone's clock, and the
-    app sends each `c` within milliseconds of making it).
+  - **prove is refused when c is more than 15 s old; X-Taylor-Link when more than 5 s old; alive when more than 60 s
+    old. Every c dated more than 5 s in the future is refused** (P2-SECRET amendment). The app and serve.py share
+    the phone's clock. The app sends `X-Taylor-Link` within milliseconds of minting it. prove gets 15 s because under
+    a connection flood its connect can cost SYN retransmits (1 s, then 3 s) before the request leaves, and replaying
+    a prove gains nothing: it proves only the app's own `c`, which stays remembered until its time + 60 s.
   - Each `c` is remembered until its own time + 60 s, not 60 s from first sight (capped at 10 000, oldest out first).
     A future-dated `c` can't be replayed after it falls out of memory.
   - The cookie is issued only in the response on the connection that carried the header. A captured header
@@ -377,7 +379,8 @@ serve.py's own code and need serve.py's own tests:
   working 30 s not cut, while headers trickled in are cut at 10 s.
 - (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
 - (j) Timed challenges:
-  - a `c` more than 5 s old is refused for `X-Taylor-Link` and `prove`, and one more than 60 s old for `alive`;
+  - a prove whose `c` is 10 s old is answered and one 16 s old is refused; `X-Taylor-Link` is refused at 6 s; `alive`
+    is refused past 60 s;
   - `+5 s` is accepted and `+6 s` refused;
   - a `c` dated `+5 s` and used at once is still a replay at real time `+64 s`;
   - the seen sets never grow past the window;
