@@ -290,11 +290,15 @@ class Fix5Test {
 
     /** R2 app side: an answer that isn't a pairing answer is "busy", never "not his serve.py". */
     @Test fun busyIsNotNotProven() {
-        val replies = listOf("", "Too Many Requests", "{}", """{"error":"server error"}""", """{"s":"${"a".repeat(64)}"}""")
+        val replies = listOf("", "Too Many Requests", "{}", """{"error":"server error"}""", """{"s":"${"a".repeat(64)}"}""",
+            """{"serverTag":"${"a".repeat(64)}"}""", """{"s":"xyz","serverTag":"${"a".repeat(64)}"}""")
         for (r in replies) assertEquals(r, ServeLink.PairResult.BUSY, ServeLink(memStore()) { _, _, _ -> r }.pair(words))
         assertEquals(ServeLink.PairResult.NO_SERVER, ServeLink(memStore()) { _, _, _ -> null }.pair(words))
         val forged = JSONObject().put("s", "ab".repeat(32)).put("exp", 1).put("t", "cd").put("serverTag", "ef".repeat(32)).toString()
         assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, ServeLink(memStore()) { _, _, _ -> forged }.pair(words))
+        // a mismatch is never busy, even when the squatter leaves out exp and t
+        val bare = JSONObject().put("s", "ab".repeat(32)).put("serverTag", "ef".repeat(32)).toString()
+        assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, ServeLink(memStore()) { _, _, _ -> bare }.pair(words))
         // a finish answer that isn't one: busy too
         val s = serve()
         assertEquals(ServeLink.PairResult.BUSY, ServeLink(memStore()) { m, path, b -> if (path.endsWith("finish")) "oops" else s.http(m, path, b) }.pair(words))

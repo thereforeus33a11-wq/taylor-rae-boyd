@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,879,263 bytes | `39eae492b0fc79f96478ad0a8052f387520587a7977c70b49426b9b60ab24bec` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,365,426 bytes | `71acaa2bb6bb28e5bf2c801e34c11ce5ceb838f71608666f2b0168e8106c4408` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,879,375 bytes | `ef0a5ec4b4640a793502ad574e5f920af50d9d21ccf06547790958b95dddadbd` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,365,554 bytes | `9e4e6cf245971d40bf5667680f6660ee3bcede3640e07b801ea3e2f36ab91264` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -121,18 +121,18 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | Item | What changed | Test |
 |---|---|---|
 | R1 Where serve.py keeps `P` | Request 8: `--pair-app` computes `P` (PBKDF2, the app's salt and rounds) once and stores only `{p, until}`, 0600, with no `sha` and no `tries`. The words are never stored or logged. `P` is never logged and never goes into zips, papers, backups, Drive or a GET route. It is erased on a successful `finish` and when `until` passes; `start` and `finish` check `until` | `Fix5Test.serveKeepsPNeverTheWordsAndErasesIt`, against `Request8Serve`, a model of request 8 in the tests: `P` equals the vector; no word of the code anywhere; erased after success and after expiry |
-| R2 Stateless `start` | Request 8: `start` returns `s`, `exp` (now + 60 s) and `t = HMAC(serverSecret, "start\|a\|s\|exp")` with the `serverTag`, and stores nothing. `finish` checks in order: `exp`, then `t`, then the used set; it marks `(a, s)` used **before** it checks the tag, then checks `appTag`. The used set drops entries at `exp` and is capped at 10 000. No pending table, no `start` rate limit, no LRU. The keep-alive route's cap of 4 is gone too, for the same reason. **App:** `finish` carries `exp` and `t` back. A reply that isn't a pairing answer (429, 5xx, no `serverTag`) is **BUSY** ("serve.py is busy or not answering, try again"), never "not his serve.py". It restarts once on `unknown`, `expired` or `used` | `statelessStartRules` (forged `t`, a `t` that doesn't cover a changed `exp`, an expired `exp`, used before the tag), `aThousandStartsFromAnotherCallerDontBlockTheOwner`, `aWrongFinishCostsOnlyItsOwnStart`, `pairingRestartsOnceOnAStaleStart`, `busyIsNotNotProven` |
+| R2 Stateless `start` | Request 8: `start` returns `s`, `exp` (now + 60 s) and `t = HMAC(serverSecret, "start\|a\|s\|exp")` with the `serverTag`, and stores nothing. `finish` checks in order: `exp`, then `t`, then the used set; it marks `(a, s)` used **before** it checks the tag, then checks `appTag`. The used set drops entries at `exp` and is capped at 10 000. No pending table, no `start` rate limit, no LRU. The keep-alive route's cap of 4 is gone too, for the same reason. **App:** `finish` carries `exp` and `t` back. A reply with no well-formed `s` (64 hex) and `serverTag` (429, 5xx, unparseable, empty) is **BUSY** ("serve.py is busy or not answering, try again"). A well-formed `s` and `serverTag` whose tag doesn't verify is always **SERVER_NOT_PROVEN** (wrong or old words, or not his serve.py), even if `exp` and `t` are missing, so a squatter can't hide behind "busy". It restarts once on `unknown`, `expired` or `used` | `statelessStartRules` (forged `t`, a `t` that doesn't cover a changed `exp`, an expired `exp`, used before the tag), `aThousandStartsFromAnotherCallerDontBlockTheOwner`, `aWrongFinishCostsOnlyItsOwnStart`, `pairingRestartsOnceOnAStaleStart`, `busyIsNotNotProven` |
 | Nit: the old try-count test line | Deleted from request 8 | none |
 | Nit: FirstRun's comment | It now says the clear also drops the page's localStorage conveniences (`taylor.settings`, `taylor.setAsideSeen`): nothing on a first install. `deleteAllData` is async, and a fresh install has nothing to race | none |
 | Nit: no WebSocket | Request 8 says the page never opens one; live updates stay on EventSource. A source rule checks `app/js` and `index.html`; it ran, it wasn't skipped | `RulesTest.pageOpensNoWebSocket` |
 | Nit: a redirect seen twice | `unloadForSafety` is idempotent while already unloaded with a retry pending: the backoff isn't doubled | `Fix5Test.aSecondSafetyUnloadDoesntDoubleTheBackoff` |
 
-**Mutations re-run on the whole suite, 20 of 20 caught:**
+**Mutations re-run on the whole suite, 21 of 21 caught:**
 - The 15 from FIX4 and FIX5.
 - The three server-side ones, applied to the request-8 model: `appTag` checked before `t`; the used set not consumed
   on a wrong `appTag`; `P` written as words.
-- Two for this round's app changes: a busy reply reported as "not proven"; a second safety unload doubling the
-  backoff.
+- Three for this round's app changes: a busy reply reported as "not proven"; a mismatch hidden as busy (checking
+  `exp`/`t` before the tag); a second safety unload doubling the backoff.
 
 serve.py's own tests (request 8) must cover the three server-side rules against the real code. The model only shows
 the app works against the rules as written.

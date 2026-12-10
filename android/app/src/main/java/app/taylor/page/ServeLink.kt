@@ -64,9 +64,12 @@ class ServeLink(
         val tag = sj.optString("serverTag", "")
         val exp = sj.opt("exp")
         val t = sj.optString("t", "")
-        if (s.length != 64 || tag.isEmpty() || exp !is Number || t.isEmpty()) return PairResult.BUSY
+        // busy: no well-formed s and serverTag at all; a well-formed pair whose tag doesn't verify is a mismatch (wrong or
+        // old words, or not his serve.py) and is never shown as busy, so a squatter can't hide behind a retry
+        if (!HEX64.matches(s) || tag.isEmpty()) return PairResult.BUSY
         if (!LinkProof.same(tag, LinkProof.serverTag(p, a, s)))
-            return PairResult.SERVER_NOT_PROVEN   // not his serve.py, or wrong words: the app's tag is never sent
+            return PairResult.SERVER_NOT_PROVEN   // the app's tag is never sent
+        if (exp !is Number || t.isEmpty()) return PairResult.BUSY
         val done = http("POST", "/api/native/pair/finish", JSONObject().put("a", a).put("s", s).put("exp", exp)
             .put("t", t).put("appTag", LinkProof.appTag(p, a, s)).toString()) ?: return PairResult.NO_SERVER
         val dj = runCatching { JSONObject(done) }.getOrNull() ?: return PairResult.BUSY
@@ -79,6 +82,7 @@ class ServeLink(
 
     companion object {
         val STALE_WHY = setOf("unknown", "expired", "used")
+        private val HEX64 = Regex("[0-9a-f]{64}")
         const val BASE = "http://127.0.0.1:8765"
 
         fun prefsStore(ctx: Context) = object : KeyStore {
