@@ -135,6 +135,12 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 - Two more: query strings logged, and the app's probe sent bare when paired.
 - FIX7 and FIX8's ten re-run against the changed models, on their test classes.
 - The addendum's two: every cookie kept, and the newest unclassified connection evicted.
+
+**A flaky test, fixed in `7620eab`'s follow-up.** `aCapturedChallengeOverSixtySecondsOldIsRefused` dated its
+"61 s old" challenge from the real clock, while the model's clock is fixed when it's built. Pairing takes about a
+second, so a second ticking over could make the gap 60, and the test failed once. It now dates the challenge from each
+model's own clock, and it passed in three fresh runs and the full build. `7620eab` was pushed with that one failure in
+it: the push didn't wait for the build. The next commit fixes it; nothing in the app changed.
 - "Alive accepted without `m`" was missed at first: the flood test still used untimed codes, which the new time
   check refuses before `m` is read. The flood now uses timed codes, and it's caught.
 
@@ -151,7 +157,7 @@ The page-token design was accepted as built. Additions, all in request 8 and the
 **Mutations, all caught:** the runner token not counted as reserved; a seen-`c` set with no cap (the page one and the
 alive one, each on its own); a cookie compared with `==`.
 
-No app code changed this round, so the APKs are byte-identical to FIX7's.
+No app code changed in FIX8, so its APKs were byte-identical to FIX7's.
 
 ### What the seventh review round changed (FIX7 on `c85bef8`)
 

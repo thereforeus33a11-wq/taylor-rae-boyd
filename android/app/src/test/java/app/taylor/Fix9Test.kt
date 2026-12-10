@@ -130,11 +130,13 @@ class Fix9Test {
         val s = Request8Serve().apply { pairApp("apple river stone cloud lamp tiger") }
         ServeLink(object : ServeLink.KeyStore { override var key: ByteArray? = null }, s::http).pair("apple river stone cloud lamp tiger")
         val key = s.key!!
-        val old = LinkProof.timedNonce(System.currentTimeMillis() / 1000 - 61)
+        // dated from each model's own clock, so a second ticking over during the test can't make it 60
+        val old = LinkProof.timedNonce(s.now() - 61)
         assertEquals(403, s.alive(old, LinkProof.mac(key, "app|alive|$old")))
         assertNull(s.prove(old, LinkProof.mac(key, "app|prove|$old")))
         val g = Request8Gate(key)
-        assertNull(g.pageLoad("c=$old&m=${LinkProof.mac(key, "app|page|$old")}"))
+        val oldPage = LinkProof.timedNonce(g.clock / 1000 - 61)
+        assertNull(g.pageLoad("c=$oldPage&m=${LinkProof.mac(key, "app|page|$oldPage")}"))
         val fresh = LinkProof.timedNonce()
         assertEquals(200, s.alive(fresh, LinkProof.mac(key, "app|alive|$fresh")))
         // the app's own challenges are timed
