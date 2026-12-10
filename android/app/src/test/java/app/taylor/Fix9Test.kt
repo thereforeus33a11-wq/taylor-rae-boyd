@@ -74,26 +74,54 @@ class Fix9Test {
         assertNull("replay", s.prove(c, LinkProof.mac(s.key!!, "app|prove|$c")))
     }
 
-    // --- S2: the front reader; the oldest unclassified goes at the cap ---
+    // --- S2 (rule B): classify on the first read; at the cap the slowest sender goes ---
 
     @Test fun headerPhaseTricklersDontBlockTheOwner() {
         val g = Request8Gate(k); val f = Request8Front(g)
-        repeat(48) { f.arrive(0) }                               // stuck in the header phase
-        val owner = f.arrive(500)!!
-        assertEquals(200, f.classified(owner, "alive", 600))
+        repeat(48) { f.arrive(0, complete = false) }                 // stuck in the header phase
+        assertEquals(200, f.arrive(500, complete = true, kind = "alive").first)
         assertEquals("no pool slot taken by unclassified sockets", 1, g.conns.size)
     }
 
-    @Test fun atTheCapTheOldestUnclassifiedGoesNotTheOwner() {
-        val g = Request8Gate(k); val f = Request8Front(g)
-        val first = f.arrive(0)!!
-        repeat(f.cap - 1) { f.arrive(10) }
-        val owner = f.arrive(500)
-        assertNotNull("the arriving connection is never the one dropped", owner)
-        assertFalse(first.open)
-        assertEquals(200, f.classified(owner!!, "alive", 600))
+    /** 1 000 connect-and-stall tricklers churning; the owner's prove, alive and page answer in at least 99 of 100 runs. */
+    @Test fun theOwnerGetsThroughAChurningFlood() {
+        var ok = 0
+        for (run in 0 until 100) {
+            val g = Request8Gate(k); val f = Request8Front(g, java.util.Random(run.toLong()))
+            val cookie = g.pageLoad(link.pageHeader())
+            var t = 0L
+            repeat(1_000) { f.arrive(t, complete = false, bytes = if (it % 3 == 0) 1 else 0); t += 2 }
+            // the owner arrives mid-flood; its request comes in one segment, so it's classified on the first read
+            val a = f.arrive(t, true, kind = "prove-auth").first
+            val b = f.arrive(t + 1, true, kind = "alive").first
+            val c = f.arrive(t + 2, true, kind = "page", cookie = cookie).first
+            repeat(1_000) { f.arrive(t + 3 + it, complete = false) }
+            if (a == 200 && b == 200 && c == 200) ok++
+        }
+        assertTrue("$ok of 100", ok >= 99)
+    }
+
+    /** A request split over two segments: at the cap the owner, sending steadily, outlasts the stalled ones. */
+    @Test fun atTheCapTheSlowestGoesNotTheOwner() {
+        val g = Request8Gate(k); val f = Request8Front(g, java.util.Random(7))
+        repeat(f.cap) { f.arrive(0, complete = false) }               // stalled: no bytes
+        val (code, owner) = f.arrive(100, complete = false, bytes = 300)
+        assertEquals("kept, waiting for its second segment", 0, code)
+        assertTrue(owner!!.open)
+        assertEquals(f.cap, f.pending.size)
+        assertEquals(200, f.classified(owner, "alive", 150))
         f.sweep(2_010)
-        assertTrue("the 2 s header deadline closes the tricklers", f.pending.isEmpty())
+        assertTrue("the 2 s header deadline closes the stalled ones", f.pending.isEmpty())
+    }
+
+    /** A: a new proven load replaces the cookie; the old one falls to the pool. */
+    @Test fun aNewProvenLoadReplacesTheCookie() {
+        val g = Request8Gate(k)
+        val first = g.pageLoad(link.pageHeader())!!
+        val second = g.pageLoad(link.pageHeader())!!
+        repeat(g.pool) { g.accept("unauth", 0) }
+        assertEquals(200, g.accept("page", 0, second))
+        assertEquals("the old cookie is unproven traffic now", 503, g.accept("page", 0, first))
     }
 
     // --- S3: timed challenges; nothing of them in the logs ---

@@ -181,8 +181,9 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
     /** c → when seen (60 s window, capped, oldest out first). */
     private val pageSeen = LinkedHashMap<String, Long>()
     val pageSeenSize get() = pageSeen.size
-    /** The taylor_app cookies: memory only, gone at a restart. */
+    /** The taylor_app cookie: only the latest proven load's (FIX9 A), memory only, gone at a restart. */
     private val cookies = mutableListOf<String>()
+    var keepEveryCookie = false     // a mutation hook
     /** The owner's paired-Chrome pairing cookies (owner_ok). */
     val pairedCookies = mutableListOf<String>()
 
@@ -209,7 +210,7 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
         if (pageSeen.containsKey(c)) return null
         pageSeen[c] = clock
         if (!noSeenCap) while (pageSeen.size > Request8Serve.SEEN_CAP) pageSeen.remove(pageSeen.keys.first())
-        return app.taylor.page.LinkProof.nonce().also { cookies += it }
+        return app.taylor.page.LinkProof.nonce().also { if (!keepEveryCookie) cookies.clear(); cookies += it }
     }
 
     /**
@@ -257,26 +258,44 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
 }
 
 /**
- * serve.py's front reader (FIX9 S2): it reads the request line and headers of every new connection without holding a
- * handler slot, with its own 2 s header deadline and a cap of about 256 sockets. At the cap the OLDEST unclassified
- * connection is closed, never the one arriving. Only a classified connection goes to the gate's pools.
+ * serve.py's front reader (FIX9 S2, eviction rule B): it reads every new connection without holding a handler slot.
+ * A connection whose first segment holds its whole request line and headers is classified at once, before any cap
+ * check (the owner's normally do). Others wait, with a 2 s header deadline, up to a cap of about 256; at the cap the
+ * waiting connection with the fewest header bytes per second so far is evicted, ties broken at random.
  */
-class Request8Front(private val gate: Request8Gate) {
-    var closeNewest = false   // a mutation hook
+class Request8Front(private val gate: Request8Gate, private val rng: java.util.Random = java.util.Random()) {
+    var evictNewest = false   // a mutation hook
     val cap = 256
     val headerMs = 2_000L
-    class P(val id: Int, val at: Long) { var open = true }
-    val pending = ArrayDeque<P>()
+    class P(val id: Int, val at: Long) { var open = true; var bytes = 0 }
+    val pending = mutableListOf<P>()
     private var next = 0
 
-    /** A socket arrives; returns it, or null if it was the one closed. */
-    fun arrive(now: Long): P? {
+    /**
+     * A socket arrives with its first segment: [complete] if that segment holds the whole request line and headers
+     * (then [kind] and [cookie] classify it), else [bytes] header bytes so far. Returns the gate's answer for a
+     * classified one, 0 for one left waiting, -1 for one dropped.
+     */
+    fun arrive(now: Long, complete: Boolean, bytes: Int = 0, kind: String = "unauth", cookie: String? = null): Pair<Int, P?> {
         sweep(now)
+        if (complete) return gate.accept(kind, now, cookie) to null
+        val p = P(next++, now).also { it.bytes = bytes }
         if (pending.size >= cap) {
-            if (closeNewest) return null
-            pending.removeFirst().open = false
+            if (evictNewest) { p.open = false; return -1 to p }
+            evictSlowest(now)
         }
-        return P(next++, now).also { pending.addLast(it) }
+        pending += p
+        return 0 to p
+    }
+
+    fun more(p: P, bytes: Int) { p.bytes += bytes }
+
+    private fun evictSlowest(now: Long) {
+        fun rate(x: P) = x.bytes.toDouble() / maxOf(1L, now - x.at)
+        val lowest = pending.minOf { rate(it) }
+        val slow = pending.filter { rate(it) == lowest }
+        val v = slow[rng.nextInt(slow.size)]
+        pending.remove(v); v.open = false
     }
 
     /** Its headers are in: classified and handed to the gate. */
@@ -286,6 +305,7 @@ class Request8Front(private val gate: Request8Gate) {
     }
 
     fun sweep(now: Long) {
-        while (pending.isNotEmpty() && now - pending.first().at >= headerMs) pending.removeFirst().open = false
+        val late = pending.filter { now - it.at >= headerMs }
+        for (x in late) { x.open = false; pending.remove(x) }
     }
 }

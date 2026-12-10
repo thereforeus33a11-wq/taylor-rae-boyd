@@ -124,6 +124,8 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | S1 Authenticated prove | `prove?c=…&m=HMAC(K, "app\|prove\|c")`. Only an authenticated prove gets a reserved slot; a bare one is unproven traffic and gets `{}` (no free oracle). **App:** its probe sends `m` once paired, and a bare probe before | `bareProvesNeverTakeTheOwnersSlots` (as many bare proves as there are reserved slots; the owner's alive, page and prove still get 200), `proveIsNoFreeOracle`, `theAppsProbeIsAuthenticated` |
 | S2 A front reader | Request 8 rule (h'): connections are read and classified before they take a slot (2 s header deadline, about 256 sockets). At the cap the **oldest** unclassified one is closed, never the one arriving | `headerPhaseTricklersDontBlockTheOwner`, `atTheCapTheOldestUnclassifiedGoesNotTheOwner` (on a model of the front reader) |
 | S3 Replay after 60 s | Every `c` (prove, alive, `X-Taylor-Link`) is `"<unix seconds>.<32 hex>"`, MAC over the whole string; serve.py refuses one more than 60 s off its clock. **App:** `LinkProof.timedNonce` for all three. `log_message` strips `/api/native/` query strings and never logs the header or cookie | `aCapturedChallengeOverSixtySecondsOldIsRefused` (all three), `theLogHoldsNoChallengeOrMac` |
+| A (addendum) One cookie | A new proven load **replaces** `taylor_app` (`cookie = it`); the old one stops working. The Chrome page uses `owner_ok` | `aNewProvenLoadReplacesTheCookie` |
+| B (addendum) Eviction rule | Replaces oldest-first. The front reader classifies on the first read, before any cap check (the owner's request arrives in one segment). At the cap it evicts the waiting connection with the fewest header bytes per second, ties at random | `theOwnerGetsThroughAChurningFlood` (1 000 connect-and-stall tricklers, 100 seeded runs, at least 99 must succeed), `atTheCapTheSlowestGoesNotTheOwner` (a request split over two segments) |
 | Nit: reserved size | max(16, fan-out + 4) per owner = 20. Fan-out 16: the app's web view at most 6 (Chromium's per-host limit), plus alive and a prove; the paired Chrome page 6; the runner 2 | in the gate model |
 | Nit: a squatter's "no code" | Recorded in request 8 as accepted: it costs the owner a re-pair and nothing more | none |
 
@@ -132,6 +134,7 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
   request is in; `c` with no time (the app's `timedNonce`); the newest unclassified connection closed at the cap.
 - Two more: query strings logged, and the app's probe sent bare when paired.
 - FIX7 and FIX8's ten re-run against the changed models, on their test classes.
+- The addendum's two: every cookie kept, and the newest unclassified connection evicted.
 - "Alive accepted without `m`" was missed at first: the flood test still used untimed codes, which the new time
   check refuses before `m` is read. The flood now uses timed codes, and it's caught.
 
@@ -381,7 +384,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **154 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **156 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -392,7 +395,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
-  | `Fix9Test` | 11 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
+  | `Fix9Test` | 13 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
   | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
   | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |
   | `Fix7SlotsTest` | 4 | Robolectric: FIX7 item 3 (amended), slots and the page token |

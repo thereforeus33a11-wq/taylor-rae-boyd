@@ -232,11 +232,15 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
     within 10 s of accept, however slowly the client trickles them. After that the deadline no longer applies: not
     to the handler's own work (a long brain call), not to streaming answers (SSE `/api/stream`), not to the
     authenticated `alive` link. `alive` keeps its 500 ms heartbeat; SSE is held to the idle rule on its writes.
-  - **A front reader (FIX9 S2).** One selector (or asyncio) thread reads every new connection's request line and
-    headers without holding a handler slot, with its own 2 s header deadline and a cap of about 256 sockets. At
-    the cap it closes the **oldest** unclassified connection, never the one arriving, so the owner's new connection
-    is never the one dropped. Only once classified does a connection go to the unproven pool or the reserved
-    slots.
+  - **A front reader (FIX9 S2, eviction rule B).** One selector (or asyncio) thread reads every new connection
+    without holding a handler slot:
+    - It **classifies on the first read**: a connection whose first segment holds its whole request line and
+      headers (the owner's normally do) is classified at once, before any cap check.
+    - Others wait, with a 2 s header deadline and a cap of about 256 sockets.
+    - At the cap it evicts the waiting connection with the **fewest header bytes per second so far**, ties broken at
+      random. A steadily sending owner outlasts connect-and-stall floods, and oldest-first would not protect the
+      owner during a churning flood.
+    - Only once classified does a connection go to the unproven pool or the reserved slots.
   - **An unauthenticated pool of about 48 handler slots.** Past it, answer 503 and close at once. The app maps a 503
     during pairing to busy.
   - **Reserved slots, apart from that pool, that unproven traffic can never use: max(16, fan-out + 4) per owner
@@ -252,7 +256,9 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
       in memory only, until serve.py restarts or the app sends a new proven load. Requests carrying a live
       `taylor_app` use the reserved slots. Without the header, or with a wrong `m`, the page still loads
       (pairing-cookie rules unchanged), but its requests stay in the unauthenticated pool.
-    - **The `taylor_app` cookie (FIX8 3):** 32 random bytes, compared in constant time, in memory only. It is gone
+    - **The `taylor_app` cookie (FIX8 3, FIX9 A):** only the latest one is valid. A new proven load replaces it
+      (`cookie = it`), and the old one stops working. The paired Chrome page uses `owner_ok` and needs none. 32
+      random bytes, compared in constant time, in memory only. It is gone
       after a serve.py restart. A stale or unknown cookie just falls to the unproven pool, with no error shown; the
       app's next proven load sends the header again and gets a fresh one.
     - **The owner's other traffic (FIX8 1):** requests from the owner's paired Chrome page with a valid pairing
@@ -347,9 +353,14 @@ serve.py's own code and need serve.py's own tests:
   valid `X-Taylor-Link`, and a replayed `c` is refused. The paired-page request (`owner_ok`) and the runner's
   token-carrying call also answer within 1 s through 100 tricklers. The two seen-`c` sets drop entries at 60 s and
   never hold more than 10 000. A `taylor_app` cookie from before a restart falls to the unproven pool quietly.
-- (h') The front reader: 48 connections stuck in the header phase hold no pool slot, and the owner's `alive` still
-  opens within 1 s; at the 256 cap the oldest unclassified connection is closed, never the arriving one; the 2 s
-  header deadline. After its request is in: an `alive` link open at 60 s, an SSE stream open at 60 s, a handler
+- (h') The front reader:
+  - 48 connections stuck in the header phase hold no pool slot, and the owner's `alive` still opens within 1 s.
+  - A request in one segment is classified on the first read, before the cap.
+  - At the 256 cap the slowest sender (fewest header bytes per second, random ties) is evicted.
+  - With 1 000 connect-and-stall tricklers churning, the owner's `prove`, `alive` and page each answer within 1 s
+    in at least 99 of 100 runs.
+  - The 2 s header deadline.
+  - After the second proven load, the first `taylor_app` cookie falls to the pool. After its request is in: an `alive` link open at 60 s, an SSE stream open at 60 s, a handler
   working 30 s not cut, while headers trickled in are cut at 10 s.
 - (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
 - (j) Timed challenges: a `(c, m)` older than 60 s is refused for `prove`, `alive` and `X-Taylor-Link`; the log
