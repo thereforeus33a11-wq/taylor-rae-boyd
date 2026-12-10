@@ -138,6 +138,7 @@ export function partOk(art, name) {
 }
 // a part kept as a slot: its place in the order is there, its pixels are not (it is never drawn and never needed)
 const partSlot = (art, name) => !!(art && art.parts && art.parts[name] && art.parts[name].slot);
+const partThere = (art, name) => partOk(art, name) || partSlot(art, name);
 export function partsOf(art, id, side = null) {
   const a = artItem(art, id);
   if (!a) return [];
