@@ -236,6 +236,14 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
       in memory only, until serve.py restarts or the app sends a new proven load. Requests carrying a live
       `taylor_app` use the reserved slots. Without the header, or with a wrong `m`, the page still loads
       (pairing-cookie rules unchanged), but its requests stay in the unauthenticated pool.
+    - **The `taylor_app` cookie (FIX8 3):** 32 random bytes, compared in constant time, in memory only. It is gone
+      after a serve.py restart. A stale or unknown cookie just falls to the unproven pool, with no error shown; the
+      app's next proven load sends the header again and gets a fresh one.
+    - **The owner's other traffic (FIX8 1):** requests from the owner's paired Chrome page with a valid pairing
+      cookie (`owner_ok`), and the runner's calls with its 0600 token (closed-app life), also use the reserved
+      slots. Both are compared in constant time.
+  - **Bounded replay memory (FIX8 2):** the seen-`c` sets for `alive` and for `X-Taylor-Link` each keep a `c` for
+    60 s, capped at about 10 000 entries with the oldest dropped first, like the used set.
   - **Open point, accepted:** a hostile app on the phone can always use CPU. serve.py can't solve that.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
   gets only the app's nonce, can't make the tag, and the app stops there.
@@ -319,7 +327,9 @@ serve.py's own code and need serve.py's own tests:
   the unauthenticated pool of about 48 with an immediate 503, and the reserved slots: with 100 slow-trickle
   unauthenticated connections held open, the owner's `prove`, `alive` and a token-carrying page request still answer
   within 1 s; unproven traffic never takes a reserved slot. The `taylor_app` cookie is set only on a load with a
-  valid `X-Taylor-Link`, and a replayed `c` is refused.
+  valid `X-Taylor-Link`, and a replayed `c` is refused. The paired-page request (`owner_ok`) and the runner's
+  token-carrying call also answer within 1 s through 100 tricklers. The two seen-`c` sets drop entries at 60 s and
+  never hold more than 10 000. A `taylor_app` cookie from before a restart falls to the unproven pool quietly.
 - (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
 
 ### What the app does with it (built)

@@ -116,6 +116,21 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
 
+### What the eighth review round changed (FIX8 on `3f889e5`)
+
+The page-token design was accepted as built. Additions, all in request 8 and the model:
+
+| Item | What changed | Test (`Fix8Test`) |
+|---|---|---|
+| 1 The owner's other traffic | The paired Chrome page (a valid `owner_ok` pairing cookie) and the runner (its 0600 token, closed-app life) also use the reserved slots, compared in constant time | `pairedPageAndRunnerUseReservedSlots` (through 100 tricklers; a wrong cookie or token stays unproven) |
+| 2 Bounded replay memory | The seen-`c` sets for `alive` and for the page header keep a `c` for 60 s, capped at 10 000, oldest out first | `replayMemoryIsBounded` (both sets) |
+| 3 The cookie | 32 random bytes, constant-time compare, memory only, gone after a restart. A stale cookie falls quietly to the unproven pool; the next proven load gets a fresh one | `theCookieIsMemoryOnlyAndAStaleOneIsJustUnproven`, `cookieCompareIsConstantTime` (a source rule on the model) |
+
+**Mutations, all caught:** the runner token not counted as reserved; a seen-`c` set with no cap (the page one and the
+alive one, each on its own); a cookie compared with `==`.
+
+No app code changed this round, so the APKs are byte-identical to FIX7's.
+
 ### What the seventh review round changed (FIX7 on `c85bef8`)
 
 | Item | What changed | Test (`Fix7Test` unless named) |
@@ -347,7 +362,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **139 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **143 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -358,6 +373,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
   | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |
   | `Fix7SlotsTest` | 4 | Robolectric: FIX7 item 3 (amended), slots and the page token |
   | `Fix5Test` | 19 | Robolectric: one or more per FIX5 item (see the FIX5 table) |

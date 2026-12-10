@@ -47,6 +47,8 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
     var consumeOnlyOnSuccess = false   // a mutation hook
     var skipBootUnlink = false    // a mutation hook
     var aliveWithoutM = false     // a mutation hook
+    var noSeenCap = false         // a mutation hook
+    val aliveSeenSize get() = aliveSeen.size
 
     /** serve.py boots: a stale app_pair_code.json is unlinked (FIX7 1). */
     fun boot() {
@@ -71,12 +73,13 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
         aliveSeen.entries.removeIf { now() - it.value > 60 }
         if (aliveSeen.containsKey(c)) return 403
         aliveSeen[c] = now()
+        if (!noSeenCap) while (aliveSeen.size > SEEN_CAP) aliveSeen.remove(aliveSeen.keys.first())
         if (aliveOpen.size >= 4) aliveClosed += aliveOpen.removeFirst()
         aliveOpen.addLast(c)
         return 200
     }
 
-    companion object { val HEX = Regex("[0-9a-f]{64}") }
+    companion object { val HEX = Regex("[0-9a-f]{64}"); const val SEEN_CAP = 10_000 }
 
     fun http(m: String, path: String, body: String?): String? {
         val j = body?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: org.json.JSONObject()
@@ -123,9 +126,12 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
  * unproven traffic, and reserved slots it can never use (prove, authenticated alive, page-token requests).
  * serve.py's own tests must cover the same rules against its real server.
  */
-class Request8Gate(private val key: ByteArray?) {
+class Request8Gate(private val key: ByteArray?, private val runnerToken: String? = null) {
     var capCountsReserved = false   // a mutation hook
     var idleOnly = false            // a mutation hook
+    var runnerNotReserved = false   // a mutation hook
+    var noSeenCap = false           // a mutation hook
+    var clock = 0L
     val pool = 48
     val reserved = 16
     val deadlineMs = 10_000L
@@ -134,8 +140,24 @@ class Request8Gate(private val key: ByteArray?) {
     class Conn(val id: Int, val owner: Boolean, val acceptedAt: Long) { var lastByte = acceptedAt; var open = true }
     val conns = mutableListOf<Conn>()
     private var next = 0
-    private val pageSeen = mutableSetOf<String>()
-    private val cookies = mutableSetOf<String>()
+    /** c → when seen (60 s window, capped, oldest out first). */
+    private val pageSeen = LinkedHashMap<String, Long>()
+    val pageSeenSize get() = pageSeen.size
+    /** The taylor_app cookies: memory only, gone at a restart. */
+    private val cookies = mutableListOf<String>()
+    /** The owner's paired-Chrome pairing cookies (owner_ok). */
+    val pairedCookies = mutableListOf<String>()
+
+    /** Constant-time membership: every stored value is compared in full, with LinkProof.same. */
+    private fun hasIn(list: List<String>, v: String?): Boolean {
+        if (v == null) return false
+        var hit = false
+        for (x in list) if (app.taylor.page.LinkProof.same(x, v)) hit = true
+        return hit
+    }
+
+    /** serve.py restarts: the taylor_app cookies are gone (memory only). */
+    fun restart() { cookies.clear() }
 
     /** The app's proven load: a valid X-Taylor-Link gets a session cookie; anything else (or a replay) none. */
     fun pageLoad(header: String?): String? {
@@ -143,13 +165,22 @@ class Request8Gate(private val key: ByteArray?) {
         val q = header?.split("&")?.associate { it.substringBefore("=") to it.substringAfter("=") } ?: return null
         val c = q["c"] ?: return null; val m = q["m"] ?: return null
         if (!Request8Serve.HEX.matches(c) || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|page|$c"))) return null
-        if (!pageSeen.add(c)) return null
+        pageSeen.entries.removeIf { clock - it.value > 60_000 }
+        if (pageSeen.containsKey(c)) return null
+        pageSeen[c] = clock
+        if (!noSeenCap) while (pageSeen.size > Request8Serve.SEEN_CAP) pageSeen.remove(pageSeen.keys.first())
         return app.taylor.page.LinkProof.nonce().also { cookies += it }
     }
 
-    /** A connection arrives: [kind] is "prove", "alive" (authenticated), "page" with [cookie], or anything else. */
+    /**
+     * A connection arrives: [kind] is "prove", "alive" (authenticated), "page" with a taylor_app [cookie], "paired"
+     * with an owner_ok [cookie], "runner" with its token in [cookie], or anything else.
+     */
     fun accept(kind: String, now: Long, cookie: String? = null): Int {
-        val owner = kind == "prove" || kind == "alive" || (cookie != null && cookie in cookies)
+        val owner = kind == "prove" || kind == "alive" ||
+            (kind == "page" && hasIn(cookies, cookie)) ||
+            (kind == "paired" && hasIn(pairedCookies, cookie)) ||
+            (kind == "runner" && !runnerNotReserved && runnerToken != null && hasIn(listOf(runnerToken), cookie))
         val live = conns.filter { it.open }
         if (capCountsReserved && live.size >= pool) return 503   // the mutation: one cap for everyone
         if (owner) {
