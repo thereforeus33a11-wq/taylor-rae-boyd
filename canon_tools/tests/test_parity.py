@@ -16,7 +16,7 @@ FORMULAS = ['clamp(elbowFlex_R / 145, 0, 1)', 'min(a)', '1 +', 'max(a, b, c) * -
             'min(1, max(0, a))', 'foo(1)', 'a..b', '-(-a)', '2.5e3', 'clamp(a, 0, 1, 2)',
             'AU22_L > 0.4 or AU18_L > 0.4 or (AU17_L > 0.6 and AU24_L > 0)', 'not a and b <= 2', 'a == b', 'a != 0.3',
             'a < b < c', '(' * 32 + 'a' + ')' * 32, '(' * 31 + 'a' + ')' * 31, '-' * 33 + 'a', 'x' * 513, '1 / 0 + a',
-            'not not a', 'and', 'a > 0.1 and']
+            'not not a', 'and', 'a > 0.1 and', 'true', 'false or true', 'true and a > false', 'true(1)']
 CH = {'elbowFlex_R': 100.0, 'a': 0.3, 'b': 0.9, 'c': 0.1, 'kneeFlex_L': 25.0, 'AU22_L': 0.5, 'x.y.z': 0.25}
 
 

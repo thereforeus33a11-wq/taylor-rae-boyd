@@ -122,7 +122,20 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(rep['parts'], 17)
         self.assertGreater(rep['hidden_px'], 0)
         self.assertLess(rep['peak_rss_gb'], 2.0, rep)
+        self.assertTrue(rep['all_crops'])
+        self.assertLessEqual(rep['layer_crops_mb'], 1.5 * rep['crop_total_mb'])
         print('\n  master-size pipeline: %s' % json.dumps(rep))
+
+    def test_cut_stack_layers_are_crops(self):
+        import cut
+        import synth
+        base, lab, names, parts = synth.figure()
+        paint = {n: synth.to_u8(parts[n]) for n in names}
+        for pt in (paint, None):
+            layers, _ = pipeline.cut_stack(base, lab, names, synth.BG, pt, max_band_frac=synth.BAND_FRAC)
+            self.assertTrue(all(isinstance(L, cut.Crop) for L in layers.values()))
+        with self.assertRaises(TypeError):
+            cut.merge_hidden_crop(np.zeros((synth.H, synth.W, 4), np.uint8), paint[names[0]], [])
 
     def test_cli(self):
         d = os.path.join(common.tmpdir(), 'cli')

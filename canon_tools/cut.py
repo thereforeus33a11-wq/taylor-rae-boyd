@@ -39,6 +39,7 @@ from scipy import ndimage
 TOL = 0.5
 
 
+MAX_BAND_PX = 3000000   # absolute band cap: a frame-filling backdrop part must not dodge the share cap
 GROW = 31            # half the largest colour-field window (61) plus 1: a crop this much past what it serves
 STRIP = 512          # rows per strip when compositing a whole frame
 NAME_RE = r'^[a-z][A-Za-z0-9_]*$'
@@ -46,6 +47,17 @@ NAME_RE = r'^[a-z][A-Za-z0-9_]*$'
 
 class CutError(ValueError):
     pass
+
+
+def band_guard(band_px, ref_px, max_band_frac, max_band_px=MAX_BAND_PX, what='figure'):
+    """Raise CutError when a soft-edge band is over max_band_frac of ref_px, or over max_band_px pixels in all (so a
+    backdrop part that fills the frame cannot make a huge band look like a small share)."""
+    if ref_px and band_px > max_band_frac * ref_px:
+        raise CutError('band of %d px is %.1f%% of the %s (%d px), over max_band_frac %.2f: the label map is too '
+                       'noisy to cut' % (band_px, 100.0 * band_px / ref_px, what, ref_px, max_band_frac))
+    if band_px > max_band_px:
+        raise CutError('band of %d px is over max_band_px %d (the %s is %d px): the label map is too noisy to cut'
+                       % (band_px, max_band_px, what, ref_px))
 
 
 def _box(m, win):
@@ -206,7 +218,8 @@ def _shape(layers, canvas):
     return c.shape[0], c.shape[1]
 
 
-def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False, max_band_frac=0.10):
+def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False, max_band_frac=0.10,
+                 max_band_px=MAX_BAND_PX):
     """Cut a hard label map into soft-edged layers that recomposite to base.
 
     base: (H, W, 3) uint8. labels: (H, W) int, -1 = background, else an index into names (names in z order, back to
@@ -217,7 +230,8 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
     halo_dist: how far (px) off-background pixels still count as a part's soft edge. Set it from the measured edge
     width of the figure being cut (a blurred edge is wider than 16 px); it is carried in the stats.
     max_band_frac: fail fast (CutError) when the soft-edge band is more than this share of the figure's pixels; a
-    noisy or random label map would otherwise run for a very long time.
+    noisy or random label map would otherwise run for a very long time. max_band_px: the same, as an absolute cap
+    (default 3,000,000), so a frame-filling backdrop part cannot hide a huge band behind a small share.
 
     Memory: colour fields are made one part at a time, float32, over the part's band pixels' bbox grown by GROW,
     and only their values at those band pixels are kept; so the peak is O(frame int maps + band + the largest such
@@ -282,9 +296,7 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
     band &= U >= 0
     fig_px = int(figure.sum())
     band_px = int(band.sum())
-    if fig_px and band_px > max_band_frac * fig_px:
-        raise CutError('band of %d px is %.1f%% of the figure (%d px), over max_band_frac %.2f: the label map is too '
-                       'noisy to cut' % (band_px, 100.0 * band_px / fig_px, fig_px, max_band_frac))
+    band_guard(band_px, fig_px, max_band_frac, max_band_px)
     ys, xs = np.nonzero(band)
     u, d = U[ys, xs], D[ys, xs]
     del U, D
@@ -367,6 +379,7 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
         _zero_clear(L)
         layers[nm] = Crop(x0, y0, L, (W, H))
     stats.update(band_px=int(n), figure_px=fig_px, halo_dist=halo_dist, max_band_frac=max_band_frac,
+                 max_band_px=max_band_px,
                  lower_takes_px=int(lt.sum()),
                  soft_px=int(((a8 > 0) & (a8 < 255) & ~lt).sum()), largest_field_crop_px=int(peak_crop))
     if not crop:
@@ -374,11 +387,15 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
     return layers, stats
 
 
-def unmix_over_known(dressed, under, mask, grow=2):
+def unmix_over_known(dressed, under, mask, grow=2, max_band_frac=0.5, max_band_px=MAX_BAND_PX):
     """Alpha of one layer (a garment) over a known under-picture (the nude base). dressed, under: (H, W, 3) uint8;
     mask: (H, W) bool, the garment's hard label (where it is the top). Returns (RGBA uint8 full frame, stats); the
     layer over `under` reproduces `dressed`. Inside the mask the alpha is at least 1/255 even where the garment's
-    colour equals the base's, so a garment's own rim never solves to holes."""
+    colour equals the base's, so a garment's own rim never solves to holes.
+
+    The same band guard as split_labels, measured against the mask's pixels. Its share default is 0.5, not 0.10: a
+    thin garment's band is a large share of it (a 17 px strap has up to 3 band px on each side, about 35%), while a
+    noisy mask's band is several times its own size."""
     P = dressed.astype(np.float64)
     B = under.astype(np.float64)
     st = ndimage.generate_binary_structure(2, 2)
@@ -386,6 +403,7 @@ def unmix_over_known(dressed, under, mask, grow=2):
     near = ndimage.binary_dilation(mask, st, iterations=grow)
     differs = np.abs(P - B).max(2) > TOL
     band = (near & ~inner) & (differs | mask)
+    band_guard(int(band.sum()), int(mask.sum()), max_band_frac, max_band_px, what='garment mask')
     out = np.zeros(dressed.shape[:2] + (4,), np.uint8)
     core = inner & ~band
     out[core, :3] = dressed[core]
@@ -493,9 +511,12 @@ def merge_hidden(cut, paint, cover):
 
 
 def merge_hidden_crop(cut, paint, above):
-    """merge_hidden on Crops: cut and paint are Crops (or full arrays), above the layers over this one at rest.
-    Works only over the union of the cut's and the paint's boxes, so memory is O(that box). Returns (Crop, stats)."""
-    cut, paint = as_crop(cut), as_crop(paint)
+    """merge_hidden on Crops: cut is a Crop (a full-frame cut is refused, so a frame-sized layer never slips into
+    the crop path), paint a Crop or a full array, above the layers over this one at rest. Works only over the union
+    of the cut's and the paint's boxes, so memory is O(that box). Returns (Crop, stats)."""
+    if not isinstance(cut, Crop):
+        raise TypeError('merge_hidden_crop needs the cut as a Crop (split_labels(..., crop=True))')
+    paint = as_crop(paint)
     a, b = cut.box(), paint.box()
     box = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
     cov = cover_above(list(above), -1, box)
@@ -584,6 +605,7 @@ def main(argv=None):
     s.add_argument('--out', required=True)
     s.add_argument('--halo-dist', type=float, default=16, help='set it from the measured edge width of the figure')
     s.add_argument('--max-band-frac', type=float, default=0.10)
+    s.add_argument('--max-band-px', type=int, default=MAX_BAND_PX)
     u = sub.add_parser('unmix')
     u.add_argument('--dressed', required=True)
     u.add_argument('--under', required=True)
@@ -607,7 +629,7 @@ def main(argv=None):
         bg = [int(x) for x in o.bg.split(',')]
         try:
             layers, st = split_labels(base, labels, names, bg, crop=True, halo_dist=o.halo_dist,
-                                      max_band_frac=o.max_band_frac)
+                                      max_band_frac=o.max_band_frac, max_band_px=o.max_band_px)
         except CutError as e:
             print(json.dumps(dict(error=str(e))))
             return 1
@@ -625,7 +647,11 @@ def main(argv=None):
         with Image.open(o.mask) as im:
             mask = np.asarray(im.convert('L')) > 0
         dressed, under = _load_rgb(o.dressed), _load_rgb(o.under)
-        L, st = unmix_over_known(dressed, under, mask)
+        try:
+            L, st = unmix_over_known(dressed, under, mask)
+        except CutError as e:
+            print(json.dumps(dict(error=str(e))))
+            return 1
         _save_rgba(o.out, L)
         res = dict(stats=st, gate=gate([L], under, dressed))
         print(json.dumps(res))

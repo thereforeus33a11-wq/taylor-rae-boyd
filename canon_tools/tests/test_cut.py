@@ -222,6 +222,51 @@ class Round2(unittest.TestCase):
             self.assertEqual(s1, s2)
 
 
+class Round3(unittest.TestCase):
+    def test_band_px_cap_guard(self):
+        # the backdrop dodge: a frame-filling backdrop part makes a big band a small share of the figure
+        fig = 3872 * 5808
+        cut.band_guard(2050000, fig, 0.10)                       # about 9.1%, 2.05 M px: passes
+        with self.assertRaises(cut.CutError) as cm:
+            cut.band_guard(3100000, fig, 0.20)                   # 13.8% is under a 0.20 share, but over 3 M px
+        self.assertIn('max_band_px 3000000', str(cm.exception))
+        with self.assertRaises(cut.CutError):
+            cut.band_guard(2050000, fig, 0.05)                   # the share cap still fires on its own
+        cut.band_guard(3100000, fig, 0.20, max_band_px=4000000)  # settable
+
+    def test_band_px_cap_in_split(self):
+        # a master-size frame filled by a backdrop part, with a 1-px striped block of 3.1 M px in front
+        import time
+        H, W = 5808, 3872
+        lab = np.zeros((H, W), np.int32)
+        s = 1761                                                 # 1761^2 = 3.10 M px, all band
+        lab[100:100 + s, 100:100 + s] = 1 + (np.arange(s)[None, :] % 2)
+        base = np.zeros((H, W, 3), np.uint8)
+        t = time.time()
+        with self.assertRaises(cut.CutError) as cm:
+            cut.split_labels(base, lab, ['backdrop', 'a', 'b'], (0, 0, 0), max_band_frac=0.20)
+        self.assertIn('max_band_px', str(cm.exception))
+        self.assertLess(time.time() - t, 30)
+
+    def test_unmix_noisy_mask_refused(self):
+        rng = np.random.default_rng(1)
+        base = rng.integers(0, 256, (300, 300, 3), dtype=np.uint8)
+        dressed = base.copy()
+        mask = np.zeros((300, 300), bool)
+        mask[50:250, 50:250] = rng.random((200, 200)) < 0.3      # a speckled, noisy garment mask
+        dressed[mask] = (20, 40, 200)
+        with self.assertRaises(cut.CutError) as cm:
+            cut.unmix_over_known(dressed, base, mask)
+        self.assertIn('garment mask', str(cm.exception))
+        # a thin strap (17 px) is a real garment and passes the 0.5 default
+        strap = np.zeros((300, 300), bool)
+        strap[20:280, 140:157] = True
+        d2 = base.copy()
+        d2[strap] = (20, 40, 200)
+        L, st = cut.unmix_over_known(d2, base, strap)
+        self.assertTrue(cut.gate([L], base, d2)['ok'])
+
+
 class CutCli(unittest.TestCase):
     def test_split_unmix_gate(self):
         import json
