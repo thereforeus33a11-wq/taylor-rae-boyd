@@ -32,6 +32,25 @@ export class Body2D {
   update(dt, o = {}) { if (this.here) this.body.update(dt, { ...o, mouth: o && o.mouth !== undefined ? o.mouth : this._mouth }); }
   draw(dt) { if (this.here) this.rig.draw(dt); }
   on(kind, fn) { return this.rig.on ? this.rig.on(kind, fn) : () => {}; }
+  setPhone(on) { return this.here ? this.body.setPhone(on) : false; }
+
+  // him as drawn now, small (maxW px wide at most), as a PNG data URL. The rig's WebGL2 buffer isn't preserved once a
+  // frame is shown, so the frame is drawn and read in this one task: no await or frame callback between the two.
+  snapshot(maxW = 240) {
+    const rig = this.rig, cv = rig && rig.cv;
+    if (!this.here || !cv || rig.lost || !rig.gl || typeof document === 'undefined') return null;
+    try {
+      rig.draw(0);
+      if (!cv.width || !cv.height) return null;
+      const k = Math.min(1, Math.max(1, Math.floor(Number(maxW) || 240)) / cv.width);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(cv.width * k)); c.height = Math.max(1, Math.round(cv.height * k));
+      const x = c.getContext('2d');
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(cv, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    } catch (e) { return null; }
+  }
 
   // the names js/mind.js and js/main.js call on a body today
   feel(face, strength) { return this.setExpression(face, strength); }

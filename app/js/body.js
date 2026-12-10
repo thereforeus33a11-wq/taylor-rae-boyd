@@ -12,6 +12,9 @@
 //                 what this body can do, for MIRROR DUTY.
 //   his clothes   setLook(view) draws what he has on (js/look.js view(): the rig composes his layers); the mirror
 //                 says what's drawn; 'hands' is the beat of a change (eyes down on it).
+//   his phone     setPhone(on): head tipped, eyes down toward the card on the lower right of him. It is where he
+//                 rests: a beat ('hands' too) runs over it and he comes back to it; 'lookUp' is the beat of looking
+//                 up at them from it. The wall, the snap and sleep win over it while they last.
 import { drawState, mirrorClause, changeable, shownState, offFeatures } from './appearance.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -74,15 +77,19 @@ export const SNAP = { cooldown: 1.2, stiff: 0.6, breath: 0.8, eyesBack: 0.9, sti
 // Touch -> snap rules (PLAN 4.6)
 // snap: retired (false), so a navel or stomach touch is a plain poke
 export const TOUCH = { tapMs: 220, swipeSpeed: 700, windowMs: 60, aimCos: 0.7, nearPx: 300, snap: false };
+// His phone (H10): chin down this many degrees, eyes toward the card (lower right of him on screen), eased in and out;
+// lookUp lifts him off it (up, hold, back down, in seconds).
+export const PHONE = { pitch: 8, gaze: [1.6, 3.8], ease: 0.5, lookUp: 2.4, up: 0.35, down: 0.6 };
 const GAZE_PER_DEG = 0.12;          // chin down -> irises roll up this much (px/deg) so his eyes stay on them
 const MIRROR_SECS = 2.5;
 
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
   'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+// the mirror's labels for each face (labels, not a sentence: he reads them, he doesn't copy them)
 const FACE_WORDS = {
-  neutral: 'a plain resting face', smile: 'a smile', grin: 'a grin', laugh: 'a laugh, eyes narrowed', angry: 'a scowl',
-  annoyed: 'a flat, unimpressed look', sad: 'a sad look', shy: 'a shy little smile', smug: 'a smug look',
-  surprised: 'a surprised look', think: 'a thinking look', worried: 'a worried look', pout: 'a pout',
+  neutral: 'plain resting face', smile: 'smile', grin: 'grin', laugh: 'laugh, eyes narrowed', angry: 'scowl',
+  annoyed: 'flat, unimpressed', sad: 'sad', shy: 'shy little smile', smug: 'smug',
+  surprised: 'surprised', think: 'thinking', worried: 'worried', pout: 'pout',
 };
 
 // --- touch geometry (pure, testable) ---------------------------------------------------------------------------
@@ -216,6 +223,9 @@ export class Body {
     this._snap = null;
     this._lastSnapAt = -1e9;
     this._beat = null;
+    this.phone = false;                  // on his phone (setPhone)
+    this._phone = new Ease(0);           // how far into the posture, 0..1
+    this._phoneW = 0;                    // the posture as drawn last frame (the mirror reads it)
     this.lastTouch = null;
     this._unbindTouch = null;
     for (const k of ['smileHold', 'pitch', 'still']) if (typeof this.p[k] !== 'number') this.p[k] = 0;
@@ -266,6 +276,15 @@ export class Body {
   }
 
   setTired(v) { this.tired = v; }
+
+  // on his phone: head tipped, eyes down toward the card. Held under any beat, never cancelling one.
+  setPhone(on) {
+    on = !!on;
+    if (on === this.phone) return true;
+    this.phone = on;
+    this._phone.set(on ? 1 : 0, PHONE.ease, this.t);
+    return true;
+  }
 
   // a phrase of his starts playing
   phrase(text) {
@@ -531,6 +550,12 @@ export class Body {
         this._beat = { kind, t0: t, until: t + 2.2 };
         this.attn = { kind: 'down', until: t + rnd(1.6, 2.1), side: Math.random() < 0.5 ? -1 : 1 };
         return true;
+      case 'lookUp':
+        // up from his phone at them a moment, then back to it (nothing to look up from when he isn't on it)
+        if (!this.phone) return false;
+        this._beat = { kind, t0: t, until: t + PHONE.lookUp };
+        this.attn = { kind: 'at', until: 0 };
+        return true;
       default: return false;
     }
   }
@@ -559,19 +584,19 @@ export class Body {
     const wall = shown === 'wall' || W.show;
     const name = wall ? (W.face || p.expr) : shown || this.expr.name || p.expr;
     const strength = wall ? +(W.cap || 1).toFixed(2) : +(shown ? 1 : this.expr.s || 1).toFixed(2);
-    let face = FACE_WORDS[name] || `a ${name} look`;
-    if (wall) face = `${face} held still${(W.cap || 1) < 0.95 ? ' at half-width' : ''}`;
+    const face = FACE_WORDS[name] || name;
     const pitch = wall ? WALL.pitch : (this._pitch.to != null ? this._pitch.to : p.pitch);
     const a = this.attn.kind;
-    const gaze = this.asleep && !S ? 'eyes shut' : S ? 'eyes down' : a === 'at' ? (this.face ? 'eyes on them' : 'eyes straight ahead')
-      : a === 'down' ? 'eyes down' : a === 'up' ? 'eyes up' : 'eyes off to the side';
-    const head = pitch > 5 ? 'chin down a touch' : pitch < -4 ? 'chin up' : Math.abs(p.roll) > 0.025 ? 'head tilted' : 'chin level';
-    const breath = this.asleep && !S ? 'breathing slow' : S ? 'holding your breath' : wall ? 'gone still'
-      : this.speaking ? 'talking' : 'breathing easy';
+    const phone = !wall && !S && !this.asleep && this.phone && this._phoneW > 0.5;
+    const gaze = this.asleep && !S ? 'eyes shut' : S ? 'eyes down' : a === 'at' ? (phone ? 'eyes on your phone' : this.face ? 'eyes on them' : 'eyes ahead')
+      : a === 'down' ? 'eyes down' : a === 'up' ? 'eyes up' : 'eyes to the side';
+    const head = phone ? 'head tipped down' : pitch > 5 ? 'chin down' : pitch < -4 ? 'chin up' : Math.abs(p.roll) > 0.025 ? 'head tilted' : 'chin level';
+    const breath = this.asleep && !S ? 'breathing slow' : S ? 'holding your breath' : wall ? `held still${(W.cap || 1) < 0.95 ? ' at half-width' : ''}`
+      : this.speaking ? 'talking' : '';
     // what he has on, as it's drawn (with the minor hold the screen shows his usual)
     const L = this._look, worn = L ? mirrorClause(shownState(L.state, L.art, L.hold)) : '';
-    return { expr: wall ? 'wall' : name, face: name, strength, gaze, head, wall, asleep: !!this.asleep, speaking: !!this.speaking,
-      text: `your face is showing ${face}, ${gaze}, ${head}, ${breath}${worn ? `; ${worn}` : ''}` };
+    return { expr: wall ? 'wall' : name, face: name, strength, gaze, head, wall, asleep: !!this.asleep, speaking: !!this.speaking, phone,
+      text: [face, gaze, head, breath, worn].filter(Boolean).join('; ') };
   }
 
   // body features for MIRROR DUTY (the reflex is deliberately not one of them)
@@ -618,6 +643,14 @@ export class Body {
     const B = this._beat && t < this._beat.until ? this._beat : null;
     if (this._beat && !B) this._beat = null;
     const bt = B ? t - B.t0 : 0;
+    // his phone: how far into the posture this frame (0 while he isn't on it, so nothing below changes then).
+    // The wall, the snap and sleep win over it; lookUp lifts him off it for the beat.
+    let ph = 0;
+    if (this.phone || this._phone.v) {
+      ph = this._phone.step(t) * (1 - still) * (asleep ? 0 : 1);
+      if (B && B.kind === 'lookUp') ph *= 1 - Math.min(smooth(clamp(bt / PHONE.up, 0, 1)), smooth(clamp((B.until - t) / PHONE.down, 0, 1)));
+    }
+    this._phoneW = ph;
 
     // breathing: slower asleep, faster when wound up; talking breath is shallower; held through the snap
     const bpm = asleep ? 9 : this.expr.name === 'angry' ? 19 : this.tired ? 12 : 14;
@@ -658,7 +691,11 @@ export class Body {
         if (this.nextAside && Math.random() < 0.35) this.attn = { kind: Math.random() < 0.6 ? 'aside' : 'down', until: t + rnd(0.5, 1.4), side: Math.random() < 0.5 ? -1 : 1, up: Math.random() < 0.3 };
       }
     }
+    if (ph) p.pitch += PHONE.pitch * ph;                   // head tipped to his phone
     gy -= p.pitch * GAZE_PER_DEG;                          // chin down, eyes up: still on them
+    if (ph && this.attn.kind === 'at' && !(S && !S.warm && st < SNAP.eyesBack)) {
+      gx += (PHONE.gaze[0] - gx) * ph; gy += (PHONE.gaze[1] - gy) * ph;   // ... or down on his phone
+    }
     // long think: the face shows it
     if (this.thinking && !held && t - this.thinkingSince > 2.6 && this.expr.name === this.baseline && !asleep) this.feel('think', 0.6);
     // tiny fixational movements
