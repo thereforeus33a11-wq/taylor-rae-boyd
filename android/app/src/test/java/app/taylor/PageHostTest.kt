@@ -15,6 +15,7 @@ import app.taylor.gate.GateInputs
 import app.taylor.host.HostChannel
 import app.taylor.page.PageBridge
 import app.taylor.page.PageHost
+import app.taylor.page.Probe
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -32,7 +33,7 @@ class PageHostTest {
     private var up = true
     private var probes = 0
     private fun host() = PageHost(app, make = { ctx -> WebView(ctx).also { made += it } },
-        probe = { done -> probes++; done(up) })
+        probe = { done -> probes++; done(if (up) Probe.PROVEN else Probe.DOWN) })
     private fun idle(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     @Before fun clean() { Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.host = HostChannel.Unpaired; Taylor.gate.update(GateInputs.SAFE) }

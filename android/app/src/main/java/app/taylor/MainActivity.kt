@@ -138,6 +138,9 @@ class MainActivity : Activity() {
         setup.addView(text(getString(R.string.media_title), 18f))
         setup.addView(text(getString(if (Taylor.mediaOkThisProcess) R.string.media_on else R.string.media_how), 14f))
         if (!Taylor.mediaOkThisProcess && !Taylor.host.paired) setup.addView(button(getString(R.string.media_allow)) { askMedia() })
+        if (!Taylor.link().paired && !Taylor.showUnprovenThisProcess) setup.addView(button(getString(R.string.unproven_show)) {
+            Taylor.showUnprovenThisProcess = true; Taylor.ensurePage(this).startLoading(); fillSetup()
+        })
 
         setup.addView(text(getString(R.string.checks_title), 18f))
         setup.addView(button(getString(R.string.check_cover)) { HandsService.instance?.coverTest(5000) ?: note(getString(R.string.hands_first)) })
@@ -159,6 +162,34 @@ class MainActivity : Activity() {
         })
     }
 
+    /** The six words from `python serve.py --pair-app` (review FIX3 N1). The work runs off the main thread. */
+    private fun askPair() {
+        val box = EditText(this).apply { hint = getString(R.string.pair_hint) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.pair_title)
+            .setView(box)
+            .setPositiveButton(R.string.pair_go) { _, _ ->
+                val words = box.text.toString()
+                note(getString(R.string.pair_working))
+                Thread {
+                    val r = runCatching { Taylor.link().pair(words) }.getOrDefault(app.taylor.page.ServeLink.PairResult.NO_SERVER)
+                    runOnUiThread {
+                        note(getString(when (r) {
+                            app.taylor.page.ServeLink.PairResult.OK -> R.string.pair_ok
+                            app.taylor.page.ServeLink.PairResult.BAD_WORDS -> R.string.pair_bad_words
+                            app.taylor.page.ServeLink.PairResult.NO_SERVER -> R.string.pair_no_server
+                            app.taylor.page.ServeLink.PairResult.SERVER_NOT_PROVEN -> R.string.pair_not_proven
+                            app.taylor.page.ServeLink.PairResult.REFUSED -> R.string.pair_refused
+                        }))
+                        if (r == app.taylor.page.ServeLink.PairResult.OK) Taylor.ensurePage(this).startLoading()
+                        fillSetup()
+                    }
+                }.start()
+            }
+            .setNegativeButton(R.string.media_no, null)
+            .show()
+    }
+
     /** Until pairing, the owner's OK stands in for the house's Ears and Eyes switches (page/MediaGate). */
     private fun askMedia() {
         AlertDialog.Builder(this)
@@ -176,7 +207,7 @@ class MainActivity : Activity() {
             Grant.TILE -> GrantReader.requestTile(this) { r -> runOnUiThread { if (r == "old") note(g.how); fillSetup() } }
             Grant.MIC -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
             Grant.CAMERA -> requestPermissions(arrayOf(Manifest.permission.CAMERA), 3)
-            Grant.PAIR -> note(getString(R.string.pair_later))
+            Grant.PAIR -> askPair()
             else -> grants.intent(g)?.let { runCatching { startActivity(it) }.onFailure { _ -> note(getString(R.string.no_page)) } }
         }
     }

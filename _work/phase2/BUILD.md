@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,837,195 bytes | `29e9e1954f95c4c179fb8f7f33c624d03a7f5d991c01cb7eb674f044146781db` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,307,154 bytes | `f057e82a826e3cc5cd52b710ee23f2ee0298d3a38dbafe7ad648f853c7e1ffbd` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,857,171 bytes | `242928105012677f038019968a62a22979519c30223ffd9c559564f5732412e6` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,335,038 bytes | `60be5ab0111bda9d553c97a86f7f62a595b01d770e0ce0bf45ee3a3518ae5df2` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -104,6 +104,15 @@ All of it is in `android/`; `app/` is untouched.
 
 Two of these were also checked by putting the old code back: the `MainActivity.onResume` call-up and `MediaGate`'s
 unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
+
+### What the third review round changed (FIX3 on `e2e1616`)
+
+| Item | What changed | Test |
+|---|---|---|
+| N1 (medium) A squatter on 127.0.0.1:8765 | `page/LinkProof` and `page/ServeLink`. **Pairing:** Setup's **Pair this app** takes the six words from `python serve.py --pair-app`. The server must prove it knows them first (a tag over the app's fresh nonce). Only then does the app send its own tag. Both keep a link key that never crosses the wire, and the words are stretched with PBKDF2 (200 000 rounds). **Proof:** before every load the app sends a fresh 32-byte challenge, and only a correct HMAC counts as up. Anything else that answers, a 200 included, is "not proven". **Unproven:** no load, no media (the owner's OK no longer applies), facts stay queued, no Stop bridge. The owner may still choose, per process, to *see* his page unproven, with none of those. serve.py's half is request 8, with the reference code and test vectors | `Fix3Test`: the vectors match the Python reference; pair then prove; a squatter answering 200 (empty, `{}`, a zero proof, HTML, a replayed proof) is never proven; pairing with a squatter or the wrong words never sends the app's tag; no media for an unproven page even with the owner's OK; end to end, a squatter's page gets no load, then (owner's choice) no media, no facts, no bridge. Mutations of the probe, `MediaGate` and the facts guard were each caught |
+| N2 (low) Pause told apart | New `paused(source)` hook. Pause sends it, not `stopped`, then asks `mediaEnded()` the same way. A pause that had to unload the page leaves it blank after the server unpauses, until an owner touch. **This is intended:** an unloaded page is one the app couldn't confirm quiet, so only the owner brings it back | `pauseIsToldApartFromStop` |
+| N3 (low) Keyboard id spellings | `ImeSwap.canon` gives one spelling for both forms (`pkg/.Cls` = `pkg/pkg.Cls`), the same as `ComponentName.unflattenFromString(...).flattenToString()`, and every comparison uses it | `keyboardIdsMatchInEitherSpelling` (checked against `ComponentName`) |
+| N4 (info) | Open point 11 | none |
 
 ### How each plan item is met
 
@@ -249,7 +258,7 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **76 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **84 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -260,6 +269,7 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix3Test` | 8 | Robolectric: one or more per FIX3 note (see the FIX3 table) |
   | `Fix2Test` | 8 | Robolectric: one or more per FIX2 item (see the FIX2 table) |
   | `FixRoundAndroidTest` | 4 | Robolectric: the Stop mark is set first and kept, and the owner clears it (S2); `RunState` follows the gate (S4); facts wait for the page (S5); the hands lock Stop and one listener over three connects (S8, S17) |
   | `FgsTypeTest` | 1 | `specialUse` only from Android 14 |
@@ -270,7 +280,8 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
   - It first found that the `specialUse` service type needs Android 14 while `minSdk` is 30. That is fixed in
     `FgsType`.
   - The rest were cleaned up in code. `lint.xml` turns off only `BatteryLife` (sideloaded, never a store),
-    `OldTargetApi` (the plan fixes 36), `IconLauncherShape` and the version-update notices.
+    `OldTargetApi` (the plan fixes 36), `IconLauncherShape`, `TypographyDashes` (owner text quotes the
+    `--pair-app` flag) and the version-update notices.
   - Two suppressions are marked in place and are left as they are:
     - `InlinedApi` on constants that are only compared.
     - `ExportedService` on the recognition service, which other apps must reach so it can refuse them.
@@ -288,7 +299,8 @@ Install first.
 | # | What to do | What should happen | Note down |
 |---|---|---|---|
 | 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
-| 0b | Tap **His page**. Then stop serve.py, start it again, and wait | His page shows once serve.py answers. With serve.py down it waits (no error page stuck), then loads by itself | Yes or no |
+| 0p | **Pair first.** This needs serve.py's half (request 8) on the phone. In Termux run `python serve.py --pair-app`. In Setup tap **Open: Pair this app** and type the six words. Then try once with a wrong word | The right words: "Paired", and his page loads. A wrong word: "didn't prove it knows those words", and nothing is paired | Yes or no |
+| 0b | Tap **His page**. Then stop serve.py, start it again, and wait | His page shows once serve.py proves itself. With serve.py down it waits (no error page stuck), then loads by itself. **Before request 8 is on the phone:** it never loads by itself. Setup's **Show his page before pairing** shows it with no mic, camera, facts or Stop bridge, which is enough for checks 0b, 0e and 10. Checks 0d, 5 and 9 need the pairing | Yes or no |
 | 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |
 | 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top. Then close and reopen the app, and tap **He's stopped. Bring him back** | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening alone leaves him stopped; the button brings his page back | Yes or no |
 | 0e | In his page, use **Restore papers** (or any file input) | Android's file picker opens. Cancelling leaves the page working | Yes or no |
@@ -351,5 +363,11 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
    - His own window stays shut.
    - His page doesn't load at all, after a Stop or after a restart with the Stop still set. It stays blank until that
      touch.
+11. **"Bring him back" and other apps (FIX3 N4).** It is a normal button. Another app's accessibility service, if the
+    owner has switched one on, could press it and lift a Stop. His own hands can't: `app.taylor` is never his.
+    Android's accessibility grant is the owner's, so this is noted, not coded around.
+12. **The link key** lives in the app's private prefs (`link`), like the Stop mark. Wrapping it with the Android
+    Keystore would protect it from a rooted phone's file reads. That's a later hardening, not needed for a squatter
+    on the port.
 10. **Not built yet, by plan:** "Add an app" for His apps, which reads `PackageManager` and sends labels. It needs
     the paired channel, so it comes with slice 2.

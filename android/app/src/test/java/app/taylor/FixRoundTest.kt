@@ -83,14 +83,14 @@ class FixRoundPureTest {
         val both = MediaGate.Ask(true, true)
         val none = MediaGate.Ask(false, false)
         val g = GateInputs(ears = true, eyes = true)
-        assertEquals(none, MediaGate.allowed(both, false, false, true, g, true))       // not his page
-        assertEquals(none, MediaGate.allowed(both, true, true, true, g, true))        // stopped
-        assertEquals(none, MediaGate.allowed(both, true, false, false, g, false))     // unpaired, no OK
-        assertEquals(both, MediaGate.allowed(both, true, false, false, GateInputs.SAFE, true))
-        assertEquals(both, MediaGate.allowed(both, true, false, true, g, false))
-        assertEquals(MediaGate.Ask(true, false), MediaGate.allowed(both, true, false, true, g.copy(eyes = false), false))
-        assertEquals(MediaGate.Ask(false, true), MediaGate.allowed(both, true, false, true, g.copy(ears = false), false))
-        assertEquals(none, MediaGate.allowed(both, true, false, true, g.copy(paused = true), false))
+        assertEquals(none, MediaGate.allowed(both, false, false, true, true, g, true))       // not his page
+        assertEquals(none, MediaGate.allowed(both, true, true, true, true, g, true))        // stopped
+        assertEquals(none, MediaGate.allowed(both, true, false, true, false, g, false))     // unpaired, no OK
+        assertEquals(both, MediaGate.allowed(both, true, false, true, false, GateInputs.SAFE, true))
+        assertEquals(both, MediaGate.allowed(both, true, false, true, true, g, false))
+        assertEquals(MediaGate.Ask(true, false), MediaGate.allowed(both, true, false, true, true, g.copy(eyes = false), false))
+        assertEquals(MediaGate.Ask(false, true), MediaGate.allowed(both, true, false, true, true, g.copy(ears = false), false))
+        assertEquals(none, MediaGate.allowed(both, true, false, true, true, g.copy(paused = true), false))
     }
 
     @Test fun factQueueHoldsUntilConfirmed() {

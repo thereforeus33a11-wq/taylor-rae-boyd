@@ -7,7 +7,8 @@ enum class Grant(val title: String, val how: String) {
     TILE("Stop Taylor tile", "Adds Stop Taylor to your quick settings. Below Android 13: pull down quick settings, " +
         "tap the pencil, drag Stop Taylor in, then tap I added it."),
     BATTERY("Battery: Unrestricted", "Lets his service keep running and start again after a restart."),
-    PAIR("Pair this app", "In Termux run: python serve.py --pair-app, then type the six words here."),
+    PAIR("Pair this app", "In Termux run: python serve.py --pair-app, then type its six words here. Until then his " +
+        "page can't prove it's really his serve.py, so it gets no mic, camera or facts."),
     HANDS("Set up his hands", "Accessibility, Downloaded apps (or Installed apps), Taylor's hands, on, Allow. " +
         "If the switch is greyed out: tap it once, then Restricted settings below, Allow restricted settings, " +
         "confirm, and come back."),

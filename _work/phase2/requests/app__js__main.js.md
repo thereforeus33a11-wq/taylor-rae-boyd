@@ -17,6 +17,10 @@ T.native = {
   ownerSays(text) {},
   // Stop came from outside the page (notification, tile, app, lock, pause): act exactly as the page's own Stop
   stopped(source) {},
+  // the owner paused him (review FIX3 N2): quiet the mic and camera like a Stop, but show his paused face, not a
+  // stopped drive; mediaEnded() must be true after it. If the page didn't answer and the app unloaded it, it stays
+  // unloaded after the server unpauses, until the owner's own touch (Bring him back, Wake him, the long press)
+  paused(source) {},
   // which of his windows holds the page now: 'app' | 'session' | 'none'
   window(which) {},
   // true only when every mic and camera MediaStreamTrack the page holds (or has held) has readyState 'ended';

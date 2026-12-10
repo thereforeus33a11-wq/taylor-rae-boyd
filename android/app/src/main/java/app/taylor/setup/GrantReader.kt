@@ -25,7 +25,7 @@ class GrantReader(private val ctx: Context) {
         Grant.NOTIFICATIONS -> Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || has(Manifest.permission.POST_NOTIFICATIONS)
         Grant.BATTERY -> ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
         Grant.TILE -> tileAdded(ctx)
-        Grant.PAIR -> Taylor.host.paired
+        Grant.PAIR -> Taylor.link().paired
         Grant.HANDS -> handsOn(ctx)
         Grant.ROLE -> roleHeld(ctx)
         Grant.OVERLAY -> Settings.canDrawOverlays(ctx)

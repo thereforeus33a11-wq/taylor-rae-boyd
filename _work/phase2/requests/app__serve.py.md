@@ -156,3 +156,85 @@ leave them alone: they are bracketed facts, never his speech, and none uses the 
 `[They called you up from the home screen.]`, `[They called you up over <App>.]`,
 `[They called you up over <App> and you got a look at what was on it.]`,
 `[They called you up over <App>. You didn't get a look at it.]`.
+
+## 8. Proving serve.py to the app (review FIX3 N1)
+
+**Why:** while serve.py is down, any app on the phone can listen on 127.0.0.1:8765. His app must not hand that
+squatter his page's mic and camera, his facts or the Stop bridge. So the app loads his page, grants media and sends
+facts only after serve.py proves it holds a key shared with the app at pairing. The app half is built (`android/…/page/LinkProof.kt`, `ServeLink.kt`); this is serve.py's half.
+
+Slice 1's pairing (H1a, `hands/pair.py`) gives the owner's *browser* a cookie; the Android app can't reach it. So the
+app pairs on its own, with the same six-word codes and the same `norm()`.
+
+### The CLI
+
+- `python serve.py --pair-app` makes a fresh six-word code (`pair.new_code()`) and prints it with "type these into
+  the Taylor app". It stores `{sha: sha256(norm(code)), until: now + 30 min, tries: 0}` in
+  `data/owner/app_pair_code.json` (0600). The words are shown only there.
+- A code is used up by one successful pairing, by 5 wrong tries, or by time.
+
+### The routes (localhost only, no cookie needed; refused while no app code is live, except `prove`)
+
+| Route | Body | Answer |
+|---|---|---|
+| `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | `{"s": "<64 hex, fresh>", "serverTag": HMAC(P, "server\|a\|s")}`; keeps `(a, s)` for 2 minutes |
+| `POST /api/native/pair/finish` | `{"a", "s", "appTag"}` | Checks `appTag == HMAC(P, "app\|s\|a")` (constant time) for the kept `(a, s)`. Then stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), uses up the code, and answers `{"ok": true}`. Otherwise `{"ok": false}`, one try used |
+| `GET /api/native/prove?c=<64 hex>` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}`; `{}` when no app is paired |
+
+`P = PBKDF2-HMAC-SHA256(norm(code), b"taylor-app-link-v1", 200000, 32)`. All HMACs are SHA-256, hex, lower case.
+
+- The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
+  gets only the app's nonce, can't make the tag, and the app stops there.
+- `K` never crosses the wire. The words are stretched, so a captured `serverTag` doesn't make guessing cheap.
+- `prove` holds no state: `c` is the app's fresh challenge each time.
+- `--unpair-app` deletes `app_link.json`. The app then shows "not proven" and the owner pairs again.
+- `app_link.json` joins the never-in-papers, never-in-logs list with the key file (FIXED 3 covers his key; this one
+  is his app's).
+
+### The reference (the app's tests use the same numbers)
+
+```python
+import hashlib, hmac, re
+SALT, ITER = b'taylor-app-link-v1', 200_000
+def norm(text): return ' '.join(re.findall(r'[a-z]+', str(text or '').lower()))   # = hands/pair.py norm
+def pair_key(code): return hashlib.pbkdf2_hmac('sha256', norm(code).encode(), SALT, ITER, 32)
+def mac(k, msg): return hmac.new(k, msg.encode(), hashlib.sha256).hexdigest()
+def server_tag(p, a, s): return mac(p, 'server|%s|%s' % (a, s))
+def app_tag(p, a, s): return mac(p, 'app|%s|%s' % (s, a))
+def link_key(p, a, s): return bytes.fromhex(mac(p, 'key|%s|%s' % (a, s)))
+def proof(k, c): return mac(k, 'serve.py|prove|%s' % c)
+```
+
+Test vectors:
+- `code = 'Apple, river; stone  CLOUD-lamp tiger'`
+- `a` = `00112233445566778899aabbccddeeff` written twice (64 hex)
+- `s` = `ffeeddccbbaa99887766554433221100` written twice
+- `c` = `0123456789abcdef` written four times
+
+| | |
+|---|---|
+| `norm(code)` | `apple river stone cloud lamp tiger` |
+| `P` | `7326fbfabab97fa50849e2fcd00136a367d35754f76cf7612101c1c91bdd3183` |
+| `serverTag` | `c0c327d1d441b9c36cd3348db2ba33d92ed67b8c97ce6cb463c9c1eacdc5a40e` |
+| `appTag` | `d8b124fe6adfdc584bc38e0afeb22f17b1ebed8036ee6c16cd35b2b45aff5c06` |
+| `K` | `ab7ad0c3b68d6521ebc96586cc5046d85bde2fce9468cb26d8ee5cda584c1e8b` |
+| `proof(K, c)` | `d05d1e42c119bff4d124b015d1c4bb812c90882d1cb6fd2ecfadd2b032f90aae` |
+
+### Tests
+
+- The vectors above.
+- A full start/finish then prove round trip.
+- A wrong `appTag` uses a try, and 5 use up the code.
+- An expired code refuses `start`.
+- `finish` with an `(a, s)` that `start` didn't issue is refused.
+- `prove` before pairing answers `{}`.
+- `--unpair-app` empties it.
+- Neither `app_link.json` nor any code appears in papers, logs or `/api/*` answers other than these.
+
+### What the app does with it (built)
+
+- Pairing step in his app's Setup: type the six words. The app sends its tag only after the server's tag checks out.
+- Before every load, the app sends a fresh challenge. Only a correct proof counts as up. Anything else that answers
+  (a 200 included) is "not proven".
+- Not proven: no load. On the owner's per-process choice, the page loads unproven, with no mic or camera (the owner's
+  OK doesn't apply), no facts and no Stop bridge.

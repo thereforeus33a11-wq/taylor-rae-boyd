@@ -20,15 +20,14 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.taylor.Taylor
 import app.taylor.check.DeviceChecks
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * Decision 14: his page lives in one web view, made once on a MutableContextWrapper and moved into whichever of his
  * windows is showing (his app's activity or the session window). Moving never reloads it. With no window showing,
  * its timers keep running.
  *
- * It loads only once serve.py answers GET /api/status (polled with backoff), retries after a main-frame error, and
+ * It loads only once his serve.py proves itself (ServeLink, polled with backoff; or, unproven, only on the owner's
+ * per-process choice, with no media, facts or Stop bridge), retries after a main-frame error, and
  * rebuilds itself if its renderer dies. A Stop quiets it through the page's hook, or blanks it (about:blank) when
  * the hook doesn't answer within [STOP_CONFIRM_MS], and always on a screen lock; it comes back only when the owner
  * opens his app or calls him up.
@@ -37,8 +36,8 @@ class PageHost(
     private val appContext: Context,
     private val url: String = PAGE_URL,
     private val make: (Context) -> WebView = { ctx -> WebView(ctx) },
-    /** Is serve.py up? Answers on the main thread. */
-    private val probe: (done: (Boolean) -> Unit) -> Unit = ::probeStatus,
+    /** Is his serve.py up, and did it prove itself (ServeLink)? Answers on the main thread. */
+    private val probe: (done: (Probe) -> Unit) -> Unit = ::probeLink,
 ) {
     private val wrapper = MutableContextWrapper(appContext)
     private val main = Handler(Looper.getMainLooper())
@@ -48,8 +47,12 @@ class PageHost(
     private var probing = false
     private val loadToken = Any()
     private val stopToken = Any()
-    /** The page's Stop bridge is installed on this WebView. */
+    /** The page's Stop bridge is installed on this WebView (only while the loaded page is proven). */
     var bridged = false
+        private set
+    /** The page now loaded came from a serve.py that proved itself (review FIX3 N1). Media, facts and the Stop
+     *  bridge need it. */
+    var proven = false
         private set
 
     var loads = 0
@@ -105,7 +108,7 @@ class PageHost(
     /** Sends queued facts one at a time; each leaves the queue only when the page's hook says 'ok'. */
     fun flushFacts() {
         val v = view ?: return
-        if (!loaded || blanked) return
+        if (!loaded || blanked || !proven) return
         val item = Taylor.facts.peek() ?: return
         v.evaluateJavascript(PageBridge.script(item.fn, item.text)) { r ->
             if (r == PageBridge.OK) { Taylor.facts.confirmed(item.text); flushFacts() }
@@ -122,7 +125,11 @@ class PageHost(
         main.removeCallbacksAndMessages(stopToken)
         if (source == "lock" || !loaded) { hardStop(); return }
         var ended = false
-        if (source != Taylor.SOURCE_PAGE) v.evaluateJavascript(PageBridge.stopped(source), null)
+        when (source) {
+            Taylor.SOURCE_PAGE -> {}                                          // the page stopped itself: not sent back
+            Taylor.SOURCE_PAUSE -> v.evaluateJavascript(PageBridge.paused(source), null)
+            else -> v.evaluateJavascript(PageBridge.stopped(source), null)
+        }
         v.evaluateJavascript(PageBridge.MEDIA_ENDED) { r -> if (r == PageBridge.OK) ended = true }
         main.postAtTime({ if (!ended) hardStop() }, stopToken, android.os.SystemClock.uptimeMillis() + confirmMs)
     }
@@ -135,6 +142,7 @@ class PageHost(
         probing = false
         blanked = true
         loaded = false
+        proven = false
         v.loadUrl(BLANK)
         DeviceChecks.note(appContext, "page.hardStop", "page unloaded")
     }
@@ -153,13 +161,16 @@ class PageHost(
         // While stopped, nothing loads by itself; the owner's touch brings it back (review FIX2 6).
         if (Taylor.stopped) { blanked = true; return }
         probing = true
-        probe { up ->
+        probe { found ->
             probing = false
             val v = view ?: return@probe
             if (blanked) return@probe
             if (Taylor.stopped) { blanked = true; return@probe }
-            if (up) {
+            val unprovenView = found == Probe.UNPROVEN && Taylor.showUnprovenThisProcess
+            if (found == Probe.PROVEN || unprovenView) {
                 waitMs = FIRST_WAIT_MS
+                proven = found == Probe.PROVEN
+                if (proven) bridged = StopBridge.install(v) else { StopBridge.remove(v); bridged = false }
                 v.loadUrl(url)
                 loads++
             } else {
@@ -185,6 +196,8 @@ class PageHost(
         view?.let { (it.parent as? ViewGroup)?.removeView(it); runCatching { it.destroy() } }
         view = null
         loaded = false
+        proven = false
+        bridged = false
         probing = false
         rebuilds++
         DeviceChecks.note(appContext, "page.rendererGone", "rebuilt (${rebuilds})")
@@ -223,11 +236,19 @@ class PageHost(
          *  serve.py, which pushes it to the app over the host channel). */
         fun install(v: WebView): Boolean = runCatching {
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return@runCatching false
+            WebViewCompat.removeWebMessageListener(v, NAME)
             WebViewCompat.addWebMessageListener(v, NAME, ORIGINS) { _, msg, origin, isMainFrame, _ ->
                 onMessage(msg.data, origin, isMainFrame)
             }
             true
         }.getOrDefault(false)
+
+        fun remove(v: WebView) {
+            runCatching {
+                if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
+                    WebViewCompat.removeWebMessageListener(v, NAME)
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -237,7 +258,6 @@ class PageHost(
         v.settings.mediaPlaybackRequiresUserGesture = false
         v.settings.allowFileAccess = false
         v.settings.allowContentAccess = false
-        bridged = StopBridge.install(v)
         v.webViewClient = object : WebViewClient() {
             // His page only: anything else opens outside the app (his browser is the other app).
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !isOwnPage(request.url)
@@ -251,7 +271,7 @@ class PageHost(
             override fun onPermissionRequest(request: PermissionRequest) {
                 val res = request.resources.toSet()
                 val ask = MediaGate.Ask(PermissionRequest.RESOURCE_AUDIO_CAPTURE in res, PermissionRequest.RESOURCE_VIDEO_CAPTURE in res)
-                val ok = MediaGate.allowed(ask, isOwnPage(request.origin), Taylor.stopped, Taylor.host.paired,
+                val ok = MediaGate.allowed(ask, isOwnPage(request.origin), Taylor.stopped, proven, Taylor.host.paired,
                     Taylor.gate.current(), Taylor.mediaOkThisProcess)
                 val grant = listOfNotNull(
                     PermissionRequest.RESOURCE_AUDIO_CAPTURE.takeIf { ok.audio },
@@ -268,7 +288,6 @@ class PageHost(
 
     companion object {
         const val PAGE_URL = "http://127.0.0.1:8765/"
-        const val STATUS_URL = "http://127.0.0.1:8765/api/status"
         const val BLANK = "about:blank"
         const val STOP_CONFIRM_MS = 200L
         const val FIRST_WAIT_MS = 1_000L
@@ -284,15 +303,11 @@ class PageHost(
         fun isOwnPage(uri: Uri?): Boolean =
             uri != null && uri.scheme == "http" && uri.host in OWN_HOSTS && uri.port == 8765
 
-        private fun probeStatus(done: (Boolean) -> Unit) {
+        private fun probeLink(done: (Probe) -> Unit) {
             val main = Handler(Looper.getMainLooper())
             Thread {
-                val up = runCatching {
-                    val c = URL(STATUS_URL).openConnection() as HttpURLConnection
-                    c.connectTimeout = 2000; c.readTimeout = 2000
-                    try { c.responseCode in 200..499 } finally { c.disconnect() }
-                }.getOrDefault(false)
-                main.post { done(up) }
+                val found = runCatching { Taylor.link().probe() }.getOrDefault(Probe.DOWN)
+                main.post { done(found) }
             }.start()
         }
     }

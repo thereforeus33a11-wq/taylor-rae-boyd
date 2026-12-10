@@ -18,6 +18,8 @@ object PageBridge {
     fun calledUp(fact: String) = script("calledUp", fact)
     fun ownerSays(text: String) = script("ownerSays", text)
     fun stopped(source: String) = script("stopped", source)
+    /** Pause, told apart from Stop (review FIX3 N2). */
+    fun paused(source: String) = script("paused", source)
     fun window(which: String) = script("window", which)
 
     /**
@@ -27,5 +29,5 @@ object PageBridge {
     const val MEDIA_ENDED = "(function(){var n=window.__taylor&&window.__taylor.native;" +
         "if(n&&typeof n.mediaEnded==='function'&&n.mediaEnded()===true){return 'ok';}return 'live';})();"
 
-    val NAMES = setOf("fact", "ownerSays", "stopped", "calledUp", "window", "mediaEnded")
+    val NAMES = setOf("fact", "ownerSays", "stopped", "paused", "calledUp", "window", "mediaEnded")
 }

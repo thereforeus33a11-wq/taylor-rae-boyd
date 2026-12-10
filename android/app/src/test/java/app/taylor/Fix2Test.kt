@@ -35,7 +35,7 @@ import java.time.Duration
 class Fix2Test {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
-    private fun host() = PageHost(ctx, make = { WebView(it) }, probe = { it(true) })
+    private fun host() = PageHost(ctx, make = { WebView(it) }, probe = { it(app.taylor.page.Probe.PROVEN) })
 
     @Before fun clean() {
         Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.host = HostChannel.Unpaired
@@ -93,8 +93,8 @@ class Fix2Test {
     /** 4: Pause quiets media, paired or not. */
     @Test fun pauseQuietsMedia() {
         val both = MediaGate.Ask(true, true); val none = MediaGate.Ask(false, false)
-        assertEquals(none, MediaGate.allowed(both, true, false, false, GateInputs(paused = true), true))
-        assertEquals(none, MediaGate.allowed(both, true, false, true, GateInputs(paused = true, ears = true, eyes = true), false))
+        assertEquals(none, MediaGate.allowed(both, true, false, true, false, GateInputs(paused = true), true))
+        assertEquals(none, MediaGate.allowed(both, true, false, true, true, GateInputs(paused = true, ears = true, eyes = true), false))
         val h = Taylor.ensurePage(ctx)
         h.webView(); h.pageFinished(PageHost.PAGE_URL)
         Taylor.pause("tile")

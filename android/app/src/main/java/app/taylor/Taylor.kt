@@ -36,6 +36,17 @@ object Taylor {
      */
     @Volatile var mediaOkThisProcess = false
 
+    /**
+     * The owner's choice, for this process only, to see his page from a serve.py that hasn't proved itself (before
+     * pairing): it shows, but gets no mic or camera, no facts and no Stop bridge (review FIX3 N1).
+     */
+    @Volatile var showUnprovenThisProcess = false
+
+    @android.annotation.SuppressLint("StaticFieldLeak")
+    private var linkStore: app.taylor.page.ServeLink.KeyStore? = null
+    /** The link to his serve.py (pairing and proof). */
+    fun link(): app.taylor.page.ServeLink = app.taylor.page.ServeLink(linkStore ?: error("Taylor.init not run"))
+
     /** Facts for his page, held until the page's hook confirms each one. */
     val facts = FactQueue()
 
@@ -43,6 +54,7 @@ object Taylor {
     fun init(ctx: Context) {
         val rs = RunState(ctx.applicationContext)
         runState = rs
+        linkStore = app.taylor.page.ServeLink.prefsStore(ctx.applicationContext)
         stopped = rs.stopped
         app.taylor.hands.NeverHis.onChange = null
         app.taylor.hands.NeverHis.restore(rs.pairedBrowser)
@@ -97,7 +109,7 @@ object Taylor {
         gate.pauseLocally()
         onMain {
             stoppables.forEach { runCatching { it.stopNow("pause") } }
-            page?.stopMedia("pause")
+            page?.stopMedia(SOURCE_PAUSE)
             host.paused(source)
         }
     }
@@ -109,6 +121,7 @@ object Taylor {
     }
 
     const val SOURCE_PAGE = "page"
+    const val SOURCE_PAUSE = "pause"
 }
 
 /** Stop in order: every local part first, then the page, then the server. Returns the order it ran in. */
