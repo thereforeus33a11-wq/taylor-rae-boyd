@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,832,035 bytes | `05b19ff66916699dae70260b86944cd3fe843b1922f19262d877e2ae8c2190e9` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,299,290 bytes | `565d233948c4d31ee54d2925dfd209e83af2cc0d76a2265a959ec45ae4bda431` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,836,827 bytes | `a1d60c17efde0bcbf997daa1bb7fa55acbae129f73dd50099daf79e0bbacfefb` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,306,562 bytes | `cb46890085a265c364e178f6789641bd035c92d32743d0ef0dad8081ca1b6f03` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -57,9 +57,9 @@ All of it is in `android/`; `app/` is untouched.
 
 | Item | What changed |
 |---|---|
-| **M1** Stop must quiet his page | **Media:** `page/MediaGate` decides every mic and camera request. Nothing is granted after a Stop or to any origin but his page. Paired, the house's Ears rules the mic and Eyes the camera. Unpaired, only with the owner's OK for this process (S7). **Confirm or blank:** every bridge call returns `'ok'` from the page's hook. A Stop not confirmed within 200 ms, and every screen-lock Stop, unloads the page (`about:blank`), ending its tracks. It comes back only when the owner opens his app or calls him up (`PageHost.stopMedia`, `hardStop`, `reloadIfBlanked`) |
+| **M1** Stop must quiet his page | **Media:** `page/MediaGate` decides every mic and camera request. Nothing is granted after a Stop or to any origin but his page. Paired, the house's Ears rules the mic and Eyes the camera. Unpaired, only with the owner's OK for this process (S7). **Confirm or blank:** every bridge call returns `'ok'` from the page's hook. A Stop not confirmed within 200 ms, and every screen-lock Stop, unloads the page (`about:blank`), ending its tracks. It comes back only on an owner touch (see FIX2 1) (`PageHost.stopMedia`, `hardStop`, `reloadIfBlanked`) |
 | S1 | Granting the mic in Setup starts his service again, so the microphone type is added (check 5) |
-| S2 | `Taylor.stopped` is set before any Stop handler runs, is kept in `RunState`, and clears only on an owner touch: a call-up, opening his app, or (slice 1) a new owner-started drive (`Taylor.ownerCallUp`). Also open point 9 |
+| S2 | `Taylor.stopped` is set before any Stop handler runs, is kept in `RunState`, and clears only on an owner touch (`Taylor.ownerCallUp`; narrowed in FIX2 1). Also open point 9 |
 | S3 | Back from the call-up window, `MainActivity.onWindowFocusChanged` puts his page back (check 10) |
 | S4 | `RunState.handsWasOn` and `earsWasOn` follow the gate through a listener (check 6, open point 2) |
 | S5 | `Taylor.facts` (`page/FactQueue`) holds every fact until the page's hook confirms it. It flushes on `onPageFinished`. The role is marked known only after `[The long press …]` is delivered |
@@ -85,6 +85,23 @@ All of it is in `android/`; `app/` is untouched.
 | S25 | The safety.js request lists the two new Safety items and the five Android grants shown read-only (`POST /api/native/grants`) |
 | safety-09 | The debug APK turns on WebView debugging. It is test-only. His phone gets only the release APK, signed there |
 | spec-05 | Pause and Wake reach serve.py only by contract (`HostChannel.paused` / `wake`). Unpaired, Pause is local only and **Wake him** says to pair first |
+
+### What the second review round changed (FIX2 on `8eb149e`)
+
+| Item | What changed | Test |
+|---|---|---|
+| 1 (S2) Only the owner lifts a Stop | `Taylor.ownerCallUp` now runs only from `TaylorSession.onShow` (only the system can start it) and from the owner's own buttons: **He's stopped. Bring him back** at the top of his app, and **Wake him**. `AssistActivity` and a plain `MainActivity` resume show the page but leave the Stop | `Fix2Test.onlyTheOwnerLiftsAStop`: explicit-intent starts of both doors and a resume keep `stopped`; the button clears it |
+| 2 (S20) The real role pages | `FixedTargets.WHOLLY_BLOCKED`: `com.android.permissioncontroller` and `com.google.android.permissioncontroller` (Default apps, every role picker, permission dialogs) get no gesture at all. `mayGesture`'s `frontClass` and `frontTitle` have no defaults | `permissionControllerIsBlocked` |
+| 3 (S21) Termux and the browser | `NeverHis` adds `com.termux.styling`, `.tasker`, `.window`, `.x11`. `pairedBrowser` is saved in RunState's prefs and restored on start | `termuxAddOnsAndThePairedBrowserIsKept` |
+| 4 Pause | `MediaGate` refuses while paused on both branches. `Taylor.pause` runs `page.stopMedia("pause")` | `pauseQuietsMedia` (unpaired and paused) |
+| 5 The page's Stop | It is checked like any Stop: the page isn't sent `stopped` (no loop) but is asked `mediaEnded()`, which reports real track state, and is unloaded without a `true`. The bridge is now `WebViewCompat.addWebMessageListener` for his origin only; the app acts only on `'stop'` from the top frame. No `addJavascriptInterface` | `stopBridgeOnlyFromHisTopFrame`, `PageHostTest.aPageStopIsCheckedButNotSentBack` |
+| 6 Timers | The unload timer has its own token. A call-up or **Bring him back** cancels it. While stopped, nothing reloads by itself: no load, error retry or renderer rebuild loads the page | `callUpCancelsThePendingUnloadAndStoppedNeverAutoReloads` |
+| 7 | `stopped` is written with `edit(commit = true)` | `stopMarkIsCommitted` |
+| 8 FAILED start | It can't come from an allowed `startForegroundService`: the allowed window covers the specialUse/untyped start, and only the mic type can be refused, which falls back. So FAILED is a sticky restart or a plain `startService`, with no deadline to call `startForeground`. A guarded `stopForeground` then `stopSelf` | `FixRoundPureTest.foregroundStartFallsBackAndNeverThrows` |
+| 9 Stale keyboard | `ImeSwap.switchBack` drops the saved id when the owner is on a third keyboard, and switches nothing | `staleOwnerKeyboardIsDropped` |
+
+Two of these were also checked by putting the old code back: the `MainActivity.onResume` call-up and `MediaGate`'s
+unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 ### How each plan item is met
 
@@ -230,7 +247,7 @@ All of it is in `android/`; `app/` is untouched.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **67 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **75 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -241,6 +258,7 @@ All of it is in `android/`; `app/` is untouched.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix2Test` | 8 | Robolectric: one or more per FIX2 item (see the FIX2 table) |
   | `FixRoundAndroidTest` | 4 | Robolectric: the Stop mark is set first and kept, and the owner clears it (S2); `RunState` follows the gate (S4); facts wait for the page (S5); the hands lock Stop and one listener over three connects (S8, S17) |
   | `FgsTypeTest` | 1 | `specialUse` only from Android 14 |
   | `OwnerCallUpTest` | 1 | Robolectric: an owner call-up stops any drive (not the calling session) and clears a past Stop |
@@ -269,7 +287,7 @@ Install first.
 | 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
 | 0b | Tap **His page**. Then stop serve.py, start it again, and wait | His page shows once serve.py answers. With serve.py down it waits (no error page stuck), then loads by itself | Yes or no |
 | 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |
-| 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening the app brings his page back | Yes or no |
+| 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top. Then close and reopen the app, and tap **He's stopped. Bring him back** | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening alone leaves him stopped; the button brings his page back | Yes or no |
 | 0e | In his page, use **Restore papers** (or any file input) | Android's file picker opens. Cancelling leaves the page working | Yes or no |
 | 1 | Setup: follow **His hands**, then **Digital assistant app**. Pick Taylor | Taylor is in the list and can be picked | Yes or no, and the exact menu path on your phone |
 | 2 | Try each call-up your phone has: hold power, hold Home, swipe up from a bottom corner, Samsung side button | His window comes up over the app you were in | Which ones work |
@@ -319,12 +337,16 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
    `/opt/android-sdk` (cmdline-tools, platform 36, build-tools 36.0.0, platform-tools). `play.google.com` and
    `repo.gradle.org` are blocked here, and nothing needed them.
 8. `HANDOFF.md` is not touched on this branch. The lead owns it.
-9. **The Stop rule (S2).** A Stop holds until the owner touches him: a call-up (the long press, the assist door),
-   opening his app, or a new drive the owner starts (slice 1's session loop must clear `Taylor.stopped` when it starts
-   one). Until then:
+9. **The Stop rule (S2, FIX2 1).** A Stop holds until the owner touches him:
+   - the long press (the system-bound session);
+   - **Bring him back** or **Wake him**;
+   - a new drive the owner starts (slice 1's session loop must clear `Taylor.stopped` when it starts one).
+
+   Opening his app or the assist door from another app doesn't count. It is kept across process deaths. Until then:
    - His page gets no mic or camera.
    - A call-up's screen is dropped.
    - His own window stays shut.
-   - A Stop that blanked his page leaves it blank until that touch.
+   - His page doesn't load at all, after a Stop or after a restart with the Stop still set. It stays blank until that
+     touch.
 10. **Not built yet, by plan:** "Add an app" for His apps, which reads `PackageManager` and sends labels. It needs
     the paired channel, so it comes with slice 2.

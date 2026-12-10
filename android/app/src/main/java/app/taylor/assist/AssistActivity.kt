@@ -22,10 +22,10 @@ class AssistActivity : Activity(), Taylor.Stoppable {
             return
         }
         view = SessionView(this, onOpen = { SessionView.openApp(this); finish() },
-            onWake = { if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
+            onWake = { Taylor.ownerCallUp(this, this); if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
         setContentView(view)
         DeviceChecks.note(this, "assistDoor", intent?.action ?: "?")
-        Taylor.ownerCallUp(this)
+        // An exported door any app can open: it shows the page but never lifts a Stop (review FIX2 1).
         val g = Taylor.gate.current()
         view.face(if (g.paused) Face.PAUSED else Face.LIVE)
         Taylor.fact(Facts.CALLED_UP, fn = "calledUp")

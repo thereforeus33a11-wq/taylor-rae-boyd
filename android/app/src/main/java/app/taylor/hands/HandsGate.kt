@@ -32,7 +32,7 @@ object HandsGate {
      */
     fun mayGesture(
         g: GateInputs, nowMs: Long, stopped: Boolean, driving: String?, frontPackage: String?,
-        lookOnlyPackages: Set<String>, frontClass: String? = null, frontTitle: String? = null,
+        lookOnlyPackages: Set<String>, frontClass: String?, frontTitle: String?,
     ): Boolean {
         if (!live(g, nowMs, stopped) || driving == null) return false
         if (NeverHis.contains(driving) || NeverHis.contains(frontPackage)) return false

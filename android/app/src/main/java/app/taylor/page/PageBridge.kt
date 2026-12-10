@@ -20,5 +20,12 @@ object PageBridge {
     fun stopped(source: String) = script("stopped", source)
     fun window(which: String) = script("window", which)
 
-    val NAMES = setOf("fact", "ownerSays", "stopped", "calledUp", "window")
+    /**
+     * A question, not an echo (review FIX2 5): 'ok' only when the page's `mediaEnded()` says every mic and camera
+     * track it holds has ended. A missing hook, or any track still live, answers 'live'.
+     */
+    const val MEDIA_ENDED = "(function(){var n=window.__taylor&&window.__taylor.native;" +
+        "if(n&&typeof n.mediaEnded==='function'&&n.mediaEnded()===true){return 'ok';}return 'live';})();"
+
+    val NAMES = setOf("fact", "ownerSays", "stopped", "calledUp", "window", "mediaEnded")
 }

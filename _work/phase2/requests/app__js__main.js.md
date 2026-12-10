@@ -19,6 +19,9 @@ T.native = {
   stopped(source) {},
   // which of his windows holds the page now: 'app' | 'session' | 'none'
   window(which) {},
+  // true only when every mic and camera MediaStreamTrack the page holds (or has held) has readyState 'ended';
+  // the app asks this right after a Stop, and unloads the page unless the answer is true (review FIX2 5)
+  mediaEnded() { return true; },
 };
 ```
 
@@ -29,15 +32,19 @@ T.native = {
 - `ownerSays`: the same path as text the owner types in his page (KidGuard's `typed` check included).
 - `stopped`: the same function as the page's Stop button, then no server call of its own (the app already told it),
   and **no call back to `window.TaylorAndroid.stop()`** (that would loop).
-- The app checks every call's answer: each hook function must exist, so the wrapper returns `'ok'`. A Stop the page
-  doesn't confirm within 200 ms makes the app unload the page (`about:blank`) to end its mic and camera. So
-  `stopped` must be synchronous and quick.
+- The app checks every call's answer: each hook function must exist, so the wrapper returns `'ok'`.
+- After any Stop (its own included) the app asks `mediaEnded()`, a question about real track state, not an echo. The
+  page keeps a list of every track it got from `getUserMedia` and answers `true` only when all of them are `'ended'`.
+  Without `true` within 200 ms, the app unloads the page (`about:blank`), so `stopped` must stop the tracks
+  synchronously.
 - `window`: layout only. In `'session'` the page uses its compact layout; nothing is added to his facts.
-- **The page's own Stop reaches the app (review S19).** The page's Stop button (and every other page-side Stop path)
-  also calls `window.TaylorAndroid && window.TaylorAndroid.stop()`, after its own stop. `TaylorAndroid` exists only
-  inside his app's web view, and `stop()` is the only method on it. In Chrome it is absent, so the call is skipped.
-- Tests (`tests/e2e`): the page's Stop calls `TaylorAndroid.stop` once when a stub object is present, and nothing
-  breaks when it is absent; each function exists after boot; a non-bracketed or 301-character fact is dropped; `stopped`
+- **The page's own Stop reaches the app (review S19, FIX2 5).** The page's Stop button (and every other page-side Stop
+  path) also calls `window.TaylorAndroid && window.TaylorAndroid.postMessage('stop')`, after its own stop.
+  - `TaylorAndroid` is a web message listener the app offers only to its own origin. The app acts only on the exact
+    `'stop'` from the top frame.
+  - In Chrome it is absent, so the call is skipped.
+- Tests (`tests/e2e`): the page's Stop posts `'stop'` once when a stub object is present, and nothing breaks when it is
+  absent; `mediaEnded()` is false while Ears holds a live track and true after Stop; each function exists after boot; a non-bracketed or 301-character fact is dropped; `stopped`
   stops a running drive exactly like the Stop button; `ownerSays` reaches the mind as an owner message; no function
   makes a network call except through the existing paths.
 

@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var setup: LinearLayout
     private lateinit var setupScroll: ScrollView
     private lateinit var warning: TextView
+    private lateinit var back: Button
     private lateinit var grants: GrantReader
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
 
@@ -43,8 +44,10 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this)
         bar.addView(button(getString(R.string.his_page)) { showPage() })
         bar.addView(button(getString(R.string.setup)) { showSetup() })
-        bar.addView(button(getString(R.string.stop)) { Taylor.stop("app") })
+        bar.addView(button(getString(R.string.stop)) { Taylor.stop("app"); back.isVisible = true })
         root.addView(bar)
+        back = button(getString(R.string.bring_back)) { bringBack() }
+        root.addView(back)
         warning = text(getString(R.string.notif_off_warning), 14f).apply { setTextColor(Color.rgb(255, 196, 0)) }
         root.addView(warning)
         pageBox = FrameLayout(this)
@@ -59,8 +62,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        // Opening his app is an owner touch: a past Stop lifts and a blanked page comes back (review S2, M1).
-        Taylor.ownerCallUp(this)
+        // Another app can bring this activity up, so resuming never lifts a Stop (review FIX2 1): the owner's
+        // Bring him back button does.
+        back.isVisible = Taylor.stopped
         warning.isVisible = !getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         PageHost.fileChooser = ::chooseFiles
         if (setupScroll.isVisible) fillSetup() else attachPage()
@@ -76,6 +80,13 @@ class MainActivity : Activity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && pageBox.isVisible) attachPage()
+    }
+
+    /** The owner's own button: lifts a Stop and brings a blanked page back. */
+    internal fun bringBack() {
+        Taylor.ownerCallUp(this)
+        back.isVisible = false
+        if (pageBox.isVisible) attachPage()
     }
 
     private fun attachPage() = Taylor.ensurePage(this).attach(pageBox, "app")

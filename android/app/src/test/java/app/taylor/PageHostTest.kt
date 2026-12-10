@@ -114,14 +114,16 @@ class PageHostTest {
         assertEquals(PageHost.BLANK, shadowOf(h.webView()).lastLoadedUrl)
     }
 
-    @Test fun taylorStopReachesThePageButAPageStopDoesNot() {
+    @Test fun aPageStopIsCheckedButNotSentBack() {
         val h = Taylor.ensurePage(app)
         try {
             h.webView(); h.pageFinished(PageHost.PAGE_URL)
-            PageHost.StopBridge().stop(); idle(1_000)
-            assertTrue(Taylor.stopped); assertFalse("a page Stop isn't sent back to the page", h.blanked)
-            Taylor.stop("tile"); idle(1_000)
-            assertTrue(h.blanked)
+            PageHost.StopBridge.onMessage("stop", Uri.parse("http://127.0.0.1:8765"), true); idle(0)
+            assertTrue(Taylor.stopped)
+            // a page Stop isn't sent back to the page, but the page is still asked whether its tracks ended
+            assertEquals(PageBridge.MEDIA_ENDED, shadowOf(h.webView()).lastEvaluatedJavascript)
+            idle(1_000)
+            assertTrue("no answer: unloaded", h.blanked)
             Taylor.ownerCallUp(app)
             assertFalse(Taylor.stopped); assertFalse(h.blanked)
         } finally { Taylor.dropPage() }

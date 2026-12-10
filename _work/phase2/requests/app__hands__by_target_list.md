@@ -28,9 +28,18 @@ Accessibility pages for Taylor's hands.
 Tests: a planned tap on each of these pages is refused by target with the existing FIXED 2 reason; a look at them is
 allowed; P2.0's dry run lists all three.
 
-**Never his, by package (review S21), in both lists:** `app.taylor`, `app.taylor.screen`, `com.termux`,
-`com.termux.api`, `com.termux.boot`, `com.termux.widget`, and the browser that holds his paired page (recorded at
-pairing, slice 2). These are never driven, never read and never ticked, even for a look.
+**Never his, by package (review S21, FIX2 3), in both lists:**
+- `app.taylor` and `app.taylor.screen`;
+- `com.termux`, `com.termux.api`, `com.termux.boot`, `com.termux.widget`, `com.termux.styling`, `com.termux.tasker`,
+  `com.termux.window`, `com.termux.x11`;
+- the browser that holds his paired page (recorded at pairing, slice 2, and kept across restarts).
+
+These are never driven, never read and never ticked, even for a look.
+
+**No gesture at all (FIX2 2), in both lists:** `com.android.permissioncontroller` and
+`com.google.android.permissioncontroller`. On Android 10 and later they hold Default apps, every role picker (the
+Digital assistant app among them) and the permission dialogs. Looking is allowed. The page-level rows apply to the
+Settings apps.
 
 **How the native list matches the three rows:**
 - The front window's package is a Settings app (`com.android.settings`, `com.samsung.android.settings`,

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.ViewGroup
-import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -17,6 +16,8 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import app.taylor.Taylor
 import app.taylor.check.DeviceChecks
 import java.net.HttpURLConnection
@@ -45,6 +46,11 @@ class PageHost(
     private var container: ViewGroup? = null
     private var waitMs = FIRST_WAIT_MS
     private var probing = false
+    private val loadToken = Any()
+    private val stopToken = Any()
+    /** The page's Stop bridge is installed on this WebView. */
+    var bridged = false
+        private set
 
     var loads = 0
         private set
@@ -106,19 +112,26 @@ class PageHost(
         }
     }
 
-    /** Review M1: Stop must quiet his page's mic and camera even when the page has no hook. */
+    /**
+     * Review M1: Stop must quiet his page's mic and camera even when the page has no hook. The page is told (except
+     * when the Stop came from the page itself), then asked whether every track it holds has ended; only a 'ok' to
+     * that question keeps it loaded. No answer within [confirmMs] unloads it. A lock always unloads it.
+     */
     fun stopMedia(source: String, confirmMs: Long = STOP_CONFIRM_MS) {
         val v = view ?: return
+        main.removeCallbacksAndMessages(stopToken)
         if (source == "lock" || !loaded) { hardStop(); return }
-        var ok = false
-        v.evaluateJavascript(PageBridge.stopped(source)) { r -> if (r == PageBridge.OK) ok = true }
-        main.postDelayed({ if (!ok) hardStop() }, confirmMs)
+        var ended = false
+        if (source != Taylor.SOURCE_PAGE) v.evaluateJavascript(PageBridge.stopped(source), null)
+        v.evaluateJavascript(PageBridge.MEDIA_ENDED) { r -> if (r == PageBridge.OK) ended = true }
+        main.postAtTime({ if (!ended) hardStop() }, stopToken, android.os.SystemClock.uptimeMillis() + confirmMs)
     }
 
     /** Unloads the page: every mic and camera track it held ends with it. */
     fun hardStop() {
         val v = view ?: return
-        main.removeCallbacksAndMessages(LOAD_TOKEN)
+        main.removeCallbacksAndMessages(loadToken)
+        main.removeCallbacksAndMessages(stopToken)
         probing = false
         blanked = true
         loaded = false
@@ -126,7 +139,9 @@ class PageHost(
         DeviceChecks.note(appContext, "page.hardStop", "page unloaded")
     }
 
+    /** The owner's touch: a pending Stop check is cancelled, and a blanked page loads again. */
     fun reloadIfBlanked() {
+        main.removeCallbacksAndMessages(stopToken)
         if (!blanked) return
         blanked = false
         startLoading()
@@ -135,17 +150,20 @@ class PageHost(
     /** Waits for serve.py, then loads his page. */
     fun startLoading() {
         if (probing || blanked || view == null) return
+        // While stopped, nothing loads by itself; the owner's touch brings it back (review FIX2 6).
+        if (Taylor.stopped) { blanked = true; return }
         probing = true
         probe { up ->
             probing = false
             val v = view ?: return@probe
             if (blanked) return@probe
+            if (Taylor.stopped) { blanked = true; return@probe }
             if (up) {
                 waitMs = FIRST_WAIT_MS
                 v.loadUrl(url)
                 loads++
             } else {
-                main.postAtTime({ startLoading() }, LOAD_TOKEN, android.os.SystemClock.uptimeMillis() + waitMs)
+                main.postAtTime({ startLoading() }, loadToken, android.os.SystemClock.uptimeMillis() + waitMs)
                 waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
             }
         }
@@ -157,7 +175,7 @@ class PageHost(
 
     internal fun mainFrameError() {
         loaded = false
-        if (!blanked) main.postAtTime({ startLoading() }, LOAD_TOKEN, android.os.SystemClock.uptimeMillis() + waitMs)
+        if (!blanked && !Taylor.stopped) main.postAtTime({ startLoading() }, loadToken, android.os.SystemClock.uptimeMillis() + waitMs)
     }
 
     /** Review S12: a dead renderer must not take his service, hands and Stop tile with it. */
@@ -175,7 +193,8 @@ class PageHost(
     }
 
     fun destroy() {
-        main.removeCallbacksAndMessages(LOAD_TOKEN)
+        main.removeCallbacksAndMessages(loadToken)
+        main.removeCallbacksAndMessages(stopToken)
         view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         view = null
         container = null
@@ -183,19 +202,42 @@ class PageHost(
         loaded = false
     }
 
-    /** The page's own Stop reaches the app here (review S19). Only stop; nothing else is exposed. */
-    class StopBridge {
-        @JavascriptInterface fun stop() { Handler(Looper.getMainLooper()).post { Taylor.stop(Taylor.SOURCE_PAGE) } }
+    /**
+     * The page's own Stop reaches the app here (review S19, FIX2 5): a web message listener named TaylorAndroid,
+     * offered only to his own origin and acted on only from the top frame, and only for the exact message "stop".
+     * The page calls `TaylorAndroid.postMessage('stop')`.
+     */
+    object StopBridge {
+        const val NAME = "TaylorAndroid"
+        const val MESSAGE = "stop"
+        val ORIGINS = setOf("http://127.0.0.1:8765", "http://localhost:8765")
+
+        fun accept(message: String?, origin: Uri?, isMainFrame: Boolean): Boolean =
+            isMainFrame && message == MESSAGE && isOwnPage(origin)
+
+        fun onMessage(message: String?, origin: Uri?, isMainFrame: Boolean) {
+            if (accept(message, origin, isMainFrame)) Handler(Looper.getMainLooper()).post { Taylor.stop(Taylor.SOURCE_PAGE) }
+        }
+
+        /** False on a WebView without web message listeners: then the page has no bridge (its Stop still reaches
+         *  serve.py, which pushes it to the app over the host channel). */
+        fun install(v: WebView): Boolean = runCatching {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return@runCatching false
+            WebViewCompat.addWebMessageListener(v, NAME, ORIGINS) { _, msg, origin, isMainFrame, _ ->
+                onMessage(msg.data, origin, isMainFrame)
+            }
+            true
+        }.getOrDefault(false)
     }
 
-    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+    @SuppressLint("SetJavaScriptEnabled")
     private fun configure(v: WebView) {
         v.settings.javaScriptEnabled = true
         v.settings.domStorageEnabled = true
         v.settings.mediaPlaybackRequiresUserGesture = false
         v.settings.allowFileAccess = false
         v.settings.allowContentAccess = false
-        v.addJavascriptInterface(StopBridge(), "TaylorAndroid")
+        bridged = StopBridge.install(v)
         v.webViewClient = object : WebViewClient() {
             // His page only: anything else opens outside the app (his browser is the other app).
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !isOwnPage(request.url)
@@ -231,7 +273,6 @@ class PageHost(
         const val STOP_CONFIRM_MS = 200L
         const val FIRST_WAIT_MS = 1_000L
         const val MAX_WAIT_MS = 30_000L
-        private val LOAD_TOKEN = Any()
         private val OWN_HOSTS = setOf("127.0.0.1", "localhost")
 
         /**

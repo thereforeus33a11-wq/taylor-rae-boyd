@@ -44,6 +44,9 @@ object Taylor {
         val rs = RunState(ctx.applicationContext)
         runState = rs
         stopped = rs.stopped
+        app.taylor.hands.NeverHis.onChange = null
+        app.taylor.hands.NeverHis.restore(rs.pairedBrowser)
+        app.taylor.hands.NeverHis.onChange = { rs.pairedBrowser = it }
         // Decision 9 reads what Hands and Ears were when the phone went down: keep them as they change.
         gate.listen { g -> rs.handsWasOn = g.hands; rs.earsWasOn = g.ears }
     }
@@ -64,22 +67,24 @@ object Taylor {
     private fun onMain(r: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) r() else main.post(r) }
 
     /**
-     * FIXED 2: Stop acts in the app first (the mark, then every local part), then quiets his page (its hook, or a
-     * hard stop if the hook doesn't answer, always hard on "lock"), then tells the server. A Stop from the page
-     * itself doesn't go back to the page.
+     * FIXED 2: Stop acts in the app first (the mark, then every local part), then quiets his page (it must answer
+     * that its tracks ended, or it is unloaded; always unloaded on "lock"), then tells the server. A Stop from the
+     * page itself isn't sent back to the page, but the page is still checked.
      */
     fun stop(source: String) {
         stopped = true
         onMain {
             Stopper(stoppables.toList(),
-                { if (source != SOURCE_PAGE) page?.stopMedia(source) },
+                { page?.stopMedia(source) },
                 { host.stopped(source) }).stop(source)
         }
     }
 
     /**
-     * The owner called him up or opened his app (4.1): an owner touch. Any drive stops first (not the caller), then
-     * the Stop mark clears and his page comes back if a Stop had blanked it.
+     * An owner touch (4.1): the long press (TaylorSession.onShow, which only the system can start) or the owner's
+     * own button in his app (Bring him back, Wake him). Never from an exported door another app can open
+     * (AssistActivity, a plain MainActivity resume): those show the page but leave a Stop in place (review FIX2 1).
+     * Any drive stops first (not the caller), then the Stop mark clears and a blanked page comes back.
      */
     fun ownerCallUp(ctx: Context, caller: Stoppable? = null) {
         Stopper(stoppables.filter { it !== caller }, {}, {}).stop("callup")
@@ -90,8 +95,11 @@ object Taylor {
     /** Pause: the gate reads paused here at once, then the server hears. */
     fun pause(source: String) {
         gate.pauseLocally()
-        stoppables.forEach { runCatching { it.stopNow("pause") } }
-        host.paused(source)
+        onMain {
+            stoppables.forEach { runCatching { it.stopNow("pause") } }
+            page?.stopMedia("pause")
+            host.paused(source)
+        }
     }
 
     /** A fact for his page. Held until the page confirms it; [onDelivered] runs once it has. */

@@ -24,10 +24,15 @@ class ImeSwap(
         return Report(before, ok, current())
     }
 
-    /** Back to the owner's keyboard if his is (or might be) in. Safe to call any time. */
+    /**
+     * Back to the owner's keyboard if his is (or might be) in. Safe to call any time. If the owner has since picked
+     * a third keyboard (neither his nor the saved one), the saved id is stale: it is dropped and nothing switches
+     * (review FIX2 9).
+     */
     fun switchBack(): Report {
         val before = current()
         val owner = store.ownerIme ?: return Report(before, false, before)
+        if (before != null && before != his && before != owner) { store.ownerIme = null; return Report(before, false, before) }
         val ok = if (before == owner) true else switchTo(owner)
         if (ok) store.ownerIme = null
         return Report(before, ok, current())

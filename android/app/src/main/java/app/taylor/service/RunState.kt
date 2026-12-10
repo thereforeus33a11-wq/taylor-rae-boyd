@@ -15,9 +15,13 @@ class RunState(ctx: Context) {
     var earsWasOn: Boolean
         get() = p.getBoolean("earsWasOn", false)
         set(v) = p.edit { putBoolean("earsWasOn", v) }
+    /** Written at once (commit), so a Stop holds even if the process dies right after (review FIX2 7). */
     var stopped: Boolean
         get() = p.getBoolean("stopped", false)
-        set(v) = p.edit { putBoolean("stopped", v) }
+        set(v) = p.edit(commit = true) { putBoolean("stopped", v) }
+    var pairedBrowser: String?
+        get() = p.getString("pairedBrowser", null)
+        set(v) = p.edit(commit = true) { if (v == null) remove("pairedBrowser") else putString("pairedBrowser", v) }
     var roleKnown: Boolean
         get() = p.getBoolean("roleKnown", false)
         set(v) = p.edit { putBoolean("roleKnown", v) }

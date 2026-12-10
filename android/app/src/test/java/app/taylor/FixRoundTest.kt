@@ -110,15 +110,15 @@ class FixRoundPureTest {
             apps = (NeverHis.PACKAGES + "com.android.settings" + "com.android.chrome").associateWith { AppTick.HIS })
         for (p in NeverHis.PACKAGES) {
             assertTrue(p, NeverHis.contains(p))
-            assertFalse(p, HandsGate.mayGesture(open, 0, false, p, p, emptySet()))
+            assertFalse(p, HandsGate.mayGesture(open, 0, false, p, p, emptySet(), null, null))
             assertFalse(p, HandsGate.mayRead(open, 0, false, p, p))
             assertTrue(p, HandsGate.filter(open, 0, false, p).isIdle)
         }
         assertTrue(listOf("com.termux", "com.termux.api", "com.termux.boot", "com.termux.widget").all { it in NeverHis.PACKAGES })
         NeverHis.pairedBrowser = "com.android.chrome"
-        try { assertFalse(HandsGate.mayGesture(open, 0, false, "com.android.chrome", "com.android.chrome", emptySet())) }
+        try { assertFalse(HandsGate.mayGesture(open, 0, false, "com.android.chrome", "com.android.chrome", emptySet(), null, null)) }
         finally { NeverHis.pairedBrowser = null }
-        assertTrue(HandsGate.mayGesture(open, 0, false, "com.android.chrome", "com.android.chrome", emptySet()))
+        assertTrue(HandsGate.mayGesture(open, 0, false, "com.android.chrome", "com.android.chrome", emptySet(), null, null))
 
         val s = "com.android.settings"
         val pages = listOf(

@@ -24,7 +24,7 @@ class HandsGateTest {
             assertFalse(HandsGate.live(g, now, false))
             assertEquals(FilterSpec.IDLE, HandsGate.filter(g, now, false, chrome))
             assertFalse(HandsGate.mayRead(g, now, false, chrome, chrome))
-            assertFalse(HandsGate.mayGesture(g, now, false, chrome, chrome, emptySet()))
+            assertFalse(HandsGate.mayGesture(g, now, false, chrome, chrome, emptySet(), null, null))
         }
         assertEquals(FilterSpec.IDLE, HandsGate.filter(live, now, true, chrome))   // stopped
         assertEquals(FilterSpec.IDLE, HandsGate.filter(live, now, false, null))    // no session
@@ -48,11 +48,11 @@ class HandsGateTest {
     }
 
     @Test fun gesturesNeedFrontAppHisTickAndLookOnlyOff() {
-        assertTrue(HandsGate.mayGesture(live, now, false, chrome, chrome, emptySet()))
-        assertFalse(HandsGate.mayGesture(live, now, false, chrome, "com.other", emptySet()))
-        assertFalse(HandsGate.mayGesture(live, now, false, "look.only", "look.only", emptySet()))
-        assertFalse(HandsGate.mayGesture(live, now, false, settings, settings, setOf(settings)))
-        assertTrue(HandsGate.mayGesture(live.copy(settingsLook = false), now, false, settings, settings, setOf(settings)))
+        assertTrue(HandsGate.mayGesture(live, now, false, chrome, chrome, emptySet(), null, null))
+        assertFalse(HandsGate.mayGesture(live, now, false, chrome, "com.other", emptySet(), null, null))
+        assertFalse(HandsGate.mayGesture(live, now, false, "look.only", "look.only", emptySet(), null, null))
+        assertFalse(HandsGate.mayGesture(live, now, false, settings, settings, setOf(settings), null, null))
+        assertTrue(HandsGate.mayGesture(live.copy(settingsLook = false), now, false, settings, settings, setOf(settings), null, null))
     }
 
     @Test fun picturesFollowSight() {

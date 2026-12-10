@@ -61,9 +61,13 @@ class TaylorService : Service() {
                 Taylor.fact(Facts.EARS_LATER)
             }
             FgsStarter.Result.FAILED -> {
-                // Android refused a foreground start from the background at all (Android 12+): wait for the owner.
+                // Android refused a foreground start at all. A start through startForegroundService that Android
+                // allowed can't end here (the allowed window covers the untyped/specialUse start; only the mic
+                // type can be refused, and that falls back above). So this is a sticky restart or a plain
+                // startService, which carry no must-call-startForeground deadline. Wait for the owner.
                 DeviceChecks.note(this, "check5.serviceMic", "start refused from the background")
                 Taylor.fact(Facts.EARS_LATER)
+                runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
                 stopSelf()
                 return START_NOT_STICKY
             }

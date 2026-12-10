@@ -30,8 +30,11 @@ The Android side is built against these contracts with fakes (`android/app/src/t
 - Never-his packages are refused as targets (FIXED 2), the same list the app holds natively in
   `android/.../hands/FixedLists.kt` `NeverHis` (review S21):
   - `app.taylor` and `app.taylor.screen` (a 400: `hands.apps.<pkg>: the Taylor app is never his`);
-  - `com.termux`, `com.termux.api`, `com.termux.boot`, `com.termux.widget` (a 400: `hands.apps.<pkg>: Termux runs
-    him, never his`);
+  - `com.termux`, `com.termux.api`, `com.termux.boot`, `com.termux.widget`, `com.termux.styling`,
+    `com.termux.tasker`, `com.termux.window`, `com.termux.x11` (a 400: `hands.apps.<pkg>: Termux runs him, never
+    his`);
+  - `com.android.permissioncontroller`, `com.google.android.permissioncontroller` (a 400: `hands.apps.<pkg>: Android's
+    role and permission screens are never his`);
   - the browser package that holds his paired page, which slice 2's pairing records (a 400:
     `hands.apps.<pkg>: his page's browser is never his`). The server sends it to the app over the host channel at
     pairing, and the app adds it to `NeverHis.pairedBrowser`.

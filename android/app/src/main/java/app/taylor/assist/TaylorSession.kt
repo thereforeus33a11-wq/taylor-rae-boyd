@@ -27,7 +27,7 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
 
     override fun onCreateContentView(): View {
         view = SessionView(context, onOpen = { SessionView.openApp(context); hide() },
-            onWake = { if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
+            onWake = { Taylor.ownerCallUp(context, this); if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
         return view
     }
 
