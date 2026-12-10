@@ -197,6 +197,7 @@ class PageHost(
         main.removeCallbacksAndMessages(stopToken)
         unprove()
         probing = false
+        retryPending = false
         blanked = true
         unloaded = false
         v.loadUrl(BLANK)
@@ -210,6 +211,8 @@ class PageHost(
      */
     fun unloadForSafety(why: String) {
         val v = view ?: return
+        // already unloaded with a retry pending (a redirect is seen twice): nothing more to do, the backoff stays
+        if (unloaded && retryPending && !proven && !expectProvenStart) return
         main.removeCallbacksAndMessages(stopToken)
         unprove()
         probing = false
@@ -226,12 +229,17 @@ class PageHost(
     fun tryNow() {
         waitMs = FIRST_WAIT_MS
         main.removeCallbacksAndMessages(loadToken)
+        retryPending = false
         startLoading()
     }
 
+    /** A startLoading is scheduled. */
+    private var retryPending = false
+
     private fun retryLater() {
         main.removeCallbacksAndMessages(loadToken)
-        main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
+        retryPending = true
+        main.postAtTime({ retryPending = false; startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
         waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
     }
 
@@ -249,6 +257,7 @@ class PageHost(
         // one load at a time: not while a probe is out or the app's own proven load is on its way
         if (probing || blanked || view == null || expectProvenStart) return
         main.removeCallbacksAndMessages(loadToken)
+        retryPending = false
         // While stopped, nothing loads by itself; the owner's touch brings it back (review FIX2 6).
         if (Taylor.stopped) { blanked = true; onState?.invoke(); return }
         probing = true

@@ -50,6 +50,17 @@ class RulesTest {
         for (bad in listOf(" == ", "contentEquals", "Arrays.equals", ".equals(", "compareTo")) assertFalse(bad, body.contains(bad))
     }
 
+    /** FIX6 nit: the page the app loads never opens a WebSocket (shouldInterceptRequest can't see one). */
+    @Test fun pageOpensNoWebSocket() {
+        val page = File("../../app")
+        org.junit.Assume.assumeTrue("the page's code is in this checkout", File(page, "js").isDirectory)
+        val files = File(page, "js").walkTopDown().filter { it.isFile && it.extension in setOf("js", "mjs") } + File(page, "index.html")
+        for (f in files) {
+            val t = f.readText()
+            assertFalse(f.path, t.contains("new WebSocket") || t.contains("WebSocket("))
+        }
+    }
+
     @Test fun neverPullsTheOwnersScreenHimself() {
         for (f in kotlin) {
             val t = text(f)

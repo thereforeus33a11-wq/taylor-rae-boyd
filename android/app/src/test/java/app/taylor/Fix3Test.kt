@@ -59,32 +59,18 @@ class Fix3Test {
         assertEquals("d05d1e42c119bff4d124b015d1c4bb812c90882d1cb6fd2ecfadd2b032f90aae", LinkProof.proof(k, c))
     }
 
-    /** A stand-in for serve.py's half (app__serve.py.md 8), in Kotlin, for the round trip. */
+    /** serve.py's half, as request 8 says it (TestSupport.Request8Serve), with a record of what was asked. */
     private class FakeServe(val words: String) {
-        var key: ByteArray? = null
-        private var pending: Pair<String, String>? = null
+        val model = Request8Serve().apply { pairApp(words) }
+        val key get() = model.key
         val seen = mutableListOf<String>()
         fun http(method: String, path: String, body: String?): String? {
             seen += "$method ${path.substringBefore('?')}"
-            val p = LinkProof.pairKey(words)
-            return when {
-                path == "/api/native/pair/start" -> {
-                    val a = JSONObject(body!!).getString("a"); val s = LinkProof.nonce(); pending = a to s
-                    JSONObject().put("s", s).put("serverTag", LinkProof.serverTag(p, a, s)).toString()
-                }
-                path == "/api/native/pair/finish" -> {
-                    val j = JSONObject(body!!); val (a, s) = pending ?: return "{\"ok\":false}"
-                    val ok = j.getString("a") == a && j.getString("s") == s && LinkProof.same(j.getString("appTag"), LinkProof.appTag(p, a, s))
-                    if (ok) key = LinkProof.linkKey(p, a, s)
-                    pending = null
-                    JSONObject().put("ok", ok).toString()
-                }
-                path.startsWith("/api/native/prove?c=") -> {
-                    val k = key ?: return "{}"
-                    JSONObject().put("proof", LinkProof.proof(k, path.substringAfter("c="))).toString()
-                }
-                else -> ""
+            if (path.startsWith("/api/native/prove?c=")) {
+                val k = model.key ?: return "{}"
+                return JSONObject().put("proof", LinkProof.proof(k, path.substringAfter("c="))).toString()
             }
+            return model.http(method, path, body)
         }
     }
 
@@ -124,7 +110,7 @@ class Fix3Test {
         val store = memStore()
         val r = ServeLink(store) { m, path, _ ->
             squat += "$m $path"
-            JSONObject().put("s", "ab".repeat(32)).put("serverTag", "cd".repeat(32)).toString()
+            JSONObject().put("s", "ab".repeat(32)).put("exp", 1).put("t", "ef".repeat(32)).put("serverTag", "cd".repeat(32)).toString()
         }.pair("apple river stone cloud lamp tiger")
         assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, r)
         assertEquals(listOf("POST /api/native/pair/start"), squat)

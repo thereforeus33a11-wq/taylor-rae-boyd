@@ -10,3 +10,71 @@ val NO_KEEPALIVE: (() -> Unit) -> AutoCloseable = { AutoCloseable {} }
 
 /** Taylor's page built against a fake serve.py that always proves itself. */
 fun provenPageFactory(): (Context) -> PageHost = { c -> PageHost(c, make = { WebView(it) }, probe = { it(Probe.PROVEN) }, keepAlive = NO_KEEPALIVE) }
+
+/**
+ * A model of serve.py's half of request 8 (app__serve.py.md 8, FIX6), followed step by step, so the app's pairing
+ * runs against the rules as written. serve.py's own tests must cover the same rules for real.
+ */
+class Request8Serve(private var clock: Long = 1_000_000L) {
+    /** What --pair-app left on disk: file name → content. */
+    val disk = mutableMapOf<String, String>()
+    private val serverSecret = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
+    /** (a|s) → exp. */
+    val used = LinkedHashMap<String, Long>()
+    var key: ByteArray? = null
+    var writeWords = false        // a mutation hook: store the words instead of P
+
+    fun now() = clock / 1000
+    fun advance(ms: Long) { clock += ms }
+
+    fun pairApp(words: String) {
+        val p = app.taylor.page.LinkProof.pairKey(words)
+        disk["app_pair_code.json"] = org.json.JSONObject()
+            .put("p", if (writeWords) words else p.joinToString("") { "%02x".format(it) })
+            .put("until", now() + 30 * 60).toString()
+    }
+
+    private fun p(): ByteArray? {
+        val f = disk["app_pair_code.json"] ?: return null
+        val j = org.json.JSONObject(f)
+        if (now() > j.getLong("until")) { disk.remove("app_pair_code.json"); return null }
+        return j.getString("p").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    }
+
+    private fun startMac(a: String, s: String, exp: Long) = app.taylor.page.LinkProof.mac(serverSecret, "start|$a|$s|$exp")
+
+    var checkTagBeforeT = false   // a mutation hook
+    var consumeOnlyOnSuccess = false   // a mutation hook
+
+    fun http(m: String, path: String, body: String?): String? {
+        val j = if (body != null) org.json.JSONObject(body) else org.json.JSONObject()
+        return when (path) {
+            "/api/native/pair/start" -> {
+                val p = p() ?: return """{"ok":false,"why":"no code"}"""
+                val a = j.getString("a"); val s = app.taylor.page.LinkProof.nonce(); val exp = now() + 60
+                org.json.JSONObject().put("s", s).put("exp", exp).put("t", startMac(a, s, exp))
+                    .put("serverTag", app.taylor.page.LinkProof.serverTag(p, a, s)).toString()
+            }
+            "/api/native/pair/finish" -> {
+                val p = p() ?: return """{"ok":false,"why":"expired"}"""
+                val a = j.getString("a"); val s = j.getString("s"); val exp = j.getLong("exp"); val t = j.getString("t")
+                val tagOk = app.taylor.page.LinkProof.same(j.getString("appTag"), app.taylor.page.LinkProof.appTag(p, a, s))
+                if (checkTagBeforeT && tagOk) return finishOk(p, a, s)
+                if (now() > exp) return """{"ok":false,"why":"expired"}"""
+                if (!app.taylor.page.LinkProof.same(t, startMac(a, s, exp))) return """{"ok":false,"why":"unknown"}"""
+                used.entries.removeIf { it.value < now() }
+                if (used.containsKey("$a|$s")) return """{"ok":false,"why":"used"}"""
+                if (!consumeOnlyOnSuccess || tagOk) { used["$a|$s"] = exp; while (used.size > 10_000) used.remove(used.keys.first()) }
+                if (!tagOk) return """{"ok":false,"why":"wrong"}"""
+                finishOk(p, a, s)
+            }
+            else -> ""
+        }
+    }
+
+    private fun finishOk(p: ByteArray, a: String, s: String): String {
+        key = app.taylor.page.LinkProof.linkKey(p, a, s)
+        disk.remove("app_pair_code.json")     // P erased: the code is used up
+        return """{"ok":true}"""
+    }
+}

@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,878,171 bytes | `cbbc68f65d0d72e7c96eb3122c927276a57ef3eaf902a4380834719cf65578f0` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,364,122 bytes | `20b0756fdb44ba4a598d4d5a636fca84216637fee4be5881510e1e0eae42a8f0` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,879,263 bytes | `39eae492b0fc79f96478ad0a8052f387520587a7977c70b49426b9b60ab24bec` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,365,426 bytes | `71acaa2bb6bb28e5bf2c801e34c11ce5ceb838f71608666f2b0168e8106c4408` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -115,6 +115,27 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N4 (info) | Open point 11 | none |
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
+
+### What the sixth review round changed (FIX6 on `f0ef5a8`)
+
+| Item | What changed | Test |
+|---|---|---|
+| R1 Where serve.py keeps `P` | Request 8: `--pair-app` computes `P` (PBKDF2, the app's salt and rounds) once and stores only `{p, until}`, 0600, with no `sha` and no `tries`. The words are never stored or logged. `P` is never logged and never goes into zips, papers, backups, Drive or a GET route. It is erased on a successful `finish` and when `until` passes; `start` and `finish` check `until` | `Fix5Test.serveKeepsPNeverTheWordsAndErasesIt`, against `Request8Serve`, a model of request 8 in the tests: `P` equals the vector; no word of the code anywhere; erased after success and after expiry |
+| R2 Stateless `start` | Request 8: `start` returns `s`, `exp` (now + 60 s) and `t = HMAC(serverSecret, "start\|a\|s\|exp")` with the `serverTag`, and stores nothing. `finish` checks in order: `exp`, then `t`, then the used set; it marks `(a, s)` used **before** it checks the tag, then checks `appTag`. The used set drops entries at `exp` and is capped at 10 000. No pending table, no `start` rate limit, no LRU. The keep-alive route's cap of 4 is gone too, for the same reason. **App:** `finish` carries `exp` and `t` back. A reply that isn't a pairing answer (429, 5xx, no `serverTag`) is **BUSY** ("serve.py is busy or not answering, try again"), never "not his serve.py". It restarts once on `unknown`, `expired` or `used` | `statelessStartRules` (forged `t`, a `t` that doesn't cover a changed `exp`, an expired `exp`, used before the tag), `aThousandStartsFromAnotherCallerDontBlockTheOwner`, `aWrongFinishCostsOnlyItsOwnStart`, `pairingRestartsOnceOnAStaleStart`, `busyIsNotNotProven` |
+| Nit: the old try-count test line | Deleted from request 8 | none |
+| Nit: FirstRun's comment | It now says the clear also drops the page's localStorage conveniences (`taylor.settings`, `taylor.setAsideSeen`): nothing on a first install. `deleteAllData` is async, and a fresh install has nothing to race | none |
+| Nit: no WebSocket | Request 8 says the page never opens one; live updates stay on EventSource. A source rule checks `app/js` and `index.html`; it ran, it wasn't skipped | `RulesTest.pageOpensNoWebSocket` |
+| Nit: a redirect seen twice | `unloadForSafety` is idempotent while already unloaded with a retry pending: the backoff isn't doubled | `Fix5Test.aSecondSafetyUnloadDoesntDoubleTheBackoff` |
+
+**Mutations re-run on the whole suite, 20 of 20 caught:**
+- The 15 from FIX4 and FIX5.
+- The three server-side ones, applied to the request-8 model: `appTag` checked before `t`; the used set not consumed
+  on a wrong `appTag`; `P` written as words.
+- Two for this round's app changes: a busy reply reported as "not proven"; a second safety unload doubling the
+  backoff.
+
+serve.py's own tests (request 8) must cover the three server-side rules against the real code. The model only shows
+the app works against the rules as written.
 
 ### What the fifth review round changed (FIX5 on `7caa7eb`, with FIX4's addendum `98dce43` kept)
 
@@ -307,18 +328,18 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **122 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **127 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
   | `AssistGateTest` | 12 | Every 4.1 and 4.2 row, the lock screen, decisions 4 and 9, and the facts' wording |
   | `HandsGateTest` | 8 | The idle filter, reads, gestures, pictures, `TargetAppGuard`, the empty-filter refusal, the global-action table |
   | `GateParserTest` | 7 | Robolectric |
-  | `RulesTest` | 10 | Source rules (one filter setter, a constant-time proof compare (FIX4 S3), window reads only through the gate (S11), the recognizer touches nothing of his (FIX2 11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
+  | `RulesTest` | 11 | Source rules (one filter setter, a constant-time proof compare (FIX4 S3), window reads only through the gate (S11), the recognizer touches nothing of his (FIX2 11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
-  | `Fix5Test` | 15 | Robolectric: one or more per FIX5 item (see the FIX5 table) |
+  | `Fix5Test` | 19 | Robolectric: one or more per FIX5 item (see the FIX5 table) |
   | `Fix4AddendumTest` | 5 | Robolectric: FIX4 S5 and S6 on the real `MainActivity` |
   | `Fix4Test` | 12 | Robolectric: one or more per FIX4 item (see the FIX4 table) |
   | `Fix3ServiceTest` | 5 | Robolectric: FIX3 N5, the page never outlives both its window and the service |

@@ -216,69 +216,98 @@ class Fix5Test {
 
     // --- F5: one finish per (a, s), eviction, expiry; the code survives wrong tries; the app restarts once ---
 
-    /** serve.py's half as request 8 now says it. */
-    private class Serve(val words: String) {
-        val p = LinkProof.pairKey(words)
-        val pending = LinkedHashMap<String, Pair<String, Long>>()   // a -> (s, startedAt)
-        var now = 0L
-        var key: ByteArray? = null
-        var evictBeforeFinish = 0
-        fun http(m: String, path: String, body: String?): String? = when (path) {
-            "/api/native/pair/start" -> {
-                val a = JSONObject(body!!).getString("a"); val s = LinkProof.nonce()
-                if (pending.size >= 4) pending.remove(pending.keys.first())
-                pending[a] = s to now
-                JSONObject().put("s", s).put("serverTag", LinkProof.serverTag(p, a, s)).toString()
-            }
-            "/api/native/pair/finish" -> {
-                val j = JSONObject(body!!); val a = j.getString("a")
-                if (evictBeforeFinish > 0) { evictBeforeFinish--; pending.clear() }
-                val e = pending.remove(a)
-                when {
-                    e == null || e.first != j.getString("s") -> """{"ok":false,"why":"unknown"}"""
-                    now - e.second > 60_000 -> """{"ok":false,"why":"expired"}"""
-                    !LinkProof.same(j.getString("appTag"), LinkProof.appTag(p, a, e.first)) -> """{"ok":false,"why":"wrong"}"""
-                    else -> { key = LinkProof.linkKey(p, a, e.first); """{"ok":true}""" }
-                }
-            }
-            else -> ""
-        }
-    }
     private fun memStore() = object : ServeLink.KeyStore { override var key: ByteArray? = null }
     private val words = "apple river stone cloud lamp tiger"
+    private fun serve() = Request8Serve().apply { pairApp(words) }
 
-    @Test fun pairingSurvivesEvictionWithOneAutomaticRestart() {
-        val s = Serve(words).apply { evictBeforeFinish = 1 }
-        val store = memStore()
-        assertEquals(ServeLink.PairResult.OK, ServeLink(store, s::http).pair(words))
-        assertArrayEquals(s.key, store.key)
-        val s2 = Serve(words).apply { evictBeforeFinish = 2 }
-        assertEquals("only one automatic restart", ServeLink.PairResult.REFUSED, ServeLink(memStore(), s2::http).pair(words))
+    @Test fun pairingRestartsOnceOnAStaleStart() {
+        val s = serve()
+        var expireFirst = 1
+        val http: (String, String, String?) -> String? = { m, path, b ->
+            if (path == "/api/native/pair/finish" && expireFirst-- > 0) s.advance(61_000)
+            s.http(m, path, b)
+        }
+        assertEquals(ServeLink.PairResult.OK, ServeLink(memStore(), http).pair(words))
+        val s2 = serve()
+        val always: (String, String, String?) -> String? = { m, path, b -> if (path.endsWith("finish")) """{"ok":false,"why":"unknown"}""" else s2.http(m, path, b) }
+        assertEquals("only one automatic restart", ServeLink.PairResult.REFUSED, ServeLink(memStore(), always).pair(words))
+    }
+
+    private fun start(s: Request8Serve, a: String = LinkProof.nonce()) =
+        a to JSONObject(s.http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString())!!)
+
+    private fun finish(s: Request8Serve, a: String, st: JSONObject, tag: String, t: String = st.getString("t"), exp: Long = st.getLong("exp")) =
+        JSONObject(s.http("POST", "/api/native/pair/finish", JSONObject().put("a", a).put("s", st.getString("s"))
+            .put("exp", exp).put("t", t).put("appTag", tag).toString())!!).optString("why", "ok")
+
+    private fun right(a: String, st: JSONObject) = LinkProof.appTag(LinkProof.pairKey(words), a, st.getString("s"))
+
+    /** R2: one finish per (a, s), in the order the request gives; a forged t or a past exp is refused. */
+    @Test fun statelessStartRules() {
+        val s = serve()
+        val (a1, st1) = start(s)
+        assertEquals("unknown", finish(s, a1, st1, right(a1, st1), t = "00".repeat(32)))
+        assertEquals("unknown", finish(s, a1, st1, right(a1, st1), exp = st1.getLong("exp") + 600))   // t covers exp
+        val (a2, st2) = start(s)
+        s.advance(61_000)
+        assertEquals("expired", finish(s, a2, st2, right(a2, st2)))
+        val (a3, st3) = start(s)
+        assertEquals("wrong", finish(s, a3, st3, "00".repeat(32)))
+        assertEquals("used before the tag is looked at", "used", finish(s, a3, st3, right(a3, st3)))
+        val (a4, st4) = start(s)
+        assertEquals("ok", finish(s, a4, st4, right(a4, st4)))
+        assertNotNull(s.key)
+    }
+
+    /** R2: another caller's starts can't stop the owner's start → finish. */
+    @Test fun aThousandStartsFromAnotherCallerDontBlockTheOwner() {
+        val s = serve()
+        repeat(1_000) { start(s) }
+        assertEquals(ServeLink.PairResult.OK, ServeLink(memStore(), s::http).pair(words))
     }
 
     @Test fun aWrongFinishCostsOnlyItsOwnStart() {
-        val s = Serve(words)
-        // another app: start, then 100 wrong finishes on fresh starts
-        repeat(100) {
-            val a = LinkProof.nonce()
-            val st = JSONObject(s.http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString())!!)
-            val r = s.http("POST", "/api/native/pair/finish", JSONObject().put("a", a).put("s", st.getString("s")).put("appTag", "00".repeat(32)).toString())
-            assertEquals("""{"ok":false,"why":"wrong"}""", r)
-            // the same (a, s) can't be tried again
-            assertEquals("""{"ok":false,"why":"unknown"}""",
-                s.http("POST", "/api/native/pair/finish", JSONObject().put("a", a).put("s", st.getString("s")).put("appTag", "11".repeat(32)).toString()))
-        }
+        val s = serve()
+        repeat(100) { val (a, st) = start(s); assertEquals("wrong", finish(s, a, st, "00".repeat(32))) }
         assertEquals("the owner's code still pairs", ServeLink.PairResult.OK, ServeLink(memStore(), s::http).pair(words))
     }
 
-    @Test fun pendingStartsAreCappedAndExpire() {
-        val s = Serve(words)
-        repeat(6) { s.http("POST", "/api/native/pair/start", JSONObject().put("a", LinkProof.nonce()).toString()) }
-        assertEquals(4, s.pending.size)
-        val a = LinkProof.nonce()
-        val st = JSONObject(s.http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString())!!)
-        s.now += 61_000
-        assertEquals("""{"ok":false,"why":"expired"}""", s.http("POST", "/api/native/pair/finish",
-            JSONObject().put("a", a).put("s", st.getString("s")).put("appTag", LinkProof.appTag(s.p, a, st.getString("s"))).toString()))
+    /** R1: serve.py keeps P, never the words; P is erased after success and after expiry. */
+    @Test fun serveKeepsPNeverTheWordsAndErasesIt() {
+        val s = Request8Serve()
+        s.pairApp("Apple, river; stone  CLOUD-lamp tiger")
+        val file = s.disk["app_pair_code.json"]!!
+        assertEquals("7326fbfabab97fa50849e2fcd00136a367d35754f76cf7612101c1c91bdd3183", JSONObject(file).getString("p"))
+        for (w in listOf("apple", "river", "stone", "cloud", "lamp", "tiger")) assertFalse(w, s.disk.values.any { it.lowercase().contains(w) })
+        val ok = serve()
+        assertEquals(ServeLink.PairResult.OK, ServeLink(memStore(), ok::http).pair(words))
+        assertFalse("erased after success", ok.disk.containsKey("app_pair_code.json"))
+        val late = serve()
+        late.advance(31 * 60_000L)
+        start(late)
+        assertFalse("erased after expiry", late.disk.containsKey("app_pair_code.json"))
+    }
+
+    /** R2 app side: an answer that isn't a pairing answer is "busy", never "not his serve.py". */
+    @Test fun busyIsNotNotProven() {
+        val replies = listOf("", "Too Many Requests", "{}", """{"error":"server error"}""", """{"s":"${"a".repeat(64)}"}""")
+        for (r in replies) assertEquals(r, ServeLink.PairResult.BUSY, ServeLink(memStore()) { _, _, _ -> r }.pair(words))
+        assertEquals(ServeLink.PairResult.NO_SERVER, ServeLink(memStore()) { _, _, _ -> null }.pair(words))
+        val forged = JSONObject().put("s", "ab".repeat(32)).put("exp", 1).put("t", "cd").put("serverTag", "ef".repeat(32)).toString()
+        assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, ServeLink(memStore()) { _, _, _ -> forged }.pair(words))
+        // a finish answer that isn't one: busy too
+        val s = serve()
+        assertEquals(ServeLink.PairResult.BUSY, ServeLink(memStore()) { m, path, b -> if (path.endsWith("finish")) "oops" else s.http(m, path, b) }.pair(words))
+    }
+
+    /** FIX6 nit: a redirect seen twice (shouldOverrideUrlLoading and intercept) doesn't double the backoff. */
+    @Test fun aSecondSafetyUnloadDoesntDoubleTheBackoff() {
+        val h = host(); h.webView()
+        assertNull(h.intercept(Uri.parse(PageHost.PAGE_URL), true, false))
+        probeTimes.clear()
+        h.unloadForSafety("redirect"); h.unloadForSafety("redirect")
+        val at = SystemClock.uptimeMillis()
+        idle(1_000)
+        assertEquals(1, probeTimes.size); assertEquals(at + 1_000, probeTimes[0])
     }
 }

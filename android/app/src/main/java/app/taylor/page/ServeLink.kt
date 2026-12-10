@@ -32,8 +32,11 @@ class ServeLink(
         return if (LinkProof.same(got, LinkProof.proof(k, c))) Probe.PROVEN else Probe.UNPROVEN
     }
 
-    /** STALE is internal: a start serve.py no longer holds; pair() retries it once and never returns it. */
-    enum class PairResult { OK, BAD_WORDS, NO_SERVER, SERVER_NOT_PROVEN, REFUSED, STALE }
+    /**
+     * BUSY: something answered but not with a pairing answer (429, 5xx, no serverTag): try again.
+     * STALE is internal: a start that expired or was already used; pair() retries it once and never returns it.
+     */
+    enum class PairResult { OK, BAD_WORDS, NO_SERVER, BUSY, SERVER_NOT_PROVEN, REFUSED, STALE }
 
     /**
      * Pairs with the words from `python serve.py --pair-app`. Blocking: call off the main thread.
@@ -47,24 +50,35 @@ class ServeLink(
         return if (first == PairResult.STALE) pairOnce(p).let { if (it == PairResult.STALE) PairResult.REFUSED else it } else first
     }
 
+    /**
+     * One start → finish (request 8, stateless start, FIX6 R2). The start answer carries s, its expiry and serve.py's
+     * own MAC t over them; the finish hands all three back with the app's tag.
+     * - Nothing answered: NO_SERVER. An answer that isn't a pairing answer at all (429, 5xx, no serverTag): BUSY.
+     * - A serverTag that doesn't check out: SERVER_NOT_PROVEN, and the app's tag is never sent.
+     */
     private fun pairOnce(p: ByteArray): PairResult {
         val a = LinkProof.nonce()
         val start = http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString()) ?: return PairResult.NO_SERVER
-        val sj = runCatching { JSONObject(start) }.getOrNull() ?: return PairResult.SERVER_NOT_PROVEN
+        val sj = runCatching { JSONObject(start) }.getOrNull() ?: return PairResult.BUSY
         val s = sj.optString("s", "")
-        if (s.length != 64 || !LinkProof.same(sj.optString("serverTag", ""), LinkProof.serverTag(p, a, s)))
+        val tag = sj.optString("serverTag", "")
+        val exp = sj.opt("exp")
+        val t = sj.optString("t", "")
+        if (s.length != 64 || tag.isEmpty() || exp !is Number || t.isEmpty()) return PairResult.BUSY
+        if (!LinkProof.same(tag, LinkProof.serverTag(p, a, s)))
             return PairResult.SERVER_NOT_PROVEN   // not his serve.py, or wrong words: the app's tag is never sent
-        val done = http("POST", "/api/native/pair/finish",
-            JSONObject().put("a", a).put("s", s).put("appTag", LinkProof.appTag(p, a, s)).toString())
-            ?: return PairResult.NO_SERVER
-        val dj = runCatching { JSONObject(done) }.getOrNull() ?: return PairResult.REFUSED
+        val done = http("POST", "/api/native/pair/finish", JSONObject().put("a", a).put("s", s).put("exp", exp)
+            .put("t", t).put("appTag", LinkProof.appTag(p, a, s)).toString()) ?: return PairResult.NO_SERVER
+        val dj = runCatching { JSONObject(done) }.getOrNull() ?: return PairResult.BUSY
+        if (!dj.has("ok")) return PairResult.BUSY
         if (!dj.optBoolean("ok", false))
-            return if (dj.optString("why") in setOf("unknown", "expired")) PairResult.STALE else PairResult.REFUSED
+            return if (dj.optString("why") in STALE_WHY) PairResult.STALE else PairResult.REFUSED
         store.key = LinkProof.linkKey(p, a, s)
         return PairResult.OK
     }
 
     companion object {
+        val STALE_WHY = setOf("unknown", "expired", "used")
         const val BASE = "http://127.0.0.1:8765"
 
         fun prefsStore(ctx: Context) = object : KeyStore {

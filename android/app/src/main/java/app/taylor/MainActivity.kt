@@ -246,6 +246,7 @@ class MainActivity : Activity() {
                             app.taylor.page.ServeLink.PairResult.OK -> R.string.pair_ok
                             app.taylor.page.ServeLink.PairResult.BAD_WORDS -> R.string.pair_bad_words
                             app.taylor.page.ServeLink.PairResult.NO_SERVER -> R.string.pair_no_server
+                            app.taylor.page.ServeLink.PairResult.BUSY -> R.string.pair_busy
                             app.taylor.page.ServeLink.PairResult.SERVER_NOT_PROVEN -> R.string.pair_not_proven
                             app.taylor.page.ServeLink.PairResult.REFUSED, app.taylor.page.ServeLink.PairResult.STALE -> R.string.pair_refused
                         }))
