@@ -21,6 +21,14 @@ DEFAULTS = {
     'termux-camera-info': json.dumps([{'id': '0', 'facing': 'back'}, {'id': '1', 'facing': 'front'}]),
     'termux-clipboard-get': '',
     'getprop': 'America/Chicago',
+    # (hands slice 1, H9) the phone's settings: the streams with their levels, and the screen's brightness
+    'termux-volume': json.dumps([{'stream': 'call', 'volume': 5, 'max_volume': 7},
+                                 {'stream': 'system', 'volume': 7, 'max_volume': 15},
+                                 {'stream': 'ring', 'volume': 7, 'max_volume': 15},
+                                 {'stream': 'music', 'volume': 9, 'max_volume': 15},
+                                 {'stream': 'alarm', 'volume': 11, 'max_volume': 15},
+                                 {'stream': 'notification', 'volume': 7, 'max_volume': 15}]),
+    'settings': '128\n',
 }
 # commands that write a file: the flag that names it, or True for "the last positional argument"
 OUTPUT = {'termux-camera-photo': True, 'termux-microphone-record': '-f'}

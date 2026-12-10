@@ -64,13 +64,41 @@ class TestPerms(kit.AliveCase):
     def test_a_switch_off_is_off_and_never_probed(self):
         self.start({'senses': {'place': 'off', 'camClosed': 'off', 'micClosed': 'off', 'clipboard': 'off'}})
         i = self.items()
-        for pid in ('location', 'camera', 'mic', 'clipboard', 'hands'):
+        for pid in ('location', 'camera', 'mic', 'clipboard', 'hands', 'brightness', 'wallpaper', 'volume'):
             self.assertEqual(i[pid]['state'], 'off', pid)
-        for cmd in ('termux-location', 'termux-camera-photo', 'termux-camera-info', 'termux-microphone-record', 'termux-clipboard-get'):
+        for cmd in ('termux-location', 'termux-camera-photo', 'termux-camera-info', 'termux-microphone-record', 'termux-clipboard-get',
+                    'settings', 'termux-volume'):
             self.assertEqual(self.calls(cmd), [], cmd)
         self.house({'senses': {'place': 'on'}})
         self.assertEqual(self.items()['location']['state'], 'granted')
         self.assertEqual(len(self.calls('termux-location')), 1)
+
+    def test_the_phone_settings_rows(self):
+        # (hands slice 1, H9) three rows in Hands, off until Hands and their tick are on, probed only then
+        self.assertEqual([x[0] for x in PM.ITEMS if x[1] == 'Hands'], ['hands', 'brightness', 'wallpaper', 'volume', 'media'])
+        self.assertEqual(len(PM.ITEMS), 24)
+        self.assertEqual({k: PM.HAND_CMDS[k] for k in ('wallpaper', 'lockScreen', 'brightness', 'volume')},
+                         {'wallpaper': 'termux-wallpaper', 'lockScreen': 'termux-wallpaper',
+                          'brightness': 'termux-brightness', 'volume': 'termux-volume'})
+        self.assertIn('"His hands", On your phone', dict((x[0], x[4]) for x in PM.ITEMS)['hands'])
+        self.start({'switches': {'hands': 'on'}, 'hands': {'phoneAllowed': {'lockScreen': True, 'brightness': True, 'volume': True}}})
+        i = self.items()
+        self.assertEqual((i['wallpaper']['state'], i['volume']['state'], i['hands']['state']), ('granted', 'granted', 'granted'))
+        b = i['brightness']
+        self.assertEqual((b['state'], b['confirm']), ('missing', True))
+        self.assertIn('reads 128 of 255', b['detail'])
+        self.assertEqual(self.calls('settings')[-1]['args'], ['get', 'system', 'screen_brightness'])
+        st, v = self.P.confirm('brightness')
+        self.assertEqual(st, 200)
+        self.assertEqual({x['id']: x['state'] for x in v['items']}['brightness'], 'granted')
+        # the music stream not in the answer: missing
+        self.answer('termux-volume', {'stdout': '[]'})
+        self.assertEqual(self.items()['volume']['state'], 'missing')
+        # the tick off again: off, and not probed
+        self.house({'hands': {'phoneAllowed': {'volume': False}}})
+        n = len(self.calls('termux-volume'))
+        self.assertEqual(self.items()['volume']['state'], 'off')
+        self.assertEqual(len(self.calls('termux-volume')), n)
 
     def test_confirm_items(self):
         self.start()

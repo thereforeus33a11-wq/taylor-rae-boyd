@@ -55,11 +55,20 @@ ITEMS = (
      'Android Settings → Notifications → Device & app notifications (Notification access) → Termux:API', 'android', False),
     ('clipboard', 'Senses', 'Clipboard', 'what you copied', 'none', 'switch', False),
     ('hands', 'Hands', 'Each move', 'buzz, torch, links, share, voice when closed',
-     'the switches in "His hands on your phone"', 'switch', False),
+     'the switches in "His hands", On your phone', 'switch', False),
+    ('brightness', 'Hands', 'Modify system settings for Termux:API', 'his brightness tick',
+     'Android Settings → Apps → Termux:API → Modify system settings → Allow', 'android', True),
+    ('wallpaper', 'Hands', 'Wallpaper', 'his wallpaper and lock screen ticks',
+     'pkg install termux-api, then the ticks in "His hands", On your phone', 'switch', False),
+    ('volume', 'Hands', 'Music volume', 'his music volume tick',
+     'pkg install termux-api, then the ticks in "His hands", On your phone', 'switch', False),
     ('media', 'Hands', 'Pausing your music', 'not possible through Termux:API', 'comes with the native app later', 'android', False),
 )
 HAND_CMDS = {'buzz': 'termux-vibrate', 'torch': 'termux-torch', 'show': 'termux-open-url', 'share': 'termux-share',
-             'speak': 'termux-media-player', 'ttsFallback': 'termux-tts-speak'}
+             'speak': 'termux-media-player', 'ttsFallback': 'termux-tts-speak',
+             # (hands slice 1) the phone's settings in his reach
+             'wallpaper': 'termux-wallpaper', 'lockScreen': 'termux-wallpaper', 'brightness': 'termux-brightness',
+             'volume': 'termux-volume'}
 
 ROUTES = (
     ('GET', '/api/permissions', 'r_list', {}),
@@ -291,7 +300,34 @@ class Perms:
             lack = [k for k, cmd in HAND_CMDS.items() if pa.get(k) is True and not shutil.which(cmd)]
             put('hands', 'missing' if lack else 'granted', ('not on this phone: ' + ', '.join(lack)) if lack else '')
         put('media', 'missing', 'comes with the native app later')
+        self._phoneset_rows(h, sw, put)
         return out
+
+    def _phoneset_rows(self, h, sw, put):
+        """(hands slice 1) the phone's settings: off unless Hands is on and the row's tick is; the command missing is
+        missing; brightness is a confirm item (Android won't tell an app whether Termux:API may write settings), probed
+        by `settings get system screen_brightness` for its detail."""
+        pa = (h.get('hands') or {}).get('phoneAllowed') or {}
+        on = sw.get('hands') == 'on'
+        if not on or pa.get('brightness') is not True:
+            put('brightness', 'off')
+        elif not shutil.which('termux-brightness'):
+            put('brightness', 'missing', 'not on this phone: termux-brightness')
+        else:
+            got = (self.probe(['settings', 'get', 'system', 'screen_brightness']) or '').strip()
+            put('brightness', 'missing', ('the screen reads %s of 255; ' % got if got.isdigit() else '') +
+                "Android won't say whether Termux:API may change it")
+        if not on or not (pa.get('wallpaper') is True or pa.get('lockScreen') is True):
+            put('wallpaper', 'off')
+        else:
+            put('wallpaper', 'granted' if shutil.which('termux-wallpaper') else 'missing',
+                '' if shutil.which('termux-wallpaper') else 'not on this phone: termux-wallpaper')
+        if not on or pa.get('volume') is not True:
+            put('volume', 'off')
+        else:
+            m = self.probe(['termux-volume'])
+            put('volume', 'granted' if m and 'music' in m else 'missing',
+                '' if m and 'music' in m else "termux-volume didn't answer")
 
     def _notify_probe(self):
         if not shutil.which('termux-notification'):

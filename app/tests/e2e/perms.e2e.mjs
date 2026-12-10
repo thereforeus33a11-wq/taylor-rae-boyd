@@ -35,7 +35,7 @@ test('his permissions: every row and its chip; Check again re-probes; I did this
     env: { TAYLOR_STUB_DIR: stubs, TAYLOR_PROBE_TIMEOUT_S: '2', PATH: `${nodeDir}:${process.env.PATH}`, TAYLOR_TEST_VENICE_URL: V.url } });
   servers.push(srv);
   const items = (await srv.api('/api/permissions')).data.items;
-  assert.ok(items.length >= 20, `${items.length} rows`);
+  assert.ok(items.length >= 24, `${items.length} rows`);
 
   const T = await open(browser, srv, { brain: new MockBrain() });
   await wake(T.page);
