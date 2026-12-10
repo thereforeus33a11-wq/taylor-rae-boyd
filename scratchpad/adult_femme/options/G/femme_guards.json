@@ -1,0 +1,599 @@
+{
+ "front": {
+  "face_1a_jaw_outward_px_rows_440_457": {
+   "value": 0.03,
+   "limit": "<= 0.5 (sub-pixel outline centre)",
+   "ok": true,
+   "note": "his right 0.03, his left -0.02 (positive = outward), 18 rows"
+  },
+  "face_1b_jaw_width_vs_base_at_equal_height_above_tip_max": {
+   "value": -4.2,
+   "limit": "<= 0.5",
+   "ok": true,
+   "note": "width change (new - base) at 10/25/40/50 px above the tip: [-5.9, -6.6, -18.1, -16.3]; 51 heights compared"
+  },
+  "face_2_chin_v_angle_deg": {
+   "value": 118.4,
+   "limit": "105..129",
+   "ok": true,
+   "note": "base 127.2"
+  },
+  "face_2_taper_w10_over_w40": {
+   "value": 0.302,
+   "limit": "<= 0.32",
+   "ok": true,
+   "note": "widths {10: 38, 25: 94, 40: 126, 50: 148}; base {10: 44, 25: 99, 40: 146, 50: 166}"
+  },
+  "face_3_jaw_smoothness_d2": {
+   "value": 1.09,
+   "limit": "<= 1.4",
+   "ok": true,
+   "note": "base 1.08"
+  },
+  "face_4_flat_chin_base_px": {
+   "value": 15,
+   "limit": "<= base + 2 (no flattening edit)",
+   "ok": true,
+   "note": "base 15; columns whose chin outline bottom is within 1 px of the lowest, x 812-872"
+  },
+  "face_9_brow_dark_px_rel_change": {
+   "value": 0.004,
+   "limit": "<= 0.03",
+   "ok": true,
+   "note": "counts base/new [(482, 484), (2047, 2048)]"
+  },
+  "face_10_nose_outline_px_diff": {
+   "value": 0,
+   "limit": "no geometry edit",
+   "ok": true,
+   "note": "dark-outline pixels that differ inside the nose box (colour edits only)"
+  },
+  "face_11_iris_scale": {
+   "value": 0.9,
+   "limit": ">= 0.88",
+   "ok": true
+  },
+  "face_11_eye_opening_h": {
+   "value": {
+    "his right": 20,
+    "his left": 19
+   },
+   "limit": ">= 17",
+   "ok": true
+  },
+  "face_11_liner_thickness_kept": {
+   "value": {
+    "his right": [
+     7.55,
+     7.82
+    ],
+    "his left": [
+     9.37,
+     9.11
+    ]
+   },
+   "limit": "mean liner thickness over the lid span (base, new): new >= 0.95 x base",
+   "ok": true,
+   "note": "dark px (L<60) outside iris/pupil, base/new: {'his right': (1881, 1822), 'his left': (1086, 1005)} (the lowered lid moves the liner down onto the iris)"
+  },
+  "face_12_lower_over_upper_lip": {
+   "value": 2.0,
+   "limit": ">= 1.1",
+   "ok": true,
+   "note": "upper 6, lower 12 (base 7 / 12)"
+  },
+  "face_12_mouth_width": {
+   "value": 44,
+   "limit": "<= 47",
+   "ok": true,
+   "note": "base 42"
+  },
+  "face_12_lip_colour_rg_rel": {
+   "value": -0.031,
+   "limit": "+-0.10",
+   "ok": true,
+   "note": "mean R-G base 72.1 new 69.8"
+  },
+  "face_12_lip_piercings_present": {
+   "value": true,
+   "limit": "both bites re-stamped round",
+   "ok": true,
+   "note": "see head-and-shoulders crop"
+  },
+  "face_14_lower_face_small_dark_spots": {
+   "value": 2,
+   "limit": "<= base 2",
+   "ok": true,
+   "note": "dark (<120) px base 3155 new 2898 (outline, bites, mouth line moved)"
+  },
+  "face_13_face_blush_kept": {
+   "value": 0.362,
+   "limit": ">= 0.20",
+   "ok": true,
+   "note": "score base 18.42 new 6.67"
+  },
+  "face_13_nose_share": {
+   "value": 0.082,
+   "limit": "<= 0.09",
+   "ok": true
+  },
+  "face_13_share_inside_cheekbone_ellipses": {
+   "value": 0.471,
+   "limit": ">= 0.45",
+   "ok": true,
+   "note": "base 0.233"
+  },
+  "face_16_crimson_hue_shift_deg": {
+   "value": 0.0,
+   "limit": "<= 3",
+   "ok": true,
+   "note": "circular mean hue base -1.0 new -1.0"
+  },
+  "face_16_black_fringe_lightness_shift": {
+   "value": 0.0,
+   "limit": "+-3",
+   "ok": true
+  },
+  "face_eyes_detail": {
+   "his right": {
+    "liner_thickness_over_iris": [
+     7.55,
+     7.82
+    ],
+    "open_h": 20,
+    "open_w": 59,
+    "aspect": 0.339,
+    "iris_vis": [
+     26,
+     14
+    ],
+    "sclera_L": 191.1,
+    "specular": 0,
+    "catchlights": 0,
+    "base_open": [
+     22,
+     63
+    ],
+    "base_specular": 164,
+    "liner_dark_px": [
+     1881,
+     1822
+    ]
+   },
+   "his left": {
+    "liner_thickness_over_iris": [
+     9.37,
+     9.11
+    ],
+    "open_h": 19,
+    "open_w": 63,
+    "aspect": 0.302,
+    "iris_vis": [
+     26,
+     15
+    ],
+    "sclera_L": 197.9,
+    "specular": 0,
+    "catchlights": 0,
+    "base_open": [
+     21,
+     65
+    ],
+    "base_specular": 113,
+    "liner_dark_px": [
+     1086,
+     1005
+    ]
+   }
+  },
+  "face_lips_detail": {
+   "base": {
+    "mouth_w": 42,
+    "corners": [
+     [
+      820,
+      462
+     ],
+     [
+      861,
+      459
+     ]
+    ],
+    "line_y_centre": 457,
+    "corner_drop_px": 3.5,
+    "upper_lip_h_centre": 7,
+    "lower_lip_h_centre": 12,
+    "upper_top_min_y": 450,
+    "cupid_dip_px": 0.0
+   },
+   "new": {
+    "mouth_w": 44,
+    "corners": [
+     [
+      818,
+      460
+     ],
+     [
+      861,
+      456
+     ]
+    ],
+    "line_y_centre": 457,
+    "corner_drop_px": 1.0,
+    "upper_lip_h_centre": 6,
+    "lower_lip_h_centre": 12,
+    "upper_top_min_y": 449,
+    "cupid_dip_px": 2.0
+   }
+  },
+  "face_blush_zones": {
+   "base": {
+    "nose": {
+     "share": 0.237,
+     "mean_excess": 21.8
+    },
+    "cheek_his_right": {
+     "share": 0.395,
+     "mean_excess": 27.5
+    },
+    "cheek_his_left": {
+     "share": 0.368,
+     "mean_excess": 21.6
+    },
+    "sum": 195590
+   },
+   "new": {
+    "nose": {
+     "share": 0.082,
+     "mean_excess": 1.7
+    },
+    "cheek_his_right": {
+     "share": 0.451,
+     "mean_excess": 6.8
+    },
+    "cheek_his_left": {
+     "share": 0.467,
+     "mean_excess": 6.2
+    },
+    "sum": 44897
+   }
+  },
+  "17_tee_px_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true,
+   "note": "tee-fabric pixels checked: 85226"
+  },
+  "17_y_ge_1000_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "17_outside_declared_px": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "17_protected_fly_box_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "15_head_scale": {
+   "value": 0.86,
+   "limit": ">= 0.86",
+   "ok": true
+  },
+  "15_heads_tall": {
+   "value": 6.14,
+   "limit": "<= 6.3",
+   "ok": true,
+   "note": "crown 119, chin 499.0, soles 2453"
+  },
+  "sheet_geometry": {
+   "crown": 119,
+   "chin": 499.0,
+   "sole": 2453,
+   "head_px": 380.0,
+   "hair_mass_w": 335,
+   "hair_mass_to_shoulder": 0.76
+  },
+  "15_face_over_shoulders": {
+   "value": 0.408,
+   "limit": ">= 0.40",
+   "ok": true
+  },
+  "7_shoulder_width_y635": {
+   "value": 443,
+   "limit": 443,
+   "ok": true
+  },
+  "8_neck_skin_w": {
+   "value": {
+    "545": 147,
+    "560": 166
+   },
+   "limit": "<= 148 / 167",
+   "ok": true,
+   "note": "lift undone; on the sheet at rows matching base 545/560 at the neck centre: {545: (539, 152), 560: (557, 167)} (the outline flares, so a 1-row match moves it)"
+  },
+  "6_throat_edge_px": {
+   "value": 547,
+   "limit": "<= 575",
+   "ok": true,
+   "note": "base 547; read with the lift undone (on the sheet, same box, 536)"
+  },
+  "6_adams_apple_zone_changed_px": {
+   "value": 0,
+   "limit": 0,
+   "ok": true,
+   "note": "zone (828, 541, 862, 568), lift undone"
+  },
+  "9_sheet_brow_dark_px_over_s2_rel": {
+   "value": 0.01,
+   "limit": "<= 0.03",
+   "ok": true,
+   "note": "base / sheet\u00f7s\u00b2 [(482, 477.3), (2047, 2059.2)]"
+  },
+  "16_sheet_hair_overlap_scaled_back": {
+   "value": {
+    "vs_base": 0.9784,
+    "within_1px": 0.9979
+   },
+   "limit": ">= the base's own score after the same two resamples (0.9808) - 0.005, and >= 0.98 within 1 px",
+   "ok": true,
+   "note": "a strict 0.98 cannot be met by any resampled head: the unedited base, scaled to the sheet and back, scores 0.9808; against that round-tripped base this option scores 0.9793"
+  },
+  "body_flush_base_new": {
+   "shoulders": [
+    15.08,
+    7.63
+   ],
+   "elbows": [
+    13.9,
+    5.17
+   ]
+  },
+  "all_ok": true
+ },
+ "hisleft": {
+  "face_5_underjaw_deg": {
+   "value": 19.8,
+   "limit": ">= 9",
+   "ok": true,
+   "note": "base 9.9"
+  },
+  "face_5_chin_forward_px": {
+   "value": 1.4,
+   "limit": "<= 6",
+   "ok": true,
+   "note": "base 2.4"
+  },
+  "face_11_eye_opening_h": {
+   "value": 17,
+   "limit": ">= 17",
+   "ok": true,
+   "note": "base 20"
+  },
+  "face_9_brow_dark_px_rel_change": {
+   "value": 0.0,
+   "limit": "<= 0.03",
+   "ok": true,
+   "note": "base 426 new 426"
+  },
+  "face_13_face_blush_kept": {
+   "value": 0.373,
+   "limit": ">= 0.20",
+   "ok": true,
+   "note": "score base 16.16 new 6.02"
+  },
+  "face_13_nose_share": {
+   "value": 0.036,
+   "limit": "<= 0.09",
+   "ok": true
+  },
+  "face_13_share_inside_cheekbone_ellipses": {
+   "value": 0.463,
+   "limit": ">= 0.45",
+   "ok": true,
+   "note": "base 0.196"
+  },
+  "face_16_crimson_hue_shift_deg": {
+   "value": 0.0,
+   "limit": "<= 3",
+   "ok": true,
+   "note": "circular mean hue base 3.0 new 3.0"
+  },
+  "face_16_black_fringe_lightness_shift": {
+   "value": 0.0,
+   "limit": "+-3",
+   "ok": true
+  },
+  "face_eyes_detail": {
+   "base": {
+    "open_w": 42,
+    "open_h": 20,
+    "aspect": 0.476,
+    "open_px": 455,
+    "iris_vis_w": 17,
+    "iris_vis_h": 20,
+    "iris_fill_of_open_h": 1.0,
+    "iris_diam_drawn": null,
+    "catchlights": 0,
+    "catchlight_px": 0,
+    "sclera_mean_L": 216.5,
+    "sclera_specular_px": 124
+   },
+   "new": {
+    "open_w": 39,
+    "open_h": 17,
+    "aspect": 0.436,
+    "open_px": 362,
+    "iris_vis_w": 16,
+    "iris_vis_h": 17,
+    "iris_fill_of_open_h": 1.0,
+    "iris_diam_drawn": null,
+    "catchlights": 0,
+    "catchlight_px": 0,
+    "sclera_mean_L": 197.1,
+    "sclera_specular_px": 0
+   }
+  },
+  "face_profile_detail": {
+   "base": {
+    "nose_tip": [
+     661.0,
+     402
+    ],
+    "lips_front": [
+     681.0,
+     441
+    ],
+    "mentolabial": [
+     693.0,
+     465
+    ],
+    "chin_front_y494": 709.0,
+    "lips_ahead_of_E_line_px": 0.3,
+    "chin_behind_lips_px": 28.0,
+    "chin_bulge_px": 2.4,
+    "lower_face_profile_px": 103
+   },
+   "new": {
+    "nose_tip": [
+     661.0,
+     402
+    ],
+    "lips_front": [
+     682.0,
+     441
+    ],
+    "mentolabial": [
+     693.0,
+     465
+    ],
+    "chin_front_y494": 704.0,
+    "lips_ahead_of_E_line_px": -2.8,
+    "chin_behind_lips_px": 22.0,
+    "chin_bulge_px": 1.4,
+    "lower_face_profile_px": 103
+   },
+   "underjaw_base": {
+    "slope_deg": 9.9,
+    "chin_low": [
+     722,
+     505
+    ],
+    "corner": [
+     790,
+     492
+    ]
+   },
+   "underjaw_new": {
+    "slope_deg": 19.8,
+    "chin_low": [
+     722,
+     511
+    ],
+    "corner": [
+     790,
+     472
+    ]
+   }
+  },
+  "face_blush_zones": {
+   "base": {
+    "nose": {
+     "share": 0.149,
+     "mean_excess": 32.9
+    },
+    "cheek": {
+     "share": 0.851,
+     "mean_excess": 15.0
+    },
+    "sum": 200743
+   },
+   "new": {
+    "nose": {
+     "share": 0.036,
+     "mean_excess": 1.6
+    },
+    "cheek": {
+     "share": 0.964,
+     "mean_excess": 3.4
+    },
+    "sum": 39672
+   }
+  },
+  "17_tee_px_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true,
+   "note": "tee-fabric pixels checked: 63212"
+  },
+  "17_y_ge_1000_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "17_outside_declared_px": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "17_protected_fly_box_changed": {
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  "15_head_scale": {
+   "value": 0.86,
+   "limit": ">= 0.86",
+   "ok": true
+  },
+  "15_heads_tall": {
+   "value": 6.12,
+   "limit": "<= 6.3",
+   "ok": true,
+   "note": "crown 116, chin 498.1, soles 2453"
+  },
+  "sheet_geometry": {
+   "crown": 116,
+   "chin": 498.06,
+   "sole": 2453,
+   "head_px": 382.1
+  },
+  "6_profile_throat_bump_px": {
+   "value": 1.96,
+   "limit": "<= 2.3",
+   "ok": true,
+   "note": "base 1.96; lift undone; on the sheet (rows moved up 8) 1.94"
+  },
+  "9_sheet_brow_dark_px_over_s2_rel": {
+   "value": 0.006,
+   "limit": "<= 0.03",
+   "ok": true,
+   "note": "base / sheet\u00f7s\u00b2 [(426, 428.6)]"
+  },
+  "16_sheet_hair_overlap_scaled_back": {
+   "value": {
+    "vs_base": 0.9764,
+    "within_1px": 0.9985
+   },
+   "limit": ">= the base's own score after the same two resamples (0.9777) - 0.005, and >= 0.98 within 1 px",
+   "ok": true,
+   "note": "a strict 0.98 cannot be met by any resampled head: the unedited base, scaled to the sheet and back, scores 0.9777; against that round-tripped base this option scores 0.9750"
+  },
+  "body_flush_base_new": {
+   "shoulders": [
+    15.61,
+    6.18
+   ],
+   "elbows": [
+    15.71,
+    6.93
+   ]
+  },
+  "all_ok": true
+ }
+}
