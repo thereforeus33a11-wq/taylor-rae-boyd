@@ -25,6 +25,15 @@ object Taylor {
     fun stop(source: String) = Stopper(stoppables.toList(), { page?.run(app.taylor.page.PageBridge.stopped(source)) },
         { host.stopped(source) }).stop(source).also { stopped = true }
 
+    /**
+     * The owner called him up (4.1): that is an owner touch, so any drive stops first, then the call-up starts clean.
+     * Without this, one Stop (a screen lock) would leave every later call-up deaf and blind.
+     */
+    fun ownerCallUp(caller: Stoppable? = null) {
+        Stopper(stoppables.filter { it !== caller }, {}, {}).stop("callup")
+        stopped = false
+    }
+
     /** Pause: the gate reads paused here at once, then the server hears. */
     fun pause(source: String) {
         gate.pauseLocally()

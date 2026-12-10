@@ -25,6 +25,7 @@ class AssistActivity : Activity(), Taylor.Stoppable {
             onWake = { if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
         setContentView(view)
         DeviceChecks.note(this, "assistDoor", intent?.action ?: "?")
+        Taylor.ownerCallUp()
         val g = Taylor.gate.current()
         view.face(if (g.paused) Face.PAUSED else Face.LIVE)
         Taylor.page?.run(app.taylor.page.PageBridge.calledUp(Facts.CALLED_UP))

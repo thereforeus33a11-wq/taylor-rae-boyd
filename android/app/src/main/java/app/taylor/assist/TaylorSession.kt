@@ -46,6 +46,7 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
         }
         view.showPage(Taylor.page)
         if (args?.getBoolean(OWN_ARG) == true) return   // his own window: no call-up, no screen
+        Taylor.ownerCallUp(this)
         // Android hands the text and the picture after onShow, in either order, or not at all.
         view.postDelayed(decideOnce, WAIT_MS)
     }

@@ -82,3 +82,18 @@ class FgsTypeTest {
         org.junit.Assert.assertEquals(0, app.taylor.service.FgsType.types(false, 30))
     }
 }
+
+class OwnerCallUpTest {
+    @org.junit.Test fun callUpStopsOthersAndClearsStop() {
+        val seen = mutableListOf<String>()
+        val hands = object : Taylor.Stoppable { override fun stopNow(source: String) { seen += "hands:$source" } }
+        val session = object : Taylor.Stoppable { override fun stopNow(source: String) { seen += "session" } }
+        Taylor.register(hands); Taylor.register(session)
+        try {
+            Taylor.stopped = true
+            Taylor.ownerCallUp(session)
+            org.junit.Assert.assertEquals(listOf("hands:callup"), seen)
+            org.junit.Assert.assertFalse(Taylor.stopped)
+        } finally { Taylor.unregister(hands); Taylor.unregister(session); Taylor.stopped = false }
+    }
+}
