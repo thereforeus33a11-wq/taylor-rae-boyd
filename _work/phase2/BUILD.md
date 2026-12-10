@@ -16,16 +16,40 @@ slice 2's; `android/settings.gradle.kts` notes where it joins as `:screen`.
 | Toolchain | JDK 21, Gradle 9.7.0 (wrapper), Android Gradle plugin 9.3.1 (its built-in Kotlin), Kotlin 2.4.0, SDK platform 36, build-tools 36.0.0 |
 | App | `compileSdk 36`, `targetSdk 36`, `minSdk 30`, versionName `0.2.0-a6` |
 | Libraries | `androidx.core` 1.18.0, `androidx.webkit` 1.15.0; tests: JUnit 4.13.2, Robolectric 4.18.1, `androidx.test:core` 1.7.0 |
-| Build | `sh android/build.sh` (debug APK, unit tests, lint, then the APK's size and sha256). Needs `ANDROID_HOME` or `android/local.properties` (`sdk.dir=...`, gitignored) |
-| Signing key | `sh android/tools/make_key.sh` makes the one key both apps share, outside git (`~/.taylor-key`), and writes `android/keystore.properties` (gitignored). With it present, debug and release builds sign with it; without it, debug builds use the debug key |
+| Build | `sh android/build.sh` (a clean build of both APKs, the unit tests and lint, then each APK's size and sha256). Needs `ANDROID_HOME` or `android/local.properties` (`sdk.dir=...`, gitignored) |
+| Signing key | Lives **only on his phone** (`~/.taylor-key`, made there once by `tools/make_key.sh`). Every APK he installs is signed there by `tools/sign_on_phone.sh`. Builds here are never signed with it: the release APK comes out unsigned |
 
-### Debug APK (not committed)
+### APKs (not committed)
 
-- `android/app/build/outputs/apk/debug/app-debug.apk`
-- From a clean build (`./gradlew clean :app:assembleDebug`); an incremental build can differ in bytes.
-- Size: **7,229,574 bytes** (6.9 MB)
-- sha256: **`a4a1ca5b6fdeb18ea1396ebe622078fd70f09b172c3637da081a652f0c6790c1`**
-- Signed with this container's **debug key** (cert sha256 `964de165…c9fab24`), see open point 1.
+Both come from one clean build (`sh android/build.sh`). An incremental build can differ in bytes.
+
+| APK | What it's for | Size | sha256 |
+|---|---|---|---|
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,782,499 bytes | `3321cc46e63e2be0f3d7eaa7ebe1c2674f5e51f5e2c72477e843f09a8b03df29` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,231,034 bytes | `b42a61017e4122ba459b974c0e98b59c5bd34d56ecbe3bd2d59732aceb6f515c` |
+
+### Signing on his phone (once for the key, then every APK)
+
+1. **Tools, once.** In Termux: `pkg install apksigner`. It brings `openjdk-21`, which has `keytool`. Termux's
+   `apksigner` package depends on `openjdk-21`, checked 10 Dec in termux-packages.
+2. **The key, once.** Copy `android/tools/make_key.sh` and `android/tools/sign_on_phone.sh` to the phone, then run
+   `sh make_key.sh`.
+   - It makes `~/.taylor-key/taylor.jks` (PKCS12, RSA 4096, alias `taylor`) and the password file next to it, readable
+     only by Termux.
+   - Run again, it leaves an existing key alone.
+3. **Back up `~/.taylor-key` off the phone**, for example to your Drive, or to a computer by `adb pull` or a USB copy. A
+   lost key means uninstalling Taylor and setting up every grant again.
+4. **Each APK.** Copy `app-release-unsigned.apk` to the phone and run
+   `sh sign_on_phone.sh app-release-unsigned.apk <sha256 from the table above>`.
+   - It refuses if the sha256 doesn't match.
+   - Otherwise it signs with `apksigner sign`, makes `app-release-signed.apk`, and shows `apksigner verify
+     --print-certs`.
+   - Note the certificate's SHA-256 the first time. It must be the same on every later APK, for both of his apps.
+5. **Install** `app-release-signed.apk`: `termux-open app-release-signed.apk`, or `adb install -r
+   app-release-signed.apk` if the phone refuses an app that asks for accessibility.
+
+The whole flow ran here as a dry run with a throwaway key: a wrong sha256 is refused, a match signs, and `apksigner
+verify` passes. The key and the signed APK were deleted after.
 
 ### How each plan item is met
 
@@ -161,7 +185,7 @@ slice 2's; `android/settings.gradle.kts` notes where it joins as `:screen`.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **46 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **47 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -172,6 +196,7 @@ slice 2's; `android/settings.gradle.kts` notes where it joins as `:screen`.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 5 | Robolectric: ten moves each way, one web view, one load; his own page only; the bridge's quoting |
   | `FgsTypeTest` | 1 | `specialUse` only from Android 14 |
+  | `OwnerCallUpTest` | 1 | An owner call-up stops any drive (not the calling session) and clears a past Stop |
 
 - `./gradlew :app:lintDebug`: **No issues found.**
   - It first found that the `specialUse` service type needs Android 14 while `minSdk` is 30. That is fixed in
@@ -186,11 +211,11 @@ slice 2's; `android/settings.gradle.kts` notes where it joins as `:screen`.
 ## Device checks for the owner
 
 Install first.
-1. Copy `app-debug.apk` to the phone. In Termux run `termux-open app-debug.apk`, tap Install, and allow installs from
-   Termux once.
-2. If the phone refuses an app that asks for accessibility, install it over ADB from Termux:
-   `adb install -r app-debug.apk` (Termux `android-tools`, Wireless debugging paired).
-3. Start `python serve.py` in Termux as usual, then open **Taylor**.
+1. Sign `app-release-unsigned.apk` on the phone as in "Signing on his phone".
+2. Install it: in Termux run `termux-open app-release-signed.apk`, tap Install, and allow installs from Termux once.
+3. If the phone refuses an app that asks for accessibility, install it over ADB from Termux:
+   `adb install -r app-release-signed.apk` (Termux `android-tools`, Wireless debugging paired).
+4. Start `python serve.py` in Termux as usual, then open **Taylor**.
 
 | # | What to do | What should happen | Note down |
 |---|---|---|---|
@@ -224,12 +249,8 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
 
 ## Open points
 
-1. **The signing key.** Both apps must share one key, and Android refuses an update signed with a different key. This
-   device-test APK is debug-signed in this container. When the real key is made (`tools/make_key.sh`), installing the
-   real build means uninstalling this one first and redoing the grants.
-   - The key needs a home that outlives a build container and stays out of git: a private Drive folder or the owner's
-     phone.
-   - It has to be decided before the owner sets up the grants for real.
+1. **The signing key** is decided: only on his phone, every APK signed there (see "Signing on his phone"). The debug
+   APK is test-only.
 2. **Pairing and the host channel** are slice 2 (N1). Until then:
    - The gate is `SAFE`. Hands stay idle and the call-up never keeps the screen.
    - Stop, Pause and Wake reach only the app and his page, not serve.py.

@@ -1,13 +1,5 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
-}
-
-// The one signing key for both of his apps lives outside git (tools/make_key.sh writes it and this file).
-val keyProps = Properties().apply {
-    val f = rootProject.file("keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -22,24 +14,11 @@ android {
         versionName = "0.2.0-a6"
     }
 
-    signingConfigs {
-        if (keyProps.getProperty("storeFile") != null) {
-            create("taylor") {
-                storeFile = file(keyProps.getProperty("storeFile"))
-                storePassword = keyProps.getProperty("storePassword")
-                keyAlias = keyProps.getProperty("keyAlias")
-                keyPassword = keyProps.getProperty("keyPassword")
-            }
-        }
-    }
-
+    // No signing key here: the one key both of his apps share lives only on his phone, and every APK he installs is
+    // signed there (tools/sign_on_phone.sh). Release builds come out unsigned; debug builds are for tests here only.
     buildTypes {
-        getByName("debug") {
-            signingConfigs.findByName("taylor")?.let { signingConfig = it }
-        }
         getByName("release") {
             isMinifyEnabled = false
-            signingConfigs.findByName("taylor")?.let { signingConfig = it }
         }
     }
 
