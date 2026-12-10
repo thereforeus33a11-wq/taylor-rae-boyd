@@ -27,12 +27,13 @@ class Atlas(unittest.TestCase):
             [dict(id='f%d' % i, rgba=blob(80, 120, 50 + i), kind='face', texScale=2) for i in range(3)] +
             [dict(id='jeans%d' % i, rgba=blob(300, 90, 70 + i), kind='outfit', texScale=1, garment='jeans') for i in range(2)] +
             [dict(id='belt', rgba=blob(40, 200, 90), kind='outfit', texScale=1, garment='belt'),
-             dict(id='side', rgba=blob(50, 50, 91), kind='skin', texScale=1, view='side_r')])
+             dict(id='side', rgba=blob(50, 50, 91), kind='skin', texScale=1, view='side_r'),
+             dict(id='jeans_side', rgba=blob(120, 60, 92), kind='outfit', texScale=1, garment='jeans', view='side_r')])
         cls.res = atlas2.pack(cls.pieces, cls.out)
         cls.pg = {e['id']: e for e in cls.res['pages']}
 
     def test_pages(self):
-        self.assertEqual(sorted(self.pg), ['body0', 'face', 'outfit_belt0', 'outfit_jeans0', 'view_side_r0'])
+        self.assertEqual(sorted(self.pg), ['body0', 'face', 'outfit_belt0', 'outfit_jeans0', 'outfit_jeans_side_r0', 'view_side_r0'])
         for e in self.res['pages']:
             self.assertEqual(e['size'], [2048, 2048])
             with Image.open(os.path.join(self.out, e['file'])) as im:
@@ -46,6 +47,8 @@ class Atlas(unittest.TestCase):
         self.assertEqual(self.pg['outfit_jeans0']['load'], {'worn': 'jeans'})
         self.assertEqual(self.pg['outfit_belt0']['load'], {'worn': 'belt'})
         self.assertEqual(self.pg['view_side_r0']['load'], {'view': 'side_r'})
+        self.assertEqual(self.pg['outfit_jeans_side_r0']['load'], {'worn': 'jeans', 'view': 'side_r'})
+        self.assertEqual((self.pg['outfit_jeans_side_r0']['kind'], self.pg['outfit_jeans_side_r0']['view']), ('outfit', 'side_r'))
         placed = self.res['placed']
         self.assertEqual(placed['f0'][0], 'face')
         self.assertEqual(placed['jeans1'][0], 'outfit_jeans0')
@@ -103,8 +106,10 @@ class Atlas(unittest.TestCase):
         self.assertEqual(b['pages'], 3)                  # body, face, jeans; not the belt, not the side view
         self.assertTrue(b['ok'])
         self.assertAlmostEqual(b['rgba_mb'], 3 * 16.8, places=0)
-        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r')['pages'], 3)   # side page + both garments
-        self.assertFalse(atlas2.budget(self.res['pages'], max_rgba_mb=40)['ok'])
+        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r')['pages'], 2)   # side page + side jeans
+        self.assertEqual(atlas2.budget(self.res['pages'], worn={'belt'}, view='side_r')['pages'], 1)
+        self.assertEqual(atlas2.budget(self.res['pages'])['pages'], 4)                  # front: body, face, belt, jeans
+        self.assertFalse(atlas2.budget(self.res['pages'], max_rgba_mb=60)['ok'])
 
 
 if __name__ == '__main__':

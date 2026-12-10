@@ -85,6 +85,16 @@ def stale_base(r):
     r['bases']['synthBase']['md5'] = 'f' * 32
 
 
+def side_outfit_page(r):
+    pg = next(p for p in r['pages'] if p['id'] == 'outfit_top0')
+    pg['load'] = {'worn': 'top', 'view': 'back'}           # the top's piece is a front piece
+
+
+def skin_unknown_bone(r):
+    sk = P(r, 'forearm_R')['skin']
+    sk['bones'][1] = 'elbow_R'                            # not a §2.14 bone
+
+
 CASES = [
     ('shape_missing_scales', 'E_SHAPE', lambda r: r.pop('scales'), False),
     ('shape_tile', 'E_SHAPE', lambda r: _set(r, 'tile', 16), False),
@@ -93,7 +103,7 @@ CASES = [
     ('shape_fade', 'E_SHAPE', lambda r: _set(r['variants'][0], 'fadeMs', 200), False),
     ('shape_hysteresis', 'E_SHAPE', lambda r: _set(P(r, 'forearm_R')['zSwitch'][0], 'hysteresis', 0), False),
     ('shape_view_name', 'E_SHAPE', lambda r: _set(r['views'], 'upside', r['views']['front']), False),
-    ('shape_load', 'E_SHAPE', lambda r: _set(r['pages'][0], 'load', {'worn': 'x', 'view': 'y'}), False),
+    ('shape_load', 'E_SHAPE', lambda r: _set(r['pages'][0], 'load', {'worn': 'x', 'when': 'y'}), False),
     ('dup_piece', 'E_DUP_ID', lambda r: _set(P(r, 'thigh_L'), 'id', 'thigh_R'), False),
     ('skeleton_missing', 'E_SKELETON', lambda r: r['bones'].remove(B(r, 'toes_L')), False),
     ('skeleton_parent', 'E_SKELETON', lambda r: _set(B(r, 'hand_R'), 'parent', 'chest'), False),
@@ -102,7 +112,6 @@ CASES = [
     ('bone_parent_loop', 'E_BONE_PARENT', loop_bones, False),
     ('view_piece', 'E_VIEW', lambda r: _set(P(r, 'head'), 'view', 'side_r'), False),
     ('view_base', 'E_VIEW', lambda r: _set(r['views']['front'], 'base', 'nobase'), False),
-    ('bone_ref', 'E_BONE_REF', lambda r: _set(P(r, 'head'), 'bone', 'tail'), False),
     ('page_ref', 'E_PAGE_REF', lambda r: _set(P(r, 'head'), 'page', 'nopage'), False),
     ('rect_page', 'E_RECT', lambda r: _set(P(r, 'head'), 'rect', [2040, 0] + P(r, 'head')['rect'][2:]), False),
     ('rect_frame', 'E_RECT', lambda r: _set(P(r, 'head'), 'frameRect', [300, 0] + P(r, 'head')['frameRect'][2:]), False),
@@ -123,6 +132,12 @@ CASES = [
     ('z_dup', 'E_Z_DUP', lambda r: _set(P(r, 'head'), 'z', 100), False),
     ('z_switch_base', 'E_Z_SWITCH', lambda r: _set(P(r, 'forearm_R')['zSwitch'][0], 'z', 260), False),
     ('z_switch_channel', 'E_Z_SWITCH', lambda r: _set(P(r, 'forearm_R')['zSwitch'][0], 'channel', '9elbow'), False),
+    ('channel_unknown_switch', 'E_CHANNEL', lambda r: _set(P(r, 'forearm_R')['zSwitch'][0], 'channel', 'elbow_R.flex'), False),
+    ('channel_unknown_variant', 'E_CHANNEL', lambda r: _set(r['variants'][0], 'channel', 'indexCurl_R'), False),
+    ('channel_unknown_map', 'E_CHANNEL', lambda r: _set(r['maps'][0], 'drive', 'clamp(elbowBend_R / 145, 0, 1)'), False),
+    ('channel_unknown_part', 'E_CHANNEL', lambda r: _set(r['views']['front'], 'pArt', {'headRoll': 5.0}), False),
+    ('bone_unknown_skin', 'E_BONE_REF', skin_unknown_bone, False),
+    ('bone_unknown_piece', 'E_BONE_REF', lambda r: _set(P(r, 'head'), 'bone', 'skull'), False),
     ('garment_missing', 'E_GARMENT', lambda r: P(r, 'top').pop('garment'), False),
     ('garment_state', 'E_GARMENT', lambda r: _set(P(r, 'top'), 'state', 'off'), False),
     ('garment_on_skin', 'E_GARMENT', lambda r: _set(P(r, 'head'), 'garment', 'top'), False),
@@ -130,6 +145,7 @@ CASES = [
     ('page_load_outfit', 'E_PAGE_LOAD', outfit_always, False),
     ('page_load_unlisted', 'E_PAGE_LOAD', garment_unlisted, False),
     ('page_load_skin_on_outfit', 'E_PAGE_LOAD', lambda r: _set(P(r, 'head'), 'page', 'outfit_top0'), False),
+    ('page_load_view', 'E_PAGE_LOAD', side_outfit_page, False),
     ('face_page_scale', 'E_FACE_PAGE', lambda r: _set(P(r, 'mouthInside'), 'page', 'body0'), False),
     ('face_page_second', 'E_FACE_PAGE', second_face_page, False),
     ('hidden_visible', 'E_HIDDEN', lambda r: _set(P(r, 'mouthInside'), 'restVisible', True), False),

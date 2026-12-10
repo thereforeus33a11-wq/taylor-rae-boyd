@@ -102,3 +102,18 @@ export function evaluate(s, channels) {
   };
   return Math.min(Math.max(ev(parse(s)), 0), 1);
 }
+
+// sorted channel names an expression reads (empty if it does not parse)
+export function channels(s) {
+  let ast;
+  try { ast = parse(s); } catch { return []; }
+  const out = new Set();
+  const walk = (n) => {
+    if (n[0] === 'ch') out.add(n[1]);
+    else if (n[0] === 'neg') walk(n[1]);
+    else if (n[0] === 'bin') { walk(n[2]); walk(n[3]); }
+    else if (n[0] === 'fn') n[2].forEach(walk);
+  };
+  walk(ast);
+  return [...out].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}

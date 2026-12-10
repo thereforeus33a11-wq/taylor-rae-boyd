@@ -72,8 +72,12 @@ def make_piece(pid, full_rgba, bone, z, kind, pivots, parents, frame, base_ref, 
     return p
 
 
-def synth_rig(out_dir, stage='test'):
-    """Run the whole chain on the made-up figure. Returns (rig, report)."""
+def synth_rig(out_dir, stage='test', limits='find'):
+    """Run the whole chain on the made-up figure. Returns (rig, report). limits: parsed limits.json, None, or
+    'find' (validate_rig2.find_limits())."""
+    import validate_rig2
+    if limits == 'find':
+        limits = validate_rig2.load_limits(validate_rig2.find_limits())
     base, lab, names, parts = synth.figure()
     frame = (synth.W, synth.H)
     paint = {n: synth.to_u8(parts[n]) for n in names}
@@ -93,7 +97,7 @@ def synth_rig(out_dir, stage='test'):
     for i, n in enumerate(names):
         extra = {}
         if n == 'forearm_R':
-            extra['zSwitch'] = [dict(channel='elbow_R.flex', at=90.0, hysteresis=4.0, z=305, why='forearm crosses the chest')]
+            extra['zSwitch'] = [dict(channel='elbowFlex_R', at=90.0, hysteresis=4.0, z=305, why='forearm crosses the chest')]
         pieces.append(make_piece(n, layers[n], bone_of[n], 100 + 10 * i, 'skin', pivots, parents, frame, ref, **extra))
     # a garment unmixed over the known base, riding the chest
     dressed, _, gmask = synth.garment(base)
@@ -121,17 +125,17 @@ def synth_rig(out_dir, stage='test'):
         stage=stage, note='synthetic test cut from canon_tools/synth.py (made-up ellipse figure)',
         scales=dict(bodyPxPerMm=1.5, facePxPerMm=3.0, D=40.0),
         views=dict(front=dict(frame=list(frame), base='synthBase', bg=list(synth.BG),
-                              rowMap=dict(crown=26.0, chin=98.0, sole=462.0), pArt={'head.roll': 5.0})),
+                              rowMap=dict(crown=26.0, chin=98.0, sole=462.0), pArt={'neckRoll': 5.0})),
         bases=bases, bones=bones,
         garments=[dict(id='top', outfit='canon', layer=5, pages=[], states=['on'])],
-        variants=[dict(id='fist_R', channel='index_R.mcp', at=60.0, hysteresis=8.0, fadeMs=80, pieces=['fist_R'], replaces=['hand_R'])],
-        maps=[dict(id='elbowFold_R', piece='elbowFold_R', drive='clamp(elbow_R.flex / 145, 0, 1)')],
+        variants=[dict(id='fist_R', channel='fingerMCP_index_R', at=60.0, hysteresis=8.0, fadeMs=80, pieces=['fist_R'], replaces=['hand_R'])],
+        maps=[dict(id='elbowFold_R', piece='elbowFold_R', drive='clamp(elbowFlex_R / 145, 0, 1)')],
         face=dict(landmarks=dict(noseTip=[160.0, 70.0]), tmj=dict(R=[140.0, 66.0], L=[180.0, 66.0]),
                   depthMap='mouthInside', lidSplines={}, lipColumns={}, labiomentalFold=[[150.0, 90.0], [170.0, 90.0]],
                   outerIrisVerticals=dict(R=146.0, L=174.0),
                   eyes=dict(R=dict(centre=[148.0, 56.0], iris=[148.0, 56.0], irisDiameterPx=8.0, kNew=0.4),
                             L=dict(centre=[172.0, 56.0], iris=[172.0, 56.0], irisDiameterPx=8.0, kNew=0.4))))
-    rig, st = rig2_write.write(spec, pieces, out_dir)
+    rig, st = rig2_write.write(spec, pieces, out_dir, limits=limits)
     rep['atlas'] = {k: v for k, v in st.items() if k not in ('findings',)}
     # rest composite rebuilt from the written pages and the rig's own placement, against the base
     rep['rest_from_pages'] = rest_gate(rig, out_dir, base)

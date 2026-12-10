@@ -11,10 +11,10 @@ import mutations
 import skeleton
 import validate_rig2
 
-FORMULAS = ['clamp(elbow_R.flex / 145, 0, 1)', 'min(a)', '1 +', 'max(a, b, c) * -2', 'clamp', 'x.y.z', '(a', '3 $ 4',
-            'smoothstep(10, 40, knee_L.flex)', 'step(0.4, lips.funnel)', 'abs(a - b) / 2', '.5 * a', 'a / 0', '',
+FORMULAS = ['clamp(elbowFlex_R / 145, 0, 1)', 'min(a)', '1 +', 'max(a, b, c) * -2', 'clamp', 'x.y.z', '(a', '3 $ 4',
+            'smoothstep(10, 40, kneeFlex_L)', 'step(0.4, AU22_L)', 'abs(a - b) / 2', '.5 * a', 'a / 0', '',
             'min(1, max(0, a))', 'foo(1)', 'a..b', '-(-a)', '2.5e3', 'clamp(a, 0, 1, 2)']
-CH = {'elbow_R.flex': 100.0, 'a': 0.3, 'b': 0.9, 'c': 0.1, 'knee_L.flex': 25.0, 'lips.funnel': 0.5, 'x.y.z': 0.25}
+CH = {'elbowFlex_R': 100.0, 'a': 0.3, 'b': 0.9, 'c': 0.1, 'kneeFlex_L': 25.0, 'AU22_L': 0.5, 'x.y.z': 0.25}
 
 
 class Parity(unittest.TestCase):
@@ -22,7 +22,9 @@ class Parity(unittest.TestCase):
     def setUpClass(cls):
         rig, _, out = common.synth_rig()
         cls.corpus = mutations.write_corpus(rig, out, os.path.join(common.tmpdir(), 'corpus_parity'))
-        man = dict(rigs=[[p, files] for _, _, p, files in cls.corpus], formulas=[[s, CH] for s in FORMULAS])
+        man = dict(rigs=[[p, files] for _, _, p, files in cls.corpus], formulas=[[s, CH] for s in FORMULAS],
+                   limits=validate_rig2.find_limits())
+        cls.limits = common.limits()
         r = subprocess.run(['node', os.path.join(common.HERE, 'parity_run.mjs')], input=json.dumps(man),
                            capture_output=True, text=True)
         if r.returncode:
@@ -33,7 +35,7 @@ class Parity(unittest.TestCase):
         n = 0
         for name, code, path, files in self.corpus:
             rig = common.load_json(path)
-            py = validate_rig2.validate(rig, root=os.path.dirname(path) if files else None)
+            py = validate_rig2.validate(rig, root=os.path.dirname(path) if files else None, limits=self.limits)
             js = self.js['rigs'][path]
             with self.subTest(case=name):
                 self.assertEqual(sorted((f['code'], f['path']) for f in py), sorted((f['code'], f['path']) for f in js))
@@ -41,6 +43,14 @@ class Parity(unittest.TestCase):
                     self.assertEqual(py, [])
             n += 1
         self.assertEqual(n, len(mutations.CASES) + 1)
+
+    def test_rig_findings_match_without_limits(self):
+        for name, code, path, files in self.corpus:
+            rig = common.load_json(path)
+            py = validate_rig2.validate(rig, root=None, limits=None)
+            js = self.js['rigsNoLimits'][path]
+            with self.subTest(case=name):
+                self.assertEqual(sorted((f['code'], f['path']) for f in py), sorted((f['code'], f['path']) for f in js))
 
     def test_skeleton_matches(self):
         self.assertEqual([list(x) for x in skeleton.body_bones()], self.js['skeleton'])

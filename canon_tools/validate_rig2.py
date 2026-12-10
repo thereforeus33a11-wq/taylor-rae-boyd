@@ -6,6 +6,10 @@ same files and compares).
 
     python3 validate_rig2.py RIG2.json [--files DIR]      (DIR holds the page PNGs; default: the json's folder)
     python3 validate_rig2.py RIG2.json --no-files         (structure and cross-references only)
+    --limits LIMITS.json   R0's limits table: every channel a rig names must be one of its channels or derived
+                           quantities, and its level bones must be body bones. Default: the first that exists of
+                           $RIG2_LIMITS, ../app/js/rig2/limits.json, ../_work/canon/rig2_core/js/rig2/limits.json.
+                           --no-limits checks channel names for form only.
 
 Prints one JSON object {ok, findings:[{code, path, msg}]}; exit 1 when there is any finding."""
 import hashlib
@@ -24,6 +28,8 @@ OVERLAP_MIN_PX = 6
 WSUM_TOL = 1e-3
 EDGE_TOL = 0.5
 CHANNEL_RE = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$')
+LIMITS_CANDIDATES = [os.path.join(HERE, '..', 'app', 'js', 'rig2', 'limits.json'),
+                     os.path.join(HERE, '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.json')]
 FINAL_FACE_KEYS = ['landmarks', 'lidSplines', 'lipColumns', 'tmj', 'depthMap', 'labiomentalFold', 'outerIrisVerticals', 'eyes']
 
 
@@ -147,7 +153,33 @@ def _grown_hit(a, b, g):
                 a[1] + a[3] + g <= b[1] - g or b[1] + b[3] + g <= a[1] - g)
 
 
-def rules(rig):
+def find_limits():
+    """Path of R0's limits.json if one is present (env RIG2_LIMITS first), else None."""
+    for p in [os.environ.get('RIG2_LIMITS')] + LIMITS_CANDIDATES:
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def limit_names(limits):
+    """(channel ids incl. derived, level bones) from a parsed limits.json, or (None, None)."""
+    if limits is None:
+        return None, None
+    ch = {c['id'] for c in limits.get('channels', [])} | {d['id'] for d in limits.get('derived', [])}
+    lb = sorted({b for lv in limits.get('levels', []) for b in lv.get('bones', [])})
+    return ch, lb
+
+
+def _load_worn(ld):
+    return ld.get('worn') if isinstance(ld, dict) else None
+
+
+def _load_view(ld):
+    """The view a page is for: its load's view, else front."""
+    return ld['view'] if isinstance(ld, dict) and 'view' in ld else 'front'
+
+
+def rules(rig, limits=None):
     out = []
     E = lambda code, path, msg: out.append((code, path, msg))
     bones = rig['bones']
@@ -175,6 +207,14 @@ def rules(rig):
     PC = index(pieces, 'pieces')
     V = index(variants, 'variants')
     index(maps, 'maps')
+    known_ch, level_bones = limit_names(limits)
+
+    def channel_ok(name, path, code):
+        if not CHANNEL_RE.match(name):
+            E(code, path, 'bad channel name')
+        elif known_ch is not None and name not in known_ch:
+            E('E_CHANNEL', path, 'not a channel of limits.json: %s' % name)
+
     parents = {b['id']: b['parent'] for b in bones}
     kinds = {b['id']: b['kind'] for b in bones}
 
@@ -183,6 +223,10 @@ def rules(rig):
     for name in skeleton.BODY:
         if name not in body_have:
             E('E_SKELETON', 'bones', 'body bone %s missing' % name)
+    if level_bones is not None:
+        for name in level_bones:
+            if name not in skeleton.BODY:
+                E('E_SKELETON', 'bones', 'limits.json levels name %s, not a spec bone' % name)
     for i, b in enumerate(bones):
         if b['kind'] == 'body':
             if b['id'] not in skeleton.BODY:
@@ -215,6 +259,8 @@ def rules(rig):
     for vn in sorted(views):
         if views[vn]['base'] not in bases:
             E('E_VIEW', 'views.%s.base' % vn, 'unknown base %s' % views[vn]['base'])
+        for ch in sorted(views[vn].get('pArt', {})):
+            channel_ok(ch, 'views.%s.pArt' % vn, 'E_VIEW')
 
     # pages
     face_pages = 0
@@ -225,10 +271,12 @@ def rules(rig):
             E('E_GARMENT', 'pages[%d].garment' % i, 'unknown garment')
         ld = pg['load']
         if pg['kind'] == 'outfit':
-            if not (isinstance(ld, dict) and ld.get('worn') is not None and ld.get('worn') == pg.get('garment')):
+            if not (_load_worn(ld) is not None and _load_worn(ld) == pg.get('garment')):
                 E('E_PAGE_LOAD', 'pages[%d].load' % i, 'an outfit page loads only while its garment is worn')
         elif isinstance(ld, dict) and 'worn' in ld:
             E('E_PAGE_LOAD', 'pages[%d].load' % i, 'only outfit pages load by garment')
+        if 'view' in pg and pg['view'] != _load_view(ld):
+            E('E_PAGE_LOAD', 'pages[%d].load' % i, 'the page is for view %s but loads for %s' % (pg['view'], _load_view(ld)))
         if isinstance(ld, dict) and 'view' in ld and ld['view'] not in views:
             E('E_VIEW', 'pages[%d].load' % i, 'unknown view')
         if pg['kind'] == 'face':
@@ -241,7 +289,7 @@ def rules(rig):
         for pid in g['pages']:
             if pid not in P:
                 E('E_PAGE_REF', 'garments[%d].pages' % i, 'unknown page %s' % pid)
-            elif not _jeq(P[pid]['load'], {'worn': g['id']}):
+            elif _load_worn(P[pid]['load']) != g['id']:
                 E('E_PAGE_LOAD', 'garments[%d].pages' % i, 'page %s is not loaded by this garment' % pid)
         for key in ('offNeeds', 'wornWith'):
             for gid in g.get(key, []):
@@ -277,10 +325,12 @@ def rules(rig):
                 E('E_RECT', pp + '.rect', 'leaves the page')
             by_page.setdefault(p['page'], []).append(i)
             if p['kind'] == 'outfit':
-                if not _jeq(pg['load'], {'worn': p.get('garment')}):
+                if p.get('garment') is None or _load_worn(pg['load']) != p.get('garment'):
                     E('E_PAGE_LOAD', pp + '.page', 'an outfit piece goes on a page loaded by its garment')
             elif pg['kind'] == 'outfit':
                 E('E_PAGE_LOAD', pp + '.page', 'only outfit pieces go on outfit pages')
+            if _load_view(pg['load']) != p['view']:
+                E('E_PAGE_LOAD', pp + '.page', 'the piece is in view %s, its page loads for %s' % (p['view'], _load_view(pg['load'])))
             if (ts == 2) != (pg['kind'] == 'face'):
                 E('E_FACE_PAGE', pp + '.page', 'texScale 2 pieces and only they go on the face page')
         if vw is not None and not _rect_in(fr, vw['frame'][0], vw['frame'][1]):
@@ -381,8 +431,7 @@ def rules(rig):
     for i, p in enumerate(pieces):
         for k, sw in enumerate(p.get('zSwitch', [])):
             sp = 'pieces[%d].zSwitch[%d]' % (i, k)
-            if not CHANNEL_RE.match(sw['channel']):
-                E('E_Z_SWITCH', sp + '.channel', 'bad channel name')
+            channel_ok(sw['channel'], sp + '.channel', 'E_Z_SWITCH')
             if sw['z'] == p['z'] or (p['view'], sw['z']) in zmap:
                 E('E_Z_SWITCH', sp, 'switch z %d is a base z' % sw['z'])
 
@@ -399,8 +448,7 @@ def rules(rig):
 
     # variants, maps
     for i, vr in enumerate(variants):
-        if not CHANNEL_RE.match(vr['channel']):
-            E('E_VARIANT', 'variants[%d].channel' % i, 'bad channel name')
+        channel_ok(vr['channel'], 'variants[%d].channel' % i, 'E_VARIANT')
         if isinstance(vr['at'], list) and not vr['at'][0] < vr['at'][1]:
             E('E_VARIANT', 'variants[%d].at' % i, 'band needs lo < hi')
         for key in ('pieces', 'replaces'):
@@ -413,6 +461,8 @@ def rules(rig):
         err = formula.check(mp['drive'])
         if err:
             E('E_FORMULA', 'maps[%d].drive' % i, err)
+        for ch in formula.channels(mp['drive']):
+            channel_ok(ch, 'maps[%d].drive' % i, 'E_FORMULA')
     face = rig.get('face')
     if face is not None and 'depthMap' in face and face['depthMap'] not in PC:
         E('E_MAP', 'face.depthMap', 'unknown piece')
@@ -491,15 +541,22 @@ def files(rig, root):
     return out
 
 
-def validate(rig, schema=None, root=None):
-    """[{code, path, msg}] sorted by path then code; empty = pass."""
+def load_limits(path):
+    if path is None:
+        return None
+    with open(path) as f:
+        return json.load(f)
+
+
+def validate(rig, schema=None, root=None, limits=None):
+    """[{code, path, msg}] sorted by path then code; empty = pass. limits: parsed limits.json or None."""
     if schema is None:
         with open(SCHEMA_PATH) as f:
             schema = json.load(f)
     out = []
     schema_check(rig, schema, '', schema, out)
     if not out:
-        out = rules(rig)
+        out = rules(rig, limits)
         if root is not None:
             out += files(rig, root)
     out.sort(key=lambda t: (t[1], t[0], t[2]))
@@ -512,11 +569,14 @@ def main(argv=None):
     ap.add_argument('rig')
     ap.add_argument('--files', default=None)
     ap.add_argument('--no-files', action='store_true')
+    ap.add_argument('--limits', default=None)
+    ap.add_argument('--no-limits', action='store_true')
     o = ap.parse_args(argv)
     with open(o.rig) as f:
         rig = json.load(f)
     root = None if o.no_files else (o.files or os.path.dirname(os.path.abspath(o.rig)))
-    f = validate(rig, root=root)
+    lim = None if o.no_limits else load_limits(o.limits or find_limits())
+    f = validate(rig, root=root, limits=lim)
     print(json.dumps({'ok': not f, 'findings': f}))
     return 1 if f else 0
 

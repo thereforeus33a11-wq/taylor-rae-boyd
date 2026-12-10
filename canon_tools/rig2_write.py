@@ -42,7 +42,7 @@ def skeleton_bones(pivots, rest=None, rest_lean=None):
     return out
 
 
-def write(spec, pieces, out_dir, check=True, also_js=False):
+def write(spec, pieces, out_dir, check=True, also_js=False, limits=None):
     os.makedirs(out_dir, exist_ok=True)
     packed = atlas2.pack([dict(id=p['id'], rgba=p['rgba'], kind=p['kind'], texScale=p['texScale'],
                                garment=p.get('garment'), view=p.get('view', 'front')) for p in pieces], out_dir)
@@ -52,7 +52,7 @@ def write(spec, pieces, out_dir, check=True, also_js=False):
         pages.append({k: e[k] for k in ('id', 'kind', 'view', 'garment', 'file', 'size', 'md5', 'rgbaMd5', 'tiles', 'load') if k in e})
     garments = [dict(g) for g in spec.get('garments', [])]
     for g in garments:
-        g['pages'] = sorted(e['id'] for e in pages if e['load'] == {'worn': g['id']})
+        g['pages'] = sorted(e['id'] for e in pages if isinstance(e['load'], dict) and e['load'].get('worn') == g['id'])
     rp = []
     for p in pieces:
         page_id, rect = packed['placed'][p['id']]
@@ -77,7 +77,7 @@ def write(spec, pieces, out_dir, check=True, also_js=False):
     with open(path, 'w') as f:
         json.dump(rig, f, separators=(',', ':'))
         f.write('\n')
-    findings = validate_rig2.validate(rig, root=out_dir)
+    findings = validate_rig2.validate(rig, root=out_dir, limits=limits)
     if also_js:
         import subprocess
         r = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'validate_rig2.mjs'), path],
