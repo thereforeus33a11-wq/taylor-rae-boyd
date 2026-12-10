@@ -116,8 +116,14 @@ class Atlas(unittest.TestCase):
         # a front <-> side swap holds both views' pages: body, face, belt, jeans, side, side jeans
         b = atlas2.budget(self.res['pages'], view='side_r', transition_from='front')
         self.assertEqual(b['pages'], 6)
-        self.assertEqual(b['rgba_mb'], round(6 * 2048 * 2048 * 4 / 1e6, 1))
-        self.assertFalse(b['ok'])                         # 100.7 MB > 96 MB
+        self.assertEqual(b['rgba_mb'], 100.7)
+        self.assertEqual((b['cap'], b['cap_rgba_mb'], b['cap_etc2_mb']), ('transition', 128.0, 32.0))
+        self.assertTrue(b['ok'])                          # 100.7 MB fits the 128 MB transition cap
+        steady = atlas2.budget(self.res['pages'], view='side_r', transition_from='front', transition_cap_mb=(96.0, 24.0))
+        self.assertFalse(steady['ok'])                    # ... but not the 96 MB steady cap
+        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r')['cap'], 'steady')
+        self.assertFalse(atlas2.budget(self.res['pages'] + [dict(id='x%d' % i, load='always') for i in range(3)],
+                                       view='side_r', transition_from='front')['ok'])   # 9 pages: 151 MB
         self.assertEqual(atlas2.budget(self.res['pages'], view='side_r', transition_from='side_r')['pages'], 4)
 
     def test_budget_defaults_match_the_ruling(self):

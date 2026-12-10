@@ -211,6 +211,23 @@ def base_symlink_out(d, outside):
     os.symlink(tgt, os.path.join(d, 'bases', 'synth_base.png'))
 
 
+def pin_cycle(r):
+    P(r, 'brow_L')['pin'] = {'piece': 'browStud_L', 'vertex': 0}       # browStud_L already pins brow_L
+
+
+def pin_cycle_long(r):
+    P(r, 'brow_L')['pin'] = {'piece': 'forehead', 'vertex': 0}
+    P(r, 'forehead')['pin'] = {'piece': 'browStud_L', 'vertex': 0}    # browStud_L -> brow_L -> forehead -> browStud_L
+
+
+def when_and_channel(r):
+    P(r, 'forearm_R')['zSwitch'][0]['when'] = 'elbowFlex_R > 90'
+
+
+def nan_in_path(r):
+    r['face']['landmarks']['nasolabialFold']['L'][1][0] = float('nan')
+
+
 SETUP = {
     'png_text': write_text('body0.png'),
     'png_small': write_small_png('face.png'),
@@ -308,7 +325,7 @@ CASES = [
     ('path_page_pattern', 'E_SHAPE', lambda r: _set(r['pages'][0], 'file', 'pages/../../x.png'), False),
     ('path_base_pattern', 'E_SHAPE', lambda r: _set(r['bases']['synthBase'], 'file', '/etc/x.png'), False),
     ('z_switch_same_target', 'E_Z_SWITCH', same_switch_z, False),
-    ('z_switch_incomplete', 'E_Z_SWITCH', lambda r: P(r, 'forearm_R')['zSwitch'][0].pop('at'), False),
+    ('z_switch_incomplete', 'E_SHAPE', lambda r: P(r, 'forearm_R')['zSwitch'][0].pop('at'), False),
     ('z_switch_when_bad', 'E_FORMULA', lambda r: _set(P(r, 'mouthInside')['zSwitch'][0], 'when', 'jawGap >'), False),
     ('z_switch_when_channel', 'E_CHANNEL', lambda r: _set(P(r, 'mouthInside')['zSwitch'][0], 'when', 'jawOpen > 5'), False),
     ('view_empty', 'E_VIEW', empty_view, False),
@@ -333,6 +350,20 @@ CASES = [
     ('deformer_channel', 'E_CHANNEL', deformer_channel, False),
     ('view_switch_view', 'E_VIEW', lambda r: _set(r['viewSwitches'][0], 'view', 'side_r'), False),
     ('view_switch_channel', 'E_CHANNEL', lambda r: _set(r['viewSwitches'][0], 'channel', 'headTurn'), False),
+    # hardening round 2 (lead, 10 Dec)
+    ('pin_cycle', 'E_PIN', pin_cycle, False),
+    ('pin_cycle_long', 'E_PIN', pin_cycle_long, False),
+    ('rides_self', 'E_MAP', lambda r: _set(P(r, 'foreheadLines'), 'rides', 'foreheadLines'), False),
+    ('when_constant', 'E_FORMULA', lambda r: _set(P(r, 'mouthInside')['zSwitch'][0], 'when', '1'), False),
+    ('when_constant_view', 'E_FORMULA', lambda r: _set(r['viewSwitches'][0], 'when', '0 or 2 > 1'), False),
+    ('when_and_channel', 'E_SHAPE', when_and_channel, False),
+    ('when_and_at', 'E_SHAPE', lambda r: _set(P(r, 'mouthInside')['zSwitch'][0], 'at', 5.0), False),
+    ('landmark_empty_list', 'E_SHAPE', lambda r: _set(r['face']['landmarks'], 'noseTip', []), False),
+    ('landmark_one_in_list', 'E_SHAPE', lambda r: _set(r['face']['landmarks'], 'mouthCorners', [[150.0, 85.0]]), False),
+    ('landmark_bad_key', 'E_SHAPE', lambda r: _set(r['face']['landmarks'], 'brow', {'X': [1.0, 2.0]}), False),
+    ('landmark_extra_key', 'E_SHAPE', lambda r: r['face']['landmarks']['brow'].update(C=[1.0, 2.0]), False),
+    ('landmark_empty_sided', 'E_SHAPE', lambda r: _set(r['face']['landmarks'], 'earLobe', {}), False),
+    ('landmark_nan_path', 'E_SHAPE', nan_in_path, False),
 ]
 
 

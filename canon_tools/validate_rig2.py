@@ -94,7 +94,7 @@ def schema_check(x, s, path, root, out):
             schema_check(x, sub, path, root, e)
             n += not e
         if n != 1:
-            out.append(('E_SHAPE', path, 'matches %d of the allowed forms, not 1' % n))
+            out.append(('E_SHAPE', path, s.get('x-message', 'matches %d of the allowed forms, not 1' % n)))
         return
     if 'const' in s and not _jeq(x, s['const']):
         out.append(('E_SHAPE', path, 'must be %s' % json.dumps(s['const'])))
@@ -262,10 +262,12 @@ def rules(rig, limits=None):
         elif known_ch is not None and name not in known_ch:
             E('E_CHANNEL', path, 'not a channel of limits.json: %s' % name)
 
-    def expr_ok(s, path):
+    def expr_ok(s, path, condition=False):
         err = formula.check(s)
         if err:
             E('E_FORMULA', path, err)
+        elif condition and not formula.channels(s):
+            E('E_FORMULA', path, 'needs a channel (a constant condition never changes)')
         for ch in formula.channels(s):
             channel_ok(ch, path, 'E_FORMULA')
 
@@ -556,9 +558,21 @@ def rules(rig, limits=None):
                 E('E_PIN', pp + '.pin', 'vertex %d is not in %s' % (pn['vertex'], pn['piece']))
             elif 'u' in pn and tgt['mesh']['type'] != 'strip':
                 E('E_PIN', pp + '.pin', 'u pins need a strip piece')
+            else:
+                cur, seen = pn['piece'], set()
+                while cur in PC:
+                    if cur == p['id']:
+                        E('E_PIN', pp + '.pin', 'pin cycle back to %s' % p['id'])
+                        break
+                    if cur in seen or 'pin' not in PC[cur]:
+                        break
+                    seen.add(cur)
+                    cur = PC[cur]['pin']['piece']
         if 'rides' in p:
             tgt = PC.get(p['rides'])
-            if p['kind'] != 'map':
+            if p['rides'] == p['id']:
+                E('E_MAP', pp + '.rides', 'a piece cannot ride itself')
+            elif p['kind'] != 'map':
                 E('E_MAP', pp + '.rides', 'only map pieces ride a lattice')
             elif tgt is None or tgt['mesh']['type'] != 'lattice':
                 E('E_MAP', pp + '.rides', '%s is not a lattice piece' % p['rides'])
@@ -576,7 +590,7 @@ def rules(rig, limits=None):
             if 'channel' in sw:
                 channel_ok(sw['channel'], sp + '.channel', 'E_Z_SWITCH')
             if 'when' in sw:
-                expr_ok(sw['when'], sp + '.when')
+                expr_ok(sw['when'], sp + '.when', condition=True)
             if sw['z'] == p['z'] or (p['view'], sw['z']) in zmap:
                 E('E_Z_SWITCH', sp, 'switch z %d is a base z' % sw['z'])
             zk = (p['view'], sw['z'])
@@ -624,7 +638,7 @@ def rules(rig, limits=None):
             E('E_VIEW', sp + '.view', 'switches to its own view')
         channel_ok(sw['channel'], sp + '.channel', 'E_VIEW')
         if 'when' in sw:
-            expr_ok(sw['when'], sp + '.when')
+            expr_ok(sw['when'], sp + '.when', condition=True)
 
     # final stage
     if rig['stage'] == 'final':

@@ -25,18 +25,19 @@ def md5_bytes(b):
     return hashlib.md5(b).hexdigest()
 
 
-def cut_stack(base, labels, names, bg, paint=None):
+def cut_stack(base, labels, names, bg, paint=None, **split_args):
     """Cut the visible stack, then add each piece's hidden paint where the pieces above cover it at rest.
-    paint: {name: RGBA uint8 full frame} (PAINT's whole piece, painted past its joints) or None.
-    Returns (layers {name: RGBA}, report) where report has the split stats, the gate before and after the hidden
-    paint, and per piece hidden_px / leak_px."""
-    layers, st = cut.split_labels(base, labels, names, bg)
+    paint: {name: Crop or RGBA uint8 full frame} (PAINT's whole piece, painted past its joints) or None.
+    Everything stays a cut.Crop (memory O(the parts' boxes), not O(parts x frame)). split_args go to
+    cut.split_labels (halo_dist, ink_drop, max_band_frac). Returns (layers {name: Crop}, report) where report has the
+    split stats (halo_dist included), the gate before and after the hidden paint, and per piece hidden_px / leak_px."""
+    layers, st = cut.split_labels(base, labels, names, bg, crop=True, **split_args)
     rep = dict(split=st, gate_cut=cut.gate([layers[n] for n in names], bg, base), hidden={})
     if paint:
         cutl = [layers[n] for n in names]
         for i, n in enumerate(names):
             if n in paint:
-                layers[n], hs = cut.merge_hidden(layers[n], paint[n], cut.cover_above(cutl, i))
+                layers[n], hs = cut.merge_hidden_crop(layers[n], paint[n], cutl[i + 1:])
                 rep['hidden'][n] = hs
     rep['gate'] = cut.gate([layers[n] for n in names], bg, base)
     return layers, rep
@@ -46,12 +47,24 @@ def make_piece(pid, full_rgba, bone, z, kind, pivots, parents, frame, base_ref, 
                joint_radius=24, blend_radius=10, depth=0.0, overlap_lateral=None, **extra):
     """One rig2 piece from a full-frame RGBA layer (at tex_scale x the frame). Mesh is skinned (quadtree), denser
     within joint_radius of the joint pivots of its bone; weights blend to the parent and children across those
-    joints; overlaps record how far it is painted past each joint (cut.joint_overlap)."""
-    a = full_rgba[..., 3]
-    fa = a if tex_scale == 1 else a.reshape(a.shape[0] // tex_scale, tex_scale, a.shape[1] // tex_scale, tex_scale).max(axis=(1, 3))
-    fr = cut.crop_box(fa, cell, frame)
-    x, y, w, h = fr
-    rgba = full_rgba[y * tex_scale:(y + h) * tex_scale, x * tex_scale:(x + w) * tex_scale].copy()
+    joints; overlaps record how far it is painted past each joint (cut.joint_overlap). full_rgba may be a cut.Crop
+    (at tex_scale 1)."""
+    if isinstance(full_rgba, cut.Crop):
+        if tex_scale != 1:
+            raise ValueError('Crop pieces are 1x')
+        crop = full_rgba
+        fa = crop.rgba[..., 3]
+        org = (crop.x0, crop.y0)
+        fr = cut.crop_box(fa, cell, frame, origin=org)
+        x, y, w, h = fr
+        rgba = crop.region(x, y, x + w, y + h)
+    else:
+        a = full_rgba[..., 3]
+        fa = a if tex_scale == 1 else a.reshape(a.shape[0] // tex_scale, tex_scale, a.shape[1] // tex_scale, tex_scale).max(axis=(1, 3))
+        org = (0, 0)
+        fr = cut.crop_box(fa, cell, frame)
+        x, y, w, h = fr
+        rgba = full_rgba[y * tex_scale:(y + h) * tex_scale, x * tex_scale:(x + w) * tex_scale].copy()
     rgba[rgba[..., 3] == 0] = 0
     js = mesh.joints_for(bone, pivots, parents)
     m = mesh.skinned(mesh.alpha_cover(rgba[..., 3], tex_scale), [(p[0] - x, p[1] - y) for _, p, _ in js],
@@ -60,7 +73,7 @@ def make_piece(pid, full_rgba, bone, z, kind, pivots, parents, frame, base_ref, 
     overlaps = []
     for other, piv, d in js:
         if kind in ('skin', 'outfit') and parents.get(bone) == other:   # painted past its pivot toward the parent
-            past = cut.joint_overlap(fa, piv, d, lateral=overlap_lateral)
+            past = cut.joint_overlap(fa, (piv[0] - org[0], piv[1] - org[1]), d, lateral=overlap_lateral)
             overlaps.append(dict(joint=bone, pastPx=round(past, 2)))
     p = dict(id=pid, view='front', kind=kind, bone=bone, z=int(z), depth=float(depth), rgba=rgba, frameRect=fr,
              texScale=tex_scale, mesh=m, skin=skin, base=dict(base_ref))
@@ -112,7 +125,7 @@ def synth_rig(out_dir, stage='test', limits='find'):
     base, lab, names, parts = synth.figure()
     frame = (synth.W, synth.H)
     paint = {n: synth.to_u8(parts[n]) for n in names}
-    layers, rep = cut_stack(base, lab, names, synth.BG, paint)
+    layers, rep = cut_stack(base, lab, names, synth.BG, paint, max_band_frac=synth.BAND_FRAC)
     base_md5 = md5_bytes(base.tobytes())
     bases = {'synthBase': dict(file='bases/synth_base.png', md5=base_md5)}
     ref = dict(name='synthBase', md5=base_md5)
@@ -186,7 +199,14 @@ def synth_rig(out_dir, stage='test', limits='find'):
                        replaces=['skin.hand_R'])],
         maps=[dict(id='map.elbowFold_R', piece='elbowFold_R', drive='clamp(elbowFlex_R / 145, 0, 1)'),
               dict(id='map.foreheadLines', piece='foreheadLines', drive='AU1_L * 0.5 + AU1_R * 0.5')],
-        face=dict(landmarks=dict(noseTip=[160.0, 70.0]), tmj=dict(R=[140.0, 66.0], L=[180.0, 66.0]),
+        face=dict(landmarks=dict(noseTip=[160.0, 70.0],                            # one point
+                                 mouthCorners=[[150.0, 85.0], [170.0, 85.0]],     # a short set
+                                 brow=dict(L=[[164.0, 49.0], [172.0, 47.0], [180.0, 49.0]],
+                                           R=[[140.0, 49.0], [148.0, 47.0], [156.0, 49.0]]),   # sided, 3 points
+                                 nasolabialFold=dict(L=[[168.0, 74.0], [172.0, 80.0], [173.0, 86.0], [171.0, 91.0]],
+                                                     R=[[152.0, 74.0], [148.0, 80.0], [147.0, 86.0], [149.0, 91.0]]),
+                                 earLobe=dict(R=[131.0, 72.0])),                  # sided, one side only
+ tmj=dict(R=[140.0, 66.0], L=[180.0, 66.0]),
                   depthMap='mouthInside',
                   lidSplines=dict(R=dict(upper=[[141.0, 56.0], [148.0, 53.0], [155.0, 56.0]], lower=[[141.0, 56.0], [148.0, 59.0], [155.0, 56.0]]),
                                   L=dict(upper=[[165.0, 56.0], [172.0, 53.0], [179.0, 56.0]], lower=[[165.0, 56.0], [172.0, 59.0], [179.0, 56.0]])),
