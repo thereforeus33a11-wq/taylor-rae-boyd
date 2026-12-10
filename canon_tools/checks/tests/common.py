@@ -36,7 +36,8 @@ def context(fault=None, **settings):
     d = figure(fault)
     rig = load_rig(os.path.join(d, 'rig2.json'))
     lim = load_limits(os.path.join(d, 'limits.json'))
-    dm = load_drive_map(os.path.join(d, 'drives.json'))
+    dp = os.path.join(d, 'drives.json')
+    dm = load_drive_map(dp) if os.path.exists(dp) else None
     st = dict(FAST)
     st.update(settings)
     return Context(rig, lim, dm, Settings(**st))
@@ -44,8 +45,9 @@ def context(fault=None, **settings):
 
 def args(fault=None, *extra):
     d = figure(fault)
-    return ['--rig', os.path.join(d, 'rig2.json'), '--limits', os.path.join(d, 'limits.json'),
-            '--drives', os.path.join(d, 'drives.json'), '--quiet'] + list(extra)
+    dp = os.path.join(d, 'drives.json')
+    return (['--rig', os.path.join(d, 'rig2.json'), '--limits', os.path.join(d, 'limits.json')]
+            + (['--drives', dp] if os.path.exists(dp) else []) + ['--quiet'] + list(extra))
 
 
 def fails(findings, check=None, kind=None):

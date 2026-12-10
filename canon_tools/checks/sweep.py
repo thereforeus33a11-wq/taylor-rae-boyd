@@ -32,7 +32,7 @@ def switch_channels(ctx):
 
 
 def sweep_all(ctx, stack=None, channels=None, reduced=False, do_poke=True):
-    findings = check_switch_rules(ctx) + check_hidden_rest(ctx, stack)
+    findings = list(ctx.notes) + check_switch_rules(ctx) + check_hidden_rest(ctx, stack)
     if channels is None:
         channels = sorted((set(ctx.dmap) | switch_channels(ctx)) & set(ctx.limits.channels))
     else:

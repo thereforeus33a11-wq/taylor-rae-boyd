@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -186,28 +187,36 @@ def figure(fault=None):
     for side, sx in (('R', -1), ('L', 1)):
         o = 0 if side == 'R' else 10
         ua, fa, hd = B['upperArm_' + side], B['forearm_' + side], B['hand_' + side]
-        add('clavCap_' + side, 'skin', 'clav_' + side, 550 + o, ellipse(ua[0] - sx * 2, ua[1] - 2, 17, 15), SKIN, rigid=True)
+        L5 = 5 if side == 'L' else 0
+
+        def back(z, why, fault_off=False):
+            """The arm drawn behind the body whenever it ends up behind it: arm back, shoulders back, arched back."""
+            sw = [] if fault_off else [{'channel': 'shoulderFlex_' + side, 'at': -0.5, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
+                                        'why': 'arm back: ' + why}]
+            return sw + [{'channel': 'clavProt_' + side, 'at': -1.5, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
+                          'why': 'shoulders back: ' + why},
+                         {'channel': 'trunkFlex', 'at': -1, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
+                          'why': 'arched back: ' + why}]
+        nz = fault == 'no_zswitch' and side == 'R'
+        add('clavCap_' + side, 'skin', 'clav_' + side, 550 + o,
+            ellipse(ua[0] - sx * 2, ua[1] - 2, 17, 15) | capsule(B['clav_' + side], ua, 12), SKIN, rigid=True,
+            zSwitch=[{'channel': 'clavProt_' + side, 'at': -1.5, 'hysteresis': 0.5, 'z': 132 + L5, 'dir': 'below',
+                      'why': 'shoulders back: the cap goes behind the chest, over the arm'}])
         caps_u = (True, True)
         caps_f = (True, True)
         if fault == 'gap_elbow' and side == 'R':
             caps_u = (True, False)
             caps_f = (False, True)
         add('upperArm_' + side, 'skin', 'upperArm_' + side, 600 + o, capsule(ua, fa, 13, caps_u), SKIN,
-            rigid=True,
-            zSwitch=[] if (fault == 'no_zswitch' and side == 'R') else
-            [{'channel': 'shoulderFlex_' + side, 'at': -3, 'hysteresis': 2, 'z': 130 + (5 if side == 'L' else 0), 'dir': 'below',
-              'why': 'arm back: behind the body'}])
+            rigid=True, zSwitch=back(130, 'behind the body', nz))
         add('forearm_' + side, 'skin', 'forearm_' + side, 620 + o, capsule(fa, hd, 11, caps_f), SKIN2,
-            rigid=True,
-            tear=(fault == 'tear_elbow' and side == 'R'),
-            zSwitch=[] if (fault == 'no_zswitch' and side == 'R') else
-            [{'channel': 'shoulderFlex_' + side, 'at': -3, 'hysteresis': 2, 'z': 120 + (5 if side == 'L' else 0), 'dir': 'below',
-              'why': 'arm back: behind the body, under the upper arm'}])
+            rigid=True, tear=(fault == 'tear_elbow' and side == 'R'),
+            zSwitch=back(120, 'behind the body, under the upper arm', nz))
         hand_shape = ellipse(hd[0] - sx * 1, hd[1] + 16, 11, 20)
         add('hand_' + side, 'skin', 'hand_' + side, 640 + o, hand_shape, SKIN, rigid=True,
-            zSwitch=[] if (fault == 'no_zswitch' and side == 'R') else
-            [{'channel': 'shoulderFlex_' + side, 'at': -3, 'hysteresis': 2, 'z': 110 + (5 if side == 'L' else 0), 'dir': 'below',
-              'why': 'arm back: behind the body, under the forearm'}])
+            zSwitch=back(110, 'behind the body, under the forearm', nz)
+            + [{'channel': 'wristFlex_' + side, 'at': 9, 'hysteresis': 2, 'z': 110 + L5,
+                'why': 'wrist bent toward the palm: the fingers go back, behind the hip and the forearm'}])
         # armpit: hidden paint on the torso side, under the upper arm at rest
         ar = (5, 10) if fault != 'hidden_visible' else (12, 14)
         add('armpit_' + side, 'hidden', 'chest', 510 + o, ellipse(ua[0] + sx * 5, 202, ar[0], ar[1]), (190, 140, 125),
@@ -326,7 +335,7 @@ class Packer:
         return r
 
 
-def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
+def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
     if fault and fault not in FAULTS:
         raise ValueError(f'unknown fault {fault}; one of {FAULTS}')
     os.makedirs(out_dir, exist_ok=True)
@@ -464,7 +473,8 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
     nude = nude.astype(np.uint8)
     nude_path = os.path.join(out_dir, 'synth_nude.png')
     Image.fromarray(nude).save(nude_path)
-    nude_md5 = hashlib.md5(open(nude_path, 'rb').read()).hexdigest()
+    with open(nude_path, 'rb') as f:
+        nude_md5 = hashlib.md5(f.read()).hexdigest()
     for p in pieces:
         p['base']['md5'] = nude_md5
     page_docs = []
@@ -474,7 +484,8 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
         path = os.path.join(out_dir, fn)
         if write_pages:
             Image.fromarray(arr).save(path, optimize=False, compress_level=1)
-            md5 = hashlib.md5(open(path, 'rb').read()).hexdigest()
+            with open(path, 'rb') as f:
+                md5 = hashlib.md5(f.read()).hexdigest()
         else:
             md5 = '0' * 32
         doc = {'id': 'p_' + k, 'kind': 'outfit' if k in ('tube', 'pants') else 'body', 'file': fn, 'size': [PAGE, PAGE],
@@ -499,9 +510,9 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
         bones.append({'id': n, 'parent': par, 'kind': 'body', 'pivot': [float(xy[0]), float(xy[1])], 'rest': rest,
                       'restLean': 0.0, 'length': round(L, 3)})
     variants = [
-        {'id': 'palmEdge_R', 'channel': 'forearmTwist_R', 'at': [-40, 30], 'hysteresis': 8, 'fadeMs': 80,
+        {'id': 'palmEdge_R', 'channel': 'forearmSup_R', 'at': [-40, 30], 'hysteresis': 8, 'fadeMs': 80,
          'pieces': ['handEdge_R'], 'replaces': ['hand_R']},
-        {'id': 'palmFront_R', 'channel': 'forearmTwist_R', 'at': [30, 85] if fault != 'narrow_band' else [30, 44],
+        {'id': 'palmFront_R', 'channel': 'forearmSup_R', 'at': [30, 85] if fault != 'narrow_band' else [30, 44],
          'hysteresis': 8, 'fadeMs': 80, 'pieces': ['handPalm_R'], 'replaces': ['hand_R']},
     ]
     if fault == 'unreachable_switch':
@@ -529,15 +540,29 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
                                 'R': {'upper': [[194.0, 104.0], [202.0, 102.0]], 'lower': [[194.0, 110.0], [202.0, 110.0]]}},
                  'lipColumns': {'c': [[210.0, 132.0], [210.0, 138.0]]}},
     }
-    lim = limits_doc()
-    for c in lim['channels']:
-        rig['views']['front']['pArt'][c['id']] = c['art']
+    for old in ('limits.json', 'limits.js', 'drives.json'):
+        if os.path.exists(os.path.join(out_dir, old)):
+            os.remove(os.path.join(out_dir, old))
+    r0 = r0_table() if use_r0 else None
+    if r0:
+        # R0's own table and governor: the figure is checked with the real channel names, ranges and limits
+        shutil.copy(r0[0], os.path.join(out_dir, 'limits.json'))
+        shutil.copy(r0[1], os.path.join(out_dir, 'limits.js'))
+        with open(r0[0]) as f:
+            lim = json.load(f)
+        for c in lim['channels']:
+            if c.get('unit') in ('deg', 'mm') and not c['id'].startswith(('eye', 'jaw', 'tongue')):
+                rig['views']['front']['pArt'][c['id']] = c['art']
+    else:
+        lim = limits_doc()
+        for c in lim['channels']:
+            rig['views']['front']['pArt'][c['id']] = c['art']
+        with open(os.path.join(out_dir, 'limits.json'), 'w') as f:
+            json.dump(lim, f, indent=1)
+        with open(os.path.join(out_dir, 'drives.json'), 'w') as f:
+            json.dump(drives_doc(), f, indent=1)
     with open(os.path.join(out_dir, 'rig2.json'), 'w') as f:
         json.dump(rig, f, indent=1)
-    with open(os.path.join(out_dir, 'limits.json'), 'w') as f:
-        json.dump(lim, f, indent=1)
-    with open(os.path.join(out_dir, 'drives.json'), 'w') as f:
-        json.dump(drives_doc(), f, indent=1)
     with open(os.path.join(out_dir, 'poses.json'), 'w') as f:
         json.dump(poses_doc(), f, indent=1)
     with open(os.path.join(out_dir, 'stacks.json'), 'w') as f:
@@ -545,8 +570,21 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True):
     return out_dir
 
 
+def r0_table():
+    """(limits.json, limits.js) of R0: $RIG2_LIMITS's folder, the app's copy, else the rig2 core snapshot; or None."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    env = os.environ.get('RIG2_LIMITS')
+    cands = ([os.path.dirname(env)] if env else []) + [os.path.join(here, '..', '..', 'app', 'js', 'rig2'),
+                                                     os.path.join(here, '..', '..', '_work', 'canon', 'rig2_core', 'js', 'rig2')]
+    for d in cands:
+        j, s = os.path.join(d, 'limits.json'), os.path.join(d, 'limits.js')
+        if os.path.exists(j) and os.path.exists(s):
+            return os.path.abspath(j), os.path.abspath(s)
+    return None
+
+
 def limits_doc():
-    """Rows in the spec §3.2 shape for the synthetic channels."""
+    """A small stand-in table with R0's channel names (spec §3.2 rows), used only when R0's table is not in the repo."""
     def row(cid, group, lo, hi, art, comfort, draw, v=300, min2d=None, max2d=None):
         r = {'id': cid, 'group': group, 'unit': 'deg', 'min': lo, 'max': hi, 'rest': 0.0, 'art': art, 'comfort': comfort,
              'vUp': v, 'vDown': v, 'uni': None, 'pair': None, 'draw': draw, 'src': 'synthetic', 'conf': 'E'}
@@ -556,7 +594,7 @@ def limits_doc():
             r['max2d'] = max2d
         return r
     ch = [row('trunkSide', 'trunk', -30, 30, 0, [-10, 10], 'R', 150),
-          row('neckTilt', 'neck', -40, 40, 0, [-15, 15], 'R', 780)]
+          row('neckRoll', 'neck', -40, 40, 0, [-15, 15], 'R', 780)]
     for s in ('R', 'L'):
         ch += [row('shoulderAbd_' + s, 'arm' + s, -40, 175, 10, [0, 120], 'R', 700),
                row('shoulderFlex_' + s, 'arm' + s, -55, 175, 0, [-30, 120], 'F', 700, max2d=60),
@@ -564,7 +602,7 @@ def limits_doc():
                row('hipAbd_' + s, 'stance', -30, 45, 0, [-10, 20], 'R', 500),
                row('hipFlex_' + s, 'stance', -20, 120, 0, [0, 90], 'F', 500, max2d=50),
                row('kneeFlex_' + s, 'stance', -4, 135, 0, [0, 15], 'F', 600, max2d=45)]
-    ch.append(row('forearmTwist_R', 'armR', -80, 85, -75, [-80, 85], 'V', 900))
+    ch.append(row('forearmSup_R', 'armR', -80, 85, -75, [-80, 85], 'V', 900))
     cons = [{'id': 'straightLegHip_' + s, 'kind': 'linear', 'channels': ['hipFlex_' + s, 'kneeFlex_' + s],
              'a': [1.0, -40.0 / 135.0], 'b': 80.0, 'yield': ['hipFlex_' + s]} for s in ('R', 'L')]
     return {'channels': ch, 'constraints': cons}
@@ -572,7 +610,7 @@ def limits_doc():
 
 def drives_doc():
     d = {'trunkSide': [{'bone': 'lumbar', 'mode': 'rot', 'gain': 0.5}, {'bone': 'chest', 'mode': 'rot', 'gain': 0.5}],
-         'neckTilt': [{'bone': 'neckLow', 'mode': 'rot', 'gain': 0.8}, {'bone': 'head', 'mode': 'rot', 'gain': 0.2}]}
+         'neckRoll': [{'bone': 'neckLow', 'mode': 'rot', 'gain': 0.8}, {'bone': 'head', 'mode': 'rot', 'gain': 0.2}]}
     for s, sg in (('R', 1.0), ('L', -1.0)):
         d['shoulderAbd_' + s] = [{'bone': 'upperArm_' + s, 'mode': 'rot', 'sign': sg}]
         d['shoulderFlex_' + s] = [{'bone': 'upperArm_' + s, 'mode': 'fore'}]
@@ -588,8 +626,8 @@ def poses_doc():
         {'id': 'armsUp', 'values': {'shoulderAbd_R': 150, 'shoulderAbd_L': 150}},
         {'id': 'handsBack', 'values': {'shoulderFlex_R': -30, 'shoulderFlex_L': -30}},
         {'id': 'kneeLift_L', 'values': {'hipFlex_L': 45, 'kneeFlex_L': 40}},
-        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckTilt': -6, 'hipAbd_R': 4, 'kneeFlex_L': 12}},
-        {'id': 'shrugPalms', 'values': {'forearmTwist_R': 80, 'elbowFlex_R': 90, 'elbowFlex_L': 90}},
+        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckRoll': -6, 'hipAbd_R': 4, 'kneeFlex_L': 12}},
+        {'id': 'shrugPalms', 'values': {'forearmSup_R': 80, 'elbowFlex_R': 90, 'elbowFlex_L': 90}},
     ]}
 
 
@@ -607,8 +645,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out')
     ap.add_argument('--fault', choices=FAULTS)
+    ap.add_argument('--own-limits', action='store_true', help="write the small stand-in table instead of R0's")
     a = ap.parse_args(argv)
-    build(a.out, a.fault)
+    build(a.out, a.fault, use_r0=not a.own_limits)
     print('wrote', os.path.join(a.out, 'rig2.json'))
 
 

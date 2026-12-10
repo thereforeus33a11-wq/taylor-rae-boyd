@@ -12,7 +12,8 @@ class TestGood(unittest.TestCase):
         ctx = context()
         f, stats = sweep.sweep_all(ctx)
         self.assertEqual(fails(f), [], fails(f)[:3])
-        self.assertEqual(stats['channels'], 15)
+        self.assertEqual(ctx.gov_name.split()[0], 'R0')  # R0's own governor, through node
+        self.assertGreaterEqual(stats['channels'], 60)    # every R0 body channel whose bone is in the rig
         self.assertEqual(stats['joints_tested'], 18)
         self.assertGreater(stats['frames'], 150)
 
@@ -20,10 +21,10 @@ class TestGood(unittest.TestCase):
         ctx = context()
         v = sweep_values(ctx, 'hipFlex_R')
         self.assertEqual(v[0], 0)
-        self.assertEqual(max(v), 50)   # 2D cap
+        self.assertEqual(max(v), 45)   # R0 carry2d: about 45-50 deg (a knee lift)
         self.assertEqual(min(v), -20)
         self.assertEqual(v[-1], 0)
-        i = v.index(50)
+        i = v.index(45)
         self.assertLess(i, v.index(-20))
 
     def test_cli_exit_codes(self):
@@ -80,7 +81,7 @@ class TestFaults(unittest.TestCase):
 
     def test_variants_swap_without_doubling(self):
         ctx = context()
-        f, stats = run_sweep(ctx, None, ['forearmTwist_R'], False, False)
+        f, stats = run_sweep(ctx, None, ['forearmSup_R'], False, False)
         self.assertEqual(fails(f), [])
         self.assertGreater(stats['frames'], 10)
 

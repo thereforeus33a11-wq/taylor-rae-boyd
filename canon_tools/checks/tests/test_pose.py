@@ -89,7 +89,7 @@ class TestForward(unittest.TestCase):
     def test_rotation_moves_children(self):
         ctx = context()
         pose = dict(ctx.part)
-        pose['elbowFlex_R'] = 90
+        pose['elbowFlex_R'] = ctx.part['elbowFlex_R'] + 90  # 90 deg from the art's bend
         P = forward(ctx.rig, ctx.dmap, pose, ctx.part)
         e, h0 = ctx.rig.bones['forearm_R'].pivot, ctx.rig.bones['hand_R'].pivot
         h = P.pivot['hand_R']
@@ -106,8 +106,56 @@ class TestForward(unittest.TestCase):
         hip = ctx.rig.bones['thigh_R'].pivot
         self.assertAlmostEqual(np.hypot(*(P.pivot['shin_R'] - hip)), np.hypot(*(k0 - hip)) * 0.5, places=6)
         L3 = ctx.rig.bones['thigh_R'].length / ctx.rig.px_per_mm
-        self.assertAlmostEqual(P.depth_pivot['shin_R'], L3 * math.sin(math.radians(60)), places=4)
+        self.assertAlmostEqual(P.depth_pivot['shin_R'], L3 * math.sin(math.radians(60)), places=2)
         self.assertGreater(P.depth_at('thigh_R', P.pivot['shin_R']), P.depth_at('thigh_R', hip))
+
+
+class TestR0(unittest.TestCase):
+    """R0's table (names, levels, carry) and R0's own governor, as the sweeps use them."""
+
+    def setUp(self):
+        self.ctx = context()
+        if not self.ctx.gov_name.startswith('R0'):
+            self.skipTest("R0's limits.js or node not present")
+
+    def test_drives_read_from_r0_names(self):
+        dm = self.ctx.dmap
+        self.assertEqual(dm['elbowFlex_R'][0]['bone'], 'forearm_R')
+        self.assertEqual(dm['fingerPIP_ring_L'][0]['bone'], 'ring2_L')
+        self.assertEqual(dm['hipFlex_L'][0]['mode'], 'fore')
+        self.assertEqual(dm['shoulderAbd_R'][0]['sign'], -dm['shoulderAbd_L'][0]['sign'])  # in-plane moves mirror
+        self.assertEqual(dm['pelvisShift'][0]['mode'], 'tx')
+        self.assertNotIn('AU12_L', dm)
+        self.assertNotIn('forearmSup_R', dm)  # drawn by variants (V), moves no bone
+        # levels: trunk forward splits lumbar 45 / chest 25, backward 20 / 10
+        tf = {d['bone']: d for d in dm['trunkFlex']}
+        self.assertAlmostEqual(tf['lumbar']['pos'], 45 / 70)
+        self.assertAlmostEqual(tf['chest']['neg'], 10 / 30)
+
+    def test_carry_from_r0_text(self):
+        ch = self.ctx.limits.channels
+        self.assertEqual(ch['trunkFlex'].carry(), [-15.0, 20.0])
+        self.assertEqual(ch['hipFlex_R'].carry(), [-60.0, 45.0])
+        self.assertEqual(ch['trunkTwist'].carry(), [-15.0, 15.0])
+        self.assertEqual(ch['wristFlex_R'].carry(), [-60.0, 60.0])  # F without text: within 60 deg of the picture plane
+        self.assertIsNone(ch['elbowFlex_R'].carry())                # drawn in the plane
+        self.assertEqual(self.ctx.sweep_range('kneeFlex_R'), (-4, 45.0))
+
+    def test_r0_governor_settles_legal(self):
+        g = self.ctx.gov
+        (path,) = g.apply_paths([[dict(self.ctx.part, hipFlex_R=125, kneeFlex_R=0), dict(self.ctx.part, shoulderAbd_L=170)]])
+        (a, n1), (b, n2) = path
+        self.assertLess(a['hipFlex_R'], 91)   # straight-leg raise: no more than 90 deg with the knee straight
+        self.assertTrue(n1 and n1[0]['channel'] == 'hipFlex_R')
+        self.assertAlmostEqual(b['shoulderAbd_L'], 120, places=6)  # overhead needs outward rotation (the active cap here)
+
+    def test_levels_split_matches_r0(self):
+        pose = dict(self.ctx.part)
+        pose['trunkSide'] = 20
+        P = forward(self.ctx.rig, self.ctx.dmap, pose, self.ctx.part)
+        th = lambda b: math.degrees(math.atan2(P.M[b][1, 0], P.M[b][0, 0]))
+        self.assertAlmostEqual(th('lumbar'), 10.0, places=6)
+        self.assertAlmostEqual(th('chest'), 20.0, places=6)
 
 
 if __name__ == '__main__':

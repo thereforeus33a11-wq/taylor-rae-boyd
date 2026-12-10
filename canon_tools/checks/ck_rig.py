@@ -13,6 +13,7 @@ Inputs
 """
 import hashlib
 import json
+import re
 import math
 import os
 
@@ -183,7 +184,8 @@ def load_rig(path, view='front'):
 # ---------------------------------------------------------------- limits
 
 class Channel:
-    __slots__ = ('id', 'group', 'unit', 'min', 'max', 'min2d', 'max2d', 'rest', 'art', 'comfort', 'draw', 'drives', 'raw')
+    __slots__ = ('id', 'group', 'unit', 'min', 'max', 'min2d', 'max2d', 'rest', 'art', 'comfort', 'draw', 'drives', 'raw',
+                 'max_active', 'carry2d')
 
     def __init__(self, d):
         self.raw = d
@@ -199,12 +201,41 @@ class Channel:
         self.comfort = d.get('comfort')
         self.draw = d.get('draw')
         self.drives = d.get('drives')
+        self.max_active = d.get('maxActive')
+        self.carry2d = d.get('carry2d')
 
     def lo2d(self):
         return max(self.min, self.min2d) if self.min2d is not None else self.min
 
     def hi2d(self):
-        return min(self.max, self.max2d) if self.max2d is not None else self.max
+        hi = self.max if self.max_active is None else min(self.max, self.max_active)
+        return min(hi, self.max2d) if self.max2d is not None else hi
+
+    def carry(self):
+        """The 2D carry [lo, hi] of a foreshortened (F) or parallax (P) channel: R0's `carry2d` text ("forward about
+        20°, back about 15°", "about 45–50° (a knee lift)", "about ±15–20°"), else ±60° for F (spec §4.5: carried
+        while within 60° of the picture plane). None for channels drawn in the plane."""
+        d = (self.draw or '')[:1]
+        if d not in ('F', 'P'):
+            return None
+        num = r'(\d+(?:\.\d+)?)'
+        t = self.carry2d if isinstance(self.carry2d, str) else ''
+        hi = lo = None
+        m = re.search(r'back about ' + num, t)
+        if m:
+            lo = -float(m.group(1))
+        m = re.search(r'(?:forward )?(?:to )?about ±?' + num, t)
+        if m:
+            hi = float(m.group(1))
+            if '±' in t[m.start():m.end()]:
+                lo = -hi
+        if hi is None and d == 'F':
+            hi = 60.0
+        if hi is None:
+            return None
+        if lo is None:
+            lo = -60.0 if d == 'F' else -hi
+        return [lo, hi]
 
 
 class Limits:
@@ -214,11 +245,14 @@ class Limits:
         else:
             rows = doc.get('channels') or doc.get('rows') or []
             cons = doc.get('constraints') or []
+        self.doc = doc if isinstance(doc, dict) else {'channels': rows}
         self.channels = {}
         for r in rows:
             c = Channel(r)
             self.channels[c.id] = c
         self.constraints = cons
+        self.levels = (doc.get('levels') or []) if isinstance(doc, dict) else []
+        self.path = None
 
     def art(self, cid, part=None):
         if part and cid in part:
@@ -229,22 +263,96 @@ class Limits:
 
 def load_limits(path):
     with open(path) as f:
-        return Limits(json.load(f))
+        L = Limits(json.load(f))
+    L.path = os.path.abspath(path)
+    return L
 
 
 _DRAW_MODE = {'R': 'rot', 'F': 'fore', 'P': 'depth'}
 
+# R0's channel names (limits.json) -> the ARTICULATION_SPEC §2.14 bone each moves. Patterns over R0's naming, so every
+# channel is read from the table itself; a channel that matches none moves no bone (face, eyes, physiology).
+_R0_BONE = [
+    (r'^shoulder(Abd|Flex|Rot)_([LR])$', 'upperArm'),
+    (r'^elbowFlex_([LR])$', 'forearm'),
+    (r'^forearmSup_([LR])$', 'forearm'),
+    (r'^wrist(Flex|Dev)_([LR])$', 'hand'),
+    (r'^finger(MCP|PIP|DIP)_(index|middle|ring|little)_([LR])$', None),
+    (r'^palmCup_([LR])$', 'palmArch'),
+    (r'^thumbCMC(Abd|Flex)_([LR])$', 'thumb1'),
+    (r'^thumbMP_([LR])$', 'thumb2'),
+    (r'^thumbIP_([LR])$', 'thumb3'),
+    (r'^hip(Flex|Abd|Rot)_([LR])$', 'thigh'),
+    (r'^kneeFlex_([LR])$', 'shin'),
+    (r'^ankle(Plantar|Inv)_([LR])$', 'foot'),
+    (r'^toe_([LR])$', 'toes'),
+    (r'^clav(Elev|Prot)_([LR])$', 'clav'),
+    (r'^pelvis(Drop|Turn|Shift)$', 'pelvis'),
+]
+# Which way + goes in the front view (image px, y down: + rot is clockwise on screen). In-plane signs are for his
+# right (image left) and mirror for his left; toward-the-viewer signs do not mirror. R0 meta.signs gives the anatomy.
+_ROT_SIGN_R = {'shoulderAbd': 1, 'elbowFlex': -1, 'wristDev': 1, 'hipAbd': 1, 'ankleInv': -1, 'clavElev': 1,
+               'pelvisDrop': 1, 'trunkSide': 1, 'neckRoll': 1}
+_FORE_SIGN = {'shoulderFlex': 1, 'hipFlex': 1, 'kneeFlex': -1, 'anklePlantar': -1, 'toe': 1, 'wristFlex': -1,
+              'fingerMCP': -1, 'fingerPIP': -1, 'fingerDIP': -1, 'thumbCMCFlex': -1, 'thumbMP': -1, 'thumbIP': -1,
+              'palmCup': -1, 'clavProt': 1, 'trunkFlex': 1, 'neckPitch': 1}
+
+
+def _motion(cid):
+    return re.sub(r'_(index|middle|ring|little)?_?[LR]$', '', cid).rstrip('_')
+
+
+def r0_drives(limits, rig):
+    """Drives for R0's body channels, read from the table: bone by name, method by `draw`, splits by `levels`."""
+    out = {}
+    levels = {lv['channel']: lv for lv in limits.levels}
+    for cid, ch in limits.channels.items():
+        mode = _DRAW_MODE.get((ch.draw or 'X')[0])
+        mot = _motion(cid)
+        side = cid[-1] if re.search(r'_[LR]$', cid) else None
+        if cid == 'pelvisShift':
+            if 'pelvis' in rig.bones:
+                sg = 1.0
+                out[cid] = [{'bone': 'pelvis', 'mode': 'tx', 'gain': rig.px_per_mm, 'sign': sg}]
+            continue
+        if mode not in ('rot', 'fore'):
+            continue
+        sign = (_ROT_SIGN_R.get(mot, 1) * (-1 if side == 'L' else 1)) if mode == 'rot' else _FORE_SIGN.get(mot, 1)
+        if cid in levels:
+            lv = levels[cid]
+            ps, ns = sum(lv['pos']) or 1, sum(lv['neg']) or 1
+            dr = []
+            for k, b in enumerate(lv['bones']):
+                if b in rig.bones:
+                    dr.append({'bone': b, 'mode': mode, 'sign': sign, 'pos': lv['pos'][k] / ps, 'neg': lv['neg'][k] / ns})
+            if dr:
+                out[cid] = dr
+            continue
+        bone = None
+        for pat, b in _R0_BONE:
+            m = re.match(pat, cid)
+            if m:
+                if b is None:  # finger joints: MCP, PIP, DIP -> <finger>1, 2, 3
+                    b = m.group(2) + {'MCP': '1', 'PIP': '2', 'DIP': '3'}[m.group(1)]
+                bone = b + ('_' + side if side else '')
+                break
+        if bone and bone in rig.bones:
+            out[cid] = [{'bone': bone, 'mode': mode, 'sign': sign}]
+    return out
+
 
 def drive_map(limits, rig, extra=None):
-    """channel id -> list of {bone, mode, gain, carry} drives.
+    """channel id -> list of {bone, mode, gain, sign, pos, neg, carry} drives.
 
     mode: rot (in-plane rotation, deg), fore (toward the viewer, deg: foreshortens and changes depth),
-    depth (mm toward the viewer), tx / ty (px, root moves). Gains split one channel over several
-    bones (trunk bend: lumbar 45 / chest 25 of 70)."""
+    depth (mm toward the viewer), tx / ty (px, root moves). `pos`/`neg` split a channel over bones by its sign
+    (R0 `levels`, the proportional rule). Order of sources: the drive map file, a row's own `drives`, R0's names,
+    `<bone>.<dof>` names with the row's draw letter."""
     out = {}
     extra = extra or {}
+    r0 = r0_drives(limits, rig)
     for cid, ch in limits.channels.items():
-        drives = extra.get(cid) or ch.drives
+        drives = extra.get(cid) or ch.drives or r0.get(cid)
         if not drives and '.' in cid:
             bone = cid.split('.')[0]
             mode = _DRAW_MODE.get((ch.draw or 'R')[0])
@@ -254,7 +362,9 @@ def drive_map(limits, rig, extra=None):
             continue
         norm = []
         for d in drives:
-            norm.append({'bone': d['bone'], 'mode': d.get('mode', 'rot'), 'gain': float(d.get('gain', 1.0)),
+            g = float(d.get('gain', 1.0))
+            norm.append({'bone': d['bone'], 'mode': d.get('mode', 'rot'), 'gain': g,
+                         'pos': float(d.get('pos', g)), 'neg': float(d.get('neg', g)),
                          'sign': float(d.get('sign', 1.0)), 'carry': d.get('carry')})
         out[cid] = norm
     return out

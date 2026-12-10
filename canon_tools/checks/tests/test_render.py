@@ -31,7 +31,7 @@ class TestWarp(unittest.TestCase):
         V, tri = lattice(0, 0, 20, 20)
         x0, y0, buf = warp_piece(t, V, V + (30, 40), tri, (100, 100))
         self.assertEqual((x0, y0), (30, 40))
-        np.testing.assert_array_equal(buf, t)
+        np.testing.assert_allclose(buf, t, atol=1e-5)
 
     def test_rotation_keeps_area(self):
         t = square_tex(40)

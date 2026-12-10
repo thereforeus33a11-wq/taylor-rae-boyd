@@ -4,7 +4,11 @@ The governor here is a stand-in for js/rig2/limits.js (spec §3.3 steps 1-3: san
 into the legal set). Sweeps drive target poses, not motion over time, so the speed step (4) and the
 group step (5) do not apply. `check` constraints (collisions, balance) are reported, not enforced.
 """
+import json
 import math
+import os
+import shutil
+import subprocess
 
 import numpy as np
 
@@ -19,6 +23,12 @@ class Governor:
     def range_of(self, cid):
         c = self.limits.channels[cid]
         return (c.lo2d(), c.hi2d()) if self.two_d else (c.min, c.max)
+
+    def apply_paths(self, paths):
+        out = []
+        for path in paths:
+            out.append([self.apply(t, effort=True) for t in path])
+        return out
 
     def apply(self, pose, effort=True, last=None):
         """pose: dict channel -> value. Returns (applied dict, notes list)."""
@@ -45,7 +55,9 @@ class Governor:
                 kind = con.get('kind')
                 if kind != 'linear':
                     continue
-                chans = con['channels']
+                chans = con.get('channels')
+                if not chans or ('a' not in con and 'coef' not in con):
+                    continue  # R0 limits over derived quantities: only R0's governor applies those
                 a = np.asarray(con.get('a', con.get('coef')), dtype=np.float64)
                 b = float(con['b'])
                 if any(ch not in out for ch in chans):
@@ -67,6 +79,66 @@ class Governor:
                         lo, hi = self.range_of(ch)
                         out[ch] = float(min(max(nv, lo), hi))
         return out, notes
+
+
+class R0Governor:
+    """R0's own governor (js/rig2/limits.js) through node: each target is held, with EFFORT, until it settles."""
+
+    def __init__(self, limits, limits_js, start, wear=()):
+        self.limits = limits
+        self.js = limits_js
+        self.wear = list(wear)
+        self.start_req = dict(start)
+        self.start = self._call([])['start']
+
+    def _call(self, paths):
+        req = json.dumps({'start': self.start_req, 'wear': self.wear, 'paths': paths})
+        here = os.path.dirname(os.path.abspath(__file__))
+        r = subprocess.run(['node', os.path.join(here, 'gov_r0.mjs'), self.js, self.limits.path], input=req,
+                           capture_output=True, text=True, check=True)
+        return json.loads(r.stdout)
+
+    def range_of(self, cid):
+        c = self.limits.channels[cid]
+        return c.lo2d(), c.hi2d()
+
+    def apply_paths(self, paths):
+        """paths: lists of target dicts. -> lists of (applied dict over every channel, notes)."""
+        if not paths:
+            return []
+        rep = self._call(paths)
+        out = []
+        for res in rep['paths']:
+            lst = []
+            for r in res:
+                ap = dict(self.start)
+                ap.update(r['values'])
+                notes = [{'channel': n['channel'], 'why': 'governor', 'from': n['from'], 'to': n['to']} for n in r['notes']]
+                lst.append((ap, notes))
+            out.append(lst)
+        return out
+
+
+def find_limits_js(limits_path):
+    """R0's limits.js beside the table, else in the app or the rig2 core snapshot; None without node."""
+    if not limits_path or not shutil.which('node'):
+        return None
+    beside = os.path.join(os.path.dirname(limits_path), 'limits.js')
+    if os.path.exists(beside):
+        return os.path.abspath(beside)
+    try:
+        doc = json.load(open(limits_path))
+    except (OSError, ValueError):
+        return None
+    if not (isinstance(doc, dict) and 'meta' in doc and 'levels' in doc and 'derived' in doc):
+        return None  # not R0's table: R0's governor cannot read it
+    here = os.path.dirname(os.path.abspath(__file__))
+    for c in (beside,
+              os.path.join(here, '..', '..', 'app', 'js', 'rig2', 'limits.js'),
+              os.path.join(here, '..', '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.js')):
+        if os.path.exists(c):
+            return os.path.abspath(c)
+    return None
 
 
 # ---------------------------------------------------------------- forward kinematics
@@ -102,6 +174,10 @@ class Posed:
         return pts @ M[:, :2].T + M[:, 2]
 
 
+def pb_axis(rig, bid):
+    return rig.bones[bid].axis
+
+
 def forward(rig, dmap, pose, part):
     """pose and part: channel -> value. Moves are deltas from P_art (spec §2.2: deformers move by P - P_art)."""
     rot = {b: 0.0 for b in rig.bones}
@@ -112,11 +188,12 @@ def forward(rig, dmap, pose, part):
     for cid, drives in dmap.items():
         if cid not in pose:
             continue
-        delta = pose[cid] - part.get(cid, pose[cid])
+        v, v0 = pose[cid], part.get(cid, pose[cid])
         for d in drives:
             if d['bone'] not in rig.bones:
                 continue
-            g = d['gain'] * d['sign'] * delta
+            # the bone's share of the channel by its sign (R0 levels), as a delta from P_art
+            g = d['sign'] * ((v * (d['pos'] if v >= 0 else d['neg'])) - (v0 * (d['pos'] if v0 >= 0 else d['neg'])))
             m = d['mode']
             if m == 'rot':
                 rot[d['bone']] += g
@@ -138,7 +215,12 @@ def forward(rig, dmap, pose, part):
         if par:
             piv = P.apply(par, b.pivot[None])[0]
             th = theta[par] + rot[bid]
-            pa = pitch[par] + fore[bid]
+            # a toward-the-viewer turn of the parent (about an in-plane axis across it) tips the child only by the
+            # child's component along the parent: a forearm hanging under the upper arm tips fully, an arm hanging
+            # from the clavicle (across it) not at all
+            ca = math.cos(math.radians(b.axis - pb_axis(rig, par)))
+            inh = math.degrees(math.asin(max(-1.0, min(1.0, math.sin(math.radians(pitch[par])) * ca))))
+            pa = inh + fore[bid]
             pb = rig.bones[par]
             # depth where this pivot sits along the parent bone
             ax = np.array([math.cos(math.radians(pb.axis)), math.sin(math.radians(pb.axis))])
@@ -219,7 +301,7 @@ class ZSwitch:
 class VariantSwitch:
     """A variant shown past a switch angle (`at` number) or inside a band (`at` [lo, hi]).
 
-    Number: on once v > at + h, off once v < at - h. Band: on once lo + h <= v <= hi - h, off once
+    Number: on once v > at + h, off once v < at - h. Band: on once lo + h < v < hi - h, off once
     v < lo - h or v > hi + h (adjacent bands then hand over at the same angle each way, no gap).
     Pose variants (`pose: true`) are off unless a pose turns them on."""
 
@@ -246,7 +328,7 @@ class VariantSwitch:
         h = self.h
         if self.band:
             lo, hi = self.band
-            if not self.on and lo + h <= v <= hi - h:
+            if not self.on and lo + h < v < hi - h:
                 self.on = True
             elif self.on and (v < lo - h or v > hi + h):
                 self.on = False

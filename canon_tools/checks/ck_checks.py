@@ -7,7 +7,7 @@ import math
 import numpy as np
 from scipy import ndimage
 
-from ck_pose import Governor, SwitchState, ZSwitch, VariantSwitch, forward
+from ck_pose import Governor, R0Governor, find_limits_js, SwitchState, ZSwitch, VariantSwitch, forward
 from ck_render import render, OPAQUE, select_pieces, _compose, Frame
 from ck_rig import drive_map
 
@@ -35,11 +35,11 @@ class Settings:
 
 
 class Context:
-    def __init__(self, rig, limits, extra_drives=None, settings=None):
+    def __init__(self, rig, limits, extra_drives=None, settings=None, governor='auto'):
+        """governor: 'auto' (R0's limits.js through node when found, else the lite stand-in), 'lite', or a limits.js path."""
         self.rig = rig
         self.limits = limits
         self.dmap = drive_map(limits, rig, extra_drives)
-        self.gov = Governor(limits, two_d=True)
         self.s = settings or Settings()
         part = {}
         for cid in limits.channels:
@@ -48,6 +48,21 @@ class Context:
             part.setdefault(cid, float(v))
         self.part = part
         rig._part_full = part
+        self.notes = []
+        js = None
+        if governor not in ('lite', None):
+            js = governor if governor != 'auto' else find_limits_js(getattr(limits, 'path', None))
+        if js:
+            self.gov = R0Governor(limits, js, {k: v for k, v in rig.part.items() if k in limits.channels})
+            self.gov_name = 'R0 ' + js
+            moved = {k: (part[k], v) for k, v in self.gov.start.items() if k in part and abs(part[k] - v) > 1e-6}
+            if moved:
+                self.notes.append(fail('governor', 'art_not_legal', f'the governor moves P_art on {len(moved)} channels: '
+                                       + ', '.join(f'{k} {a:g} -> {b:g}' for k, (a, b) in sorted(moved.items())[:8]),
+                                       moved=moved))
+        else:
+            self.gov = Governor(limits, two_d=True)
+            self.gov_name = 'lite'
         self._joints = None
         self._cache = {}  # piece id -> (bone transforms key, warp): pieces that did not move are not re-warped
 
@@ -57,6 +72,10 @@ class Context:
 
     def sweep_range(self, cid):
         lo, hi = self.gov.range_of(cid)
+        ch = self.limits.channels[cid]
+        car = ch.carry()
+        if car and any(d['mode'] in ('fore', 'depth') for d in self.dmap.get(cid, [])):
+            lo, hi = max(lo, car[0]), min(hi, car[1])
         for d in self.dmap.get(cid, []):
             if d.get('carry'):
                 lo, hi = max(lo, d['carry'][0]), min(hi, d['carry'][1])

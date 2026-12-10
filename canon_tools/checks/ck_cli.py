@@ -16,6 +16,7 @@ def base_parser(desc):
     ap.add_argument('--drives', help='drive map JSON (channel -> bone moves); see NOTES_W0b.md')
     ap.add_argument('--view', default='front')
     ap.add_argument('--settings', help='JSON of Settings overrides (depth_tol_mm, step_deg, ...)')
+    ap.add_argument('--governor', default='auto', help="'auto' (R0's limits.js via node if found), 'lite', or a limits.js path")
     ap.add_argument('--out', help='write the full JSON report here')
     ap.add_argument('--quiet', action='store_true')
     return ap
@@ -26,14 +27,16 @@ def context_from(a):
     lim = load_limits(a.limits)
     dm = load_drive_map(a.drives)
     st = Settings(**(json.load(open(a.settings)) if a.settings else {}))
-    return Context(rig, lim, dm, st)
+    ctx = Context(rig, lim, dm, st, a.governor)
+    a._gov_name = ctx.gov_name
+    return ctx
 
 
 def finish(a, name, findings, stats=None, extra=None):
     fails = [f for f in findings if f.get('level') != 'info']
     infos = [f for f in findings if f.get('level') == 'info']
     rep = {'tool': name, 'rig': os.path.abspath(a.rig), 'view': a.view, 'ok': not fails, 'failures': fails, 'info': infos,
-           'stats': stats or {}, 'time': time.strftime('%Y-%m-%d %H:%M:%S')}
+           'stats': stats or {}, 'governor': getattr(a, '_gov_name', None), 'time': time.strftime('%Y-%m-%d %H:%M:%S')}
     if extra:
         rep.update(extra)
     if a.out:

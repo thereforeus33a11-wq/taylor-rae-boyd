@@ -62,12 +62,16 @@ def run_sweep(ctx, stack=None, channels=None, reduced=False, do_poke=True, log=N
     n_rest = body_components(F0)
     poke = PokeModel(ctx, stack, None) if (do_poke and stack) else None
     extras = poke.extras() if poke and poke.cover else None
-    chans = channels or sorted(ctx.dmap.keys())
+    chans = [c for c in (channels or sorted(ctx.dmap.keys())) if c in ctx.limits.channels]
     frames = 0
+    # every channel's path through the governor in one go
+    all_vals = {cid: sweep_values(ctx, cid, reduced) for cid in chans}
+    paths = []
     for cid in chans:
-        if cid not in ctx.limits.channels:
-            continue
-        vals = sweep_values(ctx, cid, reduced)
+        paths.append([dict(ctx.part, **{cid: v}) for v in all_vals[cid]])
+    governed = dict(zip(chans, ctx.gov.apply_paths(paths)))
+    for cid in chans:
+        vals = all_vals[cid]
         segs = _segments(vals)
         sw = SwitchState(rig, ctx.part)
         prev_state = sw.snapshot()
@@ -75,9 +79,7 @@ def run_sweep(ctx, stack=None, channels=None, reduced=False, do_poke=True, log=N
         # a band variant turns on and off once each way across its band; a threshold switch flips once
         allowed = {s.id: (2 if s.band else 1) for s in sw.var}
         for i, v in enumerate(vals):
-            req = dict(ctx.part)
-            req[cid] = v
-            pose, gnotes = ctx.gov.apply(req, effort=True)
+            pose, gnotes = governed[cid][i]
             sw.update(pose)
             snap = sw.snapshot()
             for grp in ('z', 'variants'):
@@ -134,15 +136,18 @@ def run_poses(ctx, poses, stack=None, do_poke=True):
     n_rest = body_components(F0)
     poke = PokeModel(ctx, stack, None) if (do_poke and stack) else None
     extras = poke.extras() if poke and poke.cover else None
+    paths = []
     for ps in poses:
         target = dict(ctx.part)
         target.update(ps.get('values', {}))
+        paths.append([{k: ctx.part.get(k, target[k]) + (target[k] - ctx.part.get(k, target[k])) * t for k in target}
+                      for t in np.linspace(0, 1, 9)[1:]])
+    governed = ctx.gov.apply_paths(paths)
+    for ps, gp in zip(poses, governed):
         sw = SwitchState(rig, ctx.part)
-        for t in np.linspace(0, 1, 9)[1:]:
-            mid = {k: ctx.part.get(k, target[k]) + (target[k] - ctx.part.get(k, target[k])) * t for k in target}
-            p_mid, _ = ctx.gov.apply(mid, effort=True)
+        for p_mid, _ in gp:
             sw.update(p_mid)
-        pose, gnotes = ctx.gov.apply(target, effort=True)
+        pose, gnotes = gp[-1]
         F = ctx.render(pose, stack, sw, extras=extras)
         out = check_joints(ctx, F, joints) + check_components(F, n_rest) + check_zorder(ctx, F)
         if poke:
