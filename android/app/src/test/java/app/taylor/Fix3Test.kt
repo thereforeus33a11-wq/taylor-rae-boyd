@@ -36,7 +36,7 @@ class Fix3Test {
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
     @Before fun clean() {
-        Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.showUnprovenThisProcess = false
+        Taylor.stopped = false; Taylor.mediaOkThisProcess = false
         Taylor.host = HostChannel.Unpaired; Taylor.gate.update(GateInputs.SAFE); Taylor.facts.clear(); Taylor.dropPage()
     }
     @After fun after() = clean()
@@ -155,36 +155,32 @@ class Fix3Test {
         return out
     }
 
-    /** N1 end to end with a fake squatter: no load; the owner's unproven view loads but gets nothing. */
+    /** N1 + FIX4 M2 end to end with a fake squatter: nothing loads, ever; media and facts never reach it. */
     @Test fun aSquatterGetsNoPageNoMediaNoFactsNoBridge() {
-        var loadsSeen = 0
+        Taylor.mediaOkThisProcess = true
         // a web view whose page answers 'ok' to everything, as a squatter's would
         val h = PageHost(ctx, make = { c -> object : WebView(c) {
             override fun evaluateJavascript(script: String, resultCallback: ValueCallback<String>?) { resultCallback?.onReceiveValue(PageBridge.OK) }
-        } }, probe = { it(Probe.UNPROVEN) })
-        h.webView(); idle(5_000)
-        assertEquals(0, h.loads); loadsSeen = h.loads
-        Taylor.showUnprovenThisProcess = true
-        Taylor.mediaOkThisProcess = true
-        h.startLoading(); idle(5_000)
-        assertTrue(h.loads > loadsSeen)
+        } }, probe = { it(Probe.UNPROVEN) }, keepAlive = NO_KEEPALIVE)
+        h.webView(); idle(60_000)
+        assertEquals("no load while unproven, no unproven view", 0, h.loads)
+        assertEquals(Probe.UNPROVEN, h.lastProbe)
         assertFalse(h.proven); assertFalse(h.bridged)
         assertEquals(listOf("deny"), permission(h))
         Taylor.fact("[The long press on their phone calls you up now.]")
-        h.pageFinished(PageHost.PAGE_URL)
+        h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)   // even if a squatter's page got in
         h.flushFacts()
+        assertFalse(h.proven)
         assertEquals("facts stay queued", 1, Taylor.facts.size())
-        // the same page, proven: media under the owner's OK
-        val p = PageHost(ctx, make = { WebView(it) }, probe = { it(Probe.PROVEN) })
-        p.webView()
-        assertTrue(p.proven)
-        assertEquals(listOf("grant"), permission(p))
-        // and a proven page that answers gets the queued fact
+        assertEquals(listOf("deny"), permission(h))
+        // the same, proven: media under the owner's OK, and the queued fact delivered
         val q = PageHost(ctx, make = { c -> object : WebView(c) {
             override fun evaluateJavascript(script: String, resultCallback: ValueCallback<String>?) { resultCallback?.onReceiveValue(PageBridge.OK) }
-        } }, probe = { it(Probe.PROVEN) })
-        q.webView(); q.pageFinished(PageHost.PAGE_URL)
+        } }, probe = { it(Probe.PROVEN) }, keepAlive = NO_KEEPALIVE)
+        q.webView(); q.pageStarted(PageHost.PAGE_URL); q.pageFinished(PageHost.PAGE_URL)
+        assertTrue(q.proven)
         assertEquals(0, Taylor.facts.size())
+        assertEquals(listOf("grant"), permission(q))
     }
 
     // --- N2: pause is its own hook ---
@@ -193,8 +189,8 @@ class Fix3Test {
         val scripts = mutableListOf<String>()
         val h = PageHost(ctx, make = { c -> object : WebView(c) {
             override fun evaluateJavascript(script: String, resultCallback: ValueCallback<String>?) { scripts += script; super.evaluateJavascript(script, resultCallback) }
-        } }, probe = { it(Probe.PROVEN) })
-        h.webView(); h.pageFinished(PageHost.PAGE_URL)
+        } }, probe = { it(Probe.PROVEN) }, keepAlive = NO_KEEPALIVE)
+        h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         h.stopMedia(Taylor.SOURCE_PAUSE)
         assertTrue(scripts.any { it.contains("n.paused(") }); assertFalse(scripts.any { it.contains("n.stopped(") })
         assertEquals(PageBridge.MEDIA_ENDED, scripts.last())

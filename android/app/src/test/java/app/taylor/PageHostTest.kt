@@ -33,11 +33,11 @@ class PageHostTest {
     private var up = true
     private var probes = 0
     private fun host() = PageHost(app, make = { ctx -> WebView(ctx).also { made += it } },
-        probe = { done -> probes++; done(if (up) Probe.PROVEN else Probe.DOWN) })
+        probe = { done -> probes++; done(if (up) Probe.PROVEN else Probe.DOWN) }, keepAlive = NO_KEEPALIVE)
     private fun idle(ms: Long = 0) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
 
-    @Before fun clean() { Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.host = HostChannel.Unpaired; Taylor.gate.update(GateInputs.SAFE) }
-    @After fun after() = clean()
+    @Before fun clean() { Taylor.pageFactory = provenPageFactory(); Taylor.dropPage(); Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.host = HostChannel.Unpaired; Taylor.gate.update(GateInputs.SAFE) }
+    @After fun after() { clean(); Taylor.pageFactory = { PageHost(it) } }
 
     /** Device check 10's unit half: ten moves each way, one web view, one load. */
     @Test fun movingBetweenWindowsNeverReloads() {
@@ -95,7 +95,7 @@ class PageHostTest {
 
     /** Review M1: Stop with no hook in the page leaves no page holding media. */
     @Test fun stopWithNoHookBlanksThePage() {
-        val h = host(); h.webView(); h.pageFinished(PageHost.PAGE_URL)
+        val h = host(); h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         h.stopMedia("notification")
         idle(PageHost.STOP_CONFIRM_MS - 1)
         assertFalse(h.blanked)
@@ -109,7 +109,7 @@ class PageHostTest {
     }
 
     @Test fun lockBlanksAtOnce() {
-        val h = host(); h.webView(); h.pageFinished(PageHost.PAGE_URL)
+        val h = host(); h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         h.stopMedia("lock")
         assertTrue(h.blanked)
         assertEquals(PageHost.BLANK, shadowOf(h.webView()).lastLoadedUrl)
@@ -118,7 +118,7 @@ class PageHostTest {
     @Test fun aPageStopIsCheckedButNotSentBack() {
         val h = Taylor.ensurePage(app)
         try {
-            h.webView(); h.pageFinished(PageHost.PAGE_URL)
+            h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
             PageHost.StopBridge.onMessage("stop", Uri.parse("http://127.0.0.1:8765"), true); idle(0)
             assertTrue(Taylor.stopped)
             // a page Stop isn't sent back to the page, but the page is still asked whether its tracks ended
@@ -154,7 +154,7 @@ class PageHostTest {
     private fun chrome(h: PageHost): WebChromeClient = shadowOf(h.webView()).webChromeClient!!
 
     @Test fun mediaFollowsTheGateAndStop() {
-        val h = host()
+        val h = host(); h.webView(); h.pageStarted(PageHost.PAGE_URL)
         val a = PermissionRequest.RESOURCE_AUDIO_CAPTURE; val v = PermissionRequest.RESOURCE_VIDEO_CAPTURE
         var (r, out) = permission("http://127.0.0.1:8765/", a, v)
         chrome(h).onPermissionRequest(r); assertEquals(listOf("deny"), out)            // unpaired, no OK
@@ -185,6 +185,7 @@ class PageHostTest {
         }
         assertTrue(chrome(h).onShowFileChooser(h.webView(), cb, params))
         assertTrue(called); assertNull(got)
+        h.pageStarted(PageHost.PAGE_URL)
         var handed: Intent? = null
         PageHost.fileChooser = { _, i -> handed = i; true }
         called = false
@@ -195,7 +196,7 @@ class PageHostTest {
 
     @Test fun ownPageOnly() {
         assertTrue(PageHost.isOwnPage(Uri.parse("http://127.0.0.1:8765/")))
-        assertTrue(PageHost.isOwnPage(Uri.parse("http://localhost:8765/x")))
+        assertFalse("localhost may resolve to ::1 (FIX4 S1)", PageHost.isOwnPage(Uri.parse("http://localhost:8765/x")))
         assertFalse(PageHost.isOwnPage(Uri.parse("https://127.0.0.1:8765/")))
         assertFalse(PageHost.isOwnPage(Uri.parse("http://127.0.0.1:8080/")))
         assertFalse(PageHost.isOwnPage(Uri.parse("http://example.com:8765/")))

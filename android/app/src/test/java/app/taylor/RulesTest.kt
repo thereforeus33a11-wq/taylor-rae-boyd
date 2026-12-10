@@ -42,6 +42,14 @@ class RulesTest {
         assertTrue(t.contains("override fun onCheckRecognitionSupport"))
     }
 
+    /** FIX4 S3: the proof compare is constant time. */
+    @Test fun proofCompareIsConstantTime() {
+        val t = text(kotlin.single { it.name == "LinkProof.kt" })
+        val body = t.substringAfter("fun same(").substringBefore("\n\n")
+        assertTrue(body.contains("MessageDigest.isEqual("))
+        assertFalse(body.contains(" == "))
+    }
+
     @Test fun neverPullsTheOwnersScreenHimself() {
         for (f in kotlin) {
             val t = text(f)

@@ -36,12 +36,6 @@ object Taylor {
      */
     @Volatile var mediaOkThisProcess = false
 
-    /**
-     * The owner's choice, for this process only, to see his page from a serve.py that hasn't proved itself (before
-     * pairing): it shows, but gets no mic or camera, no facts and no Stop bridge (review FIX3 N1).
-     */
-    @Volatile var showUnprovenThisProcess = false
-
     /** His foreground service is running (set by TaylorService). With it down, a page no window holds is dropped. */
     @Volatile var serviceUp = false
 
@@ -68,7 +62,10 @@ object Taylor {
 
     /** The one PageHost, made on first use by whichever of his windows or his service asks first (one owner, here). */
     fun ensurePage(ctx: Context): PageHost =
-        pageHost ?: synchronized(this) { pageHost ?: PageHost(ctx.applicationContext).also { pageHost = it } }
+        pageHost ?: synchronized(this) { pageHost ?: pageFactory(ctx.applicationContext).also { pageHost = it } }
+
+    /** How the one PageHost is made; tests swap in a fake serve.py. */
+    @Volatile internal var pageFactory: (Context) -> PageHost = { PageHost(it) }
 
     /** Unloads and drops the page: tracks end (hardStop), timers stop, the web view is destroyed. */
     fun dropPage() = synchronized(this) {
@@ -91,11 +88,13 @@ object Taylor {
      * page itself isn't sent back to the page, but the page is still checked.
      */
     fun stop(source: String) {
+        // "pause" is reserved for Pause: a Stop that names it is still a Stop (FIX4 nit)
+        val src = if (source == SOURCE_PAUSE) "stop-$source" else source
         stopped = true
         onMain {
             Stopper(stoppables.toList(),
-                { page?.stopMedia(source) },
-                { host.stopped(source) }).stop(source)
+                { page?.stopMedia(src) },
+                { host.stopped(src) }).stop(src)
         }
     }
 

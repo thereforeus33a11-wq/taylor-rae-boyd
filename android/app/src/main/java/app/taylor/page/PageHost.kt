@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.MutableContextWrapper
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
@@ -14,23 +16,35 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import app.taylor.Taylor
 import app.taylor.check.DeviceChecks
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Decision 14: his page lives in one web view, made once on a MutableContextWrapper and moved into whichever of his
  * windows is showing (his app's activity or the session window). Moving never reloads it. With no window showing,
  * its timers keep running.
  *
- * It loads only once his serve.py proves itself (ServeLink, polled with backoff; or, unproven, only on the owner's
- * per-process choice, with no media, facts or Stop bridge), retries after a main-frame error, and
- * rebuilds itself if its renderer dies. A Stop quiets it through the page's hook, or blanks it (about:blank) when
- * the hook doesn't answer within [STOP_CONFIRM_MS], and always on a screen lock; it comes back only when the owner
- * opens his app or calls him up.
+ * **Held to the proof (review FIX3 N1, FIX4 M1, M2).** The web view loads his page only after his serve.py proves
+ * itself (ServeLink), and "proven" belongs to that one document:
+ * - every main-frame request the app didn't start itself (a reload, a link, `location.href`) is refused before any
+ *   byte loads, and the app probes again and loads afresh;
+ * - every main-frame start that isn't that exact proven load clears "proven" and removes the Stop bridge;
+ * - each media grant and each fact is re-proven first;
+ * - while a proven page is up, a keep-alive link notices a dead serve.py within about a second, and the proof is
+ *   asked again every [REPROVE_MS]; anything but PROVEN unloads the page (hardStop).
+ * Unpaired or unproven, nothing loads at all: his app shows its own screen instead. Service Workers are blocked.
+ *
+ * A Stop quiets it through the page's hook (asked whether its tracks ended), or unloads it; it comes back only on an
+ * owner touch.
  */
 class PageHost(
     private val appContext: Context,
@@ -38,6 +52,8 @@ class PageHost(
     private val make: (Context) -> WebView = { ctx -> WebView(ctx) },
     /** Is his serve.py up, and did it prove itself (ServeLink)? Answers on the main thread. */
     private val probe: (done: (Probe) -> Unit) -> Unit = ::probeLink,
+    /** Opens the keep-alive link; [onDead] runs (any thread) when it breaks. Closing it never calls [onDead]. */
+    private val keepAlive: (onDead: () -> Unit) -> AutoCloseable = ::keepAliveLink,
 ) {
     private val wrapper = MutableContextWrapper(appContext)
     private val main = Handler(Looper.getMainLooper())
@@ -45,30 +61,43 @@ class PageHost(
     private var container: ViewGroup? = null
     private var waitMs = FIRST_WAIT_MS
     private var probing = false
+    private var flushing = false
     private val loadToken = Any()
     private val stopToken = Any()
-    /** The page's Stop bridge is installed on this WebView (only while the loaded page is proven). */
-    var bridged = false
-        private set
-    /** The page now loaded came from a serve.py that proved itself (review FIX3 N1). Media, facts and the Stop
-     *  bridge need it. */
-    var proven = false
+    private val watchToken = Any()
+    private var link: AutoCloseable? = null
+    /** Set just before the app's own proven loadUrl; the next main-frame request may pass, once. */
+    private val allowNextMainFrame = AtomicBoolean(false)
+    /** The next main-frame start is the app's own proven load. */
+    private var expectProvenStart = false
+    /** Bumped at every main-frame start: a proof answer for an older document is thrown away. */
+    var docGen = 0
         private set
 
+    /** The page's Stop bridge is installed (only for a proven document). */
+    var bridged = false
+        private set
+    /** The document now in the web view is the one loaded after a proof (FIX4 M1). */
+    var proven = false
+        private set
     var loads = 0
         private set
     var rebuilds = 0
         private set
     var holder: String? = null
         private set
-    /** The page answered (onPageFinished for his page). */
+    /** The proven page finished loading. */
     var loaded = false
         private set
-    /** A Stop blanked it; it comes back on the owner's next open or call-up. */
+    /** A Stop or a failed proof unloaded it; it comes back on the owner's touch. */
     var blanked = false
         private set
+    /** The last probe's answer, for his app's own "can't reach him" screen. */
+    var lastProbe: Probe? = null
+        private set
+    var onState: (() -> Unit)? = null
 
-    /** The web view (made on first use). Loading starts once serve.py answers. */
+    /** The web view (made on first use). Loading starts once serve.py proves itself. */
     fun webView(): WebView = view ?: make(wrapper).also { v ->
         view = v
         configure(v)
@@ -107,35 +136,45 @@ class PageHost(
 
     fun pauseTimers() { view?.pauseTimers() }
 
-    fun run(js: String) { view?.evaluateJavascript(js, null) }
+    /** Calls into the page only while it is the proven document (FIX4 S2). */
+    fun run(js: String) { if (proven) view?.evaluateJavascript(js, null) }
 
-    /** Sends queued facts one at a time; each leaves the queue only when the page's hook says 'ok'. */
+    /** Sends queued facts one at a time, each after a fresh proof; each leaves the queue only on the hook's 'ok'. */
     fun flushFacts() {
-        val v = view ?: return
-        if (!loaded || blanked || !proven) return
-        val item = Taylor.facts.peek() ?: return
-        v.evaluateJavascript(PageBridge.script(item.fn, item.text)) { r ->
-            if (r == PageBridge.OK) { Taylor.facts.confirmed(item.text); flushFacts() }
+        if (view == null || !loaded || blanked || !proven || flushing) return
+        if (Taylor.facts.peek() == null) return
+        flushing = true
+        val gen = docGen
+        probe { found ->
+            if (found != Probe.PROVEN) { flushing = false; hardStop(); return@probe }
+            val v = view
+            val item = Taylor.facts.peek()
+            if (v == null || gen != docGen || !proven || item == null) { flushing = false; return@probe }
+            v.evaluateJavascript(PageBridge.script(item.fn, item.text)) { r ->
+                flushing = false
+                if (r == PageBridge.OK && gen == docGen) { Taylor.facts.confirmed(item.text); flushFacts() }
+            }
         }
     }
 
     /**
      * Review M1: Stop must quiet his page's mic and camera even when the page has no hook. The page is told (except
-     * when the Stop came from the page itself), then asked whether every track it holds has ended; only a 'ok' to
-     * that question keeps it loaded. No answer within [confirmMs] unloads it. A lock always unloads it.
+     * when the Stop came from the page itself), then asked whether every track it holds has ended; only an 'ok' to
+     * that question keeps it loaded. No answer within [confirmMs] unloads it. A lock always unloads it, and so does
+     * any Stop of a page that isn't the proven document.
      */
     fun stopMedia(source: String, confirmMs: Long = STOP_CONFIRM_MS) {
         val v = view ?: return
         main.removeCallbacksAndMessages(stopToken)
-        if (source == "lock" || !loaded) { hardStop(); return }
+        if (source == "lock" || !loaded || !proven) { hardStop(); return }
         var ended = false
         when (source) {
             Taylor.SOURCE_PAGE -> {}                                          // the page stopped itself: not sent back
-            Taylor.SOURCE_PAUSE -> v.evaluateJavascript(PageBridge.paused(source), null)
-            else -> v.evaluateJavascript(PageBridge.stopped(source), null)
+            Taylor.SOURCE_PAUSE -> run(PageBridge.paused(source))
+            else -> run(PageBridge.stopped(source))
         }
         v.evaluateJavascript(PageBridge.MEDIA_ENDED) { r -> if (r == PageBridge.OK) ended = true }
-        main.postAtTime({ if (!ended) hardStop() }, stopToken, android.os.SystemClock.uptimeMillis() + confirmMs)
+        main.postAtTime({ if (!ended) hardStop() }, stopToken, SystemClock.uptimeMillis() + confirmMs)
     }
 
     /** Unloads the page: every mic and camera track it held ends with it. */
@@ -143,12 +182,12 @@ class PageHost(
         val v = view ?: return
         main.removeCallbacksAndMessages(loadToken)
         main.removeCallbacksAndMessages(stopToken)
+        unprove()
         probing = false
         blanked = true
-        loaded = false
-        proven = false
         v.loadUrl(BLANK)
         DeviceChecks.note(appContext, "page.hardStop", "page unloaded")
+        onState?.invoke()
     }
 
     /** The owner's touch: a pending Stop check is cancelled, and a blanked page loads again. */
@@ -159,49 +198,142 @@ class PageHost(
         startLoading()
     }
 
-    /** Waits for serve.py, then loads his page. */
+    /** Waits for his serve.py to prove itself, then loads his page. Nothing loads unproven. */
     fun startLoading() {
-        if (probing || blanked || view == null) return
+        // one load at a time: not while a probe is out or the app's own proven load is on its way
+        if (probing || blanked || view == null || expectProvenStart) return
+        main.removeCallbacksAndMessages(loadToken)
         // While stopped, nothing loads by itself; the owner's touch brings it back (review FIX2 6).
-        if (Taylor.stopped) { blanked = true; return }
+        if (Taylor.stopped) { blanked = true; onState?.invoke(); return }
         probing = true
         probe { found ->
             probing = false
+            lastProbe = found
+            onState?.invoke()
             val v = view ?: return@probe
             if (blanked) return@probe
             if (Taylor.stopped) { blanked = true; return@probe }
-            val unprovenView = found == Probe.UNPROVEN && Taylor.showUnprovenThisProcess
-            if (found == Probe.PROVEN || unprovenView) {
+            if (found == Probe.PROVEN) {
                 waitMs = FIRST_WAIT_MS
-                proven = found == Probe.PROVEN
-                if (proven) bridged = StopBridge.install(v) else { StopBridge.remove(v); bridged = false }
+                unprove()
+                bridged = StopBridge.install(v)
+                expectProvenStart = true
+                allowNextMainFrame.set(true)
                 v.loadUrl(url)
                 loads++
             } else {
-                main.postAtTime({ startLoading() }, loadToken, android.os.SystemClock.uptimeMillis() + waitMs)
+                main.removeCallbacksAndMessages(loadToken)
+                main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
                 waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
             }
         }
     }
 
+    /** Every main-frame start: only the app's own proven load is proven; anything else is not (FIX4 M1). */
+    internal fun pageStarted(startedUrl: String?) {
+        docGen++
+        if (expectProvenStart && startedUrl != null && startedUrl.startsWith(url)) {
+            expectProvenStart = false
+            proven = true
+            startWatch()
+            onState?.invoke()
+            return
+        }
+        unprove()
+        if (startedUrl == null || startedUrl == BLANK) return
+        // a navigation the app didn't start: stop it, and prove serve.py again before anything loads
+        view?.stopLoading()
+        unexpectedNavigation()
+    }
+
     internal fun pageFinished(finishedUrl: String?) {
-        if (finishedUrl != null && finishedUrl.startsWith(url)) { loaded = true; flushFacts() }
+        if (proven && finishedUrl != null && finishedUrl.startsWith(url)) { loaded = true; flushFacts() }
     }
 
     internal fun mainFrameError() {
+        unprove()
+        if (!blanked && !Taylor.stopped) {
+            main.removeCallbacksAndMessages(loadToken)
+            main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
+        }
+    }
+
+    /** A main-frame navigation the app didn't start (the page's own reload, a link): re-probe and load afresh. */
+    internal fun unexpectedNavigation() {
+        unprove()
+        if (!blanked && !Taylor.stopped) startLoading()
+    }
+
+    /**
+     * Runs off the main thread (WebViewClient.shouldInterceptRequest). A main-frame request passes only if the app
+     * itself just started it after a proof; any other is answered with an empty 403 before a byte loads.
+     */
+    internal fun interceptMainFrame(requestUrl: Uri?): WebResourceResponse? {
+        if (!isOwnPage(requestUrl)) return empty403()
+        if (allowNextMainFrame.getAndSet(false)) return null
+        main.post { unexpectedNavigation() }
+        return empty403()
+    }
+
+    /** A proven media request is re-proven first; the request waits for the answer (FIX4 M1). */
+    internal fun permissionRequested(request: PermissionRequest) {
+        if (!proven) { request.deny(); return }
+        val gen = docGen
+        probe { found ->
+            if (found != Probe.PROVEN) { request.deny(); hardStop(); return@probe }
+            if (gen != docGen || !proven) { request.deny(); return@probe }
+            val res = request.resources.toSet()
+            val ask = MediaGate.Ask(PermissionRequest.RESOURCE_AUDIO_CAPTURE in res, PermissionRequest.RESOURCE_VIDEO_CAPTURE in res)
+            val ok = MediaGate.allowed(ask, isOwnPage(request.origin), Taylor.stopped, true, Taylor.host.paired,
+                Taylor.gate.current(), Taylor.mediaOkThisProcess)
+            val grant = listOfNotNull(
+                PermissionRequest.RESOURCE_AUDIO_CAPTURE.takeIf { ok.audio },
+                PermissionRequest.RESOURCE_VIDEO_CAPTURE.takeIf { ok.video })
+            if (grant.isNotEmpty()) request.grant(grant.toTypedArray()) else request.deny()
+        }
+    }
+
+    /** While a proven page is up: the keep-alive link, and a fresh proof every [REPROVE_MS]. */
+    private fun startWatch() {
+        stopWatch()
+        val gen = docGen
+        link = runCatching { keepAlive { main.post { if (proven && gen == docGen) hardStop() } } }.getOrNull()
+        if (link == null) { hardStop(); return }
+        scheduleReprove(gen)
+    }
+
+    private fun scheduleReprove(gen: Int) {
+        main.postAtTime({
+            if (proven && gen == docGen) probe { found ->
+                if (proven && gen == docGen) { if (found != Probe.PROVEN) hardStop() else scheduleReprove(gen) }
+            }
+        }, watchToken, SystemClock.uptimeMillis() + REPROVE_MS)
+    }
+
+    private fun stopWatch() {
+        main.removeCallbacksAndMessages(watchToken)
+        runCatching { link?.close() }
+        link = null
+    }
+
+    /** The document stops counting as proven: no bridge, no watch, no facts, no media. */
+    private fun unprove() {
+        proven = false
         loaded = false
-        if (!blanked && !Taylor.stopped) main.postAtTime({ startLoading() }, loadToken, android.os.SystemClock.uptimeMillis() + waitMs)
+        expectProvenStart = false
+        allowNextMainFrame.set(false)
+        stopWatch()
+        view?.let { StopBridge.remove(it) }
+        bridged = false
     }
 
     /** Review S12: a dead renderer must not take his service, hands and Stop tile with it. */
     fun rendererGone(): Boolean {
         val box = container
         val who = holder
+        unprove()
         view?.let { (it.parent as? ViewGroup)?.removeView(it); runCatching { it.destroy() } }
         view = null
-        loaded = false
-        proven = false
-        bridged = false
         probing = false
         rebuilds++
         DeviceChecks.note(appContext, "page.rendererGone", "rebuilt (${rebuilds})")
@@ -212,22 +344,22 @@ class PageHost(
     fun destroy() {
         main.removeCallbacksAndMessages(loadToken)
         main.removeCallbacksAndMessages(stopToken)
+        unprove()
         view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         view = null
         container = null
         holder = null
-        loaded = false
     }
 
     /**
      * The page's own Stop reaches the app here (review S19, FIX2 5): a web message listener named TaylorAndroid,
-     * offered only to his own origin and acted on only from the top frame, and only for the exact message "stop".
-     * The page calls `TaylorAndroid.postMessage('stop')`.
+     * offered only to his own origin, installed only for a proven document, acted on only from the top frame, and
+     * only for the exact message "stop". The page calls `TaylorAndroid.postMessage('stop')`.
      */
     object StopBridge {
         const val NAME = "TaylorAndroid"
         const val MESSAGE = "stop"
-        val ORIGINS = setOf("http://127.0.0.1:8765", "http://localhost:8765")
+        val ORIGINS = setOf("http://127.0.0.1:8765")
 
         fun accept(message: String?, origin: Uri?, isMainFrame: Boolean): Boolean =
             isMainFrame && message == MESSAGE && isOwnPage(origin)
@@ -257,14 +389,21 @@ class PageHost(
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configure(v: WebView) {
+        SwBlock.installOnce()
         v.settings.javaScriptEnabled = true
         v.settings.domStorageEnabled = true
         v.settings.mediaPlaybackRequiresUserGesture = false
         v.settings.allowFileAccess = false
         v.settings.allowContentAccess = false
         v.webViewClient = object : WebViewClient() {
-            // His page only: anything else opens outside the app (his browser is the other app).
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !isOwnPage(request.url)
+            // A page-initiated main-frame navigation never goes through: the app proves serve.py and loads afresh.
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                if (request.isForMainFrame) { if (isOwnPage(request.url)) unexpectedNavigation(); return true }
+                return !isOwnPage(request.url)
+            }
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
+                if (request.isForMainFrame) interceptMainFrame(request.url) else null
+            override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) = pageStarted(u)
             override fun onPageFinished(view: WebView, u: String?) = pageFinished(u)
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                 if (request.isForMainFrame && isOwnPage(request.url)) mainFrameError()
@@ -272,19 +411,10 @@ class PageHost(
             override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail) = rendererGone()
         }
         v.webChromeClient = object : WebChromeClient() {
-            override fun onPermissionRequest(request: PermissionRequest) {
-                val res = request.resources.toSet()
-                val ask = MediaGate.Ask(PermissionRequest.RESOURCE_AUDIO_CAPTURE in res, PermissionRequest.RESOURCE_VIDEO_CAPTURE in res)
-                val ok = MediaGate.allowed(ask, isOwnPage(request.origin), Taylor.stopped, proven, Taylor.host.paired,
-                    Taylor.gate.current(), Taylor.mediaOkThisProcess)
-                val grant = listOfNotNull(
-                    PermissionRequest.RESOURCE_AUDIO_CAPTURE.takeIf { ok.audio },
-                    PermissionRequest.RESOURCE_VIDEO_CAPTURE.takeIf { ok.video })
-                if (grant.isNotEmpty()) request.grant(grant.toTypedArray()) else request.deny()
-            }
+            override fun onPermissionRequest(request: PermissionRequest) = permissionRequested(request)
             override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 val chooser = fileChooser
-                if (chooser == null || !chooser(cb, p.createIntent())) cb.onReceiveValue(null)
+                if (chooser == null || !proven || !chooser(cb, p.createIntent())) cb.onReceiveValue(null)
                 return true
             }
         }
@@ -292,11 +422,16 @@ class PageHost(
 
     companion object {
         const val PAGE_URL = "http://127.0.0.1:8765/"
+        const val ALIVE_URL = "http://127.0.0.1:8765/api/native/alive"
         const val BLANK = "about:blank"
         const val STOP_CONFIRM_MS = 200L
         const val FIRST_WAIT_MS = 1_000L
         const val MAX_WAIT_MS = 30_000L
-        private val OWN_HOSTS = setOf("127.0.0.1", "localhost")
+        const val REPROVE_MS = 10_000L
+        /** No byte from the keep-alive link for this long counts as a dead serve.py. */
+        const val ALIVE_SILENCE_MS = 1_500
+        /** serve.py binds 127.0.0.1 only; "localhost" may resolve to [::1], where any app can listen (FIX4 S1). */
+        private val OWN_HOSTS = setOf("127.0.0.1")
 
         /**
          * Set by his app's activity while it shows (review S14: "Restore papers" and other file inputs). Returns
@@ -307,12 +442,33 @@ class PageHost(
         fun isOwnPage(uri: Uri?): Boolean =
             uri != null && uri.scheme == "http" && uri.host in OWN_HOSTS && uri.port == 8765
 
+        fun empty403() = WebResourceResponse("text/plain", "utf-8", 403, "Forbidden", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+
         private fun probeLink(done: (Probe) -> Unit) {
             val main = Handler(Looper.getMainLooper())
             Thread {
                 val found = runCatching { Taylor.link().probe() }.getOrDefault(Probe.DOWN)
                 main.post { done(found) }
             }.start()
+        }
+
+        /**
+         * The keep-alive link (request app__serve.py.md 8): GET /api/native/alive stays open and serve.py writes a
+         * byte at least every 500 ms. End of stream, an error, or [ALIVE_SILENCE_MS] without a byte calls [onDead].
+         */
+        private fun keepAliveLink(onDead: () -> Unit): AutoCloseable {
+            val closed = AtomicBoolean(false)
+            var conn: HttpURLConnection? = null
+            Thread {
+                try {
+                    val c = URL(ALIVE_URL).openConnection() as HttpURLConnection
+                    conn = c
+                    c.connectTimeout = ALIVE_SILENCE_MS; c.readTimeout = ALIVE_SILENCE_MS
+                    c.inputStream.use { s -> while (!closed.get() && s.read() >= 0) { /* a heartbeat */ } }
+                } catch (_: Exception) { }
+                if (!closed.get()) onDead()
+            }.start()
+            return AutoCloseable { closed.set(true); runCatching { conn?.disconnect() } }
         }
     }
 }

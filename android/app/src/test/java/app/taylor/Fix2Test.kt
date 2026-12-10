@@ -35,13 +35,14 @@ import java.time.Duration
 class Fix2Test {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
-    private fun host() = PageHost(ctx, make = { WebView(it) }, probe = { it(app.taylor.page.Probe.PROVEN) })
+    private fun host() = PageHost(ctx, make = { WebView(it) }, probe = { it(app.taylor.page.Probe.PROVEN) }, keepAlive = NO_KEEPALIVE)
 
     @Before fun clean() {
+        Taylor.pageFactory = provenPageFactory()
         Taylor.stopped = false; Taylor.mediaOkThisProcess = false; Taylor.host = HostChannel.Unpaired
         Taylor.gate.update(GateInputs.SAFE); Taylor.dropPage()
     }
-    @After fun after() = clean()
+    @After fun after() { clean(); Taylor.pageFactory = { PageHost(it) } }
 
     /** 1: an exported door started by another app never lifts a Stop; the owner's own button does. */
     @Test fun onlyTheOwnerLiftsAStop() {
@@ -96,7 +97,7 @@ class Fix2Test {
         assertEquals(none, MediaGate.allowed(both, true, false, true, false, GateInputs(paused = true), true))
         assertEquals(none, MediaGate.allowed(both, true, false, true, true, GateInputs(paused = true, ears = true, eyes = true), false))
         val h = Taylor.ensurePage(ctx)
-        h.webView(); h.pageFinished(PageHost.PAGE_URL)
+        h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         Taylor.pause("tile")
         idle(PageHost.STOP_CONFIRM_MS)
         assertTrue(h.blanked)
@@ -113,7 +114,7 @@ class Fix2Test {
         assertFalse(PageHost.StopBridge.accept(null, own, true))
         PageHost.StopBridge.onMessage("stop", own, false); idle(0)
         assertFalse(Taylor.stopped)
-        assertEquals(setOf("http://127.0.0.1:8765", "http://localhost:8765"), PageHost.StopBridge.ORIGINS)
+        assertEquals(setOf("http://127.0.0.1:8765"), PageHost.StopBridge.ORIGINS)
         assertTrue(PageBridge.MEDIA_ENDED.contains("n.mediaEnded()===true"))
         assertTrue(PageBridge.MEDIA_ENDED.endsWith("return 'live';})();"))
         // no JS interface on any frame any more
@@ -123,7 +124,7 @@ class Fix2Test {
     /** 6: an owner call-up within the confirm window cancels the pending unload; nothing reloads while stopped. */
     @Test fun callUpCancelsThePendingUnloadAndStoppedNeverAutoReloads() {
         val h = Taylor.ensurePage(ctx)
-        h.webView(); h.pageFinished(PageHost.PAGE_URL)
+        h.webView(); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         h.stopMedia("tile")
         idle(PageHost.STOP_CONFIRM_MS / 2)
         Taylor.ownerCallUp(ctx)

@@ -42,6 +42,10 @@ T.native = {
   Without `true` within 200 ms, the app unloads the page (`about:blank`), so `stopped` must stop the tracks
   synchronously.
 - `window`: layout only. In `'session'` the page uses its compact layout; nothing is added to his facts.
+- **Reloads (FIX4 M1).** Inside his app, the page's own `location.reload()` (for example `takeBack()` when rehydrate
+  throws) is refused and replaced by a fresh proven load the app starts itself. The page needs no change for this. It
+  just must not depend on a reload keeping in-memory state, and it must never register a Service Worker (the app
+  blocks them).
 - **The page's own Stop reaches the app (review S19, FIX2 5).** The page's Stop button (and every other page-side Stop
   path) also calls `window.TaylorAndroid && window.TaylorAndroid.postMessage('stop')`, after its own stop.
   - `TaylorAndroid` is a web message listener the app offers only to its own origin. The app acts only on the exact

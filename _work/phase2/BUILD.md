@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,857,643 bytes | `86d1f5b64f3106abc40f01a2c4274b80b822ebd24a41069755b8d15e9d81182a` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,336,018 bytes | `edfbf5e7b3797bd7724c27aee4fa338c2bb84e248c7475d97b0b2b8d4ab9a40a` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,871,103 bytes | `67da64c6db53962b1381c4f78b705fc6ddaa34765b7aba0c4ec524b27e658ccd` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,355,534 bytes | `906671ae9f0d2d1da1ecbbac1d9246adf145027badafd12b152c397970641500` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -109,12 +109,34 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 | Item | What changed | Test |
 |---|---|---|
-| N1 (medium) A squatter on 127.0.0.1:8765 | `page/LinkProof` and `page/ServeLink`. **Pairing:** Setup's **Pair this app** takes the six words from `python serve.py --pair-app`. The server must prove it knows them first (a tag over the app's fresh nonce). Only then does the app send its own tag. Both keep a link key that never crosses the wire, and the words are stretched with PBKDF2 (200 000 rounds). **Proof:** before every load the app sends a fresh 32-byte challenge, and only a correct HMAC counts as up. Anything else that answers, a 200 included, is "not proven". **Unproven:** no load, no media (the owner's OK no longer applies), facts stay queued, no Stop bridge. The owner may still choose, per process, to *see* his page unproven, with none of those. serve.py's half is request 8, with the reference code and test vectors | `Fix3Test`: the vectors match the Python reference; pair then prove; a squatter answering 200 (empty, `{}`, a zero proof, HTML, a replayed proof) is never proven; pairing with a squatter or the wrong words never sends the app's tag; no media for an unproven page even with the owner's OK; end to end, a squatter's page gets no load, then (owner's choice) no media, no facts, no bridge. Mutations of the probe, `MediaGate` and the facts guard were each caught |
+| N1 (medium) A squatter on 127.0.0.1:8765 (the unproven view described here was dropped in FIX4 M2) | `page/LinkProof` and `page/ServeLink`. **Pairing:** Setup's **Pair this app** takes the six words from `python serve.py --pair-app`. The server must prove it knows them first (a tag over the app's fresh nonce). Only then does the app send its own tag. Both keep a link key that never crosses the wire, and the words are stretched with PBKDF2 (200 000 rounds). **Proof:** before every load the app sends a fresh 32-byte challenge, and only a correct HMAC counts as up. Anything else that answers, a 200 included, is "not proven". **Unproven:** no load, no media (the owner's OK no longer applies), facts stay queued, no Stop bridge. The owner may still choose, per process, to *see* his page unproven, with none of those. serve.py's half is request 8, with the reference code and test vectors | `Fix3Test`: the vectors match the Python reference; pair then prove; a squatter answering 200 (empty, `{}`, a zero proof, HTML, a replayed proof) is never proven; pairing with a squatter or the wrong words never sends the app's tag; no media for an unproven page even with the owner's OK; end to end, a squatter's page gets no load, then (owner's choice) no media, no facts, no bridge. Mutations of the probe, `MediaGate` and the facts guard were each caught |
 | N2 (low) Pause told apart | New `paused(source)` hook. Pause sends it, not `stopped`, then asks `mediaEnded()` the same way. A pause that had to unload the page leaves it blank after the server unpauses, until an owner touch. **This is intended:** an unloaded page is one the app couldn't confirm quiet, so only the owner brings it back | `pauseIsToldApartFromStop` |
 | N3 (low) Keyboard id spellings | `ImeSwap.canon` gives one spelling for both forms (`pkg/.Cls` = `pkg/pkg.Cls`), the same as `ComponentName.unflattenFromString(...).flattenToString()`, and every comparison uses it | `keyboardIdsMatchInEitherSpelling` (checked against `ComponentName`) |
 | N4 (info) | Open point 11 | none |
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
+
+### What the fourth review round changed (FIX4 on `3e39f14`)
+
+| Item | What changed | Test |
+|---|---|---|
+| M1 The page held to the proof after the load | "Proven" now belongs to one document (`PageHost.docGen`). Only the app's own load after a proof counts, and only once: the next main-frame request passes (`shouldInterceptRequest`) and the next main-frame start is proven. Any other main-frame request (his page's own `location.reload()`, a link, `location.href`) gets an empty 403 before a byte loads; the app proves serve.py again and loads afresh. Every other main-frame start clears "proven", removes the Stop bridge and stops the watch. Each media grant and each fact is re-proven first; the request waits for the answer. While a proven page is up, the keep-alive link (`GET /api/native/alive`, request 8) notices a dead serve.py within 1.5 s, and the proof is asked again every 10 s. Anything but PROVEN unloads the page | `Fix4Test`: `aPageReloadAfterTheProofFailsGetsNothing` (the lead's scenario: proven, the probe flips to UNPROVEN, the page reloads itself: 403, not proven, permission denied, facts queued, no bridge, no load until serve.py proves again, then one load); `pageInitiatedNavigationIsCancelledAndReproven`; `onlyTheAppsOwnProvenLoadIsProven`; `everyMainFrameStartResetsTheProof`; `grantIsReprovenFirst`; `factIsReprovenFirst`; `aDeadServeIsNoticedByTheKeepAlive`; `reproofEveryTenSeconds` |
+| M2 No unproven view | It is gone (`showUnproven` doesn't exist). Unpaired or unproven, nothing loads, and his app shows its own screen: "pair this app", "he's stopped", or "waiting for his serve.py to prove itself". Service Workers are blocked (`page/SwBlock`: `setBlockNetworkLoads(true)`, no file or content access, and an empty 403 for anything a worker would fetch) | `serviceWorkersAreBlocked`, `noUnprovenViewAndNoLocalhost`, `Fix3Test.aSquatterGetsNoPageNoMediaNoFactsNoBridge` (nothing loads, ever) |
+| S1 127.0.0.1 only | His own page is `http://127.0.0.1:8765` and nothing else; the bridge's origins match. His page uses no `localhost` URLs (checked in `app/js` and `index.html`) | `noUnprovenViewAndNoLocalhost` |
+| S2 Hooks only into the proven document | `PageHost.run` (window, stopped, paused) calls the page only while it is proven. Only the `mediaEnded()` question goes to any page. A Stop of an unproven page unloads it | `hooksOnlyIntoTheProvenDocument` |
+| S3 Constant-time compare | A source rule: `LinkProof.same` uses `MessageDigest.isEqual` and no `==` | `RulesTest.proofCompareIsConstantTime` |
+| S4 The pairing limits | Request 8: at most 4 pending `(a, s)`, 10 `start`s a minute, and a failed `finish` costs a try only for an `(a, s)` from a `start` on the same connection | Request 8's tests |
+| Nit: "pause" reserved | `Taylor.stop("pause")` is sent as `stop-pause`: a Stop, never read as a pause | `aStopNamedPauseIsAStop` |
+| Nit: open points | Now in order | none |
+
+**The mutations the lead asked for were each caught by the suite**, every one run against the whole suite with the
+code restored after:
+- dropping the `onPageStarted` reset (alone, and every navigation reset);
+- letting a page reload through without a probe;
+- dropping the re-proof before a grant;
+- allowing `localhost`;
+- unblocking Service Workers;
+- `==` in `LinkProof.same`.
 
 ### How each plan item is met
 
@@ -260,17 +282,18 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **89 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **102 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
   | `AssistGateTest` | 12 | Every 4.1 and 4.2 row, the lock screen, decisions 4 and 9, and the facts' wording |
   | `HandsGateTest` | 8 | The idle filter, reads, gestures, pictures, `TargetAppGuard`, the empty-filter refusal, the global-action table |
   | `GateParserTest` | 7 | Robolectric |
-  | `RulesTest` | 9 | Source rules (one filter setter, window reads only through the gate (S11), the recognizer touches nothing of his (FIX2 11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
+  | `RulesTest` | 10 | Source rules (one filter setter, a constant-time proof compare (FIX4 S3), window reads only through the gate (S11), the recognizer touches nothing of his (FIX2 11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix4Test` | 12 | Robolectric: one or more per FIX4 item (see the FIX4 table) |
   | `Fix3ServiceTest` | 5 | Robolectric: FIX3 N5, the page never outlives both its window and the service |
   | `Fix3Test` | 8 | Robolectric: one or more per FIX3 note (see the FIX3 table) |
   | `Fix2Test` | 8 | Robolectric: one or more per FIX2 item (see the FIX2 table) |
@@ -303,7 +326,7 @@ Install first.
 |---|---|---|---|
 | 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
 | 0p | **Pair first.** This needs serve.py's half (request 8) on the phone. In Termux run `python serve.py --pair-app`. In Setup tap **Open: Pair this app** and type the six words. Then try once with a wrong word | The right words: "Paired", and his page loads. A wrong word: "didn't prove it knows those words", and nothing is paired | Yes or no |
-| 0b | Tap **His page**. Then stop serve.py, start it again, and wait | His page shows once serve.py proves itself. With serve.py down it waits (no error page stuck), then loads by itself. **Before request 8 is on the phone:** it never loads by itself. Setup's **Show his page before pairing** shows it with no mic, camera, facts or Stop bridge, which is enough for checks 0b, 0e and 10. Checks 0d, 5 and 9 need the pairing | Yes or no |
+| 0b | Tap **His page**. Then stop serve.py in Termux, watch his app, start serve.py again, and wait | His page shows once serve.py proves itself. When serve.py stops, his page goes within about 2 seconds and his app says "waiting for his serve.py". When serve.py is back, his page loads by itself. **All the checks after 0p need request 8 on the phone** (Phase 2 installs after the hands lane's serve.py work carries it) | Yes or no, and roughly how long the page took to go |
 | 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |
 | 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top. Then close and reopen the app, and tap **He's stopped. Bring him back** | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening alone leaves him stopped; the button brings his page back | Yes or no |
 | 0e | In his page, use **Restore papers** (or any file input) | Android's file picker opens. Cancelling leaves the page working | Yes or no |
@@ -366,11 +389,11 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
    - His own window stays shut.
    - His page doesn't load at all, after a Stop or after a restart with the Stop still set. It stays blank until that
      touch.
+10. **Not built yet, by plan:** "Add an app" for His apps, which reads `PackageManager` and sends labels. It needs
+    the paired channel, so it comes with slice 2.
 11. **"Bring him back" and other apps (FIX3 N4).** It is a normal button. Another app's accessibility service, if the
     owner has switched one on, could press it and lift a Stop. His own hands can't: `app.taylor` is never his.
     Android's accessibility grant is the owner's, so this is noted, not coded around.
 12. **The link key** lives in the app's private prefs (`link`), like the Stop mark. Wrapping it with the Android
     Keystore would protect it from a rooted phone's file reads. That's a later hardening, not needed for a squatter
     on the port.
-10. **Not built yet, by plan:** "Add an app" for His apps, which reads `PackageManager` and sends labels. It needs
-    the paired channel, so it comes with slice 2.

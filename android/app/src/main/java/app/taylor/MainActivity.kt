@@ -33,6 +33,7 @@ class MainActivity : Activity() {
     private lateinit var setupScroll: ScrollView
     private lateinit var warning: TextView
     private lateinit var back: Button
+    private lateinit var status: TextView
     private lateinit var grants: GrantReader
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
 
@@ -50,6 +51,9 @@ class MainActivity : Activity() {
         root.addView(back)
         warning = text(getString(R.string.notif_off_warning), 14f).apply { setTextColor(Color.rgb(255, 196, 0)) }
         root.addView(warning)
+        // His app's own screen while his page isn't the proven one (FIX4 M2): never a page from an unproven server.
+        status = text("", 16f).apply { setPadding(24, 24, 24, 24) }
+        root.addView(status)
         pageBox = FrameLayout(this)
         root.addView(pageBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setup = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 16, 24, 16) }
@@ -89,7 +93,25 @@ class MainActivity : Activity() {
         if (pageBox.isVisible) attachPage()
     }
 
-    private fun attachPage() = Taylor.ensurePage(this).attach(pageBox, "app")
+    private fun attachPage() {
+        val p = Taylor.ensurePage(this)
+        p.onState = { runOnUiThread { showStatus() } }
+        p.attach(pageBox, "app")
+        showStatus()
+    }
+
+    /** What his app says while his page isn't showing: unpaired, stopped, or waiting for serve.py's proof. */
+    private fun showStatus() {
+        val p = Taylor.page
+        val msg = when {
+            !Taylor.link().paired -> getString(R.string.status_unpaired)
+            Taylor.stopped || p?.blanked == true -> getString(R.string.status_stopped)
+            p?.proven == true -> null
+            else -> getString(R.string.status_waiting)
+        }
+        status.text = msg ?: ""
+        status.isVisible = msg != null && pageBox.isVisible
+    }
 
     private fun showPage() {
         setupScroll.visibility = View.GONE
@@ -138,9 +160,6 @@ class MainActivity : Activity() {
         setup.addView(text(getString(R.string.media_title), 18f))
         setup.addView(text(getString(if (Taylor.mediaOkThisProcess) R.string.media_on else R.string.media_how), 14f))
         if (!Taylor.mediaOkThisProcess && !Taylor.host.paired) setup.addView(button(getString(R.string.media_allow)) { askMedia() })
-        if (!Taylor.link().paired && !Taylor.showUnprovenThisProcess) setup.addView(button(getString(R.string.unproven_show)) {
-            Taylor.showUnprovenThisProcess = true; Taylor.ensurePage(this).startLoading(); fillSetup()
-        })
 
         setup.addView(text(getString(R.string.checks_title), 18f))
         setup.addView(button(getString(R.string.check_cover)) { HandsService.instance?.coverTest(5000) ?: note(getString(R.string.hands_first)) })

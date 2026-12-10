@@ -180,9 +180,20 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
 | `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | `{"s": "<64 hex, fresh>", "serverTag": HMAC(P, "server\|a\|s")}`; keeps `(a, s)` for 2 minutes |
 | `POST /api/native/pair/finish` | `{"a", "s", "appTag"}` | Checks `appTag == HMAC(P, "app\|s\|a")` (constant time) for the kept `(a, s)`. Then stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), uses up the code, and answers `{"ok": true}`. Otherwise `{"ok": false}`, one try used |
 | `GET /api/native/prove?c=<64 hex>` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}`; `{}` when no app is paired |
+| `GET /api/native/alive` | | The keep-alive link (FIX4 M1). It stays open and writes one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. The app opens it while a proven page is up. A closed link, or 1.5 s without a byte, unloads the page at once. Threaded, so it never blocks other requests; at most 4 open at once (a 5th gets 429) |
 
 `P = PBKDF2-HMAC-SHA256(norm(code), b"taylor-app-link-v1", 200000, 32)`. All HMACs are SHA-256, hex, lower case.
 
+- **Limits on `start` (FIX4 S4).** `start` costs nothing and asks nothing of the caller, so any local app can call it:
+  - At most 4 `(a, s)` pairs are pending at once, each kept 2 minutes. A 5th `start` drops the oldest.
+  - At most 10 `start`s a minute; more get 429 until the minute is up.
+  - **A failed `finish` counts against the code's 5 tries only if its `(a, s)` came from a `start` on the same TCP
+    connection.** The app sends `start` and `finish` on one keep-alive connection: `Connection: keep-alive`,
+    HTTP/1.1, and serve.py's handler must keep the connection, with `protocol_version = 'HTTP/1.1'` on the pairing
+    routes.
+  - A `finish` whose `(a, s)` isn't pending, or came from another connection, is refused with `{"ok": false}` and
+    costs no try. So another app guessing `appTag`s can't use up the owner's code.
+  - Every refusal is a constant-time compare and answers in the same shape.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
   gets only the app's nonce, can't make the tag, and the app stops there.
 - `K` never crosses the wire. The words are stretched, so a captured `serverTag` doesn't make guessing cheap.
@@ -224,6 +235,9 @@ Test vectors:
 
 - The vectors above.
 - A full start/finish then prove round trip.
+- 5 pending `start`s keep only 4. The 11th `start` in a minute gets 429.
+- A `finish` from another connection, with a guessed `appTag`, costs no try.
+- `alive` writes a byte within 500 ms, keeps writing, and stops when the client closes. A 5th open `alive` gets 429.
 - A wrong `appTag` uses a try, and 5 use up the code.
 - An expired code refuses `start`.
 - `finish` with an `(a, s)` that `start` didn't issue is refused.
@@ -236,5 +250,12 @@ Test vectors:
 - Pairing step in his app's Setup: type the six words. The app sends its tag only after the server's tag checks out.
 - Before every load, the app sends a fresh challenge. Only a correct proof counts as up. Anything else that answers
   (a 200 included) is "not proven".
-- Not proven: no load. On the owner's per-process choice, the page loads unproven, with no mic or camera (the owner's
-  OK doesn't apply), no facts and no Stop bridge.
+- Not proven: nothing loads at all (FIX4 M2: there is no unproven view). His app shows its own screen: "pair this
+  app" or "waiting for his serve.py to prove itself".
+- After the load, the page is held to the proof (FIX4 M1):
+  - Any main-frame request the app didn't start itself is refused with an empty 403 before a byte loads, and the app
+    proves serve.py again and loads afresh. This covers his page's own `location.reload()` (main.js `takeBack()`
+    and the others), a link and `location.href`.
+  - Each media grant and each fact is re-proven first.
+  - While the page is up, the app holds `alive` open and asks `prove` every 10 s. Anything else unloads the page.
+- Service Workers are blocked in the app. His page registers none and must not start to.
