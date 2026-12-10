@@ -19,7 +19,6 @@ _ROOT = tempfile.mkdtemp(prefix='w0b_tests_')
 atexit.register(shutil.rmtree, _ROOT, ignore_errors=True)
 _BUILT = {}
 
-FAST = dict(step_deg=15.0)
 
 
 def figure(fault=None):
@@ -38,9 +37,13 @@ def context(fault=None, **settings):
     lim = load_limits(os.path.join(d, 'limits.json'))
     dp = os.path.join(d, 'drives.json')
     dm = load_drive_map(dp) if os.path.exists(dp) else None
-    st = dict(FAST)
-    st.update(settings)
-    return Context(rig, lim, dm, Settings(**st))
+    hooks = settings.pop('hooks', 'auto')
+    return Context(rig, lim, dm, Settings(**settings), 'auto', hooks)  # default settings unless a test overrides
+
+
+def limits_doc(fault=None):
+    with open(os.path.join(figure(fault), 'limits.json')) as f:
+        return json.load(f)
 
 
 def args(fault=None, *extra):

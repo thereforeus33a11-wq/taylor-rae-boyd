@@ -32,7 +32,8 @@ BG = (236, 236, 240)
 GRID = 8  # lattice step of blended pieces
 
 FAULTS = ('gap_elbow', 'tear_elbow', 'hidden_visible', 'no_zswitch', 'unreachable_switch', 'narrow_band',
-          'poke_tube', 'sink_pants', 'recomp_uv', 'atlas_budget', 'missing_hidden', 'pose_through_hip')
+          'poke_tube', 'sink_pants', 'recomp_uv', 'atlas_budget', 'missing_hidden', 'library_clamp',
+          'late_switch', 'double_variant', 'library_only', 'late_gap', 'tiny_hysteresis')
 
 # ---------------------------------------------------------------- skeleton (SCHEMA.md §2 names)
 
@@ -168,7 +169,8 @@ def bbox_of(rgba, x0, y0):
 # ---------------------------------------------------------------- the figure
 
 def figure(fault=None):
-    """Piece specs: id, kind, bone, z, shape, colour, joints for skin blending, extras."""
+    """Piece specs: id, kind, bone, z, shape, colour, joints for skin blending, extras. Ids follow W0a's scheme:
+    `skin.<part>` for body paint, `<garment>.<part>` for clothes (ids are unique across bones, garments and pieces)."""
     B = {n: np.array(xy, float) for n, _, xy in bone_list()}
     SKIN = (214, 170, 150)
     SKIN2 = (204, 160, 142)
@@ -179,76 +181,94 @@ def figure(fault=None):
         d.update(kw)
         P.append(d)
 
-    add('pelvis', 'skin', 'pelvis', 400, ellipse(210, 410, 70, 42), SKIN, joints=['lumbar'])
-    add('torsoLower', 'skin', 'lumbar', 440, ellipse(210, 330, 42, 48), SKIN2, joints=['lumbar', 'chest'])
-    add('torsoUpper', 'skin', 'chest', 450, ellipse(210, 236, 46, 66), SKIN, joints=['chest'])
-    add('neck', 'skin', 'neckLow', 530, capsule(B['neckLow'] + (0, 8), B['head'] - (0, 6), 14), SKIN2, rigid=True)
-    add('head', 'skin', 'head', 540, ellipse(210, 112, 36, 42), SKIN, rigid=True)
+    def sw(channel, at, z, why, h=2.0, below=False):
+        d = {'channel': channel, 'at': at, 'hysteresis': h, 'z': z, 'why': why}
+        if below:
+            d['dir'] = 'below'
+        return d
+
+    add('skin.pelvis', 'skin', 'pelvis', 400, ellipse(210, 410, 70, 42), SKIN, joints=['lumbar'])
+    add('skin.torsoLower', 'skin', 'lumbar', 440, ellipse(210, 330, 42, 48), SKIN2, joints=['lumbar', 'chest'])
+    add('skin.torsoUpper', 'skin', 'chest', 450, ellipse(210, 236, 46, 66), SKIN, joints=['chest'])
+    add('skin.neck', 'skin', 'neckLow', 530, capsule(B['neckLow'] + (0, 8), B['head'] - (0, 6), 14), SKIN2, rigid=True)
+    add('skin.head', 'skin', 'head', 540, ellipse(210, 112, 36, 42), SKIN, rigid=True)
+    # the mouth interior: hidden paint drawn over the head but clipped to the mouth stencil (the region between the
+    # inner lip lines), so with the lips closed it shows nothing
+    add('skin.mouthInside', 'hidden', 'head', 545, ellipse(210, 138, 10, 5), (90, 30, 40), rigid=True, clip={'stencil': 'mouth'})
     for side, sx in (('R', -1), ('L', 1)):
         o = 0 if side == 'R' else 10
         ua, fa, hd = B['upperArm_' + side], B['forearm_' + side], B['hand_' + side]
         L5 = 5 if side == 'L' else 0
 
         def back(z, why, fault_off=False):
-            """The arm drawn behind the body whenever it ends up behind it: arm back, shoulders back, arched back."""
-            sw = [] if fault_off else [{'channel': 'shoulderFlex_' + side, 'at': -0.5, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
-                                        'why': 'arm back: ' + why}]
-            return sw + [{'channel': 'clavProt_' + side, 'at': -1.5, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
-                          'why': 'shoulders back: ' + why},
-                         {'channel': 'trunkFlex', 'at': -1, 'hysteresis': 0.5, 'z': z + L5, 'dir': 'below',
-                          'why': 'arched back: ' + why}]
+            """The arm drawn behind the body whenever it ends up behind it: arm back, shoulders back, arched back.
+            Fires 1.5 deg past the art (h 2): a hand 450 mm from the shoulder is 15 mm back after 2 deg."""
+            at = -10 if (fault == 'late_switch' and side == 'R') else 0.5
+            s0 = [] if fault_off else [sw('shoulderFlex_' + side, at, z + L5, 'arm back: ' + why, below=True)]
+            return s0 + [sw('clavProt_' + side, 0.5, z + L5, 'shoulders back: ' + why, below=True),
+                         sw('trunkFlex', 0.5, z + L5, 'arched back: ' + why, below=True)]
         nz = fault == 'no_zswitch' and side == 'R'
-        add('clavCap_' + side, 'skin', 'clav_' + side, 550 + o,
+        add('skin.clavCap_' + side, 'skin', 'clav_' + side, 550 + o,
             ellipse(ua[0] - sx * 2, ua[1] - 2, 17, 15) | capsule(B['clav_' + side], ua, 12), SKIN, rigid=True,
-            zSwitch=[{'channel': 'clavProt_' + side, 'at': -1.5, 'hysteresis': 0.5, 'z': 132 + L5, 'dir': 'below',
-                      'why': 'shoulders back: the cap goes behind the chest, over the arm'}])
+            zSwitch=[sw('clavProt_' + side, 0.5, 132 + L5, 'shoulders back: the cap goes behind the chest, over the arm', below=True)])
         caps_u = (True, True)
         caps_f = (True, True)
         if fault == 'gap_elbow' and side == 'R':
             caps_u = (True, False)
             caps_f = (False, True)
-        add('upperArm_' + side, 'skin', 'upperArm_' + side, 600 + o, capsule(ua, fa, 13, caps_u), SKIN,
+        add('skin.upperArm_' + side, 'skin', 'upperArm_' + side, 600 + o, capsule(ua, fa, 13, caps_u), SKIN,
             rigid=True, zSwitch=back(130, 'behind the body', nz))
-        add('forearm_' + side, 'skin', 'forearm_' + side, 620 + o, capsule(fa, hd, 11, caps_f), SKIN2,
+        add('skin.forearm_' + side, 'skin', 'forearm_' + side, 620 + o, capsule(fa, hd, 11, caps_f), SKIN2,
             rigid=True, tear=(fault == 'tear_elbow' and side == 'R'),
             zSwitch=back(120, 'behind the body, under the upper arm', nz))
         hand_shape = ellipse(hd[0] - sx * 1, hd[1] + 16, 11, 20)
-        add('hand_' + side, 'skin', 'hand_' + side, 640 + o, hand_shape, SKIN, rigid=True,
+        add('skin.hand_' + side, 'skin', 'hand_' + side, 640 + o, hand_shape, SKIN, rigid=True,
             zSwitch=back(110, 'behind the body, under the forearm', nz)
-            + [{'channel': 'wristFlex_' + side, 'at': 9, 'hysteresis': 2, 'z': 110 + L5,
-                'why': 'wrist bent toward the palm: the fingers go back, behind the hip and the forearm'}])
+            + [sw('wristFlex_' + side, 7, 110 + L5, 'wrist bent toward the palm: the fingers go back, behind the hip and the forearm',
+                  h=0.01 if (fault == 'tiny_hysteresis' and side == 'R') else 2.0)])
         # armpit: hidden paint on the torso side, under the upper arm at rest
         ar = (5, 10) if fault != 'hidden_visible' else (12, 14)
-        add('armpit_' + side, 'hidden', 'chest', 510 + o, ellipse(ua[0] + sx * 5, 202, ar[0], ar[1]), (190, 140, 125),
+        add('skin.armpit_' + side, 'hidden', 'chest', 510 + o, ellipse(ua[0] + sx * 5, 202, ar[0], ar[1]), (190, 140, 125),
             joints=[], empty=(fault == 'missing_hidden' and side == 'R'))
         th, sh, ft = B['thigh_' + side], B['shin_' + side], B['foot_' + side]
-        add('thigh_' + side, 'skin', 'thigh_' + side, 200 + o, capsule(th, sh, 30), SKIN, rigid=True,
-            zSwitch=[{'channel': 'hipFlex_' + side, 'at': 5, 'hysteresis': 2, 'z': 470 + o, 'why': 'knee lift: thigh over the pelvis'}]
-            + ([{'channel': 'hipFlex_L', 'at': -3, 'hysteresis': 2, 'z': 195, 'dir': 'below',
-                 'why': 'leg back: his left thigh goes behind his right'}] if side == 'L' else []))
-        add('shin_' + side, 'skin', 'shin_' + side, 160 + o, capsule(sh, ft, 20), SKIN2, rigid=True,
-            zSwitch=[{'channel': 'hipFlex_' + side, 'at': 5, 'hysteresis': 2, 'z': 468 + o, 'why': 'leg lifted: shin over the other leg'}])
-        add('foot_' + side, 'skin', 'foot_' + side, 140 + o, ellipse(ft[0] + sx * 4, ft[1] + 22, 16, 26), SKIN, rigid=True,
-            zSwitch=[{'channel': 'hipFlex_' + side, 'at': 10, 'hysteresis': 3, 'z': 469 + o,
-                      'why': 'leg lifted: the foot reaches past the ankle toward the viewer'}])
+        fwd = 20 if (fault == 'late_switch' and side == 'R') else 0  # fires at ±2: within 13 mm either side
+        add('skin.thigh_' + side, 'skin', 'thigh_' + side, 200 + o, capsule(th, sh, 30), SKIN, rigid=True,
+            zSwitch=[sw('hipFlex_' + side, fwd, 470 + o, 'knee lift: thigh over the pelvis and the other leg')]
+            + ([sw('hipFlex_L', 0, 195, 'leg back: his left thigh goes behind his right', below=True)] if side == 'L' else []))
+        add('skin.shin_' + side, 'skin', 'shin_' + side, 160 + o, capsule(sh, ft, 20), SKIN2, rigid=True,
+            zSwitch=[sw('hipFlex_' + side, 0, 468 + o, 'leg lifted: shin over the other leg')])
+        add('skin.foot_' + side, 'skin', 'foot_' + side, 140 + o, ellipse(ft[0] + sx * 4, ft[1] + 22, 16, 26), SKIN, rigid=True,
+            zSwitch=[sw('hipFlex_' + side, 10, 469 + o, 'leg lifted: the foot reaches past the ankle toward the viewer', h=3.0)])
     # palm states of his right hand (spec §4.5): edge-on and palm-forward variants replace the back-of-hand piece
     hd = B['hand_R']
-    add('handEdge_R', 'variant', 'hand_R', 645, ellipse(hd[0] + 1, hd[1] + 16, 7, 20), (196, 150, 134), rigid=True,
+    add('skin.handEdge_R', 'variant', 'hand_R', 645, ellipse(hd[0] + 1, hd[1] + 16, 7, 20), (196, 150, 134), rigid=True,
         variant='palmEdge_R')
-    add('handPalm_R', 'variant', 'hand_R', 646, ellipse(hd[0] + 1, hd[1] + 16, 11, 20), (226, 182, 168), rigid=True,
+    add('skin.handPalm_R', 'variant', 'hand_R', 646, ellipse(hd[0] + 1, hd[1] + 16, 11, 20), (226, 182, 168), rigid=True,
         variant='palmFront_R')
+    if fault == 'late_gap':
+        # a painted bent-arm variant past about 103 deg of elbow flexion, cut flat at the elbow (not painted past it):
+        # the gap opens only late in the range, where R0's armHip hook would have stopped a hooked sweep
+        ua, fa = B['upperArm_R'], B['forearm_R']
+        add('skin.upperArmBent_R', 'variant', 'upperArm_R', 601, capsule(ua, fa, 13, (True, False)), SKIN, rigid=True,
+            variant='elbowBent_R')
+        add('skin.forearmBent_R', 'variant', 'forearm_R', 621, capsule(fa, hd, 11, (False, True)), SKIN2, rigid=True,
+            variant='elbowBent_R')
+    # a pose variant (chosen by a library pose, never by an angle): his right fist
+    dy = 45 if fault == 'library_only' else 0
+    add('skin.fist_R', 'variant', 'hand_R', 647, ellipse(hd[0], hd[1] + 12 + dy, 12, 14), (200, 156, 140), rigid=True,
+        variant='fist_R')
 
     # garments ---------------------------------------------------------
     TUBE = (90, 96, 104)
     DEN = (88, 110, 140)
     torso = ellipse(210, 236, 48, 68) | ellipse(210, 330, 44, 50)
-    add('tube', 'outfit', 'chest', 460, torso & halfplane_y(214, 300), TUBE, joints=['chest'], garment='tube', state='down',
+    add('tube.down', 'outfit', 'chest', 460, torso & halfplane_y(214, 300), TUBE, joints=['chest'], garment='tube', state='down',
         rigid_to=('lumbar' if fault == 'poke_tube' else None))
-    add('tubeUp', 'outfit', 'chest', 465, torso & halfplane_y(204, 270), TUBE, joints=['chest'], garment='tube', state='up')
+    add('tube.up', 'outfit', 'chest', 465, torso & halfplane_y(204, 270), TUBE, joints=['chest'], garment='tube', state='up')
     waist = ellipse(210, 410, 73, 45) & halfplane_y(388, None)
     vcut = poly([(196, 386), (224, 386), (210, 428)])
-    add('pantsWaist', 'outfit', 'pelvis', 410, waist, DEN, joints=['lumbar'], garment='pants', state='fastened')
-    add('pantsWaistOpen', 'outfit', 'pelvis', 420, waist - vcut, DEN, joints=['lumbar'], garment='pants',
+    add('pants.waist', 'outfit', 'pelvis', 410, waist, DEN, joints=['lumbar'], garment='pants', state='fastened')
+    add('pants.waistOpen', 'outfit', 'pelvis', 420, waist - vcut, DEN, joints=['lumbar'], garment='pants',
         state='unfastened')
     for side, sx in (('R', -1), ('L', 1)):
         o = 0 if side == 'R' else 10
@@ -256,14 +276,12 @@ def figure(fault=None):
         legT = capsule(th, sh, 33)
         if side == 'R':
             legT = legT - ellipse(th[0] - 6, 480, 6, 10)  # rip window: skin shows through on purpose
-        zs = [] if (fault == 'sink_pants' and side == 'R') else \
-            [{'channel': 'hipFlex_' + side, 'at': 5, 'hysteresis': 2, 'z': 490 + o, 'why': 'leg over the waist with the thigh'}]
+        zs = [] if (fault == 'sink_pants' and side == 'R') else [sw('hipFlex_' + side, 0, 490 + o, 'leg over the waist with the thigh')]
         if side == 'L':
-            zs = zs + [{'channel': 'hipFlex_L', 'at': -3, 'hysteresis': 2, 'z': 255, 'dir': 'below',
-                        'why': 'leg back: behind his right pants leg'}]
-        add('pantsThigh_' + side, 'outfit', 'thigh_' + side, 260 + o, legT, DEN, rigid=True, garment='pants', zSwitch=zs)
-        add('pantsShin_' + side, 'outfit', 'shin_' + side, 180 + (o // 2), capsule(sh, ft + (0, -8), 23), DEN, rigid=True, garment='pants',
-            zSwitch=[{'channel': 'hipFlex_' + side, 'at': 5, 'hysteresis': 2, 'z': 488 + o, 'why': 'leg lifted, with the shin'}])
+            zs = zs + [sw('hipFlex_L', 0, 255, 'leg back: behind his right pants leg', below=True)]
+        add('pants.thigh_' + side, 'outfit', 'thigh_' + side, 260 + o, legT, DEN, rigid=True, garment='pants', zSwitch=zs)
+        add('pants.shin_' + side, 'outfit', 'shin_' + side, 180 + (o // 2), capsule(sh, ft + (0, -8), 23), DEN, rigid=True,
+            garment='pants', zSwitch=[sw('hipFlex_' + side, 0, 488 + o, 'leg lifted, with the shin')])
     return P, B
 
 
@@ -380,7 +398,7 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         gy = np.linspace(y0, y1, nr)
         V = np.array([(x, y) for y in gy for x in gx])
         UV = V - (x0, y0) + (px, py)
-        if fault == 'recomp_uv' and s['id'] == 'torsoUpper':
+        if fault == 'recomp_uv' and s['id'] == 'skin.torsoUpper':
             UV = UV + (1.0, 0.0)
             UV[:, 0] = np.clip(UV[:, 0], px, px + fw)
         tri = []
@@ -396,7 +414,7 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         if rigid_to:
             wts = [(rigid_to, None, 0.0)] * len(V)
         else:
-            wts = _blend_weights(V, s['bone'], s['joints'], B, rigid=s.get('rigid', False))
+            wts = _blend_weights(V, s['bone'], s['joints'], B, rigid=s.get('rigid', False), band=s.get('band', 12.0))
         if s.get('tear'):
             # a torn mesh: two cells in the middle of the forearm, 14-26 px below the elbow, are missing: a hole
             piv = B[s['bone']]
@@ -443,6 +461,8 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         }
         if s.get('zSwitch'):
             piece['zSwitch'] = s['zSwitch']
+        if s.get('clip'):
+            piece['clip'] = s['clip']
         if s['kind'] in ('hidden', 'variant'):
             piece['restVisible'] = False
         if s.get('garment'):
@@ -461,7 +481,8 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         if s['kind'] in ('skin', 'hidden'):
             pass
     # the nude base picture: the rest composite of every body piece (what a cut reproduces)
-    order = sorted([p for p in pieces if p['kind'] not in ('outfit', 'variant', 'map')], key=lambda p: p['z'])
+    # clipped pieces (the mouth interior) show nothing at rest: the lips are closed
+    order = sorted([p for p in pieces if p['kind'] not in ('outfit', 'variant', 'map') and not p.get('clip')], key=lambda p: p['z'])
     pg = {k: v for k, v in pages.items()}
     for p in order:
         page = pg[p['page'][2:]]
@@ -471,7 +492,9 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         a = t[..., 3:4]
         nude[fy:fy + h, fx:fx + w] = np.clip(np.round(np.round(t[..., :3] * 255) * a + nude[fy:fy + h, fx:fx + w] * (1 - a)), 0, 255)
     nude = nude.astype(np.uint8)
-    nude_path = os.path.join(out_dir, 'synth_nude.png')
+    os.makedirs(os.path.join(out_dir, 'bases'), exist_ok=True)
+    os.makedirs(os.path.join(out_dir, 'pages'), exist_ok=True)
+    nude_path = os.path.join(out_dir, 'bases', 'synth_nude.png')
     Image.fromarray(nude).save(nude_path)
     with open(nude_path, 'rb') as f:
         nude_md5 = hashlib.md5(f.read()).hexdigest()
@@ -480,7 +503,7 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
     page_docs = []
     n_extra = 6 if fault == 'atlas_budget' else 0
     for k, arr in list(pages.items()) + [(f'extra{i}', np.zeros((PAGE, PAGE, 4), np.uint8)) for i in range(n_extra)]:
-        fn = f'page_{k}.png'
+        fn = f'pages/page_{k}.png'
         path = os.path.join(out_dir, fn)
         if write_pages:
             Image.fromarray(arr).save(path, optimize=False, compress_level=1)
@@ -511,13 +534,20 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
                       'restLean': 0.0, 'length': round(L, 3)})
     variants = [
         {'id': 'palmEdge_R', 'channel': 'forearmSup_R', 'at': [-40, 30], 'hysteresis': 8, 'fadeMs': 80,
-         'pieces': ['handEdge_R'], 'replaces': ['hand_R']},
-        {'id': 'palmFront_R', 'channel': 'forearmSup_R', 'at': [30, 85] if fault != 'narrow_band' else [30, 44],
-         'hysteresis': 8, 'fadeMs': 80, 'pieces': ['handPalm_R'], 'replaces': ['hand_R']},
+         'pieces': ['skin.handEdge_R'], 'replaces': ['skin.hand_R']},
+        {'id': 'palmFront_R', 'channel': 'forearmSup_R',
+         'at': {'narrow_band': [30, 44], 'double_variant': [10, 85]}.get(fault, [30, 85]),
+         'hysteresis': 8, 'fadeMs': 80, 'pieces': ['skin.handPalm_R'], 'replaces': ['skin.hand_R']},
+        {'id': 'fist_R', 'channel': 'fingerMCP_index_R', 'at': 60, 'hysteresis': 8, 'fadeMs': 80, 'pose': True,
+         'pieces': ['skin.fist_R'], 'replaces': ['skin.hand_R']},
     ]
+    if fault == 'late_gap':
+        variants.append({'id': 'elbowBent_R', 'channel': 'elbowFlex_R', 'at': [95, 145], 'hysteresis': 8, 'fadeMs': 80,
+                         'pieces': ['skin.upperArmBent_R', 'skin.forearmBent_R'],
+                         'replaces': ['skin.upperArm_R', 'skin.forearm_R']})
     if fault == 'unreachable_switch':
         for p in pieces:
-            if p['id'] == 'thigh_R':
+            if p['id'] == 'skin.thigh_R':
                 p['zSwitch'][0]['at'] = 60  # fires at 62: past the 50 deg carry, never reached
     rig = {
         'format': 'rig2', 'version': 1, 'stage': 'test', 'note': 'synthetic test figure (canon_tools/checks/synth.py)',
@@ -526,7 +556,7 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
                                                         'L': 'his left (image right in the front view)'}},
         'scales': {'bodyPxPerMm': PPM, 'facePxPerMm': 1.6, 'D': 34.5},
         'views': {'front': {'frame': [W, H], 'base': 'synth_nude', 'bg': list(BG), 'pArt': {}}},
-        'bases': {'synth_nude': {'file': 'synth_nude.png', 'md5': nude_md5}},
+        'bases': {'synth_nude': {'file': 'bases/synth_nude.png', 'md5': nude_md5}},
         'bones': bones, 'pages': page_docs,
         'garments': [
             {'id': 'pants', 'outfit': 'canon', 'layer': 3, 'pages': ['p_pants'], 'states': ['fastened', 'unfastened'], 'offNeeds': [],
@@ -538,7 +568,10 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
                  'labiomentalFold': [[204.0, 140.0], [216.0, 140.0]], 'outerIrisVerticals': {'R': 196.0, 'L': 224.0},
                  'lidSplines': {'L': {'upper': [[218.0, 104.0], [226.0, 102.0]], 'lower': [[218.0, 110.0], [226.0, 110.0]]},
                                 'R': {'upper': [[194.0, 104.0], [202.0, 102.0]], 'lower': [[194.0, 110.0], [202.0, 110.0]]}},
-                 'lipColumns': {'c': [[210.0, 132.0], [210.0, 138.0]]}},
+                 # the inner lip lines meet: the lips are closed, so the mouth stencil is empty at rest
+                 'lipColumns': {'upperInner': [[198.0, 138.0], [210.0, 138.0], [222.0, 138.0]],
+                                'lowerInner': [[198.0, 138.0], [210.0, 138.0], [222.0, 138.0]]},
+                 'stencils': {'mouth': {'upper': 'lipUpperInner', 'lower': 'lipLowerInner'}}},
     }
     for old in ('limits.json', 'limits.js', 'drives.json'):
         if os.path.exists(os.path.join(out_dir, old)):
@@ -566,10 +599,9 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
     with open(os.path.join(out_dir, 'rig2.json'), 'w') as f:
         json.dump(rig, f, indent=1)
     poses = poses_doc()
-    if fault == 'pose_through_hip':
-        # a library pose that drives his right hand into his hip: the drawing is fine (the governor stops it short),
-        # so only the check hooks (armHip_R) can say the pose is not reachable
-        poses['poses'].append({'id': 'handIntoHip_R', 'values': {'shoulderAbd_R': 8, 'elbowFlex_R': 110}})
+    if fault == 'library_clamp':
+        # a library pose asking past what the governor allows (abduction past 120 deg needs outward rotation)
+        poses['poses'].append({'id': 'armUpNoRotation_R', 'values': {'shoulderAbd_R': 170}})
     with open(os.path.join(out_dir, 'poses.json'), 'w') as f:
         json.dump(poses, f, indent=1)
     with open(os.path.join(out_dir, 'stacks.json'), 'w') as f:
@@ -631,13 +663,16 @@ def drives_doc():
 
 
 def poses_doc():
+    """Every pose legal under R0's governor (no value clamped): armsUp carries the outward rotation overhead needs."""
     return {'poses': [
-        {'id': 'armsUp', 'values': {'shoulderAbd_R': 150, 'shoulderAbd_L': 150}},
+        {'id': 'armsUp', 'values': {'shoulderAbd_R': 150, 'shoulderAbd_L': 150, 'shoulderRot_R': 30, 'shoulderRot_L': 30}},
         {'id': 'handsBack', 'values': {'shoulderFlex_R': -30, 'shoulderFlex_L': -30}},
         {'id': 'kneeLift_L', 'values': {'hipFlex_L': 45, 'kneeFlex_L': 40}},
-        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckRoll': -6, 'kneeFlex_L': 12}},
-        {'id': 'shrugPalms', 'values': {'forearmSup_R': 80, 'shoulderAbd_R': 60, 'shoulderAbd_L': 60,
-                                        'elbowFlex_R': 90, 'elbowFlex_L': 90}},
+        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckRoll': -6, 'pelvisDrop': 5, 'hipAbd_R': 4, 'pelvisShift': -20,
+                                          'kneeFlex_L': 12}},
+        {'id': 'shrugPalms', 'values': {'forearmSup_R': 80, 'shoulderAbd_R': 60, 'shoulderAbd_L': 60, 'clavElev_R': 12,
+                                        'clavElev_L': 12, 'elbowFlex_R': 90, 'elbowFlex_L': 90}},
+        {'id': 'fist_R', 'values': {}, 'variants': ['fist_R']},
     ]}
 
 

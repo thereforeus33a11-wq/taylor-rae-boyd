@@ -53,17 +53,27 @@ class TestRun(unittest.TestCase):
 
     def test_reference_and_invalid_stacks(self):
         d = figure()
-        doc = {'stacks': [{'name': 'nudeRef', 'garments': [], 'reference': os.path.join(d, 'synth_nude.png')},
-                          {'name': 'dressedVsNudeRef', 'garments': ['pants'], 'reference': os.path.join(d, 'synth_nude.png')},
+        doc = {'stacks': [{'name': 'nudeRef', 'garments': [], 'reference': 'bases/synth_nude.png'},
+                          {'name': 'dressedVsNudeRef', 'garments': ['pants'], 'reference': 'bases/synth_nude.png'},
+                          {'name': 'absRef', 'garments': [], 'reference': os.path.join(d, 'bases', 'synth_nude.png')},
+                          {'name': 'escRef', 'garments': [], 'reference': os.path.join('..', os.path.basename(figure('gap_elbow')),
+                                                                                       'bases', 'synth_nude.png')},
                           {'name': 'bad', 'garments': ['hat']}],
                'sweep': {'reduced': True, 'channels': ['elbowFlex_R']}}
         p = tmpfile('stacks_ref.json', doc)
         out = tmpfile('combos_ref_report.json')
-        self.assertEqual(combos.main(args(None, '--stacks', p, '--out', out)), 1)
-        rep = json.load(open(out))
+        self.assertEqual(combos.main(args(None, '--stacks', p, '--refs', d, '--out', out)), 1)
+        with open(out) as f:
+            rep = json.load(f)
         self.assertEqual(rep['per_stack']['nudeRef'], 0)
-        self.assertTrue([f for f in rep['failures'] if f['stack'] == 'dressedVsNudeRef' and f['kind'] == 'art_mismatch'])
-        self.assertTrue([f for f in rep['failures'] if f['stack'] == 'bad' and f['kind'] == 'invalid'])
+        self.assertEqual(rep['rules'], 'v1 wardrobe rules only; the v2 combination test is W0c')
+        by = {}
+        for f in rep['failures']:
+            by.setdefault(f['stack'], set()).add(f['kind'])
+        self.assertIn('art_mismatch', by['dressedVsNudeRef'])
+        self.assertEqual(by['absRef'], {'invalid'})   # absolute paths are refused
+        self.assertEqual(by['escRef'], {'invalid'})   # so are paths that leave the refs folder
+        self.assertEqual(by['bad'], {'invalid'})
 
     def test_a_broken_garment_fails_only_its_stacks(self):
         d = figure('poke_tube')

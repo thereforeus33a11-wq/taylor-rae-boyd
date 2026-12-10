@@ -53,6 +53,20 @@ class TestSwitches(unittest.TestCase):
         for v, want in seq:
             self.assertEqual(s.update(v), want, v)
 
+    def test_zswitch_starts_at_base_z_inside_its_band(self):
+        # the renderer starts every piece at its base z: only a start past the firing point starts switched
+        self.assertFalse(ZSwitch('p', {'channel': 'c', 'at': 0.5, 'hysteresis': 2, 'z': 5, 'dir': 'below'}, 0).on)
+        self.assertTrue(ZSwitch('p', {'channel': 'c', 'at': 0.5, 'hysteresis': 2, 'z': 5, 'dir': 'below'}, -2).on)
+
+    def test_zswitch_when(self):
+        s = ZSwitch('p', {'when': 'jawGap > 5 and not AU22_L > 0.4', 'z': 5}, None, {'jawGap': 0})
+        self.assertFalse(s.on)
+        self.assertTrue(s.update(None, {'jawGap': 6}))
+        self.assertFalse(s.update(None, {'jawGap': 6, 'AU22_L': 0.5}))
+        both = ZSwitch('p', {'channel': 'c', 'at': 10, 'hysteresis': 2, 'z': 5, 'when': 'k > 0'}, 0, {'c': 0, 'k': 1})
+        self.assertFalse(both.update(13, {'c': 13, 'k': 0}))   # the angle fired, the condition does not hold
+        self.assertTrue(both.update(13, {'c': 13, 'k': 1}))
+
     def test_zswitch_below(self):
         s = ZSwitch('p', {'channel': 'c', 'at': -3, 'hysteresis': 2, 'z': 5, 'dir': 'below'}, 0)
         self.assertFalse(s.update(-4))
@@ -137,10 +151,10 @@ class TestR0(unittest.TestCase):
     def test_carry_from_r0_text(self):
         ch = self.ctx.limits.channels
         self.assertEqual(ch['trunkFlex'].carry(), [-15.0, 20.0])
-        self.assertEqual(ch['hipFlex_R'].carry(), [-60.0, 45.0])
+        self.assertEqual(ch['hipFlex_R'].carry(), [-20.0, 45.0])  # "about 45–50°": one side, its low end; the other stays
         self.assertEqual(ch['trunkTwist'].carry(), [-15.0, 15.0])
-        self.assertEqual(ch['wristFlex_R'].carry(), [-60.0, 60.0])  # F without text: within 60 deg of the picture plane
-        self.assertIsNone(ch['elbowFlex_R'].carry())                # drawn in the plane
+        self.assertIsNone(ch['wristFlex_R'].carry())               # no words, no carry: nothing invented
+        self.assertIsNone(ch['elbowFlex_R'].carry())
         self.assertEqual(self.ctx.sweep_range('kneeFlex_R'), (-4, 45.0))
 
     def test_r0_governor_settles_legal(self):
@@ -177,7 +191,7 @@ class TestR0(unittest.TestCase):
         L = self._with_declared(carry={'trunkFlex': [-15, 20], 'hipFlex_R': [-60, 45]})
         self.assertEqual(drive_conflicts(L, self.ctx.rig), [])
         ctx = Context(self.ctx.rig, L, None, self.ctx.s, 'lite')
-        self.assertEqual([n for n in ctx.notes if n['check'] == 'drives'], [])
+        self.assertEqual([n for n in ctx.notes if n['check'] == 'drive' and n['kind'] != 'missing'], [])
         self.assertEqual(ctx.sweep_range('hipFlex_R'), (-20, 45))
 
     def test_a_disagreement_is_reported_not_resolved(self):
@@ -187,17 +201,38 @@ class TestR0(unittest.TestCase):
                     row['drives'][0]['signFront'] *= -1
                 if row['id'] == 'kneeFlex_R':
                     row['drives'][0]['bone'] = 'thigh_R'
-        L = self._with_declared(flip, carry={'trunkFlex': [-10, 20]})
+                if row['id'] == 'trunkSide':
+                    row['drives'][0]['pos'] = 0.7  # the +/- split differs
+                if row['id'] == 'hipAbd_R':
+                    row['drives'][0]['axis'] = 'sideways?'  # a junk axis: fail closed
+        L = self._with_declared(flip, carry={'trunkFlex': [-10, 20], 'hipFlex_R': [-20, 45]})
         ctx = Context(self.ctx.rig, L, None, self.ctx.s, 'lite')
-        dis = {n['channel']: n['kind'] for n in ctx.notes if n['check'] == 'drives'}
-        self.assertEqual(dis, {'elbowFlex_L': 'disagree', 'kneeFlex_R': 'disagree', 'trunkFlex': 'carry_disagree'})
-        self.assertTrue(all(n.get('level') != 'info' for n in ctx.notes))       # failures, not notes
+        drv = [n for n in ctx.notes if n['check'] == 'drive']
+        dis = [n for n in drv if n['kind'] == 'disagree']
+        self.assertEqual(len(dis), 1)  # one summary finding
+        self.assertEqual(set(dis[0]['channels']), {'elbowFlex_L', 'kneeFlex_R', 'trunkSide', 'hipAbd_R'})
+        car = [n for n in drv if n['kind'] == 'carry_disagree']
+        self.assertEqual(car[0]['channels'], ['trunkFlex'])  # hipFlex_R's range agrees with the side its words state
+        self.assertTrue(all(n.get('level') != 'info' for n in dis + car))  # failures, not notes
         self.assertEqual(ctx.dmap['elbowFlex_L'][0]['sign'], -self.ctx.dmap['elbowFlex_L'][0]['sign'])  # the table is used
+        self.assertNotIn('hipAbd_R', ctx.dmap)  # never swept on an inferred drive
         self.assertEqual(L.channels['trunkFlex'].carry(), [-10.0, 20.0])
 
+    def test_missing_drives_listed_once(self):
+        miss = [n for n in self.ctx.notes if (n['check'], n['kind']) == ('drive', 'missing')]
+        self.assertEqual(len(miss), 1)
+        self.assertEqual(miss[0].get('level'), 'info')  # a warning at stage test (a failure at stage final)
+        self.assertEqual(set(miss[0]['channels']), {'fingerSpread_L', 'fingerSpread_R', 'thumbCMCAbd_L', 'thumbCMCAbd_R'})
+
+    def test_tolerances_in_mm(self):
+        s = self.ctx.s
+        self.assertEqual(s.px_per_mm, 0.4)
+        self.assertEqual((s.joint_rmax, s.min_hole_px, s.poke_edge_px, s.min_overlap_px), (40.0, 2, 1, 6))
+
     def test_check_hooks_attached(self):
-        self.assertEqual(sorted(self.ctx.gov.hooks), ['armHip_L', 'armHip_R', 'balance', 'feetPlanted', 'thighs'])
-        (path,) = self.ctx.gov.apply_paths([[dict(self.ctx.part, shoulderAbd_R=8, elbowFlex_R=110)]])
+        self.assertEqual(self.ctx.gov.hooks, [])  # paint sweeps: no hooks
+        self.assertEqual(sorted(self.ctx.reach.hooks), ['armHip_L', 'armHip_R', 'balance', 'feetPlanted', 'thighs'])
+        (path,) = self.ctx.reach.apply_paths([[dict(self.ctx.part, shoulderAbd_R=8, elbowFlex_R=110)]])
         stops = [n for n in path[0][1] if n['why'] == 'check']
         self.assertIn('elbowFlex_R', [n['channel'] for n in stops])
         self.assertTrue(all(n['checks'] == ['armHip_R'] for n in stops))

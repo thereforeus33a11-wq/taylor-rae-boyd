@@ -56,10 +56,9 @@ class Piece:
         self.j = np.asarray(sk['j'], dtype=np.int64).reshape(-1, 2)
         self.w = np.asarray(sk['w'], dtype=np.float64).reshape(-1, 2)
         self.overlaps = list(d.get('overlaps') or [])
-        # optional (W0a, when merged): clip {stencil: name} draws the piece only inside that stencil; a piece with
-        # `stencil: name` is a mask that makes the stencil (the mouth aperture), never paint
+        # W0a SCHEMA §4 (R5, optional): clip {stencil: eye_L | eye_R | mouth, invert}: drawn only inside that face stencil
         self.clip = d.get('clip') if isinstance(d.get('clip'), dict) else None
-        self.stencil = d.get('stencil') if isinstance(d.get('stencil'), str) else None
+        self.stencil = None
 
     @property
     def is_body(self):
@@ -215,44 +214,35 @@ class Channel:
         hi = self.max if self.max_active is None else min(self.max, self.max_active)
         return min(hi, self.max2d) if self.max2d is not None else hi
 
-    def carry_text(self):
-        """The carry read from the `carry2d` words alone (to compare with carry2dRange)."""
-        saved = self.raw.pop('carry2dRange', None)
-        try:
-            return self.carry()
-        finally:
-            if saved is not None:
-                self.raw['carry2dRange'] = saved
-
-    def carry(self):
-        """The 2D carry [lo, hi]: R0's `carry2dRange` when the table has it; else, for a foreshortened (F) or parallax
-        (P) channel, read from R0's `carry2d` text ("forward about
-        20°, back about 15°", "about 45–50° (a knee lift)", "about ±15–20°"), else ±60° for F (spec §4.5: carried
-        while within 60° of the picture plane). None for channels drawn in the plane."""
-        d = (self.draw or '')[:1]
-        rng = self.raw.get('carry2dRange')
-        if isinstance(rng, (list, tuple)) and len(rng) == 2:
-            return [float(rng[0]), float(rng[1])]
-        if d not in ('F', 'P'):
-            return None
-        num = r'(\d+(?:\.\d+)?)'
+    def carry_sides(self):
+        """The sides of the 2D carry the `carry2d` words state, as (lo or None, hi or None). "forward about 20°, back
+        about 15°" -> (-15, 20); "about 45–50° (a knee lift)" -> (None, 45): one side, its low end; "about ±15–20°" ->
+        (-15, 15). Nothing is invented for a side the words do not state."""
         t = self.carry2d if isinstance(self.carry2d, str) else ''
-        hi = lo = None
+        if not t:
+            return None, None
+        num = r'(\d+(?:\.\d+)?)'
+        lo = hi = None
         m = re.search(r'back about ' + num, t)
         if m:
             lo = -float(m.group(1))
-        m = re.search(r'(?:forward )?(?:to )?about ±?' + num, t)
+        m = re.search(r'(?:forward )?(?:to )?about (±)?' + num, t)
         if m:
-            hi = float(m.group(1))
-            if '±' in t[m.start():m.end()]:
+            hi = float(m.group(2))
+            if m.group(1):
                 lo = -hi
-        if hi is None and d == 'F':
-            hi = 60.0
-        if hi is None:
+        return lo, hi
+
+    def carry(self):
+        """The 2D carry [lo, hi]: R0b's `carry2dRange` when the table has it; else the sides the `carry2d` words state,
+        the other side staying at the 2D range. None when neither says anything."""
+        rng = self.raw.get('carry2dRange')
+        if isinstance(rng, (list, tuple)) and len(rng) == 2:
+            return [float(rng[0]), float(rng[1])]
+        lo, hi = self.carry_sides()
+        if lo is None and hi is None:
             return None
-        if lo is None:
-            lo = -60.0 if d == 'F' else -hi
-        return [lo, hi]
+        return [self.lo2d() if lo is None else lo, self.hi2d() if hi is None else hi]
 
 
 class Limits:
@@ -330,18 +320,21 @@ def r0_drives(limits, rig):
         if cid == 'pelvisShift':
             if 'pelvis' in rig.bones:
                 sg = 1.0
-                out[cid] = [{'bone': 'pelvis', 'mode': 'tx', 'gain': rig.px_per_mm, 'sign': sg}]
+                out[cid] = [{'bone': 'pelvis', 'mode': 'tx', 'gain': rig.px_per_mm, 'sign': sg, 'explicit': True}]
             continue
         if mode not in ('rot', 'fore'):
             continue
-        sign = (_ROT_SIGN_R.get(mot, 1) * (-1 if side == 'L' else 1)) if mode == 'rot' else _FORE_SIGN.get(mot, 1)
+        table = _ROT_SIGN_R if mode == 'rot' else _FORE_SIGN
+        explicit = mot in table
+        sign = (table.get(mot, 1) * (-1 if side == 'L' else 1)) if mode == 'rot' else table.get(mot, 1)
         if cid in levels:
             lv = levels[cid]
             ps, ns = sum(lv['pos']) or 1, sum(lv['neg']) or 1
             dr = []
             for k, b in enumerate(lv['bones']):
                 if b in rig.bones:
-                    dr.append({'bone': b, 'mode': mode, 'sign': sign, 'pos': lv['pos'][k] / ps, 'neg': lv['neg'][k] / ns})
+                    dr.append({'bone': b, 'mode': mode, 'sign': sign, 'pos': lv['pos'][k] / ps, 'neg': lv['neg'][k] / ns,
+                               'explicit': explicit})
             if dr:
                 out[cid] = dr
             continue
@@ -354,7 +347,7 @@ def r0_drives(limits, rig):
                 bone = b + ('_' + side if side else '')
                 break
         if bone and bone in rig.bones:
-            out[cid] = [{'bone': bone, 'mode': mode, 'sign': sign}]
+            out[cid] = [{'bone': bone, 'mode': mode, 'sign': sign, 'explicit': explicit}]
     return out
 
 
@@ -364,7 +357,9 @@ _AXIS = {'rot': 'rot', 'inplane': 'rot', 'plane': 'rot', 'r': 'rot', 'roll': 'ro
 
 
 def declared_drives(limits, rig):
-    """R0b's `drives` per body channel ({bone, axis, signFront}, one or a list) in our drive form, plus problems."""
+    """R0b's `drives` per body channel ({bone, axis, signFront}, one or a list) in our drive form, plus problems.
+    A drive with an axis this reader does not know is a problem, and that channel gets no drive at all (fail closed:
+    it is not swept on an inferred drive)."""
     out = {}
     problems = []
     for cid, ch in limits.channels.items():
@@ -375,8 +370,8 @@ def declared_drives(limits, rig):
         norm = []
         for d in lst:
             mode = _AXIS.get(str(d.get('axis', d.get('mode', ''))).replace('_', '').replace('-', '').lower())
-            if mode is None:
-                problems.append((cid, f"unknown axis {d.get('axis')!r}"))
+            if mode is None or d.get('bone') not in rig.bones:
+                problems.append((cid, f"unknown axis {d.get('axis')!r}" if mode is None else f"unknown bone {d.get('bone')!r}"))
                 norm = None
                 break
             e = {'bone': d['bone'], 'mode': mode, 'sign': float(d.get('signFront', d.get('sign', 1)))}
@@ -386,29 +381,62 @@ def declared_drives(limits, rig):
             if mode == 'tx' and 'gain' not in e:
                 e['gain'] = rig.px_per_mm
             norm.append(e)
-        if norm is not None:
-            out[cid] = norm
+        out[cid] = norm  # None: refused
     return out, problems
 
 
+def _drive_key(d):
+    g = float(d.get('gain', 1.0))
+    return (d['bone'], d['mode'], float(d['sign']), round(g, 6), round(float(d.get('pos', g)), 6), round(float(d.get('neg', g)), 6))
+
+
 def drive_conflicts(limits, rig):
-    """Where R0b's declared drives and the reading of R0's names disagree: [(channel, what)]. Never resolved quietly:
-    the declared ones are used, and every disagreement is reported."""
+    """Where R0b's declared drives and the reading of R0's names disagree (bone, method, sign, gain or the +/- split):
+    [(channel, what)]. Never resolved quietly: the declared ones are used, and every disagreement is reported."""
     declared, problems = declared_drives(limits, rig)
     inferred = r0_drives(limits, rig)
     out = list(problems)
     for cid, dl in declared.items():
+        if dl is None:
+            continue
         il = inferred.get(cid)
         if not il:
             out.append((cid, 'declared, but the names give no drive'))
             continue
-        a = sorted((d['bone'], d['mode'], d['sign']) for d in dl)
-        b = sorted((d['bone'], d['mode'], d['sign']) for d in il)
+        a = sorted(_drive_key(d) for d in dl)
+        b = sorted(_drive_key(d) for d in il)
         if a != b:
             out.append((cid, f'declared {a}, names give {b}'))
-    for cid in inferred:
-        if cid not in declared and any(ch.raw.get('drives') for ch in limits.channels.values()):
-            out.append((cid, 'the names give a drive, the table declares none'))
+    if declared:
+        for cid in inferred:
+            if cid not in declared:
+                out.append((cid, 'the names give a drive, the table declares none'))
+    return out
+
+
+def body_channels(limits, rig=None):
+    """R0's body channels drawn by moving a bone: draw R or F, in the constraint groups of the channels R0's names map
+    to bones (arms, hands, trunk, neck, stance), read from the table."""
+    groups = set()
+    for cid, ch in limits.channels.items():
+        if any(re.match(pat, cid) for pat, _ in _R0_BONE) or cid in {lv['channel'] for lv in limits.levels}:
+            groups.add(ch.group)
+    return [cid for cid, ch in limits.channels.items()
+            if ch.group in groups and (ch.draw or '')[:1] in ('R', 'F') and ch.unit in ('deg', 'mm')]
+
+
+def missing_drives(limits, rig):
+    """Body channels with no declared drive, and with no inferred drive or no explicit sign for it."""
+    declared, _ = declared_drives(limits, rig)
+    inferred = r0_drives(limits, rig)
+    out = []
+    for cid in body_channels(limits):
+        if declared.get(cid):
+            continue
+        if cid not in inferred:
+            out.append((cid, 'no drive'))
+        elif any(not d.get('explicit') for d in inferred[cid]):
+            out.append((cid, 'no explicit sign'))
     return out
 
 
@@ -425,6 +453,8 @@ def drive_map(limits, rig, extra=None):
     r0 = r0_drives(limits, rig)
     dec, _ = declared_drives(limits, rig)
     for cid, ch in limits.channels.items():
+        if cid in dec and dec[cid] is None and not extra.get(cid):
+            continue  # a declared drive this reader refused: not swept on an inferred one
         drives = extra.get(cid) or dec.get(cid) or r0.get(cid)
         if not drives and '.' in cid:
             bone = cid.split('.')[0]

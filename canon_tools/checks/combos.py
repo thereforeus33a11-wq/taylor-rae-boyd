@@ -35,6 +35,9 @@ from ck_sweep import run_sweep, run_poses  # noqa: E402
 from sweep import switch_channels  # noqa: E402
 
 
+V1_NOTE = 'v1 wardrobe rules only; the v2 combination test is W0c'
+
+
 def parse_stack(rig, st):
     """-> (dict garment -> state, problems). Problems are input errors, reported as failures of the stack."""
     out = {}
@@ -60,6 +63,17 @@ def parse_stack(rig, st):
     return out, bad
 
 
+def resolve_ref(ref, base_dir):
+    """A reference picture path inside base_dir (the stack list's folder, or --refs), links resolved; else None."""
+    if not isinstance(ref, str) or os.path.isabs(ref):
+        return None
+    root = os.path.realpath(base_dir)
+    p = os.path.realpath(os.path.join(root, ref))
+    if os.path.commonpath([root, p]) != root or not os.path.isfile(p):
+        return None
+    return p
+
+
 def run_stack(ctx, st, sweep_cfg, poses, base_dir):
     name = st.get('name') or ','.join(str(g) for g in st.get('garments', [])) or 'nude'
     stack, bad = parse_stack(ctx.rig, st)
@@ -67,7 +81,10 @@ def run_stack(ctx, st, sweep_cfg, poses, base_dir):
         return [fail('stack', 'invalid', f'stack {name}: {b}', stack=name) for b in bad], {'frames': 0}
     ref = None
     if st.get('reference'):
-        p = st['reference'] if os.path.isabs(st['reference']) else os.path.join(base_dir, st['reference'])
+        p = resolve_ref(st['reference'], base_dir)
+        if p is None:
+            return [fail('stack', 'invalid', f'stack {name}: reference {st["reference"]!r} is not a file inside {base_dir} '
+                         '(absolute paths and paths leaving it are refused)', stack=name)], {'frames': 0}
         ref = np.array(Image.open(p).convert('RGB'))
     found, F0 = check_recomposite(ctx, stack, ref)
     found += [f for f in check_hidden_rest(ctx, stack) if f.get('level') != 'info']
@@ -90,10 +107,11 @@ def main(argv=None):
     ap = base_parser(__doc__.split('\n')[1])
     ap.add_argument('--stacks', required=True, help='stack list JSON')
     ap.add_argument('--full', action='store_true', help='full sweep instead of the reduced one')
+    ap.add_argument('--refs', help='folder that `reference` paths resolve in (default: the stack list\'s folder)')
     a = ap.parse_args(argv)
     ctx = context_from(a)
     doc = json.load(open(a.stacks))
-    base_dir = os.path.dirname(os.path.abspath(a.stacks))
+    base_dir = os.path.abspath(a.refs) if a.refs else os.path.dirname(os.path.abspath(a.stacks))
     sweep_cfg = dict(doc.get('sweep') or {})
     if a.full:
         sweep_cfg['reduced'] = False
@@ -101,7 +119,7 @@ def main(argv=None):
     if doc.get('poses'):
         pp = doc['poses']
         if isinstance(pp, str):
-            pp = json.load(open(pp if os.path.isabs(pp) else os.path.join(base_dir, pp)))['poses']
+            pp = json.load(open(pp if os.path.isabs(pp) else os.path.join(os.path.dirname(os.path.abspath(a.stacks)), pp)))['poses']
         poses = pp
     findings = []
     frames = 0
@@ -112,7 +130,10 @@ def main(argv=None):
         frames += stats.get('frames', 0)
         name = st.get('name') or 'stack'
         per[name] = len([x for x in f if x.get('level') != 'info'])
-    return finish(a, 'combos', findings, {'stacks': len(doc['stacks']), 'frames': frames}, {'per_stack': per})
+    if not a.quiet:
+        print(V1_NOTE)
+    return finish(a, 'combos', findings, {'stacks': len(doc['stacks']), 'frames': frames},
+                  {'per_stack': per, 'rules': V1_NOTE})
 
 
 if __name__ == '__main__':

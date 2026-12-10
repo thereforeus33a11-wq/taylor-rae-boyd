@@ -4,6 +4,7 @@ The governor here is a stand-in for js/rig2/limits.js (spec §3.3 steps 1-3: san
 into the legal set). Sweeps drive target poses, not motion over time, so the speed step (4) and the
 group step (5) do not apply. `check` constraints (collisions, balance) are reported, not enforced.
 """
+import hashlib
 import json
 import math
 import os
@@ -84,11 +85,14 @@ class Governor:
 class R0Governor:
     """R0's own governor (js/rig2/limits.js) through node: each target is held, with EFFORT, until it settles."""
 
-    def __init__(self, limits, limits_js, start, wear=(), hooks='auto'):
-        """hooks: 'auto' (R0's check hooks: the stand-in beside limits.js or in the rig2 core tests, until R2's skeleton),
-        'none', or a path to a module exporting standinChecks(gov) or checks(gov)."""
+    def __init__(self, limits, limits_js, start, wear=(), hooks='none'):
+        """hooks: 'none' (the paint sweeps: they test drawing, not balance), 'auto' (R0's check hooks: the stand-in
+        beside limits.js or in the rig2 core tests, until R2's skeleton), or a path to a module exporting
+        standinChecks(gov) or checks(gov)."""
         self.limits = limits
-        self.js = limits_js
+        self.js = os.path.abspath(limits_js)
+        with open(self.js, 'rb') as f:
+            self.js_md5 = hashlib.md5(f.read()).hexdigest()
         self.wear = list(wear)
         self.start_req = dict(start)
         self.hooks_path = find_hooks(limits_js) if hooks == 'auto' else (None if hooks in (None, 'none') else os.path.abspath(hooks))
@@ -121,6 +125,8 @@ class R0Governor:
                 notes = [{'channel': n['channel'], 'why': 'governor', 'from': n['from'], 'to': n['to']} for n in r['notes']]
                 notes += [{'channel': n['channel'], 'why': 'check', 'checks': n['checks'], 'from': n['from'], 'to': n['to']}
                           for n in r.get('stops', [])]
+                if r.get('notSettled'):
+                    notes.append({'channel': None, 'why': 'notSettled'})
                 lst.append((ap, notes))
             out.append(lst)
         return out
@@ -144,25 +150,27 @@ def find_hooks(limits_js):
 
 
 def find_limits_js(limits_path):
-    """R0's limits.js beside the table, else in the app or the rig2 core snapshot; None without node."""
+    """R0's limits.js: the app's copy first (app/js/rig2/limits.js), then the one beside the table, then the rig2
+    core snapshot's when the table is R0's. None without node."""
     if not limits_path or not shutil.which('node'):
         return None
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        with open(limits_path) as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        return None
+    is_r0 = isinstance(doc, dict) and 'meta' in doc and 'levels' in doc and 'derived' in doc
+    app = os.path.join(here, '..', '..', 'app', 'js', 'rig2', 'limits.js')
+    if is_r0 and os.path.exists(app):
+        return os.path.abspath(app)
     beside = os.path.join(os.path.dirname(limits_path), 'limits.js')
     if os.path.exists(beside):
         return os.path.abspath(beside)
-    try:
-        doc = json.load(open(limits_path))
-    except (OSError, ValueError):
-        return None
-    if not (isinstance(doc, dict) and 'meta' in doc and 'levels' in doc and 'derived' in doc):
+    if not is_r0:
         return None  # not R0's table: R0's governor cannot read it
-    here = os.path.dirname(os.path.abspath(__file__))
-    for c in (beside,
-              os.path.join(here, '..', '..', 'app', 'js', 'rig2', 'limits.js'),
-              os.path.join(here, '..', '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.js')):
-        if os.path.exists(c):
-            return os.path.abspath(c)
-    return None
+    snap = os.path.join(here, '..', '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.js')
+    return os.path.abspath(snap) if os.path.exists(snap) else None
 
 
 # ---------------------------------------------------------------- forward kinematics
@@ -296,29 +304,58 @@ def piece_depth(rig, piece, posed):
 
 # ---------------------------------------------------------------- switches
 
-class ZSwitch:
-    """SCHEMA.md §4: draw at z while channel > at + h (dir above); back once < at - h; keep the last between."""
+def _formula():
+    """W0a's §7 expression evaluator (canon_tools/formula.py), for z-switch `when` conditions."""
+    import sys
+    up = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if up not in sys.path:
+        sys.path.append(up)
+    import formula
+    return formula
 
-    def __init__(self, piece_id, d, value0):
+
+class ZSwitch:
+    """SCHEMA.md §4: draw at z while channel > at + h (dir above; < at - h with dir below); back once past the other
+    side; keep the last between. `when` (a §7 condition): with only `when` the switch follows it at once; with both,
+    both must hold. It starts at the base z unless the start value is already past the firing point (the renderer
+    starts with every piece at its base z)."""
+
+    def __init__(self, piece_id, d, value0, pose0=None):
         self.piece = piece_id
-        self.channel = d['channel']
-        self.at = float(d['at'])
-        self.h = float(d['hysteresis'])
+        self.channel = d.get('channel')
+        self.at = float(d['at']) if 'at' in d else None
+        self.h = float(d['hysteresis']) if 'hysteresis' in d else None
         self.z = d['z']
         self.below = d.get('dir', 'above') == 'below'
-        self.on = (value0 < self.at) if self.below else (value0 > self.at)
+        self.when = d.get('when')
+        self.hyst_on = False
+        if self.channel is not None and self.at is not None:
+            self.hyst_on = (value0 < self.at - self.h) if self.below else (value0 > self.at + self.h)
+        self.on = self._combine(pose0 or {})
 
-    def update(self, v):
-        if self.below:
-            if not self.on and v < self.at - self.h:
-                self.on = True
-            elif self.on and v > self.at + self.h:
-                self.on = False
-        else:
-            if not self.on and v > self.at + self.h:
-                self.on = True
-            elif self.on and v < self.at - self.h:
-                self.on = False
+    def _when(self, pose):
+        if not self.when:
+            return True
+        return bool(_formula().value(self.when, pose))
+
+    def _combine(self, pose):
+        if self.channel is None or self.at is None:
+            return self._when(pose)
+        return self.hyst_on and self._when(pose)
+
+    def update(self, v, pose=None):
+        if self.channel is not None and self.at is not None and v is not None:
+            if self.below:
+                if not self.hyst_on and v < self.at - self.h:
+                    self.hyst_on = True
+                elif self.hyst_on and v > self.at + self.h:
+                    self.hyst_on = False
+            else:
+                if not self.hyst_on and v > self.at + self.h:
+                    self.hyst_on = True
+                elif self.hyst_on and v < self.at - self.h:
+                    self.hyst_on = False
+        self.on = self._combine(pose if pose is not None else ({self.channel: v} if self.channel else {}))
         return self.on
 
 
@@ -371,16 +408,21 @@ class SwitchState:
         self.z = []
         for p in rig.pieces:
             for d in p.zswitch:
-                self.z.append(ZSwitch(p.id, d, pose0.get(d['channel'], 0.0)))
+                self.z.append(ZSwitch(p.id, d, pose0.get(d.get('channel'), 0.0), pose0))
         self.var = [VariantSwitch(v, pose0.get(v['channel'], 0.0)) for v in rig.variants]
 
     def update(self, pose):
         for s in self.z:
-            if s.channel in pose:
-                s.update(pose[s.channel])
+            s.update(pose.get(s.channel) if s.channel else None, pose)
         for s in self.var:
             if s.channel in pose:
                 s.update(pose[s.channel])
+
+    def force_variants(self, ids):
+        """A library pose turns pose variants on (`pose: true`: chosen by a pose, not an angle)."""
+        for s in self.var:
+            if s.id in ids:
+                s.on = True
 
     def z_of(self, piece):
         z = piece.z
@@ -403,5 +445,5 @@ class SwitchState:
         return hide - shown, shown
 
     def snapshot(self):
-        return {'z': {f'{s.piece}:{s.channel}@{s.at}': s.on for s in self.z},
+        return {'z': {f'{s.piece}:{s.channel}@{s.at}{"/when" if s.when else ""}': s.on for s in self.z},
                 'variants': {s.id: s.on for s in self.var}}

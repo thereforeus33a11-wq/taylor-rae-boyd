@@ -20,6 +20,7 @@ import json
 import math
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,22 +34,32 @@ from sweep import sweep_all, switch_channels  # noqa: E402
 from poke import garment_stacks  # noqa: E402
 
 
-def item0_file(a):
+def _strict(final):
+    """At stage final nothing fails open: what would be a note at stage test is a failure there."""
+    return fail if final else info
+
+
+def item0_file(a, final, limits=None):
     try:
         import validate_rig2
     except ImportError as e:
-        return [info('file', 'no_validator', f'canon_tools/validate_rig2.py not importable ({e}); file rules not checked')]
-    doc = json.load(open(a.rig))
-    res = validate_rig2.validate(doc, root=os.path.dirname(os.path.abspath(a.rig)))
+        return [_strict(final)('file', 'no_validator', f'canon_tools/validate_rig2.py not importable ({e}); file rules not checked')]
+    with open(a.rig) as f:
+        doc = json.load(f)
+    try:
+        res = validate_rig2.validate(doc, root=os.path.dirname(os.path.abspath(a.rig)), limits=limits)
+    except TypeError:  # an older validator without limits
+        res = validate_rig2.validate(doc, root=os.path.dirname(os.path.abspath(a.rig)))
     findings = res['findings'] if isinstance(res, dict) else res
     return [fail('file', f['code'], f'{f["path"]}: {f["msg"]}') for f in findings]
 
 
-def item1_art(ctx):
+def item1_art(ctx, final):
     found, F = check_recomposite(ctx, None, None, name='art')
     base = ctx.rig.base_image()
     if base is None:
-        found.append(info('art', 'no_base', f'base picture {ctx.rig.base_name!r} not found next to the rig; art match against it skipped'))
+        found.append(_strict(final)('art', 'no_base', f'base picture {ctx.rig.base_name!r} not found in the rig folder; '
+                                    'art match against it not checked'))
     elif base.shape[:2] != F.rgb.shape[:2]:
         found.append(fail('art', 'base_size', f'base is {base.shape[1]}x{base.shape[0]}, the view frame is {F.W}x{F.H}'))
     else:
@@ -77,6 +88,8 @@ def item3_sweep(ctx, reduced):
 
 
 def item4_outfits(ctx, poses, reduced):
+    """Every outfit on the same bones, and every finding of the dressed sweeps and library poses (draw order, joints,
+    switches, hidden parts, poke-through), not only poke."""
     found = check_garment_bones(ctx)
     chans = sorted((set(ctx.dmap) | switch_channels(ctx)) & set(ctx.limits.channels))
     outfits = {}
@@ -94,9 +107,9 @@ def item4_outfits(ctx, poses, reduced):
                 stacks.append((f'{name} {gid}:{st}', s2))
     for name, st in stacks:
         f, stats = run_sweep(ctx, st, chans, reduced, True)
-        f = [x for x in f if x['check'] == 'poke']
+        f = [x for x in f if x.get('level') != 'info']
         if poses:
-            f += [x for x in run_poses(ctx, poses, st, True) if x['check'] == 'poke']
+            f += [x for x in run_poses(ctx, poses, st, True) if x.get('level') != 'info']
         for x in f:
             x['stack'] = name
         found += f
@@ -166,11 +179,11 @@ def item5_landmarks(ctx, required):
     return found
 
 
-def item6_atlas(ctx, a):
+def item6_atlas(ctx, a, final):
     try:
         import atlas2
     except ImportError as e:
-        return [info('atlas', 'no_atlas2', f'canon_tools/atlas2.py not importable ({e})')], {}
+        return [_strict(final)('atlas', 'no_atlas2', f'canon_tools/atlas2.py not importable ({e})')], {}
     pages = ctx.rig.doc.get('pages', [])
     found = []
     stats = {}
@@ -179,11 +192,16 @@ def item6_atlas(ctx, a):
         outfits.setdefault(g.get('outfit', 'canon'), []).append(gid)
     sets = [('every garment', None)] + [(f'outfit {k}', v) for k, v in outfits.items()]
     for name, worn in sets:
-        b = atlas2.budget(pages, worn, ctx.rig.view, max_rgba_mb=a.budget_rgba_mb, max_etc2_mb=a.budget_etc2_mb)
+        caps = {}  # atlas2.budget's own caps unless given
+        if a.budget_rgba_mb is not None:
+            caps['max_rgba_mb'] = a.budget_rgba_mb
+        if a.budget_etc2_mb is not None:
+            caps['max_etc2_mb'] = a.budget_etc2_mb
+        b = atlas2.budget(pages, worn, ctx.rig.view, **caps)
         stats[name] = b
         if not b['ok']:
             found.append(fail('atlas', 'over_budget', f'{name}: {b["pages"]} pages loaded together, {b["rgba_mb"]} MB RGBA / '
-                              f'{b["etc2_mb"]} MB ETC2 (caps {a.budget_rgba_mb} / {a.budget_etc2_mb})', **b))
+                              f'{b["etc2_mb"]} MB ETC2 (caps: {caps or "atlas2 defaults"})', **b))
     return found, stats
 
 
@@ -192,22 +210,40 @@ def main(argv=None):
     ap.add_argument('--poses', help='pose library JSON {"poses":[{"id","values":{channel: value}}]}')
     ap.add_argument('--landmarks', default=os.path.join(HERE, 'landmarks_required.json'))
     ap.add_argument('--reduced', action='store_true', help='reduced sweeps (art, ends, midpoints)')
-    ap.add_argument('--budget-rgba-mb', type=float, default=64.0)
-    ap.add_argument('--budget-etc2-mb', type=float, default=16.0)
+    ap.add_argument('--budget-rgba-mb', type=float, default=None, help="default: atlas2.budget's cap")
+    ap.add_argument('--budget-etc2-mb', type=float, default=None, help="default: atlas2.budget's cap")
     ap.add_argument('--skip-file', action='store_true', help='skip item 0 (validate_rig2)')
     a = ap.parse_args(argv)
+    t0 = time.time()
     ctx = context_from(a)
     poses = json.load(open(a.poses))['poses'] if a.poses else []
     required = json.load(open(a.landmarks)) if a.landmarks and os.path.exists(a.landmarks) else {}
+    final = ctx.rig.doc.get('stage') == 'final'
+    gi = getattr(ctx, 'gov_info', {})
+    mode = {'stage': ctx.rig.doc.get('stage', 'test'), 'reduced': bool(a.reduced), 'skip_file': bool(a.skip_file),
+            'step_deg': ctx.s.step_deg, 'governor': gi.get('kind', 'lite'), 'limits_js': gi.get('limits_js'),
+            'limits_js_md5': gi.get('limits_js_md5'), 'limits_json': gi.get('limits_json') or getattr(ctx.limits, 'path', None),
+            'hooks': gi.get('hooks') or 'none', 'hooks_module': gi.get('hooks_module'),
+            'settings': ctx.s.report()}
     items = {}
     stats = {}
-    items['0 file'] = [] if a.skip_file else item0_file(a)
-    items['1 art match'] = item1_art(ctx)
+    # how this run was made: at stage final, a weaker run is itself a failure
+    weak = []
+    if a.reduced:
+        weak.append(_strict(final)('mode', 'reduced', '--reduced sweeps (art, ends, midpoints only)'))
+    if a.skip_file:
+        weak.append(_strict(final)('mode', 'skip_file', '--skip-file: the file rules (item 0) not checked'))
+    if getattr(ctx, 'fallback', False):
+        weak.append(_strict(final)('mode', 'governor_lite', "governor 'auto' fell back to the lite stand-in (node or R0's "
+                                   'limits.js missing)'))
+    items['mode'] = weak
+    items['0 file'] = [] if a.skip_file else item0_file(a, final, ctx.limits.doc)
+    items['1 art match'] = item1_art(ctx, final)
     items['2 hidden parts'] = item2_hidden(ctx)
     items['3 joint sweep'], stats['sweep'] = item3_sweep(ctx, a.reduced)
     items['4 outfits'], stats['outfits'] = item4_outfits(ctx, poses, a.reduced)
     items['5 landmarks'] = item5_landmarks(ctx, required)
-    items['6 atlas budget'], stats['atlas'] = item6_atlas(ctx, a)
+    items['6 atlas budget'], stats['atlas'] = item6_atlas(ctx, a, final)
     findings = []
     summary = {}
     for k, f in items.items():
@@ -215,10 +251,13 @@ def main(argv=None):
             x['item'] = k
         findings += f
         summary[k] = 'PASS' if not [x for x in f if x.get('level') != 'info'] else 'FAIL'
+    stats['seconds'] = round(time.time() - t0, 1)
     if not a.quiet:
+        print(f"mode: stage {mode['stage']}, {'reduced' if mode['reduced'] else 'full'} sweeps, step {mode['step_deg']}°, "
+              f"governor {mode['governor']} {mode['limits_js'] or ''} (md5 {mode['limits_js_md5']}), hooks {mode['hooks']}")
         for k, v in summary.items():
             print(f'{v}  {k}')
-    return finish(a, 'readiness', findings, stats, {'items': summary})
+    return finish(a, 'readiness', findings, stats, {'items': summary, 'mode': mode})
 
 
 if __name__ == '__main__':

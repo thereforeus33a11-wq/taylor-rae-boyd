@@ -8,7 +8,8 @@
 // Each path starts at P_art (start, made legal by the governor), then for each target holds it with EFFORT on every
 // channel and steps the governor (dt 0.1 s) until nothing moves: the legal pose the governor settles at.
 // reply: {"start": {...}, "hooks": [ids], "paths": [[{"values": {channel: applied, only what differs from the start},
-//          "notes": [{channel, from, to}], "stops": [{channel, from, to, checks: [ids failing at the target]}]}, ...]]}
+//          "notes": [{channel, from, to}], "stops": [{channel, from, to, checks: [ids failing at the target]}],
+//          "notSettled": true when 2000 steps (200 s) did not settle it}, ...]]}
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -42,12 +43,13 @@ for (const path of req.paths) {
     for (const [id, v] of Object.entries(target)) { const i = gov.index(id); if (i >= 0) prop[i] = v; }
     const log0 = gov.log.total;
     let prev = Float64Array.from(gov.applied);
+    let settled = false;
     for (let k = 0; k < 2000; k++) {
       gov.step(prop, flags, 0.1);
       const a = gov.applied;
       let moved = false;
       for (let i = 0; i < N; i++) if (Math.abs(a[i] - prev[i]) > 1e-9) { moved = true; break; }
-      if (!moved) break;
+      if (!moved) { settled = true; break; }
       prev = Float64Array.from(a);
     }
     const newLog = gov.log.read(Math.min(gov.log.total - log0, 1 << 16));
@@ -70,7 +72,7 @@ for (const path of req.paths) {
         else notes.push(e);
       }
     }
-    res.push({ values, notes, stops });
+    res.push(settled ? { values, notes, stops } : { values, notes, stops, notSettled: true });
   }
   out.push(res);
 }

@@ -152,7 +152,7 @@ def select_pieces(rig, stack=None, hide=(), show_variants=()):
                 continue
         if p.kind == 'variant' and p.id not in show_variants:
             continue
-        if p.kind == 'map' and not p.stencil:
+        if p.kind == 'map':
             continue  # fade-in maps are drawn at their drive's opacity; 0 at rest, not part of these checks
         out.append(p)
     return out
@@ -208,36 +208,58 @@ def render(rig, dmap, pose, stack=None, switches=None, extras=None, part=None, r
     return F
 
 
-def stencil_mask(rig, F, posed, name, stencil_layers):
-    """The stencil `name` at this pose: the union of its mask pieces, and of face.stencils[name] polygons
-    ({bone, points} in rest frame px, carried by the bone). (mask, defined?)"""
+def spline_points(face, name):
+    """The face-block points a spline name binds to (W0a SCHEMA §4: lidUpper_R -> lidSplines.R.upper,
+    lipUpperInner -> lipColumns.upperInner), or None."""
+    import re
+    m = re.match(r'^lid(Upper|Lower)_([LR])$', name or '')
+    if m:
+        eye = (face.get('lidSplines') or {}).get(m.group(2))
+        pts = eye.get(m.group(1).lower()) if isinstance(eye, dict) else None
+        return pts if isinstance(pts, list) and pts else None
+    if name and name.startswith('lip') and len(name) > 3:
+        pts = (face.get('lipColumns') or {}).get(name[3].lower() + name[4:])
+        return pts if isinstance(pts, list) and pts else None
+    return None
+
+
+def stencil_mask(rig, F, posed, name):
+    """W0a's face stencil `name` ({upper, lower} spline names) at this pose: the region between the two splines, each
+    carried by the bone of the piece bound to it (`spline`), else by the head. (mask, defined?)."""
     from PIL import Image, ImageDraw
     m = np.zeros((F.H, F.W), bool)
-    defined = False
-    for p, z, d, x0, y0, buf in stencil_layers:
-        if p.stencil == name:
-            defined = True
-            h, w = buf.shape[:2]
-            m[y0:y0 + h, x0:x0 + w] |= buf[..., 3] >= OPAQUE
-    st = ((rig.doc.get('face') or {}).get('stencils') or {}).get(name)
-    for poly in ([st] if isinstance(st, dict) else (st or [])):
-        defined = True
-        pts = np.asarray(poly['points'], float)
-        if poly.get('bone') in posed.M:
-            pts = posed.apply(poly['bone'], pts)
-        if len(pts) >= 3:
-            img = Image.new('1', (F.W, F.H), 0)
-            ImageDraw.Draw(img).polygon([tuple(q) for q in pts], fill=1)
-            m |= np.array(img, bool)
-    return m, defined
+    face = rig.doc.get('face') or {}
+    st = (face.get('stencils') or {}).get(name)
+    if not isinstance(st, dict):
+        return m, False
+    lines = []
+    for key in ('upper', 'lower'):
+        pts = spline_points(face, st.get(key))
+        if pts is None:
+            return m, False
+        bone = next((p.bone for p in rig.pieces if p.raw.get('spline') == st.get(key)), 'head')
+        P = np.asarray(pts, float)
+        if bone in posed.M:
+            P = posed.apply(bone, P)
+        lines.append(P)
+    poly = np.vstack([lines[0], lines[1][::-1]])
+    img = Image.new('1', (F.W, F.H), 0)
+    ImageDraw.Draw(img).polygon([tuple(q) for q in poly], fill=1, outline=0)
+    m = np.array(img, bool)
+    # the polygon's outline pixels count as inside in PIL even with zero area: keep only pixels with real width
+    if len(poly) >= 3:
+        x, y = poly[:, 0], poly[:, 1]
+        area = 0.5 * abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1)))
+        if area < 0.5:
+            m[:] = False
+    return m, True
 
 
 def _clip(rig, F, posed):
-    """Mask pieces leave the paint; clipped pieces keep their alpha only inside their stencil (closed = nothing)."""
-    masks = [L for L in F.layers if L[0].stencil]
-    if not masks and not any(L[0].clip for L in F.layers):
+    """A piece with clip {stencil, invert} keeps its alpha only inside the stencil (outside it with invert). An
+    undefined stencil draws nothing here and is a failure in the hidden-parts check."""
+    if not any(L[0].clip for L in F.layers):
         return
-    F.layers = [L for L in F.layers if not L[0].stencil]
     F.stencils = {}
     out = []
     for L in F.layers:
@@ -245,8 +267,10 @@ def _clip(rig, F, posed):
         if p.clip and p.clip.get('stencil'):
             name = p.clip['stencil']
             if name not in F.stencils:
-                F.stencils[name] = stencil_mask(rig, F, posed, name, masks)
-            m, _ = F.stencils[name]
+                F.stencils[name] = stencil_mask(rig, F, posed, name)
+            m, defined = F.stencils[name]
+            if defined and p.clip.get('invert'):
+                m = ~m
             h, w = buf.shape[:2]
             buf = buf.copy()  # the cached warp stays unclipped
             buf[..., 3] *= m[y0:y0 + h, x0:x0 + w]

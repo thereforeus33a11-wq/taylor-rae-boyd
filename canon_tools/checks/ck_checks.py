@@ -9,29 +9,69 @@ from scipy import ndimage
 
 from ck_pose import Governor, R0Governor, find_limits_js, SwitchState, ZSwitch, VariantSwitch, forward
 from ck_render import render, OPAQUE, select_pieces, _compose, Frame
-from ck_rig import drive_map, drive_conflicts
+from ck_rig import drive_map, drive_conflicts, missing_drives
 
 BODY_KINDS = ('skin', 'face', 'hair', 'variant')  # what a joint's gap test looks at (hidden paint sits under them)
 EIGHT = np.ones((3, 3), dtype=bool)
 
 
 class Settings:
+    """Check tolerances. Lengths are in mm on his body and become px through the rig's scales.bodyPxPerMm (0.4 on the
+    synthetic figure, 1.5 on the front master); a patch threshold in px is its length in px (a strip one px wide).
+    The defaults are tuned on the synthetic figure; tune them on the first real test cut (lead, 10 Dec)."""
+    MM = ('joint_rmax_mm', 'joint_rmin_mm', 'min_hole_mm', 'min_overlap_mm', 'poke_edge_mm', 'poke_min_mm')
+
     def __init__(self, **kw):
-        self.depth_tol_mm = 15.0     # pieces closer than this in depth may be drawn either way
-        self.min_overlap_px = 6      # z-order is judged only where two pieces overlap at least this much
-        self.min_hole_px = 2         # a hole this big inside a joint's pieces is a tear
-        self.joint_cover = 0.995     # share of the joint disc the two sides must cover
-        self.joint_rmax = 40.0       # largest joint disc measured at rest (px)
-        self.joint_rmin = 2.0        # joints whose rest disc is smaller are reported, not tested
-        self.poke_edge_px = 1        # garment edge tolerance (antialiasing) for poke-through
-        self.poke_min_px = 3         # smallest poke-through patch reported
-        self.recomp_max = 1          # recomposite: max level difference allowed
-        self.step_deg = 5.0          # sweep step for degree channels
-        self.steps_other = 12        # sweep steps across the range for other units
+        self.depth_tol_mm = 15.0      # pieces closer than this in depth may be drawn either way
+        self.min_overlap_mm = 15.0    # z-order is judged only where two pieces overlap at least this much
+        self.min_hole_mm = 5.0        # a hole this big inside a joint's pieces is a tear
+        self.joint_cover = 0.995      # share of the joint disc the two sides must cover
+        self.joint_rmax_mm = 100.0    # largest joint disc measured at rest
+        self.joint_rmin_mm = 5.0      # joints whose rest disc is smaller are reported (no_overlap)
+        self.poke_edge_mm = 2.5       # garment edge tolerance (antialiasing) for poke-through
+        self.poke_min_mm = 7.5        # smallest poke-through patch reported
+        self.recomp_max = 1           # recomposite: max level difference allowed
+        self.step_deg = 5.0           # sweep step for degree channels
+        self.steps_other = 12         # sweep steps across the range for other units
+        self.min_hysteresis_deg = 2.0  # a z-switch or variant with less hysteresis fails switch/hysteresis_small
+        self.dither_deg = 1.0         # idle sway and tremor at the joints (ART §5.13): no switch may toggle under it
+        self.px_per_mm = 1.0
         for k, v in kw.items():
             if not hasattr(self, k):
                 raise KeyError(k)
             setattr(self, k, v)
+
+    def px(self, name):
+        return getattr(self, name) * self.px_per_mm
+
+    @property
+    def joint_rmax(self):
+        return self.px('joint_rmax_mm')
+
+    @property
+    def joint_rmin(self):
+        return self.px('joint_rmin_mm')
+
+    @property
+    def min_hole_px(self):
+        return max(1, int(round(self.px('min_hole_mm'))))
+
+    @property
+    def min_overlap_px(self):
+        return max(1, int(round(self.px('min_overlap_mm'))))
+
+    @property
+    def poke_edge_px(self):
+        return max(0, int(round(self.px('poke_edge_mm'))))
+
+    @property
+    def poke_min_px(self):
+        return max(1, int(round(self.px('poke_min_mm'))))
+
+    def report(self):
+        out = {k: v for k, v in vars(self).items()}
+        out['px'] = {m: round(self.px(m), 2) for m in self.MM}
+        return out
 
 
 class Context:
@@ -41,6 +81,7 @@ class Context:
         self.limits = limits
         self.dmap = drive_map(limits, rig, extra_drives)
         self.s = settings or Settings()
+        self.s.px_per_mm = rig.px_per_mm
         part = {}
         for cid in limits.channels:
             part[cid] = limits.art(cid, rig.part)
@@ -49,20 +90,47 @@ class Context:
         self.part = part
         rig._part_full = part
         self.notes = []
-        for cid, what in drive_conflicts(limits, rig):
-            self.notes.append(fail('drives', 'disagree', f'{cid}: {what}', channel=cid))
+        stage = rig.doc.get('stage', 'test')
+        conf = drive_conflicts(limits, rig)
+        if conf:
+            # one summary finding: the declared drives are used, every disagreement listed
+            self.notes.append(fail('drive', 'disagree', f'{len(conf)} channels where the declared drives and the names disagree: '
+                                   + '; '.join(f'{c}: {w}' for c, w in conf[:6]) + (' ...' if len(conf) > 6 else ''),
+                                   channels=[c for c, _ in conf], details=[{'channel': c, 'what': w} for c, w in conf]))
+        cdis = []
         for cid, ch in limits.channels.items():
-            if isinstance(ch.raw.get('carry2dRange'), (list, tuple)):
-                txt = ch.carry_text()
-                if txt is not None and [round(x, 6) for x in txt] != [round(float(x), 6) for x in ch.raw['carry2dRange']]:
-                    self.notes.append(fail('drives', 'carry_disagree', f'{cid}: carry2dRange {ch.raw["carry2dRange"]}, '
-                                           f'its carry2d text reads {txt}', channel=cid))
+            rng = ch.raw.get('carry2dRange')
+            if isinstance(rng, (list, tuple)) and len(rng) == 2:
+                lo, hi = ch.carry_sides()
+                if (lo is not None and abs(lo - float(rng[0])) > 1e-6) or (hi is not None and abs(hi - float(rng[1])) > 1e-6):
+                    cdis.append({'channel': cid, 'carry2dRange': list(rng), 'text': [lo, hi]})
+        if cdis:
+            self.notes.append(fail('drive', 'carry_disagree', f'{len(cdis)} channels whose carry2dRange disagrees with the side '
+                                   'its carry2d words state: ' + ', '.join(d['channel'] for d in cdis),
+                                   channels=[d['channel'] for d in cdis], details=cdis))
+        miss = missing_drives(limits, rig)
+        if miss:
+            mk = fail if stage == 'final' else info
+            self.notes.append(mk('drive', 'missing', f'{len(miss)} body channels (draw R/F) have no declared drive, and the names give '
+                                 'no drive or no explicit sign for them: ' + ', '.join(f'{c} ({w})' for c, w in miss),
+                                 channels=[c for c, _ in miss], details=[{'channel': c, 'what': w} for c, w in miss]))
         js = None
+        self.reach = None  # the governor with R0's check hooks: reachability only
+        self.fallback = False
         if governor not in ('lite', None):
             js = governor if governor != 'auto' else find_limits_js(getattr(limits, 'path', None))
+            self.fallback = governor == 'auto' and js is None
         if js:
-            self.gov = R0Governor(limits, js, {k: v for k, v in rig.part.items() if k in limits.channels}, hooks=hooks)
-            self.gov_name = 'R0 ' + js + (' + hooks ' + ','.join(self.gov.hooks) if self.gov.hooks else '')
+            start = {k: v for k, v in rig.part.items() if k in limits.channels}
+            self.gov = R0Governor(limits, js, start, hooks='none')
+            if hooks not in (None, 'none'):
+                self.reach = R0Governor(limits, js, start, hooks=hooks)
+                if not self.reach.hooks:
+                    self.reach = None
+            self.gov_name = 'R0 ' + js
+            self.gov_info = {'kind': 'R0', 'limits_js': self.gov.js, 'limits_js_md5': self.gov.js_md5,
+                             'limits_json': getattr(limits, 'path', None),
+                             'hooks': self.reach.hooks if self.reach else [], 'hooks_module': self.reach.hooks_path if self.reach else None}
             moved = {k: (part[k], v) for k, v in self.gov.start.items() if k in part and abs(part[k] - v) > 1e-6}
             if moved:
                 self.notes.append(fail('governor', 'art_not_legal', f'the governor moves P_art on {len(moved)} channels: '
@@ -71,6 +139,7 @@ class Context:
         else:
             self.gov = Governor(limits, two_d=True)
             self.gov_name = 'lite'
+            self.gov_info = {'kind': 'lite', 'fallback': self.fallback}
         self._joints = None
         self._cache = {}  # piece id -> (bone transforms key, warp): pieces that did not move are not re-warped
 
@@ -317,18 +386,22 @@ def check_zorder(ctx, F):
 # ---------------------------------------------------------------- switches without rendering
 
 def check_switch_rules(ctx):
-    """Every z-switch and variant: hysteresis present, reachable inside the range, no flicker."""
-    rig, lim = ctx.rig, ctx.limits
+    """Every z-switch and angle variant: hysteresis present and at least min_hysteresis_deg, the channel known, the
+    firing angle reachable inside the swept range, and no toggling under the idle dither (± dither_deg about each
+    firing point, 20 cycles, ART §5.13: idle sway and tremor at the joints)."""
+    rig, lim, s = ctx.rig, ctx.limits, ctx.s
     found = []
     rules = []
     for p in rig.pieces:
         for d in p.zswitch:
-            rules.append(('zswitch', f'{p.id}:{d["channel"]}', d, ZSwitch(p.id, d, 0.0)))
+            if d.get('channel') is None or 'at' not in d:
+                continue  # a `when`-only switch follows its condition at once: no angle, no hysteresis
+            rules.append(('zswitch', f'{p.id}:{d["channel"]}', d))
     for v in rig.variants:
         if v.get('pose'):
             continue
-        rules.append(('variant', v['id'], v, VariantSwitch(v, 0.0)))
-    for kind, name, d, sw in rules:
+        rules.append(('variant', v['id'], v))
+    for kind, name, d in rules:
         ch = d['channel']
         h = float(d.get('hysteresis') or 0)
         if h <= 0:
@@ -337,6 +410,9 @@ def check_switch_rules(ctx):
         if ch not in lim.channels:
             found.append(fail('switch', 'unknown_channel', f'{kind} {name}: channel {ch} is not in the limits table', rule=name))
             continue
+        if lim.channels[ch].unit == 'deg' and h < s.min_hysteresis_deg:
+            found.append(fail('switch', 'hysteresis_small', f'{kind} {name}: hysteresis {h:g}° is under {s.min_hysteresis_deg:g}°',
+                              rule=name, hysteresis=h))
         lo, hi = ctx.sweep_range(ch)
         at = d['at']
         if isinstance(at, (list, tuple)):
@@ -345,6 +421,7 @@ def check_switch_rules(ctx):
                 found.append(fail('switch', 'unreachable', f'{kind} {name}: band {at} is not wider than 2 x hysteresis {h}', rule=name))
             elif a1 - h < lo or a0 + h > hi:
                 found.append(fail('switch', 'unreachable', f'{kind} {name}: band {at} lies outside the swept range [{lo}, {hi}]', rule=name))
+            points = [a0 - h, a0 + h, a1 - h, a1 + h]
         else:
             at = float(at)
             below = d.get('dir') == 'below'
@@ -353,21 +430,26 @@ def check_switch_rules(ctx):
                 found.append(fail('switch', 'unreachable',
                                   f'{kind} {name}: fires at {need:g}, outside the range [{lo:g}, {hi:g}]: the switch is never reached',
                                   rule=name))
-        # flicker: alternate just inside the hysteresis band, from both states
-        centre = (float(at[0]) if isinstance(at, (list, tuple)) else float(at))
-        for start in (centre - 2 * h, centre + 2 * h):
-            s2 = (ZSwitch(None, d, start) if kind == 'zswitch' else VariantSwitch(d, start))
-            s2.update(start)
-            s0 = s2.on
-            toggles = 0
-            for i in range(40):
-                v = centre + (0.9 * h if i % 2 else -0.9 * h)
-                before = s2.on
-                s2.update(v)
-                toggles += before != s2.on
-            if toggles > 1:
-                found.append(fail('switch', 'flicker', f'{kind} {name}: toggles {toggles} times inside its hysteresis band', rule=name))
-                break
+            points = [at - h, at + h]
+        # dither about each firing point, coming from either side: at most the one toggle that crossing it gives
+        dz = s.dither_deg if lim.channels[ch].unit == 'deg' else 0.0
+        if dz <= 0:
+            continue
+        worst = 0
+        for f in points:
+            for start in (f - 3 * dz, f + 3 * dz):
+                sw = ZSwitch(None, d, start) if kind == 'zswitch' else VariantSwitch(d, start)
+                sw.update(start)
+                toggles = 0
+                for i in range(40):  # 20 cycles
+                    v = f + (dz if i % 2 == 0 else -dz)
+                    before = sw.on
+                    sw.update(v)
+                    toggles += before != sw.on
+                worst = max(worst, toggles)
+        if worst > 1:
+            found.append(fail('switch', 'flicker', f'{kind} {name}: toggles {worst} times under a ±{dz:g}° dither about its '
+                              f'firing point (hysteresis {h:g}°)', rule=name, toggles=worst))
     return found
 
 
@@ -384,11 +466,13 @@ def check_hidden_rest(ctx, stack=None):
         if float(tex[..., 3].max()) <= 0:
             found.append(fail('hidden', 'missing', f'hidden part {p.id} has no paint (all transparent on its page)', piece=p.id))
     F = ctx.render(dict(ctx.part), stack)
-    # hidden paint clipped by a stencil counts after clipping (the mouth interior behind a closed aperture: 0 px)
+    # hidden paint clipped by a stencil counts after clipping (the mouth interior behind closed lips: 0 px); a clipped
+    # piece whose stencil is not defined (face.stencils, or the splines it names) is a failure, never "closed"
     for name, (m, defined) in (getattr(F, 'stencils', None) or {}).items():
         if not defined:
-            found.append(info('hidden', 'stencil_undefined', f'stencil {name!r} has no mask pieces or face.stencils entry: '
-                              'treated as closed', stencil=name))
+            users = [p.id for p in rig.pieces if p.clip and p.clip.get('stencil') == name]
+            found.append(fail('hidden', 'stencil_undefined', f'stencil {name!r} is not defined in face.stencils (or its splines '
+                              f'are missing), but {", ".join(users)} clip to it', stencil=name, pieces=users))
     for p in hidden:
         k = F.index(p.id)
         if k < 0:
@@ -421,7 +505,7 @@ def paste_composite(ctx, stack=None):
     rig = ctx.rig
     sw = SwitchState(rig, ctx.part)
     hide, shown = sw.hidden_by_variants(rig)
-    pieces = [p for p in select_pieces(rig, stack, hide, shown) if not p.stencil]
+    pieces = select_pieces(rig, stack, hide, shown)
     W, H = rig.frame
     stencils = {}
     if any(p.clip for p in pieces):
@@ -443,7 +527,9 @@ def paste_composite(ctx, stack=None):
         tt = t[y0 - fy:y1 - fy, x0 - fx:x1 - fx]
         a = tt[..., 3:4]
         if p.clip and p.clip.get('stencil'):
-            m = stencils.get(p.clip['stencil'], (np.zeros((H, W), bool), False))[0]
+            m, defined = stencils.get(p.clip['stencil'], (np.zeros((H, W), bool), False))
+            if defined and p.clip.get('invert'):
+                m = ~m
             a = a * m[y0:y1, x0:x1, None]
         src = np.round(tt[..., :3] * 255)
         sub = rgb[y0:y1, x0:x1]
