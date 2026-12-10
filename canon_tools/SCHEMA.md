@@ -1,0 +1,113 @@
+# rig2.json, format version 1
+
+The rig file of ARTICULATION_SPEC §4.9 (and CANON_PLAN §3.2 M1, §8.1). The renderer (R5) reads it; the canon cut writes it with `canon_tools/rig2_write.py`. `rig2.schema.json` is the structure; §3 below lists the cross-reference rules the two validators (`validate_rig2.py`, `validate_rig2.mjs`) apply, with the same error codes in both.
+
+Coordinates: pixels, x right, y down. "Frame" = a view's 1× picture (the front's is the nude base's frame). "Page" = a 2048² atlas page. Angles in degrees. Depth in mm, + toward the viewer. "His right" (`_R`) is image left in the front view; "his left" (`_L`) is image right (spec §13).
+
+## 1. Top level
+
+| Key | What |
+|---|---|
+| `format`, `version` | `"rig2"`, `1` |
+| `stage` | `"test"` (a schema-true test cut: face block and landmarks may be partial) or `"final"` (the canon cut: §3 rule F applies) |
+| `tile`, `pageSize` | 32 and 2048, fixed |
+| `skeleton` | `{name: "rig2-body-53", sides: {...}}`: the bone naming of §2 |
+| `scales` | `bodyPxPerMm` (1.5 on the front), `facePxPerMm`, `D` |
+| `views` | per view (`front`, `side_r`, `side_l`, `back`, `tq_l`, `tq_r`, `seated`, `lying`, `walk`): `frame [w,h]`, `base` (a name in `bases`: the picture its rest composite must reproduce), `bg [r,g,b]`, optional `rowMap` (anchor rows) and `pArt` (rest channel values) |
+| `bases` | name → `{file, md5}`: every base picture pieces were cut from (nude base 1×, face 2×, ...) |
+| `bones` | §2 |
+| `pages` | §5 |
+| `garments` | §6 |
+| `pieces` | §4 |
+| `variants` | painted view swaps (spec §4.6): `channel`, `at` (an angle, or a `[lo, hi]` band), `hysteresis`, `fadeMs` (60–100), `pieces`, optional `replaces`, `pose` |
+| `maps` | fade-in maps: `piece`, `drive` (an expression, §7; result clamped to 0..1 = opacity) |
+| `face` | `landmarks` (spec §2.2), `lidSplines` (per eye: `upper`, `lower` rest points), `lipColumns`, `tmj {R, L}`, `depthMap` (a piece id), `labiomentalFold`, `outerIrisVerticals {R, L}`, `eyes` (live-sight hand-off, CANON_PLAN §8.2: `centre`, `iris`, `irisDiameterPx`, `kNew` per eye) |
+
+## 2. Bones
+
+Each bone: `id`, `parent` (null only for `pelvis`), `kind` (`body`, `secondary`, `deformer`), `pivot [x,y]` (front frame; `pivots` per other view), `rest` (DOF name → rest angle of the art from anatomical zero), `restLean` (0 unless the side view shows one), `length` (px as drawn), and for secondary links `secondary {lengthMm, hz, zeta}`.
+
+The 53 `body` bones are exactly spec §2.14's, with these names (`canon_tools/skeleton.py` and `skeleton.mjs` hold the one list):
+
+- trunk: `pelvis` (root), `lumbar`←pelvis, `chest`←lumbar, `neckLow`←chest, `head`←neckLow
+- per arm, suffix `_R` / `_L`: `clav`←chest, `upperArm`←clav, `forearm`←upperArm, `hand`←forearm, `palmArch`←hand, `index1..3` and `middle1..3` (1←hand, 2←1, 3←2), `ring1..3` and `little1..3` (1←palmArch), `thumb1..3` (1←hand)
+- per leg: `thigh`←pelvis, `shin`←thigh, `foot`←shin, `toes`←foot
+
+`secondary` bones (hair strands, ear hoops, buckle, navel ring, hems, straps) and `deformer` bones (the 4 breath deformers `breathBelly`, `breathRibs`, `breathChest`, `breathClav`) are named `<parentBodyBone>.<name>` or `<name>_R/_L`, and their parent chain must reach a body bone.
+
+## 3. Rules (both validators, same codes)
+
+Every finding is `{code, path, msg}`. A file passes with zero findings.
+
+| Code | Rule |
+|---|---|
+| `E_SHAPE` | a required key is missing or has the wrong type (the schema's structure) |
+| `E_DUP_ID` | an id repeats among bones, pages, garments, pieces, variants or maps |
+| `E_SKELETON` | the body bones are not exactly the 53 of §2, or one has the wrong parent |
+| `E_BONE_PARENT` | a parent is unknown, a chain loops, or a secondary/deformer chain does not reach a body bone |
+| `E_VIEW` | a piece's or page's view is not in `views`, or a view's base is not in `bases` |
+| `E_BONE_REF` | a piece's `bone`, a skin bone or an overlap joint is not a bone |
+| `E_PAGE_REF` | a piece's page or a garment's page is not in `pages` |
+| `E_RECT` | `rect` leaves its page; `frameRect` leaves its view frame; or rect size ≠ frameRect size × `texScale` |
+| `E_RECT_OVERLAP` | two rects on one page, each grown by the 2 px gutter, intersect |
+| `E_MESH` | odd or mismatched `v`/`uv` lengths; `tri` not a multiple of 3; an index out of range; a zero-area or clockwise triangle; `strip`/`lattice` without `cols × rows` = vertex count; a vertex outside `frameRect` (0.5 px tolerance) |
+| `E_UV` | a uv outside the piece's `rect` (0.5 px tolerance) |
+| `E_SKIN` | `j`/`w` not 2 per vertex; an index out of `skin.bones`; weights not summing to 1 (±0.001); a weight on an unused slot; the piece's own `bone` not in `skin.bones` |
+| `E_SKIN_JOINT` | a vertex's two bones are not parent and child (a second bone only at a joint overlap) |
+| `E_Z_DUP` | two pieces of one view share a base `z` |
+| `E_Z_SWITCH` | a switch `z` equals the piece's own z or another piece's base z in that view, or `channel` is not a valid channel name |
+| `E_GARMENT` | an `outfit` piece without a known garment; a non-outfit piece with one; a `state` the garment lacks; `offNeeds`/`wornWith` naming an unknown garment |
+| `E_PAGE_LOAD` | an outfit piece on a page not loaded `{worn: <its garment>}`; a `worn` page that is not an `outfit` page of that garment; a non-outfit piece on an outfit page; a garment's page list not matching the pages loaded for it |
+| `E_FACE_PAGE` | a `face` piece (texScale 2) off a face page, or anything else on one |
+| `E_HIDDEN` | a `hidden`, `map` or `variant` piece with `restVisible` not false |
+| `E_OVERLAP` | an overlap's `pastPx` under its `minPx` (default 6 px at 1×) |
+| `E_VARIANT` | a variant names an unknown piece; a band with lo ≥ hi; a bad channel name |
+| `E_MAP` | a map names an unknown piece |
+| `E_FORMULA` | a map's `drive` does not parse under §7 |
+| `E_BASE` | a piece's `base.name` is not in `bases` |
+| `E_BASE_STALE` | a piece's `base.md5` differs from `bases[name].md5` (the piece was cut from an older base) |
+| `E_FINAL` | stage `final` and the face block, a view's `pArt`, an eye entry or a body bone's `rest` is missing |
+| `E_FILE` | (with files) a page file is missing or its md5 differs |
+| `E_TILE` | (with files) a tile md5 differs from the page's pixels, or a tile marked null is not empty |
+| `E_PIECE_MD5` | (with files) a piece's md5 differs from its rect's RGBA bytes on its page |
+
+## 4. Pieces
+
+| Key | What |
+|---|---|
+| `id`, `view`, `kind` | kind: `skin`, `face`, `hidden` (painted, invisible at rest), `outfit`, `metal`, `hair`, `map`, `variant` |
+| `bone` | the bone it rides |
+| `garment`, `state` | outfit pieces only |
+| `variant` | the variant it belongs to, if any |
+| `z`, `zSwitch` | draw slot, back to front; switches: draw at the switch's `z` while `channel` > `at` + `hysteresis` (or < `at` − `hysteresis` with `dir: "below"`), back to the base z once past the other side; in between keep the last. Never a fade (spec §4.3) |
+| `depth`, `rest`, `restVisible` | depth mm; rest angles where the piece differs from its bone; false = transparent in the rest composite |
+| `page`, `rect`, `frameRect`, `texScale` | where its pixels are (page px), where they sit at rest (frame px), 2 for the face, 1 for the body |
+| `mesh` | `type` (`strip`, `lattice`, `skinned`), `cols`/`rows` for strip and lattice, flat `v` (frame px), flat `uv` (page px), flat `tri` (CCW, y down) |
+| `skin` | `bones` (names), flat `j` and `w`, 2 per vertex (`-1`/0 for an unused slot) |
+| `overlaps` | `[{joint, pastPx, minPx}]`: how far the piece is painted past each joint pivot (spec §4.1.3) |
+| `base` | `{name, md5}` of the base it was cut from |
+| `md5` | of the RGBA bytes in `rect` on its page (row-major) |
+
+## 5. Pages and tiles
+
+- Every page is 2048 × 2048 PNG RGBA, cut into a 64 × 64 grid of 32 px tiles. `tiles.md5[i]` is the md5 of tile i's RGBA bytes (row-major tile order, row-major bytes), `null` for an all-zero tile. `md5` is the PNG file's; `rgbaMd5` the decoded bytes'.
+- `kind`: `body`, `face` (one page; face pieces at 2×), `outfit` (one or more per garment), `view` (later views).
+- `load`: `"always"` (body and face pages of the front), `{worn: <garment>}` (outfit pages: loaded only while that garment is worn), `{view: <view>}` (loaded only while that view is drawn).
+- Packing: each piece's rect sits inside its own cell; cells start on the 32 px grid and keep a ≥ 2 px transparent gutter, so bilinear sampling never bleeds between pieces.
+- `etc2` (optional): the ETC2 file of the page and its md5, where built.
+
+## 6. Garments
+
+`id`, `outfit` (`canon` or `temp`), `layer` (OUTFIT_SPEC §4: 1 socks, 2 boots, 3 jeans, 4 belt, 5 bandeau, 6 straps, 7 accessories), `pages`, `states` (first = default), `offNeeds` (must be off first: jeans need belt and boots), `wornWith` (straps need the bandeau). Garment pieces ride the same bones as the skin under them (spec §4.7); nothing is baked into skin.
+
+## 7. Drive expressions
+
+```
+expr   := term (('+' | '-') term)*
+term   := factor (('*' | '/') factor)*
+factor := number | channel | func '(' expr (',' expr)* ')' | '(' expr ')' | '-' factor
+channel:= [A-Za-z_][A-Za-z0-9_]* ('.' [A-Za-z_][A-Za-z0-9_]*)*
+func   := min (2+ args) | max (2+) | clamp (3) | abs (1) | smoothstep (3) | step (2)
+```
+
+Example: `clamp(elbow_R.flex / 145, 0, 1)`.

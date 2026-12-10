@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rig2.schema.json",
+  "title": "rig2.json (ARTICULATION_SPEC §4.9), format version 1",
+  "description": "Structure only. The cross-reference rules (names resolve, z unique, weights sum to 1, rects on the tile grid, outfit pages only for their garment, ...) are in SCHEMA.md §3 and are checked by validate_rig2.py and validate_rig2.mjs, which apply the same checks with the same error codes.",
+  "type": "object",
+  "required": ["format", "version", "stage", "tile", "pageSize", "scales", "skeleton", "views", "bones", "pages", "pieces"],
+  "additionalProperties": false,
+  "properties": {
+    "format": {"const": "rig2"},
+    "version": {"const": 1},
+    "stage": {"enum": ["test", "final"], "description": "test = a schema-true test cut (face block and landmarks may be partial); final = the canon cut, every §4.10 field required."},
+    "note": {"type": "string"},
+    "tile": {"const": 32},
+    "pageSize": {"const": 2048},
+    "skeleton": {"type": "object", "required": ["name", "sides"], "additionalProperties": false,
+      "properties": {
+        "name": {"const": "rig2-body-53"},
+        "sides": {"type": "object", "required": ["R", "L"], "additionalProperties": false,
+          "properties": {"R": {"const": "his right (image left in the front view)"}, "L": {"const": "his left (image right in the front view)"}}}
+      }},
+    "scales": {"type": "object", "required": ["bodyPxPerMm", "facePxPerMm", "D"], "additionalProperties": false,
+      "properties": {
+        "bodyPxPerMm": {"type": "number", "exclusiveMinimum": 0},
+        "facePxPerMm": {"type": "number", "exclusiveMinimum": 0},
+        "D": {"type": "number", "exclusiveMinimum": 0, "description": "eye scale D of spec §2.4/§2.5, face px"}
+      }},
+    "views": {"type": "object", "minProperties": 1,
+      "propertyNames": {"enum": ["front", "side_r", "side_l", "back", "tq_l", "tq_r", "seated", "lying", "walk"]},
+      "additionalProperties": {"$ref": "#/$defs/view"}},
+    "bones": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/bone"}},
+    "pages": {"type": "array", "items": {"$ref": "#/$defs/page"}},
+    "garments": {"type": "array", "items": {"$ref": "#/$defs/garment"}},
+    "pieces": {"type": "array", "items": {"$ref": "#/$defs/piece"}},
+    "variants": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+    "maps": {"type": "array", "items": {"$ref": "#/$defs/map"}},
+    "face": {"$ref": "#/$defs/face"},
+    "bases": {"type": "object", "additionalProperties": {"$ref": "#/$defs/baseRef"},
+      "description": "every base file a piece was cut from, by name"}
+  },
+  "$defs": {
+    "md5": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "xy": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "rect": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 4, "maxItems": 4, "description": "[x, y, w, h] in pixels"},
+    "id": {"type": "string", "pattern": "^[a-z][A-Za-z0-9_.-]*$"},
+    "baseRef": {"type": "object", "required": ["file", "md5"], "additionalProperties": false,
+      "properties": {"file": {"type": "string"}, "md5": {"$ref": "#/$defs/md5"}, "frame": {"$ref": "#/$defs/xy"}}},
+    "view": {"type": "object", "required": ["frame", "base", "bg"], "additionalProperties": false,
+      "properties": {
+        "frame": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2, "description": "[w, h] of the view's 1x frame"},
+        "base": {"type": "string", "description": "name in bases: the picture the rest composite must reproduce"},
+        "bg": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 255}, "minItems": 3, "maxItems": 3},
+        "rowMap": {"type": "object", "additionalProperties": {"type": "number"}, "description": "anchor-table rows (crown, eyeLine, chin, ...) in this view's frame"},
+        "pArt": {"type": "object", "additionalProperties": {"type": "number"}, "description": "channel values of the rest pose that reproduces the base"}
+      }},
+    "bone": {"type": "object", "required": ["id", "parent", "kind", "pivot", "rest", "length"], "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][A-Za-z0-9]*(_[RL])?(\\.[a-z][A-Za-z0-9]*)?$"},
+        "parent": {"type": ["string", "null"]},
+        "kind": {"enum": ["body", "secondary", "deformer"]},
+        "pivot": {"$ref": "#/$defs/xy", "description": "front-view frame px, the joint centre"},
+        "pivots": {"type": "object", "additionalProperties": {"$ref": "#/$defs/xy"}, "description": "per-view pivot where the view is not the front"},
+        "rest": {"type": "object", "additionalProperties": {"type": "number"}, "description": "rest angles of the art from anatomical zero, degrees, per DOF name"},
+        "restLean": {"type": "number", "description": "degrees toward (+) or away from the viewer at rest; 0 unless the side view shows one"},
+        "length": {"type": "number", "minimum": 0, "description": "px as drawn (pivot to child pivot)"},
+        "secondary": {"type": "object", "description": "spring parameters of a secondary chain link (§4.7-4.8)",
+          "properties": {"lengthMm": {"type": "number"}, "hz": {"type": "number"}, "zeta": {"type": "number"}}}
+      }},
+    "page": {"type": "object", "required": ["id", "kind", "file", "size", "md5", "tiles", "load"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["body", "face", "outfit", "view"]},
+        "view": {"type": "string"},
+        "garment": {"type": "string"},
+        "file": {"type": "string"},
+        "size": {"type": "array", "items": {"const": 2048}, "minItems": 2, "maxItems": 2},
+        "md5": {"$ref": "#/$defs/md5", "description": "md5 of the PNG file bytes"},
+        "rgbaMd5": {"$ref": "#/$defs/md5", "description": "md5 of the decoded RGBA bytes (row-major, 4 bytes per px)"},
+        "tiles": {"type": "object", "required": ["cols", "rows", "md5"], "additionalProperties": false,
+          "properties": {
+            "cols": {"const": 64}, "rows": {"const": 64},
+            "md5": {"type": "array", "minItems": 4096, "maxItems": 4096,
+              "items": {"type": ["string", "null"], "pattern": "^[0-9a-f]{32}$"},
+              "description": "row-major, md5 of each 32x32 tile's RGBA bytes; null for an empty (all zero) tile"}
+          }},
+        "etc2": {"type": "object", "properties": {"file": {"type": "string"}, "md5": {"$ref": "#/$defs/md5"}}},
+        "load": {"oneOf": [
+          {"const": "always"},
+          {"type": "object", "required": ["worn"], "additionalProperties": false, "properties": {"worn": {"type": "string"}}},
+          {"type": "object", "required": ["view"], "additionalProperties": false, "properties": {"view": {"type": "string"}}}
+        ]}
+      }},
+    "garment": {"type": "object", "required": ["id", "outfit", "layer", "pages"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "outfit": {"enum": ["canon", "temp"]},
+        "layer": {"type": "integer", "minimum": 1, "maximum": 7, "description": "OUTFIT_SPEC §4 layer number (socks 1 ... accessories 7)"},
+        "pages": {"type": "array", "items": {"type": "string"}},
+        "states": {"type": "array", "items": {"type": "string"}, "description": "e.g. fastened, unfastened; the first is the default"},
+        "offNeeds": {"type": "array", "items": {"type": "string"}, "description": "garments that must be off before this one comes off"},
+        "wornWith": {"type": "array", "items": {"type": "string"}, "description": "garments this one cannot be worn without (straps need the bandeau)"}
+      }},
+    "mesh": {"type": "object", "required": ["type", "v", "uv", "tri"], "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["strip", "lattice", "skinned"]},
+        "cols": {"type": "integer", "minimum": 2}, "rows": {"type": "integer", "minimum": 2},
+        "v": {"type": "array", "items": {"type": "number"}, "description": "flat [x0,y0,x1,y1,...] rest positions, view frame px"},
+        "uv": {"type": "array", "items": {"type": "number"}, "description": "flat [u0,v0,...] page px"},
+        "tri": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "flat vertex indices, 3 per triangle, counter-clockwise in frame px (y down)"}
+      }},
+    "skin": {"type": "object", "required": ["bones", "j", "w"], "additionalProperties": false,
+      "description": "at most 2 bones per vertex; the second only at joint overlaps",
+      "properties": {
+        "bones": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "j": {"type": "array", "items": {"type": "integer", "minimum": -1}, "description": "flat, 2 per vertex: index into skin.bones, -1 = unused"},
+        "w": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "description": "flat, 2 per vertex, sum 1"}
+      }},
+    "zSwitch": {"type": "object", "required": ["channel", "at", "hysteresis", "z"], "additionalProperties": false,
+      "description": "draw at z while channel > at + hysteresis; back to the base z once channel < at - hysteresis; in between, keep the last. Never a fade.",
+      "properties": {
+        "channel": {"type": "string"},
+        "at": {"type": "number"},
+        "hysteresis": {"type": "number", "exclusiveMinimum": 0},
+        "z": {"type": "integer"},
+        "dir": {"enum": ["above", "below"], "description": "above (default): switch when the channel rises past at; below: when it falls past"},
+        "why": {"type": "string"}
+      }},
+    "piece": {"type": "object", "required": ["id", "view", "kind", "bone", "z", "depth", "page", "rect", "frameRect", "texScale", "mesh", "skin", "base", "md5"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "view": {"type": "string"},
+        "kind": {"enum": ["skin", "face", "hidden", "outfit", "metal", "hair", "map", "variant"]},
+        "bone": {"type": "string", "description": "the bone it rides (its pivot is this bone's)"},
+        "garment": {"type": "string"},
+        "state": {"type": "string", "description": "garment state this piece belongs to (omitted = every state)"},
+        "variant": {"type": "string"},
+        "z": {"type": "integer"},
+        "zSwitch": {"type": "array", "items": {"$ref": "#/$defs/zSwitch"}},
+        "depth": {"type": "number", "description": "mm toward the viewer (+) from the body midplane, for parallax and draw order"},
+        "rest": {"type": "object", "additionalProperties": {"type": "number"}},
+        "restVisible": {"type": "boolean", "description": "false = fully transparent in the rest composite (hidden paint, maps, inactive variants)"},
+        "page": {"type": "string"},
+        "rect": {"$ref": "#/$defs/rect", "description": "content box on the page (page px)"},
+        "frameRect": {"$ref": "#/$defs/rect", "description": "the same box in the view frame (1x px)"},
+        "texScale": {"enum": [1, 2], "description": "page px per frame px: 2 for the face, 1 for the body"},
+        "mesh": {"$ref": "#/$defs/mesh"},
+        "skin": {"$ref": "#/$defs/skin"},
+        "overlaps": {"type": "array", "description": "paint past each joint (§4.1.3)", "items": {"type": "object", "required": ["joint", "pastPx"], "additionalProperties": false,
+          "properties": {"joint": {"type": "string"}, "pastPx": {"type": "number", "minimum": 0}, "minPx": {"type": "number", "minimum": 0}}}},
+        "base": {"type": "object", "required": ["name", "md5"], "additionalProperties": false,
+          "properties": {"name": {"type": "string"}, "md5": {"$ref": "#/$defs/md5"}}},
+        "md5": {"$ref": "#/$defs/md5", "description": "md5 of the piece's RGBA bytes inside rect on its page"}
+      }},
+    "variant": {"type": "object", "required": ["id", "channel", "at", "hysteresis", "fadeMs", "pieces"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "channel": {"type": "string"},
+        "at": {"oneOf": [{"type": "number"}, {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}], "description": "switch angle, or [lo, hi] band the variant is shown in"},
+        "hysteresis": {"type": "number", "exclusiveMinimum": 0},
+        "fadeMs": {"type": "number", "minimum": 60, "maximum": 100},
+        "pieces": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "replaces": {"type": "array", "items": {"type": "string"}},
+        "pose": {"type": "boolean", "description": "true = chosen by a pose, not an angle (at is then the pose contact value)"}
+      }},
+    "map": {"type": "object", "required": ["id", "piece", "drive"], "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "piece": {"type": "string"},
+        "drive": {"type": "string", "description": "expression over channels, SCHEMA.md §4 grammar; result clamped to 0..1 = the map's opacity"}
+      }},
+    "face": {"type": "object", "additionalProperties": false,
+      "properties": {
+        "landmarks": {"type": "object", "additionalProperties": {"$ref": "#/$defs/xy"}},
+        "lidSplines": {"type": "object", "additionalProperties": {"type": "object", "properties": {
+          "upper": {"type": "array", "items": {"$ref": "#/$defs/xy"}}, "lower": {"type": "array", "items": {"$ref": "#/$defs/xy"}}}}},
+        "lipColumns": {"type": "object", "additionalProperties": {"type": "array", "items": {"$ref": "#/$defs/xy"}}},
+        "tmj": {"type": "object", "required": ["R", "L"], "properties": {"R": {"$ref": "#/$defs/xy"}, "L": {"$ref": "#/$defs/xy"}}},
+        "depthMap": {"type": "string", "description": "piece id of the depth map"},
+        "labiomentalFold": {"type": "array", "items": {"$ref": "#/$defs/xy"}},
+        "outerIrisVerticals": {"type": "object", "properties": {"R": {"type": "number"}, "L": {"type": "number"}}},
+        "eyes": {"type": "object", "description": "live-sight hand-off (CANON_PLAN §8.2): per eye centre, iris centre, iris diameter px, k_new px/deg",
+          "additionalProperties": {"type": "object", "properties": {
+            "centre": {"$ref": "#/$defs/xy"}, "iris": {"$ref": "#/$defs/xy"}, "irisDiameterPx": {"type": "number"}, "kNew": {"type": "number"}}}}
+      }}
+  }
+}
