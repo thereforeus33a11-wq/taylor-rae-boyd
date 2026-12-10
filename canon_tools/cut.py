@@ -32,6 +32,7 @@ import json
 import os
 import re
 import sys
+import warnings
 
 import numpy as np
 from scipy import ndimage
@@ -39,6 +40,9 @@ from scipy import ndimage
 TOL = 0.5
 
 
+# A cut with more parts than this gets a CutWarning (never a refusal): split time grows with the part count
+# (about 6 s for 17 parts, about 38 s for 3000 parts, at master size). Pass max_parts to change it.
+MAX_PARTS = 1000
 MAX_BAND_PX = 3000000   # absolute band cap: a frame-filling backdrop part must not dodge the share cap
 GROW = 31            # half the largest colour-field window (61) plus 1: a crop this much past what it serves
 STRIP = 512          # rows per strip when compositing a whole frame
@@ -49,15 +53,19 @@ class CutError(ValueError):
     pass
 
 
-def band_guard(band_px, ref_px, max_band_frac, max_band_px=MAX_BAND_PX, what='figure'):
+class CutWarning(UserWarning):
+    pass
+
+
+def band_guard(band_px, ref_px, max_band_frac, max_band_px=MAX_BAND_PX, what='figure', source='label map'):
     """Raise CutError when a soft-edge band is over max_band_frac of ref_px, or over max_band_px pixels in all (so a
     backdrop part that fills the frame cannot make a huge band look like a small share)."""
     if ref_px and band_px > max_band_frac * ref_px:
-        raise CutError('band of %d px is %.1f%% of the %s (%d px), over max_band_frac %.2f: the label map is too '
-                       'noisy to cut' % (band_px, 100.0 * band_px / ref_px, what, ref_px, max_band_frac))
+        raise CutError('band of %d px is %.1f%% of the %s (%d px), over max_band_frac %.2f: the %s is too '
+                       'noisy to cut' % (band_px, 100.0 * band_px / ref_px, what, ref_px, max_band_frac, source))
     if band_px > max_band_px:
-        raise CutError('band of %d px is over max_band_px %d (the %s is %d px): the label map is too noisy to cut'
-                       % (band_px, max_band_px, what, ref_px))
+        raise CutError('band of %d px is over max_band_px %d (the %s is %d px): the %s is too noisy to cut'
+                       % (band_px, max_band_px, what, ref_px, source))
 
 
 def _box(m, win):
@@ -219,7 +227,7 @@ def _shape(layers, canvas):
 
 
 def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False, max_band_frac=0.10,
-                 max_band_px=MAX_BAND_PX):
+                 max_band_px=MAX_BAND_PX, max_parts=MAX_PARTS):
     """Cut a hard label map into soft-edged layers that recomposite to base.
 
     base: (H, W, 3) uint8. labels: (H, W) int, -1 = background, else an index into names (names in z order, back to
@@ -232,12 +240,16 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
     max_band_frac: fail fast (CutError) when the soft-edge band is more than this share of the figure's pixels; a
     noisy or random label map would otherwise run for a very long time. max_band_px: the same, as an absolute cap
     (default 3,000,000), so a frame-filling backdrop part cannot hide a huge band behind a small share.
+    max_parts: more parts than this gives a CutWarning (the cut still runs; it just takes longer).
 
     Memory: colour fields are made one part at a time, float32, over the part's band pixels' bbox grown by GROW,
     and only their values at those band pixels are kept; so the peak is O(frame int maps + band + the largest such
     crop), not O(parts x frame)."""
     H, W = labels.shape
     bgc = np.array(bg, np.float64)
+    if len(names) > max_parts:
+        warnings.warn(CutWarning('%d parts is over max_parts %d: the split will be slow (time grows with the part '
+                                 'count)' % (len(names), max_parts)), stacklevel=2)
     Z = labels.astype(np.int32, copy=False)          # z rank = index in names; -1 = bg
     if Z.min() < -1 or Z.max() >= len(names):
         raise CutError('labels must be -1 or an index into names')
@@ -379,7 +391,7 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False,
         _zero_clear(L)
         layers[nm] = Crop(x0, y0, L, (W, H))
     stats.update(band_px=int(n), figure_px=fig_px, halo_dist=halo_dist, max_band_frac=max_band_frac,
-                 max_band_px=max_band_px,
+                 max_band_px=max_band_px, parts=len(names), max_parts=max_parts,
                  lower_takes_px=int(lt.sum()),
                  soft_px=int(((a8 > 0) & (a8 < 255) & ~lt).sum()), largest_field_crop_px=int(peak_crop))
     if not crop:
@@ -403,7 +415,7 @@ def unmix_over_known(dressed, under, mask, grow=2, max_band_frac=0.5, max_band_p
     near = ndimage.binary_dilation(mask, st, iterations=grow)
     differs = np.abs(P - B).max(2) > TOL
     band = (near & ~inner) & (differs | mask)
-    band_guard(int(band.sum()), int(mask.sum()), max_band_frac, max_band_px, what='garment mask')
+    band_guard(int(band.sum()), int(mask.sum()), max_band_frac, max_band_px, what='garment mask', source='garment mask')
     out = np.zeros(dressed.shape[:2] + (4,), np.uint8)
     core = inner & ~band
     out[core, :3] = dressed[core]

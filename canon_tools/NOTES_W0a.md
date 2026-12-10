@@ -94,6 +94,14 @@ Run everything with `sh canon_tools/run_tests.sh`. It needs python3 with numpy, 
 | 5 (N3) | third-party tools | A line in SCHEMA §8: jsonschema alone accepts Inf (1e999); use the strict readers or check that numbers are finite. | — |
 | 6 (N4) | unmix guard | `unmix_over_known` runs the same `band_guard`, measured against the mask. Its share default is 0.5, not 0.10, because a thin garment's band is a big share of it (a 17 px strap is about 35%) while a noisy mask's band is several times its size. | `test_unmix_noisy_mask_refused` (a 30% speckled mask is refused; a 17 px strap passes the gate) |
 
+## Tidy round 4 (lead, 10 Dec; on top of afcf005)
+
+Docs, a message and a warning only; no pass/fail behaviour changed.
+
+- **N1.** SCHEMA §3 (E_PIN) now says the pin/rides cycle graph leaves out links that are already invalid (their own E_PIN or E_MAP): such a rig fails anyway, and its cycle shows once the link is fixed.
+- **N2.** `split_labels(max_parts=cut.MAX_PARTS)` (1000) issues a `cut.CutWarning`, never a refusal, when there are more parts than that, and the stats carry `parts` and `max_parts`. The setting sits in cut.py with a comment, next to the band caps. It is not in limits.json because that file is R0's (a snapshot here) and JSON has no comments. Test: `test_max_parts_warns_not_refuses`.
+- **N3.** The unmix guard's message now names the garment mask ("the garment mask is too noisy"); split_labels' still says "label map". Tests: `test_unmix_noisy_mask_refused`, `test_label_map_message`.
+
 ## Test counts
 
 - Python: see the last line of `sh run_tests.sh` (counts per module are in the READY replies). The corpus has 130 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
