@@ -27,7 +27,7 @@ class ServeLink(
      * The keep-alive link's query (request 8, FIX7 2): a fresh c and m = HMAC(K, "app|alive|c"), so serve.py holds
      * links only for the app that has K. Null when not paired.
      */
-    fun aliveQuery(c: String = LinkProof.nonce()): String? {
+    fun aliveQuery(c: String = LinkProof.timedNonce()): String? {
         val k = store.key ?: return null
         return "c=$c&m=${LinkProof.mac(k, "app|alive|$c")}"
     }
@@ -36,16 +36,22 @@ class ServeLink(
      * The header the app's proven load carries (request 8, FIX7 3'): with it serve.py gives the page its session
      * cookie, and the page's requests use the owner's reserved slots. Null when not paired.
      */
-    fun pageHeader(c: String = LinkProof.nonce()): String? {
+    fun pageHeader(c: String = LinkProof.timedNonce()): String? {
         val k = store.key ?: return null
         return "c=$c&m=${LinkProof.mac(k, "app|page|$c")}"
     }
 
-    /** Is his serve.py there? Only a correct proof for a fresh challenge counts as up. */
+    /**
+     * Is his serve.py there? Only a correct proof for a fresh challenge counts as up. The challenge is timed and
+     * carries m = HMAC(K, "app|prove|c"), so only the paired app's probe takes serve.py's reserved slots and prove is
+     * no free oracle (request 8, FIX9 S1). Unpaired, a bare probe still shows whether anything answers.
+     */
     fun probe(): Probe {
-        val c = LinkProof.nonce()
-        val body = http("GET", "/api/native/prove?c=$c", null) ?: return Probe.DOWN
-        val k = store.key ?: return Probe.UNPROVEN
+        val k0 = store.key
+        val c = if (k0 != null) LinkProof.timedNonce() else LinkProof.nonce()
+        val q = if (k0 != null) "c=$c&m=${LinkProof.mac(k0, "app|prove|$c")}" else "c=$c"
+        val body = http("GET", "/api/native/prove?$q", null) ?: return Probe.DOWN
+        val k = k0 ?: return Probe.UNPROVEN
         val got = runCatching { JSONObject(body).optString("proof", "") }.getOrDefault("")
         return if (LinkProof.same(got, LinkProof.proof(k, c))) Probe.PROVEN else Probe.UNPROVEN
     }

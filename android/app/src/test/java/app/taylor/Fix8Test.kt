@@ -35,7 +35,7 @@ class Fix8Test {
         assertEquals(Request8Serve.SEEN_CAP, g.pageSeenSize)
         assertNotNull("the oldest c fell out of the capped set", g.pageLoad(first))
         g.clock += 61_000
-        g.pageLoad(link.pageHeader())
+        g.pageLoad(link.pageHeader(LinkProof.timedNonce(g.clock / 1000)))
         assertEquals("entries drop after 60 s", 1, g.pageSeenSize)
 
         val s = Request8Serve().apply { pairApp("apple river stone cloud lamp tiger") }

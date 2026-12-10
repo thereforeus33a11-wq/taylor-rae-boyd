@@ -27,7 +27,7 @@ class Fix7SlotsTest {
         assertEquals(48, codes.count { it == 200 }); assertEquals(52, codes.count { it == 503 })
         val cookie = g.pageLoad(link.pageHeader())
         assertNotNull(cookie)
-        assertEquals(200, g.accept("prove", 500))
+        assertEquals(200, g.accept("prove-auth", 500))
         assertEquals(200, g.accept("alive", 500))
         assertEquals(200, g.accept("page", 500, cookie))
         assertEquals("unproven traffic never takes a reserved slot", 503, g.accept("page", 500, null))

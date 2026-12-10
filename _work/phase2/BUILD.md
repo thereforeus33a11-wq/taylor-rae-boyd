@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,881,039 bytes | `0dc180ca139ae5d69f3c36d1c5739c3fdd9578b0ec59aba0f4cde5de345a1c3b` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,367,918 bytes | `7e6268bb95d8edaaabcb9aa457406f4ce9b6581c9c798f1f204e8afe80e863cc` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,881,763 bytes | `ef573c0310fce8f58fc22733ad6c923ea1dd807673ea2726d14eb0f01152a332` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,369,134 bytes | `109b65b33ca91a64b1cc5780e2996a6047b4a38517c54f2de676f417126de964` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -115,6 +115,25 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N4 (info) | Open point 11 | none |
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
+
+### What the ninth review round changed (FIX9 on `f74b123`)
+
+| Item | What changed | Test (`Fix9Test` unless named) |
+|---|---|---|
+| M1 The deadline and the owner's long-lived traffic | Request 8: the 10 s deadline is for the request to **arrive** (line, headers, body). After that it no longer applies: not to a handler's own work, not to SSE (held to the idle rule on its writes), not to `alive` (its 500 ms heartbeat). The model's `sweep` applies the deadline only while a request is still arriving | `anAliveLinkIsStillOpenAtSixtySeconds`, `anSseStreamIsStillOpenAtSixtySeconds`, `aLongHandlerIsNotCut` (30 s), `headersTrickledInAreCutAtTenSeconds` |
+| S1 Authenticated prove | `prove?c=…&m=HMAC(K, "app\|prove\|c")`. Only an authenticated prove gets a reserved slot; a bare one is unproven traffic and gets `{}` (no free oracle). **App:** its probe sends `m` once paired, and a bare probe before | `bareProvesNeverTakeTheOwnersSlots` (as many bare proves as there are reserved slots; the owner's alive, page and prove still get 200), `proveIsNoFreeOracle`, `theAppsProbeIsAuthenticated` |
+| S2 A front reader | Request 8 rule (h'): connections are read and classified before they take a slot (2 s header deadline, about 256 sockets). At the cap the **oldest** unclassified one is closed, never the one arriving | `headerPhaseTricklersDontBlockTheOwner`, `atTheCapTheOldestUnclassifiedGoesNotTheOwner` (on a model of the front reader) |
+| S3 Replay after 60 s | Every `c` (prove, alive, `X-Taylor-Link`) is `"<unix seconds>.<32 hex>"`, MAC over the whole string; serve.py refuses one more than 60 s off its clock. **App:** `LinkProof.timedNonce` for all three. `log_message` strips `/api/native/` query strings and never logs the header or cookie | `aCapturedChallengeOverSixtySecondsOldIsRefused` (all three), `theLogHoldsNoChallengeOrMac` |
+| Nit: reserved size | max(16, fan-out + 4) per owner = 20. Fan-out 16: the app's web view at most 6 (Chromium's per-host limit), plus alive and a prove; the paired Chrome page 6; the runner 2 | in the gate model |
+| Nit: a squatter's "no code" | Recorded in request 8 as accepted: it costs the owner a re-pair and nothing more | none |
+
+**Mutations, all caught:**
+- The four asked for: a bare prove treated as owner; the deadline sweeping the owner's connections after their
+  request is in; `c` with no time (the app's `timedNonce`); the newest unclassified connection closed at the cap.
+- Two more: query strings logged, and the app's probe sent bare when paired.
+- FIX7 and FIX8's ten re-run against the changed models, on their test classes.
+- "Alive accepted without `m`" was missed at first: the flood test still used untimed codes, which the new time
+  check refuses before `m` is read. The flood now uses timed codes, and it's caught.
 
 ### What the eighth review round changed (FIX8 on `3f889e5`)
 
@@ -362,7 +381,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **143 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **154 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -373,6 +392,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix9Test` | 11 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
   | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
   | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |
   | `Fix7SlotsTest` | 4 | Robolectric: FIX7 item 3 (amended), slots and the page token |

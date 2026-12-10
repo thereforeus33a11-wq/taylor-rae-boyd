@@ -66,9 +66,10 @@ class Fix3Test {
         val seen = mutableListOf<String>()
         fun http(method: String, path: String, body: String?): String? {
             seen += "$method ${path.substringBefore('?')}"
-            if (path.startsWith("/api/native/prove?c=")) {
-                val k = model.key ?: return "{}"
-                return JSONObject().put("proof", LinkProof.proof(k, path.substringAfter("c="))).toString()
+            if (path.startsWith("/api/native/prove?")) {
+                val q = path.substringAfter('?').split("&").associate { it.substringBefore("=") to it.substringAfter("=") }
+                val proof = model.prove(q["c"], q["m"]) ?: return "{}"
+                return JSONObject().put("proof", proof).toString()
             }
             return model.http(method, path, body)
         }

@@ -15,7 +15,7 @@ fun provenPageFactory(): (Context) -> PageHost = { c -> PageHost(c, make = { Web
  * A model of serve.py's half of request 8 (app__serve.py.md 8, FIX6), followed step by step, so the app's pairing
  * runs against the rules as written. serve.py's own tests must cover the same rules for real.
  */
-class Request8Serve(private var clock: Long = 1_000_000L) {
+class Request8Serve(private var clock: Long = System.currentTimeMillis()) {
     /** What --pair-app left on disk: file name → content. */
     val disk = mutableMapOf<String, String>()
     private val serverSecret = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
@@ -67,8 +67,10 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
 
     /** GET /api/native/alive?c&m: 200 and held open, or 403 and closed at once (FIX7 2). */
     fun alive(c: String?, m: String?): Int {
+        logRequest("/api/native/alive?c=$c&m=$m")
         val k = key ?: return 403
-        if (c == null || !HEX.matches(c)) return 403
+        if (!timely(c)) return 403
+        c!!
         if (!aliveWithoutM && (m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|alive|$c")))) return 403
         aliveSeen.entries.removeIf { now() - it.value > 60 }
         if (aliveSeen.containsKey(c)) return 403
@@ -77,6 +79,33 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
         if (aliveOpen.size >= 4) aliveClosed += aliveOpen.removeFirst()
         aliveOpen.addLast(c)
         return 200
+    }
+
+    /** A timed c ("<unix seconds>.<32 hex>") within 60 s of serve.py's clock (FIX9 S3). */
+    fun timely(c: String?): Boolean {
+        val t = app.taylor.page.LinkProof.timeOf(c) ?: return false
+        return kotlin.math.abs(now() - t) <= 60
+    }
+
+    /** GET /api/native/prove?c&m: the proof, for an authenticated, timely, unseen c; anything else null. */
+    private val proveSeen = LinkedHashMap<String, Long>()
+    fun prove(c: String?, m: String?): String? {
+        logRequest("/api/native/prove?c=$c&m=$m")
+        val k = key ?: return null
+        if (!timely(c) || m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|prove|$c"))) return null
+        c!!
+        proveSeen.entries.removeIf { now() - it.value > 60 }
+        if (proveSeen.containsKey(c)) return null
+        proveSeen[c] = now()
+        while (proveSeen.size > SEEN_CAP) proveSeen.remove(proveSeen.keys.first())
+        return app.taylor.page.LinkProof.proof(k, c)
+    }
+
+    /** What serve.py logs: query strings stripped on every /api/native/ route; no header or cookie values (FIX9 S3). */
+    val log = mutableListOf<String>()
+    var logQueries = false   // a mutation hook
+    fun logRequest(pathAndQuery: String) {
+        log += if (!logQueries && pathAndQuery.startsWith("/api/native/")) pathAndQuery.substringBefore('?') else pathAndQuery
     }
 
     companion object { val HEX = Regex("[0-9a-f]{64}"); const val SEEN_CAP = 10_000 }
@@ -131,13 +160,22 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
     var idleOnly = false            // a mutation hook
     var runnerNotReserved = false   // a mutation hook
     var noSeenCap = false           // a mutation hook
-    var clock = 0L
+    var clock = System.currentTimeMillis()
+    var bareProveOwner = false      // a mutation hook
+    var deadlineAfterComplete = false   // a mutation hook
     val pool = 48
-    val reserved = 16
+    /**
+     * Per owner (FIX9 nit): max(16, fan-out + 4). Fan-out: his app's web view (Chromium allows 6 connections per
+     * host over HTTP/1.1) + the alive link + a prove = 8; his paired Chrome page, 6 more; the runner, 2: 16, so 20.
+     */
+    val reserved = 20
     val deadlineMs = 10_000L
     val idleMs = 5_000L
 
-    class Conn(val id: Int, val owner: Boolean, val acceptedAt: Long) { var lastByte = acceptedAt; var open = true }
+    /** [streaming]: alive or SSE once its request is in. [complete]: the whole request has arrived. */
+    class Conn(val id: Int, val owner: Boolean, val acceptedAt: Long, val streaming: Boolean) {
+        var lastByte = acceptedAt; var lastWrite = acceptedAt; var open = true; var complete = false
+    }
     val conns = mutableListOf<Conn>()
     private var next = 0
     /** c → when seen (60 s window, capped, oldest out first). */
@@ -164,7 +202,9 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
         val k = key ?: return null
         val q = header?.split("&")?.associate { it.substringBefore("=") to it.substringAfter("=") } ?: return null
         val c = q["c"] ?: return null; val m = q["m"] ?: return null
-        if (!Request8Serve.HEX.matches(c) || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|page|$c"))) return null
+        val t = app.taylor.page.LinkProof.timeOf(c) ?: return null
+        if (kotlin.math.abs(clock / 1000 - t) > 60) return null
+        if (!app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|page|$c"))) return null
         pageSeen.entries.removeIf { clock - it.value > 60_000 }
         if (pageSeen.containsKey(c)) return null
         pageSeen[c] = clock
@@ -173,11 +213,13 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
     }
 
     /**
-     * A connection arrives: [kind] is "prove", "alive" (authenticated), "page" with a taylor_app [cookie], "paired"
-     * with an owner_ok [cookie], "runner" with its token in [cookie], or anything else.
+     * A classified connection arrives: [kind] is "prove-auth" (prove with a valid m), "prove" (bare), "alive"
+     * (authenticated), "sse", "page" with a taylor_app [cookie], "paired" with an owner_ok [cookie], "runner" with
+     * its token in [cookie], or anything else.
      */
     fun accept(kind: String, now: Long, cookie: String? = null): Int {
-        val owner = kind == "prove" || kind == "alive" ||
+        val owner = kind == "prove-auth" || (kind == "prove" && bareProveOwner) || kind == "alive" ||
+            (kind == "sse" && hasIn(cookies, cookie)) ||
             (kind == "page" && hasIn(cookies, cookie)) ||
             (kind == "paired" && hasIn(pairedCookies, cookie)) ||
             (kind == "runner" && !runnerNotReserved && runnerToken != null && hasIn(listOf(runnerToken), cookie))
@@ -188,14 +230,62 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
         } else {
             if (live.count { !it.owner } >= pool) return 503
         }
-        conns += Conn(next++, owner, now)
+        conns += Conn(next++, owner, now, kind == "alive" || kind == "sse")
         return 200
     }
 
     fun trickle(c: Conn, now: Long) { c.lastByte = now }
+    /** The whole request (line, headers, body) has arrived: the 10 s deadline no longer applies (FIX9 M1). */
+    fun complete(c: Conn, now: Long) { c.complete = true; c.lastByte = now; c.lastWrite = now }
+    /** serve.py wrote to it (alive's heartbeat, an SSE event). */
+    fun write(c: Conn, now: Long) { c.lastWrite = now }
 
-    /** Cuts what has run out of time: the total deadline, or the idle timeout. */
+    /**
+     * Cuts what has run out of time (FIX9 M1): while the request is still arriving, the 10 s total deadline and the
+     * read idle timeout; once it is in, a streaming connection only by the idle rule on writes, and a handler doing
+     * its work (a long brain call) never.
+     */
     fun sweep(now: Long) {
-        for (c in conns) if (c.open && ((!idleOnly && now - c.acceptedAt >= deadlineMs) || now - c.lastByte >= idleMs)) c.open = false
+        for (c in conns) {
+            if (!c.open) continue
+            val receiving = !c.complete
+            val deadline = !idleOnly && (receiving || deadlineAfterComplete) && now - c.acceptedAt >= deadlineMs
+            val idle = if (receiving) now - c.lastByte >= idleMs else c.streaming && now - c.lastWrite >= idleMs
+            if (deadline || idle) c.open = false
+        }
+    }
+}
+
+/**
+ * serve.py's front reader (FIX9 S2): it reads the request line and headers of every new connection without holding a
+ * handler slot, with its own 2 s header deadline and a cap of about 256 sockets. At the cap the OLDEST unclassified
+ * connection is closed, never the one arriving. Only a classified connection goes to the gate's pools.
+ */
+class Request8Front(private val gate: Request8Gate) {
+    var closeNewest = false   // a mutation hook
+    val cap = 256
+    val headerMs = 2_000L
+    class P(val id: Int, val at: Long) { var open = true }
+    val pending = ArrayDeque<P>()
+    private var next = 0
+
+    /** A socket arrives; returns it, or null if it was the one closed. */
+    fun arrive(now: Long): P? {
+        sweep(now)
+        if (pending.size >= cap) {
+            if (closeNewest) return null
+            pending.removeFirst().open = false
+        }
+        return P(next++, now).also { pending.addLast(it) }
+    }
+
+    /** Its headers are in: classified and handed to the gate. */
+    fun classified(p: P, kind: String, now: Long, cookie: String? = null): Int {
+        if (!p.open || !pending.remove(p)) return 0
+        return gate.accept(kind, now, cookie)
+    }
+
+    fun sweep(now: Long) {
+        while (pending.isNotEmpty() && now - pending.first().at >= headerMs) pending.removeFirst().open = false
     }
 }

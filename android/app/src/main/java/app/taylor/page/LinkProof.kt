@@ -52,6 +52,19 @@ object LinkProof {
 
     fun nonce(): String = ByteArray(32).also { rng.nextBytes(it) }.toHex()
 
+    /**
+     * A challenge serve.py can date (request 8, FIX9 S3): "<unix seconds>.<32 hex>". serve.py refuses one more than 60 s
+     * from its clock, and remembers each for 60 s, so a captured one can never be replayed. Used for prove, alive
+     * and X-Taylor-Link; the MAC covers the whole string.
+     */
+    fun timedNonce(nowSeconds: Long = System.currentTimeMillis() / 1000): String =
+        "$nowSeconds." + ByteArray(16).also { rng.nextBytes(it) }.toHex()
+
+    private val TIMED = Regex("([0-9]{1,12})\\.([0-9a-f]{32})")
+
+    /** The time in a timed challenge, or null if it isn't one. */
+    fun timeOf(c: String?): Long? = c?.let { TIMED.matchEntire(it)?.groupValues?.get(1)?.toLongOrNull() }
+
     fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
     fun String.hexToBytes(): ByteArray = chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 }

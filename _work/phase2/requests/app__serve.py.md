@@ -194,8 +194,8 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
 |---|---|---|
 | `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | With no live code: `{"ok": false, "why": "no code"}`. Otherwise **stateless (FIX6 R2)**: `s` = 32 random bytes (hex), `exp` = now + 60 s (whole seconds), `t = HMAC(serverSecret, "start\|a\|s\|exp")`. Answers `{"s", "exp", "t", "serverTag": HMAC(P, "server\|a\|s")}`. Nothing is stored |
 | `POST /api/native/pair/finish` | `{"a", "s", "exp", "t", "appTag"}` | A malformed body (a missing or non-hex `a`, `s`, `t` or `appTag`, a non-integer `exp`): `{"ok": false, "why": "unknown"}`, no exception. Otherwise checks, **in this order**: (1) `exp` not past, else `{"ok": false, "why": "expired"}`; (2) `t` equals `HMAC(serverSecret, "start\|a\|s\|exp")` (constant time), else `{"ok": false, "why": "unknown"}`; (3) `(a, s)` not in the used set, else `{"ok": false, "why": "used"}`; (4) **adds `(a, s)` to the used set until `exp`, before looking at the tag**; (5) `appTag == HMAC(P, "app\|s\|a")` (constant time). If it matches: stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), erases `P` (the code is used up), answers `{"ok": true}`. Otherwise `{"ok": false, "why": "wrong"}` |
-| `GET /api/native/prove?c=<64 hex>` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}`; `{}` when no app is paired |
-| `GET /api/native/alive?c=<64 hex>&m=<64 hex>` | | The keep-alive link (FIX4 M1, authenticated in FIX7 2). `m` must equal `HMAC(K, "app\|alive\|c")` (constant time) for a `c` not seen in the last 60 s. Anything else (no pairing, missing, malformed or wrong `m`, a replayed `c`) gets **403 and the connection is closed at once**, so it never holds a thread. A valid link stays open and gets one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. **At most 4 authenticated links; a 5th evicts (closes) the oldest.** Only the owner's app holds `K`, so the eviction can't be used against it. The app opens one while a proven page is up; a closed link, or 1.5 s without a byte, unloads the page at once |
+| `GET /api/native/prove?c=<timed c>&m=HMAC(K, "app\|prove\|c")` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}` for a valid `m` on a timely, unseen `c` (FIX9 S1, S3). A bare or wrong prove gets `{}` and is unproven traffic, so prove is no free oracle and takes no reserved slot |
+| `GET /api/native/alive?c=<timed c>&m=<64 hex>` | | The keep-alive link (FIX4 M1, authenticated in FIX7 2). `m` must equal `HMAC(K, "app\|alive\|c")` (constant time) for a `c` not seen in the last 60 s. Anything else (no pairing, missing, malformed or wrong `m`, a replayed `c`) gets **403 and the connection is closed at once**, so it never holds a thread. A valid link stays open and gets one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. **At most 4 authenticated links; a 5th evicts (closes) the oldest.** Only the owner's app holds `K`, so the eviction can't be used against it. The app opens one while a proven page is up; a closed link, or 1.5 s without a byte, unloads the page at once |
 
 `P = PBKDF2-HMAC-SHA256(norm(code), b"taylor-app-link-v1", 200000, 32)`. All HMACs are SHA-256, hex, lower case.
 
@@ -221,14 +221,30 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
   again", not "busy".
 - **Malformed `finish` bodies (FIX7 5e).** A missing or non-hex `a`, `s` or `t`, or a non-integer `exp`, gets
   `{"ok": false, "why": "unknown"}`, with no exception and no 500.
+- **Timed challenges (FIX9 S3).** Every `c` for `prove`, `alive` and `X-Taylor-Link` is `"<unix seconds>.<32 hex>"`,
+  with the MAC over the whole string. serve.py refuses a `c` whose time is more than 60 s from its own clock, and
+  remembers each `c` for 60 s (capped at 10 000, oldest out first). So a captured `(c, m)` never works again.
+- **Never in the logs (FIX9 S3):** `log_message` strips the query string from every `/api/native/` route, and
+  neither the `X-Taylor-Link` header nor the `taylor_app` cookie is ever logged.
 - **Slow and flooding clients (FIX7 3, amended).** A plain global cap would let any local app hold the owner at 503,
   so the limits apply only to traffic with no proof, and the owner has slots of his own:
-  - **A total deadline per request: 10 s from accept to response**, however slowly the client trickles bytes,
-    plus an idle timeout on kept-open connections.
+  - **A 10 s deadline for the request to arrive (FIX9 M1):** the request line, headers and body must all be in
+    within 10 s of accept, however slowly the client trickles them. After that the deadline no longer applies: not
+    to the handler's own work (a long brain call), not to streaming answers (SSE `/api/stream`), not to the
+    authenticated `alive` link. `alive` keeps its 500 ms heartbeat; SSE is held to the idle rule on its writes.
+  - **A front reader (FIX9 S2).** One selector (or asyncio) thread reads every new connection's request line and
+    headers without holding a handler slot, with its own 2 s header deadline and a cap of about 256 sockets. At
+    the cap it closes the **oldest** unclassified connection, never the one arriving, so the owner's new connection
+    is never the one dropped. Only once classified does a connection go to the unproven pool or the reserved
+    slots.
   - **An unauthenticated pool of about 48 handler slots.** Past it, answer 503 and close at once. The app maps a 503
     during pairing to busy.
-  - **About 16 reserved slots, apart from that pool, that unproven traffic can never use:**
-    - `GET /api/native/prove`. It is cheap and may also be answered on the accept thread.
+  - **Reserved slots, apart from that pool, that unproven traffic can never use: max(16, fan-out + 4) per owner
+    (FIX9 nit), so 20.** The owner's fan-out is 16: his app's web view opens at most 6 connections to
+    127.0.0.1:8765 (Chromium's HTTP/1.1 per-host limit, parallel fetches and SSE included), plus the `alive` link
+    and a `prove` (8); his paired Chrome page, 6 more; the runner, 2.
+    - An authenticated `prove` (FIX9 S1). It is cheap and may also be answered on the accept thread. A bare one is
+      unproven traffic.
     - The authenticated `alive` links (item 2; at most 4).
     - Page and API requests carrying the **page token**. On the app's proven load, the app sends
       `X-Taylor-Link: c=<64 hex>&m=HMAC(K, "app|page|c")` (a fresh `c`, remembered 60 s against replay). serve.py
@@ -244,7 +260,8 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
       slots. Both are compared in constant time.
   - **Bounded replay memory (FIX8 2):** the seen-`c` sets for `alive` and for `X-Taylor-Link` each keep a `c` for
     60 s, capped at about 10 000 entries with the oldest dropped first, like the used set.
-  - **Open point, accepted:** a hostile app on the phone can always use CPU. serve.py can't solve that.
+  - **Open points, accepted:** a hostile app on the phone can always use CPU; serve.py can't solve that. A squatter
+    answering `start` with "no code" costs the owner a re-pair and nothing more.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
   gets only the app's nonce, can't make the tag, and the app stops there.
 - `K` never crosses the wire. The words are stretched, so a captured `serverTag` doesn't make guessing cheap.
@@ -330,7 +347,13 @@ serve.py's own code and need serve.py's own tests:
   valid `X-Taylor-Link`, and a replayed `c` is refused. The paired-page request (`owner_ok`) and the runner's
   token-carrying call also answer within 1 s through 100 tricklers. The two seen-`c` sets drop entries at 60 s and
   never hold more than 10 000. A `taylor_app` cookie from before a restart falls to the unproven pool quietly.
+- (h') The front reader: 48 connections stuck in the header phase hold no pool slot, and the owner's `alive` still
+  opens within 1 s; at the 256 cap the oldest unclassified connection is closed, never the arriving one; the 2 s
+  header deadline. After its request is in: an `alive` link open at 60 s, an SSE stream open at 60 s, a handler
+  working 30 s not cut, while headers trickled in are cut at 10 s.
 - (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
+- (j) Timed challenges: a `(c, m)` older than 60 s is refused for `prove`, `alive` and `X-Taylor-Link`; the log
+  holds no `c`, `m`, header value or cookie.
 
 ### What the app does with it (built)
 

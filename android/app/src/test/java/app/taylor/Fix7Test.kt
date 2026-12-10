@@ -46,7 +46,7 @@ class Fix7Test {
     @Test fun theAppsAliveQueryIsAuthenticated() {
         val (s, link) = paired()
         val (c, m) = query(link.aliveQuery()!!)
-        assertEquals(64, c!!.length); assertEquals(LinkProof.mac(s.key!!, "app|alive|$c"), m)
+        assertNotNull("a timed c", LinkProof.timeOf(c)); assertEquals(LinkProof.mac(s.key!!, "app|alive|$c"), m)
         assertEquals(200, s.alive(c, m))
         assertNotEquals(c, query(link.aliveQuery()!!).first)
         assertNull("not paired: no link at all", ServeLink(memStore()).aliveQuery())
@@ -58,7 +58,7 @@ class Fix7Test {
         val (oc, om) = query(link.aliveQuery()!!)
         assertEquals(200, s.alive(oc, om))
         repeat(1_000) {
-            val c = LinkProof.nonce()
+            val c = LinkProof.timedNonce()   // timely, so only m stands between it and a link
             assertEquals(403, s.alive(c, null))
             assertEquals(403, s.alive(c, "00".repeat(32)))
             assertEquals(403, s.alive("nothex", "00".repeat(32)))
