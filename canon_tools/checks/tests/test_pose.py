@@ -63,9 +63,28 @@ class TestSwitches(unittest.TestCase):
         self.assertFalse(s.on)
         self.assertTrue(s.update(None, {'jawGap': 6}))
         self.assertFalse(s.update(None, {'jawGap': 6, 'AU22_L': 0.5}))
-        both = ZSwitch('p', {'channel': 'c', 'at': 10, 'hysteresis': 2, 'z': 5, 'when': 'k > 0'}, 0, {'c': 0, 'k': 1})
-        self.assertFalse(both.update(13, {'c': 13, 'k': 0}))   # the angle fired, the condition does not hold
-        self.assertTrue(both.update(13, {'c': 13, 'k': 1}))
+
+    def test_w0a_when_only_switch(self):
+        # W0a's own synthetic cut: mouthInside switches to z 905 on a `when` condition alone (72b6ed3 raised KeyError)
+        import os, subprocess, sys, tempfile, shutil
+        from ck_rig import load_rig
+        from ck_pose import SwitchState
+        d = tempfile.mkdtemp(prefix='w0b_w0a_')
+        try:
+            # in its own process: W0a's pipeline imports its own synth.py, not this folder's
+            subprocess.run([sys.executable, '-c', 'import sys, pipeline; pipeline.synth_rig(sys.argv[1])', d],
+                           cwd=os.path.dirname(common.CHECKS), check=True, capture_output=True)
+            rig = load_rig(os.path.join(d, 'rig2.json'))
+            p = rig.piece_by_id['mouthInside']
+            self.assertEqual([sw.get('when') is not None for sw in p.zswitch], [True])
+            st = SwitchState(rig, {'jawGap': 0})
+            self.assertEqual(st.z_of(p), p.z)
+            st.update({'jawGap': 8})
+            self.assertEqual(st.z_of(p), 905)
+            st.update({'jawGap': 8, 'AU22_L': 0.6})
+            self.assertEqual(st.z_of(p), p.z)
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
 
     def test_zswitch_below(self):
         s = ZSwitch('p', {'channel': 'c', 'at': -3, 'hysteresis': 2, 'z': 5, 'dir': 'below'}, 0)

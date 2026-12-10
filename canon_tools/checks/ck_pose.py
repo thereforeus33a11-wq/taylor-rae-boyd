@@ -315,47 +315,46 @@ def _formula():
 
 
 class ZSwitch:
-    """SCHEMA.md §4: draw at z while channel > at + h (dir above; < at - h with dir below); back once past the other
-    side; keep the last between. `when` (a §7 condition): with only `when` the switch follows it at once; with both,
-    both must hold. It starts at the base z unless the start value is already past the firing point (the renderer
-    starts with every piece at its base z)."""
+    """SCHEMA.md §4 (W0a 6dfc69b): two exclusive forms.
+    - `when` alone (a §7 condition): the switch follows it at once.
+    - `channel` + `at` + `hysteresis`: draw at z while channel > at + h (dir above; < at - h with dir below), back once
+      past the other side, keep the last between. It starts at the base z unless the start value is already past
+      the firing point (the renderer starts with every piece at its base z).
+    A switch that mixes them is refused by the validator (E_SHAPE "exclusive"); here `when` wins if both appear."""
 
     def __init__(self, piece_id, d, value0, pose0=None):
         self.piece = piece_id
-        self.channel = d.get('channel')
-        self.at = float(d['at']) if 'at' in d else None
-        self.h = float(d['hysteresis']) if 'hysteresis' in d else None
         self.z = d['z']
-        self.below = d.get('dir', 'above') == 'below'
         self.when = d.get('when')
-        self.hyst_on = False
-        if self.channel is not None and self.at is not None:
-            self.hyst_on = (value0 < self.at - self.h) if self.below else (value0 > self.at + self.h)
-        self.on = self._combine(pose0 or {})
+        self.below = d.get('dir', 'above') == 'below'
+        if self.when:
+            self.channel = self.at = self.h = None
+            self.on = self._when(pose0 or {})
+            return
+        self.channel = d.get('channel')
+        self.at = float(d['at'])
+        self.h = float(d['hysteresis'])
+        self.on = (value0 < self.at - self.h) if self.below else (value0 > self.at + self.h)
 
     def _when(self, pose):
-        if not self.when:
-            return True
         return bool(_formula().value(self.when, pose))
 
-    def _combine(self, pose):
-        if self.channel is None or self.at is None:
-            return self._when(pose)
-        return self.hyst_on and self._when(pose)
-
     def update(self, v, pose=None):
-        if self.channel is not None and self.at is not None and v is not None:
-            if self.below:
-                if not self.hyst_on and v < self.at - self.h:
-                    self.hyst_on = True
-                elif self.hyst_on and v > self.at + self.h:
-                    self.hyst_on = False
-            else:
-                if not self.hyst_on and v > self.at + self.h:
-                    self.hyst_on = True
-                elif self.hyst_on and v < self.at - self.h:
-                    self.hyst_on = False
-        self.on = self._combine(pose if pose is not None else ({self.channel: v} if self.channel else {}))
+        if self.when:
+            self.on = self._when(pose if pose is not None else {})
+            return self.on
+        if v is None:
+            return self.on
+        if self.below:
+            if not self.on and v < self.at - self.h:
+                self.on = True
+            elif self.on and v > self.at + self.h:
+                self.on = False
+        else:
+            if not self.on and v > self.at + self.h:
+                self.on = True
+            elif self.on and v < self.at - self.h:
+                self.on = False
         return self.on
 
 
