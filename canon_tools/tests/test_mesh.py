@@ -126,6 +126,23 @@ class Weights(unittest.TestCase):
         with self.assertRaises(ValueError):
             mesh.bone_weights(np.zeros((1, 2)), 'elbow', [])
 
+    def test_neighbouring_children_taper(self):
+        # a hand with two finger joints 12 px apart: sweep across the knuckle line, weights must not jump
+        piv = {'hand_R': (100.0, 100.0), 'index1_R': (94.0, 130.0), 'middle1_R': (106.0, 130.0), 'forearm_R': (100.0, 60.0)}
+        js = [j for j in mesh.joints_for('hand_R', piv, skeleton.BODY) if j[0] in ('index1_R', 'middle1_R')]
+        xs = np.linspace(84, 116, 321)
+        v = np.stack([xs, np.full_like(xs, 136.0)], 1)
+        sk = mesh.bone_weights(v, 'hand_R', js, radius=8)
+        j = np.array(sk['j']).reshape(-1, 2)
+        w = np.array(sk['w']).reshape(-1, 2)
+        per = {b: np.where(j[:, 1] == k, w[:, 1], 0.0) for k, b in enumerate(sk['bones']) if k}
+        for b, wb in per.items():
+            self.assertLess(np.abs(np.diff(wb)).max(), 0.05, b)       # continuous along the sweep
+        self.assertGreater(per['index1_R'][0], 0.3)                    # each finger still takes its own side
+        self.assertGreater(per['middle1_R'][-1], 0.3)
+        mid = len(xs) // 2
+        self.assertLess(per['index1_R'][mid] + per['middle1_R'][mid], 0.05)   # between them: the hand
+
     def test_at_most_two_bones(self):
         js = mesh.joints_for('hand_R', synth.PIVOTS, skeleton.BODY)
         rng = np.random.default_rng(0)

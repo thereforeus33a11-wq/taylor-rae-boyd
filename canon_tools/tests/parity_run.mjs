@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
-import { validateWithFiles, validate } from '../validate_rig2.mjs';
+import { validatePath, validate, parseRig } from '../validate_rig2.mjs';
 import { check, evaluate } from '../formula.mjs';
 import { bodyBones } from '../skeleton.mjs';
 
@@ -14,9 +14,9 @@ const man = JSON.parse(fs.readFileSync(0, 'utf8'));
 const limits = man.limits ? JSON.parse(fs.readFileSync(man.limits, 'utf8')) : null;
 const out = { rigs: {}, rigsNoLimits: {}, formulas: [], skeleton: bodyBones() };
 for (const [p, files] of man.rigs) {
-  const rig = JSON.parse(fs.readFileSync(p, 'utf8'));
-  out.rigs[p] = await validateWithFiles(rig, schema, files ? path.dirname(p) : null, limits);
-  out.rigsNoLimits[p] = validate(rig, schema, null);
+  out.rigs[p] = await validatePath(p, schema, files ? path.dirname(p) : null, limits);
+  const { rig, findings } = parseRig(fs.readFileSync(p, 'utf8'));
+  out.rigsNoLimits[p] = findings || validate(rig, schema, null);
 }
 for (const [s, ch] of man.formulas) {
   const c = check(s);

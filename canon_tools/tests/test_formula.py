@@ -14,6 +14,25 @@ class Formula(unittest.TestCase):
         for s in ['', 'clamp(a, 1)', 'min(a)', 'foo(1)', 'a +', '(a', 'a b', '3 $ 4', 'clamp', 'a..b', '1 2']:
             self.assertIsNotNone(formula.check(s), s)
 
+    def test_caps(self):
+        self.assertIn('longer than 512', formula.check('(' * 5000 + 'a' + ')' * 5000))
+        self.assertIn('nested deeper than 32', formula.check('(' * 40 + 'a' + ')' * 40))
+        self.assertIn('nested deeper than 32', formula.check('-' * 400 + 'a'))
+        self.assertIn('nested deeper than 32', formula.check('not ' * 40 + 'a'))
+        self.assertIsNone(formula.check('(' * 31 + 'a' + ')' * 31))
+        self.assertIsNone(formula.check(' + '.join(['a'] * 100)))                 # long but flat: under 512
+        self.assertIn('longer than 512', formula.check(' + '.join(['AU1_L'] * 80)))
+
+    def test_conditions(self):
+        fang = 'AU22_L > 0.4 or AU18_L > 0.4 or (AU17_L > 0.6 and AU24_L > 0)'
+        self.assertEqual(formula.value(fang, {'AU17_L': 0.7, 'AU24_L': 0.1}), 1.0)
+        self.assertEqual(formula.value(fang, {'AU17_L': 0.7}), 0.0)
+        self.assertEqual(formula.value('not a', {}), 1.0)
+        self.assertEqual(formula.value('a <= 1 and a != 0', {'a': 1}), 1.0)
+        self.assertEqual(formula.channels(fang), ['AU17_L', 'AU18_L', 'AU22_L', 'AU24_L'])
+        for bad in ('a <', 'a < b < c', 'and a', 'a or', 'not'):
+            self.assertIsNotNone(formula.check(bad), bad)
+
     def test_evaluate(self):
         self.assertAlmostEqual(formula.evaluate('clamp(e / 145, 0, 1)', {'e': 72.5}), 0.5)
         self.assertEqual(formula.evaluate('e * 10', {'e': 3}), 1.0)            # result clamped to 0..1

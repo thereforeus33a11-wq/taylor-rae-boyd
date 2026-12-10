@@ -133,3 +133,37 @@ def garment(base):
     a = cov[..., None]
     dressed = np.clip(np.round(base * (1 - a) + col * a), 0, 255).astype(np.uint8)
     return dressed, cov, cov >= 0.5
+
+
+def big_figure(W2=3872, H2=5808, seed=0):
+    """The same made-up figure at master size (for the memory test), drawn part by part inside each part's bbox:
+    analytic soft edges (about 1.5 px), no frame-sized float arrays. Returns (base uint8, labels int32, names)."""
+    sx, sy = W2 / W, H2 / H
+    s = min(sx, sy)
+    order = sorted(PARTS, key=lambda p: p[2])
+    names = [p[0] for p in order]
+    base = np.empty((H2, W2, 3), np.uint8)
+    base[:] = BG
+    lab = np.full((H2, W2), -1, np.int32)
+    for i, (_, _, _, (cx, cy), (rx, ry), ang, fill) in enumerate(order):
+        cx, cy, rx, ry = cx * sx, cy * sy, rx * s, ry * s
+        r = max(rx, ry) + 3
+        x0, x1 = max(int(cx - r), 0), min(int(cx + r) + 1, W2)
+        y0, y1 = max(int(cy - r), 0), min(int(cy + r) + 1, H2)
+        yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        t = np.radians(ang)
+        dx, dy = xx + 0.5 - cx, yy + 0.5 - cy
+        u = dx * np.cos(t) + dy * np.sin(t)
+        v = -dx * np.sin(t) + dy * np.cos(t)
+        rn = np.sqrt((u / rx) ** 2 + (v / ry) ** 2)
+        sd = (rn - 1) * min(rx, ry)                       # about the signed distance to the rim, px
+        cov = np.clip(0.5 - sd / 1.5, 0, 1)
+        ink = np.clip(0.5 - (sd + 2 * s) / 1.5, 0, 1)     # inner fill edge, 2 px x scale inside
+        col = np.empty(cov.shape + (3,), np.float32)
+        for c in range(3):
+            col[..., c] = ink * fill[c] + (1 - ink) * OUTLINE[c]
+        a = cov[..., None]
+        sub = base[y0:y1, x0:x1].astype(np.float32)
+        base[y0:y1, x0:x1] = np.clip(np.round(sub * (1 - a) + col * a), 0, 255).astype(np.uint8)
+        lab[y0:y1, x0:x1][cov >= 0.5] = i
+    return base, lab, names

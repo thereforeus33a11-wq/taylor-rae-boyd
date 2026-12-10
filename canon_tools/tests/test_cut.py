@@ -1,4 +1,5 @@
 """CUT: split, unmix over a known base, the recomposite gate, hidden paint, joint overlaps (synthetic figure)."""
+import os
 import unittest
 
 import numpy as np
@@ -125,6 +126,54 @@ class Cut(unittest.TestCase):
         self.assertTrue(fr[0] <= 99 and fr[1] <= 89)
 
 
+class Fixes(unittest.TestCase):
+    def test_master_size_memory(self):
+        # the master is 3872 x 5806-5808; the old split kept 2 frame-sized float64 fields per part and was
+        # OOM-killed at 13.55 GB. Run in a child process and read its peak RSS.
+        import json
+        import subprocess
+        import sys
+        r = subprocess.run([sys.executable, os.path.join(common.HERE, 'big_split.py'), '3872', '5806'],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        rep = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertTrue(rep['ok'], rep)
+        self.assertLess(rep['peak_rss_gb'], 6.0, rep)
+        # O(band + largest part crop): the colour fields only ever cover one part's band crop
+        self.assertLess(rep['stats']['largest_field_crop_px'], 3872 * 5806 // 4)
+        print('\n  master-size split: %s' % json.dumps(rep))
+
+    def test_crop_mode_matches_full(self):
+        base, lab, names, _ = synth.figure()
+        full, _ = cut.split_labels(base, lab, names, synth.BG)
+        crops, _ = cut.split_labels(base, lab, names, synth.BG, crop=True)
+        for n in names:
+            self.assertTrue(np.array_equal(crops[n].full(), full[n]), n)
+        self.assertTrue(cut.gate([crops[n] for n in names], synth.BG, base)['ok'])
+
+    def test_unmix_rim_never_holes(self):
+        # a garment whose own rim matches the base colour exactly still covers its whole mask
+        base = np.full((40, 40, 3), 120, np.uint8)
+        dressed = base.copy()
+        mask = np.zeros((40, 40), bool)
+        mask[10:30, 10:30] = True
+        dressed[12:28, 12:28] = (30, 60, 200)          # the rim ring (2 px) is the base colour
+        L, st = cut.unmix_over_known(dressed, base, mask)
+        self.assertTrue((L[..., 3][mask] >= 1).all())
+        self.assertTrue(cut.gate([L], base, dressed)['ok'])
+
+    def test_solve_alpha_raises(self):
+        import unittest.mock as um
+        with um.patch.object(np, 'round', side_effect=lambda x, *a, **k: x * 0 + 999):
+            with self.assertRaises(cut.CutError):
+                cut.solve_alpha(np.array([[10.0, 10, 10]]), np.array([[200.0, 200, 200]]), np.array([[0.0, 0, 0]]))
+        self.assertTrue(issubclass(cut.CutError, ValueError))
+
+    def test_labels_out_of_range(self):
+        with self.assertRaises(cut.CutError):
+            cut.split_labels(np.zeros((4, 4, 3), np.uint8), np.full((4, 4), 3, np.int32), ['a'], (0, 0, 0))
+
+
 class CutCli(unittest.TestCase):
     def test_split_unmix_gate(self):
         import json
@@ -155,6 +204,21 @@ class CutCli(unittest.TestCase):
         r = run('unmix', '--dressed', os.path.join(d, 'dressed.png'), '--under', os.path.join(d, 'base.png'),
                 '--mask', os.path.join(d, 'mask.png'), '--out', os.path.join(d, 'top.png'))
         self.assertEqual(r.returncode, 0, r.stderr)
+        # gate needs exactly one of --bg and --under
+        r = run('gate', '--ref', os.path.join(d, 'base.png'), os.path.join(d, 'top.png'))
+        self.assertEqual(r.returncode, 2)
+        r = run('gate', '--ref', os.path.join(d, 'base.png'), '--bg', '1,2,3', '--under', os.path.join(d, 'base.png'),
+                os.path.join(d, 'top.png'))
+        self.assertEqual(r.returncode, 2)
+        # part names that could write outside --out are refused before anything is written
+        for bad in (['../evil'] + names[1:], ['Head'] + names[1:], ['a/b'] + names[1:], [names[0]] * len(names)):
+            with open(os.path.join(d, 'bad.json'), 'w') as f:
+                json.dump(bad, f)
+            r = run('split', '--base', os.path.join(d, 'base.png'), '--labels', os.path.join(d, 'labels.npy'),
+                    '--names', os.path.join(d, 'bad.json'), '--bg', '201,201,203', '--out', os.path.join(d, 'badout'))
+            self.assertEqual(r.returncode, 2, bad[:1])
+            self.assertFalse(os.path.exists(os.path.join(d, 'badout')))
+        self.assertFalse(os.path.exists(os.path.join(d, 'evil.png')))
 
 
 if __name__ == '__main__':

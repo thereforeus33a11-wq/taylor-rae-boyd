@@ -77,6 +77,11 @@ def pack(pieces, out_dir=None, page=PAGE):
     stats). Writes pages/<id>.png under out_dir when given."""
     groups = {}
     for p in pieces:
+        a = p['rgba']
+        if a.ndim != 3 or a.shape[0] == 0 or a.shape[1] == 0:
+            raise ValueError('piece %s is empty (%s): nothing to pack' % (p['id'], 'x'.join(map(str, a.shape[:2]))))
+        if not a[..., 3].any():
+            raise ValueError('piece %s is fully transparent: nothing to pack' % p['id'])
         groups.setdefault(group_of(p), []).append(p)
     pages = []
     placed = {}
@@ -142,24 +147,40 @@ def unpack(page_array, rect):
     return page_array[y:y + h, x:x + w].copy()
 
 
+def _worn_set(worn):
+    if worn is None:
+        return None
+    if isinstance(worn, (str, bytes)):
+        raise TypeError('worn is a set of garment ids, not a string: %r' % (worn,))
+    return set(worn)
+
+
 def loaded(pages, worn=None, view='front'):
-    """The pages in memory at once: 'always' pages, outfit pages of the garments worn (None = every garment), and
-    the pages of the view being drawn."""
+    """The pages in memory at once: the 'always' pages (body and face of the front; they stay resident in every
+    view), the outfit pages of the garments worn in that view (worn: a set of garment ids, None = every garment),
+    and the pages of the view being drawn."""
+    worn = _worn_set(worn)
     out = []
     for e in pages:
         ld = e['load']
-        lv = ld.get('view', 'front') if isinstance(ld, dict) else 'front'
-        if lv != view:
+        if ld == 'always':
+            out.append(e)
             continue
-        if ld == 'always' or 'worn' not in ld or worn is None or ld['worn'] in worn:
+        if ld.get('view', 'front') != view:
+            continue
+        if 'worn' not in ld or worn is None or ld['worn'] in worn:
             out.append(e)
     return out
 
 
-def budget(pages, worn=None, view='front', max_rgba_mb=64.0, max_etc2_mb=16.0, page=PAGE):
-    """Phone memory for the pages loaded together (spec §6.1 review fix 16: about 56 MB on the RGBA fallback and
-    14 MB with ETC2 for the front set; ETC2 RGBA is 1 byte per px)."""
-    n = len(loaded(pages, worn, view))
+def budget(pages, worn=None, view='front', transition_from=None, max_rgba_mb=96.0, max_etc2_mb=24.0, page=PAGE):
+    """Phone memory for the pages loaded together. transition_from: the view being swapped from, so a front <->
+    view swap counts the pages of both views at once. Caps (lead ruling, 10 Dec): 96 MB on the RGBA fallback and
+    24 MB with ETC2 (CANON_PLAN L4's 4-page front set is 67.1 / 16.8 MB); ETC2 RGBA is 1 byte per px."""
+    ids = {e['id'] for e in loaded(pages, worn, view)}
+    if transition_from is not None:
+        ids |= {e['id'] for e in loaded(pages, worn, transition_from)}
+    n = len(ids)
     rgba = n * page * page * 4 / 1e6
     etc2 = n * page * page / 1e6
     return dict(pages=n, rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), ok=rgba <= max_rgba_mb and etc2 <= max_etc2_mb)
