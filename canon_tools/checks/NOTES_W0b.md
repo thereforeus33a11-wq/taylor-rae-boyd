@@ -91,7 +91,7 @@ Building the good figure was itself a test of the checks: the first versions fai
 
 ## Test counts
 
-40 tests in 6 modules (`run_tests.sh`; about 4–5 minutes here): pose 11 (governor, switches, kinematics), render 7 (exact at rest, rotation, 2× texture, extra channels, recomposite), sweep 11 (good figure full sweep, CLI exit codes, and every sweep fault caught with its pose), poke 8 (every garment state, rip windows, skin through, sinking, library poses), combos 7 (parsing and rules, every synthetic stack, references, a broken garment failing only its stacks), readiness 6 (good passes all 7 lines; items 1, 2, 5, 6 each fail alone on their fault; all 12 synthetic rigs pass W0a's validator).
+54 tests in 6 modules (`run_tests.sh`; about 10 minutes here, most of it full sweeps of 66 channels through R0's governor): pose 15 (lite governor, switches, kinematics; R0 names to bones, `levels` splits, `carry2d`, R0's governor settling straight-leg and overhead limits), render 7 (exact at rest, rotation, 2× texture, extra channels, recomposite), sweep 11 (good figure full sweep, CLI exit codes, every sweep fault caught with its pose), poke 8 (every garment state, rip windows, skin through, sinking, library poses), combos 7 (parsing and rules, every synthetic stack, references, a broken garment failing only its stacks), readiness 6 (good passes all 7 lines; items 1, 2, 5, 6 each fail alone on their fault; all 12 synthetic rigs pass W0a's validator with R0's names).
 
 Cross-check: on W0a's own synthetic cut (`pipeline.py synth`: quadtree meshes, a 2× face page) the renderer reproduces their rest composite (item 1 PASS).
 
