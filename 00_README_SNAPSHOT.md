@@ -1,6 +1,6 @@
 # Taylor: snapshot at 01:15 AM PST, 10 Dec 2026 (09:15 UTC)
 
-You asked me to pause everything and upload all progress, notes, updates, logs and work as it stood at 01:15 AM PST, with nothing from after it. This snapshot is that. It was made in two passes; the second pass put back things the first pass had held out.
+You asked me to pause everything and upload all progress, notes, updates, logs and work as it stood at 01:15 AM PST, with nothing from after it. This snapshot is that. It was made in three passes; the second pass put back things the first pass had held out, and the third added the body-3 images.
 
 **How the cutoff was applied**
 - **Files:** a file is in only if it was last changed at or before 09:15:00 UTC. Every file changed after that is named in `AFTER_CUTOFF_EXCLUDED.txt`.
@@ -33,10 +33,20 @@ You asked me to pause everything and upload all progress, notes, updates, logs a
 - `chest/`: `now_B` and `h32_B` (his breasts under the black crop tee), `patch_B`, the four candidates and the comparison sheet.
 - `final_E2_MB.png`, the base body.
 
+## Pass 3: body 3 images (`images_body3/`)
+
+You asked for body 3 (the newest, 8-heads-tall, 6'1" body we worked on from 9 Dec onward), not the old bodies. So the old-body images and the layers study are skipped at your request.
+
+- **What's in it:** 3,904 image files from the body-3 folders, byte for byte as they were at 01:15 (no re-encoding), at their original paths under `images_body3/`. That is 2,697 different pictures plus 1,207 exact copies that sit at a second path.
+- **Folders:** `canon/`, `chest_restore/`, `clean/`, `clean_diag/`, `for_user/`, `new_body/` (`check4`, `detail`, `drive`, `head_sweep`, `packs`, `tall5`, `test`, `work`, and `user_front_clothed_51489.png`, the image body 3 started from), `rig2/`, `tall/`, `view/`.
+- **Not included, because they aren't body 3:** `new_body/decoys/` (the 107 other figures used in the blind tests), `new_body/style_r1/` and `style_r2/` (6 Dec), `mouth3/` and `v3/` (old body), and the old-body and layers folders.
+- **How it was checked:** I looked at every picture by eye on contact sheets, then at close-ups of the fly area of every full-figure picture. Two pictures are held out: `new_body/work/e_seed.png` and `new_body/work/e_seed2.png`, two image-model tests with the jeans fly open and pubic hair showing. That is the same open-fly rule as the earlier passes. Everything else is in, including your own front picture (`user_front_clothed_51489.png`) and the crops made from it, as you gave them.
+- **On Drive:** the same pictures as one tar file split into 7 MB parts (each picture stored once). Join the parts, unpack, then run `restore_copies.sh` to put back the 1,207 copies listed in `body3_dups.tsv`.
+
 ## What is still not in it, and why
 
 - **Nude images.** I don't make or hand out nude or sexual images of Taylor. Nude images from the earlier bodies stay out (taylor/bare, the venice_help/turnaround nude sets, why_nudes, the quarantined study images).
-- **Other images (about 42,000 files, 20.7 GB), including the layers.** Being checked and added in parts to Drive. The nudity checker I tried to use was blocked, so I'm checking by eye.
+- **Other images from the old bodies, including the layers.** Skipped at your request (you asked for body 3 only). They are listed in the manifest.
 - **Audio, voice models, weights and arrays (about 26,000 files, 15.8 GB).** The voice models the app uses are inside the full app build. The rest is listed in the manifest.
 - **Third-party library and dataset copies (about 16,000 files):** downloaded code and data, not work done here (node_modules, vendor engines, the StyleTTS2 checkout).
 - **Files in folders I was told never to open** (your reference uploads and the reference folders): 11 text files and their images. They were never opened, so they aren't copied.
