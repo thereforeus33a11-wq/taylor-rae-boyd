@@ -315,12 +315,12 @@ def _formula():
 
 
 class ZSwitch:
-    """SCHEMA.md §4 (W0a 6dfc69b): two exclusive forms.
+    """SCHEMA.md §4 (W0a afcf005): two exclusive forms.
     - `when` alone (a §7 condition): the switch follows it at once.
     - `channel` + `at` + `hysteresis`: draw at z while channel > at + h (dir above; < at - h with dir below), back once
       past the other side, keep the last between. It starts at the base z unless the start value is already past
       the firing point (the renderer starts with every piece at its base z).
-    A switch that mixes them is refused by the validator (E_SHAPE "exclusive"); here `when` wins if both appear."""
+    The validator refuses a rig whose switch mixes the two forms (E_SHAPE "exclusive"), so that case never reaches here."""
 
     def __init__(self, piece_id, d, value0, pose0=None):
         self.piece = piece_id
