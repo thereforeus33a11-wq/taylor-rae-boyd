@@ -24,6 +24,13 @@ Tests: `tests/unit/hands/test_style.py` (`test_shelf`, `test_shelf_files_hands_p
 **From H9 fix round 1:** `hands/phoneset.py SHELF_ID` is now `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`, the same pattern as
 `Style`'s shelf ids (a leading `-` or `_` is refused on both sides). Nothing to change here.
 
+**From H9 fix round 2:** `test_phoneset.py` now puts its recipes on the shelf through `Style.shelf_put` when `Style` has
+it (whole recipes: kind, colors, scale, angle, and a seed for leopard), and writes a file only for its broken-recipe
+case; nothing to change for that. One suggestion for whoever adds the Closet's shelf route (H15): his shelf name
+reaches the owner's toast and notification through `hands/phoneset.py`, which now shows the recipe's kind instead of a
+name KidGuard reads anything in. `shelf_put` keeps the name as given (`clean_text` only); running it through
+`ctx.kid_hit` there too (refuse, or keep it empty) would keep such a name off the shelf and out of `shelf()` as well.
+
 # From H7 (sandbox core): a theme's apply, as the page sends it
 
 File: `hands/style.py` (H15 adds the routes).
