@@ -4,6 +4,13 @@ From: H8 (space core), fix round 1. Files: whatever those packages write; nothin
 
 ## For H13
 
+- **Font tokens (settled, H8 fix round 2).** `state.style.fonts.{caption, card, corner}` carry the family stacks as
+  `js/style.js tokens(current, tables).props['--his-font-*']` gives them (`"his-lora", serif`; the phone's own
+  `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`); `space.js applyStyle` sets them as they come. A single
+  bare family name is still taken and set quoted. Anything else (a `url(...)`, `;`, braces, a stray quote, more than six
+  names, a name past 40 characters) is dropped and the page keeps `space.css`'s default. Not font ids: the frame can't
+  read `space/fonts.json`, so `lora` alone would name no face. The faces come from H6's `space/fonts.css`, which each
+  page links before `space.css`.
 - **Chip names.** The frame can't read `space/chips.json` (`connect-src 'none'`). Send resolved colours in `state`
   (`style.colors` as `#rrggbb`, from `js/style.js tokens(current, tables).props`), or `state.chips` (`{name:
   '#rrggbb'}`) built from `tables.chips`; `space.js applyStyle` reads either. A chip name with neither stays plain.
