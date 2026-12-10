@@ -1,14 +1,17 @@
 {
-  "note": "ARTICULATION_SPEC §4.10.5: every R and E landmark of §2.2, re-measured and written into rig2.json face. Blocks are SCHEMA.md face keys. Landmark names are this file's reading of §2.2's R and E rows; the cut's writer and this list must use the same names (open point in NOTES_W0b.md).",
+  "header": "THE SINGLE SOURCE of the face landmark names that rig2.json must carry (ARTICULATION_SPEC §4.10.5: every R and E landmark of §2.2, re-measured and written). Each name is the §2.2 Landmark cell, verbatim (bold marks dropped), for every row whose C column starts with R or E. The canon cut's writer writes face.landmarks under exactly these names; readiness item 5 and tests/test_readiness.py (which re-reads §2.2 and compares) hold this file to the spec. A value is a point [x, y], a list of points, or an object of points (for example {\"L\": [x, y], \"R\": [x, y]}), in front-frame px. Three rows also have their own face block in SCHEMA.md; for those, the block counts as written.",
   "blocks": ["landmarks", "lidSplines", "lipColumns", "tmj", "labiomentalFold", "outerIrisVerticals"],
   "landmarks": [
-    "upperLidMarginL",
-    "browL_inner", "browL_arch", "browL_outer",
-    "browR_inner", "browR_outer",
-    "chokerTopCentre",
-    "earL_top", "earL_bottom", "tragusL",
-    "jawAngleL",
-    "cheekApexL", "cheekApexR",
-    "nasolabialL_top", "nasolabialL_bottom", "nasolabialR_top", "nasolabialR_bottom"
+    {"name": "Upper-lid margin over the L iris centre", "C": "E from M"},
+    {"name": "L brow", "C": "R"},
+    {"name": "R brow", "C": "R"},
+    {"name": "Labiomental fold (lip–chin crease)", "C": "E", "block": "labiomentalFold"},
+    {"name": "Choker top edge, centre", "C": "R"},
+    {"name": "L ear", "C": "R"},
+    {"name": "Jaw joint (TMJ) pivots", "C": "E", "block": "tmj"},
+    {"name": "L jaw angle", "C": "R"},
+    {"name": "Cheek apex", "C": "R"},
+    {"name": "Nasolabial fold path", "C": "E"},
+    {"name": "Outer-iris verticals (grin width limit)", "C": "E", "block": "outerIrisVerticals"}
   ]
 }

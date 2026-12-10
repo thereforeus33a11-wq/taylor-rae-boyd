@@ -81,6 +81,39 @@ class TestFaults(unittest.TestCase):
         self.assertEqual([x['rule'] for x in fails(f, 'switch', 'unreachable')], ['palmFront_R'])
         self.assertEqual(fails(check_switch_rules(context())), [])
 
+    def test_governor_stops_are_their_own_kind(self):
+        ctx = context()
+        f, _ = run_sweep(ctx, None, ['elbowFlex_R'], False, False)
+        st = [x for x in f if x['check'] == 'governor']
+        self.assertTrue(st)
+        self.assertTrue(all(x['kind'] == 'check_stop' and x.get('level') == 'info' and 'armHip_R' in x['checks'] for x in st))
+        self.assertEqual(fails(f), [])  # a stop in a sweep is the governor doing its job, not a draw-order finding
+
+    def test_hidden_paint_clipped_by_a_closed_stencil(self):
+        import copy
+        from ck_rig import Piece
+        ctx = context()
+        arm = next(p for p in ctx.rig.pieces if p.id == 'armpit_R')
+        raw = copy.deepcopy(arm.raw)
+        raw.update(id='mouthInside', z=999)  # hidden paint drawn over everything, as W0a's synthetic mouth interior
+        p = Piece(raw)
+        ctx.rig.pieces.append(p)
+        try:
+            ctx._cache.clear()
+            self.assertEqual([x['piece'] for x in fails(check_hidden_rest(ctx), 'hidden', 'visible_at_rest')], ['mouthInside'])
+            p.clip = {'stencil': 'mouth'}  # W0a's optional clip: shown only inside the mouth aperture
+            ctx._cache.clear()
+            f = check_hidden_rest(ctx)
+            self.assertEqual(fails(f), [])  # aperture closed (no stencil defined): 0 px
+            self.assertEqual([x['kind'] for x in f if x.get('level') == 'info'], ['stencil_undefined'])
+            ctx.rig.doc.setdefault('face', {})['stencils'] = {'mouth': {'bone': 'chest', 'points': [[150, 180], [190, 180], [190, 230], [150, 230]]}}
+            ctx._cache.clear()
+            self.assertEqual([x['piece'] for x in fails(check_hidden_rest(ctx), 'hidden', 'visible_at_rest')], ['mouthInside'])
+        finally:
+            ctx.rig.pieces.remove(p)
+            ctx.rig.doc['face'].pop('stencils', None)
+            ctx._cache.clear()
+
     def test_variants_swap_without_doubling(self):
         ctx = context()
         f, stats = run_sweep(ctx, None, ['forearmSup_R'], False, False)

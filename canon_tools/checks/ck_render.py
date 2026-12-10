@@ -152,7 +152,7 @@ def select_pieces(rig, stack=None, hide=(), show_variants=()):
                 continue
         if p.kind == 'variant' and p.id not in show_variants:
             continue
-        if p.kind == 'map':
+        if p.kind == 'map' and not p.stencil:
             continue  # fade-in maps are drawn at their drive's opacity; 0 at rest, not part of these checks
         out.append(p)
     return out
@@ -198,6 +198,7 @@ def render(rig, dmap, pose, stack=None, switches=None, extras=None, part=None, r
         if r is None:
             continue
         F.layers.append((p, switches.z_of(p), piece_depth(rig, p, posed), r[0], r[1], r[2]))
+    _clip(rig, F, posed)
     order = sorted(range(len(F.layers)), key=lambda k: (F.layers[k][1], k))
     F.layers = [F.layers[k] for k in order]
     F.ids = [L[0].id for L in F.layers]
@@ -205,6 +206,53 @@ def render(rig, dmap, pose, stack=None, switches=None, extras=None, part=None, r
     if compose:
         _compose(F, rig.bg)
     return F
+
+
+def stencil_mask(rig, F, posed, name, stencil_layers):
+    """The stencil `name` at this pose: the union of its mask pieces, and of face.stencils[name] polygons
+    ({bone, points} in rest frame px, carried by the bone). (mask, defined?)"""
+    from PIL import Image, ImageDraw
+    m = np.zeros((F.H, F.W), bool)
+    defined = False
+    for p, z, d, x0, y0, buf in stencil_layers:
+        if p.stencil == name:
+            defined = True
+            h, w = buf.shape[:2]
+            m[y0:y0 + h, x0:x0 + w] |= buf[..., 3] >= OPAQUE
+    st = ((rig.doc.get('face') or {}).get('stencils') or {}).get(name)
+    for poly in ([st] if isinstance(st, dict) else (st or [])):
+        defined = True
+        pts = np.asarray(poly['points'], float)
+        if poly.get('bone') in posed.M:
+            pts = posed.apply(poly['bone'], pts)
+        if len(pts) >= 3:
+            img = Image.new('1', (F.W, F.H), 0)
+            ImageDraw.Draw(img).polygon([tuple(q) for q in pts], fill=1)
+            m |= np.array(img, bool)
+    return m, defined
+
+
+def _clip(rig, F, posed):
+    """Mask pieces leave the paint; clipped pieces keep their alpha only inside their stencil (closed = nothing)."""
+    masks = [L for L in F.layers if L[0].stencil]
+    if not masks and not any(L[0].clip for L in F.layers):
+        return
+    F.layers = [L for L in F.layers if not L[0].stencil]
+    F.stencils = {}
+    out = []
+    for L in F.layers:
+        p, z, d, x0, y0, buf = L
+        if p.clip and p.clip.get('stencil'):
+            name = p.clip['stencil']
+            if name not in F.stencils:
+                F.stencils[name] = stencil_mask(rig, F, posed, name, masks)
+            m, _ = F.stencils[name]
+            h, w = buf.shape[:2]
+            buf = buf.copy()  # the cached warp stays unclipped
+            buf[..., 3] *= m[y0:y0 + h, x0:x0 + w]
+            L = (p, z, d, x0, y0, buf)
+        out.append(L)
+    F.layers = out
 
 
 def _compose(F, bg):

@@ -2,6 +2,7 @@
 import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import json
 import os
+import re
 import unittest
 
 import readiness
@@ -39,20 +40,37 @@ class TestReadiness(unittest.TestCase):
 
     def test_landmarks_required_at_final(self):
         ctx = context()
-        req = {'blocks': ['tmj', 'eyes'], 'landmarks': ['chinTip', 'browL_arch']}
+        req = {'blocks': ['tmj', 'eyes'], 'landmarks': [{'name': 'L brow'}, {'name': 'Jaw joint (TMJ) pivots', 'block': 'tmj'}]}
         f = readiness.item5_landmarks(ctx, req)
         self.assertFalse([x for x in f if x.get('level') != 'info'])  # stage test: notes only
         ctx.rig.doc['stage'] = 'final'
+        lms = ctx.rig.doc['face']['landmarks']
         try:
             f = readiness.item5_landmarks(ctx, req)
-            kinds = sorted((x['kind'], x.get('landmark') or x['msg'].split()[0]) for x in f if x.get('level') != 'info')
-            self.assertEqual(kinds, [('missing', 'browL_arch'), ('missing_block', 'face.eyes')])
-            ctx.rig.doc['face']['landmarks']['browL_arch'] = [float('nan'), 3]
+            kinds = sorted((x['kind'], x.get('landmark') or x.get('block')) for x in f if x.get('level') != 'info')
+            self.assertEqual(kinds, [('missing', 'L brow'), ('missing_block', 'eyes')])  # tmj: its own block counts
+            lms['L brow'] = {'inner': [966, 308], 'arch': [997, float('nan')]}
             f = readiness.item5_landmarks(ctx, req)
-            self.assertTrue([x for x in f if x['kind'] == 'bad_value'])
+            self.assertEqual([x['landmark'] for x in f if x['kind'] == 'bad_value'], ['L brow'])
+            lms['L brow'] = {'inner': [6, 8], 'arch': [17, 9], 'outer': [[30, 10], [32, 11]]}
+            f = readiness.item5_landmarks(ctx, req)
+            self.assertFalse([x for x in f if x['kind'] == 'bad_value'])
         finally:
             ctx.rig.doc['stage'] = 'test'
-            ctx.rig.doc['face']['landmarks'].pop('browL_arch', None)
+            lms.pop('L brow', None)
+
+    def test_required_names_are_the_spec_rows_verbatim(self):
+        spec = open(os.path.join(common.CHECKS, '..', '..', '_work', 'canon', 'docs', 'ARTICULATION_SPEC.md')).read()
+        sec = spec[spec.index('### 2.2 '):spec.index('### 2.3 ')]
+        want = []
+        for line in sec.splitlines():
+            if line.startswith('|') and not line.startswith(('|---', '| Landmark')):
+                cells = [c.strip() for c in line.strip('|').split('|')]
+                if re.match(r'^(R|E)\b', cells[-1]):
+                    want.append(cells[0].replace('**', ''))
+        req = json.load(open(os.path.join(common.CHECKS, 'landmarks_required.json')))
+        self.assertIn('SINGLE SOURCE', req['header'])
+        self.assertEqual([e['name'] for e in req['landmarks']], want)
 
 
 class TestFixtures(unittest.TestCase):

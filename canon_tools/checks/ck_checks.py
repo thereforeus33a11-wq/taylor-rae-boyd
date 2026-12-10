@@ -9,7 +9,7 @@ from scipy import ndimage
 
 from ck_pose import Governor, R0Governor, find_limits_js, SwitchState, ZSwitch, VariantSwitch, forward
 from ck_render import render, OPAQUE, select_pieces, _compose, Frame
-from ck_rig import drive_map
+from ck_rig import drive_map, drive_conflicts
 
 BODY_KINDS = ('skin', 'face', 'hair', 'variant')  # what a joint's gap test looks at (hidden paint sits under them)
 EIGHT = np.ones((3, 3), dtype=bool)
@@ -35,7 +35,7 @@ class Settings:
 
 
 class Context:
-    def __init__(self, rig, limits, extra_drives=None, settings=None, governor='auto'):
+    def __init__(self, rig, limits, extra_drives=None, settings=None, governor='auto', hooks='auto'):
         """governor: 'auto' (R0's limits.js through node when found, else the lite stand-in), 'lite', or a limits.js path."""
         self.rig = rig
         self.limits = limits
@@ -49,12 +49,20 @@ class Context:
         self.part = part
         rig._part_full = part
         self.notes = []
+        for cid, what in drive_conflicts(limits, rig):
+            self.notes.append(fail('drives', 'disagree', f'{cid}: {what}', channel=cid))
+        for cid, ch in limits.channels.items():
+            if isinstance(ch.raw.get('carry2dRange'), (list, tuple)):
+                txt = ch.carry_text()
+                if txt is not None and [round(x, 6) for x in txt] != [round(float(x), 6) for x in ch.raw['carry2dRange']]:
+                    self.notes.append(fail('drives', 'carry_disagree', f'{cid}: carry2dRange {ch.raw["carry2dRange"]}, '
+                                           f'its carry2d text reads {txt}', channel=cid))
         js = None
         if governor not in ('lite', None):
             js = governor if governor != 'auto' else find_limits_js(getattr(limits, 'path', None))
         if js:
-            self.gov = R0Governor(limits, js, {k: v for k, v in rig.part.items() if k in limits.channels})
-            self.gov_name = 'R0 ' + js
+            self.gov = R0Governor(limits, js, {k: v for k, v in rig.part.items() if k in limits.channels}, hooks=hooks)
+            self.gov_name = 'R0 ' + js + (' + hooks ' + ','.join(self.gov.hooks) if self.gov.hooks else '')
             moved = {k: (part[k], v) for k, v in self.gov.start.items() if k in part and abs(part[k] - v) > 1e-6}
             if moved:
                 self.notes.append(fail('governor', 'art_not_legal', f'the governor moves P_art on {len(moved)} channels: '
@@ -376,22 +384,25 @@ def check_hidden_rest(ctx, stack=None):
         if float(tex[..., 3].max()) <= 0:
             found.append(fail('hidden', 'missing', f'hidden part {p.id} has no paint (all transparent on its page)', piece=p.id))
     F = ctx.render(dict(ctx.part), stack)
-    ids = {p.id for p in hidden}
-    keep = [L for L in F.layers if L[0].id not in ids]
-    G = Frame(F.W, F.H)
-    G.layers = keep
-    _compose(G, rig.bg)
-    diff = np.abs(F.rgb.astype(int) - G.rgb.astype(int)).max(axis=2)
+    # hidden paint clipped by a stencil counts after clipping (the mouth interior behind a closed aperture: 0 px)
+    for name, (m, defined) in (getattr(F, 'stencils', None) or {}).items():
+        if not defined:
+            found.append(info('hidden', 'stencil_undefined', f'stencil {name!r} has no mask pieces or face.stencils entry: '
+                              'treated as closed', stencil=name))
     for p in hidden:
         k = F.index(p.id)
         if k < 0:
             continue
-        m = F.alpha_full(k) > 0
-        n = int(((diff > 0) & m).sum())
+        # this one hidden piece's own contribution: the composite with it against the composite without it
+        G = Frame(F.W, F.H)
+        G.layers = [L for L in F.layers if L[0].id != p.id]
+        _compose(G, rig.bg)
+        diff = np.abs(F.rgb.astype(int) - G.rgb.astype(int)).max(axis=2)
+        n = int((diff > 0).sum())
         if n:
-            yx = np.argwhere((diff > 0) & m)
+            yx = np.argwhere(diff > 0)
             found.append(fail('hidden', 'visible_at_rest', f'hidden part {p.id} shows in {n} px of the rest composite',
-                              piece=p.id, px=n, max_level=int(diff[m].max()),
+                              piece=p.id, px=n, max_level=int(diff.max()),
                               at=[float(yx[:, 1].mean()), float(yx[:, 0].mean())]))
     # variant pieces must not draw at rest unless their switch is on there
     sw = SwitchState(rig, ctx.part)
@@ -410,8 +421,11 @@ def paste_composite(ctx, stack=None):
     rig = ctx.rig
     sw = SwitchState(rig, ctx.part)
     hide, shown = sw.hidden_by_variants(rig)
-    pieces = select_pieces(rig, stack, hide, shown)
+    pieces = [p for p in select_pieces(rig, stack, hide, shown) if not p.stencil]
     W, H = rig.frame
+    stencils = {}
+    if any(p.clip for p in pieces):
+        stencils = getattr(ctx.render(dict(ctx.part), stack), 'stencils', {}) or {}
     order = sorted(range(len(pieces)), key=lambda k: (sw.z_of(pieces[k]), k))
     rgb = np.zeros((H, W, 3)) + np.asarray(rig.bg, float)
     for k in order:
@@ -428,6 +442,9 @@ def paste_composite(ctx, stack=None):
             continue
         tt = t[y0 - fy:y1 - fy, x0 - fx:x1 - fx]
         a = tt[..., 3:4]
+        if p.clip and p.clip.get('stencil'):
+            m = stencils.get(p.clip['stencil'], (np.zeros((H, W), bool), False))[0]
+            a = a * m[y0:y1, x0:x1, None]
         src = np.round(tt[..., :3] * 255)
         sub = rgb[y0:y1, x0:x1]
         rgb[y0:y1, x0:x1] = np.clip(np.round(src * a + sub * (1 - a)), 0, 255)

@@ -8,6 +8,7 @@ import numpy as np
 from common import context
 from ck_pose import Governor, ZSwitch, VariantSwitch, forward
 from ck_rig import Limits
+from ck_checks import Context
 
 
 def lim(rows, cons=()):
@@ -149,6 +150,58 @@ class TestR0(unittest.TestCase):
         self.assertLess(a['hipFlex_R'], 91)   # straight-leg raise: no more than 90 deg with the knee straight
         self.assertTrue(n1 and n1[0]['channel'] == 'hipFlex_R')
         self.assertAlmostEqual(b['shoulderAbd_L'], 120, places=6)  # overhead needs outward rotation (the active cap here)
+
+    def _with_declared(self, mutate=None, carry=None):
+        """R0's table with R0b's fields filled in from today's reading of the names (what R0b should agree with)."""
+        import copy
+        from ck_rig import Limits, r0_drives
+        doc = copy.deepcopy(self.ctx.limits.doc)
+        inferred = r0_drives(self.ctx.limits, self.ctx.rig)
+        for row in doc['channels']:
+            if row['id'] in inferred:
+                row['drives'] = [dict({'bone': d['bone'], 'axis': {'rot': 'inPlane', 'fore': 'toward', 'tx': 'x'}[d['mode']],
+                                       'signFront': d['sign']}, **{k: d[k] for k in ('pos', 'neg', 'gain') if k in d})
+                                 for d in inferred[row['id']]]
+            if carry and row['id'] in carry:
+                row['carry2dRange'] = carry[row['id']]
+        if mutate:
+            mutate(doc)
+        L = Limits(doc)
+        L.path = self.ctx.limits.path
+        return L
+
+    def test_declared_drives_agree_with_the_names_today(self):
+        # today's snapshot: whatever drives it declares (none before R0b) agree with the names
+        from ck_rig import drive_conflicts
+        self.assertEqual(drive_conflicts(self.ctx.limits, self.ctx.rig), [])
+        L = self._with_declared(carry={'trunkFlex': [-15, 20], 'hipFlex_R': [-60, 45]})
+        self.assertEqual(drive_conflicts(L, self.ctx.rig), [])
+        ctx = Context(self.ctx.rig, L, None, self.ctx.s, 'lite')
+        self.assertEqual([n for n in ctx.notes if n['check'] == 'drives'], [])
+        self.assertEqual(ctx.sweep_range('hipFlex_R'), (-20, 45))
+
+    def test_a_disagreement_is_reported_not_resolved(self):
+        def flip(doc):
+            for row in doc['channels']:
+                if row['id'] == 'elbowFlex_L':
+                    row['drives'][0]['signFront'] *= -1
+                if row['id'] == 'kneeFlex_R':
+                    row['drives'][0]['bone'] = 'thigh_R'
+        L = self._with_declared(flip, carry={'trunkFlex': [-10, 20]})
+        ctx = Context(self.ctx.rig, L, None, self.ctx.s, 'lite')
+        dis = {n['channel']: n['kind'] for n in ctx.notes if n['check'] == 'drives'}
+        self.assertEqual(dis, {'elbowFlex_L': 'disagree', 'kneeFlex_R': 'disagree', 'trunkFlex': 'carry_disagree'})
+        self.assertTrue(all(n.get('level') != 'info' for n in ctx.notes))       # failures, not notes
+        self.assertEqual(ctx.dmap['elbowFlex_L'][0]['sign'], -self.ctx.dmap['elbowFlex_L'][0]['sign'])  # the table is used
+        self.assertEqual(L.channels['trunkFlex'].carry(), [-10.0, 20.0])
+
+    def test_check_hooks_attached(self):
+        self.assertEqual(sorted(self.ctx.gov.hooks), ['armHip_L', 'armHip_R', 'balance', 'feetPlanted', 'thighs'])
+        (path,) = self.ctx.gov.apply_paths([[dict(self.ctx.part, shoulderAbd_R=8, elbowFlex_R=110)]])
+        stops = [n for n in path[0][1] if n['why'] == 'check']
+        self.assertIn('elbowFlex_R', [n['channel'] for n in stops])
+        self.assertTrue(all(n['checks'] == ['armHip_R'] for n in stops))
+        self.assertLess(path[0][0]['elbowFlex_R'], 110)
 
     def test_levels_split_matches_r0(self):
         pose = dict(self.ctx.part)

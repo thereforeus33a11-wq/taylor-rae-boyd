@@ -58,6 +58,18 @@ class TestPoke(unittest.TestCase):
         self.assertTrue(fails(f, 'poke', 'garment_sinks'))
         self.assertEqual(fails(f)[0]['pose']['library'], 'kneeLift_R')
 
+    def test_unreachable_library_pose_only_the_hooks_catch(self):
+        ctx = context('pose_through_hip')
+        poses = json.load(open(os.path.join(figure('pose_through_hip'), 'poses.json')))['poses']
+        f = run_poses(ctx, poses, None)
+        self.assertEqual({(x['check'], x['kind'], x['pose']['library']) for x in fails(f)},
+                         {('governor', 'check_stop', 'handIntoHip_R')})
+        self.assertTrue(all(x['checks'] == ['armHip_R'] for x in fails(f)))
+        hookless = context('pose_through_hip')
+        from ck_pose import R0Governor
+        hookless.gov = R0Governor(hookless.limits, hookless.gov.js, {}, hooks='none')
+        self.assertEqual(fails(run_poses(hookless, poses, None)), [])  # nothing else sees it
+
     def test_garments_ride_known_bones(self):
         self.assertEqual(check_garment_bones(context()), [])
 

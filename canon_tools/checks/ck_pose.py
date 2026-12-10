@@ -84,15 +84,20 @@ class Governor:
 class R0Governor:
     """R0's own governor (js/rig2/limits.js) through node: each target is held, with EFFORT, until it settles."""
 
-    def __init__(self, limits, limits_js, start, wear=()):
+    def __init__(self, limits, limits_js, start, wear=(), hooks='auto'):
+        """hooks: 'auto' (R0's check hooks: the stand-in beside limits.js or in the rig2 core tests, until R2's skeleton),
+        'none', or a path to a module exporting standinChecks(gov) or checks(gov)."""
         self.limits = limits
         self.js = limits_js
         self.wear = list(wear)
         self.start_req = dict(start)
-        self.start = self._call([])['start']
+        self.hooks_path = find_hooks(limits_js) if hooks == 'auto' else (None if hooks in (None, 'none') else os.path.abspath(hooks))
+        rep = self._call([])
+        self.start = rep['start']
+        self.hooks = rep.get('hooks', [])
 
     def _call(self, paths):
-        req = json.dumps({'start': self.start_req, 'wear': self.wear, 'paths': paths})
+        req = json.dumps({'start': self.start_req, 'wear': self.wear, 'paths': paths, 'hooks': self.hooks_path or 'none'})
         here = os.path.dirname(os.path.abspath(__file__))
         r = subprocess.run(['node', os.path.join(here, 'gov_r0.mjs'), self.js, self.limits.path], input=req,
                            capture_output=True, text=True, check=True)
@@ -114,9 +119,28 @@ class R0Governor:
                 ap = dict(self.start)
                 ap.update(r['values'])
                 notes = [{'channel': n['channel'], 'why': 'governor', 'from': n['from'], 'to': n['to']} for n in r['notes']]
+                notes += [{'channel': n['channel'], 'why': 'check', 'checks': n['checks'], 'from': n['from'], 'to': n['to']}
+                          for n in r.get('stops', [])]
                 lst.append((ap, notes))
             out.append(lst)
         return out
+
+
+def find_hooks(limits_js):
+    """R0's check-hook module for this governor: standin_body.mjs beside limits.js, else in the rig2 core's tests."""
+    if not limits_js:
+        return None
+    d = os.path.dirname(os.path.abspath(limits_js))
+    for c in (os.path.join(d, 'standin_body.mjs'),
+              os.path.join(d, '..', '..', 'tests', 'unit', 'rig2', 'lib', 'standin_body.mjs')):
+        if os.path.exists(c):
+            return os.path.abspath(c)
+    here = os.path.dirname(os.path.abspath(__file__))
+    for c in (os.path.join(here, '..', '..', 'app', 'tests', 'unit', 'rig2', 'lib', 'standin_body.mjs'),
+              os.path.join(here, '..', '..', '_work', 'canon', 'rig2_core', 'tests', 'unit', 'rig2', 'lib', 'standin_body.mjs')):
+        if os.path.exists(c):
+            return os.path.abspath(c)
+    return None
 
 
 def find_limits_js(limits_path):

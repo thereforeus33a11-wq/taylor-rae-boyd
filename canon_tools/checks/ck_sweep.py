@@ -70,6 +70,7 @@ def run_sweep(ctx, stack=None, channels=None, reduced=False, do_poke=True, log=N
     for cid in chans:
         paths.append([dict(ctx.part, **{cid: v}) for v in all_vals[cid]])
     governed = dict(zip(chans, ctx.gov.apply_paths(paths)))
+    stopped = set()
     for cid in chans:
         vals = all_vals[cid]
         segs = _segments(vals)
@@ -80,6 +81,14 @@ def run_sweep(ctx, stack=None, channels=None, reduced=False, do_poke=True, log=N
         allowed = {s.id: (2 if s.band else 1) for s in sw.var}
         for i, v in enumerate(vals):
             pose, gnotes = governed[cid][i]
+            for n in gnotes:
+                if n['why'] == 'check' and (cid, tuple(n['checks'])) not in stopped:
+                    # the governor's check hooks stop the joint short of its range: reported once per channel and hook,
+                    # as its own kind (the sweep goes on from the pose the governor allows)
+                    stopped.add((cid, tuple(n['checks'])))
+                    findings.append(info('governor', 'check_stop',
+                                         f'{cid} stops at {n["to"]:.1f} (asked {n["from"]:.1f}): {", ".join(n["checks"])}',
+                                         channel=cid, checks=n['checks'], pose=_pose_note(ctx, cid, v, pose)))
             sw.update(pose)
             snap = sw.snapshot()
             for grp in ('z', 'variants'):
@@ -148,6 +157,13 @@ def run_poses(ctx, poses, stack=None, do_poke=True):
         for p_mid, _ in gp:
             sw.update(p_mid)
         pose, gnotes = gp[-1]
+        for n in gnotes:
+            if n['why'] == 'check':
+                # a library pose must be reachable: a check hook refusing it is a failure of the pose (or the rig)
+                findings.append(fail('governor', 'check_stop',
+                                     f'pose {ps.get("id")}: {n["channel"]} stops at {n["to"]:.1f} (asked {n["from"]:.1f}): '
+                                     f'{", ".join(n["checks"])}', channel=n['channel'], checks=n['checks'],
+                                     pose={'library': ps.get('id'), 'values': ps.get('values', {})}))
         F = ctx.render(pose, stack, sw, extras=extras)
         out = check_joints(ctx, F, joints) + check_components(F, n_rest) + check_zorder(ctx, F)
         if poke:

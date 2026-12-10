@@ -28,7 +28,7 @@ def _flat_pairs(a):
 class Piece:
     __slots__ = ('id', 'view', 'kind', 'bone', 'garment', 'state', 'variant', 'z', 'zswitch', 'depth',
                  'rest_visible', 'page', 'rect', 'frame_rect', 'tex_scale', 'v', 'uv', 'tri', 'skin_bones',
-                 'j', 'w', 'overlaps', 'raw')
+                 'j', 'w', 'overlaps', 'raw', 'clip', 'stencil')
 
     def __init__(self, d):
         self.raw = d
@@ -56,6 +56,10 @@ class Piece:
         self.j = np.asarray(sk['j'], dtype=np.int64).reshape(-1, 2)
         self.w = np.asarray(sk['w'], dtype=np.float64).reshape(-1, 2)
         self.overlaps = list(d.get('overlaps') or [])
+        # optional (W0a, when merged): clip {stencil: name} draws the piece only inside that stencil; a piece with
+        # `stencil: name` is a mask that makes the stencil (the mouth aperture), never paint
+        self.clip = d.get('clip') if isinstance(d.get('clip'), dict) else None
+        self.stencil = d.get('stencil') if isinstance(d.get('stencil'), str) else None
 
     @property
     def is_body(self):
@@ -211,11 +215,24 @@ class Channel:
         hi = self.max if self.max_active is None else min(self.max, self.max_active)
         return min(hi, self.max2d) if self.max2d is not None else hi
 
+    def carry_text(self):
+        """The carry read from the `carry2d` words alone (to compare with carry2dRange)."""
+        saved = self.raw.pop('carry2dRange', None)
+        try:
+            return self.carry()
+        finally:
+            if saved is not None:
+                self.raw['carry2dRange'] = saved
+
     def carry(self):
-        """The 2D carry [lo, hi] of a foreshortened (F) or parallax (P) channel: R0's `carry2d` text ("forward about
+        """The 2D carry [lo, hi]: R0's `carry2dRange` when the table has it; else, for a foreshortened (F) or parallax
+        (P) channel, read from R0's `carry2d` text ("forward about
         20°, back about 15°", "about 45–50° (a knee lift)", "about ±15–20°"), else ±60° for F (spec §4.5: carried
         while within 60° of the picture plane). None for channels drawn in the plane."""
         d = (self.draw or '')[:1]
+        rng = self.raw.get('carry2dRange')
+        if isinstance(rng, (list, tuple)) and len(rng) == 2:
+            return [float(rng[0]), float(rng[1])]
         if d not in ('F', 'P'):
             return None
         num = r'(\d+(?:\.\d+)?)'
@@ -341,18 +358,74 @@ def r0_drives(limits, rig):
     return out
 
 
+_AXIS = {'rot': 'rot', 'inplane': 'rot', 'plane': 'rot', 'r': 'rot', 'roll': 'rot', 'z': 'rot', 'inpicture': 'rot',
+         'fore': 'fore', 'toward': 'fore', 'towardviewer': 'fore', 'depth': 'fore', 'f': 'fore', 'pitch': 'fore',
+         'tx': 'tx', 'ty': 'ty', 'x': 'tx', 'y': 'ty', 'shift': 'tx'}
+
+
+def declared_drives(limits, rig):
+    """R0b's `drives` per body channel ({bone, axis, signFront}, one or a list) in our drive form, plus problems."""
+    out = {}
+    problems = []
+    for cid, ch in limits.channels.items():
+        dd = ch.raw.get('drives')
+        if not dd:
+            continue
+        lst = dd if isinstance(dd, list) else [dd]
+        norm = []
+        for d in lst:
+            mode = _AXIS.get(str(d.get('axis', d.get('mode', ''))).replace('_', '').replace('-', '').lower())
+            if mode is None:
+                problems.append((cid, f"unknown axis {d.get('axis')!r}"))
+                norm = None
+                break
+            e = {'bone': d['bone'], 'mode': mode, 'sign': float(d.get('signFront', d.get('sign', 1)))}
+            for k in ('gain', 'pos', 'neg', 'carry'):
+                if k in d:
+                    e[k] = d[k]
+            if mode == 'tx' and 'gain' not in e:
+                e['gain'] = rig.px_per_mm
+            norm.append(e)
+        if norm is not None:
+            out[cid] = norm
+    return out, problems
+
+
+def drive_conflicts(limits, rig):
+    """Where R0b's declared drives and the reading of R0's names disagree: [(channel, what)]. Never resolved quietly:
+    the declared ones are used, and every disagreement is reported."""
+    declared, problems = declared_drives(limits, rig)
+    inferred = r0_drives(limits, rig)
+    out = list(problems)
+    for cid, dl in declared.items():
+        il = inferred.get(cid)
+        if not il:
+            out.append((cid, 'declared, but the names give no drive'))
+            continue
+        a = sorted((d['bone'], d['mode'], d['sign']) for d in dl)
+        b = sorted((d['bone'], d['mode'], d['sign']) for d in il)
+        if a != b:
+            out.append((cid, f'declared {a}, names give {b}'))
+    for cid in inferred:
+        if cid not in declared and any(ch.raw.get('drives') for ch in limits.channels.values()):
+            out.append((cid, 'the names give a drive, the table declares none'))
+    return out
+
+
 def drive_map(limits, rig, extra=None):
     """channel id -> list of {bone, mode, gain, sign, pos, neg, carry} drives.
 
     mode: rot (in-plane rotation, deg), fore (toward the viewer, deg: foreshortens and changes depth),
     depth (mm toward the viewer), tx / ty (px, root moves). `pos`/`neg` split a channel over bones by its sign
-    (R0 `levels`, the proportional rule). Order of sources: the drive map file, a row's own `drives`, R0's names,
-    `<bone>.<dof>` names with the row's draw letter."""
+    (R0 `levels`, the proportional rule). Order of sources: the drive map file, R0b's declared `drives` per channel,
+    R0's names, `<bone>.<dof>` names with the row's draw letter. drive_conflicts() reports where the declared ones and
+    the names disagree."""
     out = {}
     extra = extra or {}
     r0 = r0_drives(limits, rig)
+    dec, _ = declared_drives(limits, rig)
     for cid, ch in limits.channels.items():
-        drives = extra.get(cid) or ch.drives or r0.get(cid)
+        drives = extra.get(cid) or dec.get(cid) or r0.get(cid)
         if not drives and '.' in cid:
             bone = cid.split('.')[0]
             mode = _DRAW_MODE.get((ch.draw or 'R')[0])

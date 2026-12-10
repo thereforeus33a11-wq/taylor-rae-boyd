@@ -32,7 +32,7 @@ BG = (236, 236, 240)
 GRID = 8  # lattice step of blended pieces
 
 FAULTS = ('gap_elbow', 'tear_elbow', 'hidden_visible', 'no_zswitch', 'unreachable_switch', 'narrow_band',
-          'poke_tube', 'sink_pants', 'recomp_uv', 'atlas_budget', 'missing_hidden')
+          'poke_tube', 'sink_pants', 'recomp_uv', 'atlas_budget', 'missing_hidden', 'pose_through_hip')
 
 # ---------------------------------------------------------------- skeleton (SCHEMA.md §2 names)
 
@@ -548,6 +548,8 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
         # R0's own table and governor: the figure is checked with the real channel names, ranges and limits
         shutil.copy(r0[0], os.path.join(out_dir, 'limits.json'))
         shutil.copy(r0[1], os.path.join(out_dir, 'limits.js'))
+        if r0[2]:
+            shutil.copy(r0[2], os.path.join(out_dir, 'standin_body.mjs'))
         with open(r0[0]) as f:
             lim = json.load(f)
         for c in lim['channels']:
@@ -563,15 +565,21 @@ def build(out_dir, fault=None, cols=4, rows=6, write_pages=True, use_r0=True):
             json.dump(drives_doc(), f, indent=1)
     with open(os.path.join(out_dir, 'rig2.json'), 'w') as f:
         json.dump(rig, f, indent=1)
+    poses = poses_doc()
+    if fault == 'pose_through_hip':
+        # a library pose that drives his right hand into his hip: the drawing is fine (the governor stops it short),
+        # so only the check hooks (armHip_R) can say the pose is not reachable
+        poses['poses'].append({'id': 'handIntoHip_R', 'values': {'shoulderAbd_R': 8, 'elbowFlex_R': 110}})
     with open(os.path.join(out_dir, 'poses.json'), 'w') as f:
-        json.dump(poses_doc(), f, indent=1)
+        json.dump(poses, f, indent=1)
     with open(os.path.join(out_dir, 'stacks.json'), 'w') as f:
         json.dump(stacks_doc(), f, indent=1)
     return out_dir
 
 
 def r0_table():
-    """(limits.json, limits.js) of R0: $RIG2_LIMITS's folder, the app's copy, else the rig2 core snapshot; or None."""
+    """(limits.json, limits.js, check-hook stand-in or None) of R0: $RIG2_LIMITS's folder, the app's copy, else the
+    rig2 core snapshot; or None."""
     here = os.path.dirname(os.path.abspath(__file__))
     env = os.environ.get('RIG2_LIMITS')
     cands = ([os.path.dirname(env)] if env else []) + [os.path.join(here, '..', '..', 'app', 'js', 'rig2'),
@@ -579,7 +587,8 @@ def r0_table():
     for d in cands:
         j, s = os.path.join(d, 'limits.json'), os.path.join(d, 'limits.js')
         if os.path.exists(j) and os.path.exists(s):
-            return os.path.abspath(j), os.path.abspath(s)
+            h = os.path.join(d, '..', '..', 'tests', 'unit', 'rig2', 'lib', 'standin_body.mjs')
+            return os.path.abspath(j), os.path.abspath(s), (os.path.abspath(h) if os.path.exists(h) else None)
     return None
 
 
@@ -626,8 +635,9 @@ def poses_doc():
         {'id': 'armsUp', 'values': {'shoulderAbd_R': 150, 'shoulderAbd_L': 150}},
         {'id': 'handsBack', 'values': {'shoulderFlex_R': -30, 'shoulderFlex_L': -30}},
         {'id': 'kneeLift_L', 'values': {'hipFlex_L': 45, 'kneeFlex_L': 40}},
-        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckRoll': -6, 'hipAbd_R': 4, 'kneeFlex_L': 12}},
-        {'id': 'shrugPalms', 'values': {'forearmSup_R': 80, 'elbowFlex_R': 90, 'elbowFlex_L': 90}},
+        {'id': 'contrapposto', 'values': {'trunkSide': 6, 'neckRoll': -6, 'kneeFlex_L': 12}},
+        {'id': 'shrugPalms', 'values': {'forearmSup_R': 80, 'shoulderAbd_R': 60, 'shoulderAbd_L': 60,
+                                        'elbowFlex_R': 90, 'elbowFlex_L': 90}},
     ]}
 
 

@@ -106,7 +106,22 @@ def item4_outfits(ctx, poses, reduced):
     return found, {'outfit_stacks': len(stacks), 'outfit_frames': frames}
 
 
+def _points(v):
+    """Every [x, y] in a landmark value: a point, a list of points, or an object of points (nested)."""
+    if isinstance(v, dict):
+        for x in v.values():
+            yield from _points(x)
+    elif isinstance(v, (list, tuple)) and len(v) == 2 and all(isinstance(t, (int, float)) for t in v):
+        yield v
+    elif isinstance(v, (list, tuple)) and v and all(isinstance(t, (list, tuple, dict)) for t in v):
+        for x in v:
+            yield from _points(x)
+    else:
+        yield v
+
+
 def item5_landmarks(ctx, required):
+    """required: landmarks_required.json (entries {name, C, block?}; plain names also accepted)."""
     face = ctx.rig.doc.get('face') or {}
     stage = ctx.rig.doc.get('stage', 'test')
     found = []
@@ -116,27 +131,38 @@ def item5_landmarks(ctx, required):
         return (not isinstance(p, (list, tuple)) or len(p) != 2 or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in p)
                 or not (0 <= p[0] <= W and 0 <= p[1] <= H))
 
+    def bad_value(v):
+        pts = list(_points(v))
+        return not pts or any(bad_xy(p) for p in pts)
+
     def report(kind, msg, **kw):
         (found.append(fail('landmarks', kind, msg, **kw)) if stage == 'final' else
          found.append(info('landmarks', kind, msg + ' (stage test: allowed)', **kw)))
     for k in required.get('blocks', []):
         if k not in face:
-            report('missing_block', f'face.{k} is not written')
-    for name in required.get('landmarks', []):
-        p = (face.get('landmarks') or {}).get(name)
-        if p is None:
-            report('missing', f'landmark {name} is not written', landmark=name)
-        elif bad_xy(p):
-            found.append(fail('landmarks', 'bad_value', f'landmark {name} = {p}: not a point inside the frame', landmark=name))
-    for name, p in (face.get('landmarks') or {}).items():
-        if name not in required.get('landmarks', []) and bad_xy(p):
-            found.append(fail('landmarks', 'bad_value', f'landmark {name} = {p}: not a point inside the frame', landmark=name))
+            report('missing_block', f'face.{k} is not written', block=k)
+    lms = face.get('landmarks') or {}
+    names = []
+    for e in required.get('landmarks', []):
+        name, block = (e, None) if isinstance(e, str) else (e['name'], e.get('block'))
+        names.append(name)
+        v = lms.get(name)
+        if v is None and block and block in face:
+            continue  # its own SCHEMA block is written
+        if v is None:
+            report('missing', f'landmark {name!r} is not written', landmark=name)
+        elif bad_value(v):
+            found.append(fail('landmarks', 'bad_value', f'landmark {name!r} = {v}: not points inside the frame', landmark=name))
+    for name, v in lms.items():
+        if name not in names and bad_value(v):
+            found.append(fail('landmarks', 'bad_value', f'landmark {name!r} = {v}: not points inside the frame', landmark=name))
     for side in ('R', 'L'):
         if side in (face.get('tmj') or {}) and bad_xy(face['tmj'][side]):
-            found.append(fail('landmarks', 'bad_value', f'tmj.{side} is not a point inside the frame'))
+            found.append(fail('landmarks', 'bad_value', f'tmj.{side} is not a point inside the frame', landmark='tmj.' + side))
         v = (face.get('outerIrisVerticals') or {}).get(side)
-        if v is not None and not (isinstance(v, (int, float)) and 0 <= v <= W):
-            found.append(fail('landmarks', 'bad_value', f'outerIrisVerticals.{side} = {v} is outside the frame'))
+        if v is not None and not (isinstance(v, (int, float)) and math.isfinite(v) and 0 <= v <= W):
+            found.append(fail('landmarks', 'bad_value', f'outerIrisVerticals.{side} = {v} is outside the frame',
+                              landmark='outerIrisVerticals.' + side))
     return found
 
 
