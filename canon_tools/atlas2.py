@@ -1,0 +1,143 @@
+"""atlas2.py: pack rig2 pieces into 2048 x 2048 pages with 32 px tiles and md5s (spec §4.9, §6.2).
+
+Extends body2d_tools/atlas.py. That packer scattered 32 px tiles of full-frame layers (good for a static stack);
+rig2 pieces are meshes, so each piece needs one contiguous rect its uvs point into. Here each piece gets a cell that
+starts on the 32 px grid and holds its rect plus a >= 2 px transparent gutter (no bilinear bleed between pieces),
+shelf-packed tallest first. Page groups:
+    body               every front body, hidden, map, metal and hair piece at 1x  -> pages body0, body1, ...
+    face               the face at 2x: ONE page (an overflow is an error)        -> page face
+    outfit:<garment>   each garment's pieces, loaded only while it is worn       -> pages outfit_<garment>0, ...
+    view:<view>        later views, loaded only while that view is drawn        -> pages view_<view>0, ...
+Colour under alpha 0 is zeroed first, so md5s are stable and pieces round-trip byte for byte. Per page: the PNG md5,
+the decoded RGBA md5 and an md5 per 32 px tile (null for an empty tile)."""
+import hashlib
+import os
+
+import numpy as np
+from PIL import Image
+
+TILE = 32
+PAGE = 2048
+GUTTER = 2
+
+
+def _md5(b):
+    return hashlib.md5(b).hexdigest()
+
+
+def tile_md5s(rgba, tile=TILE):
+    h, w = rgba.shape[:2]
+    out = []
+    for ty in range(0, h, tile):
+        for tx in range(0, w, tile):
+            t = rgba[ty:ty + tile, tx:tx + tile]
+            out.append(None if not t.any() else _md5(np.ascontiguousarray(t).tobytes()))
+    return out
+
+
+def group_of(piece):
+    """'body' | 'face' | 'outfit:<g>' | 'view:<v>' for a piece dict (kind, texScale, garment, view)."""
+    if piece.get('view', 'front') != 'front':
+        return 'view:' + piece['view']
+    if piece['kind'] == 'outfit':
+        return 'outfit:' + piece['garment']
+    if piece.get('texScale', 1) == 2:
+        return 'face'
+    return 'body'
+
+
+def _cell(n):
+    return -(-(n + 2 * GUTTER) // TILE) * TILE
+
+
+def shelf(sizes, page=PAGE):
+    """sizes: [(key, w, h)]. Returns {key: (page_index, x, y)} of each rect (inside its cell, after the gutter)."""
+    order = sorted(sizes, key=lambda t: (-_cell(t[2]), -_cell(t[1]), str(t[0])))
+    out = {}
+    pg, x, y, shelf_h = 0, 0, 0, 0
+    for key, w, h in order:
+        cw, ch = _cell(w), _cell(h)
+        if cw > page or ch > page:
+            raise ValueError('%s (%dx%d) does not fit a %d page' % (key, w, h, page))
+        if x + cw > page:
+            x, y, shelf_h = 0, y + shelf_h, 0
+        if y + ch > page:
+            pg, x, y, shelf_h = pg + 1, 0, 0, 0
+        out[key] = (pg, x + GUTTER, y + GUTTER)
+        x += cw
+        shelf_h = max(shelf_h, ch)
+    return out
+
+
+def pack(pieces, out_dir=None, page=PAGE):
+    """pieces: [dict(id, rgba (h, w, 4) uint8 at texScale, kind, texScale, garment?, view?)].
+    Returns dict(pages=[page entries for rig2.json, with 'array'], placed={id: (page_id, rect)},
+    stats). Writes pages/<id>.png under out_dir when given."""
+    groups = {}
+    for p in pieces:
+        groups.setdefault(group_of(p), []).append(p)
+    pages = []
+    placed = {}
+    per_group = {}
+    for g in sorted(groups):
+        ps = groups[g]
+        pos = shelf([(p['id'], p['rgba'].shape[1], p['rgba'].shape[0]) for p in ps], page)
+        n = 1 + max(v[0] for v in pos.values())
+        if g == 'face' and n > 1:
+            raise ValueError('the face does not fit one page')
+        if g == 'face':
+            ids, kind, load = ['face'], 'face', 'always'
+        elif g == 'body':
+            ids, kind, load = ['body%d' % k for k in range(n)], 'body', 'always'
+        elif g.startswith('outfit:'):
+            gid = g.split(':', 1)[1]
+            ids, kind, load = ['outfit_%s%d' % (gid, k) for k in range(n)], 'outfit', {'worn': gid}
+        else:
+            vid = g.split(':', 1)[1]
+            ids, kind, load = ['view_%s%d' % (vid, k) for k in range(n)], 'view', {'view': vid}
+        per_group[g] = n
+        arrs = [np.zeros((page, page, 4), np.uint8) for _ in range(n)]
+        for p in ps:
+            k, x, y = pos[p['id']]
+            a = p['rgba'].copy()
+            a[a[..., 3] == 0] = 0
+            h, w = a.shape[:2]
+            arrs[k][y:y + h, x:x + w] = a
+            placed[p['id']] = (ids[k], [x, y, w, h])
+        for k in range(n):
+            e = dict(id=ids[k], kind=kind, file='pages/%s.png' % ids[k], size=[page, page], load=load, array=arrs[k])
+            if kind == 'outfit':
+                e['garment'] = load['worn']
+            if kind == 'view':
+                e['view'] = load['view']
+            pages.append(e)
+    for e in pages:
+        a = e['array']
+        e['rgbaMd5'] = _md5(a.tobytes())
+        e['tiles'] = dict(cols=page // TILE, rows=page // TILE, md5=tile_md5s(a))
+        if out_dir is not None:
+            fp = os.path.join(out_dir, e['file'])
+            os.makedirs(os.path.dirname(fp), exist_ok=True)
+            Image.fromarray(a, 'RGBA').save(fp, format='PNG', compress_level=6)
+            e['md5'] = _md5(open(fp, 'rb').read())
+    used = sum(int(np.prod(p['rgba'].shape[:2])) for p in pieces)
+    stats = dict(pages=len(pages), used_px=used, fill=round(used / (len(pages) * page * page), 4) if pages else 0,
+                 rgba_bytes=len(pages) * page * page * 4, etc2_bytes=len(pages) * page * page, by_group=per_group)
+    return dict(pages=pages, placed=placed, stats=stats)
+
+
+def piece_md5(page_array, rect):
+    x, y, w, h = rect
+    return _md5(np.ascontiguousarray(page_array[y:y + h, x:x + w]).tobytes())
+
+
+def unpack(page_array, rect):
+    x, y, w, h = rect
+    return page_array[y:y + h, x:x + w].copy()
+
+
+def budget(stats, max_rgba_mb=64.0, max_etc2_mb=16.0):
+    """Phone budget check (spec §6.1 review fix 16: about 56 MB RGBA fallback, 14 MB ETC2 for the front)."""
+    rgba = stats['rgba_bytes'] / 1e6
+    etc2 = stats['etc2_bytes'] / 1e6
+    return dict(rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), ok=rgba <= max_rgba_mb and etc2 <= max_etc2_mb)

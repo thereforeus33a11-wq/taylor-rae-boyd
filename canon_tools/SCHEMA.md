@@ -50,19 +50,19 @@ Every finding is `{code, path, msg}`. A file passes with zero findings.
 | `E_PAGE_REF` | a piece's page or a garment's page is not in `pages` |
 | `E_RECT` | `rect` leaves its page; `frameRect` leaves its view frame; or rect size ≠ frameRect size × `texScale` |
 | `E_RECT_OVERLAP` | two rects on one page, each grown by the 2 px gutter, intersect |
-| `E_MESH` | odd or mismatched `v`/`uv` lengths; `tri` not a multiple of 3; an index out of range; a zero-area or clockwise triangle; `strip`/`lattice` without `cols × rows` = vertex count; a vertex outside `frameRect` (0.5 px tolerance) |
+| `E_MESH` | odd or mismatched `v`/`uv` lengths; `tri` not a multiple of 3; an index out of range; a triangle without (x1−x0)(y2−y0) − (x2−x0)(y1−y0) > 0 (zero area or the wrong winding); `strip`/`lattice` without `cols × rows` = vertex count; a vertex outside `frameRect` (0.5 px tolerance) |
 | `E_UV` | a uv outside the piece's `rect` (0.5 px tolerance) |
 | `E_SKIN` | `j`/`w` not 2 per vertex; an index out of `skin.bones`; weights not summing to 1 (±0.001); a weight on an unused slot; the piece's own `bone` not in `skin.bones` |
 | `E_SKIN_JOINT` | a vertex's two bones are not parent and child (a second bone only at a joint overlap) |
 | `E_Z_DUP` | two pieces of one view share a base `z` |
 | `E_Z_SWITCH` | a switch `z` equals the piece's own z or another piece's base z in that view, or `channel` is not a valid channel name |
-| `E_GARMENT` | an `outfit` piece without a known garment; a non-outfit piece with one; a `state` the garment lacks; `offNeeds`/`wornWith` naming an unknown garment |
+| `E_GARMENT` | an `outfit` piece without a known garment; a non-outfit piece with one; a `state` the garment lacks; a page's garment, `offNeeds` or `wornWith` naming an unknown garment |
 | `E_PAGE_LOAD` | an outfit piece on a page not loaded `{worn: <its garment>}`; a `worn` page that is not an `outfit` page of that garment; a non-outfit piece on an outfit page; a garment's page list not matching the pages loaded for it |
-| `E_FACE_PAGE` | a `face` piece (texScale 2) off a face page, or anything else on one |
+| `E_FACE_PAGE` | a texScale 2 piece off a face page, a texScale 1 piece on one, or a second face page |
 | `E_HIDDEN` | a `hidden`, `map` or `variant` piece with `restVisible` not false |
 | `E_OVERLAP` | an overlap's `pastPx` under its `minPx` (default 6 px at 1×) |
-| `E_VARIANT` | a variant names an unknown piece; a band with lo ≥ hi; a bad channel name |
-| `E_MAP` | a map names an unknown piece |
+| `E_VARIANT` | a variant names an unknown piece; a piece names an unknown variant; a band with lo ≥ hi; a bad channel name |
+| `E_MAP` | a map, or `face.depthMap`, names an unknown piece |
 | `E_FORMULA` | a map's `drive` does not parse under §7 |
 | `E_BASE` | a piece's `base.name` is not in `bases` |
 | `E_BASE_STALE` | a piece's `base.md5` differs from `bases[name].md5` (the piece was cut from an older base) |
@@ -82,7 +82,7 @@ Every finding is `{code, path, msg}`. A file passes with zero findings.
 | `z`, `zSwitch` | draw slot, back to front; switches: draw at the switch's `z` while `channel` > `at` + `hysteresis` (or < `at` − `hysteresis` with `dir: "below"`), back to the base z once past the other side; in between keep the last. Never a fade (spec §4.3) |
 | `depth`, `rest`, `restVisible` | depth mm; rest angles where the piece differs from its bone; false = transparent in the rest composite |
 | `page`, `rect`, `frameRect`, `texScale` | where its pixels are (page px), where they sit at rest (frame px), 2 for the face, 1 for the body |
-| `mesh` | `type` (`strip`, `lattice`, `skinned`), `cols`/`rows` for strip and lattice, flat `v` (frame px), flat `uv` (page px), flat `tri` (CCW, y down) |
+| `mesh` | `type` (`strip`, `lattice`, `skinned`), `cols`/`rows` for strip and lattice, flat `v` (frame px), flat `uv` (page px), flat `tri` (each with (x1−x0)(y2−y0) − (x2−x0)(y1−y0) > 0 in frame px) |
 | `skin` | `bones` (names), flat `j` and `w`, 2 per vertex (`-1`/0 for an unused slot) |
 | `overlaps` | `[{joint, pastPx, minPx}]`: how far the piece is painted past each joint pivot (spec §4.1.3) |
 | `base` | `{name, md5}` of the base it was cut from |

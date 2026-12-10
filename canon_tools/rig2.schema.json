@@ -55,7 +55,7 @@
       }},
     "bone": {"type": "object", "required": ["id", "parent", "kind", "pivot", "rest", "length"], "additionalProperties": false,
       "properties": {
-        "id": {"type": "string", "pattern": "^[a-z][A-Za-z0-9]*(_[RL])?(\\.[a-z][A-Za-z0-9]*)?$"},
+        "id": {"type": "string", "pattern": "^[a-z][A-Za-z0-9]*(_[RL])?(\\.[a-z][A-Za-z0-9]*(_[RL])?)?$"},
         "parent": {"type": ["string", "null"]},
         "kind": {"enum": ["body", "secondary", "deformer"]},
         "pivot": {"$ref": "#/$defs/xy", "description": "front-view frame px, the joint centre"},
@@ -106,7 +106,7 @@
         "cols": {"type": "integer", "minimum": 2}, "rows": {"type": "integer", "minimum": 2},
         "v": {"type": "array", "items": {"type": "number"}, "description": "flat [x0,y0,x1,y1,...] rest positions, view frame px"},
         "uv": {"type": "array", "items": {"type": "number"}, "description": "flat [u0,v0,...] page px"},
-        "tri": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "flat vertex indices, 3 per triangle, counter-clockwise in frame px (y down)"}
+        "tri": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "flat vertex indices, 3 per triangle, each with (x1-x0)(y2-y0) - (x2-x0)(y1-y0) > 0 in frame px"}
       }},
     "skin": {"type": "object", "required": ["bones", "j", "w"], "additionalProperties": false,
       "description": "at most 2 bones per vertex; the second only at joint overlaps",
