@@ -20,6 +20,20 @@ class RulesTest {
         assertTrue(text(setters.single()).contains("fun apply(service: AccessibilityService, spec: FilterSpec)"))
     }
 
+    /** Review S11: window reads and pictures only in the gated reader and the own-window picture check. */
+    @Test fun windowReadsOnlyThroughTheGate() {
+        val pattern = Regex("""rootInActiveWindow|getWindows\s*\(|\.windows\b|takeScreenshot""")
+        val users = kotlin.filter { pattern.containsMatchIn(text(it)) }.map { it.name }.toSet()
+        assertEquals(setOf("GatedReader.kt", "WindowPictureTest.kt"), users)
+        val reader = text(kotlin.single { it.name == "GatedReader.kt" })
+        for (fn in reader.split("fun ").drop(1)) {
+            val at = fn.indexOf("rootInActiveWindow")
+            if (at >= 0) assertTrue("gate first", fn.indexOf("HandsGate.may") in 0 until at)
+        }
+        val pic = text(kotlin.single { it.name == "WindowPictureTest.kt" })
+        assertTrue("own window only", pic.indexOf("FilterSpec.OWN") in 0 until pic.indexOf("service.takeScreenshotOfWindow("))
+    }
+
     @Test fun neverPullsTheOwnersScreenHimself() {
         for (f in kotlin) {
             val t = text(f)
@@ -49,8 +63,9 @@ class RulesTest {
         val o = GrantFlow.ORDER
         assertTrue(o.indexOf(Grant.HANDS) < o.indexOf(Grant.ROLE))
         assertEquals(Grant.NOTIFICATIONS, GrantFlow.next(emptySet()))
-        assertEquals(Grant.HANDS, GrantFlow.nextSkippingPair(setOf(Grant.NOTIFICATIONS, Grant.BATTERY)))
-        assertEquals(Grant.PAIR, GrantFlow.next(setOf(Grant.NOTIFICATIONS, Grant.BATTERY)))
+        assertEquals(Grant.TILE, GrantFlow.next(setOf(Grant.NOTIFICATIONS)))
+        assertEquals(Grant.HANDS, GrantFlow.nextSkippingPair(setOf(Grant.NOTIFICATIONS, Grant.TILE, Grant.BATTERY)))
+        assertEquals(Grant.PAIR, GrantFlow.next(setOf(Grant.NOTIFICATIONS, Grant.TILE, Grant.BATTERY)))
         assertNull(GrantFlow.next(Grant.entries.toSet()))
         for (g in Grant.entries) assertFalse(g.how.lowercase().contains("venice"))
     }
@@ -83,6 +98,7 @@ class FgsTypeTest {
     }
 }
 
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 class OwnerCallUpTest {
     @org.junit.Test fun callUpStopsOthersAndClearsStop() {
         val seen = mutableListOf<String>()
@@ -91,9 +107,9 @@ class OwnerCallUpTest {
         Taylor.register(hands); Taylor.register(session)
         try {
             Taylor.stopped = true
-            Taylor.ownerCallUp(session)
+            Taylor.ownerCallUp(androidx.test.core.app.ApplicationProvider.getApplicationContext(), session)
             org.junit.Assert.assertEquals(listOf("hands:callup"), seen)
             org.junit.Assert.assertFalse(Taylor.stopped)
-        } finally { Taylor.unregister(hands); Taylor.unregister(session); Taylor.stopped = false }
+        } finally { Taylor.unregister(hands); Taylor.unregister(session); Taylor.stopped = false; Taylor.dropPage() }
     }
 }

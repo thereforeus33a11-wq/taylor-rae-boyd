@@ -10,11 +10,10 @@ import android.service.voice.VoiceInteractionSession
 import android.view.View
 import app.taylor.Taylor
 import app.taylor.check.DeviceChecks
-import java.io.ByteArrayOutputStream
 
 /**
  * The window that opens when the owner calls him up. It shows his live page (moved in from his service,
- * decision 13 and 14), or the placeholder bubble when his service isn't running. Assist text and the picture are
+ * decision 13 and 14), or the placeholder bubble when his service isn't running. Assist text is
  * kept only as AssistGate says, sent only to serve.py, and never written down here.
  */
 class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppable {
@@ -22,7 +21,6 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
     private lateinit var view: SessionView
     private var front: String? = null
     private var text: String? = null
-    private var picture: Bitmap? = null
     private var textArrived = false
     private var pictureArrived = false
     private var locked = false
@@ -44,9 +42,9 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
             hide()
             return
         }
-        view.showPage(Taylor.page)
+        view.showPage(Taylor.ensurePage(context))
         if (args?.getBoolean(OWN_ARG) == true) return   // his own window: no call-up, no screen
-        Taylor.ownerCallUp(this)
+        Taylor.ownerCallUp(context, this)
         // Android hands the text and the picture after onShow, in either order, or not at all.
         view.postDelayed(decideOnce, WAIT_MS)
     }
@@ -66,7 +64,7 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
         if (locked) return
         pictureArrived = screenshot != null
         DeviceChecks.note(context, "check3.picture", if (pictureArrived) "arrived" else "not given")
-        picture = screenshot
+        // the picture itself isn't kept: text only until slice 2 E1 (review S22)
         gotPicture = true
         if (gotText) view.post(decideOnce)
     }
@@ -84,16 +82,16 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
         if (d.closeAtOnce) { forget(); hide(); return }
         view.face(d.face)
         var fact = d.fact
-        if ((d.keepText || d.keepPicture) && Taylor.host.paired) {
-            val png = if (d.keepPicture) picture?.let { png(it) } else null
-            val id = Taylor.host.assistLook(front, if (d.keepText) text else null, png)
+        // Text only for now: the picture branch waits for slice 2 E1's ages pass and shot ids (review S22).
+        if (d.keepText && Taylor.host.paired) {
+            val id = Taylor.host.assistLook(front, text, null)
             if (id != null && d.factIfLooked != null) fact = d.factIfLooked
         }
         forget()
-        Taylor.page?.run(app.taylor.page.PageBridge.calledUp(fact))
+        Taylor.fact(fact, fn = "calledUp")
     }
 
-    private fun forget() { text = null; picture = null }
+    private fun forget() { text = null }
 
     override fun onHide() {
         Taylor.unregister(this)
@@ -117,5 +115,4 @@ class TaylorSession(ctx: Context) : VoiceInteractionSession(ctx), Taylor.Stoppab
 
     companion object { const val WAIT_MS = 800L; const val OWN_ARG = "app.taylor.own" }
 
-    private fun png(b: Bitmap): ByteArray = ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 }

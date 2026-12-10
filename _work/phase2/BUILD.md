@@ -21,12 +21,12 @@ slice 2's; `android/settings.gradle.kts` notes where it joins as `:screen`.
 
 ### APKs (not committed)
 
-Both come from one clean build (`sh android/build.sh`). An incremental build can differ in bytes.
+Both come from one clean build (`sh android/build.sh`). Two clean builds in a row gave the same bytes; an incremental build can differ.
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,782,499 bytes | `3321cc46e63e2be0f3d7eaa7ebe1c2674f5e51f5e2c72477e843f09a8b03df29` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,231,034 bytes | `b42a61017e4122ba459b974c0e98b59c5bd34d56ecbe3bd2d59732aceb6f515c` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,832,035 bytes | `05b19ff66916699dae70260b86944cd3fe843b1922f19262d877e2ae8c2190e9` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,299,290 bytes | `565d233948c4d31ee54d2925dfd209e83af2cc0d76a2265a959ec45ae4bda431` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -51,6 +51,41 @@ Both come from one clean build (`sh android/build.sh`). An incremental build can
 The whole flow ran here as a dry run with a throwaway key: a wrong sha256 is refused, a match signs, and `apksigner
 verify` passes. The key and the signed APK were deleted after.
 
+### What the review round changed (FIX PHASE2 on `fd9982a`)
+
+All of it is in `android/`; `app/` is untouched.
+
+| Item | What changed |
+|---|---|
+| **M1** Stop must quiet his page | **Media:** `page/MediaGate` decides every mic and camera request. Nothing is granted after a Stop or to any origin but his page. Paired, the house's Ears rules the mic and Eyes the camera. Unpaired, only with the owner's OK for this process (S7). **Confirm or blank:** every bridge call returns `'ok'` from the page's hook. A Stop not confirmed within 200 ms, and every screen-lock Stop, unloads the page (`about:blank`), ending its tracks. It comes back only when the owner opens his app or calls him up (`PageHost.stopMedia`, `hardStop`, `reloadIfBlanked`) |
+| S1 | Granting the mic in Setup starts his service again, so the microphone type is added (check 5) |
+| S2 | `Taylor.stopped` is set before any Stop handler runs, is kept in `RunState`, and clears only on an owner touch: a call-up, opening his app, or (slice 1) a new owner-started drive (`Taylor.ownerCallUp`). Also open point 9 |
+| S3 | Back from the call-up window, `MainActivity.onWindowFocusChanged` puts his page back (check 10) |
+| S4 | `RunState.handsWasOn` and `earsWasOn` follow the gate through a listener (check 6, open point 2) |
+| S5 | `Taylor.facts` (`page/FactQueue`) holds every fact until the page's hook confirms it. It flushes on `onPageFinished`. The role is marked known only after `[The long press …]` is delivered |
+| S6 | Device checks has a text box. The keyboard test writes `check7.keyboard`: the keyboard before, whether the switch worked, the keyboard after it, and after the switch back |
+| S7 | Media is refused unless paired, or the owner's OK for this process (Setup, "His page's mic and camera"). The page loads only once serve.py answers |
+| S8 | `HandsService` has its own screen-off Stop (registered on connect, removed on unbind and destroy) |
+| S9 | The notification re-posts itself when swiped away (delete intent). His app warns when notifications are off. New setup step **Stop Taylor tile**: Android's add-tile prompt on Android 13+, a manual step below. The notifications text is softened |
+| S10 | `Facts.cleanLabel`: an app name with `[ ] " \`, a control or format character, or over 40 characters isn't used (`[They called you up.]` instead) |
+| S11 | Window reads and pictures appear only in `hands/GatedReader` (gate first, then the root's package re-checked) and `WindowPictureTest` (own window only). A source test checks this |
+| S12 | `onRenderProcessGone` rebuilds the web view into the same window and returns true. It is noted as `page.rendererGone` |
+| S13 | The page waits for `GET /api/status` (backoff 1 s doubling to 30 s) before loading, and retries after a main-frame error |
+| S14 | File inputs ("Restore papers") open Android's picker through his app's activity, or are cancelled when it isn't showing. It uses `FileChooserParams.createIntent` and `startActivityForResult`: the app uses plain `Activity`, so `ActivityResult` isn't available |
+| S15 | `Taylor.ensurePage` is the one owner of the page. His app, the session window, the assist door and the service all use it, so a cold start shows the page |
+| S16 | `FgsStarter`: a refused start (`SecurityException` or `ForegroundServiceStartNotAllowedException`) falls back to no mic type, then gives up cleanly (`stopSelf`, `[Your ears come back …]` queued). It never throws |
+| S17 | `HandsService` removes its gate listener on unbind and destroy. Three connects leave one listener |
+| S18 | `hands/ImeSwap` saves the owner's keyboard id in prefs before switching. Switch-back runs on idle, unbind, destroy and the next connect. His keyboard has a 🌐 key that always goes back |
+| S19 | The page's Stop calls `window.TaylorAndroid.stop()`, a JS bridge with only `stop`, which calls `Taylor.stop("page")` (not sent back to the page). serve.py's Stops reach the app over the host channel (`HostChannel` contract, request 5) |
+| S20 | The FIXED 2 rows are hard-coded natively in `hands/FixedLists.kt` (`FixedTargets`) and checked under every gesture, whatever the Safety items say. The server mirror is named to slice 1 |
+| S21 | `NeverHis`: `app.taylor`, `app.taylor.screen`, `com.termux`, `com.termux.api`, `com.termux.boot`, `com.termux.widget`, and the paired page's browser (set at pairing). They are never read, driven or ticked |
+| S22 | Assist is text only until slice 2 E1. The picture isn't kept and `png` is always null |
+| S23 | `HostChannel.appLabels` sends `POST /api/native/apps`. The main.js and serve.py requests say how labels are stored and shown |
+| S24 | The self.js request (to H21/H22 and MIND1) has the table of facts to RIGHT NOW lines |
+| S25 | The safety.js request lists the two new Safety items and the five Android grants shown read-only (`POST /api/native/grants`) |
+| safety-09 | The debug APK turns on WebView debugging. It is test-only. His phone gets only the release APK, signed there |
+| spec-05 | Pause and Wake reach serve.py only by contract (`HostChannel.paused` / `wake`). Unpaired, Pause is local only and **Wake him** says to pair first |
+
 ### How each plan item is met
 
 **A1, the shell.**
@@ -61,8 +96,8 @@ verify` passes. The key and the signed APK were deleted after.
   - Its type is `specialUse` on Android 14 and later, plus `microphone` when the mic grant is held. If Android refuses
     the mic type from the background, it runs without it and tells his page `[Your ears come back when they open you
     or call you up.]`.
-  - Screen off counts as a Stop (4.1).
-  - It remembers whether it was running and whether Hands or Ears was on, for decision 9.
+  - Screen off counts as a Stop (4.1), here and in `HandsService`.
+  - It remembers whether it was running; the gate listener keeps whether Hands or Ears was on (decision 9).
 - `service/StopTileService`: the **Stop Taylor** tile.
 - `Taylor.stop()`: Stop runs every local part first (hands idle, session closed), then tells the page, then the server
   (FIXED 2). `Taylor.pause()` marks the gate paused locally first.
@@ -114,6 +149,7 @@ verify` passes. The key and the signed APK were deleted after.
 **A4, the grant flow.**
 - `setup/GrantFlow` holds the steps in section 7's order, accessibility before the role (decision 10):
   - Notifications
+  - Stop Taylor tile (S9)
   - Battery Unrestricted
   - Pair (waits for slice 2)
   - His hands, with a **Restricted settings (App info)** button for Android 13 and later
@@ -136,8 +172,9 @@ verify` passes. The key and the signed APK were deleted after.
 **A5, his keyboard.**
 - `keyboard/TaylorKeyboard` ("Taylor's keyboard") uses the plain QWERTY of `KeyboardLayout` and the skin hook
   `KeyboardSkin.current`.
-- Keys don't type yet. `KeyboardSwitch` puts his keyboard in and the owner's back. It is used only by the device check
-  and by idle, which always switches back.
+- Keys don't type yet, except the 🌐 key, which always goes back to the owner's keyboard. `KeyboardSwitch`
+  (`ImeSwap`) puts his keyboard in and the owner's back, with the owner's keyboard id saved first. It is used only by
+  the device check and by idle, unbind and the next connect, which always switch back.
 
 **A6, the device-test build.**
 - This is the debug APK above. The setup screen's **Device checks** section has three owner-started tests:
@@ -150,17 +187,21 @@ verify` passes. The key and the signed APK were deleted after.
   - A lock-screen close.
   - What `onReady` did.
   - The service's mic type.
+  - The keyboard switch (`check7.keyboard`) and the window picture (`check7.picture`).
+  - A page hard stop (`page.hardStop`) and a renderer rebuild (`page.rendererGone`).
 - Screen text, pictures and heard words are never kept.
 
 **His page in the app (decisions 13 and 14).**
-- `page/PageHost` makes the web view once, on a `MutableContextWrapper`. It loads `http://127.0.0.1:8765/` once.
+- `page/PageHost` makes the web view once, on a `MutableContextWrapper` (`Taylor.ensurePage`, one owner). It loads
+  `http://127.0.0.1:8765/` once, after serve.py answers `GET /api/status`.
 - `attach` and `detach` move the view between the activity and the session window without reloading. Timers keep
   running while no window shows it.
-- Mic and camera requests from the web view are granted only to his own page, `http` on `127.0.0.1` or `localhost`
-  port 8765. Links elsewhere don't load in his app.
+- Mic and camera requests go through `MediaGate` (M1, S7). Only his own page can have them: `http` on `127.0.0.1` or
+  `localhost`, port 8765. Links elsewhere don't load in his app.
 - Cleartext is allowed for those two hosts only (`network_security_config.xml`).
 - `page/PageBridge` calls `window.__taylor.native.{fact, calledUp, ownerSays, stopped, window}`, with the argument
-  JSON-quoted. Each call is a no-op until the page has the hook (request `app__js__main.js.md`).
+  JSON-quoted. Each call returns `'ok'` or `'none'`, and facts stay queued until `'ok'` (request
+  `app__js__main.js.md`).
 
 **The owner's switches.**
 - `gate/GateParser` reads `GET /api/native/gate` version 1 (request `app__serve.py.md` 4) with serve.py's rules:
@@ -175,9 +216,13 @@ verify` passes. The key and the signed APK were deleted after.
     screen.]` when Android handed it over.
 
 **The FIXED lines in this build.**
-- **FIXED 1:** nothing of the screen reaches him in this build. Kept assist content goes only to `POST /api/assist/look`,
-  where serve.py runs KidGuard's word check and the ages pass first (request 6).
-- **FIXED 2:** Stop acts locally first. It comes from the notification, the tile, the app button, screen off and Pause.
+- **FIXED 1:** nothing of the screen reaches him in this build. Kept assist text goes only to `POST /api/assist/look`,
+  where serve.py runs KidGuard's word check first (request 6). Pictures wait for slice 2 E1.
+- **FIXED 2:**
+  - Stop acts locally first. It comes from the notification, the tile, the app button, screen off (service and
+    hands), the page (`TaylorAndroid.stop`), serve.py (by contract) and Pause.
+  - It always quiets his page's media (M1).
+  - The never-his apps and the FIXED 2 screens are native and not toggleable.
 - **FIXED 3:** no key anywhere. A source test checks that `venice`, `api_key` and `apikey` appear nowhere under
   `android/app/src/main`.
 - **The word stays out of his head.** The facts never contain "assistant", "as an AI", "language model", "chatbot" or
@@ -185,18 +230,20 @@ verify` passes. The key and the signed APK were deleted after.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **47 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **67 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
   | `AssistGateTest` | 12 | Every 4.1 and 4.2 row, the lock screen, decisions 4 and 9, and the facts' wording |
   | `HandsGateTest` | 8 | The idle filter, reads, gestures, pictures, `TargetAppGuard`, the empty-filter refusal, the global-action table |
   | `GateParserTest` | 7 | Robolectric |
-  | `RulesTest` | 7 | Source rules (one filter setter, no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
+  | `RulesTest` | 8 | Source rules (one filter setter, window reads only through the gate (S11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
-  | `PageHostTest` | 5 | Robolectric: ten moves each way, one web view, one load; his own page only; the bridge's quoting |
+  | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
+  | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `FixRoundAndroidTest` | 4 | Robolectric: the Stop mark is set first and kept, and the owner clears it (S2); `RunState` follows the gate (S4); facts wait for the page (S5); the hands lock Stop and one listener over three connects (S8, S17) |
   | `FgsTypeTest` | 1 | `specialUse` only from Android 14 |
-  | `OwnerCallUpTest` | 1 | An owner call-up stops any drive (not the calling session) and clears a past Stop |
+  | `OwnerCallUpTest` | 1 | Robolectric: an owner call-up stops any drive (not the calling session) and clears a past Stop |
 
 - `./gradlew :app:lintDebug`: **No issues found.**
   - It first found that the `specialUse` service type needs Android 14 while `minSdk` is 30. That is fixed in
@@ -219,19 +266,21 @@ Install first.
 
 | # | What to do | What should happen | Note down |
 |---|---|---|---|
-| 0a | Open Taylor. Allow notifications | A "Taylor" notification with a **Stop** button stays up | Yes or no |
-| 0b | Tap **His page** | His page from serve.py shows inside the app | Yes or no |
-| 0c | Pull down quick settings, edit tiles, add **Stop Taylor**, tap it | Nothing breaks. The app stays up | Yes or no |
+| 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
+| 0b | Tap **His page**. Then stop serve.py, start it again, and wait | His page shows once serve.py answers. With serve.py down it waits (no error page stuck), then loads by itself | Yes or no |
+| 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |
+| 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening the app brings his page back | Yes or no |
+| 0e | In his page, use **Restore papers** (or any file input) | Android's file picker opens. Cancelling leaves the page working | Yes or no |
 | 1 | Setup: follow **His hands**, then **Digital assistant app**. Pick Taylor | Taylor is in the list and can be picked | Yes or no, and the exact menu path on your phone |
 | 2 | Try each call-up your phone has: hold power, hold Home, swipe up from a bottom corner, Samsung side button | His window comes up over the app you were in | Which ones work |
 | 3 | On the Digital assistant app page, turn **Use text from screen** and **Use screenshot** on. Call him up over Chrome. Open Setup, Device checks. Then turn both off and do it again | With them on: `check3.text: arrived` and `check3.picture: arrived`. With them off: `not given` | The four lines |
 | 4 | His hands and Digital assistant app: was the switch greyed out ("Restricted setting")? Did you need App info, ⋮, **Allow restricted settings**? Was Display over other apps greyed too? | One Allow covers them all | Your Android version, what was greyed, and APK or ADB install |
-| 5 | Call him up with Ears on in his page and speak. Then go to the home screen (his app in the background), wait a minute, and speak again | His page hears you in the window. Setup shows `check5.serviceMic` | Whether he heard you both times, and the `check5` line |
-| 6 | Settings, Apps, Taylor, Battery: **Unrestricted**. With his app running, restart the phone. Don't open him | `check6.onReady` reads "starting his service" (only if Hands or Ears was on), and his notification comes back by itself | The `check6` line, and whether the notification came back |
-| 7 | Setup, Device checks: **Cover test**, **Keyboard switch test** (enable Taylor's keyboard first), **Window picture test** | Cover: the screen tints for 5 seconds and your taps still work through it. Keyboard: his keyboard shows in a text box for 5 seconds, then yours is back. Picture: "worked: W×H" on Android 14 and later | All three results |
+| 5 | Grant the Microphone in Setup (that starts his service again with the mic type). Call him up with Ears on in his page and speak. Then go to the home screen (his app in the background), wait a minute, and speak again | His page hears you in the window. Setup shows `check5.serviceMic: started with the mic type` | Whether he heard you both times, and the `check5` line |
+| 6 | Settings, Apps, Taylor, Battery: **Unrestricted**. With his app running, restart the phone. Don't open him | **Until pairing** (slice 2) it reads `check6.onReady: waiting for the owner`: the app can't read Hands or Ears yet, so they count as off. That is the expected result now. After pairing, with Hands or Ears on, it reads "starting his service" and his notification comes back by itself | The `check6` line, and whether the notification came back |
+| 7 | Setup, Device checks: **Cover test**; then enable Taylor's keyboard (setup step), tap the **Type here** box and press **Keyboard switch test**; then **Window picture test** | Cover: the screen tints for 5 seconds and your taps still work through it. Keyboard: his keyboard shows in the box for 5 seconds, then yours is back. Its 🌐 key also takes you back. Picture: "worked: W×H" on Android 14 and later | The cover result, the `check7.keyboard` line and the `check7.picture` line |
 | 8 | Lock the phone. On the lock screen, try the long press | Either nothing opens, or his window flashes and closes at once. Setup shows `check8.lockScreen: closed at once` if it opened | Which one happened |
 | 9 | With his page running and Ears on, call him up over Chrome and talk to him in the window. Then close the window, put his app in the background and talk again | His page keeps running in the window: same mood, no restart, he hears you. In the background his Ears still hear you (mic dot showing) | Each half, yes or no. Anything that paused |
-| 10 | Switch ten times between his app (**His page**) and the call-up window | No reload, no lost words, never two copies of his page | Yes or no. When it went wrong, which switch it was |
+| 10 | Switch ten times between his app (**His page**) and the call-up window. Then call him up over **His page** itself and close the window | No reload, no lost words, never two copies of his page. After closing, his page is back in his app, not blank | Yes or no. When it went wrong, which switch it was |
 
 Undo: under Digital assistant app pick another app (or None), and switch off Taylor's hands in Accessibility. Setup,
 **Close Taylor** stops his service.
@@ -240,12 +289,12 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
 
 | File | What |
 |---|---|
-| `app__serve.py.md` | The Real screen switch (`HANDS_SWITCHES`, loosening), `house.hands.apps` (`not`/`look`/`his`, Taylor packages refused, step-up a loosening), the Safety items `apps` (out of reserved) and `settingsLook`, `GET /api/native/gate` v1, `POST /api/native/{stop,pause,wake}`, `POST /api/assist/look` with KidGuard, the ages pass and `kid_stop('screen')` (after slice 1), and the fact lines. Each has its tests |
-| `app__js__safety.js.md` | `apps` exists, `settingsLook` added, and `SAFETY_KEYS` |
-| `app__js__main.js.md` | The `window.__taylor.native` hook (`fact`, `calledUp`, `ownerSays`, `stopped`, `window`), the `#swRealScreen` row and the His apps list |
-| `app__js__self.js.md` | `realScreen` in the switch list, facts into RIGHT NOW, and the golden test changes |
+| `app__serve.py.md` | The Real screen switch (`HANDS_SWITCHES`, loosening); `house.hands.apps` (`not`/`look`/`his`, step-up a loosening) with the never-his packages refused (the Taylor apps, Termux and its add-ons, the paired browser) and `appLabels`; the Safety items `apps` (out of reserved) and `settingsLook`; `GET /api/native/gate` v1; `POST /api/native/{stop,pause,wake,apps,grants}`; the server's Stops pushed to the app; `POST /api/assist/look`, text only until slice 2 E1, with KidGuard and `kid_stop('screen')`; the fact lines. Each has its tests |
+| `app__js__safety.js.md` | `apps` exists, `settingsLook` added, `SAFETY_KEYS`, and the five Android grants shown read-only with defaults and hints |
+| `app__js__main.js.md` | The `window.__taylor.native` hook (`fact`, `calledUp`, `ownerSays`, `stopped`, `window`; each must answer, Stop within 200 ms, no loop back), the page's Stop calling `TaylorAndroid.stop()`, the `#swRealScreen` row, and the His apps list with labels from the app |
+| `app__js__self.js.md` | To H21/H22 and MIND1: `realScreen` in the switch list, the table of facts to RIGHT NOW lines, and the golden test changes |
 | `app__index.html.md` | The row markup |
-| `app__hands__by_target_list.md` | The three FIXED 2 rows: the Digital assistant app page, Assist and voice input, power and side-button hold |
+| `app__hands__by_target_list.md` | The three FIXED 2 rows and the never-his packages. The native list (`FixedLists.kt`, the Phase 2 Android build's) holds on the phone; slice 1 owns the server mirror |
 
 ## Open points
 
@@ -253,7 +302,10 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
    APK is test-only.
 2. **Pairing and the host channel** are slice 2 (N1). Until then:
    - The gate is `SAFE`. Hands stay idle and the call-up never keeps the screen.
-   - Stop, Pause and Wake reach only the app and his page, not serve.py.
+   - Decision 9 reads Hands and Ears as off, so `onReady` waits for the owner (check 6).
+   - His page's mic and camera need the owner's OK for each process (S7).
+   - Stop, Pause and Wake reach only the app and his page, not serve.py. A serve.py Stop can't reach the app.
+   - His apps labels and the grants report have no channel to go over.
    - `HostChannel.Unpaired` is the single place to replace.
 3. **The look-only rule.** In this build gestures need a "his account" tick, and "look only" allows reads only. Outline
    3 and 7 may define look-only gestures (scrolling) more finely. `HandsGate.mayGesture` is the one place to change.
@@ -267,3 +319,12 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
    `/opt/android-sdk` (cmdline-tools, platform 36, build-tools 36.0.0, platform-tools). `play.google.com` and
    `repo.gradle.org` are blocked here, and nothing needed them.
 8. `HANDOFF.md` is not touched on this branch. The lead owns it.
+9. **The Stop rule (S2).** A Stop holds until the owner touches him: a call-up (the long press, the assist door),
+   opening his app, or a new drive the owner starts (slice 1's session loop must clear `Taylor.stopped` when it starts
+   one). Until then:
+   - His page gets no mic or camera.
+   - A call-up's screen is dropped.
+   - His own window stays shut.
+   - A Stop that blanked his page leaves it blank until that touch.
+10. **Not built yet, by plan:** "Add an app" for His apps, which reads `PackageManager` and sends labels. It needs
+    the paired channel, so it comes with slice 2.

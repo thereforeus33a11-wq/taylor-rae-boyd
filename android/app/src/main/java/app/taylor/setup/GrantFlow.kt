@@ -2,7 +2,10 @@ package app.taylor.setup
 
 /** The owner's setup steps, in the order of PHASE2_ASSISTANT 7 (decision 10: his hands before the long press). */
 enum class Grant(val title: String, val how: String) {
-    NOTIFICATIONS("Notifications", "Allow notifications, so his Stop button is always in your shade."),
+    NOTIFICATIONS("Notifications", "Allow notifications, so his Stop button shows with his notification. " +
+        "Add the Stop Taylor tile too (next step): it stays even if the notification is hidden."),
+    TILE("Stop Taylor tile", "Adds Stop Taylor to your quick settings. Below Android 13: pull down quick settings, " +
+        "tap the pencil, drag Stop Taylor in, then tap I added it."),
     BATTERY("Battery: Unrestricted", "Lets his service keep running and start again after a restart."),
     PAIR("Pair this app", "In Termux run: python serve.py --pair-app, then type the six words here."),
     HANDS("Set up his hands", "Accessibility, Downloaded apps (or Installed apps), Taylor's hands, on, Allow. " +

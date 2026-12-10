@@ -14,7 +14,8 @@ class TaylorVoiceService : VoiceInteractionService() {
         super.onReady()
         instance = this
         val rs = RunState(this)
-        if (!rs.roleKnown) { rs.roleKnown = true; Taylor.fact(Facts.ROLE_HELD) }
+        // roleKnown is set only once his page has the fact (review S5)
+        if (!rs.roleKnown) Taylor.fact(Facts.ROLE_HELD, onDelivered = { rs.roleKnown = true })
         val start = StartPolicy.onReady(rs.wasRunning, rs.handsWasOn, rs.earsWasOn)
         DeviceChecks.note(this, "check6.onReady", if (start) "starting his service" else "waiting for the owner")
         if (start) runCatching { TaylorService.start(this) }

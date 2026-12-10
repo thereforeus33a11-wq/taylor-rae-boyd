@@ -27,9 +27,17 @@ T.native = {
   the owner speaking (an owner-started turn for the hourly breaker).
 - Accept only strings up to 300 characters that start with `[` and end with `]`; drop anything else.
 - `ownerSays`: the same path as text the owner types in his page (KidGuard's `typed` check included).
-- `stopped`: the same function as the page's Stop button, then no server call of its own (the app already told it).
+- `stopped`: the same function as the page's Stop button, then no server call of its own (the app already told it),
+  and **no call back to `window.TaylorAndroid.stop()`** (that would loop).
+- The app checks every call's answer: each hook function must exist, so the wrapper returns `'ok'`. A Stop the page
+  doesn't confirm within 200 ms makes the app unload the page (`about:blank`) to end its mic and camera. So
+  `stopped` must be synchronous and quick.
 - `window`: layout only. In `'session'` the page uses its compact layout; nothing is added to his facts.
-- Tests (`tests/e2e`): each function exists after boot; a non-bracketed or 301-character fact is dropped; `stopped`
+- **The page's own Stop reaches the app (review S19).** The page's Stop button (and every other page-side Stop path)
+  also calls `window.TaylorAndroid && window.TaylorAndroid.stop()`, after its own stop. `TaylorAndroid` exists only
+  inside his app's web view, and `stop()` is the only method on it. In Chrome it is absent, so the call is skipped.
+- Tests (`tests/e2e`): the page's Stop calls `TaylorAndroid.stop` once when a stub object is present, and nothing
+  breaks when it is absent; each function exists after boot; a non-bracketed or 301-character fact is dropped; `stopped`
   stops a running drive exactly like the Stop button; `ownerSays` reaches the mind as an owner message; no function
   makes a network call except through the existing paths.
 
@@ -38,8 +46,15 @@ T.native = {
 - Wherever slice 1 keeps the hands switch list in main.js, add `'realScreen'` (serve.py, main.js and self.js together).
 - Row `#swRealScreen` in the "On your phone" sub-block, right after `#swHands`:
   `on: his hands can use the real screen, in the apps you tick` / `off: no real screen`. Disabled with Hands off.
-- Under it, **His apps**: one row per installed app the owner added (package and label), a three-way choice
-  Not his / Look only / His account, saved to `house.hands.apps` (`'not'` removes). Adding an app or stepping one up is
+- Under it, **His apps**: one row per app the owner added, a three-way choice Not his / Look only / His account,
+  saved to `house.hands.apps` (`'not'` removes).
+  - **Labels (review S23).** The row shows `house.hands.appLabels[pkg]`, or the package name when there's no label.
+  - The page can't list installed apps. **Add an app** asks the owner to pick it in his app, which reads the phone's
+    app list (`PackageManager`) and sends the package and label with `POST /api/native/apps`. When the house updates,
+    the row appears with `'not'`.
+  - Before pairing there's no channel: **Add an app** takes a typed package name, and the row shows the package
+    until a label arrives.
+  - Never-his packages (`app__serve.py.md` 2) can't be added; the server's 400 message is shown. Adding an app or stepping one up is
   a loosening (paired page only); stepping down always works at once.
 - Tests: the row exists, follows the house, is disabled with Hands off; a step up from an unpaired page is refused
   with the existing loosening message; a step down applies at once.

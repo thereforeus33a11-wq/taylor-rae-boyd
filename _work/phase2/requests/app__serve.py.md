@@ -27,12 +27,28 @@ The Android side is built against these contracts with fakes (`android/app/src/t
 - Validation in the `house.hands` patch: an object of package name → `'not' | 'look' | 'his'`. A package name matches
   `^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$`, at most 200 entries. `'not'` removes the entry. Anything else is a 400
   (`hands.apps.<pkg> must be not, look or his`).
-- Never-his packages are refused as targets (FIXED 2): `app.taylor`, `app.taylor.screen` (a 400:
-  `hands.apps.<pkg>: the Taylor app is never his`).
+- Never-his packages are refused as targets (FIXED 2), the same list the app holds natively in
+  `android/.../hands/FixedLists.kt` `NeverHis` (review S21):
+  - `app.taylor` and `app.taylor.screen` (a 400: `hands.apps.<pkg>: the Taylor app is never his`);
+  - `com.termux`, `com.termux.api`, `com.termux.boot`, `com.termux.widget` (a 400: `hands.apps.<pkg>: Termux runs
+    him, never his`);
+  - the browser package that holds his paired page, which slice 2's pairing records (a 400:
+    `hands.apps.<pkg>: his page's browser is never his`). The server sends it to the app over the host channel at
+    pairing, and the app adds it to `NeverHis.pairedBrowser`.
+- Labels (review S23): `house.hands.appLabels`, an object of package → the name the phone shows (a string of 1 to 40
+  characters, with no `[`, `]`, `"`, `\` or control characters; anything else is dropped, not a 400). It is filled
+  only by the app's `POST /api/native/apps` (5), never by the page. A package removed from `apps` keeps its label, so
+  ticking it again shows the name. Labels aren't a loosening.
 - `house_loosens`: any step up for a package (`not` → `look` → `his`, missing counts as `not`) appends
   `'hands.apps.<pkg>'`.
-- Tests: the three values round-trip; a bad value and a bad package name are 400; the Taylor packages are 400; a step
-  up from an unpaired page is refused; a step down (his → look, look → not) is not a loosening.
+- Tests:
+  - The three values round-trip.
+  - A bad value and a bad package name are 400.
+  - Each never-his package is 400, the paired browser's included once pairing records it.
+  - A step up from an unpaired page is refused.
+  - A step down (his → look, look → not) is not a loosening.
+  - A label with `]` is dropped.
+  - The page can't write `appLabels`.
 
 ## 3. The Safety items (4.2)
 
@@ -79,12 +95,34 @@ Body, version 1 (the app treats any other `v`, or anything it can't read, as eve
 - `POST /api/native/pause {"source": ...}`: sets `switches.mind = 'paused'` (tightening, always allowed).
 - `POST /api/native/wake`: the session window's **Wake him** button, `switches.mind = 'awake'`; an owner action from
   the paired app, so allowed.
-- Tests: each answers 200 from the paired channel, 403 otherwise; stop and pause also work with every Safety item off.
+- `POST /api/native/apps {"labels": {"<pkg>": "<name>"}}`: the app sends the names the phone shows for the packages
+  the owner picks in His apps (review S23). It is stored in `house.hands.appLabels` as in 2. It is never a
+  loosening and never ticks anything.
+- `POST /api/native/grants {"role": bool, "hands": bool, "keyboard": bool, "screenText": bool, "screenshot": bool}`:
+  - The app reports Android's own grants, so his page can show them read-only (`app__js__safety.js.md`).
+  - `screenText` and `screenshot` are what arrived on the last call-up, since Android doesn't expose the owner's
+    toggles.
+  - It is stored as `native.grants` (not in the house) and is never a loosening.
+- **The server's Stop reaches the app (review S19).**
+  - Any Stop the server learns of goes to the app over the host channel as `{"type": "stop", "source": "<source>"}`:
+    the page's Stop, the Wrist's, a `kid_stop`, or the end of a drive it orders.
+  - The app calls `Taylor.stop("server")` on it: it acts locally at once and doesn't send it back.
+  - The page also calls the app directly (`window.TaylorAndroid.stop()`, `app__js__main.js.md`), so a page Stop stops
+    a real-screen gesture even before the server hears.
+- Tests:
+  - Each route answers 200 from the paired channel, 403 otherwise.
+  - Stop and pause also work with every Safety item off.
+  - A page Stop, a Wrist Stop and a `kid_stop` each push one `stop` message to the paired channel.
 
 ## 6. `POST /api/assist/look` (after slice 1's look builder, 6.2)
 
-Body: `{"package": "<pkg or null>", "text": "<flattened words or null>", "png": "<base64 or null>"}` (at most 8000
-characters of text; the picture at most 4 MB).
+Body: `{"package": "<pkg or null>", "text": "<flattened words or null>", "png": null}` (at most 8000 characters of
+text).
+
+**Text only for now (review S22).** The picture branch (`png` as base64, at most 4 MB, through the ages pass as a
+shot) waits for **slice 2 E1**, which builds the ages pass and the shot ids. Until then the app always sends
+`"png": null`, and the server refuses any non-null `png` with `{"look": null, "why": "pictures wait for E1"}`. The
+picture bullets below apply from E1 on.
 
 - Paired host channel only.
 - FIXED 1: the text goes through KidGuard's word check before it enters a look; the picture through the ages pass as a
@@ -96,8 +134,13 @@ characters of text; the picture at most 4 MB).
   fact (honesty gate: "I saw your screen" only with a look in the record).
 - Re-checks the gate server-side (Hands, Real screen, not paused, not stepped away, App allowlist vs the package, sight
   for the picture) and refuses with `{"look": null}` if any fails, whatever the app decided.
-- Tests: a clean text gives an id; a flagged word gives `kid_stop('screen')` and no id; a picture with sight `words` is
-  dropped; an unticked package with the allowlist on is dropped; nothing of the text appears in `data/` after.
+- Tests:
+  - A clean text gives an id.
+  - A flagged word gives `kid_stop('screen')` and no id.
+  - Before E1, any non-null `png` is refused.
+  - From E1 on, a picture with sight `words` is dropped.
+  - An unticked package with the allowlist on is dropped.
+  - Nothing of the text appears in `data/` after.
 
 ## 7. The facts he is told (2, 4.1)
 

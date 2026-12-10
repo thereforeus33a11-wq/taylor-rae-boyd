@@ -20,12 +20,34 @@ class HandsService : AccessibilityService(), Taylor.Stoppable {
     private val keyboard = KeyboardSwitch(this)
     private val onGate: (GateInputs) -> Unit = { apply() }
 
-    override fun onServiceConnected() {
+    /** Screen lock is a Stop (4.1), here too, so it holds when his foreground service isn't running (review S8). */
+    private val screenOff = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+            if (i.action == android.content.Intent.ACTION_SCREEN_OFF) Taylor.stop("lock")
+        }
+    }
+    private var receiverOn = false
+
+    public override fun onServiceConnected() {   // public for its unit test
         super.onServiceConnected()
+        instance = this
         Taylor.register(this)
         Taylor.gate.listen(onGate)
-        goIdle()
+        if (!receiverOn) {
+            registerReceiver(screenOff, android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF))
+            receiverOn = true
+        }
+        goIdle()   // also puts the owner's keyboard back if a past process left his in
         DeviceChecks.note(this, "hands.connected", "yes")
+    }
+
+    private fun letGo() {
+        Taylor.unregister(this)
+        Taylor.gate.unlisten(onGate)
+        if (receiverOn) { runCatching { unregisterReceiver(screenOff) }; receiverOn = false }
+        cover.remove()
+        keyboard.switchBack()
+        instance = null
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -60,14 +82,12 @@ class HandsService : AccessibilityService(), Taylor.Stoppable {
     fun windowPictureTest(onResult: (String) -> Unit) = WindowPictureTest.run(this, onResult)
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
-        Taylor.unregister(this)
+        letGo()
         Taylor.fact(Facts.HANDS_GONE)
-        instance = null
         return super.onUnbind(intent)
     }
 
-    override fun onCreate() { super.onCreate(); instance = this }
-    override fun onDestroy() { instance = null; Taylor.unregister(this); super.onDestroy() }
+    override fun onDestroy() { letGo(); super.onDestroy() }
 
     companion object {
         @Volatile var instance: HandsService? = null

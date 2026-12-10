@@ -15,24 +15,28 @@ object HandsGate {
         g.hands && g.realScreen && !g.paused && !stopped && !g.quiet && !g.kidStepped(nowMs)
 
     fun filter(g: GateInputs, nowMs: Long, stopped: Boolean, driving: String?): FilterSpec {
-        if (!live(g, nowMs, stopped) || driving == null || driving == FilterSpec.OWN) return FilterSpec.IDLE
+        if (!live(g, nowMs, stopped) || driving == null || NeverHis.contains(driving)) return FilterSpec.IDLE
         if (g.tick(driving) == AppTick.NOT) return FilterSpec.IDLE
         return FilterSpec.driving(driving)
     }
 
     /** Window content: the active window's root only, nodes of the driven, ticked app only. */
     fun mayRead(g: GateInputs, nowMs: Long, stopped: Boolean, driving: String?, nodePackage: String?): Boolean =
-        live(g, nowMs, stopped) && driving != null && nodePackage == driving && g.tick(driving) != AppTick.NOT
+        live(g, nowMs, stopped) && driving != null && nodePackage == driving && g.tick(driving) != AppTick.NOT &&
+            !NeverHis.contains(driving)
 
     /**
      * A gesture: the target app must be the one in front (TargetAppGuard), ticked "his account", and not a
-     * Settings or home screen app while the look-only Safety item is on.
+     * Settings or home screen app while the look-only Safety item is on. Never on a never-his app or a FIXED 2
+     * screen ([frontClass], [frontTitle]), whatever the Safety items say.
      */
     fun mayGesture(
         g: GateInputs, nowMs: Long, stopped: Boolean, driving: String?, frontPackage: String?,
-        lookOnlyPackages: Set<String>,
+        lookOnlyPackages: Set<String>, frontClass: String? = null, frontTitle: String? = null,
     ): Boolean {
         if (!live(g, nowMs, stopped) || driving == null) return false
+        if (NeverHis.contains(driving) || NeverHis.contains(frontPackage)) return false
+        if (FixedTargets.blocks(frontPackage, frontClass, frontTitle)) return false
         if (!TargetAppGuard.ok(frontPackage, driving)) return false
         if (g.tick(driving) != AppTick.HIS) return false
         if (g.settingsLook && driving in lookOnlyPackages) return false

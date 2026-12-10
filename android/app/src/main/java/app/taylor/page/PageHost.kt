@@ -2,59 +2,93 @@ package app.taylor.page
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.MutableContextWrapper
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.webkit.WebResourceRequest
-import android.net.Uri
+import app.taylor.Taylor
+import app.taylor.check.DeviceChecks
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
- * Decision 14: his page lives in one web view that belongs to his foreground service. It is created once on a
- * MutableContextWrapper and moved into whichever of his windows is showing (his app's activity or the session
- * window). Moving never reloads it. With no window showing, its timers keep running.
+ * Decision 14: his page lives in one web view, made once on a MutableContextWrapper and moved into whichever of his
+ * windows is showing (his app's activity or the session window). Moving never reloads it. With no window showing,
+ * its timers keep running.
+ *
+ * It loads only once serve.py answers GET /api/status (polled with backoff), retries after a main-frame error, and
+ * rebuilds itself if its renderer dies. A Stop quiets it through the page's hook, or blanks it (about:blank) when
+ * the hook doesn't answer within [STOP_CONFIRM_MS], and always on a screen lock; it comes back only when the owner
+ * opens his app or calls him up.
  */
 class PageHost(
-    appContext: Context,
+    private val appContext: Context,
     private val url: String = PAGE_URL,
-    private val make: (Context) -> WebView = { ctx -> WebView(ctx).also { configure(it) } },
+    private val make: (Context) -> WebView = { ctx -> WebView(ctx) },
+    /** Is serve.py up? Answers on the main thread. */
+    private val probe: (done: (Boolean) -> Unit) -> Unit = ::probeStatus,
 ) {
     private val wrapper = MutableContextWrapper(appContext)
+    private val main = Handler(Looper.getMainLooper())
     private var view: WebView? = null
+    private var container: ViewGroup? = null
+    private var waitMs = FIRST_WAIT_MS
+    private var probing = false
+
     var loads = 0
+        private set
+    var rebuilds = 0
         private set
     var holder: String? = null
         private set
+    /** The page answered (onPageFinished for his page). */
+    var loaded = false
+        private set
+    /** A Stop blanked it; it comes back on the owner's next open or call-up. */
+    var blanked = false
+        private set
 
+    /** The web view (made on first use). Loading starts once serve.py answers. */
     fun webView(): WebView = view ?: make(wrapper).also { v ->
         view = v
-        v.loadUrl(url)
-        loads++
+        configure(v)
+        startLoading()
     }
 
-    /** Moves the page into [container] (a window of his), under [who] ("app", "session"). */
-    fun attach(container: ViewGroup, who: String) {
+    /** Moves the page into [box] (a window of his), under [who] ("app", "session"). */
+    fun attach(box: ViewGroup, who: String) {
         val v = webView()
         val parent = v.parent as? ViewGroup
-        if (parent === container) { holder = who; return }
+        container = box
+        holder = who
+        if (parent === box) return
         parent?.removeView(v)
-        wrapper.baseContext = container.context
-        container.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        wrapper.baseContext = box.context
+        box.addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         v.onResume()
         v.resumeTimers()
-        holder = who
         run(PageBridge.window(who))
     }
 
-    /** Takes the page out of [container] if it is there; it keeps running under the service. */
-    fun detach(container: ViewGroup) {
+    /** Takes the page out of [box] if it is there; it keeps running under the service. */
+    fun detach(box: ViewGroup) {
         val v = view ?: return
-        if (v.parent === container) {
-            container.removeView(v)
-            wrapper.baseContext = wrapper.applicationContext
+        if (v.parent === box) {
+            box.removeView(v)
+            wrapper.baseContext = appContext
             v.resumeTimers()
+            container = null
             holder = null
             run(PageBridge.window("none"))
         }
@@ -62,40 +96,163 @@ class PageHost(
 
     fun run(js: String) { view?.evaluateJavascript(js, null) }
 
+    /** Sends queued facts one at a time; each leaves the queue only when the page's hook says 'ok'. */
+    fun flushFacts() {
+        val v = view ?: return
+        if (!loaded || blanked) return
+        val item = Taylor.facts.peek() ?: return
+        v.evaluateJavascript(PageBridge.script(item.fn, item.text)) { r ->
+            if (r == PageBridge.OK) { Taylor.facts.confirmed(item.text); flushFacts() }
+        }
+    }
+
+    /** Review M1: Stop must quiet his page's mic and camera even when the page has no hook. */
+    fun stopMedia(source: String, confirmMs: Long = STOP_CONFIRM_MS) {
+        val v = view ?: return
+        if (source == "lock" || !loaded) { hardStop(); return }
+        var ok = false
+        v.evaluateJavascript(PageBridge.stopped(source)) { r -> if (r == PageBridge.OK) ok = true }
+        main.postDelayed({ if (!ok) hardStop() }, confirmMs)
+    }
+
+    /** Unloads the page: every mic and camera track it held ends with it. */
+    fun hardStop() {
+        val v = view ?: return
+        main.removeCallbacksAndMessages(LOAD_TOKEN)
+        probing = false
+        blanked = true
+        loaded = false
+        v.loadUrl(BLANK)
+        DeviceChecks.note(appContext, "page.hardStop", "page unloaded")
+    }
+
+    fun reloadIfBlanked() {
+        if (!blanked) return
+        blanked = false
+        startLoading()
+    }
+
+    /** Waits for serve.py, then loads his page. */
+    fun startLoading() {
+        if (probing || blanked || view == null) return
+        probing = true
+        probe { up ->
+            probing = false
+            val v = view ?: return@probe
+            if (blanked) return@probe
+            if (up) {
+                waitMs = FIRST_WAIT_MS
+                v.loadUrl(url)
+                loads++
+            } else {
+                main.postAtTime({ startLoading() }, LOAD_TOKEN, android.os.SystemClock.uptimeMillis() + waitMs)
+                waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
+            }
+        }
+    }
+
+    internal fun pageFinished(finishedUrl: String?) {
+        if (finishedUrl != null && finishedUrl.startsWith(url)) { loaded = true; flushFacts() }
+    }
+
+    internal fun mainFrameError() {
+        loaded = false
+        if (!blanked) main.postAtTime({ startLoading() }, LOAD_TOKEN, android.os.SystemClock.uptimeMillis() + waitMs)
+    }
+
+    /** Review S12: a dead renderer must not take his service, hands and Stop tile with it. */
+    fun rendererGone(): Boolean {
+        val box = container
+        val who = holder
+        view?.let { (it.parent as? ViewGroup)?.removeView(it); runCatching { it.destroy() } }
+        view = null
+        loaded = false
+        probing = false
+        rebuilds++
+        DeviceChecks.note(appContext, "page.rendererGone", "rebuilt (${rebuilds})")
+        if (box != null && who != null) attach(box, who) else webView()
+        return true
+    }
+
     fun destroy() {
+        main.removeCallbacksAndMessages(LOAD_TOKEN)
         view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
         view = null
+        container = null
         holder = null
+        loaded = false
+    }
+
+    /** The page's own Stop reaches the app here (review S19). Only stop; nothing else is exposed. */
+    class StopBridge {
+        @JavascriptInterface fun stop() { Handler(Looper.getMainLooper()).post { Taylor.stop(Taylor.SOURCE_PAGE) } }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
+    private fun configure(v: WebView) {
+        v.settings.javaScriptEnabled = true
+        v.settings.domStorageEnabled = true
+        v.settings.mediaPlaybackRequiresUserGesture = false
+        v.settings.allowFileAccess = false
+        v.settings.allowContentAccess = false
+        v.addJavascriptInterface(StopBridge(), "TaylorAndroid")
+        v.webViewClient = object : WebViewClient() {
+            // His page only: anything else opens outside the app (his browser is the other app).
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = !isOwnPage(request.url)
+            override fun onPageFinished(view: WebView, u: String?) = pageFinished(u)
+            override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame && isOwnPage(request.url)) mainFrameError()
+            }
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail) = rendererGone()
+        }
+        v.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val res = request.resources.toSet()
+                val ask = MediaGate.Ask(PermissionRequest.RESOURCE_AUDIO_CAPTURE in res, PermissionRequest.RESOURCE_VIDEO_CAPTURE in res)
+                val ok = MediaGate.allowed(ask, isOwnPage(request.origin), Taylor.stopped, Taylor.host.paired,
+                    Taylor.gate.current(), Taylor.mediaOkThisProcess)
+                val grant = listOfNotNull(
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE.takeIf { ok.audio },
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE.takeIf { ok.video })
+                if (grant.isNotEmpty()) request.grant(grant.toTypedArray()) else request.deny()
+            }
+            override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                val chooser = fileChooser
+                if (chooser == null || !chooser(cb, p.createIntent())) cb.onReceiveValue(null)
+                return true
+            }
+        }
     }
 
     companion object {
         const val PAGE_URL = "http://127.0.0.1:8765/"
+        const val STATUS_URL = "http://127.0.0.1:8765/api/status"
+        const val BLANK = "about:blank"
+        const val STOP_CONFIRM_MS = 200L
+        const val FIRST_WAIT_MS = 1_000L
+        const val MAX_WAIT_MS = 30_000L
+        private val LOAD_TOKEN = Any()
         private val OWN_HOSTS = setOf("127.0.0.1", "localhost")
+
+        /**
+         * Set by his app's activity while it shows (review S14: "Restore papers" and other file inputs). Returns
+         * false when it can't open a picker; the page's request is then cancelled.
+         */
+        @Volatile var fileChooser: ((ValueCallback<Array<Uri>>, Intent) -> Boolean)? = null
 
         fun isOwnPage(uri: Uri?): Boolean =
             uri != null && uri.scheme == "http" && uri.host in OWN_HOSTS && uri.port == 8765
 
-        @SuppressLint("SetJavaScriptEnabled")
-        fun configure(v: WebView) {
-            v.settings.javaScriptEnabled = true
-            v.settings.domStorageEnabled = true
-            v.settings.mediaPlaybackRequiresUserGesture = false
-            v.settings.allowFileAccess = false
-            v.settings.allowContentAccess = false
-            v.webViewClient = object : WebViewClient() {
-                // His page only: anything else opens outside the app (his browser is the other app).
-                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) =
-                    !isOwnPage(request.url)
-            }
-            v.webChromeClient = object : WebChromeClient() {
-                override fun onPermissionRequest(request: PermissionRequest) {
-                    val ok = isOwnPage(request.origin)
-                    val allowed = request.resources.filter {
-                        it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
-                    }
-                    if (ok && allowed.isNotEmpty()) request.grant(allowed.toTypedArray()) else request.deny()
-                }
-            }
+        private fun probeStatus(done: (Boolean) -> Unit) {
+            val main = Handler(Looper.getMainLooper())
+            Thread {
+                val up = runCatching {
+                    val c = URL(STATUS_URL).openConnection() as HttpURLConnection
+                    c.connectTimeout = 2000; c.readTimeout = 2000
+                    try { c.responseCode in 200..499 } finally { c.disconnect() }
+                }.getOrDefault(false)
+                main.post { done(up) }
+            }.start()
         }
     }
 }

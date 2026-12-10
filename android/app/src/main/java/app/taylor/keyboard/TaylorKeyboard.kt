@@ -19,12 +19,22 @@ class TaylorKeyboard : InputMethodService() {
                     setTextColor(skin.text)
                     setBackgroundColor(skin.key)
                     contentDescription = k.code
-                    // No key taps yet (A5): his motor plays them after slice 1.
+                    // No typing yet (A5): his motor plays keys after slice 1. The keyboard key always works, so the
+                    // owner is never stuck on his keyboard (review S18).
+                    if (k.code == KeyboardLayout.NEXT_KEYBOARD) {
+                        contentDescription = getString(app.taylor.R.string.next_keyboard)
+                        setOnClickListener { nextKeyboard() }
+                    }
                 }
                 r.addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, k.weight).apply { setMargins(2, 2, 2, 2) })
             }
             root.addView(r)
         }
         return root
+    }
+
+    private fun nextKeyboard() {
+        if (!switchToPreviousInputMethod())
+            getSystemService(android.view.inputmethod.InputMethodManager::class.java)?.showInputMethodPicker()
     }
 }

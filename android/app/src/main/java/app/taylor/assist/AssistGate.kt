@@ -37,7 +37,7 @@ object AssistGate {
 
     fun decide(g: GateInputs, c: CallUp, nowMs: Long, stopped: Boolean): AssistDecision {
         if (c.keyguardLocked) return AssistDecision(true, false, false, Face.LIVE, false, Facts.LOCK_SCREEN, null)
-        val name = c.label?.takeIf { it.isNotBlank() }
+        val name = Facts.cleanLabel(c.label)
         val plain = when {
             c.isHome -> Facts.FROM_HOME
             name != null -> Facts.over(name)

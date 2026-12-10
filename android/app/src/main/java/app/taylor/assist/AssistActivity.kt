@@ -25,13 +25,13 @@ class AssistActivity : Activity(), Taylor.Stoppable {
             onWake = { if (!Taylor.host.wake()) view.say("Pair his app first (Termux: python serve.py --pair-app).") })
         setContentView(view)
         DeviceChecks.note(this, "assistDoor", intent?.action ?: "?")
-        Taylor.ownerCallUp()
+        Taylor.ownerCallUp(this)
         val g = Taylor.gate.current()
         view.face(if (g.paused) Face.PAUSED else Face.LIVE)
-        Taylor.page?.run(app.taylor.page.PageBridge.calledUp(Facts.CALLED_UP))
+        Taylor.fact(Facts.CALLED_UP, fn = "calledUp")
     }
 
-    override fun onStart() { super.onStart(); Taylor.register(this); if (::view.isInitialized) view.showPage(Taylor.page) }
+    override fun onStart() { super.onStart(); Taylor.register(this); if (::view.isInitialized) view.showPage(Taylor.ensurePage(this)) }
     override fun onStop() { Taylor.unregister(this); if (::view.isInitialized) view.releasePage(Taylor.page); super.onStop() }
     override fun stopNow(source: String) { runOnUiThread { finish() } }
 }

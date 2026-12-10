@@ -15,6 +15,9 @@ class RunState(ctx: Context) {
     var earsWasOn: Boolean
         get() = p.getBoolean("earsWasOn", false)
         set(v) = p.edit { putBoolean("earsWasOn", v) }
+    var stopped: Boolean
+        get() = p.getBoolean("stopped", false)
+        set(v) = p.edit { putBoolean("stopped", v) }
     var roleKnown: Boolean
         get() = p.getBoolean("roleKnown", false)
         set(v) = p.edit { putBoolean("roleKnown", v) }

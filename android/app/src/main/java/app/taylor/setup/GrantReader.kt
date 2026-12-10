@@ -11,6 +11,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
+import androidx.core.content.edit
 import app.taylor.Taylor
 import app.taylor.hands.HandsService
 import app.taylor.keyboard.TaylorKeyboard
@@ -23,6 +24,7 @@ class GrantReader(private val ctx: Context) {
     fun isDone(g: Grant): Boolean = when (g) {
         Grant.NOTIFICATIONS -> Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || has(Manifest.permission.POST_NOTIFICATIONS)
         Grant.BATTERY -> ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
+        Grant.TILE -> tileAdded(ctx)
         Grant.PAIR -> Taylor.host.paired
         Grant.HANDS -> handsOn(ctx)
         Grant.ROLE -> roleHeld(ctx)
@@ -54,6 +56,25 @@ class GrantReader(private val ctx: Context) {
         intents.firstOrNull { it.resolveActivity(ctx.packageManager) != null } ?: intents.last()
 
     companion object {
+        private fun prefs(ctx: Context) = ctx.getSharedPreferences("setup", Context.MODE_PRIVATE)
+        fun tileAdded(ctx: Context) = prefs(ctx).getBoolean("tileAdded", false)
+        fun markTileAdded(ctx: Context) = prefs(ctx).edit { putBoolean("tileAdded", true) }
+
+        /** Android 13+: Android's own "Add tile" prompt for the Stop Taylor tile (review S9). */
+        @android.annotation.SuppressLint("NewApi")
+        fun requestTile(ctx: Context, done: (String) -> Unit) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) { done("old"); return }
+            val sbm = ctx.getSystemService(android.app.StatusBarManager::class.java) ?: run { done("none"); return }
+            sbm.requestAddTileService(ComponentName(ctx, app.taylor.service.StopTileService::class.java),
+                ctx.getString(app.taylor.R.string.tile_label),
+                android.graphics.drawable.Icon.createWithResource(ctx, app.taylor.R.drawable.ic_stat_taylor),
+                ctx.mainExecutor) { r ->
+                if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                    r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) markTileAdded(ctx)
+                done(r.toString())
+            }
+        }
+
         fun handsComponent(ctx: Context) = ComponentName(ctx, HandsService::class.java)
 
         fun handsOn(ctx: Context): Boolean {
