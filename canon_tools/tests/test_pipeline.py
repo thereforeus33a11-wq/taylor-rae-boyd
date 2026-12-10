@@ -21,6 +21,10 @@ class Pipeline(unittest.TestCase):
     def setUpClass(cls):
         cls.rig, cls.rep, cls.out = common.synth_rig()
         cls.P = {p['id']: p for p in cls.rig['pieces']}
+        for p in cls.rig['pieces']:                       # short names: skin.head -> head, top.band -> top
+            if p['id'].startswith('skin.'):
+                cls.P[p['id'][5:]] = p
+        cls.P['top'] = cls.P['top.band']
 
     def test_gates(self):
         self.assertTrue(self.rep['gate_cut']['ok'])
@@ -75,7 +79,25 @@ class Pipeline(unittest.TestCase):
         m = self.rig['maps'][0]
         self.assertAlmostEqual(formula.evaluate(m['drive'], {'elbowFlex_R': 145}), 1.0)
         self.assertEqual(formula.evaluate(m['drive'], {}), 0.0)
-        self.assertEqual(self.rig['variants'][0]['replaces'], ['hand_R'])
+        self.assertEqual(self.rig['variants'][0]['replaces'], ['skin.hand_R'])
+
+    def test_r5_fields_present_and_valid(self):
+        P = self.P
+        self.assertEqual(P['mouthInside']['clip'], {'stencil': 'mouth'})
+        self.assertIn('when', P['mouthInside']['zSwitch'][0])
+        self.assertEqual(P['lid.upper_R']['spline'], 'lidUpper_R')
+        self.assertEqual(P['lid.upper_R']['mesh']['type'], 'strip')
+        self.assertEqual(P['browStud_L']['pin'], {'piece': 'brow_L', 'u': 0.8})
+        self.assertEqual(P['foreheadLines']['rides'], 'forehead')
+        self.assertEqual(P['forehead']['mesh']['type'], 'lattice')
+        deformer = next(b for b in self.rig['bones'] if b['id'] == 'breathBelly')
+        self.assertEqual((deformer['axis'], deformer['scale']), ([0.0, -1.0], [1.0, 1.04]))
+        self.assertEqual(self.rig['viewSwitches'][0]['view'], 'tq_l')
+        self.assertEqual(sorted(self.rig['face']['stencils']), ['eye_L', 'eye_R', 'mouth'])
+        self.assertEqual(validate_rig2.validate(self.rig, limits=common.limits()), [])
+        # ids are unique across every collection
+        ids = [x['id'] for k in ('bones', 'pages', 'garments', 'pieces', 'variants', 'maps', 'viewSwitches') for x in self.rig[k]]
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_registry_from_rig(self):
         r = Registry()

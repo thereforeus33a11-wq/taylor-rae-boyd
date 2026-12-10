@@ -106,11 +106,36 @@ class Atlas(unittest.TestCase):
         self.assertEqual(b['pages'], 3)                  # body, face, jeans; not the belt, not the side view
         self.assertTrue(b['ok'])
         self.assertAlmostEqual(b['rgba_mb'], 3 * 16.8, places=0)
-        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r')['pages'], 2)   # side page + side jeans
-        self.assertEqual(atlas2.budget(self.res['pages'], worn={'belt'}, view='side_r')['pages'], 1)
+        # the always (front) pages count in every view: side page + side jeans + body + face
+        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r')['pages'], 4)
+        self.assertEqual(atlas2.budget(self.res['pages'], worn={'belt'}, view='side_r')['pages'], 3)
         self.assertEqual(atlas2.budget(self.res['pages'])['pages'], 4)                  # front: body, face, belt, jeans
         self.assertFalse(atlas2.budget(self.res['pages'], max_rgba_mb=60)['ok'])
 
+    def test_budget_transition(self):
+        # a front <-> side swap holds both views' pages: body, face, belt, jeans, side, side jeans
+        b = atlas2.budget(self.res['pages'], view='side_r', transition_from='front')
+        self.assertEqual(b['pages'], 6)
+        self.assertEqual(b['rgba_mb'], round(6 * 2048 * 2048 * 4 / 1e6, 1))
+        self.assertFalse(b['ok'])                         # 100.7 MB > 96 MB
+        self.assertEqual(atlas2.budget(self.res['pages'], view='side_r', transition_from='side_r')['pages'], 4)
+
+    def test_budget_defaults_match_the_ruling(self):
+        four = [dict(id='p%d' % i, load='always') for i in range(4)]
+        b = atlas2.budget(four)
+        self.assertEqual((b['rgba_mb'], b['etc2_mb'], b['ok']), (67.1, 16.8, True))
+        self.assertFalse(atlas2.budget(four + [dict(id='p4', load='always'), dict(id='p5', load='always')])['ok'])
+
+    def test_worn_must_be_a_set(self):
+        with self.assertRaises(TypeError):
+            atlas2.budget(self.res['pages'], worn='jeans')    # a str would match by characters
+        self.assertEqual(atlas2.budget(self.res['pages'], worn=['jeans'])['pages'], 3)
+
+    def test_empty_or_clear_piece_refused(self):
+        for rgba in (np.zeros((0, 0, 4), np.uint8), np.zeros((10, 0, 4), np.uint8), np.zeros((20, 20, 4), np.uint8)):
+            with self.assertRaises(ValueError) as cm:
+                atlas2.pack([dict(id='ghost', rgba=rgba, kind='skin', texScale=1)])
+            self.assertIn('ghost', str(cm.exception))
 
 if __name__ == '__main__':
     unittest.main()

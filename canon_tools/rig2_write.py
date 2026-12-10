@@ -21,7 +21,8 @@ import skeleton
 import validate_rig2
 
 PIECE_KEYS = ('id', 'view', 'kind', 'bone', 'garment', 'state', 'variant', 'z', 'zSwitch', 'depth', 'rest',
-              'restVisible', 'page', 'rect', 'frameRect', 'texScale', 'mesh', 'skin', 'overlaps', 'base', 'md5')
+              'restVisible', 'page', 'rect', 'frameRect', 'texScale', 'mesh', 'skin', 'overlaps', 'clip', 'pin', 'spline',
+              'rides', 'base', 'md5')
 
 
 def skeleton_bones(pivots, rest=None, rest_lean=None):
@@ -71,6 +72,8 @@ def write(spec, pieces, out_dir, check=True, also_js=False, limits=None):
                garments=garments, pieces=rp, variants=spec.get('variants', []), maps=spec.get('maps', []))
     if 'face' in spec:
         rig['face'] = spec['face']
+    if 'viewSwitches' in spec:
+        rig['viewSwitches'] = spec['viewSwitches']
     if 'note' in spec:
         rig['note'] = spec['note']
     path = os.path.join(out_dir, 'rig2.json')

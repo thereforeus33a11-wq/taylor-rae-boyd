@@ -12,7 +12,9 @@ rig2.json `v` (frame px) and `uv` (page px, times texScale).
 
 Bone weights (bone_weights): every vertex rides the piece's bone; near a joint pivot it blends to the bone across
 that joint with a smoothstep across the joint line, at most 2 bones per vertex, and only between a parent and its
-child (spec §4.9: up to 2 bones, only at joint overlaps)."""
+child (spec §4.9: up to 2 bones, only at joint overlaps). Where two joints pull on one vertex (two children, as
+neighbouring fingers off the hand), the second bone is the stronger one with a weight tapered by the other's pull
+(w1 - w2), so weights never jump between neighbouring fingers."""
 import numpy as np
 
 import skeleton
@@ -254,6 +256,7 @@ def bone_weights(v, bone, joints, radius=16.0, reach=None, parents=None):
     names = [bone]
     best_w = np.zeros(len(v))
     best_j = np.full(len(v), -1)
+    second_w = np.zeros(len(v))
     for other, piv, d in joints:
         if other not in parents:
             raise ValueError('unknown bone %s' % other)
@@ -267,8 +270,12 @@ def bone_weights(v, bone, joints, radius=16.0, reach=None, parents=None):
         dist = np.linalg.norm(rel, axis=1)
         w = _smooth(-radius, radius, t) * (1 - _smooth(reach * 0.75, reach, dist))
         better = w > best_w
-        best_w[better] = w[better]
-        best_j[better] = k
+        second_w = np.where(better, best_w, np.maximum(second_w, w))
+        best_w = np.where(better, w, best_w)
+        best_j = np.where(better, k, best_j)
+    # taper: where two joints both pull (neighbouring fingers off one hand), the stronger keeps only its lead over
+    # the other, so a vertex's weight changes continuously as it moves from one finger's side to the next
+    best_w = best_w - second_w
     w1 = np.round(best_w, 4)
     j1 = np.where(w1 > 0, best_j, -1)
     w1 = np.where(j1 >= 0, w1, 0.0)

@@ -1,8 +1,26 @@
-"""formula.py: the drive-expression grammar of SCHEMA.md §7 (parse check and evaluation). formula.mjs is the same."""
+"""formula.py: the expression grammar of SCHEMA.md §7 (map drives, deformer drives, z-switch and view conditions).
+formula.mjs is the same: same tokens, same limits, same results.
+
+    expr  := or
+    or    := and ('or' and)*
+    and   := not ('and' not)*
+    not   := 'not' not | cmp
+    cmp   := sum (('<' | '<=' | '>' | '>=' | '==' | '!=') sum)?
+    sum   := term (('+' | '-') term)*
+    term  := unary (('*' | '/') unary)*
+    unary := '-' unary | atom
+    atom  := number | channel | func '(' expr (',' expr)* ')' | '(' expr ')'
+
+Comparisons and logic give 0 or 1; x / 0 gives 0. At most MAX_LEN characters and MAX_DEPTH levels of nesting
+(parentheses, function calls, unary minus and not), so no input can exhaust the stack in either language."""
 import re
 
 FUNCS = {'min': (2, None), 'max': (2, None), 'clamp': (3, 3), 'abs': (1, 1), 'smoothstep': (3, 3), 'step': (2, 2)}
-TOK = re.compile(r'\s*(?:(\d+\.\d*|\.\d+|\d+)|([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)|(.))')
+KEYWORDS = {'and', 'or', 'not'}
+CMP = ('<=', '>=', '==', '!=', '<', '>')
+MAX_LEN = 512
+MAX_DEPTH = 32
+TOK = re.compile(r'\s*(?:(\d+\.\d*|\.\d+|\d+)|([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)|(<=|>=|==|!=|.))')
 
 
 class FormulaError(Exception):
@@ -21,8 +39,8 @@ def tokens(s):
         if num is not None:
             out.append(('num', float(num)))
         elif name is not None:
-            out.append(('name', name))
-        elif op in '+-*/(),':
+            out.append(('kw', name) if name in KEYWORDS else ('name', name))
+        elif op in CMP or op in '+-*/(),':
             out.append(('op', op))
         else:
             raise FormulaError('unexpected %r' % op)
@@ -31,7 +49,9 @@ def tokens(s):
 
 
 def parse(s):
-    """Return an AST: ('num', x) | ('ch', name) | ('neg', a) | ('bin', op, a, b) | ('fn', name, [args])."""
+    """AST: ('num', x) | ('ch', name) | ('neg', a) | ('not', a) | ('bin', op, a, b) | ('fn', name, [args])."""
+    if len(s) > MAX_LEN:
+        raise FormulaError('longer than %d characters' % MAX_LEN)
     t = tokens(s)
     i = [0]
 
@@ -45,28 +65,64 @@ def parse(s):
         i[0] += 1
         return k
 
-    def expr():
-        a = term()
+    def deeper(depth):
+        if depth + 1 > MAX_DEPTH:
+            raise FormulaError('nested deeper than %d' % MAX_DEPTH)
+        return depth + 1
+
+    def p_or(dp):
+        a = p_and(dp)
+        while peek() == ('kw', 'or'):
+            take('kw')
+            a = ('bin', 'or', a, p_and(dp))
+        return a
+
+    def p_and(dp):
+        a = p_not(dp)
+        while peek() == ('kw', 'and'):
+            take('kw')
+            a = ('bin', 'and', a, p_not(dp))
+        return a
+
+    def p_not(dp):
+        if peek() == ('kw', 'not'):
+            take('kw')
+            return ('not', p_not(deeper(dp)))
+        return p_cmp(dp)
+
+    def p_cmp(dp):
+        a = p_sum(dp)
+        k = peek()
+        if k[0] == 'op' and k[1] in CMP:
+            take('op')
+            a = ('bin', k[1], a, p_sum(dp))
+        return a
+
+    def p_sum(dp):
+        a = p_term(dp)
         while peek() in (('op', '+'), ('op', '-')):
             op = take('op')[1]
-            a = ('bin', op, a, term())
+            a = ('bin', op, a, p_term(dp))
         return a
 
-    def term():
-        a = factor()
+    def p_term(dp):
+        a = p_unary(dp)
         while peek() in (('op', '*'), ('op', '/')):
             op = take('op')[1]
-            a = ('bin', op, a, factor())
+            a = ('bin', op, a, p_unary(dp))
         return a
 
-    def factor():
-        k = peek()
-        if k == ('op', '-'):
+    def p_unary(dp):
+        if peek() == ('op', '-'):
             take('op')
-            return ('neg', factor())
+            return ('neg', p_unary(deeper(dp)))
+        return atom(dp)
+
+    def atom(dp):
+        k = peek()
         if k == ('op', '('):
             take('op')
-            a = expr()
+            a = p_or(deeper(dp))
             take('op', ')')
             return a
         if k[0] == 'num':
@@ -78,10 +134,11 @@ def parse(s):
                 if k[1] not in FUNCS:
                     raise FormulaError('unknown function %s' % k[1])
                 take('op')
-                args = [expr()]
+                d2 = deeper(dp)
+                args = [p_or(d2)]
                 while peek() == ('op', ','):
                     take('op')
-                    args.append(expr())
+                    args.append(p_or(d2))
                 take('op', ')')
                 lo, hi = FUNCS[k[1]]
                 if len(args) < lo or (hi is not None and len(args) > hi):
@@ -94,7 +151,7 @@ def parse(s):
 
     if not t:
         raise FormulaError('empty')
-    a = expr()
+    a = p_or(0)
     if i[0] != len(t):
         raise FormulaError('trailing tokens')
     return a
@@ -109,7 +166,8 @@ def check(s):
         return str(e)
 
 
-def evaluate(s, channels):
+def value(s, channels):
+    """The raw value of an expression (conditions give 0 or 1)."""
     def ev(n):
         k = n[0]
         if k == 'num':
@@ -118,9 +176,24 @@ def evaluate(s, channels):
             return float(channels.get(n[1], 0.0))
         if k == 'neg':
             return -ev(n[1])
+        if k == 'not':
+            return 0.0 if ev(n[1]) else 1.0
         if k == 'bin':
+            op = n[1]
+            if op == 'and':
+                return 1.0 if ev(n[2]) and ev(n[3]) else 0.0
+            if op == 'or':
+                return 1.0 if ev(n[2]) or ev(n[3]) else 0.0
             a, b = ev(n[2]), ev(n[3])
-            return a + b if n[1] == '+' else a - b if n[1] == '-' else a * b if n[1] == '*' else (a / b if b else 0.0)
+            if op == '+':
+                return a + b
+            if op == '-':
+                return a - b
+            if op == '*':
+                return a * b
+            if op == '/':
+                return a / b if b else 0.0
+            return 1.0 if {'<': a < b, '<=': a <= b, '>': a > b, '>=': a >= b, '==': a == b, '!=': a != b}[op] else 0.0
         f, a = n[1], [ev(x) for x in n[2]]
         if f == 'min':
             return min(a)
@@ -135,7 +208,12 @@ def evaluate(s, channels):
         e0, e1, x = a
         t = 0.0 if e1 == e0 else min(max((x - e0) / (e1 - e0), 0.0), 1.0)
         return t * t * (3 - 2 * t)
-    return min(max(ev(parse(s)), 0.0), 1.0)
+    return ev(parse(s))
+
+
+def evaluate(s, channels):
+    """A drive's value clamped to 0..1 (a map's opacity)."""
+    return min(max(value(s, channels), 0.0), 1.0)
 
 
 def channels(s):
@@ -149,7 +227,7 @@ def channels(s):
     def walk(n):
         if n[0] == 'ch':
             out.add(n[1])
-        elif n[0] == 'neg':
+        elif n[0] in ('neg', 'not'):
             walk(n[1])
         elif n[0] == 'bin':
             walk(n[2])

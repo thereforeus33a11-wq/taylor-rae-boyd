@@ -19,8 +19,7 @@ class Validators(unittest.TestCase):
         cls.limits = common.limits()
 
     def findings(self, path, files):
-        rig = common.load_json(path)
-        return validate_rig2.validate(rig, root=os.path.dirname(path) if files else None, limits=self.limits)
+        return validate_rig2.validate_path(path, root=os.path.dirname(path) if files else None, limits=self.limits)
 
     def test_clean_passes_with_files(self):
         self.assertEqual(validate_rig2.validate(self.rig, root=self.out, limits=self.limits), [])
@@ -36,9 +35,35 @@ class Validators(unittest.TestCase):
                 f = self.findings(path, files)
                 self.assertIn(code, {x['code'] for x in f}, json.dumps(f)[:400])
 
+    def test_each_case_exact(self):
+        # every case's findings are exactly the frozen (code, path) set: nothing missed, nothing over-flagged
+        want = common.load_json(os.path.join(common.HERE, 'corpus_expected.json'))
+        self.assertEqual(sorted(want), sorted(n for n, _, _, _ in self.corpus))
+        for name, code, path, files in self.corpus:
+            with self.subTest(case=name):
+                got = sorted([x['code'], x['path']] for x in self.findings(path, files))
+                self.assertEqual(got, want[name])
+
+    def test_non_finite_numbers_in_memory(self):
+        import copy
+        for where in ('w', 'pivot'):
+            r = copy.deepcopy(self.rig)
+            if where == 'w':
+                r['pieces'][0]['skin']['w'][0] = float('nan')
+                path = 'pieces[0].skin.w[0]'
+            else:
+                r['bones'][4]['pivot'][0] = float('inf')
+                path = 'bones[4].pivot[0]'
+            f = validate_rig2.validate(r, limits=self.limits)
+            self.assertEqual([(x['code'], x['path']) for x in f], [('E_SHAPE', path)])
+        with self.assertRaises(ValueError):
+            validate_rig2.loads('{"a": NaN}')
+
     def test_shape_cases_agree_with_jsonschema(self):
         v = jsonschema.Draft202012Validator(self.schema)
         for name, code, path, files in self.corpus:
+            if name.startswith('json_'):
+                continue                                   # not strict JSON: refused before any schema
             rig = common.load_json(path)
             ours = any(x['code'] == 'E_SHAPE' for x in validate_rig2.validate(rig, root=None))
             theirs = not v.is_valid(rig)
@@ -58,12 +83,12 @@ class Validators(unittest.TestCase):
             if code != 'E_CHANNEL':
                 continue
             with self.subTest(case=name):
-                f = validate_rig2.validate(common.load_json(path), limits=None)
+                f = validate_rig2.validate_path(path, limits=None)
                 self.assertNotIn('E_CHANNEL', {x['code'] for x in f})
 
     def test_rig_uses_r0_names(self):
         known, levels = validate_rig2.limit_names(self.limits)
-        used = [p['zSwitch'][0]['channel'] for p in self.rig['pieces'] if 'zSwitch' in p]
+        used = [sw['channel'] for p in self.rig['pieces'] for sw in p.get('zSwitch', []) if 'channel' in sw]
         used += [v['channel'] for v in self.rig['variants']] + list(self.rig['views']['front']['pArt'])
         self.assertTrue(used and all(u in known for u in used), used)
         import skeleton
@@ -73,7 +98,7 @@ class Validators(unittest.TestCase):
         import copy
         r = copy.deepcopy(self.rig)
         r['views']['side_r'] = dict(r['views']['front'])
-        top = next(p for p in r['pieces'] if p['id'] == 'top')
+        top = next(p for p in r['pieces'] if p['id'] == 'top.band')
         top['view'] = 'side_r'
         pg = next(p for p in r['pages'] if p['id'] == top['page'])
         pg['load'] = {'worn': 'top', 'view': 'side_r'}

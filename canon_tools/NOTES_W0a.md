@@ -46,14 +46,38 @@ Run everything with `sh canon_tools/run_tests.sh`. It needs python3 with numpy, 
 7. **JS file checks** use a small built-in PNG decoder (8-bit RGBA, non-interlaced, every filter), so Node needs no packages.
 8. **`unmix_over_known`** treats the hard mask's 1 px rim plus 2 px outside it as the soft band. A garment with a wider soft edge (for example blur) shows up in `unexplained_px`, which makes the gate fail rather than lose pixels.
 
+## Review round (lead's FIX W0a list, 10 Dec)
+
+| # | Item | What changed | Test |
+|---|---|---|---|
+| 1 | split_labels memory | Colour fields are float32, made one part at a time over that part's band crop (band bbox + 31 px), and only their values at the band pixels are kept. The halo distance map works in the crop around the off-background pixels. Layers can be returned as `Crop`s (`crop=True`), and the gate composites in 512-row strips. At master size (3872×5806, the made-up figure drawn at that size) the peak RSS is **0.84 GB**, with split 5.7 s and gate 7.0 s (the old version was OOM-killed at 13.55 GB). | `test_master_size_memory` (child process, peak RSS < 6 GB, field crop < a quarter of the frame); `test_crop_mode_matches_full` |
+| 2 | NaN / Infinity | Rigs are read with a strict parser (`validate_path`, `parseRig`); a file JSON.parse would refuse is one E_SHAPE at `''`. Any non-finite number in memory is E_SHAPE at its path, in both languages. | corpus `json_nan`, `json_inf`; `test_non_finite_numbers_in_memory`; JS API test |
+| 3 | non-PNG page crashed Python | Every decode is wrapped, giving E_FILE `pages[i].file` "not a PNG" in both. | corpus `png_text`, `png_corrupt` |
+| 4 | deep formulas | Both parsers cap expressions at 512 characters and 32 levels of nesting (parentheses, calls, unary minus, `not`), giving the same E_FORMULA. | corpus `formula_deep`, `formula_long`; formula tests in Py and JS; parity |
+| 5 | registry.check_rig | Now also reports "piece md5 differs" and "piece base differs". | `test_check_rig_piece_md5_and_base` |
+| 6 | add_piece and refresh order | A piece added on a stale dependency is itself stale; re-adding a stale piece is refused (use refresh). | `test_add_on_stale_dep_is_stale`, `test_readd_stale_refused` |
+| 7 | paths | The schema requires page files `^pages/…\.png$` and base files `^bases/…\.png$`. Both validators resolve links and refuse anything outside the rig folder. The `cut.py split` CLI checks part names against `^[a-z][A-Za-z0-9_]*$` (and uniqueness) before writing and refuses to write outside `--out`. | corpus `path_page_pattern`, `path_base_pattern`, `path_symlink`, `base_symlink`; `CutCli` |
+| 8 | PNG header first | Both read the IHDR and require 2048² 8-bit RGBA non-interlaced before anything is decoded or inflated. JS also checks chunk CRCs, length, filter types and data size. | corpus `png_small`, `png_interlaced`, `png_corrupt` |
+| 9a–h | rule misses | (a) two pieces in one view switching to the same z; (b) a view with no pieces; (c) a garment in its own offNeeds/wornWith, or on a cycle; (d) a variant replacing its own piece; (e) a map whose piece is not kind `map`; (f) ids unique across all collections (code changed, and the synthetic ids renamed: `skin.<part>`, `top.band`, `variant.fist_R`, `map.*`); (g) repeated triangles, plus array caps (tri ≤ 600k entries, v/uv/j/w ≤ 400k) checked before items are walked; (h) a bone pivot more than one frame outside its view (new code E_PIVOT). | one corpus case each (`z_switch_same_target`, `view_empty`, `garment_self`, `garment_cycle`, `variant_replaces_own`, `map_not_map`, `dup_across`, `dup_bone_piece`, `mesh_dup_tri`, `mesh_too_big`, `pivot_far`) |
+| 10 | atlas budget | `worn` is coerced to a set, and a str raises. The always (front) pages count in every view. `transition_from` counts both views during a swap. Default caps are 96 MB RGBA / 24 MB ETC2 (arguments). | `test_budget`, `test_budget_transition`, `test_budget_defaults_match_the_ruling`, `test_worn_must_be_a_set` |
+| 11 | empty pieces | `pack` raises on a 0-sized or fully transparent piece, naming it. | `test_empty_or_clear_piece_refused` |
+| 12 | R5 fields (optional in v1) | (a) `zSwitch.when`: a §7 condition (the grammar gained comparisons and and/or/not); a switch needs `when` or all of channel/at/hysteresis. (b) `clip {stencil}` and `face.stencils`. (c) `pin {piece, vertex | u}`. (d) `spline` binding strips to lidSplines/lipColumns. (e) `rides` for maps on a lattice. (f) deformer bones' `drive`, `axis`, `scale`. (g) top-level `viewSwitches`. New codes: E_FACE, E_PIN, E_DEFORMER. Strap slide, hair–shoulder collision and tear/saliva paths are listed in SCHEMA §9 as R5 items. The synthetic rig uses every one of these fields. | corpus `z_switch_incomplete`, `z_switch_when_bad`, `z_switch_when_channel`, `clip_unknown`, `stencil_spline`, `spline_gone`, `spline_not_strip`, `pin_vertex`, `pin_u_lattice`, `pin_both`, `rides_not_lattice`, `rides_not_map`, `deformer_on_body`, `deformer_axis`, `deformer_channel`, `view_switch_view`, `view_switch_channel`; `test_r5_fields_present_and_valid` |
+| 13 | weights between fingers | Where two joints pull on a vertex, the second bone is the stronger one, tapered by the other's pull (w1 − w2), so weights are continuous. | `test_neighbouring_children_taper` (max step < 0.05 along a sweep across two finger joints) |
+| 14 | garment rim holes | `unmix_over_known` keeps alpha ≥ 1/255 everywhere inside the mask. | `test_unmix_rim_never_holes` |
+| 15 | x/0 | Written into SCHEMA §7 (x / 0 = 0; a missing channel reads 0). | formula tests |
+| 16 | assert | `solve_alpha` raises `CutError` (a ValueError). | `test_solve_alpha_raises` |
+| 17 | gate CLI | Requires exactly one of `--bg` / `--under` (exit 2 otherwise). | `CutCli` |
+| 18 | exact corpus sets | `tests/corpus_expected.json` holds every case's exact (code, path) set. Python must equal it (`test_each_case_exact`), and JS must equal Python (parity), so over-flagging fails too. | 111 cases incl. clean |
+
 ## Test counts
 
-- Python: 70 tests in 8 modules (`sh run_tests.sh`): cut 12, mesh 15, atlas 9, registry 9, validators 9, parity 4, pipeline 9, formula 3. The corpus has 70 broken-rig cases plus the clean rig, including unknown channels (z-switch, variant, map, pArt) and unknown bones (piece, skin). Each case is checked to be caught by the Python validator, to agree with the jsonschema library on structure, and to give the JS validator the same (code, path) multiset, both with R0's limits.json and without it. All 30 error codes in SCHEMA.md have at least one case; `test_every_code_has_a_case` keeps it that way.
-- JS: 4 `node:test` tests of the app-facing API.
-- Synthetic rig: 21 pieces (17 skin, 1 garment, a 2× hidden mouth piece, a fold map and a fist variant), 5,868 triangles, and 3 pages (body0, face, outfit_top0). It passes both validators with file checks, and jsonschema.
+- Python: see the last line of `sh run_tests.sh` (counts per module are in the FIX reply). The corpus has 110 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
+- JS: 6 `node:test` tests of the app-facing API.
+- Synthetic rig: 27 pieces over 2 views (front and tq_l), 4 pages (body0, face, outfit_top0, view_tq_l0), every R5 field in use. It passes both validators with file checks.
 
 ## Open points
 
+- **Branch.** The lead's FIX message said to fix on work/canon-tools; my brief allows pushing only to work/canon-W0a, so the fixes are there (from 5f98a74).
 - **R0 is still in its fix round.** The names are read from limits.json at validation time, so a renamed channel shows up as E_CHANNEL in the synthetic rig's test rather than going stale silently. The synthetic rig uses `elbowFlex_R`, `fingerMCP_index_R` and `neckRoll`.
 - **ETC2.** Pages keep an optional `etc2 {file, md5}`. There is no encoder for now, as the lead decided.
 - **Joint sweep and outfit poke-through browser tests** belong to W0b, which builds against this schema and `pipeline.synth_rig`.

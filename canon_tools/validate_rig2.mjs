@@ -67,6 +67,7 @@ export function schemaCheck(x, s, path, root, out) {
     if (!ts.some((t) => isType(x, t))) { out.push(['E_SHAPE', path, 'must be ' + ts.join('/')]); return; }
   }
   const jt = jtype(x);
+  if (jt === 'number' && !Number.isFinite(x)) { out.push(['E_SHAPE', path, 'not a finite number']); return; }
   if (jt === 'number') {
     if (has(s, 'minimum') && x < s.minimum) out.push(['E_SHAPE', path, 'below ' + s.minimum]);
     if (has(s, 'maximum') && x > s.maximum) out.push(['E_SHAPE', path, 'above ' + s.maximum]);
@@ -75,7 +76,7 @@ export function schemaCheck(x, s, path, root, out) {
     if (has(s, 'pattern') && !new RegExp(s.pattern, 'u').test(x)) out.push(['E_SHAPE', path, 'does not match ' + s.pattern]);
   } else if (jt === 'array') {
     if (has(s, 'minItems') && x.length < s.minItems) out.push(['E_SHAPE', path, `fewer than ${s.minItems} items`]);
-    if (has(s, 'maxItems') && x.length > s.maxItems) out.push(['E_SHAPE', path, `more than ${s.maxItems} items`]);
+    if (has(s, 'maxItems') && x.length > s.maxItems) { out.push(['E_SHAPE', path, `more than ${s.maxItems} items`]); return; }
     if (has(s, 'items')) x.forEach((v, i) => schemaCheck(v, s.items, join(path, i), root, out));
   } else if (jt === 'object') {
     for (const k of s.required || []) if (!has(x, k)) out.push(['E_SHAPE', join(path, k), 'missing']);
@@ -106,47 +107,107 @@ export function limitNames(limits) {
 const loadWorn = (ld) => (jtype(ld) === 'object' && has(ld, 'worn') ? ld.worn : null);
 const loadView = (ld) => (jtype(ld) === 'object' && has(ld, 'view') ? ld.view : 'front');
 
+// the face-block point list a spline name binds to (lidUpper_R -> lidSplines.R.upper, lipUpperOuter ->
+// lipColumns.upperOuter), or null
+export function splinePoints(face, name) {
+  if (face === null || face === undefined) return null;
+  const m = /^lid(Upper|Lower)_([LR])$/.exec(name);
+  if (m) {
+    const ls = has(face, 'lidSplines') ? face.lidSplines : {};
+    const eye = has(ls, m[2]) ? ls[m[2]] : undefined;
+    const key = m[1].toLowerCase();
+    const pts = jtype(eye) === 'object' && has(eye, key) ? eye[key] : undefined;
+    return Array.isArray(pts) && pts.length ? pts : null;
+  }
+  if (name.startsWith('lip') && name.length > 3) {
+    const key = name[3].toLowerCase() + name.slice(4);
+    const lc = has(face, 'lipColumns') ? face.lipColumns : {};
+    const pts = has(lc, key) ? lc[key] : undefined;
+    return Array.isArray(pts) && pts.length ? pts : null;
+  }
+  return null;
+}
+
+function cycles(graph) {
+  const out = new Set();
+  for (const start of graph.keys()) {
+    const stack = [...graph.get(start)];
+    const seen = new Set();
+    while (stack.length) {
+      const cur = stack.pop();
+      if (cur === start) { out.add(start); break; }
+      if (seen.has(cur) || !graph.has(cur)) continue;
+      seen.add(cur);
+      stack.push(...graph.get(cur));
+    }
+  }
+  return out;
+}
+
 export function rules(rig, limits = null) {
   const out = [];
   const E = (code, path, msg) => out.push([code, path, msg]);
-  const [knownCh, levelBones] = limitNames(limits);
-  const channelOk = (name, path, code) => {
-    if (!CHANNEL_RE.test(name)) E(code, path, 'bad channel name');
-    else if (knownCh !== null && !knownCh.has(name)) E('E_CHANNEL', path, 'not a channel of limits.json: ' + name);
-  };
   const bones = rig.bones, pages = rig.pages, pieces = rig.pieces;
-  const garments = rig.garments || [], variants = rig.variants || [], maps = rig.maps || [];
+  const garments = rig.garments || [], variants = rig.variants || [], maps = rig.maps || [], vsw = rig.viewSwitches || [];
   const views = rig.views, bases = rig.bases || {}, psize = rig.pageSize;
+  const face = has(rig, 'face') ? rig.face : null;
+  const allIds = new Map();
 
   const index = (coll, name) => {
     const m = new Map();
     coll.forEach((it, i) => {
-      if (m.has(it.id)) E('E_DUP_ID', `${name}[${i}].id`, 'repeats ' + it.id);
-      else m.set(it.id, it);
+      if (allIds.has(it.id)) E('E_DUP_ID', `${name}[${i}].id`, `repeats ${it.id} (${allIds.get(it.id)})`);
+      else allIds.set(it.id, name);
+      if (!m.has(it.id)) m.set(it.id, it);
     });
     return m;
   };
   const B = index(bones, 'bones'), P = index(pages, 'pages'), G = index(garments, 'garments');
   const PC = index(pieces, 'pieces'), V = index(variants, 'variants');
   index(maps, 'maps');
+  index(vsw, 'viewSwitches');
+  const [knownCh, levelBones] = limitNames(limits);
+  const channelOk = (name, path, code) => {
+    if (!CHANNEL_RE.test(name)) E(code, path, 'bad channel name');
+    else if (knownCh !== null && !knownCh.has(name)) E('E_CHANNEL', path, 'not a channel of limits.json: ' + name);
+  };
+  const exprOk = (s, path) => {
+    const err = formulaCheck(s);
+    if (err) E('E_FORMULA', path, err);
+    for (const ch of formulaChannels(s)) channelOk(ch, path, 'E_FORMULA');
+  };
   const parents = new Map(), kinds = new Map();
-  for (const b of bones) { if (!parents.has(b.id)) { parents.set(b.id, b.parent); kinds.set(b.id, b.kind); } }
-  // Python's dict keeps the last duplicate; match it
   for (const b of bones) { parents.set(b.id, b.parent); kinds.set(b.id, b.kind); }
 
   // skeleton
   const bodyHave = new Set(bones.filter((b) => b.kind === 'body').map((b) => b.id));
   for (const name of Object.keys(BODY)) if (!bodyHave.has(name)) E('E_SKELETON', 'bones', `body bone ${name} missing`);
   if (levelBones !== null) for (const name of levelBones) if (!has(BODY, name)) E('E_SKELETON', 'bones', `limits.json levels name ${name}, not a spec bone`);
+  const front = has(views, 'front') ? views.front : null;
   bones.forEach((b, i) => {
+    const bp = `bones[${i}]`;
+    if (front !== null) {
+      const [W, H] = front.frame, [x, y] = b.pivot;
+      if (!(-W <= x && x <= 2 * W && -H <= y && y <= 2 * H)) E('E_PIVOT', bp + '.pivot', 'more than a frame outside the front frame');
+    }
+    for (const vn of sortedKeys(b.pivots || {})) {
+      if (!has(views, vn)) { E('E_VIEW', `${bp}.pivots.${vn}`, 'unknown view'); continue; }
+      const [W, H] = views[vn].frame, [x, y] = b.pivots[vn];
+      if (!(-W <= x && x <= 2 * W && -H <= y && y <= 2 * H)) E('E_PIVOT', `${bp}.pivots.${vn}`, `more than a frame outside the ${vn} frame`);
+    }
+    for (const key of ['drive', 'axis', 'scale']) if (has(b, key) && b.kind !== 'deformer') E('E_DEFORMER', `${bp}.${key}`, `only deformer bones have ${key}`);
+    if (b.kind === 'deformer') {
+      if (has(b, 'drive')) exprOk(b.drive, bp + '.drive');
+      if (has(b, 'axis') && b.axis[0] === 0 && b.axis[1] === 0) E('E_DEFORMER', bp + '.axis', 'zero axis');
+    }
     if (b.kind === 'body') {
-      if (!has(BODY, b.id)) E('E_SKELETON', `bones[${i}]`, `${b.id} is not one of the 53 body bones`);
-      else if (b.parent !== BODY[b.id]) E('E_SKELETON', `bones[${i}].parent`, `${b.id} must hang from ${BODY[b.id]}`);
+      if (!has(BODY, b.id)) E('E_SKELETON', bp, `${b.id} is not one of the 53 body bones`);
+      else if (b.parent !== BODY[b.id]) E('E_SKELETON', bp + '.parent', `${b.id} must hang from ${BODY[b.id]}`);
       return;
     }
     const par = b.parent;
-    if (par === null) { E('E_BONE_PARENT', `bones[${i}].parent`, 'only pelvis is a root'); return; }
-    if (!B.has(par)) { E('E_BONE_PARENT', `bones[${i}].parent`, 'unknown parent ' + par); return; }
+    if (par === null) { E('E_BONE_PARENT', bp + '.parent', 'only pelvis is a root'); return; }
+    if (!B.has(par)) { E('E_BONE_PARENT', bp + '.parent', 'unknown parent ' + par); return; }
     const seen = new Set([b.id]);
     let cur = par, ok = false;
     while (cur !== null && B.has(cur)) {
@@ -155,13 +216,15 @@ export function rules(rig, limits = null) {
       seen.add(cur);
       cur = parents.get(cur);
     }
-    if (!ok && (cur === null || seen.has(cur))) E('E_BONE_PARENT', `bones[${i}].parent`, 'chain does not reach a body bone');
+    if (!ok && (cur === null || seen.has(cur))) E('E_BONE_PARENT', bp + '.parent', 'chain does not reach a body bone');
   });
 
   // views
+  const usedViews = new Set(pieces.map((p) => p.view));
   for (const vn of sortedKeys(views)) {
     if (!has(bases, views[vn].base)) E('E_VIEW', `views.${vn}.base`, 'unknown base ' + views[vn].base);
     for (const ch of sortedKeys(views[vn].pArt || {})) channelOk(ch, `views.${vn}.pArt`, 'E_VIEW');
+    if (!usedViews.has(vn)) E('E_VIEW', `views.${vn}`, 'no piece is drawn in this view');
   }
 
   // pages
@@ -187,10 +250,28 @@ export function rules(rig, limits = null) {
     }
     for (const key of ['offNeeds', 'wornWith']) for (const gid of g[key] || []) if (!G.has(gid)) E('E_GARMENT', `garments[${i}].${key}`, 'unknown garment ' + gid);
   });
+  for (const key of ['offNeeds', 'wornWith']) {
+    const graph = new Map();
+    for (const g of garments) {
+      if (!graph.has(g.id)) graph.set(g.id, []);
+      graph.get(g.id).push(...(g[key] || []).filter((x) => G.has(x)));
+    }
+    const cyc = cycles(graph);
+    garments.forEach((g, i) => { if (cyc.has(g.id) && G.get(g.id) === g) E('E_GARMENT', `garments[${i}].${key}`, `${g.id} is in a ${key} cycle`); });
+  }
   pages.forEach((pg, i) => {
     const ld = pg.load;
     if (jtype(ld) === 'object' && has(ld, 'worn') && G.has(ld.worn) && !G.get(ld.worn).pages.includes(pg.id)) E('E_PAGE_LOAD', `pages[${i}].load`, `garment ${ld.worn} does not list this page`);
   });
+
+  // face stencils
+  if (face !== null) {
+    const st = face.stencils || {};
+    for (const sn of sortedKeys(st)) for (const part of ['upper', 'lower']) {
+      if (splinePoints(face, st[sn][part]) === null) E('E_FACE', `face.stencils.${sn}.${part}`, 'no face spline ' + st[sn][part]);
+    }
+    if (has(face, 'depthMap') && !PC.has(face.depthMap)) E('E_MAP', 'face.depthMap', 'unknown piece');
+  }
 
   // pieces
   const zmap = new Map();
@@ -237,10 +318,14 @@ export function rules(rig, limits = null) {
       if (tri.length % 3) E('E_MESH', pp + '.mesh.tri', 'not a multiple of 3');
       else if (tri.some((t) => t >= nv)) E('E_MESH', pp + '.mesh.tri', 'index out of range');
       else {
+        const seenT = new Set();
         for (let k = 0; k < tri.length; k += 3) {
           const a = tri[k], b = tri[k + 1], c = tri[k + 2];
           const cr = (v[2 * b] - v[2 * a]) * (v[2 * c + 1] - v[2 * a + 1]) - (v[2 * c] - v[2 * a]) * (v[2 * b + 1] - v[2 * a + 1]);
           if (!(cr > 1e-9)) { E('E_MESH', pp + '.mesh.tri', `triangle ${k / 3} has zero area or the wrong winding`); break; }
+          const key = [a, b, c].sort((x, y) => x - y).join(',');
+          if (seenT.has(key)) { E('E_MESH', pp + '.mesh.tri', `triangle ${k / 3} repeats`); break; }
+          seenT.add(key);
         }
       }
       if ((m.type === 'strip' || m.type === 'lattice') && !(has(m, 'cols') && has(m, 'rows') && m.cols * m.rows === nv)) E('E_MESH', pp + '.mesh', `${m.type} needs cols x rows = vertex count`);
@@ -287,14 +372,43 @@ export function rules(rig, limits = null) {
     const bs = has(bases, p.base.name) ? bases[p.base.name] : undefined;
     if (bs === undefined) E('E_BASE', pp + '.base', 'unknown base ' + p.base.name);
     else if (bs.md5 !== p.base.md5) E('E_BASE_STALE', pp + '.base', 'cut from an older ' + p.base.name);
+    // R5 fields
+    if (has(p, 'clip')) {
+      if (face === null || !has(face.stencils || {}, p.clip.stencil)) E('E_FACE', pp + '.clip', 'no face stencil ' + p.clip.stencil);
+    }
+    if (has(p, 'spline')) {
+      if (splinePoints(face, p.spline) === null) E('E_FACE', pp + '.spline', 'no face spline ' + p.spline);
+      else if (m.type !== 'strip') E('E_FACE', pp + '.spline', 'a spline-bound piece needs a strip mesh');
+    }
+    if (has(p, 'pin')) {
+      const pn = p.pin;
+      const tgt = PC.get(pn.piece);
+      if (has(pn, 'vertex') === has(pn, 'u')) E('E_PIN', pp + '.pin', 'a pin has a vertex or a u, not both or neither');
+      else if (tgt === undefined || pn.piece === p.id) E('E_PIN', pp + '.pin', 'pinned to an unknown piece or to itself');
+      else if (has(pn, 'vertex') && pn.vertex >= Math.floor(tgt.mesh.v.length / 2)) E('E_PIN', pp + '.pin', `vertex ${pn.vertex} is not in ${pn.piece}`);
+      else if (has(pn, 'u') && tgt.mesh.type !== 'strip') E('E_PIN', pp + '.pin', 'u pins need a strip piece');
+    }
+    if (has(p, 'rides')) {
+      const tgt = PC.get(p.rides);
+      if (p.kind !== 'map') E('E_MAP', pp + '.rides', 'only map pieces ride a lattice');
+      else if (tgt === undefined || tgt.mesh.type !== 'lattice') E('E_MAP', pp + '.rides', `${p.rides} is not a lattice piece`);
+    }
   });
 
   // z switches
+  const zsw = new Map();
   pieces.forEach((p, i) => {
     (p.zSwitch || []).forEach((sw, k) => {
       const sp = `pieces[${i}].zSwitch[${k}]`;
-      channelOk(sw.channel, sp + '.channel', 'E_Z_SWITCH');
+      const hv = ['channel', 'at', 'hysteresis'].map((x) => has(sw, x));
+      if (!(has(sw, 'when') || hv.every(Boolean))) E('E_Z_SWITCH', sp, 'needs when, or channel, at and hysteresis');
+      else if (hv.some(Boolean) && !hv.every(Boolean)) E('E_Z_SWITCH', sp, 'channel, at and hysteresis go together');
+      if (has(sw, 'channel')) channelOk(sw.channel, sp + '.channel', 'E_Z_SWITCH');
+      if (has(sw, 'when')) exprOk(sw.when, sp + '.when');
       if (sw.z === p.z || zmap.has(zkey(p.view, sw.z))) E('E_Z_SWITCH', sp, `switch z ${sw.z} is a base z`);
+      const zk = zkey(p.view, sw.z);
+      if (zsw.has(zk) && zsw.get(zk) !== i) E('E_Z_SWITCH', sp, `switch z ${sw.z} is also ${pieces[zsw.get(zk)].id}'s switch z`);
+      else if (!zsw.has(zk)) zsw.set(zk, i);
     });
   });
 
@@ -310,20 +424,28 @@ export function rules(rig, limits = null) {
     }
   }
 
-  // variants, maps
+  // variants, maps, view switches
   variants.forEach((vr, i) => {
     channelOk(vr.channel, `variants[${i}].channel`, 'E_VARIANT');
     if (Array.isArray(vr.at) && !(vr.at[0] < vr.at[1])) E('E_VARIANT', `variants[${i}].at`, 'band needs lo < hi');
     for (const key of ['pieces', 'replaces']) for (const pid of vr[key] || []) if (!PC.has(pid)) E('E_VARIANT', `variants[${i}].${key}`, 'unknown piece ' + pid);
+    const own = new Set(vr.pieces);
+    if ((vr.replaces || []).some((x) => own.has(x))) E('E_VARIANT', `variants[${i}].replaces`, 'a variant replaces one of its own pieces');
   });
   maps.forEach((mp, i) => {
     if (!PC.has(mp.piece)) E('E_MAP', `maps[${i}].piece`, 'unknown piece');
-    const err = formulaCheck(mp.drive);
-    if (err) E('E_FORMULA', `maps[${i}].drive`, err);
-    for (const ch of formulaChannels(mp.drive)) channelOk(ch, `maps[${i}].drive`, 'E_FORMULA');
+    else if (PC.get(mp.piece).kind !== 'map') E('E_MAP', `maps[${i}].piece`, `${mp.piece} is not a map piece`);
+    exprOk(mp.drive, `maps[${i}].drive`);
   });
-  const face = has(rig, 'face') ? rig.face : null;
-  if (face !== null && has(face, 'depthMap') && !PC.has(face.depthMap)) E('E_MAP', 'face.depthMap', 'unknown piece');
+  vsw.forEach((sw, i) => {
+    const sp = `viewSwitches[${i}]`;
+    const src = has(sw, 'from') ? sw.from : 'front';
+    if (!has(views, sw.view)) E('E_VIEW', sp + '.view', 'unknown view');
+    if (!has(views, src)) E('E_VIEW', sp + '.from', 'unknown view');
+    if (sw.view === src) E('E_VIEW', sp + '.view', 'switches to its own view');
+    channelOk(sw.channel, sp + '.channel', 'E_VIEW');
+    if (has(sw, 'when')) exprOk(sw.when, sp + '.when');
+  });
 
   // final stage
   if (rig.stage === 'final') {
@@ -342,27 +464,43 @@ export function rules(rig, limits = null) {
 }
 
 // ------------------------------------------------------------------------------------------- files (Node only)
+const PNG_SIG = [137, 80, 78, 71, 13, 10, 26, 10];
+
+// [w, h, depth, colour type, interlace] from a PNG's IHDR, or null if buf is not a PNG
+export function pngHeader(buf) {
+  if (buf.length < 33) return null;
+  for (let i = 0; i < 8; i++) if (buf[i] !== PNG_SIG[i]) return null;
+  if (buf.toString('latin1', 12, 16) !== 'IHDR') return null;
+  return [buf.readUInt32BE(16), buf.readUInt32BE(20), buf[24], buf[25], buf[28]];
+}
+
+// decode an 8-bit RGBA non-interlaced PNG (the header is checked first by the caller); throws on anything broken
 export async function decodePng(buf) {
   const zlib = await import('node:zlib');
-  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
-  for (let i = 0; i < 8; i++) if (buf[i] !== sig[i]) throw new Error('not a PNG');
-  let pos = 8, w = 0, h = 0, depth = 0, ctype = 0, interlace = 0;
+  const hd = pngHeader(buf);
+  if (!hd || hd[2] !== 8 || hd[3] !== 6 || hd[4] !== 0) throw new Error('not an 8-bit RGBA non-interlaced PNG');
+  const [w, h] = hd;
+  let pos = 8;
   const idat = [];
-  while (pos < buf.length) {
+  let ended = false;
+  while (pos + 12 <= buf.length) {
     const len = buf.readUInt32BE(pos);
+    if (pos + 12 + len > buf.length) throw new Error('truncated chunk');
     const type = buf.toString('latin1', pos + 4, pos + 8);
     const data = buf.subarray(pos + 8, pos + 8 + len);
-    if (type === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); depth = data[8]; ctype = data[9]; interlace = data[12]; }
-    else if (type === 'IDAT') idat.push(data);
-    else if (type === 'IEND') break;
+    if (typeof zlib.crc32 === 'function' && (zlib.crc32(buf.subarray(pos + 4, pos + 8 + len)) >>> 0) !== buf.readUInt32BE(pos + 8 + len)) throw new Error('bad CRC in ' + type);
+    if (type === 'IDAT') idat.push(data);
+    else if (type === 'IEND') { ended = true; break; }
     pos += 12 + len;
   }
-  if (depth !== 8 || ctype !== 6 || interlace !== 0) return { w, h, rgba: null };
-  const raw = zlib.inflateSync(Buffer.concat(idat));
+  if (!ended || !idat.length) throw new Error('no image data');
   const bpp = 4, stride = w * bpp;
+  const raw = zlib.inflateSync(Buffer.concat(idat));
+  if (raw.length < h * (stride + 1)) throw new Error('short image data');
   const out = Buffer.alloc(h * stride);
   for (let y = 0; y < h; y++) {
     const f = raw[y * (stride + 1)];
+    if (f > 4) throw new Error('bad filter');
     const src = y * (stride + 1) + 1, dst = y * stride, prev = dst - stride;
     for (let x = 0; x < stride; x++) {
       const rx = raw[src + x];
@@ -387,21 +525,19 @@ export async function decodePng(buf) {
 export async function tileMd5s(rgba, w, h, tile = 32) {
   const { createHash } = await import('node:crypto');
   const out = [];
-  const t = Buffer.alloc(tile * tile * 4);
   for (let ty = 0; ty < h; ty += tile) {
     for (let tx = 0; tx < w; tx += tile) {
       const tw = Math.min(tile, w - tx), th = Math.min(tile, h - ty);
       const sub = Buffer.alloc(tw * th * 4);
-      let any = false;
       for (let y = 0; y < th; y++) {
         const s = ((ty + y) * w + tx) * 4;
         rgba.copy(sub, y * tw * 4, s, s + tw * 4);
       }
+      let any = false;
       for (let k = 0; k < sub.length; k++) if (sub[k]) { any = true; break; }
       out.push(any ? createHash('md5').update(sub).digest('hex') : null);
     }
   }
-  void t;
   return out;
 }
 
@@ -412,15 +548,33 @@ export async function files(rig, root) {
   const md5 = (b) => createHash('md5').update(b).digest('hex');
   const out = [];
   const E = (code, p, msg) => out.push([code, p, msg]);
+  const realRoot = fs.realpathSync(root);
+  const inside = (p) => {
+    let rp;
+    try { rp = fs.realpathSync(p); } catch { return false; }
+    return rp === realRoot || rp.startsWith(realRoot + path.sep);
+  };
+  const lexists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+  const size = rig.pageSize;
+  const bases = rig.bases || {};
+  for (const name of sortedKeys(bases)) {
+    const fp = path.join(root, bases[name].file);
+    if (lexists(fp) && !inside(fp)) E('E_FILE', `bases.${name}.file`, 'outside the rig folder');
+  }
   const dec = new Map();
   for (let i = 0; i < rig.pages.length; i++) {
     const pg = rig.pages[i];
     const fp = path.join(root, pg.file);
-    if (!fs.existsSync(fp)) { E('E_FILE', `pages[${i}].file`, 'missing'); continue; }
+    const fpath = `pages[${i}].file`;
+    if (!fs.existsSync(fp)) { E('E_FILE', fpath, 'missing'); continue; }
+    if (!inside(fp)) { E('E_FILE', fpath, 'outside the rig folder'); continue; }
     const raw = fs.readFileSync(fp);
     if (md5(raw) !== pg.md5) E('E_FILE', `pages[${i}].md5`, 'file md5 differs');
-    const im = await decodePng(raw);
-    if (!im.rgba || im.w !== rig.pageSize || im.h !== rig.pageSize) { E('E_FILE', `pages[${i}].file`, `not a ${rig.pageSize}^2 RGBA PNG`); continue; }
+    const hd = pngHeader(raw);
+    if (hd === null) { E('E_FILE', fpath, 'not a PNG'); continue; }
+    if (!(hd[0] === size && hd[1] === size && hd[2] === 8 && hd[3] === 6 && hd[4] === 0)) { E('E_FILE', fpath, `not a ${size}^2 8-bit RGBA non-interlaced PNG`); continue; }
+    let im;
+    try { im = await decodePng(raw); } catch { E('E_FILE', fpath, 'not a PNG'); continue; }
     dec.set(pg.id, im.rgba);
     if (has(pg, 'rgbaMd5') && md5(im.rgba) !== pg.rgbaMd5) E('E_FILE', `pages[${i}].rgbaMd5`, 'decoded bytes differ');
     const got = await tileMd5s(im.rgba, im.w, im.h, rig.tile);
@@ -432,7 +586,7 @@ export async function files(rig, root) {
     const a = dec.get(p.page);
     if (!a) return;
     const [x, y, w, h] = p.rect;
-    const W = rig.pageSize;
+    const W = size;
     const sub = Buffer.alloc(w * h * 4);
     for (let r = 0; r < h; r++) a.copy(sub, r * w * 4, ((y + r) * W + x) * 4, ((y + r) * W + x + w) * 4);
     if (md5(sub) !== p.md5) E('E_PIECE_MD5', `pieces[${i}].md5`, 'rect bytes differ');
@@ -459,6 +613,24 @@ export async function validateWithFiles(rig, schema, root, limits = null) {
   return finish([...rules(rig, limits), ...(root !== null ? await files(rig, root) : [])]);
 }
 
+// Read a rig2.json text strictly: anything JSON.parse refuses (NaN, Infinity, ...) is one E_SHAPE at ''.
+export function parseRig(text) {
+  try { return { rig: JSON.parse(text), findings: null }; } catch (e) {
+    return { rig: null, findings: [{ code: 'E_SHAPE', path: '', msg: 'not JSON (' + String(e.message).slice(0, 80) + ')' }] };
+  }
+}
+
+export async function validatePath(p, schema, root, limits = null) {
+  const fs = await import('node:fs');
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(p)); } catch (e) {
+    return [{ code: 'E_SHAPE', path: '', msg: 'not JSON (' + String(e.message).slice(0, 80) + ')' }];
+  }
+  const { rig, findings } = parseRig(text);
+  if (findings) return findings;
+  return validateWithFiles(rig, schema, root, limits);
+}
+
 async function main(argv) {
   const fs = await import('node:fs');
   const path = await import('node:path');
@@ -470,15 +642,17 @@ async function main(argv) {
   const li = args.indexOf('--limits');
   let limPath = null;
   if (!args.includes('--no-limits')) {
-    const cands = [li >= 0 ? args[li + 1] : null, process.env.RIG2_LIMITS || null,
-      path.join(here, '..', 'app', 'js', 'rig2', 'limits.json'), path.join(here, '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.json')];
-    limPath = li >= 0 ? args[li + 1] : cands.slice(1).find((p) => p && fs.existsSync(p)) || null;
+    if (li >= 0) limPath = args[li + 1];
+    else {
+      const cands = [process.env.RIG2_LIMITS || null, path.join(here, '..', 'app', 'js', 'rig2', 'limits.json'),
+        path.join(here, '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.json')];
+      limPath = cands.find((p) => p && fs.existsSync(p)) || null;
+    }
   }
   const limits = limPath ? JSON.parse(fs.readFileSync(limPath, 'utf8')) : null;
   const root = args.includes('--no-files') ? null : fi >= 0 ? args[fi + 1] : path.dirname(path.resolve(rigPath));
-  const rig = JSON.parse(fs.readFileSync(rigPath, 'utf8'));
   const schema = JSON.parse(fs.readFileSync(path.join(here, 'rig2.schema.json'), 'utf8'));
-  const f = await validateWithFiles(rig, schema, root, limits);
+  const f = await validatePath(rigPath, schema, root, limits);
   console.log(JSON.stringify({ ok: !f.length, findings: f }));
   return f.length ? 1 : 0;
 }

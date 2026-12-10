@@ -86,6 +86,8 @@ class Registry:
             if dep not in self.d['pieces']:
                 raise KeyError('unknown piece %s' % dep)
         old = self.d['pieces'].get(pid)
+        if old is not None and (old.get('stale') or old['baseMd5'] != self.d['bases'][old['base']]['md5']):
+            raise ValueError('%s is stale; re-cut it and use refresh' % pid)
         self.d['pieces'][pid] = {'base': base, 'baseMd5': self.d['bases'][base]['md5'], 'md5': md5,
                                  'dependsOn': sorted(depends_on), 'track': track, 'stale': False, 'why': ''}
         if self._cycle(pid):
@@ -94,6 +96,10 @@ class Registry:
             else:
                 self.d['pieces'][pid] = old
             raise ValueError('%s would depend on itself' % pid)
+        stale_deps = [d for d in depends_on if self.d['pieces'][d].get('stale')]
+        if stale_deps:
+            # refresh order: a piece built on a stale piece is stale itself until both are re-cut
+            self.d['pieces'][pid].update(stale=True, why='depends on a stale piece (%s)' % ', '.join(sorted(stale_deps)))
         # a piece whose pixels changed makes its dependents stale
         if old is not None and old['md5'] != md5:
             deps = self._dependents([pid]) - {pid}
@@ -136,17 +142,23 @@ class Registry:
         return out
 
     def check_rig(self, rig):
-        """Pieces in a rig2 dict whose base md5 or own md5 disagrees with the registry, or which are stale."""
+        """Pieces in a rig2 dict that disagree with the registry: not registered, stale, cut from another base,
+        from another md5 of its base, or with other pixels (its own md5). Returns [(piece id, why)]."""
         bad = []
         st = set(self.stale())
         for p in rig['pieces']:
             r = self.d['pieces'].get(p['id'])
             if r is None:
                 bad.append((p['id'], 'not registered'))
-            elif p['id'] in st:
+                continue
+            if p['id'] in st:
                 bad.append((p['id'], 'stale'))
+            if r['base'] != p['base']['name']:
+                bad.append((p['id'], 'piece base differs'))
             elif r['baseMd5'] != p['base']['md5']:
                 bad.append((p['id'], 'base md5 differs from the registry'))
+            if r['md5'] != p['md5']:
+                bad.append((p['id'], 'piece md5 differs'))
         return bad
 
 

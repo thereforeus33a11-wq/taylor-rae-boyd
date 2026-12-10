@@ -13,7 +13,10 @@ import validate_rig2
 
 FORMULAS = ['clamp(elbowFlex_R / 145, 0, 1)', 'min(a)', '1 +', 'max(a, b, c) * -2', 'clamp', 'x.y.z', '(a', '3 $ 4',
             'smoothstep(10, 40, kneeFlex_L)', 'step(0.4, AU22_L)', 'abs(a - b) / 2', '.5 * a', 'a / 0', '',
-            'min(1, max(0, a))', 'foo(1)', 'a..b', '-(-a)', '2.5e3', 'clamp(a, 0, 1, 2)']
+            'min(1, max(0, a))', 'foo(1)', 'a..b', '-(-a)', '2.5e3', 'clamp(a, 0, 1, 2)',
+            'AU22_L > 0.4 or AU18_L > 0.4 or (AU17_L > 0.6 and AU24_L > 0)', 'not a and b <= 2', 'a == b', 'a != 0.3',
+            'a < b < c', '(' * 32 + 'a' + ')' * 32, '(' * 31 + 'a' + ')' * 31, '-' * 33 + 'a', 'x' * 513, '1 / 0 + a',
+            'not not a', 'and', 'a > 0.1 and']
 CH = {'elbowFlex_R': 100.0, 'a': 0.3, 'b': 0.9, 'c': 0.1, 'kneeFlex_L': 25.0, 'AU22_L': 0.5, 'x.y.z': 0.25}
 
 
@@ -34,8 +37,7 @@ class Parity(unittest.TestCase):
     def test_rig_findings_match(self):
         n = 0
         for name, code, path, files in self.corpus:
-            rig = common.load_json(path)
-            py = validate_rig2.validate(rig, root=os.path.dirname(path) if files else None, limits=self.limits)
+            py = validate_rig2.validate_path(path, root=os.path.dirname(path) if files else None, limits=self.limits)
             js = self.js['rigs'][path]
             with self.subTest(case=name):
                 self.assertEqual(sorted((f['code'], f['path']) for f in py), sorted((f['code'], f['path']) for f in js))
@@ -46,8 +48,7 @@ class Parity(unittest.TestCase):
 
     def test_rig_findings_match_without_limits(self):
         for name, code, path, files in self.corpus:
-            rig = common.load_json(path)
-            py = validate_rig2.validate(rig, root=None, limits=None)
+            py = validate_rig2.validate_path(path, root=None, limits=None)
             js = self.js['rigsNoLimits'][path]
             with self.subTest(case=name):
                 self.assertEqual(sorted((f['code'], f['path']) for f in py), sorted((f['code'], f['path']) for f in js))

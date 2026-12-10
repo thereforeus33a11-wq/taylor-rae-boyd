@@ -14,8 +14,10 @@ same files and compares).
 Prints one JSON object {ok, findings:[{code, path, msg}]}; exit 1 when there is any finding."""
 import hashlib
 import json
+import math
 import os
 import re
+import struct
 import sys
 
 import skeleton
@@ -106,6 +108,9 @@ def schema_check(x, s, path, root, out):
             out.append(('E_SHAPE', path, 'must be %s' % '/'.join(ts)))
             return
     jt = _jtype(x)
+    if jt == 'number' and not math.isfinite(x):
+        out.append(('E_SHAPE', path, 'not a finite number'))
+        return
     if jt == 'number':
         if 'minimum' in s and x < s['minimum']:
             out.append(('E_SHAPE', path, 'below %s' % s['minimum']))
@@ -121,6 +126,7 @@ def schema_check(x, s, path, root, out):
             out.append(('E_SHAPE', path, 'fewer than %d items' % s['minItems']))
         if 'maxItems' in s and len(x) > s['maxItems']:
             out.append(('E_SHAPE', path, 'more than %d items' % s['maxItems']))
+            return                      # too long to walk: refuse without reading every item
         if 'items' in s:
             for i, v in enumerate(x):
                 schema_check(v, s['items'], _join(path, i), root, out)
@@ -179,6 +185,41 @@ def _load_view(ld):
     return ld['view'] if isinstance(ld, dict) and 'view' in ld else 'front'
 
 
+def spline_points(face, name):
+    """The face-block point list a spline name binds to (lidUpper_R -> lidSplines.R.upper,
+    lipUpperOuter -> lipColumns.upperOuter), or None."""
+    if face is None:
+        return None
+    m = re.match(r'^lid(Upper|Lower)_([LR])$', name)
+    if m:
+        eye = face.get('lidSplines', {}).get(m.group(2))
+        pts = eye.get(m.group(1).lower()) if isinstance(eye, dict) else None
+        return pts if isinstance(pts, list) and pts else None
+    if name.startswith('lip') and len(name) > 3:
+        key = name[3].lower() + name[4:]
+        pts = face.get('lipColumns', {}).get(key)
+        return pts if isinstance(pts, list) and pts else None
+    return None
+
+
+def _cycles(graph):
+    """Nodes that can reach themselves through graph (id -> [ids])."""
+    out = set()
+    for start in graph:
+        stack = list(graph[start])
+        seen = set()
+        while stack:
+            cur = stack.pop()
+            if cur == start:
+                out.add(start)
+                break
+            if cur in seen or cur not in graph:
+                continue
+            seen.add(cur)
+            stack += graph[cur]
+    return out
+
+
 def rules(rig, limits=None):
     out = []
     E = lambda code, path, msg: out.append((code, path, msg))
@@ -188,16 +229,21 @@ def rules(rig, limits=None):
     garments = rig.get('garments', [])
     variants = rig.get('variants', [])
     maps = rig.get('maps', [])
+    vsw = rig.get('viewSwitches', [])
     views = rig['views']
     bases = rig.get('bases', {})
+    face = rig.get('face')
     psize = rig['pageSize']
+    all_ids = {}
 
     def index(coll, name):
         m = {}
         for i, it in enumerate(coll):
-            if it['id'] in m:
-                E('E_DUP_ID', '%s[%d].id' % (name, i), 'repeats %s' % it['id'])
+            if it['id'] in all_ids:
+                E('E_DUP_ID', '%s[%d].id' % (name, i), 'repeats %s (%s)' % (it['id'], all_ids[it['id']]))
             else:
+                all_ids[it['id']] = name
+            if it['id'] not in m:
                 m[it['id']] = it
         return m
 
@@ -207,6 +253,7 @@ def rules(rig, limits=None):
     PC = index(pieces, 'pieces')
     V = index(variants, 'variants')
     index(maps, 'maps')
+    index(vsw, 'viewSwitches')
     known_ch, level_bones = limit_names(limits)
 
     def channel_ok(name, path, code):
@@ -215,8 +262,18 @@ def rules(rig, limits=None):
         elif known_ch is not None and name not in known_ch:
             E('E_CHANNEL', path, 'not a channel of limits.json: %s' % name)
 
-    parents = {b['id']: b['parent'] for b in bones}
-    kinds = {b['id']: b['kind'] for b in bones}
+    def expr_ok(s, path):
+        err = formula.check(s)
+        if err:
+            E('E_FORMULA', path, err)
+        for ch in formula.channels(s):
+            channel_ok(ch, path, 'E_FORMULA')
+
+    parents = {}
+    kinds = {}
+    for b in bones:
+        parents[b['id']] = b['parent']
+        kinds[b['id']] = b['kind']
 
     # skeleton
     body_have = {b['id'] for b in bones if b['kind'] == 'body'}
@@ -227,19 +284,44 @@ def rules(rig, limits=None):
         for name in level_bones:
             if name not in skeleton.BODY:
                 E('E_SKELETON', 'bones', 'limits.json levels name %s, not a spec bone' % name)
+    front = views.get('front')
     for i, b in enumerate(bones):
+        bp = 'bones[%d]' % i
+        # pivots within the frame +/- one frame
+        if front is not None:
+            W, H = front['frame']
+            x, y = b['pivot']
+            if not (-W <= x <= 2 * W and -H <= y <= 2 * H):
+                E('E_PIVOT', bp + '.pivot', 'more than a frame outside the front frame')
+        for vn in sorted(b.get('pivots', {})):
+            if vn not in views:
+                E('E_VIEW', '%s.pivots.%s' % (bp, vn), 'unknown view')
+                continue
+            W, H = views[vn]['frame']
+            x, y = b['pivots'][vn]
+            if not (-W <= x <= 2 * W and -H <= y <= 2 * H):
+                E('E_PIVOT', '%s.pivots.%s' % (bp, vn), 'more than a frame outside the %s frame' % vn)
+        # deformer fields
+        for key in ('drive', 'axis', 'scale'):
+            if key in b and b['kind'] != 'deformer':
+                E('E_DEFORMER', '%s.%s' % (bp, key), 'only deformer bones have %s' % key)
+        if b['kind'] == 'deformer':
+            if 'drive' in b:
+                expr_ok(b['drive'], bp + '.drive')
+            if 'axis' in b and b['axis'][0] == 0 and b['axis'][1] == 0:
+                E('E_DEFORMER', bp + '.axis', 'zero axis')
         if b['kind'] == 'body':
             if b['id'] not in skeleton.BODY:
-                E('E_SKELETON', 'bones[%d]' % i, '%s is not one of the 53 body bones' % b['id'])
+                E('E_SKELETON', bp, '%s is not one of the 53 body bones' % b['id'])
             elif b['parent'] != skeleton.BODY[b['id']]:
-                E('E_SKELETON', 'bones[%d].parent' % i, '%s must hang from %s' % (b['id'], skeleton.BODY[b['id']]))
+                E('E_SKELETON', bp + '.parent', '%s must hang from %s' % (b['id'], skeleton.BODY[b['id']]))
             continue
         par = b['parent']
         if par is None:
-            E('E_BONE_PARENT', 'bones[%d].parent' % i, 'only pelvis is a root')
+            E('E_BONE_PARENT', bp + '.parent', 'only pelvis is a root')
             continue
         if par not in B:
-            E('E_BONE_PARENT', 'bones[%d].parent' % i, 'unknown parent %s' % par)
+            E('E_BONE_PARENT', bp + '.parent', 'unknown parent %s' % par)
             continue
         seen = {b['id']}
         cur = par
@@ -253,14 +335,17 @@ def rules(rig, limits=None):
             seen.add(cur)
             cur = parents[cur]
         if not ok and (cur is None or cur in seen):
-            E('E_BONE_PARENT', 'bones[%d].parent' % i, 'chain does not reach a body bone')
+            E('E_BONE_PARENT', bp + '.parent', 'chain does not reach a body bone')
 
     # views
+    used_views = {p['view'] for p in pieces}
     for vn in sorted(views):
         if views[vn]['base'] not in bases:
             E('E_VIEW', 'views.%s.base' % vn, 'unknown base %s' % views[vn]['base'])
         for ch in sorted(views[vn].get('pArt', {})):
             channel_ok(ch, 'views.%s.pArt' % vn, 'E_VIEW')
+        if vn not in used_views:
+            E('E_VIEW', 'views.%s' % vn, 'no piece is drawn in this view')
 
     # pages
     face_pages = 0
@@ -295,10 +380,29 @@ def rules(rig, limits=None):
             for gid in g.get(key, []):
                 if gid not in G:
                     E('E_GARMENT', 'garments[%d].%s' % (i, key), 'unknown garment %s' % gid)
+    for key in ('offNeeds', 'wornWith'):
+        graph = {}
+        for g in garments:
+            graph.setdefault(g['id'], [])
+            graph[g['id']] += [x for x in g.get(key, []) if x in G]
+        cyc = _cycles(graph)
+        for i, g in enumerate(garments):
+            if g['id'] in cyc and G[g['id']] is g:
+                E('E_GARMENT', 'garments[%d].%s' % (i, key), '%s is in a %s cycle' % (g['id'], key))
     for i, pg in enumerate(pages):
         ld = pg['load']
         if isinstance(ld, dict) and 'worn' in ld and ld['worn'] in G and pg['id'] not in G[ld['worn']]['pages']:
             E('E_PAGE_LOAD', 'pages[%d].load' % i, 'garment %s does not list this page' % ld['worn'])
+
+    # face stencils
+    if face is not None:
+        for sn in sorted(face.get('stencils', {})):
+            st = face['stencils'][sn]
+            for part in ('upper', 'lower'):
+                if spline_points(face, st[part]) is None:
+                    E('E_FACE', 'face.stencils.%s.%s' % (sn, part), 'no face spline %s' % st[part])
+        if 'depthMap' in face and face['depthMap'] not in PC:
+            E('E_MAP', 'face.depthMap', 'unknown piece')
 
     # pieces
     zmap = {}
@@ -362,12 +466,18 @@ def rules(rig, limits=None):
             elif any(t >= nv for t in tri):
                 E('E_MESH', pp + '.mesh.tri', 'index out of range')
             else:
+                seen_t = set()
                 for k in range(0, len(tri), 3):
                     a, b, c = tri[k], tri[k + 1], tri[k + 2]
                     cr = (v[2 * b] - v[2 * a]) * (v[2 * c + 1] - v[2 * a + 1]) - (v[2 * c] - v[2 * a]) * (v[2 * b + 1] - v[2 * a + 1])
                     if not cr > 1e-9:
                         E('E_MESH', pp + '.mesh.tri', 'triangle %d has zero area or the wrong winding' % (k // 3))
                         break
+                    key = tuple(sorted((a, b, c)))
+                    if key in seen_t:
+                        E('E_MESH', pp + '.mesh.tri', 'triangle %d repeats' % (k // 3))
+                        break
+                    seen_t.add(key)
             if m['type'] in ('strip', 'lattice') and not ('cols' in m and 'rows' in m and m['cols'] * m['rows'] == nv):
                 E('E_MESH', pp + '.mesh', '%s needs cols x rows = vertex count' % m['type'])
             for k in range(nv):
@@ -426,14 +536,54 @@ def rules(rig, limits=None):
             E('E_BASE', pp + '.base', 'unknown base %s' % p['base']['name'])
         elif bs['md5'] != p['base']['md5']:
             E('E_BASE_STALE', pp + '.base', 'cut from an older %s' % p['base']['name'])
+        # R5 fields
+        if 'clip' in p:
+            if face is None or p['clip']['stencil'] not in face.get('stencils', {}):
+                E('E_FACE', pp + '.clip', 'no face stencil %s' % p['clip']['stencil'])
+        if 'spline' in p:
+            if spline_points(face, p['spline']) is None:
+                E('E_FACE', pp + '.spline', 'no face spline %s' % p['spline'])
+            elif m['type'] != 'strip':
+                E('E_FACE', pp + '.spline', 'a spline-bound piece needs a strip mesh')
+        if 'pin' in p:
+            pn = p['pin']
+            tgt = PC.get(pn['piece'])
+            if ('vertex' in pn) == ('u' in pn):
+                E('E_PIN', pp + '.pin', 'a pin has a vertex or a u, not both or neither')
+            elif tgt is None or pn['piece'] == p['id']:
+                E('E_PIN', pp + '.pin', 'pinned to an unknown piece or to itself')
+            elif 'vertex' in pn and pn['vertex'] >= len(tgt['mesh']['v']) // 2:
+                E('E_PIN', pp + '.pin', 'vertex %d is not in %s' % (pn['vertex'], pn['piece']))
+            elif 'u' in pn and tgt['mesh']['type'] != 'strip':
+                E('E_PIN', pp + '.pin', 'u pins need a strip piece')
+        if 'rides' in p:
+            tgt = PC.get(p['rides'])
+            if p['kind'] != 'map':
+                E('E_MAP', pp + '.rides', 'only map pieces ride a lattice')
+            elif tgt is None or tgt['mesh']['type'] != 'lattice':
+                E('E_MAP', pp + '.rides', '%s is not a lattice piece' % p['rides'])
 
     # z switches (after every base z is known)
+    zsw = {}
     for i, p in enumerate(pieces):
         for k, sw in enumerate(p.get('zSwitch', [])):
             sp = 'pieces[%d].zSwitch[%d]' % (i, k)
-            channel_ok(sw['channel'], sp + '.channel', 'E_Z_SWITCH')
+            have = [x in sw for x in ('channel', 'at', 'hysteresis')]
+            if not ('when' in sw or all(have)):
+                E('E_Z_SWITCH', sp, 'needs when, or channel, at and hysteresis')
+            elif any(have) and not all(have):
+                E('E_Z_SWITCH', sp, 'channel, at and hysteresis go together')
+            if 'channel' in sw:
+                channel_ok(sw['channel'], sp + '.channel', 'E_Z_SWITCH')
+            if 'when' in sw:
+                expr_ok(sw['when'], sp + '.when')
             if sw['z'] == p['z'] or (p['view'], sw['z']) in zmap:
                 E('E_Z_SWITCH', sp, 'switch z %d is a base z' % sw['z'])
+            zk = (p['view'], sw['z'])
+            if zk in zsw and zsw[zk] != i:
+                E('E_Z_SWITCH', sp, 'switch z %d is also %s\'s switch z' % (sw['z'], pieces[zsw[zk]]['id']))
+            elif zk not in zsw:
+                zsw[zk] = i
 
     # rect overlaps per page
     for pid in sorted(by_page):
@@ -446,7 +596,7 @@ def rules(rig, limits=None):
                 if _grown_hit(pa['rect'], pb['rect'], GUTTER):
                     E('E_RECT_OVERLAP', 'pieces[%d].rect' % idx[b], 'too close to %s on %s' % (pa['id'], pid))
 
-    # variants, maps
+    # variants, maps, view switches
     for i, vr in enumerate(variants):
         channel_ok(vr['channel'], 'variants[%d].channel' % i, 'E_VARIANT')
         if isinstance(vr['at'], list) and not vr['at'][0] < vr['at'][1]:
@@ -455,17 +605,26 @@ def rules(rig, limits=None):
             for pid in vr.get(key, []):
                 if pid not in PC:
                     E('E_VARIANT', 'variants[%d].%s' % (i, key), 'unknown piece %s' % pid)
+        if set(vr['pieces']) & set(vr.get('replaces', [])):
+            E('E_VARIANT', 'variants[%d].replaces' % i, 'a variant replaces one of its own pieces')
     for i, mp in enumerate(maps):
         if mp['piece'] not in PC:
             E('E_MAP', 'maps[%d].piece' % i, 'unknown piece')
-        err = formula.check(mp['drive'])
-        if err:
-            E('E_FORMULA', 'maps[%d].drive' % i, err)
-        for ch in formula.channels(mp['drive']):
-            channel_ok(ch, 'maps[%d].drive' % i, 'E_FORMULA')
-    face = rig.get('face')
-    if face is not None and 'depthMap' in face and face['depthMap'] not in PC:
-        E('E_MAP', 'face.depthMap', 'unknown piece')
+        elif PC[mp['piece']]['kind'] != 'map':
+            E('E_MAP', 'maps[%d].piece' % i, '%s is not a map piece' % mp['piece'])
+        expr_ok(mp['drive'], 'maps[%d].drive' % i)
+    for i, sw in enumerate(vsw):
+        sp = 'viewSwitches[%d]' % i
+        src = sw.get('from', 'front')
+        if sw['view'] not in views:
+            E('E_VIEW', sp + '.view', 'unknown view')
+        if src not in views:
+            E('E_VIEW', sp + '.from', 'unknown view')
+        if sw['view'] == src:
+            E('E_VIEW', sp + '.view', 'switches to its own view')
+        channel_ok(sw['channel'], sp + '.channel', 'E_VIEW')
+        if 'when' in sw:
+            expr_ok(sw['when'], sp + '.when')
 
     # final stage
     if rig['stage'] == 'final':
@@ -504,26 +663,63 @@ def tile_md5s(rgba, tile=32):
     return out
 
 
+PNG_SIG = b'\x89PNG\r\n\x1a\n'
+
+
+def png_header(raw):
+    """(w, h, depth, colour type, interlace) from a PNG's IHDR, or None if raw is not a PNG."""
+    if len(raw) < 33 or raw[:8] != PNG_SIG or raw[12:16] != b'IHDR':
+        return None
+    w, h = struct.unpack('>II', raw[16:24])
+    return w, h, raw[24], raw[25], raw[28]
+
+
+def _inside(root, path):
+    r = os.path.realpath(root)
+    p = os.path.realpath(path)
+    return p == r or p.startswith(r + os.sep)
+
+
 def files(rig, root):
     import numpy as np
     from PIL import Image
     out = []
     E = lambda code, path, msg: out.append((code, path, msg))
     dec = {}
+    size = rig['pageSize']
+    for name in sorted(rig.get('bases', {})):
+        fp = os.path.join(root, rig['bases'][name]['file'])
+        if os.path.lexists(fp) and (not os.path.exists(fp) or not _inside(root, fp)):
+            E('E_FILE', 'bases.%s.file' % name, 'outside the rig folder')
     for i, pg in enumerate(rig['pages']):
         fp = os.path.join(root, pg['file'])
+        fpath = 'pages[%d].file' % i
         if not os.path.exists(fp):
-            E('E_FILE', 'pages[%d].file' % i, 'missing')
+            E('E_FILE', fpath, 'missing')
+            continue
+        if not _inside(root, fp):
+            E('E_FILE', fpath, 'outside the rig folder')
             continue
         with open(fp, 'rb') as f:
             raw = f.read()
         if _md5(raw) != pg['md5']:
             E('E_FILE', 'pages[%d].md5' % i, 'file md5 differs')
-        im = Image.open(fp)
-        if im.mode != 'RGBA' or im.size != (rig['pageSize'], rig['pageSize']):
-            E('E_FILE', 'pages[%d].file' % i, 'not a %d^2 RGBA PNG' % rig['pageSize'])
+        hd = png_header(raw)
+        if hd is None:
+            E('E_FILE', fpath, 'not a PNG')
             continue
-        a = np.asarray(im, dtype=np.uint8)
+        if hd != (size, size, 8, 6, 0):
+            E('E_FILE', fpath, 'not a %d^2 8-bit RGBA non-interlaced PNG' % size)
+            continue
+        try:
+            with Image.open(fp) as im:
+                im.load()
+                if im.mode != 'RGBA':
+                    raise ValueError(im.mode)
+                a = np.asarray(im, dtype=np.uint8)
+        except Exception:
+            E('E_FILE', fpath, 'not a PNG')
+            continue
         dec[pg['id']] = a
         if 'rgbaMd5' in pg and _md5(a.tobytes()) != pg['rgbaMd5']:
             E('E_FILE', 'pages[%d].rgbaMd5' % i, 'decoded bytes differ')
@@ -548,6 +744,15 @@ def load_limits(path):
         return json.load(f)
 
 
+def _no_constants(name):
+    raise ValueError('%s is not JSON' % name)
+
+
+def loads(text):
+    """Strict JSON (no NaN or Infinity), as JS JSON.parse reads it."""
+    return json.loads(text, parse_constant=_no_constants)
+
+
 def validate(rig, schema=None, root=None, limits=None):
     """[{code, path, msg}] sorted by path then code; empty = pass. limits: parsed limits.json or None."""
     if schema is None:
@@ -563,6 +768,16 @@ def validate(rig, schema=None, root=None, limits=None):
     return [dict(code=c, path=p, msg=m) for c, p, m in out]
 
 
+def validate_path(path, root=None, limits=None, schema=None):
+    """Read a rig2.json strictly and validate it; a file that is not strict JSON is one E_SHAPE at ''."""
+    try:
+        with open(path, 'rb') as f:
+            rig = loads(f.read().decode('utf-8'))
+    except (ValueError, UnicodeDecodeError) as e:
+        return [dict(code='E_SHAPE', path='', msg='not JSON (%s)' % str(e)[:80])]
+    return validate(rig, schema, root, limits)
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser()
@@ -572,11 +787,9 @@ def main(argv=None):
     ap.add_argument('--limits', default=None)
     ap.add_argument('--no-limits', action='store_true')
     o = ap.parse_args(argv)
-    with open(o.rig) as f:
-        rig = json.load(f)
     root = None if o.no_files else (o.files or os.path.dirname(os.path.abspath(o.rig)))
     lim = None if o.no_limits else load_limits(o.limits or find_limits())
-    f = validate(rig, root=root, limits=lim)
+    f = validate_path(o.rig, root=root, limits=lim)
     print(json.dumps({'ok': not f, 'findings': f}))
     return 1 if f else 0
 

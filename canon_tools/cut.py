@@ -13,7 +13,7 @@ base exactly (float) or within the GPU's per-step rounding. D keeps C_D8 at alph
 soft edge. Where U's fitted share is under 0.1 and D is not the background, D takes p itself and U stays clear.
 
 Functions
-    split_labels(base, labels, names, bg)       -> {name: RGBA uint8 full frame}, stats
+    split_labels(base, labels, names, bg)       -> {name: RGBA uint8 full frame, or Crop with crop=True}, stats
     unmix_over_known(dressed, under, mask)      -> RGBA uint8 full frame (a garment over a known base), stats
     recomposite(layers, canvas)                 -> float and GPU composites
     gate(layers, canvas, ref)                   -> {float, gpu, ok}: max 1 level, 0 px off by 2+, both
@@ -29,6 +29,7 @@ Command line (the canon pass runs these where the art is; this branch has none):
 import argparse
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -37,26 +38,41 @@ from scipy import ndimage
 TOL = 0.5
 
 
+GROW = 31            # half the largest colour-field window (61) plus 1: a crop this much past what it serves
+STRIP = 512          # rows per strip when compositing a whole frame
+NAME_RE = r'^[a-z][A-Za-z0-9_]*$'
+
+
+class CutError(ValueError):
+    pass
+
+
 def _box(m, win):
-    return ndimage.uniform_filter(m.astype(np.float64), size=win, mode='constant') * win * win
+    return ndimage.uniform_filter(m.astype(np.float32), size=win, mode='constant') * np.float32(win * win)
 
 
-def colour_field(img, m, wins=(5, 11, 25, 61)):
+def colour_field(img, m, wins=(5, 11, 25, 61), fallback=None):
     """Mean colour of img over m around every pixel, at the smallest window that sees any of m (normalized box
-    filter, as split.py's colour_field). Pixels no window reaches get the global mean of m."""
+    filter, as split.py's colour_field). float32. Pixels no window reaches get `fallback` (default: the mean of
+    img over m). Call it on a crop: memory is O(crop)."""
     H, W = m.shape
-    out = np.zeros((H, W, 3))
+    out = np.zeros((H, W, 3), np.float32)
     have = np.zeros((H, W), bool)
     for win in wins:
         c = _box(m, win)
         fill = (~have) & (c > 0.5)
         if fill.any():
             for ch in range(3):
-                s = _box(np.where(m, img[..., ch], 0.0), win)
+                s = _box(np.where(m, img[..., ch], 0).astype(np.float32), win)
                 out[..., ch][fill] = s[fill] / c[fill]
+                del s
             have |= fill
-    if (~have).any() and m.any():
-        out[~have] = img[m].mean(0)
+        del c, fill
+    if (~have).any():
+        if fallback is None and m.any():
+            fallback = img[m].astype(np.float64).mean(0)
+        if fallback is not None:
+            out[~have] = fallback
     return out
 
 
@@ -81,8 +97,9 @@ def pick_upper(p, cd, cands):
     return best
 
 
-def solve_alpha(p, cd, fest, lower_takes=None):
+def solve_alpha(p, cd, fest, lower_takes=None, a_min=None):
     """Vectorised quantised alpha solve. p, cd, fest: (n, 3) float (cd already 8-bit values).
+    a_min: optional (n,) uint8 lower bound on the alpha step (unmix_over_known keeps a garment's own rim >= 1).
     Returns (a8 uint8 (n,), F8 uint8 (n, 3), lower_takes bool (n,)): where lower_takes, the lower part takes p and
     the upper is clear."""
     n = len(p)
@@ -95,8 +112,11 @@ def solve_alpha(p, cd, fest, lower_takes=None):
     a8 = np.zeros(n, np.uint8)
     f8 = np.zeros((n, 3), np.uint8)
     todo = ~lt
-    # a = 0 works where p already equals C_D
+    # a = 0 works where p already equals C_D (unless a floor says otherwise)
     z = todo & (np.abs(p - cd).max(1) <= TOL)
+    if a_min is not None:
+        z &= a_min == 0
+        k = np.maximum(k, a_min.astype(np.int32))
     todo &= ~z
     k = np.maximum(k, 1)
     for _ in range(256):
@@ -112,7 +132,8 @@ def solve_alpha(p, cd, fest, lower_takes=None):
         todo[good] = False
         k[idx[~ok]] += 1
         k = np.minimum(k, 255)
-    assert not todo.any(), 'alpha solve did not converge'
+    if todo.any():
+        raise CutError('alpha solve did not converge at %d px' % int(todo.sum()))
     return a8, f8, lt
 
 
@@ -121,104 +142,206 @@ def _zero_clear(a):
     return a
 
 
-def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30):
+# ------------------------------------------------------------------------------------------- cropped layers
+class Crop:
+    """A layer stored as its bounding crop: x0, y0 and an RGBA uint8 array, inside a frame of (W, H)."""
+    __slots__ = ('x0', 'y0', 'rgba', 'frame')
+
+    def __init__(self, x0, y0, rgba, frame):
+        self.x0, self.y0, self.rgba, self.frame = int(x0), int(y0), rgba, (int(frame[0]), int(frame[1]))
+
+    def full(self):
+        W, H = self.frame
+        out = np.zeros((H, W, 4), np.uint8)
+        h, w = self.rgba.shape[:2]
+        out[self.y0:self.y0 + h, self.x0:self.x0 + w] = self.rgba
+        return out
+
+
+def _rows(L, y0, y1, W):
+    """Rows y0..y1 of a layer (full array or Crop) as a (y1-y0, W, 4) uint8 array, or None if it has none there."""
+    if isinstance(L, Crop):
+        h, w = L.rgba.shape[:2]
+        a, b = max(y0, L.y0), min(y1, L.y0 + h)
+        if a >= b:
+            return None
+        out = np.zeros((y1 - y0, W, 4), np.uint8)
+        out[a - y0:b - y0, L.x0:L.x0 + w] = L.rgba[a - L.y0:b - L.y0]
+        return out
+    return L[y0:y1]
+
+
+def _shape(layers, canvas):
+    for L in layers:
+        if isinstance(L, Crop):
+            return L.frame[1], L.frame[0]
+        return L.shape[0], L.shape[1]
+    c = np.asarray(canvas)
+    return c.shape[0], c.shape[1]
+
+
+def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False):
     """Cut a hard label map into soft-edged layers that recomposite to base.
 
     base: (H, W, 3) uint8. labels: (H, W) int, -1 = background, else an index into names (names in z order, back to
     front). bg: the flat background colour (3 ints). ink_drop: how much darker than a part's fill counts as its
-    ink (outline), the second upper-colour candidate at an edge. Returns ({name: RGBA uint8 full frame}, stats)."""
-    P = base.astype(np.float64)
+    ink (outline), the second upper-colour candidate at an edge. Returns ({name: layer}, stats): a layer is a full-frame
+    RGBA uint8 array, or with crop=True a Crop (what a master-size cut should use).
+
+    Memory: colour fields are made one part at a time, float32, over the part's band pixels' bbox grown by GROW,
+    and only their values at those band pixels are kept; so the peak is O(frame int maps + band + the largest such
+    crop), not O(parts x frame)."""
     H, W = labels.shape
     bgc = np.array(bg, np.float64)
-    Z = labels.astype(np.int32)                      # z rank = index in names; -1 = bg
+    Z = labels.astype(np.int32, copy=False)          # z rank = index in names; -1 = bg
+    if Z.min() < -1 or Z.max() >= len(names):
+        raise CutError('labels must be -1 or an index into names')
     pad = np.pad(Z, 1, constant_values=-1)
-    padn = np.pad(Z, 1, constant_values=10 ** 6)
     zmax, zmin, lower = Z.copy(), Z.copy(), np.full((H, W), -2, np.int32)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             nb = pad[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
-            zmax = np.maximum(zmax, nb)
-            zmin = np.minimum(zmin, padn[1 + dy:1 + dy + H, 1 + dx:1 + dx + W])
-            lower = np.maximum(lower, np.where(nb < Z, nb, -2))
+            np.maximum(zmax, nb, out=zmax)
+            # outside the frame counts as nothing for zmin (as the old padn = 1e6)
+            nbn = nb.copy()
+            if dy == -1:
+                nbn[0, :] = 10 ** 6
+            if dy == 1:
+                nbn[-1, :] = 10 ** 6
+            if dx == -1:
+                nbn[:, 0] = 10 ** 6
+            if dx == 1:
+                nbn[:, -1] = 10 ** 6
+            np.minimum(zmin, nbn, out=zmin)
+            del nbn
+            np.maximum(lower, np.where(nb < Z, nb, -2), out=lower)
+    del pad
     band = zmax != zmin
+    del zmin
     U = np.where(Z < zmax, zmax, Z)
     D = np.where(Z < zmax, Z, lower)
+    del zmax, lower
     D[band & (D == -2)] = -1
-    # background pixels off the flat colour that touch no part: soft edge of the nearest part
     figure = Z >= 0
-    off_bg = (~figure) & (np.abs(P - bgc).max(2) > 1) & ~band
+    off_bg = (~figure) & (np.abs(base.astype(np.int16) - np.asarray(bg, np.int16)).max(2) > 1) & ~band
     stats = {}
-    if figure.any():
-        dist, (iy, ix) = ndimage.distance_transform_edt(~figure, return_indices=True)
-        near = Z[iy, ix]
-        ring = off_bg & (dist <= halo_dist)
-        band |= ring
-        U[ring] = near[ring]
-        D[ring] = -1
-        stats['far_off_bg_px'] = int((off_bg & (dist > halo_dist)).sum())
-    # pixels in the band whose upper is the background itself (U == -1) are plain background
-    band &= U >= 0
-    interior = figure & ~band
-    fields = {}
-    lines = {}
-    luma = P @ np.array([0.299, 0.587, 0.114])
-    for i, n in enumerate(names):
-        m = interior & (Z == i)
-        fields[i] = colour_field(P, m) if m.any() else None
-        if fields[i] is not None:
-            dark = (Z == i) & (luma < fields[i] @ np.array([0.299, 0.587, 0.114]) - ink_drop)
-            lines[i] = colour_field(P, dark) if dark.sum() >= 4 else None
+    if off_bg.any() and figure.any():
+        # background pixels off the flat colour that touch no part: soft edge of the nearest part (worked in the
+        # crop around them, so the distance map is not frame-sized)
+        oy, ox = np.nonzero(off_bg)
+        g = halo_dist + 2
+        y0, y1 = max(int(oy.min()) - g, 0), min(int(oy.max()) + 1 + g, H)
+        x0, x1 = max(int(ox.min()) - g, 0), min(int(ox.max()) + 1 + g, W)
+        fig_c = figure[y0:y1, x0:x1]
+        if fig_c.any():
+            dist, (iy, ix) = ndimage.distance_transform_edt(~fig_c, return_indices=True)
+            near = Z[y0:y1, x0:x1][iy, ix]
+            ob = off_bg[y0:y1, x0:x1]
+            ring = ob & (dist <= halo_dist)
+            band[y0:y1, x0:x1] |= ring
+            U[y0:y1, x0:x1][ring] = near[ring]
+            D[y0:y1, x0:x1][ring] = -1
+            stats['far_off_bg_px'] = int((ob & (dist > halo_dist)).sum()) + int(off_bg.sum() - ob.sum())
+            del dist, iy, ix, near, ring
         else:
-            lines[i] = None
-    layers = {n: np.zeros((H, W, 4), np.uint8) for n in names}
-    for i, n in enumerate(names):
-        m = interior & (Z == i)
-        layers[n][m, :3] = base[m]
-        layers[n][m, 3] = 255
+            stats['far_off_bg_px'] = int(off_bg.sum())
+    else:
+        stats['far_off_bg_px'] = int(off_bg.sum())
+    del off_bg
+    band &= U >= 0
     ys, xs = np.nonzero(band)
     u, d = U[ys, xs], D[ys, xs]
-    p = P[ys, xs]
-    cd = np.zeros((len(ys), 3))
-    fest = np.zeros((len(ys), 3))
-    fink = np.zeros((len(ys), 3))
+    del U, D
+    interior = figure & ~band
+    del figure, band
+    p = base[ys, xs].astype(np.float64)
+    n = len(ys)
+    cd = np.zeros((n, 3))
+    fest = np.zeros((n, 3))
+    fink = np.zeros((n, 3))
+    lw = np.array([0.299, 0.587, 0.114], np.float32)
+    objs = ndimage.find_objects(Z + 1, max_label=len(names))
+    peak_crop = 0
     for i in range(len(names)):
-        fi = fields[i]
         mu, md = u == i, d == i
-        if fi is not None:
-            fest[mu] = fi[ys[mu], xs[mu]]
-            fink[mu] = (lines[i] if lines[i] is not None else fi)[ys[mu], xs[mu]]
-            cd[md] = fi[ys[md], xs[md]]
-        else:
-            fest[mu] = p[mu]
-            fink[mu] = p[mu]
-            cd[md] = p[md]
+        need = mu | md
+        if not need.any():
+            continue
+        ny, nx = ys[need], xs[need]
+        y0, y1 = max(int(ny.min()) - GROW, 0), min(int(ny.max()) + 1 + GROW, H)
+        x0, x1 = max(int(nx.min()) - GROW, 0), min(int(nx.max()) + 1 + GROW, W)
+        peak_crop = max(peak_crop, (y1 - y0) * (x1 - x0))
+        sub = base[y0:y1, x0:x1].astype(np.float32)
+        mz = Z[y0:y1, x0:x1] == i
+        mi = interior[y0:y1, x0:x1] & mz
+        if not mi.any():
+            fest[mu], fink[mu], cd[md] = p[mu], p[mu], p[md]
+            continue
+        fb = None
+        if objs[i] is not None:
+            sl = objs[i]
+            whole = interior[sl] & (Z[sl] == i)
+            fb = base[sl][whole].astype(np.float64).mean(0)
+            del whole
+        field = colour_field(sub, mi, fallback=fb)
+        dark = mz & ((sub @ lw) < (field @ lw) - ink_drop)
+        line = colour_field(sub, dark, fallback=fb) if dark.sum() >= 4 else None
+        fy, fx = ys - y0, xs - x0
+        fest[mu] = field[fy[mu], fx[mu]]
+        fink[mu] = (line if line is not None else field)[fy[mu], fx[mu]]
+        cd[md] = field[fy[md], fx[md]]
+        del sub, mz, mi, field, dark, line, fy, fx
     cd[d == -1] = bgc
     cd = np.clip(np.round(cd), 0, 255)
     fest = pick_upper(p, cd, [fest, fink])
+    del fink
     a8, f8, lt = solve_alpha(p, cd, fest, lower_takes=(d >= 0))
-    for i, n in enumerate(names):
-        L = layers[n]
+    del fest
+    layers = {}
+    for i, nm in enumerate(names):
         mu = (u == i) & ~lt & (a8 > 0)
-        L[ys[mu], xs[mu], :3] = f8[mu]
-        L[ys[mu], xs[mu], 3] = a8[mu]
         md = d == i
+        boxes = []
+        if objs[i] is not None:
+            sl = objs[i]
+            boxes.append((sl[0].start, sl[0].stop, sl[1].start, sl[1].stop))
+        sel = mu | md
+        if sel.any():
+            boxes.append((int(ys[sel].min()), int(ys[sel].max()) + 1, int(xs[sel].min()), int(xs[sel].max()) + 1))
+        if not boxes:
+            L = np.zeros((1, 1, 4), np.uint8)
+            layers[nm] = Crop(0, 0, L, (W, H))
+            continue
+        y0, y1 = min(b[0] for b in boxes), max(b[1] for b in boxes)
+        x0, x1 = min(b[2] for b in boxes), max(b[3] for b in boxes)
+        L = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        m = interior[y0:y1, x0:x1] & (Z[y0:y1, x0:x1] == i)
+        L[m, :3] = base[y0:y1, x0:x1][m]
+        L[m, 3] = 255
+        del m
+        ly, lx = ys - y0, xs - x0
+        L[ly[mu], lx[mu], :3] = f8[mu]
+        L[ly[mu], lx[mu], 3] = a8[mu]
         keep = md & ~lt
-        L[ys[keep], xs[keep], :3] = cd[keep].astype(np.uint8)
-        L[ys[keep], xs[keep], 3] = 255
+        L[ly[keep], lx[keep], :3] = cd[keep].astype(np.uint8)
+        L[ly[keep], lx[keep], 3] = 255
         took = md & lt
-        L[ys[took], xs[took], :3] = base[ys[took], xs[took]]
-        L[ys[took], xs[took], 3] = 255
-    for n in names:
-        _zero_clear(layers[n])
-    stats.update(band_px=int(band.sum()), lower_takes_px=int(lt.sum()),
-                 soft_px=int(((a8 > 0) & (a8 < 255) & ~lt).sum()))
+        L[ly[took], lx[took], :3] = base[ys[took], xs[took]]
+        L[ly[took], lx[took], 3] = 255
+        _zero_clear(L)
+        layers[nm] = Crop(x0, y0, L, (W, H))
+    stats.update(band_px=int(n), lower_takes_px=int(lt.sum()),
+                 soft_px=int(((a8 > 0) & (a8 < 255) & ~lt).sum()), largest_field_crop_px=int(peak_crop))
+    if not crop:
+        layers = {k: v.full() for k, v in layers.items()}
     return layers, stats
 
 
 def unmix_over_known(dressed, under, mask, grow=2):
     """Alpha of one layer (a garment) over a known under-picture (the nude base). dressed, under: (H, W, 3) uint8;
     mask: (H, W) bool, the garment's hard label (where it is the top). Returns (RGBA uint8 full frame, stats); the
-    layer over `under` reproduces `dressed`."""
+    layer over `under` reproduces `dressed`. Inside the mask the alpha is at least 1/255 even where the garment's
+    colour equals the base's, so a garment's own rim never solves to holes."""
     P = dressed.astype(np.float64)
     B = under.astype(np.float64)
     st = ndimage.generate_binary_structure(2, 2)
@@ -232,7 +355,8 @@ def unmix_over_known(dressed, under, mask, grow=2):
     out[core, 3] = 255
     field = colour_field(P, inner if inner.any() else mask)
     ys, xs = np.nonzero(band)
-    a8, f8, _ = solve_alpha(P[ys, xs], B[ys, xs], field[ys, xs])
+    a_min = mask[ys, xs].astype(np.uint8)
+    a8, f8, _ = solve_alpha(P[ys, xs], B[ys, xs], field[ys, xs].astype(np.float64), a_min=a_min)
     out[ys, xs, :3] = f8
     out[ys, xs, 3] = a8
     _zero_clear(out)
@@ -240,34 +364,58 @@ def unmix_over_known(dressed, under, mask, grow=2):
     return out, dict(band_px=int(band.sum()), core_px=int(core.sum()), unexplained_px=int(unexplained.sum()))
 
 
+def _composite_strips(layers, canvas, ref=None):
+    """Float (rounded once) and GPU (rounded per step) composites, strip by strip. Yields (y0, y1, comp, gpu)."""
+    H, W = _shape(layers, canvas)
+    can = np.asarray(canvas)
+    for y0 in range(0, H, STRIP):
+        y1 = min(y0 + STRIP, H)
+        if can.ndim == 3:
+            base = can[y0:y1].astype(np.float64)
+        else:
+            base = np.broadcast_to(can.astype(np.float64), (y1 - y0, W, 3))
+        comp = base.copy()
+        gpu = np.round(base)
+        for L in layers:
+            r = _rows(L, y0, y1, W)
+            if r is None:
+                continue
+            a = r[..., 3:4].astype(np.float64) / 255.0
+            rgb = r[..., :3].astype(np.float64)
+            comp = comp * (1 - a) + rgb * a
+            gpu = np.round(rgb * a + gpu * (1 - a))
+        yield y0, y1, np.round(comp).astype(np.int32), gpu.astype(np.int32)
+
+
 def recomposite(layers, canvas):
-    """layers: list of RGBA uint8 full frame, back to front; canvas: (3,) bg colour or (H, W, 3) under-picture.
-    Returns (float composite rounded once, GPU composite rounded per step), both int32 (H, W, 3)."""
-    H, W = layers[0].shape[:2]
-    base = np.broadcast_to(np.asarray(canvas, np.float64), (H, W, 3))
-    comp = base.copy()
-    gpu = np.round(base.copy())
-    for L in layers:
-        a = L[..., 3:4].astype(np.float64) / 255.0
-        rgb = L[..., :3].astype(np.float64)
-        comp = comp * (1 - a) + rgb * a
-        gpu = np.round(rgb * a + gpu * (1 - a))
-    return np.round(comp).astype(np.int32), gpu.astype(np.int32)
+    """layers: list of RGBA uint8 full frame or Crop, back to front; canvas: (3,) bg colour or (H, W, 3)
+    under-picture. Returns (float composite rounded once, GPU composite rounded per step), both int32 (H, W, 3)."""
+    H, W = _shape(layers, canvas)
+    c = np.zeros((H, W, 3), np.int32)
+    g = np.zeros((H, W, 3), np.int32)
+    for y0, y1, comp, gpu in _composite_strips(layers, canvas):
+        c[y0:y1], g[y0:y1] = comp, gpu
+    return c, g
 
 
 def gate(layers, canvas, ref, max_level=1):
-    """The recomposite gate (fails closed): both composites within max_level of ref per channel, 0 px off by 2+."""
-    ref = np.asarray(ref).astype(np.int32)
-    res = {}
+    """The recomposite gate (fails closed): both composites within max_level of ref per channel, 0 px off by 2+.
+    Works strip by strip, so a master-size gate needs no frame-sized float arrays."""
+    acc = {k: dict(max_abs_diff=0, px_off_by_1=0, px_off_by_2_or_more=0) for k in ('float', 'gpu')}
+    for y0, y1, comp, gpu in _composite_strips(layers, canvas):
+        r = np.asarray(ref[y0:y1]).astype(np.int32)
+        for k, c in (('float', comp), ('gpu', gpu)):
+            dm = np.abs(c - r).max(2)
+            a = acc[k]
+            a['max_abs_diff'] = max(a['max_abs_diff'], int(dm.max()))
+            a['px_off_by_1'] += int((dm == 1).sum())
+            a['px_off_by_2_or_more'] += int((dm >= 2).sum())
     ok = True
-    for name, c in zip(('float', 'gpu'), recomposite(layers, canvas)):
-        dm = np.abs(c - ref).max(2)
-        r = dict(max_abs_diff=int(dm.max()), px_off_by_1=int((dm == 1).sum()), px_off_by_2_or_more=int((dm >= 2).sum()))
-        r['ok'] = r['max_abs_diff'] <= max_level and r['px_off_by_2_or_more'] == 0
-        ok &= r['ok']
-        res[name] = r
-    res['ok'] = bool(ok)
-    return res
+    for k in acc:
+        acc[k]['ok'] = acc[k]['max_abs_diff'] <= max_level and acc[k]['px_off_by_2_or_more'] == 0
+        ok &= acc[k]['ok']
+    acc['ok'] = bool(ok)
+    return acc
 
 
 def cover_above(layers, i):
@@ -388,10 +536,18 @@ def main(argv=None):
         labels = np.load(o.labels)
         with open(o.names) as f:
             names = json.load(f)
+        bad = [n for n in names if not isinstance(n, str) or not re.match(NAME_RE, n)]
+        if bad or len(set(names)) != len(names):
+            print(json.dumps(dict(error='part names must match %s and be unique' % NAME_RE, bad=bad[:10])))
+            return 2
         bg = [int(x) for x in o.bg.split(',')]
-        layers, st = split_labels(base, labels, names, bg)
+        layers, st = split_labels(base, labels, names, bg, crop=True)
+        out_root = os.path.realpath(o.out)
         for n in names:
-            _save_rgba(os.path.join(o.out, n + '.png'), layers[n])
+            dst = os.path.realpath(os.path.join(out_root, n + '.png'))
+            if os.path.dirname(dst) != out_root:
+                raise CutError('refusing to write outside --out: %s' % dst)
+            _save_rgba(dst, layers[n].full())
         res = dict(stats=st, gate=gate([layers[n] for n in names], bg, base))
         print(json.dumps(res))
         return 0 if res['gate']['ok'] else 1
@@ -405,6 +561,8 @@ def main(argv=None):
         res = dict(stats=st, gate=gate([L], under, dressed))
         print(json.dumps(res))
         return 0 if res['gate']['ok'] else 1
+    if bool(o.bg) == bool(o.under):
+        ap.error('gate needs exactly one of --bg and --under')
     ref = _load_rgb(o.ref)
     canvas = _load_rgb(o.under) if o.under else [int(x) for x in o.bg.split(',')]
     res = gate([_load_rgba(p) for p in o.layers], canvas, ref)
