@@ -19,3 +19,9 @@ What to do:
 - If neither is done by H12's end, remove the two names from hands/motor.py (and say so in HB/notes/H12.md).
 
 Why: map 1.6 lists settle among the motor's plans; two names nothing uses drift from the page that does the waiting.
+
+Status (H8, 10 Dec): the H8 side is done. `space/space.js` holds `SETTLE_STILL_MS = 300` and `SETTLE_MAX_MS = 1500`
+with a comment naming hands/motor.py's two names, and the look answer carries `settledMs`. The matching test is in
+too: `tests/unit/hands/space_static.test.mjs` ("the settle numbers are hands/motor.py's SETTLE_STILL_MS and
+SETTLE_MAX_MS") reads both files and fails if they differ, so the motor's two names are now used by that test and H12
+need not add another. H12 may still send them with each look if it wants one source.

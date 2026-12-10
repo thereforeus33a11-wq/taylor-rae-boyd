@@ -1,7 +1,11 @@
 """One mind at a time (A1). The lease says who holds his mind now: the visible page, or the runner (his life with the
 app closed). State is in data/mind.json, so a restart never reuses an epoch: every serve.py start bumps it (boot), and
 every grant bumps it again. Writes and brain calls carry X-Taylor-Mind: <epoch>; a wrong one gets the `lease` answer
-(423 for /api/chat, 409 for writes), never `stale` (that is the stale-tab answer, checked first in serve.py)."""
+(423 for /api/chat, 409 for writes), never `stale` (that is the stale-tab answer, checked first in serve.py).
+
+on_leave(fn): fn({'id', 'epoch', 'why'}) runs whenever a page stops holding him (a grant to the runner or to another
+page, its release, or its lease expiring), after the lease's lock is let go, so a callback may read the lease again."""
+import contextlib
 import hmac
 import os
 import secrets
@@ -58,6 +62,41 @@ class Lease:
         self.streams = {}
         self._sid = 0
         self.tokens = {}
+        self._leave_fns = []
+        self._left = []
+        self._depth = threading.local()
+
+    # --- who is told when a page lets go of him (hands slice 1: his own phone closes) ------------------------------------
+    def on_leave(self, fn):
+        if callable(fn) and fn not in self._leave_fns:
+            self._leave_fns.append(fn)
+
+    @contextlib.contextmanager
+    def _held(self):
+        """The lease's lock; the page-left callbacks queued inside run once this thread lets the outermost hold go."""
+        d = getattr(self._depth, 'n', 0)
+        with self.lock:
+            self._depth.n = d + 1
+            try:
+                yield
+            finally:
+                self._depth.n = d
+        if d == 0:
+            self._fire_left()
+
+    def _page_left(self, m, why):
+        if m.get('holder') == 'page':
+            self._left.append({'id': m.get('id'), 'epoch': m.get('epoch'), 'why': why})
+
+    def _fire_left(self):
+        with self.lock:
+            left, self._left = self._left, []
+        for info in left:
+            for fn in list(self._leave_fns):
+                try:
+                    fn(dict(info))
+                except Exception:       # one listener's failure never holds the lease or the others
+                    pass
 
     # --- state ------------------------------------------------------------------------------------------------
     def _path(self):
@@ -89,9 +128,10 @@ class Lease:
 
     def state(self):
         """The lease now (a holder whose last beat is over 15 s old has let go)."""
-        with self.lock:
+        with self._held():
             m = self._load()
             if m['holder'] and self.api.now_ms() - int(m['beatAt'] or 0) > EXPIRE_MS:
+                self._page_left(m, 'expired')
                 m['holder'], m['visible'], m['freeAt'] = None, False, self.api.now_ms()
                 self._save()
                 self.api.broadcast('mind', {'holder': None, 'epoch': m['epoch'], 'why': 'expired'})
@@ -199,6 +239,7 @@ class Lease:
     def _grant(self, kind, rid, visible):
         m = self._load()
         prev_kind = m.get('kind')
+        self._page_left(m, 'grant')
         away = bool(kind == 'page' and m.get('runnerRan'))
         now = self.api.now_ms()
         m.update({'holder': kind, 'kind': kind, 'id': rid, 'epoch': int(m['epoch']) + 1, 'beatAt': now, 'since': now,
@@ -226,7 +267,7 @@ class Lease:
         if kind == 'runner' and not self.token_ok('runner', token):
             return 403, {'error': 'the runner claims with its token'}
         rid = str(rid or '')[:80]
-        with self.lock:
+        with self._held():
             m = self.state()
             if m['holder'] is None:
                 return self._grant(kind, rid, visible)
@@ -250,7 +291,7 @@ class Lease:
             return 409, {'error': 'held', 'holder': m['holder']}
 
     def beat(self, epoch, visible=None):
-        with self.lock:
+        with self._held():
             m = self.state()
             if not isinstance(epoch, int) or isinstance(epoch, bool) or epoch != m['epoch'] or m.get('released'):
                 return 409, {'error': 'lease', 'lease': True, 'holder': m['holder']}
@@ -264,11 +305,13 @@ class Lease:
             return 200, {'epoch': m['epoch']}
 
     def release(self, epoch, handoff=None):
-        with self.lock:
+        with self._held():
             m = self.state()
             if not isinstance(epoch, int) or isinstance(epoch, bool) or epoch != m['epoch'] or m.get('released'):
                 return 409, {'error': 'lease', 'lease': True, 'holder': m['holder']}
             was = m['holder'] or m.get('kind')
+            if m.get('kind') == 'page':
+                self._left.append({'id': m.get('id'), 'epoch': m.get('epoch'), 'why': 'release'})
             m.update({'holder': None, 'visible': False, 'released': True, 'freeAt': self.api.now_ms()})
             self._save()
             if isinstance(handoff, dict):

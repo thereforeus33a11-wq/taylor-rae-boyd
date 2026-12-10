@@ -24,7 +24,8 @@ that lookup (the same rule as js/guards.js; a held one gets a 403 and a line in 
 Start-up order (restore first): arguments -> data folders -> one serve.py per data folder (data/serve.lock) -> the
 phone's time zone -> one-time migration of old data -> the one-time read of his records for the fixed line -> identity
 check -> prune expired events -> bind the port -> the lease's new epoch, the tokens and data/port -> the wake lock ->
-the optional notification-shade switches (WRIST) -> his closed life, senses and Permissions threads (alive/) -> serve.
+the optional notification-shade switches (WRIST) -> his closed life, senses and Permissions threads (alive/) -> his
+hands on his own phone (hands/) -> serve.
 
 Test-only knobs (environment): TAYLOR_TEST_NOW_OFFSET_MS shifts the server clock; TAYLOR_NOTIF_POLL_S,
 TAYLOR_SSE_PING_S and TAYLOR_TERMUX_TIMEOUT_S (max 6) shorten waits; TAYLOR_TEST_VENICE_URL points the brain at a
@@ -90,6 +91,11 @@ HER_SHAS = frozenset({'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d
                       'f40c3bc313d7a84df45e71c802e0979f11da6ac5d984bf77ecdc0fa6c1f1d1da'})
 # D16: one era's records, set aside (moved, never deleted) when a new self is accepted over it
 SET_ASIDE_FILES = ('autobiography.jsonl', 'project.jsonl', 'diary.jsonl', 'events.jsonl')
+# (hands slice 1) his hands' work moves with its era too: the record and his page history, and every file of his style
+# and his add-ons (folder moves, file by file, so put_back brings each back by its checksum). data/owner/ and data/phone/
+# are the owner's, never an era's: they never move
+SET_ASIDE_HANDS_FILES = ('hands/record.jsonl', 'screen_history.jsonl')
+SET_ASIDE_DIRS = ('style', 'addons')
 # (rhythms are not carried: the household's hours belong to the era that saw them; clock is the phone's own, not an era's)
 SELF_KEEP = ('version', 'identity', 'setup', 'manifest', 'budget', 'migrated', 'setAside', 'clock')
 # his want, in his own hand (self.human): step kinds and caps. Only the page writes it, through the backing check in
@@ -108,8 +114,21 @@ HELD_FACT = re.compile(r"\btaylor\b|\b(?:i|me|my|mine|myself)\b|\b(?:she|herself
 # page writes and brain calls that must come from a page running the identity on record (the stale-tab fence)
 FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people',
           '/api/appearance', '/api/glance')
+# (hands slice 1) every POST under these is fenced too, stale tab and lease both, matched by path segment
+# (/api/stylex is not under /api/style); Stop his screen and the owner's own routes work from any tab (FIXED 2) and
+# skip both fences. js/store.js and tests/e2e/lib/harness.mjs carry the same three lists (tests/unit/hands/test_mount.py)
+FENCED_PREFIXES = ('/api/screen', '/api/style', '/api/addons', '/api/phoneset', '/api/meter')
+FENCE_EXEMPT = ('/api/screen/close', '/api/style/owner', '/api/addons/owner', '/api/phoneset/owner')
+
+
+def fence_prefixed(path):
+    """A POST path under one of FENCED_PREFIXES (by segment) and not exempt."""
+    return path not in FENCE_EXEMPT and any(path == p or path.startswith(p + '/') for p in FENCED_PREFIXES)
+
+
 # the build-version fence (js/config.js BUILD_ID, the same string): a tab still running the code from before an update
-# gets the same reload answer as a stale identity, so a code-only change never has an old page writing the old shapes
+# gets the same reload answer as a stale identity, so a code-only change never has an old page writing the old shapes.
+# It turns to 'hands1-a' in the same step as js/config.js (H2), never alone (tests/unit/hands/test_mount.py)
 BUILD_ID = 'alive3-a'
 MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'FIT CHECK', 'CONTINUOUS MIC', 'SUMMONED ONLY',
                  'HELD', 'LIGHT AND NEAR', 'POWER', 'PLACE', 'APP LAUNCHING',
@@ -1218,9 +1237,33 @@ def set_house(patch, by='owner', confirm=None, owner=False):
             wake_lock(new)
         if ALIVE is not None:
             ALIVE.perms.cache = None
+    _house_changed(old, new)
     broadcast('house', {'house': new})
     WRIST.update(new)
     return new
+
+
+def _house_changed(old, new):
+    """(hands slice 1, FIXED 2) Every way the owner changes the house (set_house, so the Wrist's buttons too; setup;
+    papers_restore) ends here, after the house is saved and before the answer: his hands hear it in the same request
+    (HANDS.house_changed closes a session, its write tokens, on a pause or a switch off). Hands going off or his mind
+    being paused also puts out the torch he lit and stops his voice out of the speaker, if he spoke in the last two
+    minutes; the owner's own torch and music are never touched."""
+    so = (old or {}).get('switches') or {}
+    sn = (new or {}).get('switches') or {}
+    stop = (so.get('hands') == 'on' and sn.get('hands') != 'on') or (so.get('mind') != 'paused' and sn.get('mind') == 'paused')
+    if stop and ALIVE is not None:
+        for fn in (ALIVE.phonehands.torch_off_if_lit, ALIVE.phonehands.media_stop_if_spoke):
+            try:
+                fn()
+            except Exception as e:      # the switch itself is saved and every route reads it; this only tidies
+                print('house change: %s' % type(e).__name__, file=sys.stderr, flush=True)
+    h = globals().get('HANDS')
+    if h is not None:
+        try:
+            h.house_changed(old, new)
+        except Exception as e:
+            print('hands house change: %s' % type(e).__name__, file=sys.stderr, flush=True)
 
 
 WAKE = {'ran': None}
@@ -1720,11 +1763,13 @@ def set_aside_era(s, from_sha, to_sha, era=None):
             shas = {from_sha}
         shas = sorted(x for x in shas if isinstance(x, str) and re.fullmatch(r'[0-9a-f]{64}', x) and x != to_sha)
         todo = [(fn, dp(fn)) for fn in SET_ASIDE_FILES] + \
-            [('identity/' + x + '.txt', dp('identity', x + '.txt')) for x in shas]
+            [('identity/' + x + '.txt', dp('identity', x + '.txt')) for x in shas] + \
+            [(fn, dp(*fn.split('/'))) for fn in SET_ASIDE_HANDS_FILES] + _aside_dir_files(folder)
         done = {mv.get('name') for mv in man['moved']}
         os.makedirs(os.path.join(folder, 'identity'), exist_ok=True)
         for relname, src in todo:
             dst = os.path.join(folder, *relname.split('/'))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
             if os.path.isfile(src):
                 if os.path.exists(dst):     # resumed with a newer file of the same name: keep both
                     k = 2
@@ -1743,6 +1788,8 @@ def set_aside_era(s, from_sha, to_sha, era=None):
                 done.add(relname)
                 save_man()
         STATE['events_next_expiry'] = None
+        for r in SET_ASIDE_DIRS:
+            _hands_clear(r)         # the emptied folders (every file in them moved above)
         # 4. the new era's records: what is about the owner stays, the rest starts over
         old_mem = read_json(os.path.join(folder, 'memory.json'))
         old_mem = old_mem if isinstance(old_mem, dict) else {}
@@ -1795,6 +1842,24 @@ def set_aside_era(s, from_sha, to_sha, era=None):
         man['doneAt'] = iso()
         save_man()
         return entry
+
+
+def _aside_dir_files(folder):
+    """(relname, src) for every file of his style and add-ons, both still in data/ and already in the era's folder (a
+    move resumed after a crash: the folder's copy counts as done)."""
+    out, seen = [], set()
+    for r in SET_ASIDE_DIRS:
+        for rel, full in _hands_files(r):
+            seen.add(rel)
+            out.append((rel, full))
+        base = os.path.join(folder, r)
+        for d, dirs, files in os.walk(base, followlinks=False):
+            for fn in sorted(files):
+                rel = r + '/' + os.path.relpath(os.path.join(d, fn), base).replace(os.sep, '/')
+                if rel not in seen:
+                    seen.add(rel)
+                    out.append((rel, os.path.join(CFG.data, *rel.split('/'))))
+    return out
 
 
 def _aside_path(arg):
@@ -2028,6 +2093,7 @@ def setup(body, owner=False):
         return 400, {'error': 'Safety is set in Settings, not in setup: it starts on'}
     with LOCK:
         house = load_house()
+        before = house
         if isinstance(body.get('house'), dict):
             try:
                 patched = apply_house_patch(house, body['house'])
@@ -2045,6 +2111,7 @@ def setup(body, owner=False):
             s['manifest'] = clean_manifest(body['manifest'])
         save_self(s)
     diary({'kind': 'house', 'by': 'owner', 'changed': ['setup'], 'grants': grants, 'owner': bool(owner)})
+    _house_changed(before, house)
     broadcast('house', {'house': house})
     WRIST.update(house)
     return 200, boot_body()
@@ -2421,8 +2488,119 @@ def papers_bundle():
                          'history': rec.get('history') or [], 'text': text, **({'bytesB64': raw} if raw else {})},
             'self': self_part, 'autobiography': ab_entries(), 'project': project_entries(),
             'memory': mem if isinstance(mem, dict) else fresh_memory(), 'house': load_house(),
-            'guardTerms': load_guard_terms(), 'people': load_people(),
+            'guardTerms': load_guard_terms(), 'people': load_people(), 'hands': hands_papers(),
             'note': "Taylor's papers: his identity checksum and records. Keep them somewhere safe."}
+
+
+# (hands slice 1) what his hands made goes into his papers: his style (data/style/: current, versions, shelf recipes),
+# his add-ons (data/addons/) and the history of his own pages (data/screen_history.jsonl). Text files only (slice 1
+# keeps no pictures of his). Never data/owner/ (the pairing), data/phone/ (the owner's originals) or the hands record.
+PAPERS_HANDS_DIRS = ('style', 'addons')
+PAPERS_HANDS_FILES = ('screen_history.jsonl',)
+PAPERS_HANDS_MAX = 16 * 1024 * 1024
+_PAPERS_HANDS_NAME = re.compile(r'^(?:style|addons)(?:/[A-Za-z0-9][A-Za-z0-9._-]{0,119}){1,6}$|^screen_history\.jsonl$')
+
+
+def _hands_files(root):
+    """[(rel, path)] for every regular file under data/<root> (no links, no dot names, no temp files), sorted."""
+    base = dp(root)
+    out = []
+    if not os.path.isdir(base) or os.path.islink(base):
+        return out
+    for d, dirs, files in os.walk(base, followlinks=False):
+        dirs[:] = sorted(x for x in dirs if not x.startswith('.') and not os.path.islink(os.path.join(d, x)))
+        for fn in sorted(files):
+            full = os.path.join(d, fn)
+            if fn.startswith('.') or fn.endswith('.tmp') or os.path.islink(full) or not os.path.isfile(full):
+                continue
+            rel = root + '/' + os.path.relpath(full, base).replace(os.sep, '/')
+            if _PAPERS_HANDS_NAME.match(rel):
+                out.append((rel, full))
+    return out
+
+
+def hands_papers():
+    """{roots, files: {rel: text}, skipped}: the hands part of his papers."""
+    files, skipped, total = {}, 0, 0
+    todo = [x for r in PAPERS_HANDS_DIRS for x in _hands_files(r)] + \
+        [(f, dp(f)) for f in PAPERS_HANDS_FILES if os.path.isfile(dp(f)) and not os.path.islink(dp(f))]
+    for rel, full in todo:
+        try:
+            with open(full, 'rb') as f:
+                b = f.read()
+            text = b.decode('utf-8')
+        except (OSError, UnicodeDecodeError):
+            skipped += 1
+            continue
+        if total + len(b) > PAPERS_HANDS_MAX:
+            skipped += 1
+            continue
+        total += len(b)
+        files[rel] = text
+    return {'roots': list(PAPERS_HANDS_DIRS + PAPERS_HANDS_FILES), 'files': files, 'skipped': skipped}
+
+
+def _hands_clear(root):
+    """Removes data/<root>'s files (and then its empty folders), by explicit paths; never follows a link."""
+    if root in PAPERS_HANDS_FILES:
+        remove_file(dp(root))
+        return
+    for _, full in _hands_files(root):
+        remove_file(full)
+    base = dp(root)
+    for d, dirs, files in sorted(os.walk(base, topdown=False, followlinks=False), key=lambda x: -len(x[0])):
+        if os.path.islink(d):
+            continue
+        try:
+            os.rmdir(d)
+        except OSError:
+            pass
+
+
+def hands_restore(part):
+    """Puts back what the papers carried of his hands' work, root by root (a root the papers list is replaced; one
+    they don't list stays as it is). The fixed line reads it first: a line, a string or a file that crosses it is left
+    out. Returns {files, dropped} or None when the papers carry no hands part."""
+    if not isinstance(part, dict) or not isinstance(part.get('files'), dict):
+        return None
+    roots = [r for r in (part.get('roots') or []) if r in PAPERS_HANDS_DIRS + PAPERS_HANDS_FILES]
+    keep, dropped = {}, 0
+    for rel, text in part['files'].items():
+        if not isinstance(rel, str) or not isinstance(text, str) or not _PAPERS_HANDS_NAME.match(rel) or \
+                any(seg in ('.', '..') for seg in rel.split('/')):
+            dropped += 1
+            continue
+        root = rel.split('/', 1)[0]
+        if root not in roots:
+            continue
+        if rel.endswith('.jsonl'):
+            lines = text.split('\n')
+            ok = [x for x in lines if not kid_hit(x)]
+            dropped += len(lines) - len(ok)
+            text = '\n'.join(ok)
+        elif rel.endswith('.json'):
+            try:
+                obj, k = kid_scrub(json.loads(text))
+            except ValueError:
+                if kid_hit(text):
+                    dropped += 1
+                    continue
+            else:
+                dropped += k
+                if k:
+                    text = json.dumps(obj, ensure_ascii=False)
+        elif kid_hit(text):
+            dropped += 1
+            continue
+        keep[rel] = text
+    with LOCK:
+        for r in roots:
+            _hands_clear(r)
+        for rel, text in keep.items():
+            full = os.path.join(CFG.data, *rel.split('/'))
+            os.makedirs(os.path.dirname(full), exist_ok=True)
+            write_bytes(full, text.encode('utf-8'))
+    return {'files': len(keep), 'dropped': dropped}
 
 
 def _union(old, new, prefix):
@@ -2535,6 +2713,7 @@ def papers_restore(body):
             add_guard_terms(gt.get('names') if isinstance(gt.get('names'), list) else [],
                             gt.get('facts') if isinstance(gt.get('facts'), list) else [], 'papers restore')
         bh = bundle.get('house') if isinstance(bundle.get('house'), dict) else {}
+        before = load_house()
         house = apply_house_patch(default_house(), bh, strict=False)
         # papers bring his records back, not the owner's choice: Free will comes back off, and if the papers had it
         # on he's told that what he wrote then doesn't hold now
@@ -2559,7 +2738,11 @@ def papers_restore(body):
         house['senses']['notifications'] = 'on' if house['notifications'].get('enabled') else 'off'
         house['updatedAt'] = now_ms()
         save_house(house)
-    diary({'kind': 'restore', 'by': 'owner', 'entries': len(ab), 'sha256': bsha})
+        # (hands slice 1) his style, add-ons and page history, as the papers had them (papers from before carry none:
+        # what is here stays)
+        hands_back = hands_restore(bundle.get('hands'))
+    diary({'kind': 'restore', 'by': 'owner', 'entries': len(ab), 'sha256': bsha, **({'hands': hands_back} if hands_back else {})})
+    _house_changed(before, house)
     broadcast('house', {'house': house})
     WRIST.update(house)
     return 200, {'ok': True, 'identity': {'status': identity_state()['status']}, 'entries': len(ab), 'safety': 'on'}
@@ -2591,11 +2774,18 @@ def forget(scope, rid=None):
         remove_file(dp('diary.jsonl'))
         remove_file(dp('events.jsonl'))
         STATE['events_next_expiry'] = None
+        # (hands slice 1) the record of what his hands did on his own phone is a memory: both scopes clear it
+        remove_file(dp('hands', 'record.jsonl'))
         s = self_or_default()
         s['rhythms'] = fresh_rhythms()
         if scope == 'all':
             remove_file(dp('autobiography.jsonl'))
             remove_file(dp('project.jsonl'))
+            # Forget everything clears memories only (DECISIONS CO): the history of his own pages goes with them, but
+            # what he made stays, his style and his add-ons in data/style/ and data/addons/, for the same reason as
+            # his clothes below: it is his, not a memory ("Reset his room" is the owner's own button for his style).
+            # The owner's pairing (data/owner/), the phone's saved originals (data/phone/) and the house stay too.
+            remove_file(dp('screen_history.jsonl'))
             arch = dp('archive')
             if os.path.isdir(arch):
                 for name in os.listdir(arch):
@@ -3658,11 +3848,20 @@ def background():
 
 # --- HTTP --------------------------------------------------------------------------------------------------------
 
+def static_path(path):
+    """A request path as the static server reads it: unquoted, query dropped, normalised, lower case."""
+    p = urllib.parse.unquote(str(path or '').split('?', 1)[0].split('#', 1)[0])
+    return posixpath.normpath('/' + p.lstrip('/')).lower()
+
+
 def blocked_static(path):
     p = posixpath.normpath('/' + urllib.parse.unquote(path).lstrip('/'))
     low = p.lower()
     parts = [x for x in low.strip('/').split('/') if x]
     if parts and parts[0] in ('data', 'persona', 'runner', 'boot', 'tools', 'hands'):
+        return True
+    # (hands slice 1) the sandbox engine's source maps are never served
+    if parts[:2] == ['vendor', 'quickjs'] and low.endswith('.map'):
         return True
     if any(x.startswith('.') for x in parts) or '__pycache__' in parts:
         return True
@@ -3673,6 +3872,79 @@ def blocked_static(path):
         if not rel.startswith('..') and rel != '.' and (low == '/' + rel or low.startswith('/' + rel + '/')):
             return True
     return False
+
+
+# (hands slice 1) headers by path. His own pages (/space/) and the add-on host (/addon/host.html) run under a CSP sandbox:
+# an opaque origin, so _local_only refuses every /api call from them (Origin null), no network, no forms, and Trusted
+# Types with no policy, so no string ever becomes markup or code there. An opaque-origin frame fetches its fonts and
+# module scripts in CORS mode, so those folders (and only those) are readable cross-origin. The app page itself gets its
+# policy report-only for now (reports to /api/csp-report); H24 enforces it once the walls show no reports.
+SPACE_CSP = ("sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
+             "font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; "
+             "require-trusted-types-for 'script'; trusted-types 'none'")
+ADDON_CSP = ("sandbox allow-scripts; default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; "
+             "img-src data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'")
+ADDON_PERMISSIONS = 'camera=(), microphone=(), geolocation=(), usb=(), serial=(), payment=()'
+# the app page: script-src carries 'wasm-unsafe-eval' (js/eyes.js runs MediaPipe's wasm on the main thread) and
+# worker-src blob: (the voice and ears engines may start blob: workers of their own)
+APP_CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; "
+           "img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; frame-src 'self'; object-src 'none'; "
+           "base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; "
+           "trusted-types 'none'; report-uri /api/csp-report")
+CROSS_READ = ('/space/', '/addon/', '/vendor/quickjs/', '/vendor/fonts/')
+
+
+def path_headers(path):
+    """[(header, value)] a response to this request path carries on top of the house's own (COOP, COEP, no-store)."""
+    p = static_path(path)
+    out = []
+    if p == '/' or p == '/index.html':
+        out.append(('Content-Security-Policy-Report-Only', APP_CSP))
+    elif p.startswith('/space/') and p.endswith('.html'):
+        out.append(('Content-Security-Policy', SPACE_CSP))
+    elif p == '/addon/host.html':
+        out.append(('Content-Security-Policy', ADDON_CSP))
+        out.append(('Permissions-Policy', ADDON_PERMISSIONS))
+    if p.startswith(CROSS_READ):
+        out.append(('Cross-Origin-Resource-Policy', 'cross-origin'))
+        out.append(('Access-Control-Allow-Origin', '*'))
+    return out
+
+
+CSP_SEEN = {'n': 0, 'last': {}, 'lock': threading.Lock()}
+CSP_NOTE_MS = 10 * 60_000
+
+
+def csp_report(body):
+    """(hands slice 1) A report from the app page's report-only policy (POST /api/csp-report, from the browser itself:
+    local, never fenced). Counted, and one diary line per directive at most every 10 minutes (kind 'csp': the directive,
+    what was blocked as a kind or an origin, how many since the last line). Never a page's words or a full address."""
+    try:
+        obj = json.loads(body.decode('utf-8')) if body else {}
+    except ValueError:
+        return 400, {'error': 'bad json'}
+    rep = obj.get('csp-report') if isinstance(obj, dict) else None
+    if not isinstance(rep, dict):
+        return 400, {'error': 'not a report'}
+    directive = re.sub(r'[^a-z-]', '', str(rep.get('effective-directive') or rep.get('violated-directive') or '').split(' ')[0].lower())[:40]
+    blocked = str(rep.get('blocked-uri') or '')
+    try:
+        u = urllib.parse.urlparse(blocked)
+        blocked = '%s://%s' % (u.scheme, u.netloc) if u.scheme in ('http', 'https') and u.netloc else (u.scheme or blocked)
+    except ValueError:
+        blocked = ''
+    blocked = re.sub(r'[^A-Za-z0-9:/._-]', '', blocked)[:60]
+    now = now_ms()
+    with CSP_SEEN['lock']:
+        CSP_SEEN['n'] += 1
+        last = CSP_SEEN['last'].get(directive)
+        if last and now - last['at'] < CSP_NOTE_MS:
+            last['since'] += 1
+            return 204, None
+        since = last['since'] if last else 0
+        CSP_SEEN['last'][directive] = {'at': now, 'since': 0}
+    diary({'kind': 'csp', 'at': now, 'directive': directive or 'unknown', 'blocked': blocked, 'more': since})
+    return 204, None
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -3692,6 +3964,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         # cross-origin isolation lets his on-phone voice use several CPU cores
         self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
         self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+        for k, v in path_headers(getattr(self, 'path', '') or ''):
+            self.send_header(k, v)
         super().end_headers()
 
     def list_directory(self, path):
@@ -3762,6 +4036,75 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def _refuse_foreign(self):
         return self._json(403, {'error': 'only his own page on this phone can do that'})
+
+    # --- the one route lookup and the one gate (alive/ and hands/ alike; alive/__init__.py lists the opts) -----------
+    def _route(self, method, path):
+        r = ALIVE.route(method, path) if ALIVE is not None else None
+        if r is None and HANDS is not None:
+            r = HANDS.route(method, path)
+        return r
+
+    def _page_mind(self, lease):
+        """The request comes from the page in front: its epoch is the lease's, a page holds him, and it is visible."""
+        m = lease.state()
+        e = lease.epoch_of(self.headers)
+        return e is not None and e == m['epoch'] and m.get('kind') == 'page' and m.get('holder') == 'page' and \
+            bool(m.get('visible')) and not m.get('released')
+
+    def _gate(self, route, path):
+        """pair -> switches -> awake -> pageMind, for a route (after the local check, the size and both fences).
+        None to go on, else (code, body)."""
+        o = route[1]
+        if o.get('pair') and not owner_ok(self):
+            return 403, {'error': 'pair'}
+        sws = o.get('switches') or ()
+        if sws or o.get('awake') or o.get('safetyOff'):
+            house = load_house()
+            sw = house.get('switches') or {}
+            for k in sws:
+                if sw.get(k) != 'on':
+                    return 423, {'error': 'off', 'switch': k}
+            if o.get('awake'):
+                if sw.get('mind') == 'paused':
+                    return 423, {'error': 'paused'}
+                ks = kid_state()
+                if ks:
+                    return 451, {'error': 'stepped away', 'kid': True, 'until': ks['until']}
+        if o.get('pageMind') and not (ALIVE is not None and self._page_mind(ALIVE.lease)):
+            if path == '/api/screen/open':
+                return 200, {'refused': True, 'fact': {'key': 'cant_start', 'fills': {'why': 'background'}}}
+            return ALIVE.lease.answer(path) if ALIVE is not None else (409, {'error': 'lease', 'lease': True})
+        return None
+
+    def _gate_after(self, route, path, arg):
+        """writeToken -> safetyOff, once the body is in hand (the token rides in it). None to go on, else (code, body)."""
+        o = route[1]
+        if o.get('writeToken'):
+            take = getattr(getattr(HANDS, 'screen', None), 'take_token', None)
+            if take is None or not take(path, arg, self.headers):
+                return 403, {'error': 'token'}
+        if o.get('safetyOff') and safety_on(load_house(), o['safetyOff']):
+            return 423, {'error': 'safety', 'item': o['safetyOff']}
+        return None
+
+    def _call(self, route, path, body):
+        """A POST route past the fences: the gate, then the call with the bytes (raw) or the parsed object."""
+        ans = self._gate(route, path)
+        if ans:
+            return self._json(*ans)
+        if route[1].get('raw'):
+            arg = body
+        else:
+            try:
+                arg = json.loads(body.decode('utf-8')) if body else {}
+            except ValueError:
+                return self._json(400, {'error': 'bad json'})
+            if not isinstance(arg, dict):
+                return self._json(400, {'error': 'expected an object'})
+        ans = self._gate_after(route, path, arg)
+        if ans:
+            return self._json(*ans)
+        return self._alive(route, arg)
 
     def _alive(self, route, arg):
         fn, _ = route
@@ -3839,10 +4182,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       'summary': (e.get('data') or {}).get('summary'), 'expires': e.get('expires')}
                      for e in get_events(since, 'phone.notification')]
             return self._json(200, {'items': items, 'enabled': True})
-        if path == '/api/pair':
-            return self._alive((PAIR.get, {}), q)
-        r = ALIVE.route('GET', path) if ALIVE is not None else None
+        r = self._route('GET', path)
         if r:
+            if r[1].get('pair') and not owner_ok(self):
+                return self._json(403, {'error': 'pair'})
             return self._alive(r, q)
         if path.startswith('/api/'):
             return self._json(404, {'error': 'unknown route'})
@@ -3893,12 +4236,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not self._local_only():
             return self._refuse_foreign()
         clock_tick()
+        route = self._route('POST', path)
+        # a route's own size limit, from Content-Length before anything is read
+        cap = route[1].get('max') if route else None
+        if isinstance(cap, int) and not isinstance(cap, bool) and cap > 0:
+            try:
+                n = int(self.headers.get('Content-Length') or 0)
+            except ValueError:
+                n = cap + 1
+            if n > cap:
+                return self._json(413, {'error': 'too big'})
         body = self._body()
         if body is None:
             return self._json(413, {'error': 'too big'})
         # the stale-tab fence: a page still running an identity that is no longer on record (a tab opened before an
-        # update) can't chat or write over his records. First setup (nothing on record yet) passes.
-        if path in FENCED:
+        # update) can't chat or write over his records. First setup (nothing on record yet) passes. (hands slice 1)
+        # Every POST under FENCED_PREFIXES too, but never Stop his screen or the owner's own routes (FENCE_EXEMPT).
+        prefixed = fence_prefixed(path)
+        if path in FENCED or prefixed:
             rsha = ((load_self() or {}).get('identity') or {}).get('sha256')
             if rsha and (self.headers.get('X-Taylor-Identity') or '').strip() != rsha:
                 return self._json(423 if path == '/api/chat' else 409,
@@ -3908,13 +4263,21 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                                   {'error': 'stale page: the app was updated since this page loaded; reload', 'stale': True})
         # (A1) one mind at a time: a write or a brain call from an epoch that isn't the lease's gets the `lease` answer
         # (review, M7: never `stale`; that one is above and is checked first)
-        route = ALIVE.route('POST', path) if ALIVE is not None else None
-        if ALIVE is not None and (path in FENCED or path == '/api/fetch' or (route and route[1].get('fenced'))):
+        if ALIVE is not None and path not in FENCE_EXEMPT and \
+                (path in FENCED or path == '/api/fetch' or prefixed or (route and route[1].get('fenced'))):
             ans = ALIVE.lease.check(self.headers, path)
             if ans:
                 return self._json(*ans)
-        if route and route[1].get('raw'):
-            return self._alive(route, body)
+        if route:
+            return self._call(route, path, body)
+        if path == '/api/csp-report':
+            code, out = csp_report(body)
+            if out is None:
+                self.send_response(code)
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
+            return self._json(code, out)
         if path in PROXY_PATHS:
             return self._proxy(path, body)
         if path == '/api/fetch':
@@ -3963,10 +4326,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(200, {'ok': True, 'rev': rev})
         if not isinstance(obj, dict):
             return self._json(400, {'error': 'expected an object'})
-        if route:
-            return self._alive(route, obj)
-        if path == '/api/pair':
-            return self._alive((PAIR.post, {}), obj)
         if path == '/api/settings':
             return self._json(*settings_post(obj))
         if path == '/api/glance':
@@ -4277,16 +4636,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 charset = r.headers.get_content_charset() or 'utf-8'
         except Exception as e:
             return self._json(502, {'error': str(e)[:200]})
-        text = raw.decode(charset, 'replace')
-        title = ''
-        if 'html' in ctype or '<html' in text[:2000].lower():
-            m = re.search(r'<title[^>]*>(.*?)</title>', text, re.S | re.I)
-            title = html.unescape(m.group(1).strip()) if m else ''
-            text = re.sub(r'(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>', ' ', text)
-            text = re.sub(r'(?i)<br\s*/?>|</(p|div|li|h[1-6]|tr)>', '\n', text)
-            text = html.unescape(re.sub(r'<[^>]+>', ' ', text))
-        text = re.sub(r'[ \t\r\f\v]+', ' ', text)
-        text = re.sub(r'\n\s*\n+', '\n', text).strip()
+        title, text = page_text(raw, ctype, charset)
         if kid_hit('%s\n%s' % (title, text[:12000])):
             # a page that crosses the fixed line: dropped, that page never read again (the rest of the site stays
             # open), and he steps away
@@ -5144,7 +5494,15 @@ def kid_strings(v, depth=0):
 # (data/kid_blocked.json). A search result that crosses it is only dropped: the search goes through his brain's host,
 # which is never blocked.
 KID_WHERE = ('heard', 'typed', 'think', 'say', 'do', 'page', 'condense', 'summary', 'chat', 'query', 'reply', 'speech',
-             'events', 'log', 'notification', 'results', 'away', 'glance', 'notify', 'hand', 'phone')
+             'events', 'log', 'notification', 'results', 'away', 'glance', 'notify', 'hand', 'phone', 'screen', 'addon')
+# what else ends at once when he steps away (hands slice 1: his own phone's session closes, reason 'kidguard'):
+# fn(where, until), each called after the stop is written, outside the lock
+KID_HOOKS = []
+
+
+def kid_on_stop(fn):
+    if callable(fn) and fn not in KID_HOOKS:
+        KID_HOOKS.append(fn)
 
 
 def kid_state(now=None):
@@ -5167,6 +5525,11 @@ def kid_stop(where, now=None):
     diary({'kind': 'kid_block', 'where': where, 'at': now})
     broadcast('kid', {'until': until})
     _kid_forget_shown()
+    for fn in list(KID_HOOKS):
+        try:
+            fn(where, until)
+        except Exception as e:      # the stop itself already holds (kid.json); a hook only ends what it holds
+            print('kid hook failed: %s' % type(e).__name__, file=sys.stderr, flush=True)
     return until
 
 
@@ -5221,6 +5584,30 @@ def kid_block_url(url):
         if key not in items:
             items.append(key)
             write_json(dp('kid_blocked.json'), items[-2000:])
+
+
+def kid_host_blocked(host):
+    """(hands slice 1, DECISIONS CO) A site an add-on fetch found across the line: the host and everything under it,
+    in data/kid_blocked_hosts.json, never trimmed. read: and show keep the per-page rule (kid_blocked)."""
+    h = kid_host(host)
+    if not h:
+        return False
+    items = read_json(dp('kid_blocked_hosts.json'))
+    items = set(x for x in items if isinstance(x, str)) if isinstance(items, list) else set()
+    parts = h.split('.')
+    return any('.'.join(parts[i:]) in items for i in range(len(parts) - 1)) or h in items
+
+
+def kid_block_host(host):
+    h = kid_host(host)
+    if not h:
+        return
+    with LOCK:
+        items = read_json(dp('kid_blocked_hosts.json'))
+        items = [x for x in items if isinstance(x, str)] if isinstance(items, list) else []
+        if h not in items:
+            items.append(h)
+            write_json(dp('kid_blocked_hosts.json'), items)
 
 
 def kid_scrub(v, seen=frozenset(), depth=0):
@@ -5407,6 +5794,80 @@ def search_text(req):
     return ''
 
 
+def page_text(raw, ctype, charset):
+    """(title, text) of a fetched page: an HTML page's title and its words (scripts, styles and the head dropped),
+    whitespace folded. The same for /api/fetch and fetch_text."""
+    try:
+        text = raw.decode(charset or 'utf-8', 'replace')
+    except LookupError:
+        text = raw.decode('utf-8', 'replace')
+    title = ''
+    if 'html' in (ctype or '') or '<html' in text[:2000].lower():
+        m = re.search(r'<title[^>]*>(.*?)</title>', text, re.S | re.I)
+        title = html.unescape(m.group(1).strip()) if m else ''
+        text = re.sub(r'(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>', ' ', text)
+        text = re.sub(r'(?i)<br\s*/?>|</(p|div|li|h[1-6]|tr)>', '\n', text)
+        text = html.unescape(re.sub(r'<[^>]+>', ' ', text))
+    text = re.sub(r'[ \t\r\f\v]+', ' ', text)
+    text = re.sub(r'\n\s*\n+', '\n', text).strip()
+    return title, text
+
+
+FETCH_TEXT_MAX = 2_000_000
+
+
+def fetch_text(url, limit, where='addon'):
+    """(hands slice 1) /api/fetch's checks as a plain function, for an add-on's fetch (H19): http(s) only, a public
+    address (redirects too), not while he's stepped away, not a page or a site that crossed the fixed line before, not
+    their business while the Privacy guard is on. Returns {url, title, text, bytes, cut} with the text whole up to
+    `limit` bytes (the caller checks all of it), or {refused: why, ...}. The fetched words are checked whole here too:
+    a page across the line is blocked and he steps away (`where`). Never his finds: an add-on's fetch is not his."""
+    url = str(url or '').strip()
+    try:
+        limit = max(1, min(int(limit), FETCH_TEXT_MAX))
+    except (TypeError, ValueError):
+        return {'refused': 'limit'}
+    where = where if where in KID_WHERE else 'addon'
+    try:
+        u = urllib.parse.urlparse(url)
+        host = u.hostname
+    except ValueError:
+        return {'refused': 'link'}
+    if u.scheme not in ('http', 'https') or not host:
+        return {'refused': 'link'}
+    ks = kid_state()
+    if ks:
+        return {'refused': 'away', 'kid': True, 'until': ks['until']}
+    if kid_blocked(url) or kid_host_blocked(host):
+        return {'refused': 'blocked', 'kid': True}
+    if kid_hit(urllib.parse.unquote(url)):
+        return {'refused': 'kid', 'kid': True, 'until': kid_stop(where)}
+    terms = private_block(url)
+    if terms is not None and safety_on(load_house(), 'privacy'):
+        diary({'kind': 'private_blocked', 'verb': 'addon', 'terms': list(terms), 'where': 'server',
+               **({'guard': terms.guard} if terms.guard else {})})
+        return {'refused': 'private', 'private': True}
+    try:
+        if not public_host(host):
+            return {'refused': 'private address'}
+        req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) TaylorReader/1.0'})
+        with urllib.request.build_opener(PublicRedirects).open(req, timeout=20) as r:
+            raw = r.read(limit + 1)
+            ctype = r.headers.get('Content-Type', '')
+            charset = r.headers.get_content_charset() or 'utf-8'
+            final = r.geturl() or url
+    except Exception as e:
+        return {'refused': 'failed', 'error': str(e)[:200]}
+    cut = len(raw) > limit
+    title, text = page_text(raw[:limit], ctype, charset)
+    if kid_hit('%s\n%s\n%s' % (urllib.parse.unquote(final), title, text)):
+        kid_block_url(url)
+        if final != url:
+            kid_block_url(final)
+        return {'refused': 'kid', 'kid': True, 'until': kid_stop(where)}
+    return {'url': url, 'title': title, 'text': text, 'bytes': min(len(raw), limit), 'cut': cut}
+
+
 def public_host(host):
     try:
         infos = socket.getaddrinfo(host, None)
@@ -5457,14 +5918,52 @@ def _alive_init():
 ALIVE = _alive_init()
 
 
-def _pair_init():
-    """The owner's pairing (hands/pair.py), here until the hands mount (H1b) serves /api/pair with the rest of hands.
-    broadcast and diary are late-bound, so a test that stands in for them is heard."""
-    return hands_pair.init(SimpleNamespace(dp=dp, now_ms=now_ms, diary=lambda o: diary(o),
-                                           broadcast=lambda e, d: broadcast(e, d)))
+# --- his hands on his own phone (hands/, slice 1) ---------------------------------------------------------------------
+def _hands_init():
+    """The hands' own narrow ctx, built after ALIVE: serve's functions by name (the same names alive/ gets), without the
+    key, the brain's calls, the hearing call or anything of alive/ itself; a few small callables in their place.
+    It has no set_house: his hands never write the owner's house. broadcast and diary are late-bound, so a test that
+    stands in for them is heard; the alive/ calls are late-bound too."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    import hands
+
+    def _lease():
+        return ALIVE.lease
+
+    def _phonehands():
+        return ALIVE.phonehands
+
+    ctx = SimpleNamespace(
+        # serve's own, by name
+        load_house=lambda: load_house(), safety_on=safety_on, safety_master=safety_master, breaker_cap=breaker_cap,
+        quiet_now=quiet_now, kid_hit=kid_hit, kid_sexual=kid_sexual, minor_here=minor_here, minor_age=minor_age,
+        kid_state=kid_state, kid_stop=lambda where, now=None: kid_stop(where, now), kid_blocked=kid_blocked,
+        private_block=private_block, flag_minor=flag_minor, diary=lambda o: diary(o),
+        broadcast=lambda e, d: broadcast(e, d), TERMUX=TERMUX, now_ms=now_ms, CFG=CFG, identity_state=identity_state,
+        dp=dp, read_json=read_json, write_json=write_json, read_jsonl=read_jsonl, append_jsonl=append_jsonl,
+        add_events=add_events, LOCK=LOCK, ROOT=ROOT, iso=iso, public_host=public_host, settings_get=settings_get,
+        setup_done=lambda: bool(((load_self() or {}).get('setup') or {}).get('done')), BUILD_ID=BUILD_ID,
+        termux_path=lambda: termux_env().get('PATH'), termux_env=lambda: termux_env(),
+        # the battery and heat only while one of those senses is on (with both off nothing reads them)
+        battery=lambda max_age_ms=60_000: battery(max_age_ms) if _batt_allowed() else None,
+        # the narrow ones
+        lease_state=lambda: dict(_lease().state()), lease_check=lambda headers, path: _lease().check(headers, path),
+        lease_on_leave=lambda fn: _lease().on_leave(fn),
+        spend_gate=lambda *a, **k: ALIVE.spend.gate(*a, **k), spend_settle=lambda *a, **k: ALIVE.spend.settle(*a, **k),
+        torch_off_if_lit=lambda: _phonehands().torch_off_if_lit(),
+        media_stop=lambda: _phonehands().media_stop_if_spoke(),
+        kid_tokens=kid_tokens, kid_marks=_k_marks, kid_check=kid_check, kid_join=kid_join, KID_JOIN=KID_JOIN,
+        kid_block_url=kid_block_url, kid_block_host=kid_block_host, kid_host_blocked=kid_host_blocked,
+        kid_on_stop=kid_on_stop, fetch_text=lambda url, limit, where='addon': fetch_text(url, limit, where),
+        wrist=lambda session: WRIST.session(session), owner_ok=lambda h: owner_ok(h),
+        will_on=lambda house=None: ((house or load_house()).get('switches') or {}).get('will') == 'on',
+        paused=lambda house=None: ((house or load_house()).get('switches') or {}).get('mind') == 'paused')
+    return hands.init(ctx)
 
 
-PAIR = _pair_init()
+HANDS = _hands_init()
+PAIR = HANDS.pair       # the owner's pairing (hands/pair.py): /api/pair is its route, owner_ok its check
 
 
 def owner_ok(handler):
@@ -5605,6 +6104,9 @@ def main(argv=None):
     # 9. his closed life (the runner's supervisor), what he feels through the phone, the freeze detector
     ALIVE.start()
     atexit.register(ALIVE.stop)
+    # 9b. his hands on his own phone (hands/)
+    HANDS.start()
+    atexit.register(HANDS.stop)
     print('Taylor is at http://localhost:%d  (Ctrl+C to stop)' % a.port, flush=True)
     try:
         httpd.serve_forever()
@@ -5616,6 +6118,7 @@ def main(argv=None):
         except OSError:
             pass
     finally:
+        HANDS.stop()
         ALIVE.stop()
         WRIST.remove()
         httpd.server_close()

@@ -1,1 +1,33 @@
-/* His style layer (his tokens under body[data-his], read only by his selectors). Filled by H6. */
+/* His style layer (hands slice 1, H6). His tokens are set on body by js/style.js only while body[data-his] is set, and
+   every rule here starts with body[data-his], so with his style off (plain) none of this applies. His selectors only:
+   .his-glass, .his-caption, #his-card, #his-corner, #room. Nothing here selects the owner's controls, Settings, setup,
+   the halt sheet, Forget, the builder view, the tray or the toast. While Readable captions holds his caption pair back
+   (data-his-caption="plain") his captions keep the owner's look; their size never goes under its floor (19 px). */
+
+#room { display: none; }
+body[data-his] #room { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--his-room); filter: blur(var(--his-room-blur)); }
+
+body[data-his] .his-glass { background: var(--his-grain), var(--his-glass); color: var(--his-ink);
+  border: var(--his-border); border-radius: var(--his-radius); box-shadow: var(--his-shadow);
+  backdrop-filter: blur(var(--his-blur)); -webkit-backdrop-filter: blur(var(--his-blur)); }
+
+/* :is(.his-caption, #his-caption) matches only .his-caption; the id in it lifts the rule over the caption's own id rules */
+body[data-his] :is(.his-caption, #his-caption) { font-size: var(--his-caption-size); }
+body[data-his][data-his-caption-pos="middle"] :is(.his-caption, #his-caption) { bottom: 42%; }
+body[data-his][data-his-caption="his"] :is(.his-caption, #his-caption) { font-family: var(--his-font-caption); }
+body[data-his][data-his-caption="his"] :is(.his-caption, #his-caption) span { background: var(--his-grain), var(--his-glass);
+  color: var(--his-ink); border: var(--his-border); border-radius: var(--his-radius); box-shadow: var(--his-shadow);
+  backdrop-filter: blur(var(--his-blur)); -webkit-backdrop-filter: blur(var(--his-blur)); }
+
+body[data-his] #his-card { border-color: var(--his-line); border-radius: var(--his-radius);
+  box-shadow: var(--his-shadow); font-family: var(--his-font-card); }
+
+body[data-his] #his-corner { background: var(--his-grain), var(--his-glass); color: var(--his-ink);
+  font-family: var(--his-font-corner); border: var(--his-border); border-radius: var(--his-radius);
+  box-shadow: var(--his-shadow); backdrop-filter: blur(var(--his-blur)); -webkit-backdrop-filter: blur(var(--his-blur)); }
+body[data-his][data-his-corner-side="left"] #his-corner { left: 8px; right: auto; }
+body[data-his][data-his-corner-side="right"] #his-corner { right: 8px; left: auto; }
+body[data-his][data-his-corner-size="small"] #his-corner { width: 88px; }
+body[data-his][data-his-corner-size="medium"] #his-corner { width: 128px; }
+body[data-his][data-his-corner-size="large"] #his-corner { width: 168px; }

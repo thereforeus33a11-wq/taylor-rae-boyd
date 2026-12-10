@@ -461,7 +461,7 @@ test('mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s witho
   run(body, 0.5, { face: { present: true, x: 0, y: 0 } });
   let m = body.mirror('grin');
   assert.equal(m.expr, 'grin');
-  assert.equal(m.text, 'your face is showing a grin, eyes on them, chin level, breathing easy');
+  assert.equal(m.text, 'grin; eyes on them; chin level');
   for (const k of ['expr', 'strength', 'gaze', 'head', 'wall', 'asleep', 'speaking', 'text']) assert.ok(k in m, k);
   run(body, 1, { face: { present: true, x: 0, y: 0 } });
   assert.equal(p.expr, 'grin');
@@ -472,7 +472,7 @@ test('mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s witho
   run(body, 3);
   m = body.mirror('wall');
   assert.equal(m.wall, true); assert.equal(m.expr, 'wall');
-  assert.match(m.text, /^your face is showing a smile held still at half-width, .*chin down a touch, gone still$/);
+  assert.match(m.text, /^smile; .*; chin down; held still at half-width$/);
   assert.equal(body.wall, false, 'practice is not the real wall');
   run(body, 0.6);
   assert.ok(near(p.pitch, 10, 1e-3));
@@ -480,7 +480,8 @@ test('mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s witho
   assert.ok(near(p.pitch, 0, 1e-3), 'released after ~3 s');
   assert.equal(events.filter(e => e.kind === 'body.wall').length, 0, 'no wall events from the mirror');
   m = body.mirror();
-  assert.match(m.text, /^your face is showing /);
+  assert.match(m.text, /^[a-z][a-z ,]*; eyes /);
+  assert.doesNotMatch(m.text, /your face is showing|breathing easy/);
   m = body.mirror('nonsense');
   assert.ok(m.text);
   m = body.mirror('sneer');                                              // his sneer and smirk are the smug plate
@@ -489,7 +490,7 @@ test('mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s witho
   run(body, 3);
   m = body.mirror('laugh');                                              // his laugh keeps its eyes open, narrowed
   assert.equal(m.expr, 'laugh');
-  assert.match(m.text, /^your face is showing a laugh, eyes narrowed, /);
+  assert.match(m.text, /^laugh, eyes narrowed; /);
   assert.doesNotMatch(m.text, /shut|squeezed|closed/);
   // a body that isn't drawn (another rig's art) has no mirror to look in
   assert.equal(new Body(stubRig(), { drawn: false }).mirror('grin'), null);

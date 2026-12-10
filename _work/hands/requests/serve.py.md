@@ -59,3 +59,28 @@ it again before the call; both together are fine.
 - Item 1 (`kind=` on `ALIVE.spend.gate` in `Handler._proxy`) is NOT applied by H1b: H1b's lane has the pre-H5
   `alive/spend.py`, whose `gate` takes no `kind`, so the call would raise `TypeError` on every brain call. It is left for
   H24 (or the lead right after the H5 merge), with H5's test from item 1.
+
+## From H9 (`hands/phoneset.py`, `hands/patterns.py`): what the hands ctx must carry
+
+`hands/phoneset.py` reads these from the hands ctx (H1b's `_hands_init`), and nothing else:
+`load_house()` (or `house()`), `safety_on(house, key)`, `quiet_now()`, `now_ms()`, `dp(*parts)` (or `data(*parts)`),
+`diary(obj)`, `broadcast(event, data)`, `add_events(evs)`, `termux_env()` (the built-from-scratch phone environment;
+without it the module uses `PATH` alone), and `hands.style` (for `shelf_get`, optional). Its routes:
+`GET /api/phoneset` (pair), `POST /api/phoneset/set` (pair, switches `['hands']`, awake, writeToken, max 64 KB),
+`POST /api/phoneset/owner` (pair, max 28 MB; the 20 MB check on the decoded file answers 400 with a plain line, so
+only a body over 28 MB meets the 413). `/api/phoneset/owner` is in `FENCE_EXEMPT` already.
+
+When the mount is in, `tests/unit/hands/test_phoneset.py` runs on `HANDS.phoneset` instead of its own ctx: nothing to
+change there. Forget and papers: `data/phone/` (originals, the rendered files, his log) stays out of both, like
+`data/owner/` (the owner's own pictures are not his history).
+
+---
+
+## From H6 (style core): serve his fonts with their type
+
+Where: `Handler.extensions_map` (class body). What: add `'.woff2': 'font/woff2'`. Why: his fonts in `vendor/fonts/`
+are fetched by `FontFace` on the app page and by `@font-face` in his frames (`space/fonts.css`, CORS through
+`CROSS_READ`). Today the type comes from Python's `mimetypes`, which knows `.woff2` here but reads the phone's own
+tables on Termux; naming it keeps it the same everywhere. Who: H24 (or whoever holds `serve.py`). Test: a GET of
+`/vendor/fonts/lora.woff2` answers 200 `font/woff2` with CORP `cross-origin` (a line in `test_headers.py` or H24's
+tests).

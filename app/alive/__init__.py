@@ -2,7 +2,20 @@
 costs, his texts out and the owner's replies in, what he feels through the phone, his hands on it, and the Permissions
 page. serve.py builds `api` (a SimpleNamespace of its own functions) and calls init(api); the modules never import
 serve (it runs as __main__). Each module exposes init(api), which returns its house object, and ROUTES:
-(method, path, method name on that object, opts) with opts {fenced, token, max}: one dispatcher (dispatch below)."""
+(method, path, method name on that object, opts), where fn(handler, arg) returns (code, obj[, headers]) and arg is the
+query dict (GET), the parsed object (POST) or the bytes (raw).
+
+opts is the one set every route of alive/ and hands/ uses, checked by serve.py's one gate in this order:
+  fenced     the lease fence (X-Taylor-Mind) on a POST; paths under FENCED_PREFIXES are fenced without it
+  max        the most bytes the body may have (Content-Length, before it is read); else MAX_BODY
+  pair       the owner's paired page only (403 {error: 'pair'})
+  switches   every switch named must be 'on' (423 {error: 'off', switch})
+  awake      423 {error: 'paused'} while his mind is paused, then 451 while he has stepped away (kid)
+  pageMind   the request carries the epoch of a visible page's lease
+  writeToken the one-use write token his completed tap carries (hands/screen.py takes it)
+  safetyOff  the Safety item named must be off (423 {error: 'safety', item})
+  raw        the body is passed as bytes, not parsed
+serve.py looks a route up in alive/ first, then hands/ (route below); there is no dispatcher here."""
 import importlib
 
 MODULES = ('lease', 'spend', 'supervisor', 'notify', 'senses', 'phonehands', 'perms')

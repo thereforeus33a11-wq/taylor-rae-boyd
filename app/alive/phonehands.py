@@ -14,6 +14,7 @@ FIND_KEEP_MS = 24 * 3_600_000
 FINDS_MAX = 300
 SHARE_MAX = 500
 TORCH_S = 60
+SPOKE_STOP_MS = 120_000     # Hands off or a pause stops his voice out of the speaker only if he spoke this recently
 PER_HOUR = {'buzz': 6, 'torch': 4, 'show': 6, 'share': 6}
 MOVES = ('buzz', 'torch', 'show', 'share')
 URL_RE = re.compile(r'https?://[^\s<>"\')\]]+', re.I)
@@ -40,6 +41,8 @@ class Hands:
         self.lock = threading.RLock()
         self.used = {}              # move -> [ms, ...] in the last hour
         self.torch_timer = None
+        self.lit = False            # the torch is on because he turned it on (never the owner's own torch)
+        self.spoke_at = 0           # when his voice last went out of the speaker (termux-media-player)
 
     # --- his finds: the 24 h record of links that came back to him (review, M14) -----------------------------------------
     def _finds(self):
@@ -165,6 +168,9 @@ class Hands:
         if what == 'torch':
             on = arg != 'off'
             r = T.run(['termux-torch', 'on' if on else 'off'])
+            if r is not None:
+                with self.lock:
+                    self.lit = on
             # (Safety, handsLimits) the torch goes off by itself after a minute unless the owner turned the limits off
             if r is not None and on and self.api.safety_on(self.api.load_house(), 'handsLimits'):
                 self._torch_off_later()
@@ -188,6 +194,29 @@ class Hands:
         self.api.TERMUX.run(['termux-torch', 'off'])
         with self.lock:
             self.torch_timer = None
+            self.lit = False
+
+    def torch_off_if_lit(self):
+        """(hands slice 1) Hands off or a pause: the torch he lit goes off at once; one he didn't light is left alone."""
+        with self.lock:
+            lit = self.lit
+            if self.torch_timer:
+                self.torch_timer.cancel()
+                self.torch_timer = None
+        if lit:
+            self.torch_off()
+        return lit
+
+    def media_stop_if_spoke(self):
+        """(hands slice 1) Hands off or a pause: his voice out of the speaker stops, if it went out in the last two
+        minutes (otherwise whatever is playing is the owner's)."""
+        with self.lock:
+            spoke = self.spoke_at and self.api.now_ms() - self.spoke_at < SPOKE_STOP_MS
+            if spoke:
+                self.spoke_at = 0
+        if spoke:
+            self.api.TERMUX.run(['termux-media-player', 'stop'])
+        return bool(spoke)
 
     # --- his voice with the app closed ----------------------------------------------------------------------------
     def speak(self, text, headers):
@@ -227,6 +256,9 @@ class Hands:
             with os.fdopen(fd, 'wb') as f:
                 f.write(data)
             ok = api.TERMUX.run(['termux-media-player', 'play', p]) is not None
+            if ok:
+                with self.lock:
+                    self.spoke_at = api.now_ms()
             # the file goes once it has played (termux-media-player plays in the background)
             t = threading.Timer(min(120.0, 5 + len(text) / 12.0), lambda: os.path.exists(p) and os.remove(p))
             t.daemon = True

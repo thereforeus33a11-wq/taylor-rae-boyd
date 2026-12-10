@@ -22,3 +22,31 @@ the look-up turns that follow". Today only the addressed turn itself carries the
 
 Test idea: an addressed turn with an `inputId` whose look-up comes back starts the result turn with
 `X-Taylor-Input` equal to that id; a look-up he started himself carries none.
+
+# From H2 (page foundations): his brackets for the owner's new switches and checks
+
+File: `js/mind.js` (H20). H2 makes the page send these bus events (`js/senses.js` houseDiff and `js/safety.js`
+safetyEvents); `_houseEvent` does not pend a bracket for them yet, so today he only gets the logged notice.
+
+1. **Hands reworded** (plan: Hands is now his hands on their phone and his own phone). `HOUSE_LINES`:
+   - `'house.hands_on'`: `'[They switched your hands on.]'`
+   - `'house.hands_off'`: `'[They switched your hands off: nothing on their phone, and your own phone, closet and workshop are gone for now.]'`
+   The memory words in `js/senses.js` HOUSE_WORDS already read "the house switched your hands off/on".
+2. **His screen, his style, his add-ons** (`house.screen_on/off`, `house.style_on/off`, `house.addons_on/off`; data
+   `{by, at}`). Pend the `js/hands_words.js` line for each: `sw_screen_on`, `sw_screen_off`, `sw_style_on`,
+   `sw_style_off`, `sw_addons_on`, `sw_addons_off`. Import it under another name (`import { handsLine as handsWords }
+   from './hands_words.js'`): mind.js already has its own `handsLine`. Facts, told on his next turn, like
+   `house.hands_on/off` (no event turn).
+3. **The phone settings he may reach** (`house.phoneset`, data `{by, at, added, removed}`, each a list of
+   `wallpaper | lockScreen | brightness | volume`): `added` non-empty → `phoneset_on` with `{list}` = the added ones in
+   plain words (wallpaper, lock screen, brightness, volume); only `removed` → `phoneset_off`.
+4. **The new Safety checks** (`house.safety.<key>_off/on` for `refusalStop`, `batteryStop`, `phoneLimits`,
+   `captionFloor`, `addons`; the master's `items` may now list them too). `safetyLine` in `js/safety.js` already has
+   their words (SAFETY_OFF / SAFETY_ON). The switch lists only the four old keys by name, so the new ones fall to the
+   default. Replace the listed cases with one check before the switch: `k.startsWith('house.safety.')` and the key
+   is in `SAFETY_KEYS` → the `_off` branch (pend plus event turn) or the `_on` branch (pend). safetyEvents only sends
+   a check he could feel (`safetyNeeds`), so with his hands off nothing new reaches him.
+
+Check: `tests/unit/hands/brackets.test.mjs` (every bracket through hands_words) and `tests/unit/mind/safety.test.mjs`
+(H2 added the new keys' lines). A mind test: each of the events above pends exactly its line, and a Hands-off house
+brings none of them (the RIGHT NOW golden stays byte for byte).

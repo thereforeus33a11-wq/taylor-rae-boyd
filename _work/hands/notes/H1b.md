@@ -118,3 +118,50 @@ Added: `tests/unit/hands/test_mount.py` (17), `tests/unit/hands/test_headers.py`
   segments of `[A-Za-z0-9._-]`).
 - `test_mount.py`'s `js/store.js` list check is skipped until H2 adds the file.
 - The app CSP is report-only; reports land in the diary as `csp` lines. Making it enforcing is a later step.
+
+## Suite (in the lane, `TAYLOR_LIVE2=HB/lanes/H1b/live2`, load 7-9 on 4 cores)
+
+`sh tests/run.sh` (log `HB/lanes/H1b/live2/full1.log`): every unit block green (mind with the RIGHT NOW golden and
+brackets, life incl. `test_server.py`, alive, alive part A, hands incl. owner routes and runners and the four new
+files, body, look). First e2e block 68/69: `A4.e2e` "forget (about them) ... < 500 ms" took 555 ms, the same
+load-timing miss H1a recorded (547-698 ms at load 9-12). `set -e` then stopped the script, so the rest ran by hand
+(log `HB/lanes/H1b/live2/rest.log`): `A4.e2e.mjs` alone three times, 7/7 each; e2e part A (handoff, closed, senses,
+perms) 8/8; no `tests/e2e/hands_*.e2e.mjs` exist yet. H1b's only change on the person-forget path is one
+`remove_file` of `data/hands/record.jsonl`. Rerun A4 on a quiet machine at the gate (H1a's should-fix for H28 stands).
+`python3 HB/tools/lane.py merge H1b` (dry run): no problems. LIVE checksums unchanged (`sha256sum -c` exit 0).
+
+## Verifier notes (round 1, 10 Dec 05:05-05:45 UTC: pass, merged 05:45:31, lane dropped)
+
+Checked: the diff of the four owned files against `W`, the four new test files, the plan's H1b row, PLAN_CHANGES M4,
+M5, M8, S9, S16 and RECONCILE §2-§4. Mutations on a throwaway copy (deleted after), 21 in all, each caught except two:
+the awake check, `=== 'on'` read as truthy, pageMind without `visible`, the 451 kid check, safetyOff, the route `max`,
+`_page_left` on grant, `fetch_text` checking only `text[:12000]`, the KidGuard filter in `hands_restore`, CORS on
+`/data/`, the `set_house` hook, the torch `lit` flag, the 2-minute media rule, host blocks trimmed, Forget (person)
+keeping the record, set-aside without the folders, papers without `hands`, the csp throttle, the kid hooks. Not caught:
+`_house_changed` removed from `papers_restore` (no test covers it; first item below), and the `FENCE_EXEMPT` guard on
+the lease check (an equivalent mutant today: `fence_prefixed` already leaves the exempt paths out). Full
+`sh tests/run.sh` in the lane at load 5-11: every unit block green (RIGHT NOW golden 12 hashes, owner routes, runners
+check); first e2e block 68/69, the fail being `people.e2e` "cut off, Free will off ..." (the 500 ms `waitForFunction`).
+That test failed and passed in both the lane and `W` when run alone, back to back, at load 14-16, so it is the known
+load flake. e2e part A 8/8 by hand. No `hands_*.e2e.mjs` yet. Dry-run merge: no problems. LIVE `sha256sum -c` exit 0.
+
+Should-fix (for H28, or the next owner of the file named):
+- `papers_restore` → `_house_changed(before, house)` has no test. Add one to `test_wires.py TestHouseChanged`: with
+  hands and screen on, restore papers and check `HANDS.house_changed` saw `on → off` (and a torch he lit goes off).
+- Gate order: `writeToken` and `safetyOff` run after the JSON parse (`_gate_after`). RECONCILE puts them before.
+  The only visible difference: a malformed body gets 400 before the 403 `token` or 423 `safety`. Either keep it and
+  record it in RECONCILE, or move `safetyOff` into `_gate`.
+- H19: `fetch_text` already calls `kid_block_url` and `kid_stop(where)` on a hit. H19 should add only
+  `kid_block_host`. A second `kid_stop` would write two `kid_block` lines and broadcasts, and call the hooks twice.
+- `Lease.release` after an expiry (same epoch, not released) queues a `release` leave after the `expired` one already
+  fired, so a listener can hear the same page leave twice. H12's close from `on_leave` must be idempotent, or
+  `release` should skip the append when `holder` is already None.
+- `setup()`: `before = house` is the same object as `house` when the body has no `house` part. Harmless today (the
+  switches don't change), but a copy would be safer.
+- `test_mount` could pin the lease's `FENCE_EXEMPT` guard on its own: register `/api/screen/close` with
+  `fenced: True` and check a stale epoch still closes.
+- Open items carried from the builder: the `BUILD_ID` flip (request `js__config.js.md`, with H2), the
+  `test_server.py Srv.req` headers request (before or with H5), no robots check in `fetch_text`, and hands file names
+  outside `_PAPERS_HANDS_NAME` are neither papered nor moved with an era (H6/H7 names must fit it).
+- `people.e2e` "cut off, Free will off": its 500 ms waits fail under load in `W` too (lead or H28; H1a and H5 noted
+  it as well).
