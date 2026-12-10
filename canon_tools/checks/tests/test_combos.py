@@ -1,4 +1,5 @@
 """Combination harness: stack parsing and rules, and every stack of the synthetic wardrobe at rest and in a reduced sweep."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import json
 import os
 import unittest

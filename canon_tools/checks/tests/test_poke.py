@@ -1,4 +1,5 @@
 """Outfit poke-through: good garments pass in every state; skin through and garments sinking are caught."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import unittest
 
 import poke

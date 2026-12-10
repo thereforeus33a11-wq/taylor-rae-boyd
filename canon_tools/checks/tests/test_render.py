@@ -1,4 +1,5 @@
 """The CPU renderer: exact at rest, area-preserving under rotation, the 2x face path, and recomposite."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import unittest
 
 import numpy as np

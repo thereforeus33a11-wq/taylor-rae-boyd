@@ -1,4 +1,5 @@
 """The §4.10 runner: the good figure passes all six; a broken item fails on its own line."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import json
 import os
 import unittest
@@ -44,7 +45,7 @@ class TestReadiness(unittest.TestCase):
         ctx.rig.doc['stage'] = 'final'
         try:
             f = readiness.item5_landmarks(ctx, req)
-            kinds = sorted((x['kind'], x['msg'].split()[1]) for x in f if x.get('level') != 'info')
+            kinds = sorted((x['kind'], x.get('landmark') or x['msg'].split()[0]) for x in f if x.get('level') != 'info')
             self.assertEqual(kinds, [('missing', 'browL_arch'), ('missing_block', 'face.eyes')])
             ctx.rig.doc['face']['landmarks']['browL_arch'] = [float('nan'), 3]
             f = readiness.item5_landmarks(ctx, req)

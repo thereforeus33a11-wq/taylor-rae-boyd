@@ -1,4 +1,5 @@
 """Governor (lite), forward kinematics and the switch state machines."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import math
 import unittest
 

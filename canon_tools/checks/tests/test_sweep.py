@@ -1,4 +1,5 @@
 """Joint sweep: the good figure passes; each known defect is caught, with its pose."""
+import common  # noqa: F401  (puts canon_tools/checks on the path first)
 import unittest
 
 import sweep
@@ -44,7 +45,8 @@ class TestFaults(unittest.TestCase):
         gaps = fails(f, 'joint', 'gap')
         self.assertTrue(gaps)
         self.assertTrue(all(g['joint'] == 'forearm_R' for g in gaps))
-        self.assertTrue(all(g['pose']['channel'] == 'elbowFlex_R' and g['pose']['applied'] > 0 for g in gaps))
+        art = context('gap_elbow').part['elbowFlex_R']
+        self.assertTrue(all(g['pose']['channel'] == 'elbowFlex_R' and g['pose']['applied'] != art for g in gaps))  # never at the art
 
     def test_tear(self):
         f = self.sweep('tear_elbow', ['elbowFlex_R'])
