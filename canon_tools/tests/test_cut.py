@@ -257,7 +257,8 @@ class Round3(unittest.TestCase):
         dressed[mask] = (20, 40, 200)
         with self.assertRaises(cut.CutError) as cm:
             cut.unmix_over_known(dressed, base, mask)
-        self.assertIn('garment mask', str(cm.exception))
+        self.assertIn('the garment mask is too noisy', str(cm.exception))
+        self.assertNotIn('label map', str(cm.exception))
         # a thin strap (17 px) is a real garment and passes the 0.5 default
         strap = np.zeros((300, 300), bool)
         strap[20:280, 140:157] = True
@@ -265,6 +266,26 @@ class Round3(unittest.TestCase):
         d2[strap] = (20, 40, 200)
         L, st = cut.unmix_over_known(d2, base, strap)
         self.assertTrue(cut.gate([L], base, d2)['ok'])
+
+
+class Round4(unittest.TestCase):
+    def test_max_parts_warns_not_refuses(self):
+        import warnings
+        base, lab, names, _ = synth.figure()
+        with self.assertWarns(cut.CutWarning) as cm:
+            layers, st = cut.split_labels(base, lab, names, synth.BG, max_band_frac=synth.BAND_FRAC, max_parts=10)
+        self.assertIn('17 parts is over max_parts 10', str(cm.warning))
+        self.assertEqual((st['parts'], st['max_parts']), (17, 10))
+        self.assertTrue(cut.gate([layers[n] for n in names], synth.BG, base)['ok'])   # the cut still runs
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', cut.CutWarning)
+            cut.split_labels(base, lab, names, synth.BG, max_band_frac=synth.BAND_FRAC)  # 17 < 1000: no warning
+        self.assertEqual(cut.MAX_PARTS, 1000)
+
+    def test_label_map_message(self):
+        with self.assertRaises(cut.CutError) as cm:
+            cut.band_guard(10, 20, 0.1)
+        self.assertIn('the label map is too noisy', str(cm.exception))
 
 
 class CutCli(unittest.TestCase):
