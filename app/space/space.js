@@ -129,11 +129,15 @@
   const FONT_NAME = /^(?:"[A-Za-z0-9 \-]{1,40}"|-?[A-Za-z][A-Za-z0-9\-]{0,39})$/;
   const FONT_BARE = /^[A-Za-z0-9\-](?:[A-Za-z0-9 \-]{0,38}[A-Za-z0-9\-])?$/;
 
+  const CSS_WIDE = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer', 'default']);
+
   function fontOf(v) {
     if (typeof v !== 'string' || v.length > 200) return null;
     if (FONT_BARE.test(v)) return '"' + v + '"';
     const names = v.split(',').map((x) => x.trim());
     if (names.length > 6 || !names.every((x) => FONT_NAME.test(x))) return null;
+    // CSS-wide words would make the whole stack fail and fall back to the inherited font.
+    if (names.some((x) => CSS_WIDE.has(x.toLowerCase()))) return null;
     return names.join(', ');
   }
 

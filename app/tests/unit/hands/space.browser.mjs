@@ -241,7 +241,8 @@ test('his style\'s font stacks reach the page as js/style.js gives them; anythin
   assert.equal(await card(PHONE_STACK), PHONE_STACK);
   assert.equal(await card('Special Elite'), '"Special Elite"');   // one bare family name, quoted
   for (const bad of ['url(/vendor/fonts/lora.woff2)', '"his-lora"; color: red', '"his-lora", serif}', '"his-lora, serif',
-    'a"b', '', ' ', '"a", "b", "c", "d", "e", "f", "g"', '"his-lora", 9serif', 'x'.repeat(41), 7, null]) {
+    'a"b', '', ' ', '"a", "b", "c", "d", "e", "f", "g"', '"his-lora", 9serif', 'x'.repeat(41), 7, null,
+    '"his-lora", inherit', 'initial, serif', '"his-lora", UNSET', 'serif, revert']) {   // a CSS-wide word sinks the whole stack
     assert.equal(await card(bad), plain, JSON.stringify(bad));
   }
   assert.deepEqual((await got()).filter((m) => m.type === 'error'), []);
