@@ -1,0 +1,534 @@
+{
+ "v": 1,
+ "frame": "body.jpg pixels (1664 x 2496); plate_box [720, 224, 976, 512], mouth_box [779, 423, 900, 498]",
+ "sprites": {
+  "p_septum": {
+   "sprite": "sprites/p_septum.png",
+   "size": [
+    33,
+    24
+   ],
+   "pivot": [
+    16.249,
+    11.814
+   ],
+   "neutral_origin": [
+    823,
+    423
+   ],
+   "neutral_anchor": [
+    839.249,
+    434.814
+   ],
+   "pivot_def": "metal-weighted centroid",
+   "opaque_px": 298,
+   "soft_px": 175,
+   "md5": "5aa57ed497e8c5f3c05d1d6a94171b54",
+   "neutral_refill": {
+    "ring_px": 426,
+    "fit_mean_abs_resid": 2.59,
+    "ring_min_luma": 182.4,
+    "ring_median_luma": 198.4
+   },
+   "body_sprite": {
+    "file": "layers/face/p_septum.png",
+    "neutral_anchor": [
+     839.12,
+     434.87
+    ],
+    "md5": "7f3c44b88e9d887c22b95fdf9408c83b"
+   }
+  },
+  "p_brow": {
+   "sprite": "sprites/p_brow.png",
+   "size": [
+    12,
+    23
+   ],
+   "pivot": [
+    4.393,
+    10.294
+   ],
+   "neutral_origin": [
+    916,
+    308
+   ],
+   "neutral_anchor": [
+    920.393,
+    318.294
+   ],
+   "pivot_def": "darkness-weighted centroid",
+   "opaque_px": 71,
+   "soft_px": 95,
+   "md5": "d983ea91c0a2f463d2915bced1987139",
+   "neutral_refill": {
+    "ring_px": 409,
+    "fit_mean_abs_resid": 2.66,
+    "ring_min_luma": 184.7,
+    "ring_median_luma": 197.8
+   },
+   "body_sprite": {
+    "file": "layers/face/p_brow.png",
+    "neutral_anchor": [
+     920.4,
+     318.23
+    ],
+    "md5": "996f8687f3677b42ee7b38d5b6178daf"
+   }
+  },
+  "p_vamp_R": {
+   "sprite": "sprites/p_vamp_R.png",
+   "size": [
+    12,
+    10
+   ],
+   "pivot": [
+    4.137,
+    4.631
+   ],
+   "neutral_origin": [
+    819,
+    467
+   ],
+   "neutral_anchor": [
+    823.137,
+    471.631
+   ],
+   "pivot_def": "darkness-weighted centroid",
+   "opaque_px": 28,
+   "soft_px": 45,
+   "md5": "1a2c08645030c50477525740e38f15cf",
+   "neutral_refill": {
+    "ring_px": 269,
+    "fit_mean_abs_resid": 2.12,
+    "ring_min_luma": 185.7,
+    "ring_median_luma": 201.6
+   },
+   "body_sprite": {
+    "file": "layers/face/p_vamp_R.png",
+    "neutral_anchor": [
+     823.13,
+     471.66
+    ],
+    "md5": "55811e5815629f4730c033bb332c7f46"
+   }
+  },
+  "p_vamp_L": {
+   "sprite": "sprites/p_vamp_L.png",
+   "size": [
+    11,
+    12
+   ],
+   "pivot": [
+    4.681,
+    4.994
+   ],
+   "neutral_origin": [
+    852,
+    464
+   ],
+   "neutral_anchor": [
+    856.681,
+    468.994
+   ],
+   "pivot_def": "darkness-weighted centroid",
+   "opaque_px": 41,
+   "soft_px": 41,
+   "md5": "39e0f19e2976611497e1d08715cac392",
+   "neutral_refill": {
+    "ring_px": 234,
+    "fit_mean_abs_resid": 1.78,
+    "ring_min_luma": 188.8,
+    "ring_median_luma": 202.4
+   },
+   "body_sprite": {
+    "file": "layers/face/p_vamp_L.png",
+    "neutral_anchor": [
+     856.62,
+     468.89
+    ],
+    "md5": "258bb1a94e9c6e5aa6361a49fadf591b"
+   }
+  }
+ },
+ "draw": "each sprite once per face-canvas frame, after the viseme and before hair_front.png, at full opacity, at Math.round(anchor - pivot) on the face canvas (anchor minus plate_box origin)",
+ "blend": {
+  "expression": "E = lerp(A[prevExpr], A[expr], exprT) while crossfading, else A[expr]",
+  "viseme": "amt = mouthAmt * (1 - 0.4 * smileHold); with a previous viseme fading (mouthT < 1): weights base (1 - amt)(1 - amt mouthT), previous amt (1 - amt mouthT), current amt mouthT; else base 1 - amt, current amt; anchor = weighted sum of E, A[prevMouth], A[mouth]",
+  "pieces_following_visemes": [
+   "p_septum",
+   "p_vamp_R",
+   "p_vamp_L"
+  ],
+  "pieces_expression_only": [
+   "p_brow"
+  ],
+  "septum_note": "every viseme holds the ring at its neutral spot; its viseme anchors are measured like the rest"
+ },
+ "plates": {
+  "neutral": {
+   "p_septum": [
+    839.28,
+    434.82
+   ],
+   "p_brow": [
+    920.48,
+    318.33
+   ],
+   "p_vamp_R": [
+    823.18,
+    471.72
+   ],
+   "p_vamp_L": [
+    856.74,
+    469.02
+   ]
+  },
+  "smile": {
+   "p_septum": [
+    839.26,
+    434.75
+   ],
+   "p_brow": [
+    920.5,
+    318.33
+   ],
+   "p_vamp_R": [
+    822.28,
+    471.86
+   ],
+   "p_vamp_L": [
+    859.88,
+    468.28
+   ]
+  },
+  "grin": {
+   "p_septum": [
+    839.3,
+    434.8
+   ],
+   "p_brow": [
+    920.5,
+    318.48
+   ],
+   "p_vamp_R": [
+    818.66,
+    477.31
+   ],
+   "p_vamp_L": [
+    864.7,
+    475.27
+   ]
+  },
+  "laugh": {
+   "p_septum": [
+    839.34,
+    434.71
+   ],
+   "p_brow": [
+    920.82,
+    321.36
+   ],
+   "p_vamp_R": [
+    818.38,
+    478.48
+   ],
+   "p_vamp_L": [
+    865.06,
+    477.22
+   ]
+  },
+  "angry": {
+   "p_septum": [
+    839.23,
+    434.93
+   ],
+   "p_brow": [
+    920.34,
+    326.51
+   ],
+   "p_vamp_R": [
+    821.91,
+    472.38
+   ],
+   "p_vamp_L": [
+    857.43,
+    469.34
+   ]
+  },
+  "annoyed": {
+   "p_septum": [
+    839.39,
+    435.07
+   ],
+   "p_brow": [
+    920.62,
+    323.89
+   ],
+   "p_vamp_R": [
+    822.52,
+    470.78
+   ],
+   "p_vamp_L": [
+    860.71,
+    466.12
+   ]
+  },
+  "sad": {
+   "p_septum": [
+    839.28,
+    434.78
+   ],
+   "p_brow": [
+    919.62,
+    327.1
+   ],
+   "p_vamp_R": [
+    822.98,
+    471.63
+   ],
+   "p_vamp_L": [
+    858.12,
+    469.06
+   ]
+  },
+  "shy": {
+   "p_septum": [
+    839.24,
+    434.77
+   ],
+   "p_brow": [
+    920.53,
+    323.4
+   ],
+   "p_vamp_R": [
+    821.45,
+    469.63
+   ],
+   "p_vamp_L": [
+    860.02,
+    465.21
+   ]
+  },
+  "smug": {
+   "p_septum": [
+    839.41,
+    434.79
+   ],
+   "p_brow": [
+    920.12,
+    317.36
+   ],
+   "p_vamp_R": [
+    824.28,
+    469.86
+   ],
+   "p_vamp_L": [
+    861.56,
+    466.27
+   ]
+  },
+  "surprised": {
+   "p_septum": [
+    839.34,
+    434.62
+   ],
+   "p_brow": [
+    919.16,
+    304.9
+   ],
+   "p_vamp_R": [
+    823.68,
+    476.83
+   ],
+   "p_vamp_L": [
+    856.34,
+    475.28
+   ]
+  },
+  "think": {
+   "p_septum": [
+    839.25,
+    434.84
+   ],
+   "p_brow": [
+    920.38,
+    318.39
+   ],
+   "p_vamp_R": [
+    821.97,
+    470.59
+   ],
+   "p_vamp_L": [
+    859.28,
+    466.53
+   ]
+  },
+  "worried": {
+   "p_septum": [
+    839.27,
+    434.82
+   ],
+   "p_brow": [
+    920.58,
+    320.36
+   ],
+   "p_vamp_R": [
+    822.95,
+    470.76
+   ],
+   "p_vamp_L": [
+    856.65,
+    467.75
+   ]
+  },
+  "pout": {
+   "p_septum": [
+    839.3,
+    434.9
+   ],
+   "p_brow": [
+    919.42,
+    324.5
+   ],
+   "p_vamp_R": [
+    822.01,
+    472.33
+   ],
+   "p_vamp_L": [
+    857.99,
+    469.17
+   ]
+  }
+ },
+ "mouths": {
+  "talk": {
+   "p_septum": [
+    839.28,
+    434.82
+   ],
+   "p_vamp_R": [
+    822.38,
+    474.39
+   ],
+   "p_vamp_L": [
+    857.48,
+    471.83
+   ]
+  },
+  "A": {
+   "p_septum": [
+    839.27,
+    434.79
+   ],
+   "p_vamp_R": [
+    822.33,
+    480.55
+   ],
+   "p_vamp_L": [
+    857.03,
+    480.07
+   ]
+  },
+  "E": {
+   "p_septum": [
+    839.28,
+    434.84
+   ],
+   "p_vamp_R": [
+    821.32,
+    473.66
+   ],
+   "p_vamp_L": [
+    858.5,
+    470.92
+   ]
+  },
+  "F": {
+   "p_septum": [
+    839.27,
+    434.81
+   ],
+   "p_vamp_R": [
+    821.49,
+    472.94
+   ],
+   "p_vamp_L": [
+    858.68,
+    470.61
+   ]
+  },
+  "O": {
+   "p_septum": [
+    839.28,
+    434.83
+   ],
+   "p_vamp_R": [
+    822.91,
+    482.58
+   ],
+   "p_vamp_L": [
+    858.32,
+    479.96
+   ]
+  },
+  "U": {
+   "p_septum": [
+    839.29,
+    434.85
+   ],
+   "p_vamp_R": [
+    823.25,
+    472.89
+   ],
+   "p_vamp_L": [
+    856.85,
+    470.78
+   ]
+  }
+ },
+ "unchanged": [
+  "angry_open.png",
+  "annoyed_open.png",
+  "closed_angry.png",
+  "closed_angry_open.png",
+  "closed_annoyed.png",
+  "closed_annoyed_open.png",
+  "closed_grin.png",
+  "closed_grin_open.png",
+  "closed_pout.png",
+  "closed_pout_open.png",
+  "closed_sad.png",
+  "closed_sad_open.png",
+  "closed_shy.png",
+  "closed_shy_open.png",
+  "closed_smile.png",
+  "closed_smile_open.png",
+  "closed_smug.png",
+  "closed_smug_open.png",
+  "closed_surprised.png",
+  "closed_surprised_open.png",
+  "closed_think.png",
+  "closed_think_open.png",
+  "closed_worried.png",
+  "closed_worried_open.png",
+  "eye_closed.png",
+  "eye_closed_open.png",
+  "eye_half.png",
+  "eye_half_open.png",
+  "eye_region.png",
+  "eye_wide.png",
+  "eye_wide_open.png",
+  "grin_open.png",
+  "laugh_open.png",
+  "neutral_open.png",
+  "pout_open.png",
+  "sad_open.png",
+  "shy_open.png",
+  "smile_open.png",
+  "smug_open.png",
+  "surprised_open.png",
+  "think_open.png",
+  "worried_open.png"
+ ]
+}

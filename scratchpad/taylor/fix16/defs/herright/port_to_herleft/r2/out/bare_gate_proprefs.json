@@ -1,0 +1,714 @@
+{
+ "result": "PASS",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/herleft/bare_v14.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/port_to_herleft/r2/out/bare_defs_composite.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 16,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 609,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": true,
+   "value": {
+    "new": 1.195,
+    "v14_matched": 1.401,
+    "bins": [
+     {
+      "bin": "0.0-1.4",
+      "n_new": 141,
+      "new_median": 0.914,
+      "ref": 1.161,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.4-1.9",
+      "n_new": 382,
+      "new_median": 1.359,
+      "ref": 1.489,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 86,
+      "new_median": 0.906,
+      "ref": 1.408,
+      "ref_src": "base"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": true,
+   "value": {
+    "new": 1.535,
+    "v14": 1.593
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": true,
+   "value": {
+    "new": 1.195,
+    "v14": 1.465,
+    "new_fwhm": 1.59,
+    "v14_fwhm": 2.01
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 1.59,
+    "cov": 0.58,
+    "v14_fwhm": 2.01,
+    "v14_cov": 1.25
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.76,
+    "strokes": [
+     {
+      "bbox": [
+       771,
+       510,
+       810,
+       520
+      ],
+      "rgb": [
+       124,
+       71,
+       54
+      ],
+      "nearest": "PROPOSED: v14 herleft oblique median core (123,71,54)",
+      "dE": 0.51
+     },
+     {
+      "bbox": [
+       680,
+       697,
+       706,
+       766
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     },
+     {
+      "bbox": [
+       711,
+       775,
+       761,
+       838
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     },
+     {
+      "bbox": [
+       933,
+       1292,
+       969,
+       1298
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "PROPOSED: v14 herleft malleolus core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       852,
+       1383,
+       862,
+       1549
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     },
+     {
+      "bbox": [
+       829,
+       1582,
+       853,
+       1606
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     },
+     {
+      "bbox": [
+       899,
+       1622,
+       909,
+       1692
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "PROPOSED: v14 herleft malleolus core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       920,
+       1683,
+       929,
+       1697
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "PROPOSED: v14 herleft malleolus core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       820,
+       1694,
+       831,
+       1748
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "PROPOSED: v14 herleft malleolus core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       885,
+       1811,
+       893,
+       1941
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     },
+     {
+      "bbox": [
+       930,
+       1968,
+       955,
+       1987
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "PROPOSED (herright job, port check only): v14 herleft serratus line (mirror of herright 864-910 x 686-740), core (139,77,54)",
+      "dE": 0.76
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G2",
+   "name": "composite core warmth vs warm v14 ink at same darkening (worst |dw|, tol 0.03)",
+   "ok": true,
+   "value": {
+    "worst": 0.018,
+    "n": 11,
+    "strokes": [
+     {
+      "bbox": [
+       933,
+       1292,
+       969,
+       1298
+      ],
+      "px": 90,
+      "core": [
+       102,
+       49,
+       30
+      ],
+      "skin": [
+       176,
+       105,
+       80
+      ],
+      "gd": 0.536,
+      "warmth": 0.202,
+      "pred": 0.22,
+      "dw": -0.018,
+      "ref": "PROPOSED: v14 herleft malleolus core (97"
+     },
+     {
+      "bbox": [
+       680,
+       697,
+       706,
+       766
+      ],
+      "px": 153,
+      "core": [
+       142,
+       80,
+       56
+      ],
+      "skin": [
+       206,
+       136,
+       110
+      ],
+      "gd": 0.412,
+      "warmth": 0.183,
+      "pred": 0.174,
+      "dw": 0.008,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       899,
+       1622,
+       909,
+       1692
+      ],
+      "px": 147,
+      "core": [
+       112,
+       56,
+       36
+      ],
+      "skin": [
+       218,
+       150,
+       125
+      ],
+      "gd": 0.625,
+      "warmth": 0.225,
+      "pred": 0.217,
+      "dw": 0.008,
+      "ref": "PROPOSED: v14 herleft malleolus core (97"
+     },
+     {
+      "bbox": [
+       920,
+       1683,
+       929,
+       1697
+      ],
+      "px": 29,
+      "core": [
+       130,
+       72,
+       51
+      ],
+      "skin": [
+       218,
+       152,
+       126
+      ],
+      "gd": 0.525,
+      "warmth": 0.191,
+      "pred": 0.197,
+      "dw": -0.007,
+      "ref": "PROPOSED: v14 herleft elbow core (129,70"
+     },
+     {
+      "bbox": [
+       711,
+       775,
+       761,
+       838
+      ],
+      "px": 162,
+      "core": [
+       172,
+       107,
+       83
+      ],
+      "skin": [
+       221,
+       153,
+       127
+      ],
+      "gd": 0.299,
+      "warmth": 0.128,
+      "pred": 0.123,
+      "dw": 0.006,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       852,
+       1383,
+       862,
+       1549
+      ],
+      "px": 362,
+      "core": [
+       153,
+       90,
+       66
+      ],
+      "skin": [
+       220,
+       152,
+       127
+      ],
+      "gd": 0.406,
+      "warmth": 0.176,
+      "pred": 0.17,
+      "dw": 0.006,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       829,
+       1582,
+       853,
+       1606
+      ],
+      "px": 66,
+      "core": [
+       166,
+       102,
+       77
+      ],
+      "skin": [
+       221,
+       151,
+       126
+      ],
+      "gd": 0.326,
+      "warmth": 0.14,
+      "pred": 0.133,
+      "dw": 0.006,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       930,
+       1968,
+       955,
+       1987
+      ],
+      "px": 55,
+      "core": [
+       168,
+       103,
+       79
+      ],
+      "skin": [
+       223,
+       153,
+       129
+      ],
+      "gd": 0.327,
+      "warmth": 0.141,
+      "pred": 0.135,
+      "dw": 0.006,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       885,
+       1811,
+       893,
+       1941
+      ],
+      "px": 258,
+      "core": [
+       163,
+       99,
+       74
+      ],
+      "skin": [
+       225,
+       155,
+       130
+      ],
+      "gd": 0.363,
+      "warmth": 0.151,
+      "pred": 0.146,
+      "dw": 0.005,
+      "ref": "PROPOSED (herright job, port check only)"
+     },
+     {
+      "bbox": [
+       771,
+       510,
+       810,
+       520
+      ],
+      "px": 86,
+      "core": [
+       176,
+       130,
+       107
+      ],
+      "skin": [
+       239,
+       202,
+       172
+      ],
+      "gd": 0.356,
+      "warmth": 0.115,
+      "pred": 0.119,
+      "dw": -0.004,
+      "ref": "PROPOSED: v14 herleft malleolus core (97"
+     },
+     {
+      "bbox": [
+       820,
+       1694,
+       831,
+       1748
+      ],
+      "px": 101,
+      "core": [
+       115,
+       58,
+       38
+      ],
+      "skin": [
+       192,
+       120,
+       94
+      ],
+      "gd": 0.511,
+      "warmth": 0.194,
+      "pred": 0.194,
+      "dw": 0.001,
+      "ref": "PROPOSED: v14 herleft malleolus core (97"
+     }
+    ]
+   },
+   "rule": "<= 0.03",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     110,
+     54,
+     34
+    ],
+    "v14": [
+     17,
+     4,
+     3
+    ],
+    "dE": 40.08
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/port_to_herleft/r2/out/bare_gate_proprefs_sheet_01.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/port_to_herleft/r2/out/bare_gate_proprefs_sheet_02.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/port_to_herleft/r2/out/bare_gate_proprefs_sheet_03.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/port_to_herleft/r2/out/bare_gate_proprefs_sheet_04.png"
+ ],
+ "regions": [
+  [
+   758,
+   498,
+   824,
+   533
+  ],
+  [
+   659,
+   683,
+   775,
+   859
+  ],
+  [
+   705,
+   938,
+   810,
+   1158
+  ],
+  [
+   705,
+   1158,
+   810,
+   1218
+  ],
+  [
+   931,
+   1013,
+   1030,
+   1232
+  ],
+  [
+   652,
+   1024,
+   689,
+   1129
+  ],
+  [
+   854,
+   1253,
+   888,
+   1292
+  ],
+  [
+   885,
+   1253,
+   984,
+   1473
+  ],
+  [
+   885,
+   1473,
+   984,
+   1534
+  ],
+  [
+   837,
+   1366,
+   892,
+   1568
+  ],
+  [
+   816,
+   1570,
+   867,
+   1619
+  ],
+  [
+   886,
+   1609,
+   943,
+   1711
+  ],
+  [
+   807,
+   1681,
+   844,
+   1762
+  ],
+  [
+   867,
+   1794,
+   924,
+   1960
+  ],
+  [
+   918,
+   1956,
+   968,
+   2000
+  ]
+ ]
+}

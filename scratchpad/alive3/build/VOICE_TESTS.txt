@@ -1,0 +1,44 @@
+alive3 Part V (his voice): test results on alive3/live
+
+How: sh alive3/build/runtests.sh (writes the word dummy to live/venice_key.txt, runs
+  cd live && TAYLOR_LIVE2=alive3/build/live2 TZ=America/Chicago sh tests/run.sh, removes the key file in a trap).
+  The key file was confirmed gone after every run. Full log: alive3/build/full2.log (final run, 2026-12-09, about 06:00 CST).
+
+FINAL FULL RUN (after all Part V changes)
+  node suites:  866 pass, 3 fail, 1 skip
+  python:       test_server.py 93 OK; test_settings.py 7 OK; test_glance.py 7 OK
+  baseline (before Part V, alive3/build/baseline_run.log): 800 pass, 3 fail, 1 skip; test_server.py 93 OK
+
+  by section (final run)
+    unit mind      393 + 57 (TZ=UTC safety/people) + 61 + 103 (Auckland) + 84 (New York, 1 skip) pass, 0 fail
+                   (the first batch includes the new Part V files: wiretag, feel, voice, voice_fixtures, appetite)
+    unit life      50 (Auckland) + 19 (New York) pass; test_server.py 93 OK; killswitch browser 3 pass
+    unit alive     test_settings.py 7 OK; test_glance.py 7 OK
+    unit body      5 + 26 + 6 pass
+    e2e            62 tests: 59 pass, 3 fail (settings_model.e2e.mjs 2/2 pass)
+
+THE 3 FAILURES: the same 3 as the baseline, none from Part V
+  1. safety.e2e.mjs:282 "an old house.json reads exactly as before". The only differing lines are BROWSING: this sandbox
+     reaches the web, so the probe ticks BROWSING, while the golden copy is the reference house (web not hooked up).
+     Environment, failed the same way in the baseline.
+  2. upgrade.e2e.mjs:100 "a tab still running her identity ... reloads into him" (timed out waiting for his wake after the
+     reload) and
+  3. upgrade.e2e.mjs:128 "a rig that is not his ..." (timed out waiting for his wake request).
+     Time of day: they failed the same way in the baseline (04:54 CST), passed in the first full run at about 05:50 CST,
+     fail from about 06:00 CST, and pass 4/4 at an evening clock: TZ=Asia/Tokyo node --test tests/e2e/upgrade.e2e.mjs
+     (alive3/build/e2e_fix3.log, 21:01 JST).
+
+FIXED ON THE WAY (first full run, alive3/build/full1.log, then e2e_fix2/e2e_fix3)
+  - setup.e2e.mjs: the manifest list now has 26 keys (was 20), and the first bracket head is the V6 clock-then-facts head.
+  - upgrade.e2e.mjs: the she/her check allows the three doc lines about other people (the same allowance as him.test.mjs).
+
+NEW TESTS (all pass)
+  tests/unit/mind/voice.test.mjs          20  (V1-V9, V12)
+  tests/unit/mind/voice_fixtures.test.mjs  6  (PLANNER_RE / MACHINE_RE over exported lines, rtFixed, doc §5-A and §14,
+                                               fixtures and mock brains; found and fixed: the "nothing doing," prefill row
+                                               in self.js, and the gate-negative traces now marked bad: true)
+  tests/unit/mind/appetite.test.mjs       15  (V11 with M18, M19, M20)
+  tests/unit/mind/wiretag.test.mjs, feel.test.mjs (V2, V5; in the mind batch)
+  tests/unit/alive/test_settings.py        7  (V1)
+  tests/unit/alive/test_glance.py          7  (V4 with M12)
+  tests/e2e/settings_model.e2e.mjs         2  (V1)

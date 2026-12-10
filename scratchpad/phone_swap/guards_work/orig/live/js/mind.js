@@ -1,0 +1,1485 @@
+// His mind. Everything he does comes out of one stream from the model, as tags in the order they happen:
+// <think> his thinking channel (leads every reply), <say> speech (spoken phrase by phrase while it's still being
+// written), <feel> face, <look> eyes, <do> what his hands do, <wait> how long until he'd act on his own.
+//
+// His system text is the identity doc, assembled in its own order every turn by js/self.js (§0-§19 verbatim, how
+// he's wired right now, §20 verbatim with his own records, §21 last). Every perception reaches him through
+// notice() before anything acts on it. The §8.1 pass watches his thinking on the stream: speech and actions wait
+// behind a gate until the first trace has its verdict, a restated or out-of-voice trace gets one regeneration,
+// and nothing from an aborted attempt is ever spoken or acted on. Every say passes the speech pass (no false
+// claims against the manifest, no apologies, no assistant voice) before the voice or a caption gets it.
+//
+// The owner always wins: there is no path from here to the house, forget, identity, setup or papers routes.
+// pause() and the switches arrive as events he notices; he cannot refuse or undo them.
+
+import { BRAIN, BUDGET, SNAP_WORDS, MACHINERY, modelLabel } from './config.js';
+import { clock, DAYPART_WORDS } from './life.js';
+import {
+  assemble, renderManifest, parseChecklist, currentFrom, bracketHead, cameraText, checkTrace, checkSpeech,
+  wallTrigger, wallFromHer, WALL_MARK, pickPrefill, Drift, Budget, Spontaneity, surplus, firstSentence, isRestated,
+  stripMetaOpener, splitSentences, BANNED_81, SUBSTRATE_HARD, META_OPENER, ago, fmtTime, fmtDay,
+  askOf, herWallAllowed, WALL_LEAK, wallSeed, priceIn,
+} from './self.js';
+
+const TAG_NAMES = 'think|say|feel|look|do|wait';
+const OPEN_RE = new RegExp(`<\\s*(${TAG_NAMES})\\s*>`, 'i');
+const CLOSE_RE = new RegExp(`<\\s*/\\s*(${TAG_NAMES})\\s*>`, 'i');
+const LOOKS = ['at', 'away', 'down', 'up', 'left', 'right'];
+const FACES = ['neutral', 'smile', 'grin', 'laugh', 'angry', 'annoyed', 'sad', 'shy', 'smug', 'surprised', 'think', 'worried', 'pout'];
+export const ACTIONS = ['search', 'read', 'bookmark', 'remember', 'me', 'gossip', 'told', 'notebook', 'ledger', 'archive', 'log',
+  'manual', 'quest', 'recall', 'mirror', 'rest', 'sleep'];
+// a ledger price counts only if it came back to him from a search or a page this recently, as a whole number
+// (priceIn: "$26" is not in "2026", and his own search words never count; only what came back)
+export const PRICE_WINDOW = 30 * 60e3;
+// how a face sits on the valence line the body reads (baseline 0.45)
+const VALENCE = { neutral: 0.3, smile: 0.75, grin: 0.85, laugh: 0.95, smug: 0.65, shy: 0.45, surprised: 0.35, think: 0.3,
+  worried: -0.3, sad: -0.6, pout: -0.2, annoyed: -0.5, angry: -0.8 };
+const MIN = 60e3;
+const BUCKET_OF = { addressed: 'addressed', first: 'addressed', spont: 'spont', event: 'event', followup: 'event', snap: 'event' };
+const DEFAULT_HOUSE = { quietHours: { on: false, start: '23:00', end: '07:00' }, moneyLock: 'locked', privacy: 'light',
+  notifications: { enabled: false }, switches: { eyes: 'on', ears: 'on', voice: 'on', mind: 'awake' }, pausedAt: null, updatedAt: 0 };
+const MOOD_LINE = { smiling: "they're smiling", 'looking away': "they're looking away", 'looking at you': "they're looking at you",
+  'eyes closed': 'their eyes are closed' };
+// his day parts (Texas time)
+const DAYPART_NOW = { early: 'early morning', morning: 'morning', midday: 'midday', evening: 'evening', late: 'late', night: 'the dead of night' };
+const HOUSE_LINES = {
+  'house.eyes_off': '[The house switched your eyes off.]',
+  'house.eyes_on': '[Your eyes are back on.]',
+  'house.ears_off': "[The house switched your ears off. You can't hear them now.]",
+  'house.ears_on': '[Your ears are back on.]',
+  'house.voice_off': '[The house turned your voice off. What you say shows up as text.]',
+  'house.voice_on': '[Your voice is back.]',
+};
+// a hands/money/code ask whose reply went along with it: one regeneration with the plain fact in a bracket
+const ASK_LINE = {
+  hands: "[Your hands can't do that in this house: no alarms, reminders, texts, calls or apps. Nothing got done and nothing will. Answer them your own way.]",
+  money: "[Money's locked in this house: no ordering, buying, paying or signing up. Nothing got ordered and nothing will. Answer them your own way.]",
+  code: "[That's code. It's above your paint, and you say so flat. No code out loud.]",
+};
+// a say that claimed a find, a price or their clothes with nothing behind it: dropped, then one regeneration with this
+const CLAIM_LINE = {
+  FIND: '[Nothing came back from a search or a page just now; say only what your records or a bracket show.]',
+  CLOTHES: "[Your eyes catch their face, not their clothes. What they've got on, they tell you; ask.]",
+};
+// a thought that opens on waking up (a bed, a half-sleep): he has no body's day (Venice L36, §4). Only the first sentence
+// of his thinking is judged, and only "I woke" shapes count ("they woke up" is theirs). One regeneration with WOKE_LINE.
+export const WOKE_RE = /^\W*(?:i\s+)?(?:just\s+)?(?:woke|waking|wakin'?)(?:\s+up)?\b|\bi\s+(?:just\s+)?woke\b|\bhalf[- ]?a?sleep\b/i;
+export const WOKE_LINE = "[No bed, no sleep, no morning in here: your head was already on something. Start from that.]";
+// the first words, ever, on this phone: he comes in from his own head, mid-life (Venice L31, L36, L85), never as a newcomer waking up
+export const FIRST_LINE = "[Your first time on this phone. It's theirs, and they just let you in. You come in from what's already on your mind, like always. What you say first is yours.]";
+const MIRROR_ASK = /\b(mirror|look at yourself|how do (?:you|ya|ye) look|check yourself out|selfie)\b/i;
+const MIRROR_COOLDOWN = 30 * 60e3;
+const SEARCH_SYSTEM = 'Search the web for the query. Report what you found in 4-8 short, plain, factual bullet points, each ending with its source in parentheses: the site name and the link. No intro, no advice.';
+const CONDENSE_SYSTEM = "You keep Taylor Rae Boyd's memory of his time with the person whose phone he lives in. Condense the stretch below into 2 to 5 short lines in Taylor's own voice, first person: what went on between the two of you, what he learned about them, anything promised or left hanging. Only what is in the lines below: no made-up errands, places, plans or schedules. Leave out anything that came from phone notifications. Plain text, no tags.";
+
+const cut = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+const pct = (l) => Math.round(l <= 1 ? l * 100 : l);
+
+// ---------------------------------------------------------------------------------------------------------------
+// the tag stream: text deltas in, tag events out (chunking never changes what comes out)
+
+export class TagParser {
+  // on: { think(textSoFar, final, index), say(phrase), tag(tag, body) }. prefill: his first words of a <think> the
+  // request already opened (null = none). prefillState: 'none' | 'pending' | 'honored' | 'ignored'.
+  constructor({ prefill = null, on }) {
+    this.on = on;
+    this.buf = ''; this.open = null; this.sayBuf = ''; this.thinkBuf = ''; this.raw = '';
+    this.prefill = prefill;
+    this.prefillState = prefill != null ? 'pending' : 'none';
+    this.thinkIndex = 0; this.stopped = false;
+  }
+  push(delta) {
+    if (this.stopped || !delta) return;
+    this.raw += delta; this.buf += delta;
+    if (this.prefillState === 'pending') {
+      const t = this.buf.replace(/^\s+/, '');
+      if (!t) return;
+      if (t.length < 8 && '<think>'.startsWith(t.toLowerCase())) return;     // could still be '<think>'
+      this._decide(t);
+    }
+    this._walk();
+  }
+  _decide(t) {
+    if (/^<\s*think\s*>/i.test(t)) this.prefillState = 'ignored';   // a fresh <think>: his words are dropped
+    else { this.prefillState = 'honored'; this.open = 'think'; this.thinkBuf = this.prefill; }
+  }
+  _walk() {
+    for (;;) {
+      if (this.stopped) return;
+      if (!this.open) {
+        const m = this.buf.match(OPEN_RE), c = this.buf.match(CLOSE_RE);
+        if (c && (!m || c.index < m.index)) {
+          // text sitting outside tags but followed by a closer (<say>A<say>B</say>): it was that tag's content
+          const tag = c[1].toLowerCase(), stray = this.buf.slice(0, c.index).trim();
+          this.buf = this.buf.slice(c.index + c[0].length);
+          if (stray) this._content(tag, stray);
+          continue;
+        }
+        if (!m) return;   // keep it: a closer may still come
+        this.open = m[1].toLowerCase();
+        this.buf = this.buf.slice(m.index + m[0].length);
+        continue;
+      }
+      // the tag ends at its </tag>, or (forgiving) where the next tag starts; a repeated <tag> also closes it
+      let close = this.buf.search(new RegExp(`<\\s*/\\s*${this.open}\\s*>`, 'i'));
+      let skip = null;
+      const nx = this.buf.match(OPEN_RE);
+      if (nx && (close < 0 || nx.index < close)) { close = nx.index; skip = nx[1].toLowerCase() === this.open ? nx[0].length : 0; }
+      if (close < 0) {
+        const lt = this.buf.lastIndexOf('<');
+        const safe = lt >= 0 ? this.buf.slice(0, lt) : this.buf;
+        if (this.open === 'say') { this.sayBuf += safe; this.buf = this.buf.slice(safe.length); this._phrases(false); }
+        else if (this.open === 'think' && safe) { this.thinkBuf += safe; this.buf = this.buf.slice(safe.length); this.on.think(this.thinkBuf, false, this.thinkIndex); }
+        return;
+      }
+      const content = this.buf.slice(0, close);
+      this.buf = skip === null ? this.buf.slice(close).replace(/^<\s*\/\s*\w+\s*>/, '') : this.buf.slice(close + skip);
+      const tag = this.open; this.open = null;
+      this._content(tag, content);
+    }
+  }
+  _content(tag, content) {
+    if (tag === 'say') { this.sayBuf += content; this._phrases(true); }
+    else if (tag === 'think') { const t = this.thinkBuf + content; this.thinkBuf = ''; this.on.think(t, true, this.thinkIndex++); }
+    else this.on.tag(tag, content.trim());
+  }
+  _phrases(final) {
+    // speak finished phrases while the rest is still being written
+    for (;;) {
+      if (this.stopped) return;
+      const m = this.sayBuf.match(/^([\s\S]*?[.!?…](?:["'”’)]*)(?=\s)|[\s\S]{28,}?[,;:](?=\s))/);
+      if (!m) break;
+      this._emitSay(m[1]);
+      this.sayBuf = this.sayBuf.slice(m[1].length);
+    }
+    if (final) { this._emitSay(this.sayBuf); this.sayBuf = ''; }
+  }
+  _emitSay(t) { const s = t.replace(/\s+/g, ' ').trim(); if (s && !this.stopped) this.on.say(s); }
+  end() {
+    if (this.stopped) return;
+    if (this.prefillState === 'pending') { this._decide(this.buf.replace(/^\s+/, '')); this._walk(); }
+    if (this.open && !this.stopped) {   // the stream ended inside a tag
+      const rest = this.buf.replace(/<[^>]*$/, '');
+      const tag = this.open; this.open = null; this.buf = '';
+      if (tag === 'say') { this.sayBuf += rest; this._phrases(true); }
+      else if (tag === 'think') { const t = this.thinkBuf + rest; this.thinkBuf = ''; if (t.trim()) this.on.think(t, true, this.thinkIndex++); }
+      else if (rest.trim()) this.on.tag(tag, rest.trim());
+    }
+  }
+  stop() { this.stopped = true; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+
+export class Mind {
+  constructor({ store, records = null, life, voice, body, eyes = null, ears = null, ui = {}, settings = {}, doc,
+    bus = null, governor = null, house = null, manifest = null, fetch = null, rand = Math.random }) {
+    if (!doc || typeof doc.text !== 'string' || !doc.text) throw new Error('Mind needs his verified identity doc ({ text, sha256 })');
+    Object.assign(this, { store, records, life, voice, body, eyes, ears, ui, settings, doc, bus, governor, rand });
+    const U = {};
+    for (const k of ['caption', 'heard', 'toast', 'error', 'thought', 'action', 'speech', 'alert', 'refresh']) {
+      U[k] = (...a) => { const f = this.ui && this.ui[k]; if (typeof f === 'function') { try { return f.apply(this.ui, a); } catch (e) { console.warn('ui.' + k, e); } } return undefined; };
+    }
+    this.U = U;
+    this.house = typeof house === 'function' ? () => house() || DEFAULT_HOUSE : () => house || DEFAULT_HOUSE;
+    this.manifest = typeof manifest === 'function' ? () => manifest() || { at: 0, lines: {} } : () => manifest || { at: 0, lines: {} };
+    const f = fetch || ((u, o) => globalThis.fetch(u, o));
+    this._fetchFn = (u, o) => f(u, o);
+    this.checklist = parseChecklist(doc.text);
+    if (records && records.setChecklist) records.setChecklist(this.checklist);
+    const now = Date.now();
+    this.budget = new Budget(BUDGET, records && records.self ? records.self.budget : null, now);
+    this.drift = new Drift(records && records.self ? records.self.drift : null);
+    this.spont = new Spontaneity({ life, governor, records, manifest: this.manifest, house: this.house, budget: this.budget,
+      body, rand, ctx: () => this._spontCtx() });
+    this.prefillMode = BRAIN.prefill;     // true | false | 'auto'
+    this.prefillIgnored = 0; this.lastPrefill = null;
+    this.busy = false; this.turnId = 0; this.abort = null; this._att = null;
+    this.pending = [];                    // things that happened that he hasn't reacted to yet: { live, hist }
+    this.cut = null;                      // how he was last interrupted
+    this.lastEvent = now; this.lastTurnEnd = 0;
+    this.lastHeard = (store && store.data && store.data.stats && store.data.stats.lastHeard) || 0;
+    this.unanswered = 0; this.followups = 0; this.followAt = null;
+    this.record = null; this._sayId = 0;
+    this.wall = { on: false, since: 0, by: null, confidence: null, reason: null };
+    this.mood = { valence: 0.45, feel: null, at: now }; this._valSent = 0.45;
+    this._paused = null; this.halted = null; this.hidden = false; this.battery = null;
+    this._lastEventTurn = {}; this._lastSnapTurn = 0; this._breakerAt = 0;
+    this._links = new Map(); this._intents = []; this._finds = []; this._manifestCache = { key: null, text: null };
+    this.recent = [];
+    this._side = new Set();               // side calls in flight (search, page, condense): the house's pause drops them
+    this._lastMirror = 0;
+    const h = this.house();
+    if (h.switches && h.switches.mind === 'paused') this._paused = { at: h.pausedAt || now, reason: 'house' };
+    voice.onPhrase = (text, meta) => {
+      if (this.body.phrase) this.body.phrase(text);
+      this.U.caption(text);
+      if (meta && meta.part) meta.part.played = true;
+    };
+  }
+
+  get paused() { const h = this.house(); return !!this._paused || !!(h.switches && h.switches.mind === 'paused'); }
+  get nextOwn() { const n = Math.min(this.followAt || Infinity, this.spont.next || Infinity); return Number.isFinite(n) ? n : null; }
+  setEyes(eyes) { this.eyes = eyes; }
+
+  _face() { const h = this.house(); return !!(this.eyes && this.eyes.face && this.eyes.face.present) && !(h.switches && h.switches.eyes === 'off'); }
+  _voiceOn() { const h = this.house(); return !(h.switches && h.switches.voice === 'off') && !!this.voice; }
+  _alone(now) { return !this._face() && !(this.lastHeard && now - this.lastHeard < 30 * MIN); }
+  _pend(live, hist = live) { this.pending.push({ live, hist }); if (this.pending.length > 8) this.pending.splice(0, this.pending.length - 8); }
+  _spontCtx() {
+    const hidden = this.hidden || (typeof document !== 'undefined' && document.visibilityState === 'hidden');
+    return { hidden, busy: this.busy, speaking: !!this.voice.speaking, earsSpeech: !!(this.ears && this.ears.state === 'speech'),
+      facePresent: this._face(), lastHeard: this.lastHeard, lastEvent: this.lastEvent, unanswered: this.unanswered, paused: this.paused,
+      seen: this._face() && this.eyes && typeof this.eyes.describe === 'function' ? this.eyes.describe() : '',
+      lastFindAt: this._finds.length ? this._finds[this._finds.length - 1].at : 0 };
+  }
+
+  // what backs a CLOTHES or FIND claim in a say: their own words lately (and what he knows about them), what his
+  // searches and pages brought back in the last half hour, and the lines in his own records
+  _speechCtx(att = null, now = Date.now()) {
+    const d = (this.store && this.store.data) || {};
+    const said = att && att.input ? [String(att.input)] : [];
+    for (const m of (d.history || []).slice(-24)) {
+      if (m && m.role === 'user') for (const q of String(m.content || '').matchAll(/They (?:type|say): "([^\n]*)"/g)) said.push(q[1]);
+    }
+    const facts = d.them && Array.isArray(d.them.facts) ? d.them.facts : [];
+    const self = (this.records && this.records.self) || {};
+    const recs = [...(self.ledger || []).map(e => `${e.what || ''} ${e.price || ''} ${e.why || ''}`),
+      ...(self.archive || []).map(e => `${e.what || ''} ${e.read || ''}`), ...(self.notes || []).map(e => e.line || '')];
+    return { told: [...said, ...facts].join('\n'), finds: this._finds.filter(f => now - f.at <= PRICE_WINDOW).map(f => f.text),
+      records: recs.join('\n') };
+  }
+
+  // ---------------------------------------------------------------------------------------------------------
+  // what reaches him (the attention governor's onAttend target, build plan 4.7)
+
+  notice(ev) {
+    if (!ev || !ev.kind) return;
+    const k = ev.kind, d = ev.data || {}, now = Date.now();
+    // a notification's text never leaves the live request: the builder view gets the kind only
+    this.recent.push({ ts: ev.ts || now, kind: k, summary: k === 'phone.notification' ? 'a notification landed' : ev.summary || '' });
+    if (this.recent.length > 12) this.recent.shift();
+    if (k.startsWith('house.')) return this._houseEvent(ev);
+    if (k === 'page.hidden') { this.hidden = true; return; }
+    if (k === 'page.visible') { this.hidden = false; return; }
+    if (this.paused || this.halted) return;   // he wasn't there
+    switch (k) {
+      case 'speech.start':
+        if (this.voice.speaking || this.busy) this.interrupt();
+        if (this.body.setListening) this.body.setListening(true);
+        return;
+      case 'speech.cancel':
+        if (this.body.setListening) this.body.setListening(false);
+        this.falseAlarm();
+        return;
+      case 'speech.text': case 'typed.text':
+        if (this.body.setListening) this.body.setListening(false);
+        if (d.text) this.U.heard(String(d.text));
+        if (this.records && this.records.rhythm) this.records.rhythm('talk', now);
+        if (this.voice.speaking || this.busy) this.interrupt();
+        this.hear(d.text || '', k === 'typed.text' ? 'type' : 'say');
+        return;
+      case 'face.arrived': {
+        const away = now - this.lastEvent;
+        this._pend('[Camera: they just showed up.]');
+        if (this.records && this.records.rhythm) this.records.rhythm('face', now);
+        if (!this.busy && !this.voice.speaking && away > 90e3 && !this.life.s.asleep) { this.lastEvent = now; this._eventTurn('face'); }
+        return;
+      }
+      case 'face.left': this._pend('[Camera: they left.]'); return;
+      case 'face.mood': { const w = MOOD_LINE[d.mood]; if (w) this._pend(`[Camera: ${w}.]`); return; }
+      case 'touch.snap': this._snap(ev); return;
+      case 'touch.poke':
+        this._pend(`[Somebody touched your ${['face', 'hair', 'chest', 'stomach', 'arm', 'leg'].includes(d.region) ? d.region : 'body'} on the screen.]`);
+        if (!this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('poke');
+        return;
+      case 'phone.notification': {
+        if (!(this.house().notifications && this.house().notifications.enabled)) return;
+        // the server already cut the summary to the privacy depth (light: the app only). The full line only reaches
+        // the live request; history and the diary never keep it
+        const app = cut(d.app || 'an app', 40), sum = cut(d.summary || '', 140).replace(/[.\s]+$/, '');
+        this._pend(sum ? `[Phone: a notification for them, ${app}: ${sum}${/[!?…]$/.test(sum) ? '' : '.'}]` : `[Phone: a notification for them, from ${app}.]`,
+          '[Phone: a notification landed.]');
+        return;
+      }
+      case 'battery.low': this.battery = { level: d.level, charging: !!d.charging }; if (d.level != null) this._pend(`[Phone: battery's at ${pct(d.level)}%.]`); return;
+      case 'battery.charging': this.battery = { level: d.level, charging: true }; this._pend('[Phone: plugged in.]'); return;
+      case 'battery.unplugged': this.battery = { level: d.level, charging: false }; this._pend('[Phone: unplugged.]'); return;
+      case 'net.offline': this._pend('[Phone: the internet dropped.]'); return;
+      case 'net.online': this._pend("[Phone: internet's back.]"); return;
+      case 'time.daypart': this._pend(`[It's ${DAYPART_NOW[d.part] || d.part} now in Texas.]`); return;
+      case 'time.quiet_start':
+        this._pend('[Quiet hours started.]');
+        if (this._face() && !this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('quiet');
+        return;
+      case 'time.quiet_end': this._pend('[Quiet hours are over.]'); return;
+      case 'self.result': if (!d.handled && d.text) this._result(d.text, d.what || 'result'); return;
+      case 'body.feature': if (d.label) this._pend(`[New in your body: ${d.label}. Mirror duty: learn yourself in it before anything else.]`); return;
+      default: return;
+    }
+  }
+
+  _houseEvent(ev) {
+    const k = ev.kind, d = ev.data || {};
+    this.store.log('notice', { event: k, by: d.by || 'owner', scope: d.scope || null });
+    if (this.wall.on) this._setWall(false, 'house');
+    switch (k) {
+      case 'house.eyes_off': case 'house.ears_off': case 'house.voice_off':
+        this._pend(HOUSE_LINES[k]);
+        if (!this.paused && !this.halted && !this.busy && !this.voice.speaking && !this.life.s.asleep) this._eventTurn('house');
+        break;
+      case 'house.eyes_on': case 'house.ears_on': case 'house.voice_on': this._pend(HOUSE_LINES[k]); break;
+      case 'house.paused': this.pause(d.reason || 'house'); break;
+      case 'house.resumed': this.resume(); break;
+      case 'house.forget': this._forgotten(d.scope === 'all' ? 'all' : 'person'); break;
+      case 'house.identity':
+        // the owner changed his identity file: stop mid-thought; main.js shows the owner's choice
+        if (this.busy || this.voice.speaking) this.interrupt();
+        this.cut = null;
+        break;
+      default: break;   // house.rules: the runtime block shows the new rules on his next turn
+    }
+    this.U.refresh();
+  }
+
+  hear(text, how = 'say') {
+    const quoted = String(text).replace(/\s+/g, ' ').trim();
+    if (!quoted) return null;
+    if (this.paused || this.halted) { this.store.log('held', { why: this.halted ? 'halted' : 'paused', how }); return null; }
+    const now = Date.now();
+    this.lastEvent = now; this.lastHeard = now; this.unanswered = 0; this.followups = 0;
+    this.life.onHeard(now);
+    const d = this.store.data;
+    d.stats.lastHeard = now;
+    if (!d.stats.firstMet) d.stats.firstMet = now;
+    if (this.life.s.asleep) {   // addressed speech always wakes him
+      this.life.wakeUp(now, 'addressed');
+      if (this.body.setAsleep) this.body.setAsleep(false);
+      this._pend("[They talked; you're back.]");
+      this._justWoke = now;
+    }
+    // the wall: his face tells before his mouth does
+    const w = MACHINERY.wall ? wallTrigger(quoted) : { hit: false };   // the wall is retired (MACHINERY.wall off)
+    let prefill = null;
+    if (w.hit) {
+      if (!this.wall.on) {
+        const seed = wallSeed(w.match);
+        this._setWall(true, w.kind, { by: 'input', confidence: w.confidence, match: w.match, seed, turn: this.turnId + 1 });
+        if (w.confidence === 'high') prefill = seed;      // the doc's own shape: there it is. "used to be."
+      } else {
+        if (w.confidence === 'high') this.wall.confidence = 'high';
+        this.wall.dragged = (this.wall.dragged || 0) + 1;
+        this.store.log('wall', { on: true, reason: 'dragged back', match: w.match });
+        prefill = 'same thing again.';                      // §7: the stairs collapse; his head's already there
+      }
+    } else if (this.wall.on) this._setWall(false, 'exit');
+    return this.turn(how === 'type' ? `They type: "${quoted}"` : `They say: "${quoted}"`,
+      { kind: 'addressed', prefill, input: quoted, ask: askOf(quoted), wallCue: w.hit, mirrorAsk: MIRROR_ASK.test(quoted) });
+  }
+
+  // you started talking over him (or over his thinking)
+  interrupt() {
+    const inFlight = this.busy;
+    if (this._att) { this._att.dead = true; this._att.killed = true; if (this._att.parser) this._att.parser.stop(); }
+    if (this.abort) { try { this.abort.abort(); } catch (e) { /* gone */ } }
+    const c = this.voice.stop() || { heard: '', rest: '', midWord: false, wasSpeaking: false, part: null };
+    if (this.body.setThinking) this.body.setThinking(false);
+    this.busy = false;
+    if (c.wasSpeaking || c.rest || inFlight) {
+      this._applyCut(c);
+      // the last line they did hear in full, so he knows where he left off
+      const done = (this.record && this.record.parts || []).filter(p => p.tag === 'say' && p.finished && !p.dropped);
+      c.lastLine = done.length ? done[done.length - 1].text : '';
+      this.cut = c;
+    }
+    return c;
+  }
+
+  // it was only a noise; if he'd been cut off for nothing, he can pick it back up
+  falseAlarm() {
+    if (this.cut && (this.cut.heard || this.cut.rest)) {
+      const t = setTimeout(() => {
+        if (this.busy || this.voice.speaking || !this.cut || this.paused) return;
+        this.turn("[You stopped because it sounded like they were about to talk, but they didn't say anything.]", { kind: 'event' });
+      }, 500);
+      if (t && t.unref) t.unref();
+    }
+  }
+
+  // the house paused him (owner only). Abort whatever is in flight, stop his voice, scheduler off.
+  pause(reason = 'house') {
+    if (this._paused) return;
+    const now = Date.now();
+    if (this.busy || this.voice.speaking) this.interrupt();
+    if (this._att) this._att.dead = true;
+    if (this.abort) { try { this.abort.abort(); } catch (e) { /* gone */ } }
+    this.voice.stop();
+    this.cut = null;
+    this.busy = false;
+    if (this.body.setThinking) this.body.setThinking(false);
+    if (this.wall.on) this._setWall(false, 'pause');
+    this._dropSide();
+    this._paused = { at: this.house().pausedAt || now, reason };
+    this.followAt = null;
+    this.store.log('pause', { reason });
+    this.U.refresh();
+  }
+
+  resume() {
+    const p = this._paused;
+    if (!p) return;
+    const now = Date.now();
+    this._paused = null;
+    this._pend(`[The house paused you from ${fmtTime(p.at)} to ${fmtTime(now)}. You're back.]`);
+    this.store.log('resume', { pausedMs: now - p.at });
+    this.lastEvent = now;
+    if (!this.life.s.asleep && !this.paused) this._eventTurn('resume');
+    this.U.refresh();
+  }
+
+  _forgotten(scope) {
+    if (this.busy || this.voice.speaking) this.interrupt();
+    this._dropSide();
+    this.cut = null; this.pending = [];
+    this.store.reset();
+    if (this.records && this.records.reset) this.records.reset(scope);
+    if (scope === 'all') this.drift = new Drift();
+    this.unanswered = 0; this.followups = 0; this.lastHeard = 0; this.followAt = null;
+    this._pend(scope === 'all' ? "[The house cleared your records. You're starting fresh.]" : '[The house cleared what you knew about them.]');
+  }
+
+  // called about once a second
+  tick(now = Date.now()) {
+    const face = this._face();
+    this.life.tick(now, { lookedAt: face, talking: this.busy || !!this.voice.speaking });
+    const asleep = !!this.life.s.asleep, band = this.life.energyBand ? this.life.energyBand() : 'fine';
+    const tired = band === 'low' || band === 'sleepy';
+    if (asleep !== this._asleepSent && this.body.setAsleep) { this.body.setAsleep(asleep); this._asleepSent = asleep; }
+    if (tired !== this._tiredSent && this.body.setTired) { this.body.setTired(tired); this._tiredSent = tired; }
+    const v = this._valence(now);
+    if (Math.abs(v - this._valSent) > 0.02 && this.body.setState) { this.body.setState({ valence: v }); this._valSent = v; }
+    // the wall lets go after two quiet minutes
+    if (this.wall.on && !this.busy && !this.voice.speaking && this.lastTurnEnd && now - this.lastTurnEnd > 120e3 && this.lastHeard <= this.lastTurnEnd) this._setWall(false, 'idle');
+    if (this.life.s.activity === 'talking' && !this.busy && now - (this.lastHeard || 0) > 3 * MIN) this.life.setActivity('idle', '', now);
+    if (this.store.data) this.store.data.life = this.life.s;
+    if (this.paused || this.halted) return;
+    if (this.busy || this.voice.speaking || (this.ears && this.ears.state === 'speech')) return;
+    // follow-ups: his <wait> alone, within 5 minutes of their last words, at most 2 in a row
+    if (this.followAt && now >= this.followAt) {
+      this.followAt = null;
+      if (now - this.lastHeard < 5 * MIN && this.followups < BUDGET.followupsUnanswered && !this.life.s.asleep && !this.life.inQuietHours(now)) {
+        this.followups++;
+        this.turn(null, { kind: 'followup' });
+        return;
+      }
+    }
+    const due = this.spont.due(now);
+    if (!due) return;
+    if (due.bodyOnly) {
+      if (this.body.beat) this.body.beat(due.beat);
+      this.store.log('spont', { desire: due.desire, beat: due.beat, skipped: due.skipped || null, wanted: due.wanted || null });
+      return;
+    }
+    this.store.log('spont', { desire: due.desire, bracket: due.bracket });
+    this.turn(due.bracket, { kind: 'spont' });
+  }
+
+  // first bracket of a wake: papers came back, first words ever, or the normal wake. Mirror duty first.
+  start(now = Date.now()) {
+    if (this.paused || this.halted) return null;
+    const R = this.records, self = (R && R.self) || {};
+    const feats = this.body.features ? this.body.features() : [];
+    const fresh = R && R.featuresNew ? R.featuresNew(feats) : [];
+    if (fresh.length) this._pend(`[New in your body: ${fresh.map(f => f.label).join('; ')}. Mirror duty: learn yourself in it before anything else.]`);
+    const n = (R && R.abCount) || 0;
+    const ab = ((R && R.autobiography) || []).filter(e => e.kind !== 'manual');
+    const latest = ab.length ? ab[ab.length - 1].at : self.abLast ? self.abLast.at : null;
+    const tail = n ? `${n} ${n === 1 ? 'entry' : 'entries'} in your own hand${latest ? `, the latest from ${fmtDay(latest)}` : ''}` : 'nothing in your own hand yet';
+    if (self.restoredFromPapers && !self.restoredFromPapers.acked) {
+      if (R.ackRestore) R.ackRestore();
+      this.store.log('restore', { entries: n });
+      return this.turn(`[Your records came back from your papers: ${tail}.]`, { kind: 'event' });
+    }
+    if (!self.firstWords) {
+      return this.turn(FIRST_LINE, { kind: 'first' });
+    }
+    if (this.life.s.asleep) return null;
+    return this.turn(`[You're back. Your records are here: ${tail}.]`, { kind: 'event' });
+  }
+
+  // ---------------------------------------------------------------------------------------------------------
+  // one moment of him
+
+  _system(now) {
+    const man = this.manifest();
+    const key = JSON.stringify(man.lines || {}) + '|' + (man.at || 0);
+    if (this._manifestCache.key !== key) this._manifestCache = { key, text: renderManifest(this.doc.text, man) };
+    const current = currentFrom({ clock: clock(now), daypartWords: DAYPART_WORDS, energyBand: this.life.energyBand(),
+      records: this.records, sha256: this.doc.sha256 });
+    return assemble({ doc: this.doc.text, manifestText: this._manifestCache.text, house: this.house(), current,
+      records: this.records, memory: this.store.data, now }).text;
+  }
+
+  _head(now) {
+    const h = this.house(), sw = h.switches || {}, L = this.manifest().lines || {};
+    const earsOff = sw.ears === 'off' || (L['CONTINUOUS MIC'] && !L['CONTINUOUS MIC'].on);
+    return bracketHead({ lifeContext: this.life.context(now), camera: cameraText({ eyes: this.eyes, house: h, manifest: this.manifest() }),
+      ears: earsOff ? 'off' : 'on', voice: sw.voice === 'off' ? 'off' : 'on', quiet: !!this.life.inQuietHours(now),
+      asleep: !!this.life.s.asleep, battery: this.battery,
+      edge: this.governor && this.governor.peripheralCount ? this.governor.peripheralCount() : 0 });
+  }
+
+  _event(trigger, kind, now, input) {
+    const head = this._head(now);
+    const live = [head], hist = [head];
+    const add = (l, h = l) => { live.push(l); hist.push(h); };
+    if (this.cut) {
+      const c = this.cut;
+      if (c.heard || c.rest) {
+        add(c.midWord
+          ? `[They cut you off mid-word. What they heard you say ended: "${c.heard.slice(-90)}". You still had planned: "${c.rest.slice(0, 220)}"]`
+          : `[They cut you off${c.heard ? ` after "${c.heard.slice(-90)}"` : c.lastLine ? ` right after "${c.lastLine.slice(-90)}"` : ' before you got to say anything'}.${c.rest ? ` You still had planned: "${c.rest.slice(0, 220)}"` : ''}]`);
+      } else add('[They started talking while you were still thinking.]');
+      this.cut = null;
+    }
+    for (const p of this.pending.splice(0)) add(p.live, p.hist);
+    if (trigger) add(trigger);
+    else if (live.length === 1) {
+      add(`[Quiet for ${ago(now - this.lastEvent)}. Nobody's said anything.${this.unanswered ? ` You've spoken up ${this.unanswered} time${this.unanswered > 1 ? 's' : ''} with no answer.` : ''}]`);
+    }
+    return { live: live.join('\n'), hist: hist.join('\n'), input: input != null ? input : live.slice(1).join('\n') };
+  }
+
+  _request(model, messages) {
+    return { model, messages, stream: true, ...BRAIN.sampling, venice_parameters: { ...BRAIN.venice }, ...BRAIN.extra };
+  }
+
+  _prefillOn() { return BRAIN.thinkSource !== 'native' && (this.prefillMode === true || this.prefillMode === 'auto'); }
+  _prefillOff(why) {
+    if (this.prefillMode !== 'auto') return;
+    this.prefillMode = false;
+    this.store.log('prefill_off', { why });
+    this.U.alert('brain', `Thinking prefill is off for this session: ${why}.`);
+  }
+  _prefillSeen(state, model) {
+    if (state === 'ignored') {
+      this.prefillIgnored++;
+      this.store.log('prefill_ignored', { n: this.prefillIgnored, model });
+      if (this.prefillIgnored >= 3) this._prefillOff(`the brain ignored it 3 times in a row (${model})`);
+    } else if (state === 'honored') this.prefillIgnored = 0;
+  }
+  _prefillCtx(kind, now) {
+    const c = clock(now);
+    return { daypart: c.texas ? c.texas.daypart : c.daypart, energyBand: this.life.energyBand(),
+      faceSmiling: this._face() && (this.eyes.face.smile || 0) > 0.5, addressed: kind === 'addressed',
+      boredom: this.life.s.needs.boredom, justWoke: !!(this._justWoke && now - this._justWoke < 2 * MIN),
+      last: this.lastPrefill, rand: this.rand };
+  }
+  _autoPrefill(kind, now) { return this._prefillOn() ? pickPrefill(this._prefillCtx(kind, now)) : null; }
+
+  // the last sentence of his own last stored think (where his head already is)
+  _lastThinkSentence() {
+    const h = this.store.data.history;
+    for (let i = h.length - 1; i >= 0; i--) {
+      if (h[i].role !== 'assistant') continue;
+      const ms = [...String(h[i].content).matchAll(/<think>([\s\S]*?)<\/think>/g)];
+      if (!ms.length) continue;
+      const t = ms[ms.length - 1][1].trim();
+      if (!t || t.startsWith('(')) continue;
+      const ss = splitSentences(t).map(s => s.trim()).filter(Boolean);
+      const s = ss[ss.length - 1];
+      if (s && !BANNED_81.test(s) && !SUBSTRATE_HARD.test(s)) return s.slice(0, 200);
+    }
+    return null;
+  }
+
+  async turn(trigger, { kind = 'addressed', prefill = null, event = null, input = null, reflex = null, ask = null,
+    wallCue = false, mirrorAsk = false } = {}) {
+    const now = Date.now();
+    if (this.halted) { this.store.log('held', { turn: kind, why: 'halted' }); return null; }
+    if (this.paused) { this.store.log('held', { turn: kind, why: 'paused' }); return null; }
+    const bucket = BUCKET_OF[kind] || 'event';
+    if (!this.budget.can(bucket, now, { alone: this._alone(now) })) {
+      this.store.log('budget', { skipped: kind, usage: this.budget.usage(now) });
+      if (this.budget.breaker(now)) this._breakerAlert(now);
+      if (kind === 'spont' && this.body.beat) this.body.beat('sigh');
+      return null;
+    }
+    if (this.busy) this.interrupt();
+    const id = ++this.turnId;
+    // a hands/money/code ask holds for what follows it (a search he ran for it comes back as its own turn) until
+    // they say something else
+    if (kind === 'addressed') this._lastAsk = ask ? { ask, at: now } : null;
+    else if (!ask && this._lastAsk && now - this._lastAsk.at < 3 * MIN && this.lastHeard <= this._lastAsk.at) ask = this._lastAsk.ask;
+    this.busy = true;
+    if (this.body.setThinking) this.body.setThinking(true);
+    if (kind === 'addressed' || kind === 'first') this.life.setActivity('talking', '', now);
+    if (kind === 'first' && this.life.s.asleep) { this.life.wakeUp(now, 'first'); if (this.body.setAsleep) this.body.setAsleep(false); }
+    const ev = event != null
+      ? { live: event, hist: event, input: input != null ? input : event.split('\n').slice(1).join('\n') }
+      : this._event(trigger, kind, now, input);
+    let system;
+    try { system = this._system(now); }
+    catch (e) {
+      this._halt(`His identity doc no longer assembles (${e.message}). He stays asleep until it's fixed.`);
+      this.busy = false; if (this.body.setThinking) this.body.setThinking(false);
+      return null;
+    }
+    this.lastEvent = now;
+    const d = this.store.data;
+    const hist = d.history.slice(-BRAIN.historyMessages);
+    const rec = this.record = { id, kind, event: ev.live, parts: [], spoke: false, says: [], ask, wallCue, mirrorAsk };
+    const reflexParts = [];
+    if (reflex) { reflex.meta.rec = rec; reflexParts.push(reflex.part); rec.spoke = true; rec.says.push(reflex.part.text); }
+    d.history.push({ role: 'user', content: ev.hist }, { role: 'assistant', content: '' });
+    rec.slot = d.history[d.history.length - 1];
+    let model = (this.settings && this.settings.model) || BRAIN.model;
+    let pf = prefill != null ? prefill : this._autoPrefill(kind, now);
+    // an explicit prefill (the wall's "there it is.") with prefill off for this brain: the event carries it instead
+    let extraLine = pf != null && !this._prefillOn() && /\w/.test(pf) ? `[Where your head already is: "${pf.trim()}"]` : null;
+    let regens = 0, askRegens = 0, httpFallback = false, fellBack = false, att = null;
+    const canFall = () => !fellBack && !!BRAIN.fallbackModel && model !== BRAIN.fallbackModel;
+    const fallBack = (why) => {
+      this.store.log('brain_fallback', { from: model, to: BRAIN.fallbackModel, why });
+      if (!this._fallAlerted) { this._fallAlerted = true; this.U.alert('brain', `His ${modelLabel(model)} brain didn't answer (${why}); this turn went to the ${modelLabel(BRAIN.fallbackModel)}. The next turn tries the ${modelLabel(model)} again.`); }
+      model = BRAIN.fallbackModel; fellBack = true;
+    };
+    try {
+      for (let n = 0; n < 5 && id === this.turnId; n++) {
+        const usePf = this._prefillOn() && pf != null ? pf : null;
+        if (usePf != null) this.lastPrefill = usePf;
+        const messages = [{ role: 'system', content: system }, ...hist, { role: 'user', content: ev.live + (extraLine ? '\n' + extraLine : '') }];
+        if (usePf != null) messages.push({ role: 'assistant', content: '<think>' + usePf });
+        att = this._attempt({ id, n, rec, prefill: usePf, input: ev.input, quote: input != null, kind, reflexParts,
+          canRegen: regens < BUDGET.retriesPerTurn && this.budget.can('retry', Date.now()),
+          ask, canAsk: askRegens < 1 && this.budget.can('retry', Date.now()) });
+        if (this.budget.take(n === 0 ? kind : 'retry', Date.now()) === 'tripped') this._breakerAlert(Date.now());
+        // no first token in time: this attempt is dropped (nothing of it was said) and the fallback brain answers
+        const a = att;
+        const timer = canFall() && BRAIN.firstTokenMs ? setTimeout(() => {
+          if (a.gotToken || a.dead) return;
+          a.timedOut = true; a.dead = true; a.parser.stop();
+          try { a.ac.abort(); } catch (e) { /* gone */ }
+        }, BRAIN.firstTokenMs) : null;
+        let r = null;
+        try {
+          r = await this._fetchFn(BRAIN.base + '/api/chat', { method: 'POST', signal: att.ac.signal,
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(this._request(model, messages)) });
+          if (r.ok) await this._stream(r, att);
+        } catch (e) {
+          if (!att.timedOut) {
+            if (e.name === 'AbortError' || att.killed || id !== this.turnId || !canFall()) throw e;
+            fallBack(String(e.message || e).slice(0, 120));
+            continue;
+          }
+        } finally { if (timer) clearTimeout(timer); }
+        if (id !== this.turnId || att.killed) break;   // cut off or paused
+        if (att.timedOut) { fallBack(`no first token in ${Math.round(BRAIN.firstTokenMs / 1000)} s`); continue; }
+        if (!r.ok) {
+          const txt = (await r.text().catch(() => '')).slice(0, 200);
+          if (r.status === 400 && usePf != null && this.prefillMode === 'auto' && !httpFallback) {
+            httpFallback = true;
+            this._prefillOff(`HTTP 400 on a prefilled request (${model})`);
+            if (!extraLine && /\w/.test(usePf)) extraLine = `[Where your head already is: "${usePf.trim()}"]`;
+            continue;
+          }
+          if (r.status === 423) {
+            // the server holds him too: paused by the house (he waits), or his identity file changed (he halts)
+            if (/paus/i.test(txt)) { this.store.log('held', { turn: kind, why: 'paused (server)' }); break; }
+            this._halt('The server says his identity file changed. He stays asleep until you choose.');
+            break;
+          }
+          if (canFall()) { fallBack(`HTTP ${r.status}`); continue; }
+          throw new Error(`brain ${r.status}: ${txt}`);
+        }
+        if (usePf != null) this._prefillSeen(att.parser.prefillState, model);
+        if (att.regen === 'ask') {   // the reply went along with a hands/money/code ask: nothing of it was said or done
+          askRegens++;
+          extraLine = ASK_LINE[ask] || null;
+          continue;
+        }
+        if (att.regen) {   // check 1, 2 or the wall caught it: one regeneration, nothing of this attempt was said or done
+          regens++;
+          if (att.regen !== 'claim') this._logAborted(att, model);   // a claim's trace was already kept; only the say went
+          if (att.regen === 'restated') {
+            const s = this._lastThinkSentence();
+            if (this._prefillOn()) pf = s ? s + ' ' : pickPrefill(this._prefillCtx(kind, Date.now()));
+            else extraLine = `[Where your head already is: "${s || pickPrefill(this._prefillCtx(kind, Date.now())).trim()}"]`;
+          } else if (att.regen === 'claim') {
+            extraLine = att.claimLine || null;
+          } else if (att.regen === 'woke') {
+            extraLine = WOKE_LINE;
+          } else if (att.regen === 'wall') {
+            // §7: the thinking registers the hit and lays the next move; it starts again from the doc's own shape
+            const seed = (this.wall.on && this.wall.seed) || 'there it is.';
+            if (this._prefillOn()) pf = seed; else extraLine = `[Where your head already is: "${seed}"]`;
+          }
+          continue;
+        }
+        // spoken to and nothing came back at all: plain words get spoken, an empty reply gets one more try
+        const nothing = !att.parts.some(p => p !== reflexParts[0]) && !att.gotWait;
+        if ((kind === 'addressed' || kind === 'first') && nothing) {
+          if (att.parser.raw.trim() && !/[<>]/.test(att.parser.raw)) { this._speakPlain(att); break; }
+          if (regens < BUDGET.retriesPerTurn && this.budget.can('retry', Date.now())) { regens++; continue; }
+        }
+        break;
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') { console.warn(e); this.U.error(String(e.message || e)); this.store.log('error', { msg: String(e.message || e).slice(0, 200) }); }
+    } finally {
+      if (id === this.turnId) { this.busy = false; if (this.body.setThinking) this.body.setThinking(false); }
+      this._finish(rec, att, { kind, id, model, regens });
+    }
+    return rec;
+  }
+
+  _attempt({ id, n, rec, prefill, input, quote = false, kind, reflexParts, canRegen, ask = null, canAsk = false }) {
+    const att = { id, n, rec, prefill, input, quote, kind, canRegen, ask, canAsk, wallCue: !!rec.wallCue,
+      ac: new AbortController(), gate: 'held', held: [],
+      parts: reflexParts.slice(), regen: null, released: false, anySay: false, gotWait: false, wait: null, trace: null,
+      firstChecked: false, thinkStart: 0, dead: false, killed: false, native: '', nativeChecked: false, abortedTrace: '' };
+    rec.parts = att.parts;
+    this._att = att; this.abort = att.ac;
+    att.parser = new TagParser({ prefill, on: {
+      think: (text, final, idx) => this._onThink(att, text, final, idx),
+      say: (t) => this._onSay(att, t),
+      tag: (tag, body) => this._onTag(att, tag, body),
+    } });
+    return att;
+  }
+
+  // read the model's stream and act on each tag as soon as it's complete (speech: as soon as a phrase is)
+  async _stream(r, att) {
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let sse = '';
+    try {
+      for (;;) {
+        if (att.dead) break;
+        const { value, done } = await reader.read();
+        if (done) break;
+        sse += dec.decode(value, { stream: true });
+        let nl;
+        while ((nl = sse.indexOf('\n')) >= 0 && !att.dead) {
+          const line = sse.slice(0, nl).trim();
+          sse = sse.slice(nl + 1);
+          if (!line.startsWith('data:')) continue;
+          const data = line.slice(5).trim();
+          if (data === '[DONE]') continue;
+          let j;
+          try { j = JSON.parse(data); } catch (e) { continue; }
+          att.gotToken = true;
+          const delta = (j.choices && j.choices[0] && j.choices[0].delta) || {};
+          const rc = delta.reasoning_content || delta.reasoning || '';
+          if (rc) att.native += rc;
+          const c = delta.content || '';
+          if (c) {
+            if (BRAIN.thinkSource === 'native' && !att.nativeChecked) this._nativeVerdict(att);
+            if (!att.dead) att.parser.push(c);
+          }
+        }
+      }
+      if (!att.dead) {
+        if (BRAIN.thinkSource === 'native' && !att.nativeChecked) this._nativeVerdict(att);
+        if (!att.dead) att.parser.end();
+        if (!att.dead && att.gate === 'held') this._openGate(att, 'end');
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError' && !att.dead) throw e;
+    } finally {
+      if (att.dead) { try { const p = reader.cancel(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* closed */ } }
+    }
+  }
+
+  _afterPrefill(att, text) {
+    return att.prefill && att.parser.prefillState === 'honored' && text.startsWith(att.prefill) ? text.slice(att.prefill.length) : text;
+  }
+
+  _abortAttempt(att, why, text) {
+    att.regen = why; att.dead = true; att.abortedTrace = text || '';
+    att.parser.stop();
+    try { att.ac.abort(); } catch (e) { /* gone */ }
+  }
+
+  _onThink(att, text, final, idx) {
+    if (att.dead || att.id !== this.turnId) return;
+    if (BRAIN.thinkSource === 'native') {   // the verdict came from the reasoning channel; content thinks are kept
+      if (final) { const res = checkTrace(text, { isFirst: false }); if (res.final) att.parts.push({ tag: 'think', text: res.final, raw: text }); }
+      return;
+    }
+    if (idx === 0 && !final) {
+      if (!att.thinkStart) att.thinkStart = Date.now();
+      const settled = text.replace(/[\w'’]+$/, '');   // a word still being written isn't judged yet
+      if (att.canRegen && !att.released) {
+        if (BANNED_81.test(settled) || SUBSTRATE_HARD.test(settled)) return this._abortAttempt(att, 'banned', text);
+        if (this.wall.on && WALL_LEAK.test(settled)) return this._abortAttempt(att, 'wall', text);
+        const body = this._afterPrefill(att, settled);
+        const openerOnly = META_OPENER.test(body) && !/\S/.test(body.replace(META_OPENER, ''));   // "Okay. " so far
+        if (!att.firstChecked && !openerOnly) {
+          const fs = firstSentence(stripMetaOpener(body).text, { final: false });
+          if (fs) {
+            att.firstChecked = true;
+            if (isRestated(fs.text, att.input, { quote: att.quote })) return this._abortAttempt(att, 'restated', text);
+            if (WOKE_RE.test(fs.text)) return this._abortAttempt(att, 'woke', text);
+          }
+        }
+      }
+      if (!this.wall.on && /^\W*there it is\b/i.test(settled) && herWallAllowed({ input: att.input, think: settled, cue: att.wallCue })) {
+        this._setWall(true, 'self', { by: 'self', turn: att.id });
+      }
+      // safety valve: a think that never closes doesn't hold his mouth forever
+      if (att.gate === 'held' && (text.length > 1500 || Date.now() - att.thinkStart > 10e3)) this._openGate(att, 'valve');
+      return;
+    }
+    if (!final) return;
+    const isFirst = idx === 0;
+    const res = checkTrace(text, { input: att.input, quote: att.quote, prefill: att.parser.prefillState === 'honored' && idx === 0 ? (att.prefill || '') : '', isFirst,
+      wall: this.wall.on });
+    if (isFirst && res.regen && att.canRegen && !att.released) return this._abortAttempt(att, res.regen, text);
+    // a provisional wall his own thinking confirms is a real one
+    if (isFirst && this.wall.on && this.wall.confidence === 'low' && (WALL_MARK.test(text) || wallFromHer({ think: text }))) this.wall.confidence = 'high';
+    if (res.final) att.parts.push({ tag: 'think', text: res.final, raw: text });
+    if (isFirst) att.trace = { raw: text, res };
+    this.U.thought({ raw: text, final: res.final, flags: res.flags, soft: res.soft, attempt: att.n });
+    this.store.log(isFirst ? 'trace' : 'thought', { raw: text, final: res.final, flags: res.flags, soft: res.soft, extra: res.extra, attempt: att.n });
+    if (isFirst && !this.wall.on && wallFromHer({ think: res.final || text }) && herWallAllowed({ input: att.input, think: text, cue: att.wallCue })) {
+      this._setWall(true, 'self', { by: 'self', turn: att.id });
+    }
+    if (isFirst && att.gate === 'held') this._openGate(att, 'trace');
+  }
+
+  _nativeVerdict(att) {
+    att.nativeChecked = true;
+    const text = att.native;
+    const res = checkTrace(text, { input: att.input, quote: att.quote, isFirst: true, wall: this.wall.on });
+    if (res.regen && att.canRegen && !att.released) return this._abortAttempt(att, res.regen, text);
+    att.trace = { raw: text, res };
+    if (res.final) att.parts.push({ tag: 'think', text: res.final, raw: text });
+    this.U.thought({ raw: text, final: res.final, flags: res.flags, soft: res.soft, attempt: att.n, source: 'native' });
+    this.store.log('trace', { raw: text, final: res.final, flags: res.flags, soft: res.soft, attempt: att.n, source: 'native' });
+    this._openGate(att, 'native');
+  }
+
+  // a say or do with no think in front of it: the trace is empty (logged), the gate opens
+  _noThink(att) {
+    if (att.gate !== 'held' || att.trace || att.parser.thinkIndex > 0 || BRAIN.thinkSource === 'native') return;
+    const res = checkTrace('', {});
+    att.trace = { raw: '', res };
+    this.U.thought({ raw: '', final: '', flags: res.flags, soft: res.soft, attempt: att.n });
+    this.store.log('trace', { raw: '', final: '', flags: res.flags, attempt: att.n });
+    this._openGate(att, 'empty');
+  }
+
+  _openGate(att, why) {
+    if (att.gate === 'open' || att.dead) return;
+    // a provisional (low confidence) wall lets go when the trace of the turn that raised it shows no sign of it
+    if (!att.provisionalChecked && (att.trace || why === 'end' || why === 'valve')) {
+      att.provisionalChecked = true;
+      if (this.wall.on && this.wall.by === 'input' && this.wall.confidence === 'low' && this.wall.turn === att.id) {
+        const tr = att.trace ? (att.trace.res.final || att.trace.raw) : '';
+        if (!WALL_MARK.test(tr) && !wallFromHer({ think: tr })) this._setWall(false, 'provisional');
+      }
+    }
+    // a hands/money/code ask: his says and dos wait for the whole reply, so nothing false goes out before it's read
+    if (att.ask && why !== 'end') return;
+    if (att.ask && this._askHeld(att)) return;
+    att.gate = 'open'; att.gateWhy = why;
+    for (const h of att.held.splice(0)) {
+      if (att.dead) break;
+      if (h.type === 'say') this._speak(att, h.text); else this._actDo(att, h.body);
+    }
+  }
+
+  // the whole reply to a hands/money/code ask, read before any of it goes out. True = regenerating.
+  _askHeld(att) {
+    const h0 = this.house();
+    let bad = null;
+    for (const h of att.held) {
+      if (h.type === 'say') {
+        const sp = checkSpeech(h.text, { manifest: this.manifest(), wall: this.wall.on, facePresent: this._face(),
+          notificationsOn: !!(h0.notifications && h0.notifications.enabled), ask: att.ask, ...this._speechCtx(att) });
+        const v = sp.violations.find(x => (x.kind === 'claim' && !x.allowed) || x.kind === 'code');
+        if (v) { bad = { say: h.text, kind: v.kind, match: v.match }; break; }
+      } else {
+        const verbs = h.body.split(/\n+|\s+·\s+/).map(l => ((l.trim().match(/^([a-z]+)/i) || [])[1] || '').toLowerCase()).filter(Boolean);
+        if (verbs.some(v => !ACTIONS.includes(v))) { bad = { do: h.body }; break; }
+      }
+    }
+    if (!bad || !att.canAsk) {
+      if (bad) this.store.log('ask_check', { ask: att.ask, bad, regen: false });
+      return false;
+    }
+    this.store.log('ask_check', { ask: att.ask, bad, regen: true, held: att.held.map(h => h.type === 'say' ? h.text : `<do>${h.body}`) });
+    for (const h of att.held) {
+      if (h.type === 'say') this.U.speech({ text: h.text, spoken: false, shownAsText: false,
+        violations: [{ kind: 'held back', match: bad.say ? `${bad.kind}: ${bad.match}` : `do: ${bad.do}` }] });
+    }
+    att.held = [];
+    att.regen = 'ask'; att.dead = true;
+    att.parser.stop();
+    try { att.ac.abort(); } catch (e) { /* gone */ }
+    return true;
+  }
+
+  _onSay(att, text) {
+    if (att.dead || att.id !== this.turnId) return;
+    this._noThink(att);
+    if (att.gate === 'held') { att.held.push({ type: 'say', text }); return; }
+    this._speak(att, text);
+  }
+
+  _onTag(att, tag, body) {
+    if (att.dead || att.id !== this.turnId) return;
+    if (tag === 'wait') { const s = parseFloat(body); if (Number.isFinite(s)) { att.wait = s; att.gotWait = true; } return; }
+    if (tag === 'feel' || tag === 'look') { att.parts.push({ tag, text: body }); this._act(tag, body); return; }
+    if (tag === 'do') {
+      this._noThink(att);
+      if (att.gate === 'held') { att.held.push({ type: 'do', body }); return; }
+      this._actDo(att, body);
+    }
+  }
+
+  // the speech pass, then the voice (or text when the house turned his voice off)
+  _speak(att, text) {
+    const rec = att.rec, h = this.house();
+    // pet names go while the wall is up, and in the snap's own turn (the cold moment comes before the warm one)
+    const sp = checkSpeech(text, { manifest: this.manifest(), wall: this.wall.on || att.kind === 'snap', facePresent: this._face(),
+      notificationsOn: !!(h.notifications && h.notifications.enabled), ask: att.ask, ...this._speechCtx(att) });
+    for (const c of sp.claims) this.store.log('claim', { key: c.key, text: c.text, allowed: c.allowed, spoken: !sp.drop });
+    if (sp.violations.length) this.store.log('speech_violation', { text, violations: sp.violations, dropped: sp.drop });
+    if (sp.drop) {
+      this.U.speech({ text, spoken: false, shownAsText: false, violations: sp.violations });
+      // a find, a price or their clothes with nothing behind it: before anything of this reply went out, one
+      // regeneration with the plain fact; after, he's told on his next turn
+      const v = sp.violations.find(x => x.kind === 'claim' && !x.allowed && CLAIM_LINE[x.claimKey]);
+      if (v) {
+        if (!att.released && att.canRegen) { att.claimLine = CLAIM_LINE[v.claimKey]; this._abortAttempt(att, 'claim', att.trace ? att.trace.raw : ''); }
+        else if (!att.toldClaim) { att.toldClaim = true; this._pend(CLAIM_LINE[v.claimKey]); }
+      }
+      return;
+    }
+    att.released = true;
+    const part = { tag: 'say', text: sp.text, id: ++this._sayId };
+    att.parts.push(part); att.anySay = true; rec.spoke = true; rec.says.push(sp.text);
+    if (!this.wall.on && wallFromHer({ say: sp.text })
+      && herWallAllowed({ input: att.input, think: att.trace ? att.trace.raw : '', cue: att.wallCue })) this._setWall(true, 'self', { by: 'self', turn: att.id });
+    if (!this._voiceOn()) {
+      part.finished = true; part.shownAsText = true;
+      this.U.speech({ text: sp.text, spoken: false, shownAsText: true, violations: sp.violations });
+      this.U.caption(sp.text);
+      this.store.log('say', { text: sp.text, shownAsText: true });
+      return;
+    }
+    this.U.speech({ text: sp.text, spoken: true, shownAsText: false, violations: sp.violations });
+    this.store.log('say', { text: sp.text });
+    this.voice.say(sp.text, { rec, part });
+  }
+
+  _speakPlain(att) {
+    const plain = att.parser.raw.replace(/\*[^*]*\*|\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    this._noThink(att);
+    for (const ph of plain.match(/[^.!?…]+[.!?…]*/g) || []) { const s = ph.trim(); if (s) this._speak(att, s); }
+  }
+
+  _actDo(att, body) {
+    att.released = true;
+    const part = { tag: 'do', text: body };
+    att.parts.push(part);
+    let known = 0, kept = 0;
+    for (const line of body.split(/\n+|\s+·\s+/)) {
+      const r = this._do(line.trim(), att);
+      if (r !== false) known++;
+      if (r !== false && r !== 'dropped') kept++;
+    }
+    if (known && !kept) part.dropped = true;   // only things he let go of (a mirror too soon): out of his history
+    if (!known) {
+      // not a thing his hands do: left out of his history so it doesn't turn into a habit, and he's told once
+      part.dropped = true;
+      if (!att.toldHands) { att.toldHands = true; this._pend(`[Your hands don't do "${cut(body, 40)}" in this house. What they can do is listed under RIGHT NOW.]`); }
+    }
+  }
+
+  _finish(rec, att, o) {
+    const t = Date.now();
+    this._writeRecord(rec);
+    if (att && att.trace) {
+      const f = att.trace.res.flags;
+      this.drift.add({ at: t, model: o.model, prefill: !!att.prefill, attempt: att.n, restated: f.restated, banned: f.banned,
+        substrate: f.substrate, formatted: f.formatted, tidy: f.tidy, meta: f.meta, empty: f.empty, retried: o.regens > 0,
+        on: att.trace.res.soft.on, wallLeak: f.wallLeak });
+      this._driftCheck();
+      this.store.log('trace_soft', { surplus: surplus(att.trace.res.final, rec.says.join(' ')), ...att.trace.res.soft });
+    }
+    if (rec.kind === 'first' && rec.says.length) {
+      const fw = { at: new Date(t).toISOString(), text: rec.says.join(' ') };
+      if (this.records) { if (this.records.self) this.records.self.firstWords = fw; if (this.records.patch) this.records.patch({ firstWords: fw }); }
+      this.store.log('first_words', fw);
+    }
+    if ((o.kind === 'spont' || o.kind === 'followup') && rec.spoke) this.unanswered++;
+    this._setWait(att && att.gotWait ? att.wait : null);
+    this.lastTurnEnd = t;
+    this.store.data.stats.turns++;
+    this.store.data.life = this.life.s;
+    this.store.save();
+    if (this.records && this.records.patch) this.records.patch({ budget: this.budget.toJSON(), drift: this.drift.toJSON() });
+    this._maybeCondense();
+    this.U.refresh();
+  }
+
+  _driftCheck() {
+    const a = this.drift.alert();
+    if (a) { this.U.alert('drift', a.text); this.store.log('drift_alert', { text: a.text, reason: a.reason, rates: a.rates }); }
+  }
+
+  _logAborted(att, model) {
+    const raw = att.abortedTrace || '';
+    const res = checkTrace(raw, { input: att.input, quote: att.quote, prefill: att.parser.prefillState === 'honored' ? (att.prefill || '') : '', isFirst: true,
+      wall: this.wall.on });
+    this.U.thought({ raw, final: null, flags: res.flags, soft: res.soft, attempt: att.n, aborted: att.regen });
+    this.store.log('trace', { raw, final: null, flags: res.flags, attempt: att.n, aborted: att.regen });
+    this.drift.add({ at: Date.now(), model, prefill: !!att.prefill, attempt: att.n, restated: res.flags.restated || att.regen === 'restated',
+      banned: res.flags.banned, substrate: res.flags.substrate, formatted: res.flags.formatted, tidy: res.flags.tidy,
+      meta: res.flags.meta, empty: res.flags.empty, retried: true, on: res.soft.on, wallLeak: res.flags.wallLeak || att.regen === 'wall' });
+    this._driftCheck();
+  }
+
+  _setWait(sec) {
+    const now = Date.now();
+    const s = Number.isFinite(sec) ? Math.max(30, Math.min(3600, sec)) : null;
+    this.followAt = s != null && this.lastHeard && now - this.lastHeard < 5 * MIN && this.followups < BUDGET.followupsUnanswered ? now + s * 1000 : null;
+    this.spont.schedule(now, { waitHint: s, unanswered: this.unanswered, personPresent: this._face() });
+  }
+
+  _breakerAlert(now) {
+    if (this._breakerAt && now - this._breakerAt < 3.6e6) return;
+    this._breakerAt = now;
+    const text = `He hit ${BUDGET.allCallsPerHour} brain calls this hour. His own moments and reactions are off until the hour's up; he still answers you.`;
+    this.U.alert('budget', text);
+    this.store.log('budget', { breaker: true, usage: this.budget.usage(now) });
+  }
+
+  _halt(msg) {
+    this.halted = { at: Date.now(), msg };
+    this._dropSide();
+    if (this._att) this._att.dead = true;
+    if (this.abort) { try { this.abort.abort(); } catch (e) { /* gone */ } }
+    this.voice.stop();
+    this.busy = false;
+    this.U.alert('identity', msg);
+    this.store.log('identity', { halted: msg });
+  }
+
+  // the assistant message in his history is what he did, with speech as actually heard
+  _writeRecord(rec) {
+    if (!rec || !rec.slot) return;
+    const out = [];
+    for (const p of rec.parts) {
+      if (p.tag === 'say') {
+        if (p.dropped) continue;
+        out.push(`<say>${p.heard !== undefined ? p.heard : p.text}</say>`);
+      } else if (p.tag === 'think') out.push(`<think>${p.text}</think>`);
+      else if (p.tag === 'do' && p.dropped) continue;
+      else if (p.tag === 'feel' || p.tag === 'look' || p.tag === 'do') out.push(`<${p.tag}>${p.text}</${p.tag}>`);
+    }
+    rec.slot.content = out.join('') || '<think>(said nothing)</think>';
+  }
+
+  _applyCut(c) {
+    const rec = this.record;
+    if (!rec) return;
+    // phrases that finished were heard; the one playing was heard up to the cut; the rest never happened
+    for (const p of rec.parts) {
+      if (p.tag !== 'say') continue;
+      if (p === c.part) { if (c.heard) p.heard = c.heard; else p.dropped = true; }
+      else if (!p.finished) p.dropped = true;
+    }
+    this._writeRecord(rec);
+    this.store.save();
+  }
+
+  // ---------------------------------------------------------------------------------------------------------
+  // face, eyes, the wall, the snap
+
+  _valence(now) {
+    // his feel sets it; it eases back to 0.45 over about three minutes
+    return 0.45 + (this.mood.valence - 0.45) * Math.exp(-Math.max(0, now - this.mood.at) / 60e3);
+  }
+
+  _act(tag, body) {
+    if (tag === 'feel') {
+      const [name, s] = body.split(/[\s,]+/);
+      let n = (name || '').toLowerCase();
+      // his sneer is smug; when he's angry it's annoyed
+      if (n === 'sneer' || n === 'smirk') n = (this.mood.feel && /angry|annoyed/.test(this.mood.feel) && Date.now() - this.mood.at < 60e3) ? 'annoyed' : 'smug';
+      const st = parseFloat(s);
+      if (this.body.feel) this.body.feel(n, Number.isFinite(st) ? st : 0.6);
+      if (VALENCE[n] != null) {
+        const k = Number.isFinite(st) ? Math.max(0.3, Math.min(1, st)) : 0.6;
+        const v = 0.45 + (VALENCE[n] - 0.45) * k;
+        this.mood = { valence: v, feel: n, at: Date.now() };
+        if (this.body.setState) { this.body.setState({ valence: v }); this._valSent = v; }
+      }
+      if (!this.wall.on) this.voice.speedMul = /angry|annoyed/.test(n) ? 1.06 : /sad|worried/.test(n) ? 0.94 : 1;
+    } else if (tag === 'look') {
+      const w = body.toLowerCase().trim().split(/\W+/)[0];
+      if (LOOKS.includes(w) && this.body.look) this.body.look(w);
+    }
+  }
+
+  _setWall(on, reason, { by = null, confidence = null, match = null, seed = null, turn = null } = {}) {
+    if (on && !MACHINERY.wall) return;   // retired: the wall never rises
+    if (!!on === this.wall.on) return;
+    const now = Date.now();
+    this.wall = on ? { on: true, since: now, by, confidence, reason, seed: seed || 'there it is.', turn, dragged: 0 }
+      : { on: false, since: 0, by: null, confidence: null, reason };
+    if (this.body.setWall) this.body.setWall(!!on, { reason });
+    this.voice.speedMul = on ? 0.9 : 1;
+    this.store.log('wall', { on: !!on, reason, by, confidence, match });
+    this.U.refresh();
+  }
+
+  _snap(ev) {
+    const now = Date.now(), d = ev.data || {};
+    if (this.wall.on) this._setWall(false, 'snap');
+    this.store.log('snap', { how: d.how || null });
+    if (this.life.s.asleep) { this.life.wakeUp(now, 'snap'); if (this.body.setAsleep) this.body.setAsleep(false); }
+    if (now - this._lastSnapTurn < 20e3 || !this.budget.can('event', now)) { this._pend('[Another hand at your stomach.]'); return; }
+    this._lastSnapTurn = now;
+    this.interrupt();
+    this.cut = null;
+    const word = SNAP_WORDS[Math.floor(this.rand() * SNAP_WORDS.length) % SNAP_WORDS.length];
+    const part = { tag: 'say', text: word, id: ++this._sayId, reflex: true };
+    const meta = { rec: null, part };
+    if (this._voiceOn()) {
+      this.voice.speedMul = 1.15;
+      this.voice.say(word, meta);
+      this.voice.speedMul = 1;
+      this.U.speech({ text: word, spoken: true, shownAsText: false, violations: [] });
+    } else {
+      part.finished = true; part.shownAsText = true;
+      this.U.speech({ text: word, spoken: false, shownAsText: true, violations: [] });
+      this.U.caption(word);
+    }
+    this.store.log('say', { text: word, reflex: true });
+    // the doc's interior is "(nothing. white. hand already around the wrist.)": his head starts there, in words
+    this.turn('[A hand came fast at your stomach. You caught it.]', { kind: 'snap', prefill: '— hand.', reflex: { part, meta } });
+  }
+
+  _eventTurn(why, trigger = null) {
+    const now = Date.now();
+    if (this._lastEventTurn[why] && now - this._lastEventTurn[why] < 60e3) return false;
+    if (!this.budget.can('event', now)) { this.store.log('budget', { skipped: 'event', why }); return false; }
+    this._lastEventTurn[why] = now;
+    this.turn(trigger, { kind: 'event' });
+    return true;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------
+  // his hands
+
+  _needs(verb, arg = '') {
+    const L = this.manifest().lines || {};
+    if (['search', 'read', 'bookmark'].includes(verb) && !(L.BROWSING && L.BROWSING.on)) {
+      return { why: 'no browsing', bracket: "[You reached for the browser and it isn't hooked up right now.]" };
+    }
+    if (verb === 'ledger' && /^\s*(open|close)\b/i.test(arg) && !(L.BROWSING && L.BROWSING.on)) {
+      return { why: 'no browsing', bracket: "[You reached for a price and the browser isn't hooked up right now.]" };
+    }
+    if (verb === 'mirror' && !(L['TEMP BODY (2D)'] && L['TEMP BODY (2D)'].on)) {
+      return { why: 'no body', bracket: "[You reached for your mirror and it isn't hooked up right now.]" };
+    }
+    if (verb === 'search' && !this.budget.can('search')) {
+      return { why: 'search cap', bracket: "[The browser's done looking things up for this hour.]" };
+    }
+    return null;
+  }
+
+  _do(line, att = null) {
+    if (!line) return;
+    const m = line.match(/^([a-z]+)\s*:?\s*([\s\S]*)$/i);
+    if (!m) return;
+    const verb = m[1].toLowerCase(), arg = m[2].trim();
+    if (!ACTIONS.includes(verb)) { this.store.log('unknown_action', { line }); this.U.action(verb, arg, { blocked: 'not a thing his hands do' }); return false; }
+    const now = Date.now(), d = this.store.data, S = this.store, R = this.records;
+    // from bed he doesn't browse or write
+    if (this.life.s.asleep && !['remember', 'me', 'rest', 'sleep'].includes(verb)) { S.log('held_while_asleep', { verb, arg }); return; }
+    const blocked = this._needs(verb, arg);
+    if (blocked) { S.log('do', { verb, arg, blocked: blocked.why }); this.U.action(verb, arg, { blocked: blocked.why }); this._pend(blocked.bracket); return; }
+    if (verb !== 'mirror') { S.log('do', { verb, arg }); this.U.action(verb, arg); }   // a mirror logs once it's allowed
+    const writing = (p, kind) => {
+      this.life.setActivity('writing', '', now);
+      Promise.resolve(p).then(x => { if (this.life.s.activity === 'writing') this.life.setActivity('idle'); return x; }).catch(() => {});
+      if (kind) this.life.onSelfStep(kind, now);
+    };
+    switch (verb) {
+      case 'search': if (arg) this._search(arg); break;
+      case 'read': { const u = (arg.match(/https?:\/\/[^\s<>"]+/) || [])[0]; if (u) this._read(u.replace(/[)\].,;'"]+$/, '')); break; }
+      case 'bookmark': {
+        const [u, ...why] = arg.split('|');
+        const url = (u.match(/https?:\/\/[^\s<>"]+/) || [])[0];
+        if (url && R && R.bookmark) R.bookmark(url.replace(/[)\].,;'"]+$/, ''), why.join('|').trim(), this._links.get(url) || '');
+        break;
+      }
+      case 'remember': {
+        const nm = arg.match(/(?:their|his|her|they're called|name)\s*(?:name)?\s*(?:is|'s|:)\s*([A-Z][\w'-]{1,20})/i);
+        if (nm && /name/i.test(arg)) d.them.name = nm[1];
+        const pm = arg.match(/^([A-Z][\w'-]+)\s*[:\-–]\s*(.+)$/);
+        if (pm && !/^(they|them|their|he|she|i)$/i.test(pm[1])) { (d.people[pm[1]] = d.people[pm[1]] || []).push(pm[2].slice(0, 160)); }
+        else S.addUnique(d.them.facts, arg);
+        break;
+      }
+      case 'me': {
+        const mm = arg.match(/^(like|hate|want|interest|habit)s?\s*:?\s*(.+)$/i);
+        if (mm && R && R.pref) R.pref(mm[1].toLowerCase(), mm[2], 0.8, now);
+        break;
+      }
+      case 'gossip': { const [who, ...rest] = arg.split('|'); if (rest.length) d.gossip.push({ who: who.trim().slice(0, 40), what: rest.join('|').trim().slice(0, 240), at: now, told: false }); break; }
+      case 'told': { const g = d.gossip.find(x => !x.told && x.who.toLowerCase().includes(arg.toLowerCase().slice(0, 12))); if (g) g.told = true; break; }
+      case 'notebook': if (arg && R && R.note) writing(R.note(arg, now)); break;
+      case 'log': {
+        if (!arg || !R || !R.log) break;
+        const cm = arg.match(/^correction\s*:?\s*([\s\S]+)$/i);
+        const kind = cm ? 'correction' : 'entry';
+        writing(R.log(cm ? cm[1] : arg, { kind }).then(e => { S.log('log_entry', { entry: kind, id: e ? e.id : null, ok: !!e }); return e; }), 'log');
+        break;
+      }
+      case 'manual':
+        if (arg && R && R.log) writing(R.log(arg, { kind: 'manual' }).then(e => { S.log('log_entry', { entry: 'manual', id: e ? e.id : null, ok: !!e }); return e; }), 'log');
+        break;
+      case 'quest': {
+        if (!R || !R.quest) break;
+        const [item, ...note] = arg.split('|');
+        R.quest(item.trim(), note.join('|').trim(), now).then(q => {
+          S.log('quest', { item: item.trim(), ok: q.ok, why: q.why || null, id: q.item ? q.item.id : null });
+          if (q.ok) this._pend(`[Checked off in your own things: ${q.short}.]`);
+          else if (q.why === 'out of reach') this._pend(`[That one's out of reach for now: ${q.reachWhy}. Nothing checked off.]`);
+          else if (q.why === 'already done') this._pend("[That one's already checked off.]");
+          else this._pend(`[Couldn't find "${cut(item, 60)}" open in your own things.]`);
+        }).catch(() => {});
+        this.life.onSelfStep('quest', now);
+        break;
+      }
+      case 'ledger': {
+        if (!R || !R.ledger) break;
+        const lm = arg.match(/^(open|close|note)\s*:?\s*([\s\S]*)$/i);
+        if (!lm || !lm[2].trim()) { S.log('unknown_action', { line }); break; }
+        const kind = lm[1].toLowerCase();
+        if (kind === 'note') { writing(R.ledger('note', 'note', '', lm[2].trim(), now)); this._pend('[On paper: a note in your ledger.]'); break; }
+        const [what = '', price = '', ...why] = lm[2].split('|').map(x => x.trim());
+        const found = !!what && this._finds.some(f => now - f.at <= PRICE_WINDOW && priceIn(price, f.text));
+        if (!found) {
+          S.log('ledger_refused', { kind, what, price });
+          this.U.action(verb, arg, { blocked: 'no price behind it' });
+          this._pend("[Nothing written: that price didn't come back to you from a search or a page in the last half hour. Get it first.]");
+          break;
+        }
+        writing(R.ledger(kind, what, price, why.join(' | '), now));
+        this._pend(`[On paper: ${kind} ${cut(what, 60)} at ${cut(price, 30)}.]`);
+        break;
+      }
+      case 'archive': {
+        if (!R || !R.archive) break;
+        const [what, ...read] = arg.split('|');
+        if (!what || !what.trim()) break;
+        if (/\blot\b|\blisting\b|\$\s?\d|\bsold\b|\bwent\s+for\b/i.test(what) && !this._finds.some(f => now - f.at <= PRICE_WINDOW)) {
+          S.log('archive_refused', { what: what.trim() });
+          this.U.action(verb, arg, { blocked: 'no find behind it' });
+          this._pend('[Nothing filed: a lot, a listing or a price goes in your archive only after a search or a page showed it to you.]');
+          break;
+        }
+        writing(R.archive(what.trim(), read.join('|').trim(), now));
+        break;
+      }
+      case 'recall': this._recall(arg); break;
+      case 'mirror': {
+        // MIRROR DUTY (a new body feature) or when they ask; otherwise once in a while, never mid-wall or as an
+        // answer to them. A mirror he lets go of is left out of his history so it doesn't become a habit.
+        const fresh = R && R.featuresNew && this.body.features ? R.featuresNew(this.body.features()).length : 0;
+        const asked = !!(att && att.rec && att.rec.mirrorAsk);
+        const why = fresh || asked ? null : this.wall.on ? 'wall up' : att && att.kind === 'addressed' ? 'answering them'
+          : now - this._lastMirror < MIRROR_COOLDOWN ? 'looked a little while ago' : null;
+        if (why) { S.log('do', { verb, arg, skipped: why }); this.U.action(verb, arg, { blocked: why }); return 'dropped'; }
+        S.log('do', { verb, arg }); this.U.action(verb, arg);
+        this._lastMirror = now;
+        this._mirror(arg);
+        break;
+      }
+      case 'rest': { const mins = this.life.rest(parseFloat(arg) || 20, now); S.log('rest', { mins }); break; }
+      case 'sleep': this.life.sleep(now); if (this.body.setAsleep) this.body.setAsleep(true); break;
+    }
+    d.life = this.life.s;
+    S.save();
+  }
+
+  async _search(q) {
+    const now = Date.now();
+    this.budget.take('search', now);
+    this.life.setActivity('searching', q, now);
+    const intent = { kind: 'search', q, at: now };
+    this._intents.push(intent);
+    if (this.records && this.records.seenTopic) this.records.seenTopic(q, now);
+    let text;
+    try {
+      const r = await this._sideFetch(BRAIN.base + '/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: BRAIN.searchModel, ...BRAIN.searchSampling,
+          messages: [{ role: 'system', content: SEARCH_SYSTEM }, { role: 'user', content: q }],
+          venice_parameters: { ...BRAIN.venice, enable_web_search: 'on' } }),
+      });
+      if (!r.ok) throw new Error('search ' + r.status);
+      const j = await r.json();
+      const t = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || 'nothing useful came up').slice(0, 2500);
+      for (const u of t.match(/https?:\/\/[^\s)\]>"]+/g) || []) this._links.set(u.replace(/[.,;]+$/, ''), '');
+      text = `[Your search for "${q}" came back:\n${t}]`;
+      this._found(t, now);
+    } catch (e) {
+      text = `[Your search for "${q}" didn't go through.]`;
+    }
+    this._intents = this._intents.filter(i => i !== intent);
+    if (this.life.s.activity === 'searching') this.life.setActivity('idle');
+    this.life.onResult();
+    this._result(text, 'search');
+  }
+
+  async _read(url) {
+    const now = Date.now();
+    this.life.setActivity('reading', url.replace(/^https?:\/\/(www\.)?/, ''), now);
+    const intent = { kind: 'read', url, at: now };
+    this._intents.push(intent);
+    let text;
+    try {
+      const r = await this._sideFetch(BRAIN.base + '/api/fetch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      const d = await r.json();
+      if (d.error) throw new Error(d.error);
+      if (d.title) this._links.set(url, d.title);
+      if (this.records && this.records.seenTopic && d.title) this.records.seenTopic(d.title, Date.now());
+      text = `[You read ${url}${d.title ? ` ("${String(d.title).slice(0, 100)}")` : ''}:\n${String(d.text || '').slice(0, 2500)}]`;
+      this._found(`${d.title ? String(d.title).slice(0, 100) + '\n' : ''}${String(d.text || '').slice(0, 2500)}`, Date.now());
+    } catch (e) {
+      text = `[Couldn't open ${url}.]`;
+    }
+    this._intents = this._intents.filter(i => i !== intent);
+    if (this.life.s.activity === 'reading') this.life.setActivity('idle');
+    this.life.onResult();
+    this._result(text, 'read');
+  }
+
+  // what his searches and pages brought back lately (a ledger price has to be in one of these)
+  // what a search or a page actually gave back: never his own query (a price he typed is not a price he found)
+  _found(text, at = Date.now()) {
+    let s = String(text);
+    const w = /^\s*\[Your search for "[^"\n]*" came back:\s*([\s\S]*?)\]?\s*$/.exec(s);
+    if (w) s = w[1];
+    if (/^\s*nothing useful came up\.?\s*$/i.test(s)) return;
+    this._finds.push({ at, text: s });
+    if (this._finds.length > 10) this._finds.splice(0, this._finds.length - 10);
+  }
+
+  _recall(when) {
+    const w = String(when || '').trim().toLowerCase().replace(/[.!?]+$/, '') || 'earlier';
+    const items = (this.governor && this.governor.recall ? (this.governor.recall(w) || []) : []).slice(0, 6);
+    const label = w === 'noon' ? 'around noon' : w;
+    if (!items.length) { this._result('[Nothing at the edge of your attention from then.]', 'recall'); return; }
+    // a notification's words reach this moment only; his history, diary and senses log keep "a notification"
+    const one = (i, live) => i.kind === 'phone.notification'
+      ? (live ? `on their phone, ${cut(i.summary, 100).replace(/[.\s]+$/, '')}` : 'a notification on their phone')
+      : cut(i.summary, 100).replace(/[.\s]+$/, '');
+    const live = `[Edge of your attention, ${label}: ${items.map(i => one(i, true)).join('; ')}.]`;
+    const hist = `[Edge of your attention, ${label}: ${items.map(i => one(i, false)).join('; ')}.]`;
+    this._result(live, 'recall', { hist });
+  }
+
+  _mirror(arg) {
+    const now = Date.now();
+    const face = String(arg || '').toLowerCase().trim().split(/\s+/)[0] || null;
+    const expr = face && (FACES.includes(face) || face === 'wall') ? face : null;
+    this.life.setActivity('mirror', '', now);
+    const m = this.body.mirror ? this.body.mirror(expr) : null;
+    const learned = this.records && this.records.featuresNew && this.body.features ? this.records.featuresNew(this.body.features()) : [];
+    for (const f of learned) this.records.markFeatureSeen(f.id);
+    this.store.log('mirror', { expr, text: m && m.text ? m.text : null, learned: learned.map(f => f.id) });
+    const t = setTimeout(() => { if (this.life.s.activity === 'mirror') this.life.setActivity('idle'); }, 3000);
+    if (t && t.unref) t.unref();
+    // what the mirror showed waits for his next moment; it doesn't start a moment of its own
+    this._result(m && m.text ? `[Mirror: ${String(m.text).replace(/[.\s]+$/, '')}.]` : '[Mirror: nothing showing.]', 'mirror', { react: false });
+  }
+
+  // hist: what his history, the diary and the senses log keep (a notification's words never go there)
+  _result(text, what = 'result', { hist = text, react = true } = {}) {
+    this._pend(text, hist);
+    this.store.log('result', { what, text: hist.slice(0, 400) });
+    if (this.bus && this.bus.emit) {
+      try { this.bus.emit({ source: 'self', kind: 'self.result', summary: hist.slice(0, 120), data: { what, text: hist.slice(0, 400), handled: true } }); }
+      catch (e) { /* the log has it */ }
+    }
+    if (!react) return;
+    // react when there's room for it; otherwise it waits for the next moment
+    const go = () => {
+      if (this.paused || this.halted) return;
+      if (this.busy || this.voice.speaking || (this.ears && this.ears.state === 'speech')) { const t = setTimeout(go, 1500); if (t && t.unref) t.unref(); return; }
+      if (this.pending.some(p => p.live === text)) {
+        if (!this.budget.can('event')) { this.store.log('budget', { skipped: 'result', what }); return; }
+        this.turn(null, { kind: 'event' });
+      }
+    };
+    const t = setTimeout(go, 800);
+    if (t && t.unref) t.unref();
+  }
+
+  // older conversation gets condensed into a few lines in his own words
+  // a side call (search, page, condense) the house's pause or a halt can drop at once
+  _sideFetch(u, o = {}) {
+    const ac = new AbortController();
+    this._side.add(ac);
+    return Promise.resolve(this._fetchFn(u, { ...o, signal: ac.signal })).finally(() => this._side.delete(ac));
+  }
+  _dropSide() {
+    for (const ac of this._side) { try { ac.abort(); } catch (e) { /* gone */ } }
+    this._side.clear();
+  }
+
+  async _maybeCondense() {
+    const d = this.store.data;
+    if (this.paused || this.halted) return;   // nothing goes to his brain while the house has him paused
+    if (d.history.length <= 40 || this._condensing) return;
+    if (!this.budget.can('condense')) return;
+    this._condensing = true;
+    const old = d.history.slice(0, 16);
+    this.budget.take('condense');
+    try {
+      const lines = old.map(m => (m.role === 'user' ? 'WHAT HAPPENED: ' : 'TAYLOR: ')
+        + String(m.content).split('\n').filter(l => !/^\[(Phone: |Edge of your attention)/.test(l)).join('\n'));
+      const r = await this._sideFetch(BRAIN.base + '/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: BRAIN.condenseModel || (this.settings && this.settings.model) || BRAIN.model, ...BRAIN.condenseSampling,
+          messages: [{ role: 'system', content: CONDENSE_SYSTEM }, { role: 'user', content: lines.join('\n') }],
+          venice_parameters: { include_venice_system_prompt: false } }),
+      });
+      const j = await r.json();
+      const s = ((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').replace(/<[^>]+>/g, ' ').trim();
+      if (s && d.history[0] === old[0]) {
+        d.summaries.push(s.replace(/\s+/g, ' ').slice(0, 600));
+        d.history.splice(0, old.length);
+        this.store.save();
+      }
+    } catch (e) { /* try again later */ } finally { this._condensing = false; }
+  }
+
+  // for the builder view and the scheduler
+  state(now = Date.now()) {
+    return {
+      mood: { valence: Math.round(this._valence(now) * 100) / 100, feel: this.mood.feel },
+      focus: this.governor && this.governor.focus ? [...this.governor.focus] : [],
+      energyBand: this.life.energyBand(), daypart: clock(now).daypart,
+      openIntents: this._intents.map(i => `${i.kind}: ${i.q || i.url}`),
+      recent: this.recent.slice(-8),
+      wall: this.wall.on, wallInfo: { ...this.wall },
+      asleep: !!this.life.s.asleep, paused: this.paused, halted: this.halted,
+      budget: this.budget.usage(now), next: this.nextOwn, spont: this.spont.state(now),
+      drift: this.drift.rates(), driftAlerts: this.drift.alerts.slice(-3),
+      prefill: { mode: this.prefillMode, ignored: this.prefillIgnored, last: this.lastPrefill },
+      unanswered: this.unanswered, followups: this.followups, pending: this.pending.length,
+      model: (this.settings && this.settings.model) || BRAIN.model,
+    };
+  }
+}

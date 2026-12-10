@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Ears check</title><pre id="o">loading…</pre>
+<script type="module">
+// her on-phone ears on known clips: what they heard and how long it took
+const o = document.getElementById('o'); const log = s => { o.textContent += '\n' + s; };
+const clips = window.__clips || [];
+const ctx = new OfflineAudioContext(1, 16000, 16000);
+async function load(url) { const b = await (await fetch(url)).arrayBuffer(); const a = await ctx.decodeAudioData(b); return a.getChannelData(0); }
+window.__res = {};
+for (const model of (window.__models || ['moonshine-base'])) {
+  const w = new Worker(new URL('../js/ears-worker.js', import.meta.url), { type: 'module' });
+  const pend = new Map(); let n = 0;
+  const ready = new Promise((res, rej) => { w.onmessage = e => { const m = e.data;
+    if (m.type === 'ready') { log(`${model} loaded in ${(m.ms / 1000).toFixed(1)} s`); res(); }
+    else if (m.type === 'error') { log('ERROR ' + m.error); rej(m.error); }
+    else { const r = pend.get(m.id); pend.delete(m.id); r && r(m); } }; });
+  w.postMessage({ type: 'init', model });
+  await ready.catch(() => null);
+  window.__res[model] = [];
+  for (const c of clips) {
+    const audio = await load(c);
+    const r = await new Promise(res => { const id = ++n; pend.set(id, res); w.postMessage({ type: 'asr', id, audio }); });
+    log(`${model}  ${(audio.length / 16000).toFixed(1)} s audio in ${(r.ms / 1000).toFixed(2)} s: ${r.text || r.error}`);
+    window.__res[model].push({ clip: c, text: r.text, ms: r.ms, secs: audio.length / 16000 });
+  }
+  w.terminate();
+}
+window.__done = true;
+</script>

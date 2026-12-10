@@ -1,0 +1,741 @@
+{
+ "stage": "voice10 PREP",
+ "written_utc": "2026-12-08T12:13:20Z",
+ "pod": {
+  "id": "mcqzj38h4ilxc9",
+  "name": "taylor-voice-3",
+  "state_at_handoff": "RUNNING",
+  "why_this_pod": "30uguitjn0lb2h (taylor-voice-2) could not start: \"not enough free GPUs on the host machine\" on 8 tries, 11:37-11:46 UTC (startretry, 90 s apart); mcqzj38h4ilxc9 started on the first try at 11:46:59 UTC. No new pod was created.",
+  "gpu": "RTX PRO 6000 Blackwell Server Edition 96 GB",
+  "cost_per_h_usd": 2.69,
+  "started_utc": "2026-12-08T11:46:59Z",
+  "run_wrapper": "sh /workspace/taylor/voice10/inst/run10.sh <cbx|vox|ming|z3|help|dl> script.py [args] (cwd /workspace/taylor/voice10)",
+  "reinstall_after_stop": "sh inst/inst_base.sh, then inst_{cbx,vox,ming,z3,help,dl}.sh in parallel (each ends INSTALL-DONE; about 2-4 min, z3 longer)"
+ },
+ "installs": {
+  "base": "BASE-DONE",
+  "cbx": "INSTALL-DONE (chatterbox-tts 0.1.7, torch 2.8.0+cu128)",
+  "vox": "INSTALL-DONE (voxcpm 2.0.3)",
+  "ming": "INSTALL-DONE",
+  "z3": "INSTALL-DONE (not smoke-tested; its steering sets carry an unresolved non-commercial data flag from round 7)",
+  "help": "INSTALL-DONE (faster-whisper 1.2.1 large-v3, speechbrain 1.0.3 ECAPA, WavLM-SV, praat-parselmouth 0.4.7, pyworld 0.3.5)",
+  "dl": "INSTALL-DONE (requests, pyarrow, soundfile, soxr, pyloudnorm; for downloads, run with -I)"
+ },
+ "smoke": {
+  "reference": "our own generated clip /workspace/taylor/voice7/smoke/ref_ours.wav (never a real person, never a built-in voice)",
+  "line": "Go on, keep looking, I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+  "results": {
+   "cbx_tts.wav": {
+    "asr": "Go on, keep looking, I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.793,
+    "wavlm_ref": 0.989,
+    "f0_median": 203.8
+   },
+   "cbx_turbo.wav": {
+    "asr": "Go on. Keep looking. I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.788,
+    "wavlm_ref": 0.985,
+    "f0_median": 198.8
+   },
+   "cbx_vc.wav": {
+    "asr": "Go on, keep looking, I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.121,
+    "wavlm_ref": 0.509,
+    "f0_median": 108.8,
+    "ecapa_vc_target": 0.605,
+    "wavlm_vc_target": 0.877,
+    "f0_median_target": 100.6
+   },
+   "ming_tts.wav": {
+    "asr": "Go on. Keep looking. I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.745,
+    "wavlm_ref": 0.983,
+    "f0_median": 205.4
+   },
+   "vox_controllable.wav": {
+    "asr": "Go on, keep looking. I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.531,
+    "wavlm_ref": 0.977,
+    "f0_median": 262.8
+   },
+   "vox_ultimate.wav": {
+    "asr": "Go on, keep looking. I don't mind one bit. Looking's free, darling. Touching is going to cost you.",
+    "wer": 0.0,
+    "ecapa_ref": 0.772,
+    "wavlm_ref": 0.988,
+    "f0_median": 177.7
+   }
+  },
+  "timing": {
+   "vox": {
+    "engine": "vox",
+    "load_s": 27.22,
+    "sr": 48000,
+    "cases": {
+     "controllable": {
+      "ok": true,
+      "gen_s": 3.79,
+      "audio_s": 5.76,
+      "out": "/workspace/taylor/voice10/smoke/out/vox_controllable.wav",
+      "peak_alloc_gb": 5.87
+     },
+     "ultimate": {
+      "ok": true,
+      "gen_s": 2.06,
+      "audio_s": 6.24,
+      "out": "/workspace/taylor/voice10/smoke/out/vox_ultimate.wav",
+      "peak_alloc_gb": 6.15
+     }
+    }
+   },
+   "cbx": {
+    "engine": "cbx",
+    "vc_target": "/workspace/taylor/voice10/partner/clips/p345_c01.wav",
+    "cases": {
+     "tts": {
+      "ok": true,
+      "gen_s": 12.77,
+      "audio_s": 5.92,
+      "out": "/workspace/taylor/voice10/smoke/out/cbx_tts.wav"
+     },
+     "turbo": {
+      "ok": true,
+      "load_s": 26.99,
+      "gen_s": 3.76,
+      "audio_s": 6.84,
+      "out": "/workspace/taylor/voice10/smoke/out/cbx_turbo.wav",
+      "text": "Go on, keep looking, I don't mind one bit. [chuckle] Looking's free, darling. Touching is going to cost you."
+     },
+     "vc": {
+      "ok": true,
+      "load_s": 32.18,
+      "gen_s": 2.1,
+      "audio_s": 5.92,
+      "out": "/workspace/taylor/voice10/smoke/out/cbx_vc.wav",
+      "source": "/workspace/taylor/voice10/smoke/out/cbx_tts.wav",
+      "target": "/workspace/taylor/voice10/partner/clips/p345_c01.wav"
+     }
+    },
+    "load_tts_s": 11.9,
+    "peak_alloc_gb": 3.71
+   },
+   "ming": {
+    "engine": "ming",
+    "text_normalization": true,
+    "cases": {
+     "tts": {
+      "ok": true,
+      "gen_s": 7.21,
+      "audio_s": 6.3,
+      "sr": 44100,
+      "out": "/workspace/taylor/voice10/smoke/out/ming_tts.wav"
+     }
+    },
+    "load_s": 1.44
+   }
+  },
+  "note": "cbx_vc = Chatterbox TTS output converted by ChatterboxVC into partner clip p345_c01 (F0 109 Hz, ECAPA 0.61 to the partner clip).",
+  "pod_audio": "/workspace/taylor/voice10/smoke/out"
+ },
+ "dataset_check": {
+  "pod_dir": "/workspace/taylor/voice9/data",
+  "wavs": 69,
+  "minutes": 9.42,
+  "sha256_mismatches": 0,
+  "refs": 20,
+  "manifest_rows": 69,
+  "metadata_rows": 69
+ },
+ "her_f0": {
+  "file_pod": "/workspace/taylor/voice10/data/her_f0.json",
+  "file_local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/data/her_f0.json",
+  "method": "Praat to_pitch_ac, 10 ms, floor 75 Hz, ceiling 600 Hz; ranges are p5-p95",
+  "all_69_clips": {
+   "mean_hz": 203.7,
+   "median_hz": 200.4,
+   "p5_hz": 98.8,
+   "p95_hz": 278.9,
+   "range_p5_p95_st": 17.97,
+   "p10_hz": 165.6,
+   "p90_hz": 246.5,
+   "range_p10_p90_st": 6.89,
+   "sd_st": 4.66,
+   "low_frames_frac": 0.078,
+   "modal": {
+    "mean_hz": 212.7,
+    "median_hz": 202.7,
+    "p5_hz": 173.7,
+    "p95_hz": 284.7,
+    "range_p5_p95_st": 8.56,
+    "sd_st": 3.02
+   }
+  },
+  "all_20_refs": {
+   "mean_hz": 202.8,
+   "median_hz": 199.2,
+   "p5_hz": 96.2,
+   "p95_hz": 281.2,
+   "range_p5_p95_st": 18.58,
+   "p10_hz": 139.1,
+   "p90_hz": 247.3,
+   "range_p10_p90_st": 9.96,
+   "sd_st": 5.06,
+   "low_frames_frac": 0.096,
+   "modal": {
+    "mean_hz": 214.1,
+    "median_hz": 202.4,
+    "p5_hz": 173.2,
+    "p95_hz": 293.5,
+    "range_p5_p95_st": 9.13,
+    "sd_st": 3.2
+   }
+  },
+  "by_mood": {
+   "lively/excited": {
+    "mean_hz": 219.4,
+    "median_hz": 209.4,
+    "p5_hz": 96.4,
+    "p95_hz": 354.4,
+    "range_p5_p95_st": 22.55,
+    "p10_hz": 170.8,
+    "p90_hz": 291.3,
+    "range_p10_p90_st": 9.25,
+    "sd_st": 5.61,
+    "low_frames_frac": 0.084,
+    "modal": {
+     "mean_hz": 230.7,
+     "median_hz": 212.1,
+     "p5_hz": 178.5,
+     "p95_hz": 359.2,
+     "range_p5_p95_st": 12.1,
+     "sd_st": 3.92
+    },
+    "n_refs": 4
+   },
+   "amused/playful": {
+    "mean_hz": 197.0,
+    "median_hz": 198.4,
+    "p5_hz": 100.3,
+    "p95_hz": 263.9,
+    "range_p5_p95_st": 16.75,
+    "p10_hz": 109.3,
+    "p90_hz": 246.4,
+    "range_p10_p90_st": 14.07,
+    "sd_st": 5.23,
+    "low_frames_frac": 0.159,
+    "modal": {
+     "mean_hz": 214.5,
+     "median_hz": 204.9,
+     "p5_hz": 178.9,
+     "p95_hz": 270.1,
+     "range_p5_p95_st": 7.13,
+     "sd_st": 2.84
+    },
+    "n_refs": 2
+   },
+   "calm/warm": {
+    "mean_hz": 192.9,
+    "median_hz": 192.4,
+    "p5_hz": 93.7,
+    "p95_hz": 251.9,
+    "range_p5_p95_st": 17.12,
+    "p10_hz": 105.3,
+    "p90_hz": 226.3,
+    "range_p10_p90_st": 13.24,
+    "sd_st": 4.97,
+    "low_frames_frac": 0.105,
+    "modal": {
+     "mean_hz": 204.6,
+     "median_hz": 195.7,
+     "p5_hz": 169.1,
+     "p95_hz": 255.4,
+     "range_p5_p95_st": 7.14,
+     "sd_st": 2.96
+    },
+    "n_refs": 4
+   },
+   "emphatic/annoyed": {
+    "mean_hz": 208.7,
+    "median_hz": 204.3,
+    "p5_hz": 98.7,
+    "p95_hz": 294.3,
+    "range_p5_p95_st": 18.91,
+    "p10_hz": 163.3,
+    "p90_hz": 259.4,
+    "range_p10_p90_st": 8.01,
+    "sd_st": 5.03,
+    "low_frames_frac": 0.083,
+    "modal": {
+     "mean_hz": 218.9,
+     "median_hz": 207.8,
+     "p5_hz": 171.9,
+     "p95_hz": 302.5,
+     "range_p5_p95_st": 9.78,
+     "sd_st": 3.34
+    },
+    "n_refs": 5
+   },
+   "thoughtful": {
+    "mean_hz": 194.5,
+    "median_hz": 195.5,
+    "p5_hz": 96.2,
+    "p95_hz": 246.1,
+    "range_p5_p95_st": 16.26,
+    "p10_hz": 165.2,
+    "p90_hz": 231.3,
+    "range_p10_p90_st": 5.83,
+    "sd_st": 4.36,
+    "low_frames_frac": 0.088,
+    "modal": {
+     "mean_hz": 204.1,
+     "median_hz": 197.4,
+     "p5_hz": 173.4,
+     "p95_hz": 248.1,
+     "range_p5_p95_st": 6.2,
+     "sd_st": 2.33
+    },
+    "n_refs": 5
+   }
+  },
+  "per_ref": {
+   "v9r_007": {
+    "mood": "lively/excited",
+    "mean_hz": 209.4,
+    "median_hz": 208.5,
+    "p5_hz": 121.0,
+    "p95_hz": 284.9,
+    "range_p5_p95_st": 14.82,
+    "modal_median_hz": 209.4,
+    "modal_range_p5_p95_st": 8.55,
+    "low_frames_frac": 0.053
+   },
+   "v9r_008": {
+    "mood": "lively/excited",
+    "mean_hz": 221.6,
+    "median_hz": 211.5,
+    "p5_hz": 97.0,
+    "p95_hz": 360.0,
+    "range_p5_p95_st": 22.7,
+    "modal_median_hz": 213.1,
+    "modal_range_p5_p95_st": 12.79,
+    "low_frames_frac": 0.062
+   },
+   "v9r_029": {
+    "mood": "lively/excited",
+    "mean_hz": 209.1,
+    "median_hz": 201.7,
+    "p5_hz": 90.7,
+    "p95_hz": 345.7,
+    "range_p5_p95_st": 23.16,
+    "modal_median_hz": 205.1,
+    "modal_range_p5_p95_st": 11.83,
+    "low_frames_frac": 0.109
+   },
+   "v9r_046": {
+    "mood": "lively/excited",
+    "mean_hz": 246.9,
+    "median_hz": 231.8,
+    "p5_hz": 95.9,
+    "p95_hz": 475.7,
+    "range_p5_p95_st": 27.73,
+    "modal_median_hz": 239.1,
+    "modal_range_p5_p95_st": 17.26,
+    "low_frames_frac": 0.121
+   },
+   "v9r_026": {
+    "mood": "amused/playful",
+    "mean_hz": 215.5,
+    "median_hz": 213.3,
+    "p5_hz": 156.7,
+    "p95_hz": 272.5,
+    "range_p5_p95_st": 9.58,
+    "modal_median_hz": 215.6,
+    "modal_range_p5_p95_st": 7.3,
+    "low_frames_frac": 0.044
+   },
+   "v9r_033": {
+    "mood": "amused/playful",
+    "mean_hz": 181.7,
+    "median_hz": 190.4,
+    "p5_hz": 96.6,
+    "p95_hz": 249.0,
+    "range_p5_p95_st": 16.39,
+    "modal_median_hz": 195.0,
+    "modal_range_p5_p95_st": 11.99,
+    "low_frames_frac": 0.222
+   },
+   "v9r_015": {
+    "mood": "calm/warm",
+    "mean_hz": 209.0,
+    "median_hz": 198.1,
+    "p5_hz": 143.0,
+    "p95_hz": 375.7,
+    "range_p5_p95_st": 16.72,
+    "modal_median_hz": 199.6,
+    "modal_range_p5_p95_st": 14.67,
+    "low_frames_frac": 0.043
+   },
+   "v9r_041": {
+    "mood": "calm/warm",
+    "mean_hz": 176.8,
+    "median_hz": 185.7,
+    "p5_hz": 92.8,
+    "p95_hz": 217.3,
+    "range_p5_p95_st": 14.72,
+    "modal_median_hz": 188.2,
+    "modal_range_p5_p95_st": 4.78,
+    "low_frames_frac": 0.153
+   },
+   "v9r_053": {
+    "mood": "calm/warm",
+    "mean_hz": 192.3,
+    "median_hz": 198.0,
+    "p5_hz": 91.2,
+    "p95_hz": 230.1,
+    "range_p5_p95_st": 16.02,
+    "modal_median_hz": 200.2,
+    "modal_range_p5_p95_st": 4.62,
+    "low_frames_frac": 0.109
+   },
+   "v9r_054": {
+    "mood": "calm/warm",
+    "mean_hz": 198.6,
+    "median_hz": 194.9,
+    "p5_hz": 93.4,
+    "p95_hz": 319.4,
+    "range_p5_p95_st": 21.29,
+    "modal_median_hz": 198.3,
+    "modal_range_p5_p95_st": 10.73,
+    "low_frames_frac": 0.092
+   },
+   "v9r_002": {
+    "mood": "emphatic/annoyed",
+    "mean_hz": 217.3,
+    "median_hz": 208.3,
+    "p5_hz": 90.4,
+    "p95_hz": 381.9,
+    "range_p5_p95_st": 24.95,
+    "modal_median_hz": 210.4,
+    "modal_range_p5_p95_st": 14.41,
+    "low_frames_frac": 0.1
+   },
+   "v9r_014": {
+    "mood": "emphatic/annoyed",
+    "mean_hz": 222.5,
+    "median_hz": 208.8,
+    "p5_hz": 167.0,
+    "p95_hz": 331.6,
+    "range_p5_p95_st": 11.87,
+    "modal_median_hz": 209.7,
+    "modal_range_p5_p95_st": 11.96,
+    "low_frames_frac": 0.03
+   },
+   "v9r_035": {
+    "mood": "emphatic/annoyed",
+    "mean_hz": 193.4,
+    "median_hz": 200.1,
+    "p5_hz": 92.9,
+    "p95_hz": 247.7,
+    "range_p5_p95_st": 16.98,
+    "modal_median_hz": 203.6,
+    "modal_range_p5_p95_st": 7.12,
+    "low_frames_frac": 0.113
+   },
+   "v9r_036": {
+    "mood": "emphatic/annoyed",
+    "mean_hz": 214.8,
+    "median_hz": 217.6,
+    "p5_hz": 107.2,
+    "p95_hz": 272.4,
+    "range_p5_p95_st": 16.15,
+    "modal_median_hz": 219.5,
+    "modal_range_p5_p95_st": 7.27,
+    "low_frames_frac": 0.065
+   },
+   "v9r_037": {
+    "mood": "emphatic/annoyed",
+    "mean_hz": 192.0,
+    "median_hz": 190.8,
+    "p5_hz": 95.6,
+    "p95_hz": 252.7,
+    "range_p5_p95_st": 16.82,
+    "modal_median_hz": 194.7,
+    "modal_range_p5_p95_st": 7.77,
+    "low_frames_frac": 0.107
+   },
+   "v9r_013": {
+    "mood": "thoughtful",
+    "mean_hz": 197.4,
+    "median_hz": 197.3,
+    "p5_hz": 162.4,
+    "p95_hz": 236.7,
+    "range_p5_p95_st": 6.53,
+    "modal_median_hz": 198.1,
+    "modal_range_p5_p95_st": 5.95,
+    "low_frames_frac": 0.036
+   },
+   "v9r_017": {
+    "mood": "thoughtful",
+    "mean_hz": 201.8,
+    "median_hz": 199.8,
+    "p5_hz": 169.1,
+    "p95_hz": 250.7,
+    "range_p5_p95_st": 6.82,
+    "modal_median_hz": 201.6,
+    "modal_range_p5_p95_st": 6.15,
+    "low_frames_frac": 0.049
+   },
+   "v9r_019": {
+    "mood": "thoughtful",
+    "mean_hz": 200.0,
+    "median_hz": 195.9,
+    "p5_hz": 176.4,
+    "p95_hz": 264.7,
+    "range_p5_p95_st": 7.03,
+    "modal_median_hz": 196.2,
+    "modal_range_p5_p95_st": 6.99,
+    "low_frames_frac": 0.021
+   },
+   "v9r_044": {
+    "mood": "thoughtful",
+    "mean_hz": 182.1,
+    "median_hz": 191.8,
+    "p5_hz": 89.5,
+    "p95_hz": 240.0,
+    "range_p5_p95_st": 17.08,
+    "modal_median_hz": 195.8,
+    "modal_range_p5_p95_st": 6.05,
+    "low_frames_frac": 0.198
+   },
+   "v9r_052": {
+    "mood": "thoughtful",
+    "mean_hz": 191.2,
+    "median_hz": 195.1,
+    "p5_hz": 92.3,
+    "p95_hz": 255.1,
+    "range_p5_p95_st": 17.59,
+    "modal_median_hz": 197.8,
+    "modal_range_p5_p95_st": 7.15,
+    "low_frames_frac": 0.137
+   }
+  },
+  "note": "About 8-10 % of her voiced frames sit below 0.6 x median (vocal fry at phrase ends, or octave-down errors); they pull p5 to about 95 Hz. The modal figures leave them out."
+ },
+ "lines": {
+  "local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/lines10_him.json",
+  "pod": "/workspace/taylor/voice10/lines10_him.json",
+  "sha256": "d6e1e05f6ba45671a2ea99e546dd4f19f4f472da639a3a64aba5cd84f31968b9"
+ },
+ "partner": {
+  "id": "VCTK p345 (22, M, American, Florida)",
+  "provenance_local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/partner/PROVENANCE.json",
+  "provenance_pod": "/workspace/taylor/voice10/partner/PROVENANCE.json",
+  "clips_pod": "/workspace/taylor/voice10/partner/clips/p345_c01..c10.wav (24 kHz, 8.5-11.4 s)",
+  "sentences_pod": "/workspace/taylor/voice10/partner/sents (397, 21.4 min)",
+  "mic": "mic2",
+  "f0_pooled_10_clips": {
+   "n_clips": 10,
+   "mean_hz": 103.6,
+   "median_hz": 101.7,
+   "p5_hz": 83.6,
+   "p95_hz": 126.0,
+   "range_p5_p95_st": 7.11,
+   "sd_st": 2.62,
+   "voiced_frames": 2953,
+   "p10_hz": 86.0,
+   "p90_hz": 120.5,
+   "range_p10_p90_st": 5.84,
+   "low_frames_frac": 0.001,
+   "modal": {
+    "mean_hz": 103.7,
+    "median_hz": 101.7,
+    "p5_hz": 83.6,
+    "p95_hz": 126.0,
+    "range_p5_p95_st": 7.1,
+    "sd_st": 2.61
+   }
+  },
+  "youth_meter": {
+   "note": "meter calibrated on women; for a man its age and minor flag are necessary checks, not sufficient",
+   "per_clip": [
+    {
+     "clip": "p345_c01.wav",
+     "youth_score": 7.55,
+     "verdict": "young",
+     "model_age_years": 20.72,
+     "child_prob": 0.0003,
+     "p_female": 0.0009,
+     "possible_minor_flag": false,
+     "flags": [
+      "short clip (<10 s): score is noisy, use 20 s or more of her speech",
+      "little voiced speech (<4 s)",
+      "age model hears a male voice (p_female 0.00): meter is calibrated on women only"
+     ]
+    },
+    {
+     "clip": "p345_c04.wav",
+     "youth_score": 7.1,
+     "verdict": "young",
+     "model_age_years": 24.96,
+     "child_prob": 0.0028,
+     "p_female": 0.002,
+     "possible_minor_flag": false,
+     "flags": [
+      "little voiced speech (<4 s)",
+      "age model hears a male voice (p_female 0.00): meter is calibrated on women only"
+     ]
+    },
+    {
+     "clip": "p345_c09.wav",
+     "youth_score": 7.55,
+     "verdict": "young",
+     "model_age_years": 21.32,
+     "child_prob": 0.0009,
+     "p_female": 0.0012,
+     "possible_minor_flag": false,
+     "flags": [
+      "short clip (<10 s): score is noisy, use 20 s or more of her speech",
+      "little voiced speech (<4 s)",
+      "age model hears a male voice (p_female 0.00): meter is calibrated on women only"
+     ]
+    }
+   ],
+   "concat_3_clips_29_9s": {
+    "clip": "p345_concat3.wav",
+    "youth_score": 7.55,
+    "verdict": "young",
+    "model_age_years": 23.09,
+    "child_prob": 0.0019,
+    "p_female": 0.0042,
+    "possible_minor_flag": false,
+    "flags": [
+     "age model hears a male voice (p_female 0.00): meter is calibrated on women only"
+    ]
+   }
+  },
+  "note_for_builders": "His speaking F0 (median 102 Hz, read speech, 7 st range) is lower than the light tenor target; take his timbre, not his pitch. Her modal median is 202 Hz: -6 st gives about 143 Hz, -7 st about 135 Hz."
+ },
+ "strangers": {
+  "n_strangers": 57,
+  "round9_set": {
+   "n": 38,
+   "labelled_women": 38,
+   "voice_reads_male": 11,
+   "voice_reads_female": 27,
+   "male_sounding_ids": [
+    "globe:S_000761",
+    "globe:S_006427",
+    "globe:S_007842",
+    "globe:S_010157",
+    "globe:S_010890",
+    "globe:S_012573",
+    "globe:S_013462",
+    "globe:S_016662",
+    "globe:S_021204",
+    "globe:S_009063",
+    "globe:S_019995"
+   ]
+  },
+  "added_men": {
+   "n": 19,
+   "globe": [
+    "globe:S_001238",
+    "globe:S_002086",
+    "globe:S_003398",
+    "globe:S_003666",
+    "globe:S_003708",
+    "globe:S_004475",
+    "globe:S_006043",
+    "globe:S_007387",
+    "globe:S_011383",
+    "globe:S_012772",
+    "globe:S_013982"
+   ],
+   "vctk": [
+    "vctk:p311",
+    "vctk:p363",
+    "vctk:p226",
+    "vctk:p245",
+    "vctk:p256",
+    "vctk:p326",
+    "vctk:p347",
+    "vctk:p374"
+   ],
+   "voice_reads_male": 19,
+   "dropped_while_adding": [
+    [
+     "globe:S_005534",
+     "same person as globe:S_003666 (full-centroid ECAPA 0.981)"
+    ],
+    [
+     "globe:S_008838",
+     "same person as globe:S_003398 (full-centroid ECAPA 0.976)"
+    ],
+    [
+     "globe:S_009036",
+     "same person as globe:S_001238 (full-centroid ECAPA 0.963)"
+    ],
+    [
+     "globe:S_011122",
+     "same person as globe:S_004475 (full-centroid ECAPA 0.936)"
+    ],
+    [
+     "globe:S_018240",
+     "same person as globe:S_011383 (full-centroid ECAPA 0.956)"
+    ]
+   ]
+  },
+  "total_by_voice": {
+   "male": 30,
+   "female": 27,
+   "unclear": 0
+  },
+  "stranger_pairs_k10": {
+   "ecapa": {
+    "all_p99": 0.456,
+    "all_max": 0.6195,
+    "men_men_p99": 0.4029,
+    "men_men_max": 0.415,
+    "women_women_p99": 0.5002,
+    "men_women_p99": 0.3765,
+    "n_pairs": 1596
+   },
+   "wavlm": {
+    "all_p99": 0.95,
+    "all_max": 0.9743,
+    "men_men_p99": 0.9453,
+    "men_men_max": 0.9548,
+    "women_women_p99": 0.956,
+    "men_women_p99": 0.9166,
+    "n_pairs": 1596
+   }
+  },
+  "notes": [
+   "Round-9 set = the voice7 38: 5 voice7 sources + 33 GLOBE ids labelled female. By voice (median F0 and an age/gender model), 11 of the 33 GLOBE ids sound male (metadata labels are wrong or the id is shared), so that set already held 11 male-sounding voices.",
+   "Added: 16 GLOBE ids labelled male, US English, twenties/thirties, then 5 dropped as the same person as another added id (ECAPA centroid 0.94-0.98); kept 11. Plus 8 VCTK men aged 21-28 (mic2, sentences 025+). The partner p345 is not a stranger.",
+   "Stranger-pair 10-clip centroid cosines with the men added stay under the gate bounds for men-men pairs (ECAPA p99 0.403, max 0.415; WavLM p99 0.945, max 0.955). Two round-9 GLOBE pairs already sat above the bounds (ECAPA max 0.62, WavLM max 0.974); not changed here.",
+   "Use people_v10.json (pod) for the outlier z. Compute z over strangers only (HER excluded from mean and sd)."
+  ],
+  "pod_files": {
+   "people": "/workspace/taylor/voice10/strangers/people_v10.json",
+   "embeddings": "/workspace/taylor/voice10/strangers/emb_cache.npz (keys path|mtime, ecapa 192-d, wavlm 512-d, unit-norm; same format as round 9 sv_emb_cache.npz)",
+   "report": "/workspace/taylor/voice10/strangers/STRANGERS.json",
+   "partner_clip_list": "/workspace/taylor/voice10/strangers/partner_people.json",
+   "globe_men_audio": "/workspace/taylor/voice10/strangers/globe_men",
+   "vctk_audio": "/workspace/taylor/voice10/dl/vctk/wav48_silence_trimmed",
+   "script": "/workspace/taylor/voice10/tools/strangers10.py"
+  },
+  "licences": {
+   "GLOBE_V2": "CC0-1.0 (huggingface.co/datasets/MushanW/GLOBE_V2; Common Voice derived, anonymous ids)",
+   "VCTK 0.92": "CC BY 4.0 (datashare.ed.ac.uk/handle/10283/3443)",
+   "voice7 LibriVox sources": "public domain"
+  },
+  "summary_local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/strangers/STRANGERS_SUMMARY.json"
+ },
+ "venice_spend_usd": 0.0
+}

@@ -1,0 +1,1874 @@
+{
+ "dataset": "CSTR VCTK Corpus 0.92",
+ "licence": "CC-BY-4.0",
+ "licence_url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+ "licence_quote": "COPYING This corpus is licensed under the Creative Commons License: Attribution 4.0 International http://creativecommons.org/licenses/by/4.0/legalcode",
+ "licence_quote_source": "README.txt inside DS_10283_3443.zip (CSTR VCTK Corpus 0.92, Sept 2019), copy at meta/DS_10283_3443_README.txt sha256 ba814954324641403096c224e20061f80819d50dcde6b98dd253dc8c21395d44",
+ "purpose_quote": "CSTR VCTK Corpus - English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (Version 0.92) ... This corpus was originally aimed for HMM-based text-to-speech synthesis systems, especially for speaker-adaptive HMM-based speech synthesis ... also suitable for DNN-based multi-speaker text-to-speech synthesis",
+ "attribution": "Yamagishi, Junichi; Veaux, Christophe; MacDonald, Kirsten. CSTR VCTK Corpus: English Multi-speaker Corpus for CSTR Voice Cloning Toolkit (version 0.92). University of Edinburgh, The Centre for Speech Technology Research (CSTR), 2019. https://doi.org/10.7488/ds/2645. Licensed CC BY 4.0.",
+ "official_landing": "https://datashare.ed.ac.uk/handle/10283/3443 (DOI 10.7488/ds/2645); not reachable from this container (proxy policy), licence taken from the README in the official package.",
+ "access_route": {
+  "audio": "https://huggingface.co/datasets/sanchit-gandhi/vctk (parquet of the original wav48_silence_trimmed FLACs, both mics; HTTP range reads of single row groups only, nothing bulk-downloaded); repo sha 73ef4ee7d49a6fed4ea1efd65f82b4c95faeb9de",
+  "readme_and_speaker_info": "https://huggingface.co/datasets/duanyu027/vctk_0.92/resolve/main/DS_10283_3443.zip (official package; stream-inflated README.txt, speaker-info.txt, update.txt only)",
+  "integrity_crosscheck": "Every fetched mic1 FLAC (1,992 files across the 13 speakers) matched by CRC32 the same file in the independent mirror https://huggingface.co/datasets/meritondd/vctk-data VCTK-Corpus-mic1.zip (0 mismatches); minutes per speaker = sum of FLAC STREAMINFO durations of every mic1 file in that zip."
+ },
+ "age_evidence_source": "speaker-info.txt from the official package (columns ID AGE GENDER ACCENTS REGION), sha256 ee6447edab776828e0c2e726c04a4965c4602c32047b14fac2f5294d18728eee",
+ "selection_rule": "All VCTK speakers with GENDER F, ACCENTS American or Canadian, AGE 20-26 (13 speakers). Other-accent speakers not fetched (none American-adjacent). Under-20 American/Canadian women excluded by rule: p308 (18, Alabama), p305 (19), p312 (19), p333 (19), p361 (19). Over 26: p343 (27), p362 (29), p318 (32), p294 (33).",
+ "sample_processing": "mic2 (Sennheiser MKH 800) 48 kHz FLAC, 5 ms edge fades, 0.35 s gaps, 60 Hz 4th-order high-pass, resample to 24 kHz, gain to -18 LUFS (ITU BS.1770, ffmpeg ebur128) with a look-ahead peak limiter at -1.5 dBFS (ffmpeg alimiter) for plosive peaks, 16-bit PCM mono WAV.",
+ "judge": {
+  "model": "gemini-3-5-flash via Venice (voice7 screen_judge PROMPT), 1 call per sample, blind",
+  "spend_usd_est": 0.1596,
+  "caveat": "LLM age and accent guesses are not trusted (round 7); it heard Scottish/British accents on several American readers, probably cued by the Glasgow Herald sentences. Used only for the possibly-minor and famous-person checks (none flagged; lowest age guess 22)."
+ },
+ "candidates": [
+  {
+   "id": "vctk_p310",
+   "tier": "lineup",
+   "rank": 1,
+   "speaker": "p310",
+   "age": 21,
+   "gender": "F",
+   "accent": "American",
+   "region": "Tennessee",
+   "age_evidence": "VCTK speaker-info.txt line: \"p310  21  F    American  Tennessee\" (age at recording; dataset labels, also carried in the parquet rows: age=21)",
+   "minutes_available": 25.43,
+   "n_utterances": 423,
+   "mean_utt_s": 3.61,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00019-of-00027-4466f91e847b3367.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00019-of-00027-4466f91e847b3367.parquet",
+     10
+    ],
+    [
+     "data/train-00019-of-00027-4466f91e847b3367.parquet",
+     13
+    ],
+    [
+     "data/train-00019-of-00027-4466f91e847b3367.parquet",
+     16
+    ],
+    [
+     "data/train-00019-of-00027-4466f91e847b3367.parquet",
+     18
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00019-of-00027-4466f91e847b3367.parquet 8785e6dc4d8ff689f48d377e1f6c33fe79b7e9b12a976b290188bf6357f040e7"
+   ],
+   "sample_wav": "samples/p310.wav",
+   "sample_sha256": "6e48fb05eefcf6ecac31adb1eaf0404077a55992efd43b2367dca121ae71a28e",
+   "sample_dur_s": 26.33,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p310_183_mic2.flac",
+     "text_id": "183",
+     "text": "We couldn't go very fast.",
+     "dur_s": 2.81,
+     "sha256": "3750096bb0cfe318090bf837b50e030884c57b7f407cb4d96f8ce03d9947e3a5",
+     "src_path": "wav48_silence_trimmed/p310/p310_183_mic2.flac"
+    },
+    {
+     "file": "p310_174_mic2.flac",
+     "text_id": "174",
+     "text": "He put a lot of effort into it.",
+     "dur_s": 3.03,
+     "sha256": "569b02e217c5b3004ec089bd19fe62e13251cb2a13b2669df9389d9b9bd450ee",
+     "src_path": "wav48_silence_trimmed/p310/p310_174_mic2.flac"
+    },
+    {
+     "file": "p310_144_mic2.flac",
+     "text_id": "144",
+     "text": "If Glasgow is so interested, they have the right to bid.",
+     "dur_s": 4.42,
+     "sha256": "1f9dfe3f6b4051f56745fec722855eda17e0c6bdcd34a0367ba0e4ebbda5e3d4",
+     "src_path": "wav48_silence_trimmed/p310/p310_144_mic2.flac"
+    },
+    {
+     "file": "p310_028_mic2.flac",
+     "text_id": "028",
+     "text": "It feels like a winner already.",
+     "dur_s": 3.9,
+     "sha256": "aa27f464fee79656ff0da38cbe7fa8a24c098524e5d92cc30f38a30a5bec3a87",
+     "src_path": "wav48_silence_trimmed/p310/p310_028_mic2.flac"
+    },
+    {
+     "file": "p310_398_mic2.flac",
+     "text_id": "398",
+     "text": "My father died in childbirth.",
+     "dur_s": 3.02,
+     "sha256": "cfa29a2a77e4ae7fd52748375124de948a7d5db347810027f225df78690fde36",
+     "src_path": "wav48_silence_trimmed/p310/p310_398_mic2.flac"
+    },
+    {
+     "file": "p310_178_mic2.flac",
+     "text_id": "178",
+     "text": "We have the location, which is assured.",
+     "dur_s": 3.63,
+     "sha256": "2afa8defb811d91597a07568c9a183fea7b33297ad00ca5896882767ca5c1519",
+     "src_path": "wav48_silence_trimmed/p310/p310_178_mic2.flac"
+    },
+    {
+     "file": "p310_413_mic2.flac",
+     "text_id": "413",
+     "text": "People ask about the concept of a team.",
+     "dur_s": 3.42,
+     "sha256": "d78e7260315fa770a886a18506aafbab4acb02f71340ce8021ec09a3d201c72a",
+     "src_path": "wav48_silence_trimmed/p310/p310_413_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p310/sametext_raw24k.flac",
+   "sametext_sha256": "4166a410eacea5f5739019768f053fcb6a112306a568bd95f482cdc3088c89a7",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 26.326,
+    "f0_med": 244.9329,
+    "f0_p5": 113.5241,
+    "f0_p95": 531.6589,
+    "f0_sd_st": 6.7697,
+    "f0_range_st": 26.73,
+    "voiced_frac": 0.2757,
+    "hnr": 12.3995,
+    "jitter": 0.0255,
+    "shimmer": 0.0901,
+    "centroid": 1293.2348,
+    "alpha_db": -9.5449,
+    "hf_db": -33.6325,
+    "snr_est": 79.7761,
+    "F1": 550.3525,
+    "F2": 1637.7602,
+    "F3": 2953.7357
+   },
+   "judge_flash": {
+    "age": [
+     22
+    ],
+    "accent_heard": [
+     "Scottish"
+    ],
+    "liveliness": 4.0,
+    "natural_talking": 6.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 1,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A youthful, soft, and slightly breathy female voice with a gentle Scottish accent, moderate pitch, and a clean, clear timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Top pick. Age 21, Tennessee (Southern bonus). Highest pitch movement of the set (F0 median 245 Hz, 27 st range). Judge: youthful, soft, slightly breathy; round-7 judges (find_acting) also heard 20/20/25. Breathiness lowers HNR (12.4); not rasp."
+  },
+  {
+   "id": "vctk_p339",
+   "tier": "lineup",
+   "rank": 2,
+   "speaker": "p339",
+   "age": 21,
+   "gender": "F",
+   "accent": "American",
+   "region": "Pennsylvania",
+   "age_evidence": "VCTK speaker-info.txt line: \"p339  21  F    American  Pennsylvania\" (age at recording; dataset labels, also carried in the parquet rows: age=21)",
+   "minutes_available": 20.39,
+   "n_utterances": 423,
+   "mean_utt_s": 2.89,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00023-of-00027-af3757440748cf1c.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00023-of-00027-af3757440748cf1c.parquet",
+     14
+    ],
+    [
+     "data/train-00023-of-00027-af3757440748cf1c.parquet",
+     17
+    ],
+    [
+     "data/train-00023-of-00027-af3757440748cf1c.parquet",
+     20
+    ],
+    [
+     "data/train-00023-of-00027-af3757440748cf1c.parquet",
+     22
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00023-of-00027-af3757440748cf1c.parquet 82cf73de012d6154a67f9a25b69965ad74e5115c132a939f2da9b3d4a759798c"
+   ],
+   "sample_wav": "samples/p339.wav",
+   "sample_sha256": "9149fb5fcae55e59875d2ef2ae9f7b212ba819d7e6913a753f9cf15eadb4ea0b",
+   "sample_dur_s": 24.8,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.2,
+   "sample_utterances": [
+    {
+     "file": "p339_394_mic2.flac",
+     "text_id": "394",
+     "text": "There is no other option.",
+     "dur_s": 2.34,
+     "sha256": "8e8305f6801b7114632b254abe15d5d2602864d7b4c7b3250d36fb477c22ca5e",
+     "src_path": "wav48_silence_trimmed/p339/p339_394_mic2.flac"
+    },
+    {
+     "file": "p339_189_mic2.flac",
+     "text_id": "189",
+     "text": "The other was a football match.",
+     "dur_s": 2.62,
+     "sha256": "180666aa97582626edec64d340e4de8ee7ec7abb329658f3520a66ee7efa3a2f",
+     "src_path": "wav48_silence_trimmed/p339/p339_189_mic2.flac"
+    },
+    {
+     "file": "p339_327_mic2.flac",
+     "text_id": "327",
+     "text": "There isn't much of a scene in Austria.",
+     "dur_s": 3.04,
+     "sha256": "a372bfa584ea5730df512002f5f60da666de9f4dd2106800125b34dbdf5544d7",
+     "src_path": "wav48_silence_trimmed/p339/p339_327_mic2.flac"
+    },
+    {
+     "file": "p339_147_mic2.flac",
+     "text_id": "147",
+     "text": "Hopefully we can put in a performance.",
+     "dur_s": 3.42,
+     "sha256": "c817b5df93fda970c44bc09b84bc02f4589f9ca3b5eacb6299a7975bf9fa275b",
+     "src_path": "wav48_silence_trimmed/p339/p339_147_mic2.flac"
+    },
+    {
+     "file": "p339_029_mic2.flac",
+     "text_id": "029",
+     "text": "What is a house without it?",
+     "dur_s": 2.35,
+     "sha256": "91589e440df3e39159be1be3b3811d7a075b6e81467e06444de15b9f35c75e75",
+     "src_path": "wav48_silence_trimmed/p339/p339_029_mic2.flac"
+    },
+    {
+     "file": "p339_031_mic2.flac",
+     "text_id": "031",
+     "text": "It's about the balance.",
+     "dur_s": 2.36,
+     "sha256": "e33e6099706340b09d1082138db0e2b0a1a1538b3980a961ce77b2fd7afb71da",
+     "src_path": "wav48_silence_trimmed/p339/p339_031_mic2.flac"
+    },
+    {
+     "file": "p339_169_mic2.flac",
+     "text_id": "169",
+     "text": "I am confident of the outcome this week.",
+     "dur_s": 3.12,
+     "sha256": "9418930ed32c91a5653c270ad481f6bf74be22e48610a69cce9c74a22a91167c",
+     "src_path": "wav48_silence_trimmed/p339/p339_169_mic2.flac"
+    },
+    {
+     "file": "p339_154_mic2.flac",
+     "text_id": "154",
+     "text": "The hearing is expected to continue today.",
+     "dur_s": 3.12,
+     "sha256": "a14b27f403c08f8ca0bc7041bedb401b5488f9143bd673902357d66195697be9",
+     "src_path": "wav48_silence_trimmed/p339/p339_154_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p339/sametext_raw24k.flac",
+   "sametext_sha256": "97c8d39076a3b924e3bdbe1c238e253ca602319966c64756da46f50964bbd813",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 24.8017,
+    "f0_med": 208.2174,
+    "f0_p5": 151.8421,
+    "f0_p95": 449.7089,
+    "f0_sd_st": 4.9505,
+    "f0_range_st": 18.7968,
+    "voiced_frac": 0.3107,
+    "hnr": 13.9341,
+    "jitter": 0.0249,
+    "shimmer": 0.0872,
+    "centroid": 1317.4735,
+    "alpha_db": -9.8916,
+    "hf_db": -34.4448,
+    "snr_est": 80.7675,
+    "F1": 496.2951,
+    "F2": 1765.3,
+    "F3": 2834.4725
+   },
+   "judge_flash": {
+    "age": [
+     22
+    ],
+    "accent_heard": [
+     "Standard Southern British"
+    ],
+    "liveliness": 4.0,
+    "natural_talking": 5.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 1,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A youthful, clear female voice with a bright, light timbre and a gentle, slightly breathy tone."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 21, Pennsylvania. Light, bright, clear; F0 208 Hz, good movement. Judge: youthful, light, age 22."
+  },
+  {
+   "id": "vctk_p297",
+   "tier": "lineup",
+   "rank": 3,
+   "speaker": "p297",
+   "age": 20,
+   "gender": "F",
+   "accent": "American",
+   "region": "New York",
+   "age_evidence": "VCTK speaker-info.txt line: \"p297  20  F    American  New  York\" (age at recording; dataset labels, also carried in the parquet rows: age=20)",
+   "minutes_available": 26.99,
+   "n_utterances": 417,
+   "mean_utt_s": 3.88,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00016-of-00027-ca231100ef04792c.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     13
+    ],
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     16
+    ],
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     19
+    ],
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     21
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00016-of-00027-ca231100ef04792c.parquet 0fac0821bcdeae0f809d0ee8aacb6a1a6715fba9dd8458c09a5190ca8d993ee1"
+   ],
+   "sample_wav": "samples/p297.wav",
+   "sample_sha256": "3e9479d05112f3a34f23bd3ed42867b15979e0c4c24c8385363f0ba31b447ae9",
+   "sample_dur_s": 24.77,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_utterances": [
+    {
+     "file": "p297_299_mic2.flac",
+     "text_id": "299",
+     "text": "It has not yet opened to pupils.",
+     "dur_s": 3.54,
+     "sha256": "1f0a361d97d366f1c905418c1ccc8d58ba16581f5d9cc79b8a004237258f7892",
+     "src_path": "wav48_silence_trimmed/p297/p297_299_mic2.flac"
+    },
+    {
+     "file": "p297_420_mic2.flac",
+     "text_id": "420",
+     "text": "Yet the consensus is, it's worth it.",
+     "dur_s": 3.37,
+     "sha256": "de4c4ac5e98c44751c6941c885ca455ef2762939c7213f01053c30c0404aab65",
+     "src_path": "wav48_silence_trimmed/p297/p297_420_mic2.flac"
+    },
+    {
+     "file": "p297_176_mic2.flac",
+     "text_id": "176",
+     "text": "It was like the old days.",
+     "dur_s": 3.29,
+     "sha256": "3dc4f49c55b93c33add3991ea86d18aa8fe188d517da40542e7aa410e0cb5873",
+     "src_path": "wav48_silence_trimmed/p297/p297_176_mic2.flac"
+    },
+    {
+     "file": "p297_386_mic2.flac",
+     "text_id": "386",
+     "text": "We've been calling for a level playing field.",
+     "dur_s": 5.9,
+     "sha256": "c068f6c6f7f2b4c181a31d6cc91072e293febc687d39d73e384b77bb37751c47",
+     "src_path": "wav48_silence_trimmed/p297/p297_386_mic2.flac"
+    },
+    {
+     "file": "p297_166_mic2.flac",
+     "text_id": "166",
+     "text": "He died from multiple injuries.",
+     "dur_s": 3.41,
+     "sha256": "f2bf5fb9073cc8fc3a463d51b6490c914eb425b78901a3fb9b35feda6eec3151",
+     "src_path": "wav48_silence_trimmed/p297/p297_166_mic2.flac"
+    },
+    {
+     "file": "p297_381_mic2.flac",
+     "text_id": "381",
+     "text": "He loved his job and working in newspapers.",
+     "dur_s": 3.5,
+     "sha256": "769b457758063ba717844f3af3755f6cc99ebbc16c19bcd7ac80bfb1583d41c1",
+     "src_path": "wav48_silence_trimmed/p297/p297_381_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p297/sametext_raw24k.flac",
+   "sametext_sha256": "bd2b768f214af09b3e8ccbc1c112eb3c5a88f111715bebf5718a225e9b2c8526",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 24.7693,
+    "f0_med": 197.7296,
+    "f0_p5": 151.7378,
+    "f0_p95": 508.015,
+    "f0_sd_st": 5.8612,
+    "f0_range_st": 20.9195,
+    "voiced_frac": 0.2995,
+    "hnr": 15.3743,
+    "jitter": 0.0217,
+    "shimmer": 0.0819,
+    "centroid": 1385.5041,
+    "alpha_db": -12.8052,
+    "hf_db": -34.0211,
+    "snr_est": 79.1124,
+    "F1": 477.4252,
+    "F2": 1722.6942,
+    "F3": 2773.0934
+   },
+   "judge_flash": {
+    "age": [
+     22
+    ],
+    "accent_heard": [
+     "General American"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 1,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A youthful, clear, and slightly breathy female voice with a neutral pitch and a soft, gentle timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 20, New York. Clear, slightly breathy, F0 198 Hz with wide range. Judge: youthful, age 22."
+  },
+  {
+   "id": "vctk_p307",
+   "tier": "lineup",
+   "rank": 4,
+   "speaker": "p307",
+   "age": 23,
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Ontario",
+   "age_evidence": "VCTK speaker-info.txt line: \"p307  23  F    Canadian  Ontario\" (age at recording; dataset labels, also carried in the parquet rows: age=23)",
+   "minutes_available": 29.65,
+   "n_utterances": 420,
+   "mean_utt_s": 4.24,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-08",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00018-of-00027-53d25e20bca5c863.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00019-of-00027-4466f91e847b3367.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     26
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     29
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     32
+    ],
+    [
+     "data/train-00019-of-00027-4466f91e847b3367.parquet",
+     1
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00018-of-00027-53d25e20bca5c863.parquet 10696afde0f0160668baf89a65cb7718bfca28b0d75d728f12e072b6a1195200",
+    "data/train-00019-of-00027-4466f91e847b3367.parquet 8785e6dc4d8ff689f48d377e1f6c33fe79b7e9b12a976b290188bf6357f040e7"
+   ],
+   "sample_wav": "samples/p307.wav",
+   "sample_sha256": "955801849c9de64086e5a1acb74d1ee5f51e99cbfa6d410f72eaf41ceef3fa61",
+   "sample_dur_s": 25.59,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p307_308_mic2.flac",
+     "text_id": "308",
+     "text": "They will have to make changes.",
+     "dur_s": 4.92,
+     "sha256": "34a8a884e33fedbbd45d17263402f83d2d47e2a0dac45f48af517618be6c6cc6",
+     "src_path": "wav48_silence_trimmed/p307/p307_308_mic2.flac"
+    },
+    {
+     "file": "p307_411_mic2.flac",
+     "text_id": "411",
+     "text": "Still, the experience was amazing, she says.",
+     "dur_s": 3.74,
+     "sha256": "fed02c961eca2ad70167ac9ddd9fb0e2d82a117c8e082955103e8dfafe2b0626",
+     "src_path": "wav48_silence_trimmed/p307/p307_411_mic2.flac"
+    },
+    {
+     "file": "p307_199_mic2.flac",
+     "text_id": "199",
+     "text": "Frankly, it was worth the booking.",
+     "dur_s": 3.95,
+     "sha256": "a9a6ac1ecfdd3ef0d8f6188f4ce043425ef00018a298dc4e6fe3ed1f33f9044c",
+     "src_path": "wav48_silence_trimmed/p307/p307_199_mic2.flac"
+    },
+    {
+     "file": "p307_396_mic2.flac",
+     "text_id": "396",
+     "text": "It was early morning.",
+     "dur_s": 3.24,
+     "sha256": "3c6ae87dcae85d3dc0fe32c0fc64546832d806ddc1a2a877ab1c1c676dc823e1",
+     "src_path": "wav48_silence_trimmed/p307/p307_396_mic2.flac"
+    },
+    {
+     "file": "p307_178_mic2.flac",
+     "text_id": "178",
+     "text": "The big issue for us is the review.",
+     "dur_s": 3.98,
+     "sha256": "b0f9ae6296248d76fde1cf1dad6a1fc82212c4bfad4a4380c12da81c197f64ca",
+     "src_path": "wav48_silence_trimmed/p307/p307_178_mic2.flac"
+    },
+    {
+     "file": "p307_383_mic2.flac",
+     "text_id": "383",
+     "text": "Where was their passion, the power, the feeling?",
+     "dur_s": 4.01,
+     "sha256": "b39c2a9d9017805254e3a14cfcc3990e19b5ff6d94a6617c5fc91c554d68bafc",
+     "src_path": "wav48_silence_trimmed/p307/p307_383_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p307/sametext_raw24k.flac",
+   "sametext_sha256": "defd1fbdafff7624d0f1d79c076c732c1cd4ee59bbed560339e3c8a07dc07330",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 25.5888,
+    "f0_med": 251.4551,
+    "f0_p5": 112.8429,
+    "f0_p95": 362.834,
+    "f0_sd_st": 6.1556,
+    "f0_range_st": 20.2196,
+    "voiced_frac": 0.2872,
+    "hnr": 15.4939,
+    "jitter": 0.0197,
+    "shimmer": 0.0743,
+    "centroid": 1505.4956,
+    "alpha_db": -11.7798,
+    "hf_db": -36.2494,
+    "snr_est": 77.8285,
+    "F1": 533.6187,
+    "F2": 1786.0901,
+    "F3": 2852.8596
+   },
+   "judge_flash": {
+    "age": [
+     28
+    ],
+    "accent_heard": [
+     "General American"
+    ],
+    "liveliness": 5.0,
+    "natural_talking": 5.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 0,
+    "famous": [],
+    "voice": [
+     "A clear, mid-pitched female voice with a bright, clean, and smooth timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 23, Canadian (Ontario). Highest F0 of the set (252 Hz), bright and clean. Judge guessed 28."
+  },
+  {
+   "id": "vctk_p300",
+   "tier": "lineup",
+   "rank": 5,
+   "speaker": "p300",
+   "age": 23,
+   "gender": "F",
+   "accent": "American",
+   "region": "California",
+   "age_evidence": "VCTK speaker-info.txt line: \"p300  23  F    American  California\" (age at recording; dataset labels, also carried in the parquet rows: age=23)",
+   "minutes_available": 29.05,
+   "n_utterances": 398,
+   "mean_utt_s": 4.38,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00017-of-00027-11bcc271a81f696e.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     5
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     8
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     11
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     13
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00017-of-00027-11bcc271a81f696e.parquet 83a5bde84243e713a9763c3dbec36969e881144ca602b875b7fce46dbd3d54da"
+   ],
+   "sample_wav": "samples/p300.wav",
+   "sample_sha256": "bb81813026d96df583eb52f6aa7afc66fb9cdb45385fd0973cae7387249a1350",
+   "sample_dur_s": 25.68,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p300_305_mic2.flac",
+     "text_id": "305",
+     "text": "People can get them if they want.",
+     "dur_s": 3.16,
+     "sha256": "80aa0a30a15f59f69dc52c9243cca8c0ef676ea29b476d54bceeba31997f3ea1",
+     "src_path": "wav48_silence_trimmed/p300/p300_305_mic2.flac"
+    },
+    {
+     "file": "p300_397_mic2.flac",
+     "text_id": "397",
+     "text": "A fatal accident inquiry is ongoing.",
+     "dur_s": 4.44,
+     "sha256": "6c68927d86b1d6f3e12041f3176a33d99032470a9ec3a9ca237f7e70e5e8a9d9",
+     "src_path": "wav48_silence_trimmed/p300/p300_397_mic2.flac"
+    },
+    {
+     "file": "p300_294_mic2.flac",
+     "text_id": "294",
+     "text": "In the old days, it was easy.",
+     "dur_s": 6.0,
+     "sha256": "07a5f35c972b12446356f8d77c46bb5022fdeba2dcb7ebec8b71f2a5002317d4",
+     "src_path": "wav48_silence_trimmed/p300/p300_294_mic2.flac"
+    },
+    {
+     "file": "p300_281_mic2.flac",
+     "text_id": "281",
+     "text": "This is a great shame.",
+     "dur_s": 3.71,
+     "sha256": "eae3f61c1c4b05e98be6aac7a6f0dca3ac801b058013f8b65b913b550661126d",
+     "src_path": "wav48_silence_trimmed/p300/p300_281_mic2.flac"
+    },
+    {
+     "file": "p300_381_mic2.flac",
+     "text_id": "381",
+     "text": "Who is going to pay their wages?",
+     "dur_s": 3.24,
+     "sha256": "64d5338fd2eb371102540ec4799ff93d87c7babb2711032fa2606e0cb28a8aa2",
+     "src_path": "wav48_silence_trimmed/p300/p300_381_mic2.flac"
+    },
+    {
+     "file": "p300_329_mic2.flac",
+     "text_id": "329",
+     "text": "Three bystanders were killed.",
+     "dur_s": 3.37,
+     "sha256": "86f41f6243a0aabc52a7c16e630e98ddb0f62f8de3815ae24a2b59db29b5a4d9",
+     "src_path": "wav48_silence_trimmed/p300/p300_329_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p300/sametext_raw24k.flac",
+   "sametext_sha256": "e4d727fa6b2d9a396655110c879aee6b8c003cc022ebaa582635e87d4427645d",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 25.6768,
+    "f0_med": 195.1255,
+    "f0_p5": 110.93,
+    "f0_p95": 531.6548,
+    "f0_sd_st": 6.4346,
+    "f0_range_st": 27.1301,
+    "voiced_frac": 0.2378,
+    "hnr": 13.177,
+    "jitter": 0.029,
+    "shimmer": 0.0994,
+    "centroid": 1477.5068,
+    "alpha_db": -12.128,
+    "hf_db": -34.5992,
+    "snr_est": 77.4722,
+    "F1": 541.3787,
+    "F2": 1843.6882,
+    "F3": 2554.0857
+   },
+   "judge_flash": {
+    "age": [
+     28
+    ],
+    "accent_heard": [
+     "Standard Southern British"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 0,
+    "breathy_yes": 0,
+    "famous": [],
+    "voice": [
+     "A clear, youthful, and slightly bright female voice with a smooth, neutral tone."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 23, California. Clear, slightly bright, F0 195 Hz, wide range (27 st). Judge: youthful, guessed 28."
+  },
+  {
+   "id": "vctk_p303",
+   "tier": "lineup",
+   "rank": 6,
+   "speaker": "p303",
+   "age": 24,
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Toronto",
+   "age_evidence": "VCTK speaker-info.txt line: \"p303  24  F    Canadian  Toronto\" (age at recording; dataset labels, also carried in the parquet rows: age=24)",
+   "minutes_available": 26.44,
+   "n_utterances": 352,
+   "mean_utt_s": 4.51,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-08",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00017-of-00027-11bcc271a81f696e.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00018-of-00027-53d25e20bca5c863.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     27
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     30
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     0
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     2
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00017-of-00027-11bcc271a81f696e.parquet 83a5bde84243e713a9763c3dbec36969e881144ca602b875b7fce46dbd3d54da",
+    "data/train-00018-of-00027-53d25e20bca5c863.parquet 10696afde0f0160668baf89a65cb7718bfca28b0d75d728f12e072b6a1195200"
+   ],
+   "sample_wav": "samples/p303.wav",
+   "sample_sha256": "8babe56481efcd73568806736b4eb6ace1f83fc74cdf3e4a1a50a795ed592aba",
+   "sample_dur_s": 27.26,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p303_152_mic2.flac",
+     "text_id": "152",
+     "text": "Who would take it now, after all this?",
+     "dur_s": 5.01,
+     "sha256": "90382fa0bc72926a2a3d185c7ff114182da1712c12936c8b32daba7a67cf9d2a",
+     "src_path": "wav48_silence_trimmed/p303/p303_152_mic2.flac"
+    },
+    {
+     "file": "p303_146_mic2.flac",
+     "text_id": "146",
+     "text": "What was going through her mind that day, that night?",
+     "dur_s": 5.55,
+     "sha256": "3a06b5effdbe469baefab918863627adc154abe888a24633e857bac003161a29",
+     "src_path": "wav48_silence_trimmed/p303/p303_146_mic2.flac"
+    },
+    {
+     "file": "p303_131_mic2.flac",
+     "text_id": "131",
+     "text": "He loves the big occasions.",
+     "dur_s": 3.55,
+     "sha256": "34d50e139b5abc2b453a222764b71cf95abd2a0d717a34c913303a8818948f73",
+     "src_path": "wav48_silence_trimmed/p303/p303_131_mic2.flac"
+    },
+    {
+     "file": "p303_281_mic2.flac",
+     "text_id": "281",
+     "text": "What is the Working Families Tax Credit?",
+     "dur_s": 4.09,
+     "sha256": "7e363e487c85549d186ee2b197a7f9aaae98c23b6ba61b54f2e9995912b18fe3",
+     "src_path": "wav48_silence_trimmed/p303/p303_281_mic2.flac"
+    },
+    {
+     "file": "p303_128_mic2.flac",
+     "text_id": "128",
+     "text": "A lot of people were in tears.",
+     "dur_s": 3.5,
+     "sha256": "7b9f6f3fc7acb7587774bcc0dc9c193919d2efdc8087087097953f9ca1c2ec8e",
+     "src_path": "wav48_silence_trimmed/p303/p303_128_mic2.flac"
+    },
+    {
+     "file": "p303_125_mic2.flac",
+     "text_id": "125",
+     "text": "I asked why he had come.",
+     "dur_s": 3.8,
+     "sha256": "e49a86169da246d9b059768d5ff7ce35da4337bca0012c0bfba7516535949e1d",
+     "src_path": "wav48_silence_trimmed/p303/p303_125_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p303/sametext_raw24k.flac",
+   "sametext_sha256": "910ad75ba6ccd65ac72092cd9d91965f801340c7819103cb500361d098d84cc8",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 27.2619,
+    "f0_med": 217.3935,
+    "f0_p5": 106.9791,
+    "f0_p95": 278.6621,
+    "f0_sd_st": 5.7418,
+    "f0_range_st": 16.5742,
+    "voiced_frac": 0.2665,
+    "hnr": 13.4488,
+    "jitter": 0.0222,
+    "shimmer": 0.0779,
+    "centroid": 1451.7335,
+    "alpha_db": -11.7891,
+    "hf_db": -31.9647,
+    "snr_est": 78.4416,
+    "F1": 499.5758,
+    "F2": 1776.9623,
+    "F3": 3023.8182
+   },
+   "judge_flash": {
+    "age": [
+     28
+    ],
+    "accent_heard": [
+     "Standard Southern British"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A soft, clear, and slightly breathy young female voice with a warm, gentle timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 24, Canadian (Toronto). Soft, clear, slightly breathy; F0 217 Hz. Judge: young, guessed 28."
+  },
+  {
+   "id": "vctk_p317",
+   "tier": "lineup",
+   "rank": 7,
+   "speaker": "p317",
+   "age": 23,
+   "gender": "F",
+   "accent": "Canadian",
+   "region": "Hamilton",
+   "age_evidence": "VCTK speaker-info.txt line: \"p317  23  F    Canadian  Hamilton\" (age at recording; dataset labels, also carried in the parquet rows: age=23)",
+   "minutes_available": 23.43,
+   "n_utterances": 423,
+   "mean_utt_s": 3.32,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-08",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00020-of-00027-0fb5272a4d564f6e.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00021-of-00027-f383f60da463a5ea.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00020-of-00027-0fb5272a4d564f6e.parquet",
+     28
+    ],
+    [
+     "data/train-00020-of-00027-0fb5272a4d564f6e.parquet",
+     31
+    ],
+    [
+     "data/train-00021-of-00027-f383f60da463a5ea.parquet",
+     1
+    ],
+    [
+     "data/train-00021-of-00027-f383f60da463a5ea.parquet",
+     3
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00020-of-00027-0fb5272a4d564f6e.parquet 77b1de9c31af11e72fc294e12d4a3390c75a100393be0f93a7c200cc4352de31",
+    "data/train-00021-of-00027-f383f60da463a5ea.parquet 3f015587cb4845387b0e1995cc2168de2b9be671eaa0984ece582718d91d2198"
+   ],
+   "sample_wav": "samples/p317.wav",
+   "sample_sha256": "0de43d08a4f82c08236fc763656437330028e3d32fdcf6e30b1d9e57d5e2fa2e",
+   "sample_dur_s": 24.79,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_utterances": [
+    {
+     "file": "p317_421_mic2.flac",
+     "text_id": "421",
+     "text": "We do not, at the moment, have a shortage.",
+     "dur_s": 3.24,
+     "sha256": "a79998399302e21eacc9eefc42ef20c5ddf3abfbabd26e02a00e6e65005b6790",
+     "src_path": "wav48_silence_trimmed/p317/p317_421_mic2.flac"
+    },
+    {
+     "file": "p317_288_mic2.flac",
+     "text_id": "288",
+     "text": "Scotland need to work on two key areas.",
+     "dur_s": 3.27,
+     "sha256": "a0508353f9daa30d9f628ae1db081ef8f532fcf2cd7da435b744addb685bbe8a",
+     "src_path": "wav48_silence_trimmed/p317/p317_288_mic2.flac"
+    },
+    {
+     "file": "p317_168_mic2.flac",
+     "text_id": "168",
+     "text": "Sentencing is due to take place tomorrow morning.",
+     "dur_s": 3.66,
+     "sha256": "e81779ba229386a8e15cd56772970cba95cd3359927b3d0e8b6c0c5cd8d8fa9a",
+     "src_path": "wav48_silence_trimmed/p317/p317_168_mic2.flac"
+    },
+    {
+     "file": "p317_041_mic2.flac",
+     "text_id": "041",
+     "text": "Overall, however, these were also down.",
+     "dur_s": 4.22,
+     "sha256": "4874c25bf3f83f6dddfa7e906f4c79184ddfe3cc8a6801f3daf311af9c5cbf3a",
+     "src_path": "wav48_silence_trimmed/p317/p317_041_mic2.flac"
+    },
+    {
+     "file": "p317_165_mic2.flac",
+     "text_id": "165",
+     "text": "There was an e-mail.",
+     "dur_s": 2.35,
+     "sha256": "40de2277a6e160f5b38128870f4be0f20369271ea99136a45605b5c258e95d4c",
+     "src_path": "wav48_silence_trimmed/p317/p317_165_mic2.flac"
+    },
+    {
+     "file": "p317_415_mic2.flac",
+     "text_id": "415",
+     "text": "The figures are bad, but not that bad.",
+     "dur_s": 3.38,
+     "sha256": "360bcda640bacc062fcafd581f6410c90b22f7ae5e06dba55c3cfc1c7807624a",
+     "src_path": "wav48_silence_trimmed/p317/p317_415_mic2.flac"
+    },
+    {
+     "file": "p317_408_mic2.flac",
+     "text_id": "408",
+     "text": "That's the law of the land.",
+     "dur_s": 2.57,
+     "sha256": "2795e016a297c1f0ffe5fae6d84b90fd42fa5d7daf3afcb6682200eb41c67d38",
+     "src_path": "wav48_silence_trimmed/p317/p317_408_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p317/sametext_raw24k.flac",
+   "sametext_sha256": "956e63fca70b02e2cf26f8512d02b13f83370634c34f2ebf17b7256f0e9e29cb",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 24.7936,
+    "f0_med": 240.2386,
+    "f0_p5": 106.7293,
+    "f0_p95": 321.9884,
+    "f0_sd_st": 6.6118,
+    "f0_range_st": 19.1165,
+    "voiced_frac": 0.3549,
+    "hnr": 14.5496,
+    "jitter": 0.0197,
+    "shimmer": 0.0804,
+    "centroid": 829.4338,
+    "alpha_db": -9.3487,
+    "hf_db": -45.6139,
+    "snr_est": 79.8804,
+    "F1": 582.9506,
+    "F2": 1625.6011,
+    "F3": 2835.126
+   },
+   "judge_flash": {
+    "age": [
+     30
+    ],
+    "accent_heard": [
+     "Scottish"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 0,
+    "famous": [],
+    "voice": [
+     "A clear, mid-pitched female voice with a bright tone and a gentle Scottish accent, delivered with a slightly formal, measured pace."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 23, Canadian (Hamilton). F0 240 Hz but measured, formal reading and a duller top end. Judge guessed 30."
+  },
+  {
+   "id": "vctk_p329",
+   "tier": "lineup",
+   "rank": 8,
+   "speaker": "p329",
+   "age": 23,
+   "gender": "F",
+   "accent": "American",
+   "region": null,
+   "age_evidence": "VCTK speaker-info.txt line: \"p329  23  F    American  \" (age at recording; dataset labels, also carried in the parquet rows: age=23)",
+   "minutes_available": 25.88,
+   "n_utterances": 424,
+   "mean_utt_s": 3.66,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00021-of-00027-f383f60da463a5ea.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00022-of-00027-445ba612f22cff9a.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00021-of-00027-f383f60da463a5ea.parquet",
+     28
+    ],
+    [
+     "data/train-00021-of-00027-f383f60da463a5ea.parquet",
+     31
+    ],
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     1
+    ],
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     4
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00021-of-00027-f383f60da463a5ea.parquet 3f015587cb4845387b0e1995cc2168de2b9be671eaa0984ece582718d91d2198",
+    "data/train-00022-of-00027-445ba612f22cff9a.parquet 1a4aaa3635233af07fde7a0255b62c6c7828fab8743be8197131f31772a6933c"
+   ],
+   "sample_wav": "samples/p329.wav",
+   "sample_sha256": "d87dbd00cbbc3b7f9861049afe5e92fbcdd11f42956397ebf8ec716acd5bbf6c",
+   "sample_dur_s": 28.58,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_utterances": [
+    {
+     "file": "p329_246_mic2.flac",
+     "text_id": "246",
+     "text": "I'm delighted with how he has come through.",
+     "dur_s": 3.79,
+     "sha256": "46c6509c089e3c30b86ff3c68383f5df5616085de4aa1e423e43168c52548aaa",
+     "src_path": "wav48_silence_trimmed/p329/p329_246_mic2.flac"
+    },
+    {
+     "file": "p329_422_mic2.flac",
+     "text_id": "422",
+     "text": "The country is in a state of chaos.",
+     "dur_s": 2.86,
+     "sha256": "8b64b58690b238b9ad5f5721d0ceae84a2fb98bd4700e4d9051566b1d2ba24e2",
+     "src_path": "wav48_silence_trimmed/p329/p329_422_mic2.flac"
+    },
+    {
+     "file": "p329_156_mic2.flac",
+     "text_id": "156",
+     "text": "There has been no cover-up - just the opposite in fact.",
+     "dur_s": 4.48,
+     "sha256": "2e7d8961798cfbb4b7d29c888f025625a04ddbd96371099bc83b0440dd110da5",
+     "src_path": "wav48_silence_trimmed/p329/p329_156_mic2.flac"
+    },
+    {
+     "file": "p329_258_mic2.flac",
+     "text_id": "258",
+     "text": "In the event, it proved a largely uplifting experience.",
+     "dur_s": 4.84,
+     "sha256": "beda9d5a08e4ba763d1b651b31a7c13c1ce384d577d8c93d61c4ab1b997e4497",
+     "src_path": "wav48_silence_trimmed/p329/p329_258_mic2.flac"
+    },
+    {
+     "file": "p329_417_mic2.flac",
+     "text_id": "417",
+     "text": "It is so elusive and light.",
+     "dur_s": 3.14,
+     "sha256": "8e5128f13e1eea0947e43f333e9b846ac77fafb599a5a9187c44beba0c1ebb65",
+     "src_path": "wav48_silence_trimmed/p329/p329_417_mic2.flac"
+    },
+    {
+     "file": "p329_119_mic2.flac",
+     "text_id": "119",
+     "text": "Both offices were closed yesterday.",
+     "dur_s": 3.52,
+     "sha256": "8a883fa1afdb6384772bbbfe1fcbcdf53b2ecfbb58bd58e9dca10e826d66de14",
+     "src_path": "wav48_silence_trimmed/p329/p329_119_mic2.flac"
+    },
+    {
+     "file": "p329_247_mic2.flac",
+     "text_id": "247",
+     "text": "We must learn from the past.",
+     "dur_s": 3.84,
+     "sha256": "9489eda76b98cabf5007fe09b7f050083345e08a8e57763f322c6919cfd64ba1",
+     "src_path": "wav48_silence_trimmed/p329/p329_247_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p329/sametext_raw24k.flac",
+   "sametext_sha256": "3e4d6ff9dd23147aef72ba19b877fd6ed5145157a949ba57e9b3376da3831afe",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 28.5849,
+    "f0_med": 215.5134,
+    "f0_p5": 104.1397,
+    "f0_p95": 265.7413,
+    "f0_sd_st": 5.7828,
+    "f0_range_st": 16.218,
+    "voiced_frac": 0.32,
+    "hnr": 15.8323,
+    "jitter": 0.0232,
+    "shimmer": 0.0752,
+    "centroid": 844.7451,
+    "alpha_db": -19.8602,
+    "hf_db": -34.794,
+    "snr_est": 79.3344,
+    "F1": 444.2058,
+    "F2": 1723.5759,
+    "F3": 2818.4116
+   },
+   "judge_flash": {
+    "age": [
+     30
+    ],
+    "accent_heard": [
+     "Received Pronunciation"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A soft, low-pitched female voice with a gentle, breathy quality and a warm, intimate timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 23, American (no region given). F0 215 Hz but a darker, warmer spectrum; judge called it soft, low-pitched, breathy, guessed 30."
+  },
+  {
+   "id": "vctk_p341",
+   "tier": "lineup",
+   "rank": 9,
+   "speaker": "p341",
+   "age": 26,
+   "gender": "F",
+   "accent": "American",
+   "region": "Ohio",
+   "age_evidence": "VCTK speaker-info.txt line: \"p341  26  F    American  Ohio\" (age at recording; dataset labels, also carried in the parquet rows: age=26)",
+   "minutes_available": 26.93,
+   "n_utterances": 409,
+   "mean_utt_s": 3.95,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-08",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00023-of-00027-af3757440748cf1c.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00024-of-00027-ed62a50d5dde3ece.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00023-of-00027-af3757440748cf1c.parquet",
+     31
+    ],
+    [
+     "data/train-00024-of-00027-ed62a50d5dde3ece.parquet",
+     1
+    ],
+    [
+     "data/train-00024-of-00027-ed62a50d5dde3ece.parquet",
+     4
+    ],
+    [
+     "data/train-00024-of-00027-ed62a50d5dde3ece.parquet",
+     6
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00023-of-00027-af3757440748cf1c.parquet 82cf73de012d6154a67f9a25b69965ad74e5115c132a939f2da9b3d4a759798c",
+    "data/train-00024-of-00027-ed62a50d5dde3ece.parquet 890e96410e4bd244a0f35798d03aa1e385400d2cf7ff96b9a4896fc3d4197e32"
+   ],
+   "sample_wav": "samples/p341.wav",
+   "sample_sha256": "96a789dd74c02ff6246cea1a5e14d265d384dc9c85fd255c65be48c1a9822507",
+   "sample_dur_s": 26.83,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p341_397_mic2.flac",
+     "text_id": "397",
+     "text": "It was a sell-out.",
+     "dur_s": 2.56,
+     "sha256": "792455b0019916358806f4683e910a8e0a0bc84fe4a2e2e3dc9a3f16b52e1b03",
+     "src_path": "wav48_silence_trimmed/p341/p341_397_mic2.flac"
+    },
+    {
+     "file": "p341_402_mic2.flac",
+     "text_id": "402",
+     "text": "Jack McConnell is the obvious choice.",
+     "dur_s": 3.93,
+     "sha256": "8f37b9435aa580f7a1d2079f1290a77b306f93cbac678317c0610c3b5ea5af62",
+     "src_path": "wav48_silence_trimmed/p341/p341_402_mic2.flac"
+    },
+    {
+     "file": "p341_310_mic2.flac",
+     "text_id": "310",
+     "text": "What are you going to do exactly?",
+     "dur_s": 3.23,
+     "sha256": "d8fb27917b7a03f77c2b3281d500b9ca8342764f25796c81ab677a21e13330f4",
+     "src_path": "wav48_silence_trimmed/p341/p341_310_mic2.flac"
+    },
+    {
+     "file": "p341_299_mic2.flac",
+     "text_id": "299",
+     "text": "That was enough for the committee.",
+     "dur_s": 2.91,
+     "sha256": "883577059f650f29c1dbc6e2c4514bdb623d2fecd5647a8c65c04f2a7f411a43",
+     "src_path": "wav48_silence_trimmed/p341/p341_299_mic2.flac"
+    },
+    {
+     "file": "p341_168_mic2.flac",
+     "text_id": "168",
+     "text": "Look at his last couple of records.",
+     "dur_s": 4.0,
+     "sha256": "16f774fe28102ad6ba4fd31679d36e65e0868dc41fe24844847c08ee70327752",
+     "src_path": "wav48_silence_trimmed/p341/p341_168_mic2.flac"
+    },
+    {
+     "file": "p341_170_mic2.flac",
+     "text_id": "170",
+     "text": "We must not give in to bastards.",
+     "dur_s": 4.72,
+     "sha256": "efedec59bdda7d006565b4b6753eb5359814e1a7a76e7225c29ae02593d97da2",
+     "src_path": "wav48_silence_trimmed/p341/p341_170_mic2.flac"
+    },
+    {
+     "file": "p341_164_mic2.flac",
+     "text_id": "164",
+     "text": "It was then into overtime.",
+     "dur_s": 3.39,
+     "sha256": "822d4960c1590663c17a59ce8f27b0f3763a14ba75e154ed4369d29573c005b3",
+     "src_path": "wav48_silence_trimmed/p341/p341_164_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p341/sametext_raw24k.flac",
+   "sametext_sha256": "1564e6836056efdac1c1f9f53e750ff066369e3b81005dad49372cde287a0762",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 26.8348,
+    "f0_med": 199.6563,
+    "f0_p5": 154.8298,
+    "f0_p95": 541.415,
+    "f0_sd_st": 6.1388,
+    "f0_range_st": 21.6727,
+    "voiced_frac": 0.279,
+    "hnr": 14.4836,
+    "jitter": 0.0288,
+    "shimmer": 0.0949,
+    "centroid": 1211.877,
+    "alpha_db": -14.6121,
+    "hf_db": -36.946,
+    "snr_est": 79.3255,
+    "F1": 552.0304,
+    "F2": 1483.9891,
+    "F3": 2769.7247
+   },
+   "judge_flash": {
+    "age": [
+     30
+    ],
+    "accent_heard": [
+     "General American"
+    ],
+    "liveliness": 2.0,
+    "natural_talking": 2.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 0,
+    "famous": [],
+    "voice": [
+     "A clear, mid-pitched female voice with a bright timbre and a very deliberate, measured delivery."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "Age 26, Ohio. Bright but very deliberate reading (judge liveliness 2/10), F0 200 Hz. Guessed 30."
+  },
+  {
+   "id": "vctk_p306",
+   "tier": "reserve",
+   "rank": 1,
+   "speaker": "p306",
+   "age": 21,
+   "gender": "F",
+   "accent": "American",
+   "region": "New York",
+   "age_evidence": "VCTK speaker-info.txt line: \"p306  21  F    American  New  York\" (age at recording; dataset labels, also carried in the parquet rows: age=21)",
+   "minutes_available": 28.4,
+   "n_utterances": 345,
+   "mean_utt_s": 4.94,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00018-of-00027-53d25e20bca5c863.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     19
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     21
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     24
+    ],
+    [
+     "data/train-00018-of-00027-53d25e20bca5c863.parquet",
+     26
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00018-of-00027-53d25e20bca5c863.parquet 10696afde0f0160668baf89a65cb7718bfca28b0d75d728f12e072b6a1195200"
+   ],
+   "sample_wav": "samples/p306.wav",
+   "sample_sha256": "70f139d3ce21daa5f53b408a684fe09e98ea2ad782189ec3de8a6b2be6d8ad8f",
+   "sample_dur_s": 26.72,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_utterances": [
+    {
+     "file": "p306_132_mic2.flac",
+     "text_id": "132",
+     "text": "I've always been desperate to play this part.",
+     "dur_s": 4.21,
+     "sha256": "c4efba243cd6bfe7b79ec5ae3e9d67ba945bd7f88fb59e9157b8357fd4239359",
+     "src_path": "wav48_silence_trimmed/p306/p306_132_mic2.flac"
+    },
+    {
+     "file": "p306_102_mic2.flac",
+     "text_id": "102",
+     "text": "Where is the anthrax?",
+     "dur_s": 6.05,
+     "sha256": "269f6a850ff277a55a4f3b453c1f4c0e13d426cb3095c81d8776d27c3508a1dc",
+     "src_path": "wav48_silence_trimmed/p306/p306_102_mic2.flac"
+    },
+    {
+     "file": "p306_283_mic2.flac",
+     "text_id": "283",
+     "text": "I'm going to help out in the summer, as producer.",
+     "dur_s": 5.94,
+     "sha256": "1e67d50cca5e68b23e941f466f111356be452662ed8197af2142c6ab54d84f5c",
+     "src_path": "wav48_silence_trimmed/p306/p306_283_mic2.flac"
+    },
+    {
+     "file": "p306_121_mic2.flac",
+     "text_id": "121",
+     "text": "It is not a definite proposal as yet.",
+     "dur_s": 4.49,
+     "sha256": "dbafc5b0ab1f0d85cac671c10d718df7286826a7e0c04c71e0e2da9076a60501",
+     "src_path": "wav48_silence_trimmed/p306/p306_121_mic2.flac"
+    },
+    {
+     "file": "p306_294_mic2.flac",
+     "text_id": "294",
+     "text": "In the old days, it was easy.",
+     "dur_s": 4.62,
+     "sha256": "63540b516dfc57dd6e9b20fdd855719fe2211075d9228e64827b485e6424bb99",
+     "src_path": "wav48_silence_trimmed/p306/p306_294_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p306/sametext_raw24k.flac",
+   "sametext_sha256": "fbfccc1ef8c5e5bdba80984d4c2372fc4217d44c3d3bcac12d231b93ae60dc39",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 26.7217,
+    "f0_med": 191.6636,
+    "f0_p5": 157.8215,
+    "f0_p95": 248.184,
+    "f0_sd_st": 4.0376,
+    "f0_range_st": 7.8376,
+    "voiced_frac": 0.2506,
+    "hnr": 14.8964,
+    "jitter": 0.0182,
+    "shimmer": 0.0729,
+    "centroid": 1301.8778,
+    "alpha_db": -11.2671,
+    "hf_db": -37.8799,
+    "snr_est": 60.1981,
+    "F1": 461.5238,
+    "F2": 1699.9677,
+    "F3": 2756.5311
+   },
+   "judge_flash": {
+    "age": [
+     25
+    ],
+    "accent_heard": [
+     "German"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 0,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A soft, low-pitched, slightly breathy voice with a gentle, hesitant delivery and a European accent."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "RESERVE. Age 21, New York, but flat delivery (F0 range 7.8 st, like the round-7 sources) and lower pitch (192 Hz); judge: soft, low-pitched, hesitant."
+  },
+  {
+   "id": "vctk_p330",
+   "tier": "reserve",
+   "rank": 2,
+   "speaker": "p330",
+   "age": 26,
+   "gender": "F",
+   "accent": "American",
+   "region": null,
+   "age_evidence": "VCTK speaker-info.txt line: \"p330  26  F    American  \" (age at recording; dataset labels, also carried in the parquet rows: age=26)",
+   "minutes_available": 27.47,
+   "n_utterances": 423,
+   "mean_utt_s": 3.9,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00022-of-00027-445ba612f22cff9a.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     4
+    ],
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     7
+    ],
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     10
+    ],
+    [
+     "data/train-00022-of-00027-445ba612f22cff9a.parquet",
+     13
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00022-of-00027-445ba612f22cff9a.parquet 1a4aaa3635233af07fde7a0255b62c6c7828fab8743be8197131f31772a6933c"
+   ],
+   "sample_wav": "samples/p330.wav",
+   "sample_sha256": "34e423aba663e7e719272e0493941581eec3aee5b99b72d83bfa60c70e9a055b",
+   "sample_dur_s": 27.58,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_utterances": [
+    {
+     "file": "p330_135_mic2.flac",
+     "text_id": "135",
+     "text": "The reason, of course, was Iraq.",
+     "dur_s": 3.8,
+     "sha256": "6b4c914cc83f7c03e0662654aed1654db972d44e3e1893595d9a0634b2bba4b6",
+     "src_path": "wav48_silence_trimmed/p330/p330_135_mic2.flac"
+    },
+    {
+     "file": "p330_122_mic2.flac",
+     "text_id": "122",
+     "text": "Some people still think she should be English.",
+     "dur_s": 4.7,
+     "sha256": "8fe813c19c65a4c63cf92722851e514d6e7b11c1f2ea29abac1fbae8a97b81a6",
+     "src_path": "wav48_silence_trimmed/p330/p330_122_mic2.flac"
+    },
+    {
+     "file": "p330_139_mic2.flac",
+     "text_id": "139",
+     "text": "It's like a garage.",
+     "dur_s": 2.68,
+     "sha256": "1988c25db8aecd5295f5d8f4af345fef0b3d402c45902f0215a68482bfdf38bd",
+     "src_path": "wav48_silence_trimmed/p330/p330_139_mic2.flac"
+    },
+    {
+     "file": "p330_280_mic2.flac",
+     "text_id": "280",
+     "text": "Who would take it now, after all this?",
+     "dur_s": 4.65,
+     "sha256": "62c10efa7ed389795169c44dfc0542c8ac3dc3de2a7469e981c16183ba8f68ab",
+     "src_path": "wav48_silence_trimmed/p330/p330_280_mic2.flac"
+    },
+    {
+     "file": "p330_272_mic2.flac",
+     "text_id": "272",
+     "text": "I always knew she was funny.",
+     "dur_s": 3.84,
+     "sha256": "cadbb59fc137b36bde548021b9df5a1a76a296dd09440ae26da1d15381bf42c0",
+     "src_path": "wav48_silence_trimmed/p330/p330_272_mic2.flac"
+    },
+    {
+     "file": "p330_269_mic2.flac",
+     "text_id": "269",
+     "text": "Mary is, as it were, the cause of her mother's death.",
+     "dur_s": 6.15,
+     "sha256": "23bff25de70fd5e28e220a48dd4e817596150a4858a0491af1bce47f9bb1b4da",
+     "src_path": "wav48_silence_trimmed/p330/p330_269_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p330/sametext_raw24k.flac",
+   "sametext_sha256": "6718d6baa856dc37739bd921c54d698aa70121cd0ffbba127fcc259bd8d41992",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 27.5791,
+    "f0_med": 187.2521,
+    "f0_p5": 156.7752,
+    "f0_p95": 476.2979,
+    "f0_sd_st": 5.1682,
+    "f0_range_st": 19.2381,
+    "voiced_frac": 0.3143,
+    "hnr": 16.5244,
+    "jitter": 0.021,
+    "shimmer": 0.0627,
+    "centroid": 1240.9218,
+    "alpha_db": -14.8534,
+    "hf_db": -32.6753,
+    "snr_est": 78.1556,
+    "F1": 481.5382,
+    "F2": 1768.4076,
+    "F3": 2873.3676
+   },
+   "judge_flash": {
+    "age": [
+     45
+    ],
+    "accent_heard": [
+     "Received Pronunciation"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 0,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A low-pitched, warm, and slightly breathy female voice with a calm and measured delivery."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "RESERVE. Age 26, American. Low pitch (187 Hz); judge: low-pitched, warm, guessed 45. Likely to sound older than wanted."
+  },
+  {
+   "id": "vctk_p299",
+   "tier": "reserve",
+   "rank": 3,
+   "speaker": "p299",
+   "age": 25,
+   "gender": "F",
+   "accent": "American",
+   "region": "California",
+   "age_evidence": "VCTK speaker-info.txt line: \"p299  25  F    American  California\" (age at recording; dataset labels, also carried in the parquet rows: age=25)",
+   "minutes_available": 22.66,
+   "n_utterances": 405,
+   "mean_utt_s": 3.36,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00016-of-00027-ca231100ef04792c.parquet",
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00017-of-00027-11bcc271a81f696e.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     29
+    ],
+    [
+     "data/train-00016-of-00027-ca231100ef04792c.parquet",
+     32
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     2
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     5
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00016-of-00027-ca231100ef04792c.parquet 0fac0821bcdeae0f809d0ee8aacb6a1a6715fba9dd8458c09a5190ca8d993ee1",
+    "data/train-00017-of-00027-11bcc271a81f696e.parquet 83a5bde84243e713a9763c3dbec36969e881144ca602b875b7fce46dbd3d54da"
+   ],
+   "sample_wav": "samples/p299.wav",
+   "sample_sha256": "2a9f682945118ffdb12a6679f8070af3a4a0b00e2456276ff0b1fafac7cbf7fa",
+   "sample_dur_s": 26.94,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p299_131_mic2.flac",
+     "text_id": "131",
+     "text": "A teacher is, really, about unity.",
+     "dur_s": 3.46,
+     "sha256": "06e1e7774e5a51f54fd37236536e5570537637e010d6fc6e8adac88d41e42466",
+     "src_path": "wav48_silence_trimmed/p299/p299_131_mic2.flac"
+    },
+    {
+     "file": "p299_389_mic2.flac",
+     "text_id": "389",
+     "text": "Maybe, who knows?",
+     "dur_s": 2.47,
+     "sha256": "5928876accc2c2611d0566700012923c49d3a9f80b6f848bdd37ed65035ea4bc",
+     "src_path": "wav48_silence_trimmed/p299/p299_389_mic2.flac"
+    },
+    {
+     "file": "p299_257_mic2.flac",
+     "text_id": "257",
+     "text": "It's one up to the Scots.",
+     "dur_s": 2.9,
+     "sha256": "e032e17a713933fda76b28780e44f44093b6de7c34590b8212905ab91b3017df",
+     "src_path": "wav48_silence_trimmed/p299/p299_257_mic2.flac"
+    },
+    {
+     "file": "p299_271_mic2.flac",
+     "text_id": "271",
+     "text": "We do things in an appropriate way.",
+     "dur_s": 3.03,
+     "sha256": "460a4f0dd02b339f7f136a167a425324ea967b72d7de8b9e9838da42e76f5f83",
+     "src_path": "wav48_silence_trimmed/p299/p299_271_mic2.flac"
+    },
+    {
+     "file": "p299_133_mic2.flac",
+     "text_id": "133",
+     "text": "Bombing is the easy option.",
+     "dur_s": 2.75,
+     "sha256": "11be33fbe74165082fe29a4dbc806687e6e248d730e17db26542e73579a0e21e",
+     "src_path": "wav48_silence_trimmed/p299/p299_133_mic2.flac"
+    },
+    {
+     "file": "p299_111_mic2.flac",
+     "text_id": "111",
+     "text": "I have great respect for all my players.",
+     "dur_s": 3.16,
+     "sha256": "35daf8c59d3d4f719e65cbfc94184ccdfd71add722af90b9aeffd29059c83cc1",
+     "src_path": "wav48_silence_trimmed/p299/p299_111_mic2.flac"
+    },
+    {
+     "file": "p299_258_mic2.flac",
+     "text_id": "258",
+     "text": "I'm just doing artwork.",
+     "dur_s": 2.65,
+     "sha256": "c56e9c52c85603a55c5300d47c7ec021243057486e232c085c455dbd02574c66",
+     "src_path": "wav48_silence_trimmed/p299/p299_258_mic2.flac"
+    },
+    {
+     "file": "p299_387_mic2.flac",
+     "text_id": "387",
+     "text": "Mary is, as it were, the cause of her mother's death.",
+     "dur_s": 4.07,
+     "sha256": "576fc83b2c45d8b0572149d53090ae2bd3f09c9bf10689ade4a98a43d447445f",
+     "src_path": "wav48_silence_trimmed/p299/p299_387_mic2.flac"
+    }
+   ],
+   "sametext_file": null,
+   "sametext_sha256": null,
+   "sametext_note": "not in the row groups read",
+   "local_measures_on_sample": {
+    "dur": 26.9397,
+    "f0_med": 169.6878,
+    "f0_p5": 138.9698,
+    "f0_p95": 498.2652,
+    "f0_sd_st": 6.169,
+    "f0_range_st": 22.1057,
+    "voiced_frac": 0.3341,
+    "hnr": 14.5358,
+    "jitter": 0.0247,
+    "shimmer": 0.1069,
+    "centroid": 761.9233,
+    "alpha_db": -16.0041,
+    "hf_db": -46.5268,
+    "snr_est": 80.529,
+    "F1": 534.6974,
+    "F2": 1633.2273,
+    "F3": 2728.877
+   },
+   "judge_flash": {
+    "age": [
+     35
+    ],
+    "accent_heard": [
+     "Scottish"
+    ],
+    "liveliness": 4.0,
+    "natural_talking": 5.0,
+    "recording_quality": 9.0,
+    "girlish_yes": 0,
+    "breathy_yes": 0,
+    "famous": [],
+    "voice": [
+     "A clear, mid-pitched female voice with a gentle Scottish accent, possessing a smooth and slightly warm timbre."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "RESERVE. Age 25, California. Lowest pitch of the set (170 Hz), dull top end; judge guessed 35."
+  },
+  {
+   "id": "vctk_p301",
+   "tier": "reserve",
+   "rank": 4,
+   "speaker": "p301",
+   "age": 23,
+   "gender": "F",
+   "accent": "American",
+   "region": "North Carolina",
+   "age_evidence": "VCTK speaker-info.txt line: \"p301  23  F    American  North  Carolina\" (age at recording; dataset labels, also carried in the parquet rows: age=23)",
+   "minutes_available": 30.48,
+   "n_utterances": 411,
+   "mean_utt_s": 4.45,
+   "delivery": "read (newspaper sentences)",
+   "retrieved": "2026-12-05",
+   "source_urls": [
+    "https://huggingface.co/datasets/sanchit-gandhi/vctk/resolve/main/data/train-00017-of-00027-11bcc271a81f696e.parquet"
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     13
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     16
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     19
+    ],
+    [
+     "data/train-00017-of-00027-11bcc271a81f696e.parquet",
+     21
+    ]
+   ],
+   "shard_lfs_sha256": [
+    "data/train-00017-of-00027-11bcc271a81f696e.parquet 83a5bde84243e713a9763c3dbec36969e881144ca602b875b7fce46dbd3d54da"
+   ],
+   "sample_wav": "samples/p301.wav",
+   "sample_sha256": "afb98c1d6f774de92a6f0a296789759eca77ce3aaa47692e594073ced8c8f220",
+   "sample_dur_s": 26.91,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_utterances": [
+    {
+     "file": "p301_170_mic2.flac",
+     "text_id": "170",
+     "text": "The pressure on the aid agencies is immense.",
+     "dur_s": 4.25,
+     "sha256": "4a6a4e79c6539c3655abafee4c26e910c5b02005cc06caf020b0758dba894cd6",
+     "src_path": "wav48_silence_trimmed/p301/p301_170_mic2.flac"
+    },
+    {
+     "file": "p301_296_mic2.flac",
+     "text_id": "296",
+     "text": "He or she will oversee the leadership contest.",
+     "dur_s": 4.51,
+     "sha256": "001f6dbfda2f86534e4419eefe36a0c764fbcba348fa6c89a13eb443b8d0901e",
+     "src_path": "wav48_silence_trimmed/p301/p301_296_mic2.flac"
+    },
+    {
+     "file": "p301_382_mic2.flac",
+     "text_id": "382",
+     "text": "Filtering through this material a composite finally emerges.",
+     "dur_s": 4.88,
+     "sha256": "d2fea31f0972454d82fe0fe118c94c5cfdf1cd659c8652b486fdd38c6752774d",
+     "src_path": "wav48_silence_trimmed/p301/p301_382_mic2.flac"
+    },
+    {
+     "file": "p301_381_mic2.flac",
+     "text_id": "381",
+     "text": "It may encourage more people to prospect.",
+     "dur_s": 3.92,
+     "sha256": "63bc423dad95d35aee06eebd8112aa40ba64a1cd2cdb5185866bda874e3a53a8",
+     "src_path": "wav48_silence_trimmed/p301/p301_381_mic2.flac"
+    },
+    {
+     "file": "p301_143_mic2.flac",
+     "text_id": "143",
+     "text": "All things are possible if you believe.",
+     "dur_s": 4.21,
+     "sha256": "894ac5b81bc1a46a67fd20c564ca5f4c2a869b74a8261a8ce36c9c5964a18929",
+     "src_path": "wav48_silence_trimmed/p301/p301_143_mic2.flac"
+    },
+    {
+     "file": "p301_156_mic2.flac",
+     "text_id": "156",
+     "text": "But you can't have it both ways.",
+     "dur_s": 3.38,
+     "sha256": "fca6231333e2bcd98a364823886604edfac2c843133b7facc7c0681ff2b73d1e",
+     "src_path": "wav48_silence_trimmed/p301/p301_156_mic2.flac"
+    }
+   ],
+   "sametext_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_vctk/work/p301/sametext_raw24k.flac",
+   "sametext_sha256": "4c7f409aabb52e096994862478238040ef79a5e6b13e155a2c7ff9896a41f44e",
+   "sametext_note": "elicitation paragraph + rainbow passage start (same words for every speaker), 24 kHz, not loudness-normalised",
+   "local_measures_on_sample": {
+    "dur": 26.9065,
+    "f0_med": 172.9703,
+    "f0_p5": 145.3973,
+    "f0_p95": 213.1042,
+    "f0_sd_st": 3.2363,
+    "f0_range_st": 6.6187,
+    "voiced_frac": 0.3285,
+    "hnr": 15.7072,
+    "jitter": 0.023,
+    "shimmer": 0.0677,
+    "centroid": 1029.4556,
+    "alpha_db": -12.4135,
+    "hf_db": -35.6966,
+    "snr_est": 78.3559,
+    "F1": 462.6372,
+    "F2": 1621.1708,
+    "F3": 2766.758
+   },
+   "judge_flash": {
+    "age": [
+     45
+    ],
+    "accent_heard": [
+     "Received Pronunciation"
+    ],
+    "liveliness": 3.0,
+    "natural_talking": 4.0,
+    "recording_quality": 8.0,
+    "girlish_yes": 0,
+    "breathy_yes": 1,
+    "famous": [],
+    "voice": [
+     "A mature, low-pitched female voice with a warm, slightly dry timbre and noticeable breathiness."
+    ]
+   },
+   "minor_flag": false,
+   "known_person_flag": false,
+   "notes": "RESERVE, not recommended. Age 23, North Carolina (Southern), but low (173 Hz) and flat (6.6 st range), close to the round-7 sources the user called old; judges heard \"mature\", guessed 45 here and 55/24/25 in round 7."
+  }
+ ]
+}

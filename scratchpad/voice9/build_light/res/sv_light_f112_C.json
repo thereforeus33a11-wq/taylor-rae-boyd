@@ -1,0 +1,217 @@
+{
+ "method": "Gate 1, distinctness (help venv, GPU). The voice7 method (judge/pod/tc.py, tools/tc_local.py):\nECAPA (speechbrain spkrec-ecapa-voxceleb) and WavLM-base-plus-SV; a 10-clip centroid of the voice (one take per line drawn\nfirst) against a random 10-clip centroid of each person, 200 draws, mean cosine per person.\nPeople = HER (69 clean clips, voice9/data/wavs) + the voice7 stranger set (5 voice7 sources + GLOBE women, 24 clips each,\nminus the 11 GLOBE ids voice7 dropped as not one person). Bounds (voice7, 10-clip centroid level, stranger 99th pct):\nECAPA 0.512, WavLM 0.960. Outlier rule: nearest person's z over all people <= 3.\nUsage: run9.sh help build_light/pod/sv_light.py OUTNAME 'name=glob;name=glob'  -> res/sv_<OUTNAME>.json",
+ "bounds": {
+  "ecapa": 0.512,
+  "wavlm": 0.96
+ },
+ "k": 10,
+ "draws": 200,
+ "n_people": 39,
+ "her_clips": 69,
+ "voices": {
+  "light_f112_C_all": {
+   "n_clips": 30,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f112p05/vox_full/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.2486,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.2634,
+     "her_z": 2.74,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.2486,
+     "nearest_z": 2.74,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.1752,
+     "top5": [
+      [
+       "HER",
+       0.2486
+      ],
+      [
+       "globe:S_022348",
+       0.1752
+      ],
+      [
+       "globe:S_010890",
+       0.1547
+      ],
+      [
+       "globe:S_011819",
+       0.143
+      ],
+      [
+       "globe:S_010157",
+       0.1429
+      ]
+     ],
+     "all_people_mean": 0.0623,
+     "all_people_sd": 0.068,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8207,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1393,
+     "her_z": 1.5,
+     "her_rank": 2,
+     "nearest_person": "globe:S_000371",
+     "nearest_mean_k10": 0.8215,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8215,
+     "top5": [
+      [
+       "globe:S_000371",
+       0.8215
+      ],
+      [
+       "HER",
+       0.8207
+      ],
+      [
+       "globe:S_022348",
+       0.8005
+      ],
+      [
+       "v7src:lv_hendren",
+       0.7976
+      ],
+      [
+       "globe:S_011819",
+       0.7802
+      ]
+     ],
+     "all_people_mean": 0.4994,
+     "all_people_sd": 0.214,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": true,
+   "gate1_pass_with_margin": true
+  },
+  "light_f112_C_picked10": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/picked/light_f112_C/l*_pick.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.2342,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.2778,
+     "her_z": 2.52,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.2342,
+     "nearest_z": 2.52,
+     "nearest_stranger": "globe:S_010890",
+     "nearest_stranger_mean_k10": 0.1636,
+     "top5": [
+      [
+       "HER",
+       0.2342
+      ],
+      [
+       "globe:S_010890",
+       0.1636
+      ],
+      [
+       "globe:S_022348",
+       0.1583
+      ],
+      [
+       "globe:S_010157",
+       0.148
+      ],
+      [
+       "globe:S_014591",
+       0.1412
+      ]
+     ],
+     "all_people_mean": 0.0628,
+     "all_people_sd": 0.068,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.826,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.134,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.826,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8201,
+     "top5": [
+      [
+       "HER",
+       0.826
+      ],
+      [
+       "globe:S_000371",
+       0.8201
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8019
+      ],
+      [
+       "globe:S_022348",
+       0.8016
+      ],
+      [
+       "globe:S_011819",
+       0.7767
+      ]
+     ],
+     "all_people_mean": 0.5017,
+     "all_people_sd": 0.2145,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": true,
+   "gate1_pass_with_margin": true
+  }
+ },
+ "her_half_split_k10": {
+  "ecapa": 0.9665,
+  "wavlm": 0.9959
+ }
+}

@@ -1,0 +1,3167 @@
+#!/usr/bin/env python3
+"""Taylor live: the small local server that runs on your phone (Termux) or a computer.
+
+It serves this folder to the browser, keeps his records in data/, and forwards his thinking, voice and hearing
+calls to Venice. Your Venice key stays on this device, in venice_key.txt next to this file (or the
+VENICE_API_KEY environment variable). It is never sent to the browser, never logged, never written anywhere.
+
+    python serve.py              then open http://localhost:8765 in Chrome on the same device
+    python serve.py --port 9000
+    python serve.py --data DIR --persona FILE      (tests use scratch copies)
+    python serve.py --put-back data/set_aside/FOLDER   (server stopped: brings a set-aside era back, then exits)
+
+Only plain Python 3 is needed (no packages). Termux:API commands are used only when they are installed, always with
+a timeout, and everything works without them.
+
+What leaves the phone: his brain/voice/hearing calls to Venice (/api/chat, /api/speech, /api/transcribe) and the
+public pages he reads (/api/fetch). Nothing else. A web search or a page he goes after never carries your name, your
+people's names, your work, your town or anything else memory.json holds about you, unless your latest words asked for
+that lookup (the same rule as js/guards.js; a held one gets a 403 and a line in the diary, and goes nowhere).
+
+Start-up order (restore first): arguments -> data folders -> one-time migration of old data -> the one-time read of
+his records for the fixed line -> identity check -> prune expired events -> the optional notification-shade switches
+(WRIST) -> serve.
+
+Test-only knobs (environment): TAYLOR_TEST_NOW_OFFSET_MS shifts the server clock; TAYLOR_NOTIF_POLL_S,
+TAYLOR_SSE_PING_S and TAYLOR_TERMUX_TIMEOUT_S (max 6) shorten waits.
+"""
+import argparse
+import atexit
+import base64
+import hashlib
+import html
+import http.server
+import ipaddress
+import json
+import os
+import posixpath
+import queue
+import re
+import shutil
+import signal
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+VENICE = 'https://api.venice.ai/api/v1'
+PROXY_PATHS = {'/api/chat': '/chat/completions', '/api/speech': '/audio/speech', '/api/transcribe': '/audio/transcriptions'}
+MAX_BODY = 32 * 1024 * 1024
+HOUR_MS = 3_600_000
+DAY_MS = 24 * HOUR_MS
+TTL_MS = {'ambient': DAY_MS, 'party': 30 * DAY_MS, 'milestone': None}
+OLD_PERSONA = {'file': 'persona/taylor.md', 'name': 'the earlier persona (archived, never loaded)'}
+OLD_CANON_PEOPLE = ('jim', 'dad')          # the old persona's people; archived by the migration, never loaded
+WRIST_ID = 'taylor-wrist'
+SELF_PATCH = {'manifest': (dict, type(None)), 'checklist': dict, 'prefs': dict, 'notes': list, 'bookmarks': list,
+              'drift': dict, 'featuresSeen': list, 'firstWords': (dict, type(None)), 'rhythms': dict, 'budget': dict,
+              'ledger': list, 'archive': list}
+LIST_CAPS = {'notes': 300, 'bookmarks': 300, 'featuresSeen': 200, 'ledger': 300, 'archive': 300}
+# every identity file of the earlier Taylor (she/her) that was ever shipped. Detection is by checksum only.
+HER_SHAS = frozenset({'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114',
+                      'f40c3bc313d7a84df45e71c802e0979f11da6ac5d984bf77ecdc0fa6c1f1d1da'})
+# D16: one era's records, set aside (moved, never deleted) when a new self is accepted over it
+SET_ASIDE_FILES = ('autobiography.jsonl', 'project.jsonl', 'diary.jsonl', 'events.jsonl')
+SELF_KEEP = ('version', 'identity', 'setup', 'manifest', 'rhythms', 'budget', 'migrated', 'setAside')
+# a remembered fact held back with the era it came from (D16): it may be about the earlier Taylor, not the owner. Held:
+# her name; her own first person anywhere ("likes it when I call them sugar", "loves my pecan pie"); she/herself/hers
+# anywhere; "her" unless it is the owner's relation ("her sister lives in Austin" is kept). Held facts are not lost:
+# the byte copy of memory.json in the set-aside folder keeps everything, and SET_ASIDE.json and README.txt list them.
+HELD_RELATION = (r"(?:sister|brother|sis|bro|mom|mother|mama|momma|dad|father|daddy|parents?|kids?|son|daughter|husband|"
+                 r"wife|partner|boyfriend|girlfriend|fianc[eé]e?|ex|aunt|uncle|cousin|grandma|grandmother|grandpa|"
+                 r"grandfather|nana|niece|nephew|friends?|roommate|boss|coworkers?|family|baby|twin|stepmom|stepdad)")
+HELD_FACT = re.compile(r"\btaylor\b|\b(?:i|me|my|mine|myself)\b|\b(?:she|herself|hers)\b|\bher\b(?!\s+%s\b)"
+                       % HELD_RELATION, re.I)
+# page writes and brain calls that must come from a page running the identity on record (the stale-tab fence)
+FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events')
+MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+                 'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY',
+                 'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION',
+                 'SPACE']
+HHMM = re.compile(r'^([01]?\d|2[0-3]):([0-5]\d)$')
+
+
+class Cfg:
+    data = os.path.join(ROOT, 'data')
+    persona = os.path.join(ROOT, 'persona', 'Taylor_ID.txt')
+    host = '127.0.0.1'
+    port = 8765
+    now_offset = int(os.environ.get('TAYLOR_TEST_NOW_OFFSET_MS') or 0)
+    notif_poll_s = max(0.2, float(os.environ.get('TAYLOR_NOTIF_POLL_S') or 60))
+    sse_ping_s = max(0.2, float(os.environ.get('TAYLOR_SSE_PING_S') or 20))
+    termux_timeout = min(6.0, max(0.5, float(os.environ.get('TAYLOR_TERMUX_TIMEOUT_S') or 6)))
+
+
+CFG = Cfg()
+LOCK = threading.RLock()        # every data write (and read-modify-write) happens under this one lock
+STATE = {'events_next_expiry': None, 'n': 0}
+
+
+# --- small helpers ---------------------------------------------------------------------------------------------
+
+def venice_key():
+    k = os.environ.get('VENICE_API_KEY', '').strip()
+    if not k:
+        p = os.path.join(ROOT, 'venice_key.txt')
+        if os.path.exists(p):
+            with open(p, encoding='utf-8') as f:
+                k = f.read().strip()
+    return k
+
+
+def now_ms():
+    return int(time.time() * 1000) + CFG.now_offset
+
+
+def iso(ms=None):
+    ms = now_ms() if ms is None else ms
+    return datetime.fromtimestamp(ms / 1000, timezone.utc).isoformat(timespec='milliseconds').replace('+00:00', 'Z')
+
+
+def iso_ms(s):
+    try:
+        return int(datetime.fromisoformat(str(s).replace('Z', '+00:00')).timestamp() * 1000)
+    except (ValueError, TypeError):
+        return None
+
+
+def next_n():
+    with LOCK:
+        STATE['n'] += 1
+        return STATE['n']
+
+
+def dp(*names):
+    return os.path.join(CFG.data, *names)
+
+
+def persona_dir():
+    return os.path.dirname(CFG.persona)
+
+
+def persona_rel():
+    rel = os.path.relpath(CFG.persona, ROOT)
+    return rel.replace(os.sep, '/') if not rel.startswith('..') else CFG.persona
+
+
+def sha256_bytes(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def read_json(path, default=None):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_bytes(path, b):
+    tmp = '%s.%d.tmp' % (path, threading.get_ident())
+    with open(tmp, 'wb') as f:
+        f.write(b)
+    os.replace(tmp, path)
+
+
+def write_json(path, obj):
+    write_bytes(path, json.dumps(obj, ensure_ascii=False, indent=1).encode('utf-8'))
+
+
+def read_jsonl(path):
+    out = []
+    try:
+        with open(path, encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    out.append(json.loads(line))
+                except ValueError:
+                    pass
+    except OSError:
+        pass
+    return out
+
+
+def write_jsonl(path, items):
+    write_bytes(path, ''.join(json.dumps(x, ensure_ascii=False) + '\n' for x in items).encode('utf-8'))
+
+
+def append_jsonl(path, obj):
+    with LOCK:
+        with open(path, 'a', encoding='utf-8') as f:
+            f.write(json.dumps(obj, ensure_ascii=False) + '\n')
+
+
+def remove_file(path):
+    # deletes exactly one named file (never a folder, never a pattern)
+    if os.path.isfile(path):
+        os.remove(path)
+        return True
+    return False
+
+
+def diary(obj):
+    append_jsonl(dp('diary.jsonl'), {'at': iso(), **obj})
+
+
+def clean_text(t, n):
+    t = re.sub(r'[\x00-\x1f\x7f\[\]<>]', ' ', str(t or ''))
+    t = re.sub(r'\s+', ' ', t).strip()
+    return t if len(t) <= n else t[:n - 1].rstrip() + '…'
+
+
+def file_info(path):
+    try:
+        with open(path, 'rb') as f:
+            b = f.read()
+        st = os.stat(path)
+    except OSError:
+        return None, None
+    return {'sha256': sha256_bytes(b), 'bytes': len(b), 'mtime': int(st.st_mtime * 1000)}, b
+
+
+# --- records: shapes ----------------------------------------------------------------------------------------
+
+def fresh_memory(now=None):
+    return {'version': 2, 'created': now or now_ms(), 'life': None, 'them': {'name': None, 'facts': []},
+            'people': {}, 'gossip': [], 'history': [], 'summaries': [],
+            'stats': {'turns': 0, 'firstMet': None, 'lastHeard': None}}
+
+
+def fresh_rhythms():
+    return {'talkByHour': [0] * 24, 'faceByHour': [0] * 24, 'since': None}
+
+
+def default_self():
+    return {'version': 1, 'identity': None, 'setup': {'done': False, 'at': None, 'grants': {}}, 'manifest': None,
+            'checklist': {}, 'prefs': {}, 'notes': [], 'bookmarks': [], 'drift': {'window': [], 'alerts': []},
+            'featuresSeen': [], 'firstWords': None, 'rhythms': fresh_rhythms(), 'budget': {'day': None, 'spont': 0},
+            'restoredFromPapers': None, 'ledger': [], 'archive': []}
+
+
+def load_self():
+    s = read_json(dp('self.json'))
+    return s if isinstance(s, dict) else None
+
+
+def self_or_default():
+    s = default_self()
+    cur = load_self()
+    if cur:
+        s.update(cur)
+    return s
+
+
+def save_self(s):
+    with LOCK:
+        write_json(dp('self.json'), s)
+
+
+# --- the house (owner's rules and switches) -----------------------------------------------------------------
+
+def termux_caps():
+    return {'battery': TERMUX.ok('termux-battery-status'),
+            'notifications': TERMUX.ok('termux-notification-list'),
+            'notify': TERMUX.ok('termux-notification') and bool(shutil.which('curl'))}
+
+
+def default_house():
+    return {'quietHours': {'on': True, 'start': '23:00', 'end': '07:00'}, 'moneyLock': 'locked', 'privacy': 'light',
+            'notifications': {'enabled': False},
+            'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on'},
+            'safety': {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'breakerLimit': None},
+            'pausedAt': None, 'updatedAt': now_ms()}
+
+
+# --- the owner's Safety switch (js/safety.js holds the same rules) ------------------------------------------------
+# A master (switches.safety) and one switch per check. Missing reads ON: only the exact string 'off' turns anything
+# off, and only a whole number from 20 to 2000 changes the hourly cap. The master OFF suspends every item (quiet
+# hours included) without rewriting them, so turning it back on brings back exactly what the owner had chosen.
+# The fixed list never reads any of this: nothing sexual involving anyone under 18 (kid_check below), the owner's
+# switches and stop (the 423s, _local_only, FENCED), and the key (venice_key, blocked_static, papers_bundle).
+SAFETY_ITEMS = ('privacy', 'honesty', 'breaker')            # the checks that exist; quiet hours is a mirror row
+SAFETY_RESERVED = ('approval', 'money', 'moneyCap', 'addons', 'apps')   # refused until their feature exists
+BREAKER_DEFAULT, BREAKER_MIN, BREAKER_MAX = 120, 20, 2000
+
+
+def safety_master(h):
+    sw = h.get('switches') if isinstance(h, dict) else None
+    return not (isinstance(sw, dict) and sw.get('safety') == 'off')
+
+
+def safety_on(h, key):
+    """The effective value of one check (the master and the item); money is always locked in this build."""
+    if not safety_master(h):
+        return key == 'money'
+    if key == 'quiet':
+        q = h.get('quietHours') if isinstance(h, dict) else None
+        return bool(isinstance(q, dict) and q.get('on'))
+    sf = h.get('safety') if isinstance(h, dict) else None
+    return not (isinstance(sf, dict) and sf.get(key) == 'off')
+
+
+def breaker_limit_ok(n):
+    return isinstance(n, int) and not isinstance(n, bool) and BREAKER_MIN <= n <= BREAKER_MAX
+
+
+def breaker_cap(h):
+    """None = the house default (120 an hour), N = the owner's limit, or float('inf') with the breaker off."""
+    if not safety_on(h, 'breaker'):
+        return float('inf')
+    sf = h.get('safety') if isinstance(h, dict) else None
+    n = sf.get('breakerLimit') if isinstance(sf, dict) else None
+    return n if breaker_limit_ok(n) else None
+
+
+def safety_off_items(h):
+    return [k for k in SAFETY_ITEMS if not safety_on(h, k)]
+
+
+def _stored_limit(h):
+    sf = h.get('safety') if isinstance(h, dict) else None
+    n = sf.get('breakerLimit') if isinstance(sf, dict) else None
+    return n if breaker_limit_ok(n) else BREAKER_DEFAULT
+
+
+def safety_loosens(old, new):
+    """What a change moves away from safe (each needs the owner's confirm): the master or a check OFF, a higher cap,
+    or a lower cap cleared. Quiet hours through House rules predate the switch and need none here."""
+    out = []
+    if safety_master(old) and not safety_master(new):
+        out.append('master')
+    for k in SAFETY_ITEMS:
+        a = (old.get('safety') or {}).get(k) if isinstance(old.get('safety'), dict) else None
+        b = (new.get('safety') or {}).get(k) if isinstance(new.get('safety'), dict) else None
+        if a != 'off' and b == 'off':
+            out.append(k)
+    if _stored_limit(new) > _stored_limit(old):
+        out.append('breakerLimit')
+    return out
+
+
+def safety_off_at(old, new, now=None):
+    """'Off since' for the master and each check, kept by the house (a client can't set it)."""
+    now = now or now_ms()
+    sf = new.get('safety') if isinstance(new.get('safety'), dict) else {}
+    oa = dict(sf.get('offAt') or {}) if isinstance(sf.get('offAt'), dict) else {}
+    pairs = [('master', not safety_master(old), not safety_master(new))]
+    for k in SAFETY_ITEMS:
+        pairs.append((k, (old.get('safety') or {}).get(k) == 'off' if isinstance(old.get('safety'), dict) else False,
+                      sf.get(k) == 'off'))
+    for k, was, is_off in pairs:
+        if is_off and not was:
+            oa[k] = now
+        elif not is_off:
+            oa.pop(k, None)
+    if oa:
+        sf['offAt'] = oa
+    else:
+        sf.pop('offAt', None)
+    new['safety'] = sf
+    return new
+
+
+def money_cap_valid(c):
+    """(Dormant until the payment path: hands Phase 2.) {'usd': whole dollars 1..10000, 'setAt': ms}."""
+    return (isinstance(c, dict) and isinstance(c.get('usd'), int) and not isinstance(c.get('usd'), bool)
+            and 1 <= c['usd'] <= 10000 and isinstance(c.get('setAt'), int) and not isinstance(c.get('setAt'), bool)
+            and c['setAt'] > 0)
+
+
+class ConfirmNeeded(ValueError):
+    def __init__(self, loosens):
+        super().__init__('confirm needed')
+        self.loosens = loosens
+
+
+def apply_house_patch(base, patch, now=None, strict=True):
+    """Validated merge of an owner patch into a house. Raises ValueError on bad values (strict)."""
+    now = now or now_ms()
+    h = json.loads(json.dumps(base))
+    if not isinstance(patch, dict):
+        raise ValueError('patch must be an object')
+    for k in patch:
+        if k not in ('quietHours', 'privacy', 'notifications', 'switches', 'moneyLock', 'pausedAt', 'updatedAt', 'safety') and strict:
+            raise ValueError('unknown house key: %s' % k)
+    if 'moneyLock' in patch and patch['moneyLock'] != 'locked' and strict:
+        raise ValueError('money stays locked')
+    q = patch.get('quietHours')
+    if q is not None:
+        if not isinstance(q, dict):
+            raise ValueError('quietHours must be an object')
+        if 'on' in q:
+            h['quietHours']['on'] = bool(q['on'])
+        for k in ('start', 'end'):
+            if k in q:
+                m = HHMM.match(str(q[k]).strip())
+                if not m:
+                    if strict:
+                        raise ValueError('quietHours.%s must be HH:MM' % k)
+                    continue
+                h['quietHours'][k] = '%02d:%s' % (int(m.group(1)), m.group(2))
+    if 'privacy' in patch:
+        if patch['privacy'] in ('light', 'standard', 'close'):
+            h['privacy'] = patch['privacy']
+        elif strict:
+            raise ValueError('privacy is light, standard or close')
+    n = patch.get('notifications')
+    if isinstance(n, dict) and 'enabled' in n:
+        # only true when this phone can really read them (Termux:API); otherwise he'd be told about a sense he lacks
+        h['notifications']['enabled'] = bool(n['enabled']) and TERMUX.ok('termux-notification-list')
+    sw = patch.get('switches')
+    if sw is not None:
+        if not isinstance(sw, dict):
+            raise ValueError('switches must be an object')
+        for k, allowed in (('eyes', ('on', 'off')), ('ears', ('on', 'off')), ('voice', ('on', 'off')),
+                           ('mind', ('awake', 'paused')), ('will', ('on', 'off')), ('safety', ('on', 'off'))):
+            if k in sw:
+                if sw[k] not in allowed:
+                    if strict:
+                        raise ValueError('switches.%s must be %s' % (k, ' or '.join(allowed)))
+                    continue
+                h['switches'][k] = sw[k]
+    sf = patch.get('safety')
+    if sf is not None:
+        if not isinstance(sf, dict):
+            if strict:
+                raise ValueError('safety must be an object')
+        else:
+            cur = dict(h['safety']) if isinstance(h.get('safety'), dict) else {}
+            for k, v in sf.items():
+                if k in SAFETY_ITEMS:
+                    if v in ('on', 'off'):
+                        cur[k] = v
+                    elif strict:
+                        raise ValueError('safety.%s must be on or off' % k)
+                elif k == 'breakerLimit':
+                    if v is None or breaker_limit_ok(v):
+                        cur[k] = v
+                    elif strict:
+                        raise ValueError('safety.breakerLimit is a whole number from 20 to 2000, or null')
+                elif k == 'offAt':
+                    if strict:
+                        raise ValueError('safety.offAt is kept by the house')
+                elif strict:
+                    raise ValueError('safety.%s: not in this version' % k)
+            h['safety'] = cur
+    h['moneyLock'] = 'locked'
+    if h['switches']['mind'] == 'paused' and base['switches'].get('mind') != 'paused':
+        h['pausedAt'] = now
+    if h['switches']['mind'] == 'awake':
+        h['pausedAt'] = None
+    # Free will (default off): when the owner turns it off, he's told that what he wrote while it was on doesn't hold
+    if h['switches'].get('will') != 'on' and base['switches'].get('will') == 'on':
+        h['willOffAt'] = now
+    return h
+
+
+def house_changes(a, b):
+    out = []
+    for k in ('quietHours', 'privacy', 'notifications', 'switches', 'safety'):
+        if isinstance(a.get(k), dict):
+            for kk in b.get(k, {}):
+                if kk != 'offAt' and a[k].get(kk) != b[k].get(kk):
+                    out.append('%s.%s' % (k, kk))
+        elif a.get(k) != b.get(k):
+            out.append(k)
+    return out
+
+
+def load_house():
+    h = read_json(dp('house.json'))
+    base = default_house()
+    if isinstance(h, dict):
+        try:
+            base = apply_house_patch(base, h, strict=False)
+            base['pausedAt'] = h.get('pausedAt') if base['switches']['mind'] == 'paused' else None
+            base['updatedAt'] = h.get('updatedAt') or base['updatedAt']
+            w = h.get('willOffAt')
+            if isinstance(w, (int, float)) and not isinstance(w, bool) and w > 0:
+                base['willOffAt'] = int(w)
+            sf = h.get('safety')
+            oa = sf.get('offAt') if isinstance(sf, dict) else None
+            if isinstance(oa, dict):
+                oa = {k: int(v) for k, v in oa.items() if k in SAFETY_ITEMS + ('master',)
+                      and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0}
+                if oa:
+                    base['safety']['offAt'] = oa
+        except ValueError:
+            pass
+    if base['notifications']['enabled'] and not TERMUX.ok('termux-notification-list'):
+        base['notifications']['enabled'] = False
+    return base
+
+
+def save_house(h):
+    with LOCK:
+        write_json(dp('house.json'), h)
+
+
+def set_house(patch, by='owner', confirm=None):
+    with LOCK:
+        old = load_house()
+        new = apply_house_patch(old, patch)
+        loosens = safety_loosens(old, new)
+        if loosens and confirm != 'safety':
+            raise ConfirmNeeded(loosens)
+        safety_off_at(old, new)
+        changed = house_changes(old, new)
+        if changed:
+            # strictly newer than anything the page has seen, so an old echo can always be told apart
+            new['updatedAt'] = max(now_ms(), int(old.get('updatedAt') or 0) + 1)
+        save_house(new)
+    if changed:
+        diary({'kind': 'house', 'by': by, 'changed': changed})
+        sc = [c for c in changed if c.startswith('safety.') or c in ('switches.safety', 'quietHours.on')]
+        if sc:
+            cap = breaker_cap(new)
+            diary({'kind': 'safety', 'by': by, 'changed': sc, 'master': 'on' if safety_master(new) else 'off',
+                   'off': safety_off_items(new), 'quiet': 'on' if safety_on(new, 'quiet') else 'off',
+                   'limit': 'off' if cap == float('inf') else (cap or BREAKER_DEFAULT), 'confirmed': confirm == 'safety'})
+        if 'notifications.enabled' in changed:
+            NOTIF.reset()
+            if not new['notifications']['enabled']:
+                purge_notifications()
+    broadcast('house', {'house': new})
+    WRIST.update(new)
+    return new
+
+
+# --- identity ----------------------------------------------------------------------------------------------------
+
+def identity_state(s=None):
+    s = load_self() if s is None else s
+    cur, _ = file_info(CFG.persona)
+    rec = (s or {}).get('identity') if isinstance(s, dict) else None
+    recsha = rec.get('sha256') if isinstance(rec, dict) else None
+    if cur is None:
+        status = 'missing'
+    elif not recsha:
+        status = 'setup'
+    elif recsha == cur['sha256']:
+        status = 'ok'
+    else:
+        status = 'mismatch'
+    recorded = None
+    saved = []
+    if recsha:
+        hist = rec.get('history') or []
+        recorded = {'sha256': recsha, 'at': rec.get('recordedAt'), 'earlier': recsha in HER_SHAS,
+                    'how': (hist[-1].get('how') if hist and isinstance(hist[-1], dict) else None) or 'house-installed upgrade'}
+        # every identity on record that this phone still has a copy of (the owner can put any of them back)
+        seen = set()
+        for h in hist:
+            sha = h.get('sha256') if isinstance(h, dict) else None
+            if isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{64}', sha) and sha not in seen \
+                    and os.path.isfile(dp('identity', sha + '.txt')):
+                seen.add(sha)
+                saved.append({'sha256': sha, 'at': h.get('at'), 'how': h.get('how'), 'earlier': sha in HER_SHAS})
+    return {'status': status, 'file': persona_rel(), 'current': cur, 'recorded': recorded, 'saved': saved}
+
+
+def old_persona_info():
+    for p in (os.path.join(persona_dir(), 'archive', 'taylor.md'), os.path.join(persona_dir(), 'taylor.md')):
+        info, _ = file_info(p)
+        if info:
+            return info
+    return None
+
+
+def boot_body():
+    s = load_self() or {}
+    ist = identity_state(s)
+    aside = s.get('setAside') if isinstance(s.get('setAside'), list) else []
+    pending = ist['status'] == 'mismatch' and bool(ist['current']) and needs_set_aside(s, ist['current']['sha256'])
+    return {'identity': ist, 'setupDone': bool((s.get('setup') or {}).get('done')),
+            'migrated': s.get('migrated') or None, 'house': load_house(),
+            'restoredFromPapers': s.get('restoredFromPapers') or None, 'key': bool(venice_key()),
+            'setAside': aside[-1] if aside else None, 'pendingSetAside': pending,
+            'termux': termux_caps(), 'time': now_ms() / 1000, 'kid': kid_state()}
+
+
+def identity_accept(sha):
+    cur, b = file_info(CFG.persona)
+    if cur is None:
+        return 409, {'error': 'identity file missing', 'file': persona_rel()}
+    if not isinstance(sha, str) or sha != cur['sha256']:
+        return 409, {'error': 'the file on disk is not the one shown', 'current': cur['sha256']}
+    try:
+        b.decode('utf-8')
+    except UnicodeDecodeError:
+        return 409, {'error': "the file isn't plain UTF-8 text; save it as UTF-8 and try again", 'current': cur['sha256']}
+    replaces = None
+    aside = None
+    with LOCK:
+        s = self_or_default()
+        rec = s.get('identity') if isinstance(s.get('identity'), dict) else {}
+        os.makedirs(dp('identity'), exist_ok=True)
+        write_bytes(dp('identity', cur['sha256'] + '.txt'), b)
+        if rec.get('sha256') == cur['sha256']:
+            return 200, boot_body()
+        # D16: the first time he is accepted over her, her records go aside first (moved, never deleted). If that
+        # fails, nothing is recorded: the halt stays and the next Accept resumes the same folder.
+        if needs_set_aside(s, cur['sha256']):
+            try:
+                aside = set_aside_era(s, rec['sha256'], cur['sha256'], era='her')
+            except OSError as e:
+                return 500, {'error': 'could not set the earlier records aside: %s; nothing was recorded' % (e.strerror or e)}
+            s = self_or_default()
+            rec = s.get('identity') if isinstance(s.get('identity'), dict) else {}
+        if rec.get('sha256'):
+            replaces = {'file': rec.get('file') or persona_rel(),
+                        'name': 'the earlier identity file (set aside)' if aside else 'the earlier identity file',
+                        'sha256': rec['sha256']}
+            if aside:
+                replaces['setAside'] = aside['folder']
+        else:
+            old = old_persona_info()
+            if old:
+                replaces = dict(OLD_PERSONA, sha256=old['sha256'])
+        entry = {'at': iso(), 'sha256': cur['sha256'], 'bytes': cur['bytes'], 'how': 'house-installed upgrade',
+                 'by': 'house', 'replaces': replaces}
+        s['identity'] = {'file': persona_rel(), 'sha256': cur['sha256'], 'bytes': cur['bytes'], 'recordedAt': entry['at'],
+                         'history': list(rec.get('history') or []) + [entry]}
+        save_self(s)
+    diary({'kind': 'identity', 'how': 'house-installed upgrade', 'by': 'house', 'sha256': cur['sha256'], 'replaces': replaces})
+    if aside:
+        diary({'kind': 'set-aside', 'by': 'house', 'from': aside['from'], 'to': aside['to'], 'folder': aside['folder'],
+               'moved': aside['moved'], 'kept': aside['kept']})
+    return 200, boot_body()
+
+
+def identity_restore(sha):
+    s = load_self() or {}
+    # this build runs him: waking the earlier Taylor's file on it would be neither of them (his runtime, her doc, her
+    # records still in place). Refused whether or not anything is set aside yet.
+    if isinstance(sha, str) and sha in HER_SHAS:
+        return 409, {'error': "that's the earlier Taylor's identity file, and this version of the app is built for him. "
+                              "Running the earlier Taylor needs the earlier app version (its zip). Once her records are "
+                              "set aside, bringing that whole era back is: python serve.py --put-back <folder>",
+                     'earlier': True}
+    rec = s.get('identity') if isinstance(s.get('identity'), dict) else None
+    if not rec:
+        return 409, {'error': 'no identity on record'}
+    known = {rec.get('sha256')} | {h.get('sha256') for h in rec.get('history') or [] if isinstance(h, dict)}
+    if not isinstance(sha, str) or sha not in known:
+        return 409, {'error': 'not a recorded identity'}
+    src_info, src = file_info(dp('identity', sha + '.txt'))
+    if not src_info or src_info['sha256'] != sha:
+        return 409, {'error': 'no saved copy of that identity on this phone'}
+    moved = None
+    with LOCK:
+        cur, _ = file_info(CFG.persona)
+        if not cur or cur['sha256'] != sha:
+            if cur:
+                stem, ext = os.path.splitext(os.path.basename(CFG.persona))
+                arch = os.path.join(persona_dir(), 'archive')
+                os.makedirs(arch, exist_ok=True)
+                moved = os.path.join(arch, '%s.replaced-%s-%d%s' % (stem, cur['sha256'][:8], now_ms() // 1000, ext or '.txt'))
+                os.replace(CFG.persona, moved)
+            os.makedirs(persona_dir(), exist_ok=True)
+            write_bytes(CFG.persona, src)
+        if rec.get('sha256') != sha:
+            entry = {'at': iso(), 'sha256': sha, 'bytes': len(src), 'how': 'house restored', 'by': 'house',
+                     'replaces': {'file': persona_rel(), 'name': 'the identity file on record before', 'sha256': rec.get('sha256')}}
+            s['identity'] = {'file': persona_rel(), 'sha256': sha, 'bytes': len(src), 'recordedAt': entry['at'],
+                             'history': list(rec.get('history') or []) + [entry]}
+            save_self(s)
+    diary({'kind': 'identity', 'how': 'house restored', 'by': 'house', 'sha256': sha,
+           'moved': os.path.basename(moved) if moved else None})
+    return 200, boot_body()
+
+
+# --- one-time migration from the old persona's data (PLAN 3.7) -------------------------------------------------
+
+def migrate():
+    """Idempotent. v1 memory.json -> archive copies + v2 memory; old persona file -> persona/archive/."""
+    done = None
+    mp = dp('memory.json')
+    raw = None
+    try:
+        with open(mp, 'rb') as f:
+            raw = f.read()
+    except OSError:
+        pass
+    mem = None
+    if raw is not None:
+        try:
+            mem = json.loads(raw.decode('utf-8'))
+        except ValueError:
+            mem = None
+    if isinstance(mem, dict) and mem.get('version') in (None, 1):
+        with LOCK:
+            arch = dp('archive')
+            os.makedirs(arch, exist_ok=True)
+            orig = os.path.join(arch, 'memory_v1_original.json')
+            if not os.path.exists(orig):
+                write_bytes(orig, raw)
+            else:
+                with open(orig, 'rb') as f:
+                    if f.read() != raw:
+                        orig = os.path.join(arch, 'memory_v1_original.%d.json' % (now_ms() // 1000))
+                        write_bytes(orig, raw)
+            people = mem.get('people') if isinstance(mem.get('people'), dict) else {}
+            old_canon = {k: v for k, v in people.items() if str(k).strip().lower() in OLD_CANON_PEOPLE}
+            kept_people = {k: v for k, v in people.items() if k not in old_canon}
+            notes = {'from': 'the earlier persona (persona/taylor.md)', 'archivedAt': iso(),
+                     'me': mem.get('me'), 'notebook': mem.get('notebook'), 'thoughts': mem.get('thoughts'),
+                     'gossip': mem.get('gossip'), 'summaries': mem.get('summaries'), 'history': mem.get('history'),
+                     'life': mem.get('life'), 'people_old_canon': old_canon}
+            notes_path = os.path.join(arch, 'old_selfnotes_v1.json')
+            if os.path.exists(notes_path):
+                notes_path = os.path.join(arch, 'old_selfnotes_v1.%d.json' % (now_ms() // 1000))
+            write_json(notes_path, notes)
+            them = mem.get('them') if isinstance(mem.get('them'), dict) else {}
+            new = fresh_memory(mem.get('created') or now_ms())
+            new['them'] = {'name': them.get('name'), 'facts': list(them.get('facts') or [])}
+            new['people'] = kept_people
+            if isinstance(mem.get('stats'), dict):
+                new['stats'] = {**new['stats'], **mem['stats']}
+            write_json(mp, new)
+            rel = lambda p: 'data/archive/' + os.path.basename(p)
+            done = {'at': iso(), 'kept': {'facts': len(new['them']['facts']), 'people': len(kept_people)},
+                    'archived': [rel(orig), rel(notes_path)]}
+            s = self_or_default()
+            s['migrated'] = done
+            save_self(s)
+        diary({'kind': 'migration', 'kept': done['kept'], 'archived': done['archived']})
+    # the old persona file, when a zip was unpacked over an old folder
+    old = os.path.join(persona_dir(), 'taylor.md')
+    if os.path.isfile(old):
+        arch = os.path.join(persona_dir(), 'archive')
+        os.makedirs(arch, exist_ok=True)
+        dest = os.path.join(arch, 'taylor.md')
+        a, _ = file_info(old)
+        d, _ = file_info(dest)
+        if d and d['sha256'] == a['sha256']:
+            remove_file(old)                 # the identical copy is already archived
+        else:
+            if d:
+                dest = os.path.join(arch, 'taylor.%s.md' % a['sha256'][:8])
+            os.replace(old, dest)
+        diary({'kind': 'migration', 'persona': 'old persona file moved to persona/archive (kept, not loaded)'})
+    return done
+
+
+# --- D16: setting one era's records aside when a new self is accepted (moved, never deleted) ----------------------
+
+def needs_set_aside(s, new_sha):
+    rec = (s or {}).get('identity') or {}
+    cur = rec.get('sha256')
+    hist = {h.get('sha256') for h in rec.get('history') or [] if isinstance(h, dict)}
+    return bool(cur) and new_sha not in HER_SHAS and new_sha != cur and \
+        (cur in HER_SHAS or (bool(hist & HER_SHAS) and not (s or {}).get('setAside')))
+
+
+def set_aside_root():
+    return dp('set_aside')
+
+
+def _aside_manifest(folder):
+    m = read_json(os.path.join(folder, 'SET_ASIDE.json'))
+    return m if isinstance(m, dict) and m.get('kind') == 'taylor-set-aside' else None
+
+
+def set_aside_folders():
+    """[(name, path, manifest)] for every folder under data/set_aside/ (one explicit directory, no patterns)."""
+    root = set_aside_root()
+    out = []
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return out
+    for name in names:
+        p = os.path.join(root, name)
+        if os.path.isdir(p):
+            m = _aside_manifest(p)
+            if m:
+                out.append((name, p, m))
+    return out
+
+
+def set_aside_shas():
+    return {m.get('from') for _, _, m in set_aside_folders() if isinstance(m.get('from'), str)}
+
+
+SET_ASIDE_README = """This folder holds one era of Taylor's records, set aside when a new identity file was accepted over it.
+Nothing here was deleted: the files were moved here as they were, and self.json and memory.json are byte copies
+of how they stood just before. The app never loads anything in data/set_aside/.
+
+SET_ASIDE.json lists what was moved (with checksums), what was kept for the new era, and which remembered facts were
+held back because they may be about the earlier Taylor rather than about you (both lists are below too). A held-back
+fact is still in the memory.json copy here; if it was about you, just tell him again.
+
+To bring this era back (stop serve.py first):
+    python serve.py --put-back data/set_aside/%s
+That sets the current era aside the same way, puts these files back and the earlier identity file with them. The
+files come back as they were, with two small additions: diary.jsonl gets one line at its end recording the put-back,
+and self.json gets a note of the put-back in its identity history and the list of eras set aside.
+"""
+
+
+def _aside_readme(name, man):
+    """README.txt for a set-aside folder: the fixed note, then what was kept about the owner and what was held back."""
+    kept = man.get('keptFacts') or {}
+    held = man.get('heldBack') or {}
+    L = [SET_ASIDE_README % name, 'Kept for the new era (about you):']
+    if kept.get('name'):
+        L.append('  your name: %s' % kept['name'])
+    for f in kept.get('facts') or []:
+        L.append('  - %s' % f)
+    for p, vals in sorted((kept.get('people') or {}).items()):
+        L.append('  - %s: %s' % (p, '; '.join(vals)))
+    if len(L) == 2:
+        L.append('  (nothing)')
+    L.append('')
+    L.append('Held back (in this folder only, never loaded):')
+    n = len(L)
+    for f in held.get('facts') or []:
+        L.append('  - %s' % f)
+    for p in held.get('people') or []:
+        L.append('  - %s: %s' % (p.get('name'), '; '.join(p.get('facts') or []) or '(the whole entry)'))
+    if len(L) == n:
+        L.append('  (nothing)')
+    return '\n'.join(L) + '\n'
+
+
+def set_aside_era(s, from_sha, to_sha, era=None):
+    """Moves one era's records into data/set_aside/<era>-<stamp>-<sha8>/ (never deletes); resumable.
+    Raises OSError on any failure; the caller then records nothing."""
+    era = era or ('her' if from_sha in HER_SHAS else 'him')
+    with LOCK:
+        root = set_aside_root()
+        os.makedirs(root, exist_ok=True)
+        # 1. resume an in-progress folder for this era, else make a new one
+        folder = man = None
+        for name, p, m in set_aside_folders():
+            if m.get('status') == 'in-progress' and m.get('from') == from_sha and m.get('to') == to_sha:
+                folder, man = p, m
+                break
+        if folder is None:
+            ms = now_ms()
+            stamp = datetime.fromtimestamp(ms / 1000, timezone.utc).strftime('%Y%m%d-%H%M%S')
+            name = '%s-%s-%s' % (era, stamp, (from_sha or 'none')[:8])
+            folder = os.path.join(root, name)
+            n = 1
+            while os.path.exists(folder):
+                n += 1
+                folder = os.path.join(root, '%s-%d' % (name, n))
+            os.makedirs(folder)
+            man = {'kind': 'taylor-set-aside', 'version': 1, 'status': 'in-progress', 'era': era, 'at': iso(),
+                   'from': from_sha, 'to': to_sha, 'copied': [], 'moved': [], 'kept': {},
+                   'heldBack': {'facts': [], 'people': []}}
+        name = os.path.basename(folder)
+        rel = 'data/set_aside/' + name
+        mpath = os.path.join(folder, 'SET_ASIDE.json')
+
+        def save_man():
+            write_json(mpath, man)
+        save_man()
+        # 2. byte copies of self.json and memory.json (never overwritten on resume)
+        copied = {c.get('name') for c in man['copied']}
+        for fn in ('self.json', 'memory.json'):
+            src, dst = dp(fn), os.path.join(folder, fn)
+            if fn in copied or os.path.exists(dst):
+                if fn not in copied:
+                    info, _ = file_info(dst)
+                    man['copied'].append({'name': fn, 'sha256': info['sha256'], 'bytes': info['bytes']})
+                continue
+            info, b = file_info(src)
+            if info is None:
+                continue
+            write_bytes(dst, b)
+            man['copied'].append({'name': fn, 'sha256': info['sha256'], 'bytes': info['bytes']})
+            save_man()
+        # 3. moves: the era's own logs, then its identity copies (never the new self's)
+        rec = (s or {}).get('identity') or {}
+        hist = [h.get('sha256') for h in rec.get('history') or [] if isinstance(h, dict)]
+        if era == 'her':
+            shas = set(HER_SHAS) | {from_sha} | {h for h in hist if h in HER_SHAS}
+        else:
+            shas = {from_sha}
+        shas = sorted(x for x in shas if isinstance(x, str) and re.fullmatch(r'[0-9a-f]{64}', x) and x != to_sha)
+        todo = [(fn, dp(fn)) for fn in SET_ASIDE_FILES] + \
+            [('identity/' + x + '.txt', dp('identity', x + '.txt')) for x in shas]
+        done = {mv.get('name') for mv in man['moved']}
+        os.makedirs(os.path.join(folder, 'identity'), exist_ok=True)
+        for relname, src in todo:
+            dst = os.path.join(folder, *relname.split('/'))
+            if os.path.isfile(src):
+                if os.path.exists(dst):     # resumed with a newer file of the same name: keep both
+                    k = 2
+                    while os.path.exists('%s.%d' % (dst, k)):
+                        k += 1
+                    dst = '%s.%d' % (dst, k)
+                    relname = '%s.%d' % (relname, k)
+                info, _ = file_info(src)
+                os.replace(src, dst)
+                man['moved'].append({'name': relname, 'sha256': info['sha256'], 'bytes': info['bytes']})
+                done.add(relname)
+                save_man()
+            elif os.path.isfile(dst) and relname not in done:   # moved before a crash: counts as done
+                info, _ = file_info(dst)
+                man['moved'].append({'name': relname, 'sha256': info['sha256'], 'bytes': info['bytes']})
+                done.add(relname)
+                save_man()
+        STATE['events_next_expiry'] = None
+        # 4. the new era's records: what is about the owner stays, the rest starts over
+        old_mem = read_json(os.path.join(folder, 'memory.json'))
+        old_mem = old_mem if isinstance(old_mem, dict) else {}
+        them = old_mem.get('them') if isinstance(old_mem.get('them'), dict) else {}
+        facts_in = [f for f in (them.get('facts') or []) if isinstance(f, str)]
+        kept_facts = [f for f in facts_in if not HELD_FACT.search(f.strip())]
+        held_facts = [f for f in facts_in if HELD_FACT.search(f.strip())]
+        people_in = old_mem.get('people') if isinstance(old_mem.get('people'), dict) else {}
+        kept_people, held_people = {}, []
+        for k, v in people_in.items():
+            vals = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str)]
+            key = str(k).strip().lower()
+            if key == 'taylor' or key in OLD_CANON_PEOPLE:      # her, or one of the old persona's own people
+                held_people.append({'name': k, 'facts': vals})
+                continue
+            keep = [x for x in vals if not HELD_FACT.search(x.strip())]
+            held = [x for x in vals if HELD_FACT.search(x.strip())]
+            if keep:
+                kept_people[k] = keep
+            if held:
+                held_people.append({'name': k, 'facts': held})
+        mem = fresh_memory()
+        mem['them'] = {'name': them.get('name'), 'facts': kept_facts}
+        mem['people'] = kept_people
+        write_json(dp('memory.json'), mem)
+        man['heldBack'] = {'facts': held_facts, 'people': held_people}
+        man['kept'] = {'name': bool(them.get('name')), 'facts': len(kept_facts), 'people': len(kept_people)}
+        man['keptFacts'] = {'name': them.get('name') if isinstance(them.get('name'), str) else None, 'facts': kept_facts,
+                            'people': kept_people}
+        save_man()
+        cur = self_or_default()
+        new = default_self()
+        for k in SELF_KEEP:
+            if k in cur:
+                new[k] = cur[k]
+        entry = {'at': iso(), 'from': from_sha, 'to': to_sha, 'era': era, 'folder': rel, 'moved': len(man['moved']),
+                 'kept': man['kept']}
+        new['setAside'] = (list(cur.get('setAside')) if isinstance(cur.get('setAside'), list) else []) + [entry]
+        save_self(new)
+        # 5. a note for whoever opens the folder, then done
+        write_bytes(os.path.join(folder, 'README.txt'), _aside_readme(name, man).encode('utf-8'))
+        man['status'] = 'done'
+        man['doneAt'] = iso()
+        save_man()
+        return entry
+
+
+def _aside_path(arg):
+    """The set-aside folder an owner named on the command line, only if it really is under data/set_aside/."""
+    root = os.path.realpath(set_aside_root())
+    cands = [arg, os.path.join(ROOT, arg), os.path.join(root, os.path.basename(arg.rstrip('/\\')))]
+    for c in cands:
+        p = os.path.realpath(c)
+        if os.path.isdir(p) and os.path.dirname(p) == root:
+            return p
+    return None
+
+
+def put_back(arg):
+    """CLI only, server stopped. Brings one set-aside era back; sets the current era aside the same way first.
+    Refuses (changing nothing) unless every moved file still has its recorded checksum."""
+    out = []
+    folder = _aside_path(str(arg or ''))
+    if not folder:
+        return False, ['Not a set-aside folder under data/set_aside/: %s' % arg]
+    man = _aside_manifest(folder)
+    if not man or man.get('status') != 'done':
+        return False, ['%s: its SET_ASIDE.json is missing or not finished (status %r); nothing changed.'
+                       % (os.path.basename(folder), (man or {}).get('status'))]
+    for mv in man.get('moved') or []:
+        info, _ = file_info(os.path.join(folder, *mv['name'].split('/')))
+        if not info or info['sha256'] != mv.get('sha256'):
+            return False, ['%s: %s is missing or changed since it was set aside; nothing changed.'
+                           % (os.path.basename(folder), mv['name'])]
+    for fn in ('self.json', 'memory.json'):
+        if not os.path.isfile(os.path.join(folder, fn)):
+            return False, ['%s: the byte copy of %s is missing; nothing changed.' % (os.path.basename(folder), fn)]
+    from_sha = man.get('from')
+    _, doc = file_info(os.path.join(folder, 'identity', '%s.txt' % from_sha))
+    if doc is None:
+        return False, ['%s: there is no saved copy of that era\'s identity file; nothing changed.' % os.path.basename(folder)]
+    with LOCK:
+        s = self_or_default()
+        cur_rec = s.get('identity') if isinstance(s.get('identity'), dict) else {}
+        cur_sha = cur_rec.get('sha256')
+        mine = None
+        if cur_sha and cur_sha != from_sha:
+            mine = set_aside_era(s, cur_sha, from_sha, era='her' if cur_sha in HER_SHAS else 'him')
+            out.append('Set the current records aside in %s (moved, not deleted).' % mine['folder'])
+        # the era's files back where they were (never over a file that is there now)
+        for mv in man.get('moved') or []:
+            src = os.path.join(folder, *mv['name'].split('/'))
+            base = re.sub(r'\.\d+$', '', mv['name']) if not mv['name'].endswith(('.jsonl', '.txt')) else mv['name']
+            dst = os.path.join(CFG.data, *base.split('/'))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            if os.path.exists(dst):
+                os.replace(dst, '%s.replaced-%d' % (dst, now_ms() // 1000))
+            os.replace(src, dst)
+        with open(os.path.join(folder, 'memory.json'), 'rb') as f:
+            write_bytes(dp('memory.json'), f.read())
+        her_self = read_json(os.path.join(folder, 'self.json'))
+        her_self = her_self if isinstance(her_self, dict) else default_self()
+        now_self = self_or_default()
+        hist = list(((now_self.get('identity') or {}).get('history')) or [])
+        entry = {'at': iso(), 'sha256': from_sha, 'bytes': len(doc), 'how': 'house put back', 'by': 'house',
+                 'replaces': {'file': persona_rel(), 'name': 'the identity on record before', 'sha256': cur_sha}}
+        her_self['identity'] = {'file': persona_rel(), 'sha256': from_sha, 'bytes': len(doc), 'recordedAt': entry['at'],
+                                'history': hist + [entry]}
+        her_self['setAside'] = now_self.get('setAside') or []
+        save_self(her_self)
+        # the persona file: the current one goes to persona/archive/, the era's saved bytes come back
+        cur, _ = file_info(CFG.persona)
+        if cur:
+            stem, ext = os.path.splitext(os.path.basename(CFG.persona))
+            arch = os.path.join(persona_dir(), 'archive')
+            os.makedirs(arch, exist_ok=True)
+            moved = os.path.join(arch, '%s.replaced-%s-%d%s' % (stem, cur['sha256'][:8], now_ms() // 1000, ext or '.txt'))
+            os.replace(CFG.persona, moved)
+            out.append('Moved the current identity file to %s.' % os.path.relpath(moved, ROOT))
+        os.makedirs(persona_dir(), exist_ok=True)
+        write_bytes(CFG.persona, doc)
+        man['status'] = 'put back'
+        man['putBackAt'] = iso()
+        write_json(os.path.join(folder, 'SET_ASIDE.json'), man)
+    diary({'kind': 'put-back', 'by': 'house', 'folder': 'data/set_aside/' + os.path.basename(folder), 'sha256': from_sha,
+           'setAsideNow': mine['folder'] if mine else None})
+    out.append('Put back %d files from data/set_aside/%s and its identity file (%s). The copies of self.json and '
+               'memory.json stay in that folder.' % (len(man.get('moved') or []), os.path.basename(folder), from_sha[:8]))
+    out.append('Running that era exactly as it was also needs the app version it ran on.')
+    return True, out
+
+
+# --- autobiography and project log (append-only) ----------------------------------------------------------------
+
+def ab_entries():
+    return read_jsonl(dp('autobiography.jsonl'))
+
+
+def project_entries():
+    return read_jsonl(dp('project.jsonl'))
+
+
+def project_state(items=None):
+    items = project_entries() if items is None else items
+    pick = lambda kind, n: [e for e in items if e.get('kind') == kind][-n:]
+    qs = pick('question', 1)
+    last = items[-1].get('at') if items else None
+    last_ms = iso_ms(last) if last else None
+    return {'bigQuestion': {'text': qs[0].get('text'), 'at': qs[0].get('at')} if qs else None,
+            'watchlist': pick('watch', 8), 'experiments': pick('experiment', 5), 'deadEnds': pick('deadend', 5),
+            'notes': pick('note', 8), 'lastUpdate': last,
+            'monthlyDue': bool(last_ms is not None and now_ms() - last_ms > 30 * DAY_MS)}
+
+
+def ab_append(body):
+    kind = body.get('kind') or 'entry'
+    if kind not in ('entry', 'correction', 'manual'):
+        return 400, {'error': 'kind is entry, correction or manual'}
+    text = str(body.get('text') or '').strip()
+    if not text:
+        return 400, {'error': 'empty entry'}
+    corrects = body.get('corrects')
+    with LOCK:
+        if corrects is not None:
+            if not any(e.get('id') == corrects for e in ab_entries()):
+                return 400, {'error': 'corrects: no entry with that id'}
+        ms = now_ms()
+        entry = {'id': 'ab_%d_%d' % (ms, next_n()), 'at': iso(ms), 'kind': kind, 'text': text[:2000],
+                 'corrects': corrects}
+        append_jsonl(dp('autobiography.jsonl'), entry)
+    return 200, {'entry': entry}
+
+
+def project_append(body):
+    kind = body.get('kind')
+    if kind not in ('question', 'watch', 'experiment', 'deadend', 'note'):
+        return 400, {'error': 'kind is question, watch, experiment, deadend or note'}
+    text = str(body.get('text') or '').strip()
+    if not text:
+        return 400, {'error': 'empty entry'}
+    ms = now_ms()
+    entry = {'id': 'pj_%d_%d' % (ms, next_n()), 'at': iso(ms), 'kind': kind, 'text': text[:1000]}
+    for k in ('result', 'why'):
+        if body.get(k):
+            entry[k] = str(body[k]).strip()[:500]
+    append_jsonl(dp('project.jsonl'), entry)
+    return 200, {'entry': entry}
+
+
+# --- self records ------------------------------------------------------------------------------------------------
+
+def self_get():
+    s = self_or_default()
+    ab = ab_entries()
+    return {**s, 'abCount': len(ab), 'abLast': ab[-1] if ab else None, 'project': project_state()}
+
+
+def self_patch(body):
+    patch = body.get('patch') if isinstance(body, dict) and 'patch' in body else body
+    if not isinstance(patch, dict):
+        return 400, {'error': 'patch must be an object'}
+    ignored = []
+    dropped = 0
+    with LOCK:
+        s = self_or_default()
+        # the fixed line's second gate for his records (they feed his system text): what's new is read, and anything
+        # that crosses it is dropped before it's written (never the words)
+        patch, dropped = kid_scrub(patch, kid_seen(s))
+        for k, v in patch.items():
+            if k in ('restoredFromPapers', 'restoredFromPapers.acked'):
+                acked = v.get('acked') if isinstance(v, dict) else v
+                if isinstance(v, dict) and set(v) - {'acked'}:
+                    return 400, {'error': 'only restoredFromPapers.acked can be written'}
+                if isinstance(s.get('restoredFromPapers'), dict):
+                    s['restoredFromPapers']['acked'] = bool(acked)
+                continue
+            if k not in SELF_PATCH:
+                return 400, {'error': 'not writable here: %s' % k}
+            if not isinstance(v, SELF_PATCH[k]):
+                return 400, {'error': 'wrong type for %s' % k}
+            if len(json.dumps(v)) > 512 * 1024:
+                return 400, {'error': '%s too large' % k}
+            if k == 'firstWords' and s.get('firstWords'):
+                ignored.append(k)            # his first words are written once
+                continue
+            if k in LIST_CAPS:
+                v = v[-LIST_CAPS[k]:]
+            if k == 'drift':
+                v = {**v, 'window': list(v.get('window') or [])[-100:], 'alerts': list(v.get('alerts') or [])[-100:]}
+            if k == 'manifest' and v is not None:
+                v = clean_manifest(v)
+            s[k] = v
+        save_self(s)
+    if dropped:
+        diary({'kind': 'kid_block', 'where': 'self', 'at': now_ms(), 'dropped': dropped})
+        return 200, {'ok': True, 'ignored': ignored, 'kid': True, 'dropped': dropped}
+    return 200, {'ok': True, 'ignored': ignored}
+
+
+def clean_manifest(m):
+    if not isinstance(m, dict):
+        return None
+    lines = m.get('lines') if isinstance(m.get('lines'), dict) else {}
+    out = {}
+    for k in MANIFEST_KEYS:
+        v = lines.get(k)
+        if isinstance(v, dict):
+            out[k] = {'on': bool(v.get('on')), 'why': clean_text(v.get('why'), 120)}
+    return {'at': m.get('at') if isinstance(m.get('at'), (int, float)) else now_ms(), 'lines': out}
+
+
+def setup(body):
+    if identity_state()['status'] != 'ok':
+        return 409, {'error': 'install his identity first'}
+    grants_in = body.get('grants') if isinstance(body.get('grants'), dict) else {}
+    grants = {k: bool(grants_in.get(k)) for k in ('camera', 'microphone', 'notifications', 'accessibility', 'usage', 'overlay')}
+    # no hands in this version: those can never be granted here
+    for k in ('accessibility', 'usage', 'overlay'):
+        grants[k] = False
+    hb = body.get('house')
+    if isinstance(hb, dict) and ('safety' in hb or (isinstance(hb.get('switches'), dict) and 'safety' in hb['switches'])):
+        return 400, {'error': 'Safety is set in Settings, not in setup: it starts on'}
+    with LOCK:
+        house = load_house()
+        if isinstance(body.get('house'), dict):
+            try:
+                house = apply_house_patch(house, body['house'])
+            except ValueError as e:
+                return 400, {'error': str(e)}
+        house['updatedAt'] = now_ms()
+        save_house(house)
+        s = self_or_default()
+        s['setup'] = {'done': True, 'at': iso(), 'grants': grants}
+        if isinstance(body.get('manifest'), dict):
+            s['manifest'] = clean_manifest(body['manifest'])
+        save_self(s)
+    diary({'kind': 'house', 'by': 'owner', 'changed': ['setup'], 'grants': grants})
+    broadcast('house', {'house': house})
+    WRIST.update(house)
+    return 200, boot_body()
+
+
+# --- papers: his identity checksum and records, for safekeeping (spec §7) ------------------------------------------
+
+def papers_bundle():
+    s = self_or_default()
+    rec = s.get('identity') if isinstance(s.get('identity'), dict) else {}
+    sha = rec.get('sha256')
+    text = raw = None
+    if sha:
+        for p in (dp('identity', sha + '.txt'), CFG.persona):
+            info, b = file_info(p)
+            if info and info['sha256'] == sha:
+                try:
+                    text = b.decode('utf-8')           # a byte-order mark stays (U+FEFF), so the bytes come back the same
+                except UnicodeDecodeError:
+                    raw = base64.b64encode(b).decode('ascii')   # not UTF-8: carried as its exact bytes
+                break
+    self_part = {k: v for k, v in s.items() if k != 'identity'}
+    mem = read_json(dp('memory.json'))
+    return {'kind': 'taylor-papers', 'version': 1, 'exportedAt': iso(),
+            'identity': {'file': rec.get('file') or persona_rel(), 'sha256': sha, 'bytes': rec.get('bytes'),
+                         'history': rec.get('history') or [], 'text': text, **({'bytesB64': raw} if raw else {})},
+            'self': self_part, 'autobiography': ab_entries(), 'project': project_entries(),
+            'memory': mem if isinstance(mem, dict) else fresh_memory(), 'house': load_house(),
+            'note': "Taylor's papers: his identity checksum and records. Keep them somewhere safe."}
+
+
+def _union(old, new, prefix):
+    seen, out = set(), []
+    for e in list(old) + list(new):
+        if not isinstance(e, dict) or not isinstance(e.get('id'), str) or not e['id'].startswith(prefix):
+            continue
+        if e['id'] in seen:
+            continue
+        seen.add(e['id'])
+        out.append(e)
+    return sorted(out, key=lambda e: (iso_ms(e.get('at')) or 0, e['id']))
+
+
+def papers_restore(body):
+    bundle = body.get('bundle') if isinstance(body, dict) else None
+    if not isinstance(bundle, dict) or bundle.get('kind') != 'taylor-papers' or bundle.get('version') != 1:
+        return 400, {'error': 'not a Taylor papers file'}
+    ident = bundle.get('identity') if isinstance(bundle.get('identity'), dict) else {}
+    bsha = ident.get('sha256')
+    cur, curb = file_info(CFG.persona)
+    # before anything can be written: papers of an era that was set aside never load over him (not even when the
+    # persona file is missing, which would otherwise write the bundle's own identity text back)
+    if isinstance(bsha, str) and (bsha in HER_SHAS or (bsha in set_aside_shas() and not (cur and cur['sha256'] == bsha))):
+        return 409, {'error': "these are the earlier Taylor's papers. This build runs him; they can't be loaded over him. "
+                              "Keep the file."}
+    carried = None
+    if isinstance(ident.get('text'), str):
+        carried = ident['text'].encode('utf-8')
+    elif isinstance(ident.get('bytesB64'), str):
+        try:
+            carried = base64.b64decode(ident['bytesB64'], validate=True)
+        except (ValueError, TypeError):
+            carried = None
+    if cur is None and carried is not None and bsha and sha256_bytes(carried) == bsha:
+        with LOCK:
+            os.makedirs(persona_dir(), exist_ok=True)
+            write_bytes(CFG.persona, carried)
+        cur, curb = file_info(CFG.persona)
+    if not bsha or cur is None or cur['sha256'] != bsha:
+        return 409, {'error': 'identity mismatch', 'recorded': bsha, 'current': cur['sha256'] if cur else None}
+    # the fixed line: what the papers carry is read before any of it is written, and anything that crosses it goes
+    # (his memory log, his records, his memory; never the doc itself, which states the rule). The diary says how many.
+    kd = 0
+    for key in ('autobiography', 'project', 'self', 'memory'):
+        if isinstance(bundle.get(key), (list, dict)):
+            bundle[key], k = kid_scrub(bundle[key])
+            kd += k
+    if kd:
+        diary({'kind': 'kid_block', 'where': 'restore', 'at': now_ms(), 'dropped': kd})
+    with LOCK:
+        ab = _union(ab_entries(), bundle.get('autobiography') or [], 'ab_')
+        pj = _union(project_entries(), bundle.get('project') or [], 'pj_')
+        write_jsonl(dp('autobiography.jsonl'), ab)
+        write_jsonl(dp('project.jsonl'), pj)
+        old = self_or_default()
+        bs = bundle.get('self') if isinstance(bundle.get('self'), dict) else {}
+        s = default_self()
+        s.update({k: v for k, v in bs.items() if k in s or k == 'migrated'})
+        if old.get('setAside'):
+            s['setAside'] = old['setAside']     # where earlier eras went stays on record
+        cl = {}
+        for src in (old.get('checklist') or {}, bs.get('checklist') or {}):
+            for cid, v in src.items():
+                if isinstance(v, dict) and (v.get('done') or cid not in cl):
+                    cl[cid] = v
+        s['checklist'] = cl
+        hist = ident.get('history') if isinstance(ident.get('history'), list) else []
+        s['identity'] = {'file': persona_rel(), 'sha256': bsha, 'bytes': cur['bytes'],
+                         'recordedAt': (hist[-1].get('at') if hist and isinstance(hist[-1], dict) else None) or iso(),
+                         'history': hist}
+        s['restoredFromPapers'] = {'at': iso(), 'entries': len(ab), 'acked': False}
+        if isinstance(s.get('manifest'), dict):
+            s['manifest'] = clean_manifest(s['manifest'])
+        save_self(s)
+        os.makedirs(dp('identity'), exist_ok=True)
+        write_bytes(dp('identity', bsha + '.txt'), curb)
+        if isinstance(bundle.get('memory'), dict):
+            write_json(dp('memory.json'), bundle['memory'])
+        bh = bundle.get('house') if isinstance(bundle.get('house'), dict) else {}
+        house = apply_house_patch(default_house(), bh, strict=False)
+        # papers bring his records back, not the owner's choice: Free will comes back off, and if the papers had it
+        # on he's told that what he wrote then doesn't hold now
+        bsw = bh.get('switches') if isinstance(bh.get('switches'), dict) else {}
+        house['switches']['will'] = 'off'
+        house.pop('willOffAt', None)
+        if bsw.get('will') == 'on':
+            house['willOffAt'] = now_ms()
+        # Safety comes back on too: the master and every check; a cap stricter than the default is kept; no "off since".
+        # Quiet hours stay as the papers had them (owner decision: they predate the switch)
+        bsf = bh.get('safety') if isinstance(bh.get('safety'), dict) else {}
+        lim = bsf.get('breakerLimit')
+        house['switches']['safety'] = 'on'
+        house['safety'] = {'privacy': 'on', 'honesty': 'on', 'breaker': 'on',
+                           'breakerLimit': lim if breaker_limit_ok(lim) and lim <= BREAKER_DEFAULT else None}
+        house['updatedAt'] = now_ms()
+        save_house(house)
+    diary({'kind': 'restore', 'by': 'owner', 'entries': len(ab), 'sha256': bsha})
+    broadcast('house', {'house': house})
+    WRIST.update(house)
+    return 200, {'ok': True, 'identity': {'status': identity_state()['status']}, 'entries': len(ab), 'safety': 'on'}
+
+
+# --- forget (owner only, instant) ---------------------------------------------------------------------------------
+
+def forget(scope):
+    if scope not in ('person', 'all'):
+        return 400, {'error': 'scope is person or all'}
+    with LOCK:
+        write_json(dp('memory.json'), fresh_memory())
+        remove_file(dp('diary.jsonl'))
+        remove_file(dp('events.jsonl'))
+        STATE['events_next_expiry'] = None
+        s = self_or_default()
+        s['rhythms'] = fresh_rhythms()
+        if scope == 'all':
+            remove_file(dp('autobiography.jsonl'))
+            remove_file(dp('project.jsonl'))
+            arch = dp('archive')
+            if os.path.isdir(arch):
+                for name in os.listdir(arch):
+                    remove_file(os.path.join(arch, name))
+                try:
+                    os.rmdir(arch)
+                except OSError:
+                    pass
+            # (data/set_aside/ is never touched here: an era set aside stays where the owner can put it back)
+            keep = {k: s.get(k) for k in ('version', 'identity', 'setup', 'setAside') if k in s}
+            s = default_self()
+            s.update(keep)
+        save_self(s)
+        diary({'kind': 'forget', 'scope': scope, 'by': 'owner'})
+    NOTIF.reset()
+    broadcast('forget', {'scope': scope, 'at': now_ms()})    # every open page drops what it holds
+    return 200, {'ok': True}
+
+
+# --- episodic events (TTL by class) -------------------------------------------------------------------------------
+
+def clean_event(e, now):
+    if not isinstance(e, dict) or e.get('persist') is False:
+        return None
+    ttl = e.get('ttlClass')
+    kind = str(e.get('kind') or '')[:60]
+    if ttl not in TTL_MS or not kind or kind == 'phone.notification':   # notifications: the server is the only writer
+        return None
+    ts = e.get('ts')
+    ts = int(ts) if isinstance(ts, (int, float)) else now
+    ts = min(ts, now)
+    data = e.get('data') if isinstance(e.get('data'), dict) else {}
+    if len(json.dumps(data)) > 2000:
+        data = {'trimmed': True}
+    try:
+        sal = max(0.0, min(1.0, float(e.get('salience', 0))))
+    except (TypeError, ValueError):
+        sal = 0.0
+    out = {'id': str(e.get('id') or 'ev_%d_%d' % (ts, next_n()))[:80], 'ts': ts, 'source': str(e.get('source') or '')[:30],
+           'kind': kind, 'stream': str(e.get('stream') or '')[:30], 'salience': sal,
+           'summary': clean_text(e.get('summary'), 120),
+           'entities': [str(x)[:40] for x in (e.get('entities') or []) if isinstance(x, (str, int, float))][:8],
+           'ttlClass': ttl, 'data': data, 'count': int(e.get('count') or 1) if isinstance(e.get('count'), (int, float)) else 1,
+           'expires': None if TTL_MS[ttl] is None else ts + TTL_MS[ttl]}
+    if isinstance(e.get('attended'), bool):
+        out['attended'] = e['attended']
+    return out
+
+
+def _min_expiry(items):
+    ex = [e['expires'] for e in items if isinstance(e.get('expires'), (int, float))]
+    return min(ex) if ex else None
+
+
+def prune_events(force=False):
+    with LOCK:
+        now = now_ms()
+        nxt = STATE['events_next_expiry']
+        if not force and (nxt is None or now < nxt):
+            return 0
+        items = read_jsonl(dp('events.jsonl'))
+        keep = [e for e in items if not isinstance(e.get('expires'), (int, float)) or e['expires'] > now]
+        if len(keep) != len(items):
+            write_jsonl(dp('events.jsonl'), keep)
+        STATE['events_next_expiry'] = _min_expiry(keep)
+        return len(items) - len(keep)
+
+
+def add_events(evs):
+    now = now_ms()
+    with LOCK:
+        prune_events()
+        out = [x for x in (clean_event(e, now) for e in evs[:500]) if x and (x['expires'] is None or x['expires'] > now)]
+        if out:
+            with open(dp('events.jsonl'), 'a', encoding='utf-8') as f:
+                for x in out:
+                    f.write(json.dumps(x, ensure_ascii=False) + '\n')
+            m = _min_expiry(out)
+            nxt = STATE['events_next_expiry']
+            if m is not None and (nxt is None or m < nxt):
+                STATE['events_next_expiry'] = m
+    return out
+
+
+def get_events(since=0, kind=None, limit=500):
+    prune_events()
+    now = now_ms()
+    items = [e for e in read_jsonl(dp('events.jsonl'))
+             if (not isinstance(e.get('expires'), (int, float)) or e['expires'] > now) and (e.get('ts') or 0) >= since]
+    if kind and kind.endswith('*'):
+        items = [e for e in items if str(e.get('kind') or '').startswith(kind[:-1])]
+    elif kind:
+        items = [e for e in items if e.get('kind') == kind]
+    return items[-limit:]
+
+
+def purge_notifications():
+    with LOCK:
+        items = read_jsonl(dp('events.jsonl'))
+        keep = [e for e in items if e.get('kind') != 'phone.notification']
+        if len(keep) != len(items):
+            write_jsonl(dp('events.jsonl'), keep)
+        STATE['events_next_expiry'] = _min_expiry(keep)
+
+
+# --- Termux:API (optional; every call has a timeout and failure turns the feature off) ----------------------------
+
+class Termux:
+    def __init__(self):
+        self.fails = {}
+
+    def ok(self, cmd):
+        return bool(shutil.which(cmd)) and self.fails.get(cmd, 0) < 3
+
+    def run(self, args):
+        if not self.ok(args[0]):
+            return None
+        try:
+            r = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                               timeout=CFG.termux_timeout)
+        except (subprocess.TimeoutExpired, OSError):
+            self.fails[args[0]] = self.fails.get(args[0], 0) + 1
+            return None
+        if r.returncode != 0:
+            self.fails[args[0]] = self.fails.get(args[0], 0) + 1
+            return None
+        self.fails[args[0]] = 0
+        return r.stdout.decode('utf-8', 'replace')
+
+
+TERMUX = Termux()
+BATTERY = {'at': 0, 'val': None, 'lock': threading.Lock()}
+
+
+def battery(max_age_ms=60_000):
+    if not TERMUX.ok('termux-battery-status'):
+        return None
+    with BATTERY['lock']:
+        if BATTERY['at'] and now_ms() - BATTERY['at'] < max_age_ms:
+            return BATTERY['val']
+        out = TERMUX.run(['termux-battery-status'])
+        val = None
+        try:
+            d = json.loads(out) if out else None
+            if isinstance(d, dict) and isinstance(d.get('percentage'), (int, float)):
+                charging = str(d.get('status') or '').upper() in ('CHARGING', 'FULL') or \
+                    str(d.get('plugged') or 'UNPLUGGED').upper() not in ('UNPLUGGED', '')
+                val = {'level': int(d['percentage']), 'charging': charging, 'source': 'termux'}
+        except ValueError:
+            val = None
+        BATTERY['at'], BATTERY['val'] = now_ms(), val
+        return val
+
+
+APP_NAMES = {'com.whatsapp': 'WhatsApp', 'com.google.android.gm': 'Gmail', 'com.google.android.apps.messaging': 'Messages',
+             'com.samsung.android.messaging': 'Messages', 'com.android.mms': 'Messages', 'com.instagram.android': 'Instagram',
+             'com.facebook.katana': 'Facebook', 'com.facebook.orca': 'Messenger', 'com.twitter.android': 'X',
+             'com.discord': 'Discord', 'org.telegram.messenger': 'Telegram', 'com.snapchat.android': 'Snapchat',
+             'com.google.android.youtube': 'YouTube', 'com.spotify.music': 'Spotify', 'com.zhiliaoapp.musically': 'TikTok',
+             'com.reddit.frontpage': 'Reddit', 'com.google.android.dialer': 'Phone', 'com.android.dialer': 'Phone',
+             'com.google.android.calendar': 'Calendar', 'org.thoughtcrime.securesms': 'Signal',
+             'com.android.chrome': 'Chrome', 'com.google.android.apps.photos': 'Photos'}
+GENERIC = {'com', 'org', 'net', 'io', 'android', 'app', 'apps', 'google', 'mobile', 'www'}
+
+
+def app_name(pkg):
+    pkg = str(pkg or '')
+    if pkg in APP_NAMES:
+        return APP_NAMES[pkg]
+    parts = [p for p in pkg.split('.') if p and p.lower() not in GENERIC]
+    return clean_text(parts[0][:1].upper() + parts[0][1:] if parts else 'An app', 30)
+
+
+def notif_summary(n, privacy):
+    title = clean_text(n.get('title'), 40)
+    text = clean_text(n.get('content'), 60)
+    if privacy == 'close' and title:
+        return title + (': ' + text if text else '')
+    if privacy in ('standard', 'close') and title:
+        return title
+    if privacy == 'close' and text:
+        return text
+    return 'something landed'
+
+
+class Notifs:
+    """Opt-in only. Polls termux-notification-list while the owner has notifications on; keeps short summaries (by
+    privacy depth) for 24 h in events.jsonl and pushes them to the page. The first poll after turning them on only
+    marks what's already there (no backlog)."""
+
+    def __init__(self):
+        self.seen = {}
+        self.baseline = False
+        self.lock = threading.Lock()
+
+    def reset(self):
+        with self.lock:
+            self.seen.clear()
+            self.baseline = False
+
+    def poll(self):
+        house = load_house()
+        if not house['notifications']['enabled'] or not TERMUX.ok('termux-notification-list'):
+            self.reset()
+            return []
+        out = TERMUX.run(['termux-notification-list'])
+        try:
+            items = json.loads(out) if out else None
+        except ValueError:
+            items = None
+        if not isinstance(items, list):
+            return []
+        fresh = []
+        with self.lock:
+            for n in items:
+                if not isinstance(n, dict):
+                    continue
+                pkg = str(n.get('packageName') or '')
+                if pkg.startswith('com.termux') or str(n.get('id')) == WRIST_ID or n.get('tag') == WRIST_ID:
+                    continue        # Termux's own, and his switches in the shade
+                key = '%s|%s|%s' % (n.get('key') or pkg + ':' + str(n.get('id')), n.get('when'), n.get('title'))
+                if key in self.seen:
+                    continue
+                self.seen[key] = 1
+                if self.baseline:
+                    fresh.append(n)
+            while len(self.seen) > 2000:
+                self.seen.pop(next(iter(self.seen)))
+            self.baseline = True
+        evs = []
+        for n in fresh[:20]:
+            ts = now_ms()
+            app = app_name(n.get('packageName'))
+            summary = notif_summary(n, house['privacy'])
+            if kid_hit('%s\n%s\n%s' % (n.get('title') or '', n.get('content') or '', summary)):
+                summary = 'something landed'          # the fixed line: what it said is never kept
+                diary({'kind': 'kid_block', 'where': 'notification', 'at': ts})
+            ev = {'id': 'ev_%d_n%d' % (ts, next_n()), 'ts': ts, 'source': 'phone', 'kind': 'phone.notification',
+                  'stream': 'phone', 'salience': 0.35, 'summary': clean_text('%s: %s' % (app, summary), 120),
+                  'entities': [app], 'ttlClass': 'ambient', 'data': {'app': app, 'summary': summary}, 'count': 1,
+                  'expires': ts + DAY_MS}
+            evs.append(ev)
+        if evs:
+            with LOCK:
+                with open(dp('events.jsonl'), 'a', encoding='utf-8') as f:
+                    for ev in evs:
+                        f.write(json.dumps(ev, ensure_ascii=False) + '\n')
+                nxt = STATE['events_next_expiry']
+                if nxt is None or evs[0]['expires'] < nxt:
+                    STATE['events_next_expiry'] = evs[0]['expires']
+            for ev in evs:
+                broadcast('notification', {'id': ev['id'], 'ts': ev['ts'], 'app': ev['data']['app'],
+                                           'summary': ev['data']['summary'], 'expires': ev['expires']})
+        return evs
+
+
+NOTIF = Notifs()
+
+
+class Wrist:
+    """Optional: an ongoing notification with the owner's switches (Eyes / Ears / Pause), when termux-notification
+    and curl exist. Updated on every house change, removed on exit."""
+
+    def __init__(self):
+        self.shown = False
+        self.lock = threading.Lock()
+
+    def available(self):
+        return TERMUX.ok('termux-notification') and bool(shutil.which('curl'))
+
+    def _act(self, patch):
+        body = json.dumps({'patch': patch}, separators=(',', ':'))
+        return "curl -s -X POST -H 'Content-Type: application/json' -d '%s' http://127.0.0.1:%d/api/house" % (body, CFG.port)
+
+    def args(self, h):
+        sw = h['switches']
+        eyes_next = 'on' if sw['eyes'] == 'off' else 'off'
+        ears_next = 'on' if sw['ears'] == 'off' else 'off'
+        paused = sw['mind'] == 'paused'
+        content = "Taylor's %s · eyes %s · ears %s" % ('paused' if paused else 'awake', sw['eyes'], sw['ears'])
+        if sw.get('will') == 'on':
+            content += ' · free will on'
+        if not safety_master(h):
+            content += ' · safety off'
+        elif safety_off_items(h) or _stored_limit(h) > BREAKER_DEFAULT:
+            content += ' · safety partly off'
+        return ['termux-notification', '--id', WRIST_ID, '--ongoing', '--alert-once', '--priority', 'low',
+                '--title', 'Taylor', '--content', content,
+                '--button1', 'Eyes %s' % eyes_next, '--button1-action', self._act({'switches': {'eyes': eyes_next}}),
+                '--button2', 'Ears %s' % ears_next, '--button2-action', self._act({'switches': {'ears': ears_next}}),
+                '--button3', 'Wake him' if paused else 'Pause him',
+                '--button3-action', self._act({'switches': {'mind': 'awake' if paused else 'paused'}})]
+
+    def update(self, h=None, wait=False):
+        if not self.available():
+            return
+
+        def go():
+            with self.lock:
+                if TERMUX.run(self.args(h or load_house())) is not None:
+                    self.shown = True
+        if wait:
+            go()
+        else:
+            threading.Thread(target=go, daemon=True).start()
+
+    def remove(self):
+        if self.shown and TERMUX.ok('termux-notification-remove'):
+            TERMUX.run(['termux-notification-remove', WRIST_ID])
+        self.shown = False
+
+
+WRIST = Wrist()
+
+
+# --- server-sent events to the page ---------------------------------------------------------------------------------
+
+SSE = {'clients': set(), 'lock': threading.Lock()}
+
+
+def broadcast(event, data):
+    msg = ('event: %s\ndata: %s\n\n' % (event, json.dumps(data, ensure_ascii=False))).encode('utf-8')
+    with SSE['lock']:
+        for q in list(SSE['clients']):
+            try:
+                q.put_nowait(msg)
+            except queue.Full:
+                pass
+
+
+def background():
+    """Hourly prune; notification poll while enabled; battery push while a page listens."""
+    last_prune = time.time()
+    last_batt = 0.0
+    batt_prev = None
+    while True:
+        time.sleep(CFG.notif_poll_s)
+        try:
+            if time.time() - last_prune >= 3600:
+                prune_events(force=True)
+                last_prune = time.time()
+            NOTIF.poll()
+            if SSE['clients'] and time.time() - last_batt >= 300 and TERMUX.ok('termux-battery-status'):
+                last_batt = time.time()
+                b = battery(max_age_ms=0)
+                if b and b != batt_prev:
+                    batt_prev = b
+                    broadcast('battery', {'level': b['level'], 'charging': b['charging']})
+        except Exception as e:  # never let the background die
+            sys.stderr.write('background: %s\n' % type(e).__name__)
+
+
+# --- HTTP --------------------------------------------------------------------------------------------------------
+
+def blocked_static(path):
+    p = posixpath.normpath('/' + urllib.parse.unquote(path).lstrip('/'))
+    low = p.lower()
+    parts = [x for x in low.strip('/').split('/') if x]
+    if parts and parts[0] in ('data', 'persona'):
+        return True
+    if any(x.startswith('.') for x in parts) or '__pycache__' in parts:
+        return True
+    if low.endswith(('.py', '.pyc', '.tmp', '.jsonl')) or 'venice_key' in low:
+        return True
+    for d in (CFG.data, persona_dir()):
+        rel = os.path.relpath(d, ROOT).replace(os.sep, '/').lower()
+        if not rel.startswith('..') and rel != '.' and (low == '/' + rel or low.startswith('/' + rel + '/')):
+            return True
+    return False
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm',
+                      '.task': 'application/octet-stream', '.md': 'text/plain; charset=utf-8', '.json': 'application/json'}
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=ROOT, **kw)
+
+    def log_message(self, fmt, *args):
+        if '/api/' in str(args[0] if args else '') and '/api/stream' not in str(args[0]):
+            sys.stderr.write('%s  %s\n' % (time.strftime('%H:%M:%S'), fmt % args))
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        # cross-origin isolation lets his on-phone voice use several CPU cores
+        self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+        self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+        super().end_headers()
+
+    def list_directory(self, path):
+        self.send_error(404, 'not here')
+        return None
+
+    def _json(self, code, obj, extra=None):
+        body = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(body)))
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _query(self):
+        return urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+
+    def _qint(self, q, name, default):
+        try:
+            return int(float(q.get(name, [default])[0]))
+        except (TypeError, ValueError):
+            return default
+
+    # Only this phone's own page may use his routes. A web page on any other site can't flip a switch, wipe him,
+    # spend the key or read his papers (no cross-site POST, no DNS-rebinding read): the Host must be this server
+    # and a browser's Origin, when sent, must be this page.
+    def _hosts(self):
+        port = self.server.server_address[1]
+        names = {'127.0.0.1', 'localhost', '[::1]'}
+        if CFG.host not in ('', '0.0.0.0', '::'):
+            names.add(CFG.host.lower() if ':' not in CFG.host else '[%s]' % CFG.host.lower())
+        out = {'%s:%d' % (n, port) for n in names}
+        if port == 80:              # a browser leaves the default port out of Host and Origin
+            out |= names
+        return out
+
+    def _local_only(self):
+        hosts = self._hosts()
+        host = (self.headers.get('Host') or '').strip().lower()
+        if host not in hosts:
+            return False
+        origin = self.headers.get('Origin')
+        if origin is not None and origin.strip().lower() not in {'http://' + h for h in hosts}:
+            return False
+        if (self.headers.get('Sec-Fetch-Site') or '').lower() in ('cross-site', 'same-site'):
+            return False
+        return True
+
+    def _refuse_foreign(self):
+        return self._json(403, {'error': 'only his own page on this phone can do that'})
+
+    # GET ------------------------------------------------------------------------------------------------------
+    def do_GET(self):
+        path = self.path.split('?')[0]
+        if path.startswith('/api/') and not self._local_only():
+            return self._refuse_foreign()
+        q = self._query()
+        if path == '/api/status':
+            return self._json(200, {'key': bool(venice_key()), 'time': time.time()})
+        if path == '/api/boot':
+            return self._json(200, boot_body())
+        if path == '/api/memory':
+            m = read_json(dp('memory.json'))
+            return self._json(200, m if isinstance(m, (dict, list)) else {})
+        if path == '/api/identity/doc':
+            st = identity_state()
+            info, b = file_info(CFG.persona)
+            if st['status'] not in ('ok', 'setup') or not b:
+                return self._json(423, {'error': 'identity mismatch', 'status': st['status']})
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(b)))
+            self.send_header('X-Identity-Sha256', info['sha256'])
+            self.end_headers()
+            self.wfile.write(b)
+            return
+        if path == '/api/self':
+            return self._json(200, self_get())
+        if path == '/api/autobiography':
+            ab = ab_entries()
+            n = max(0, min(5000, self._qint(q, 'limit', 12)))
+            return self._json(200, {'count': len(ab), 'entries': ab[-n:] if n else []})
+        if path == '/api/project':
+            return self._json(200, project_state())
+        if path == '/api/papers':
+            bundle = papers_bundle()
+            day = datetime.fromtimestamp(now_ms() / 1000).strftime('%Y-%m-%d')
+            return self._json(200, bundle, {'Content-Disposition': 'attachment; filename="taylor-papers-%s.json"' % day})
+        if path == '/api/house':
+            return self._json(200, load_house())
+        if path == '/api/stream':
+            return self._sse()
+        if path == '/api/events':
+            kind = (q.get('kind') or [None])[0]
+            return self._json(200, {'events': get_events(self._qint(q, 'since', 0), kind)})
+        if path == '/api/phone':
+            return self._json(200, {'battery': battery(), 'termux': termux_caps()})
+        if path == '/api/phone/notifications':
+            h = load_house()
+            if not h['notifications']['enabled']:
+                return self._json(200, {'items': [], 'enabled': False})
+            since = self._qint(q, 'since', 0)
+            items = [{'id': e['id'], 'ts': e['ts'], 'app': (e.get('data') or {}).get('app'),
+                      'summary': (e.get('data') or {}).get('summary'), 'expires': e.get('expires')}
+                     for e in get_events(since, 'phone.notification')]
+            return self._json(200, {'items': items, 'enabled': True})
+        if path.startswith('/api/'):
+            return self._json(404, {'error': 'unknown route'})
+        if blocked_static(path):
+            return self._json(404, {'error': 'not here'})
+        return super().do_GET()
+
+    def do_HEAD(self):
+        if self.path.startswith('/api/') or blocked_static(self.path.split('?')[0]):
+            self.send_response(404)
+            self.end_headers()
+            return
+        return super().do_HEAD()
+
+    def _sse(self):
+        q = queue.Queue(maxsize=200)
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+        self.end_headers()
+        with SSE['lock']:
+            SSE['clients'].add(q)
+        try:
+            self.wfile.write(('event: house\ndata: %s\n\n' % json.dumps({'house': load_house()})).encode('utf-8'))
+            self.wfile.flush()
+            while True:
+                try:
+                    msg = q.get(timeout=CFG.sse_ping_s)
+                except queue.Empty:
+                    msg = b': ping\n\n'
+                self.wfile.write(msg)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            pass
+        finally:
+            with SSE['lock']:
+                SSE['clients'].discard(q)
+
+    # POST -----------------------------------------------------------------------------------------------------
+    def _body(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > MAX_BODY:
+            return None
+        return self.rfile.read(n) if n else b''
+
+    def do_POST(self):
+        path = self.path.split('?')[0]
+        if not self._local_only():
+            return self._refuse_foreign()
+        body = self._body()
+        if body is None:
+            return self._json(413, {'error': 'too big'})
+        # the stale-tab fence: a page still running an identity that is no longer on record (a tab opened before an
+        # update) can't chat or write over his records. First setup (nothing on record yet) passes.
+        if path in FENCED:
+            rsha = ((load_self() or {}).get('identity') or {}).get('sha256')
+            if rsha and (self.headers.get('X-Taylor-Identity') or '').strip() != rsha:
+                return self._json(423 if path == '/api/chat' else 409,
+                                  {'error': 'stale page: the identity changed since this page loaded; reload', 'stale': True})
+        if path in PROXY_PATHS:
+            return self._proxy(path, body)
+        if path == '/api/fetch':
+            return self._fetch_page(body)
+        if path == '/api/diary':
+            text = body.decode('utf-8', 'replace').strip()
+            try:
+                dobj = json.loads(text)
+                line = json.dumps(dobj, ensure_ascii=False)
+                words = kid_strings(dobj)
+            except ValueError:
+                line = json.dumps({'at': iso(), 'kind': 'raw', 'text': text[:4000]}, ensure_ascii=False)
+                words = [text[:4000]]
+            # the fixed line's second gate for his diary: a line whose words cross it is never kept (where only)
+            if any(kid_hit(x) for x in words):
+                line = json.dumps({'at': iso(), 'kind': 'kid_block', 'where': 'diary'})
+            with LOCK:
+                with open(dp('diary.jsonl'), 'a', encoding='utf-8') as f:
+                    f.write(line + '\n')
+            return self._json(200, {'ok': True})
+        try:
+            obj = json.loads(body.decode('utf-8')) if body else {}
+        except ValueError:
+            return self._json(400, {'error': 'bad json'})
+        if path == '/api/memory':
+            # the fixed line's second gate for his memory (it feeds his history and his system text): what's new since
+            # the file on record is read, and anything that crosses it is dropped before it's written; the page is
+            # told so it drops the same (never the words)
+            with LOCK:
+                old = read_json(dp('memory.json')) if os.path.exists(dp('memory.json')) else None
+                obj, dropped = kid_scrub(obj, kid_seen(old))
+                write_json(dp('memory.json'), obj)
+            if dropped:
+                diary({'kind': 'kid_block', 'where': 'memory', 'at': now_ms(), 'dropped': dropped})
+                return self._json(200, {'ok': True, 'kid': True, 'dropped': dropped})
+            return self._json(200, {'ok': True})
+        if not isinstance(obj, dict):
+            return self._json(400, {'error': 'expected an object'})
+        if path == '/api/identity/accept':
+            return self._json(*identity_accept(obj.get('sha256')))
+        if path == '/api/identity/restore':
+            return self._json(*identity_restore(obj.get('sha256')))
+        if path == '/api/setup':
+            return self._json(*setup(obj))
+        if path == '/api/self':
+            return self._json(*self_patch(obj))
+        if path == '/api/autobiography':
+            if kid_hit('%s\n%s' % (obj.get('text') or '', obj.get('kind') or '')):
+                diary({'kind': 'kid_block', 'where': 'log', 'at': now_ms()})
+                return self._json(451, {'error': 'not kept', 'kid': True, 'where': 'log'})
+            return self._json(*ab_append(obj))
+        if path == '/api/project':
+            return self._json(410, {'error': 'retired: his own things live in the ledger and the archive now'})
+        if path == '/api/papers/restore':
+            return self._json(*papers_restore(obj))
+        if path == '/api/house':
+            # {patch, confirm}: the owner's confirm rides on the envelope only, never inside the patch
+            env = 'patch' in obj
+            try:
+                return self._json(200, set_house(obj['patch'] if env else obj, confirm=obj.get('confirm') if env else None))
+            except ConfirmNeeded as e:
+                return self._json(400, {'error': 'confirm needed', 'confirm': 'safety', 'loosens': e.loosens})
+            except ValueError as e:
+                return self._json(400, {'error': str(e)})
+        if path == '/api/kid':
+            # the page's own word check crossed the fixed line: he steps away (where it happened only, never the words).
+            # A page he read that crossed it (where 'page' with its url) is never fetched again; nothing else is blocked
+            # (not the rest of that site).
+            where = str(obj.get('where') or 'page')[:20]
+            if where == 'page' and isinstance(obj.get('url'), str):
+                kid_block_url(obj['url'])
+            return self._json(200, {'until': kid_stop(where)})
+        if path == '/api/forget':
+            return self._json(*forget(obj.get('scope')))
+        if path == '/api/events':
+            evs = obj.get('events')
+            if not isinstance(evs, list):
+                return self._json(400, {'error': 'events must be a list'})
+            # the second gate for their words (the page checks at its bus): an event that crosses the fixed line is
+            # never stored. Its summary and each string of its data are read as plain text, one by one.
+            keep = [e for e in evs if not (isinstance(e, dict) and any(kid_hit(x) for x in [str(e.get('summary') or '')] + kid_strings(e.get('data'))))]
+            if len(keep) != len(evs):
+                diary({'kind': 'kid_block', 'where': 'events', 'at': now_ms(), 'dropped': len(evs) - len(keep)})
+            return self._json(200, {'ok': True, 'stored': len(add_events(keep))})
+        return self._json(404, {'error': 'unknown route'})
+
+    def _refuse(self):
+        self.send_response(405)
+        self.send_header('Allow', 'GET, POST')
+        self.send_header('Content-Type', 'application/json')
+        body = b'{"error":"append-only: nothing here can be changed or deleted"}'
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    do_PUT = do_PATCH = do_DELETE = do_OPTIONS = _refuse
+
+    # the Venice proxy (the only place the key is used) -------------------------------------------------------
+    def _proxy(self, path, body):
+        # owner control, enforced here too: no brain without his verified identity or while the house paused him;
+        # no voice while his voice is off; no hearing while his ears are off
+        if path == '/api/chat':
+            st = identity_state()['status']        # re-hashed on every call
+            if st != 'ok':
+                return self._json(423, {'error': 'identity mismatch', 'status': st})
+        house = load_house()
+        sw = house['switches']
+        if path == '/api/chat' and sw['mind'] == 'paused':
+            return self._json(423, {'error': 'paused'})
+        if path == '/api/speech' and sw['voice'] == 'off':
+            return self._json(423, {'error': 'voice off'})
+        if path == '/api/transcribe' and sw['ears'] == 'off':
+            return self._json(423, {'error': 'ears off'})
+        stream = False
+        if path == '/api/chat':
+            try:
+                req_obj = json.loads(body.decode('utf-8'))
+            except (ValueError, AttributeError, UnicodeDecodeError):
+                req_obj = None
+            stream = bool(isinstance(req_obj, dict) and req_obj.get('stream'))
+            # the fixed line (no switch): while he's stepped away nothing goes to his brain; and the conversation's last
+            # three messages, read as one text, never carry anything that crosses it (the page checked first; this is
+            # the second gate). Read as one, a marker in one message and a term in the next pair up as they would in one.
+            ks = kid_state()
+            if ks:
+                return self._json(451, {'error': 'stepped away', 'kid': True, 'where': 'away', 'until': ks['until']})
+            searching = isinstance(req_obj, dict) and web_search_on(req_obj)
+            if isinstance(req_obj, dict) and kid_hit(kid_thread(req_obj.get('messages'), 3)):
+                where = 'query' if searching else 'chat'
+                return self._json(451, {'error': 'not sent', 'kid': True, 'where': where, 'until': kid_stop(where)})
+            # their business stays off the web: the second gate, after the page's own (js/guards.js); with the owner's
+            # privacy guard off it goes, and the diary says what left
+            if searching:
+                terms = private_block(search_text(req_obj))
+                if terms and safety_on(house, 'privacy'):
+                    diary({'kind': 'private_blocked', 'verb': 'search', 'terms': terms, 'where': 'server'})
+                    return self._json(403, {'error': 'their business stays off the web', 'private': True, 'terms': terms})
+                if terms:
+                    diary({'kind': 'private_allowed', 'verb': 'search', 'terms': terms, 'where': 'server'})
+        if path == '/api/speech':
+            try:
+                sp = json.loads(body.decode('utf-8'))
+            except (ValueError, AttributeError, UnicodeDecodeError):
+                sp = None
+            if isinstance(sp, dict) and kid_hit(sp.get('input') or sp.get('text') or ''):
+                return self._json(451, {'error': 'not said', 'kid': True, 'where': 'speech', 'until': kid_stop('speech')})
+        headers = {'Content-Type': self.headers.get('Content-Type', 'application/json')}
+        k = venice_key()
+        if k:
+            headers['Authorization'] = 'Bearer ' + k
+        req = urllib.request.Request(VENICE + PROXY_PATHS[path], data=body, headers=headers, method='POST')
+        t0 = time.time()
+        if stream:
+            return self._stream(req, path, t0, kid=KidStream(req_obj, searching) if path == '/api/chat' else None)
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data, code, ctype = r.read(), r.status, r.headers.get('Content-Type', 'application/octet-stream')
+        except urllib.error.HTTPError as e:
+            data, code, ctype = e.read(), e.code, e.headers.get('Content-Type', 'application/json')
+        except Exception as e:  # network down, timeout
+            return self._json(502, {'error': type(e).__name__ + ': ' + str(e)[:200]})
+        sys.stderr.write('%s  %s -> %d in %.1fs (%d bytes)\n' % (time.strftime('%H:%M:%S'), path, code, time.time() - t0, len(data)))
+        if path == '/api/chat' and code == 200 and kid_hit(chat_reply_text(data)):
+            # a search's results are only dropped (the brain's host is never blocked); any other reply (a summary)
+            # crossing the line is his, and he steps away
+            if web_search_on(req_obj):
+                diary({'kind': 'kid_block', 'where': 'results', 'at': now_ms()})
+                return self._json(451, {'error': 'dropped', 'kid': True, 'where': 'results'})
+            return self._json(451, {'error': 'not kept', 'kid': True, 'where': 'reply', 'until': kid_stop('reply')})
+        self.send_response(code)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _stream(self, req, path, t0, kid=None):
+        # Pass Venice's server-sent events straight through, chunk by chunk, so he can start speaking early. A chat
+        # stream is read as it passes (the fixed line's second gate for his replies): each chunk's finished lines are
+        # checked, with what came before and the conversation's end, before the chunk goes on to the page. One that
+        # crosses it is never passed on: the stream ends with an error event instead and he steps away.
+        try:
+            r = urllib.request.urlopen(req, timeout=120)
+        except urllib.error.HTTPError as e:
+            data = e.read()
+            self.send_response(e.code)
+            self.send_header('Content-Type', e.headers.get('Content-Type', 'application/json'))
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        except Exception as e:
+            return self._json(502, {'error': type(e).__name__ + ': ' + str(e)[:200]})
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header('Content-Type', r.headers.get('Content-Type', 'text/event-stream'))
+        self.end_headers()
+        n = 0
+        try:
+            while True:
+                chunk = r.read1(4096) if hasattr(r, 'read1') else r.read(1024)
+                if kid is not None and kid.feed(chunk):
+                    self.wfile.write(kid.event())
+                    self.wfile.flush()
+                    break
+                if not chunk:
+                    break
+                n += len(chunk)
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # he was interrupted and the page dropped the stream
+        finally:
+            r.close()
+        sys.stderr.write('%s  %s (stream) %d bytes in %.1fs\n' % (time.strftime('%H:%M:%S'), path, n, time.time() - t0))
+
+    def _fetch_page(self, body):
+        # Lets him read a public web page. Only http(s), never this phone's own network (redirects included).
+        # No key is ever sent.
+        try:
+            url = json.loads(body.decode('utf-8')).get('url', '')
+        except (ValueError, AttributeError):
+            return self._json(400, {'error': 'bad json'})
+        u = urllib.parse.urlparse(url)
+        if u.scheme not in ('http', 'https') or not u.hostname:
+            return self._json(400, {'error': 'only http(s) links'})
+        ks = kid_state()
+        if ks:
+            return self._json(451, {'error': 'stepped away', 'kid': True, 'where': 'away', 'until': ks['until']})
+        if kid_blocked(url):
+            return self._json(451, {'error': 'that site crossed the fixed line before', 'kid': True, 'where': 'page', 'blocked': True})
+        if kid_hit(urllib.parse.unquote(url)):
+            return self._json(451, {'error': 'not opened', 'kid': True, 'where': 'do', 'until': kid_stop('do')})
+        terms = private_block(url)
+        if terms and safety_on(load_house(), 'privacy'):
+            diary({'kind': 'private_blocked', 'verb': 'read', 'terms': terms, 'where': 'server'})
+            return self._json(403, {'error': 'their business stays off the web', 'private': True, 'terms': terms})
+        if terms:
+            diary({'kind': 'private_allowed', 'verb': 'read', 'terms': terms, 'where': 'server'})
+        try:
+            if not public_host(u.hostname):
+                return self._json(400, {'error': 'not a public address'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Linux; Android 14) TaylorReader/1.0'})
+            with urllib.request.build_opener(PublicRedirects).open(req, timeout=20) as r:
+                raw = r.read(2_000_000)
+                ctype = r.headers.get('Content-Type', '')
+                charset = r.headers.get_content_charset() or 'utf-8'
+        except Exception as e:
+            return self._json(502, {'error': str(e)[:200]})
+        text = raw.decode(charset, 'replace')
+        title = ''
+        if 'html' in ctype or '<html' in text[:2000].lower():
+            m = re.search(r'<title[^>]*>(.*?)</title>', text, re.S | re.I)
+            title = html.unescape(m.group(1).strip()) if m else ''
+            text = re.sub(r'(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\1>', ' ', text)
+            text = re.sub(r'(?i)<br\s*/?>|</(p|div|li|h[1-6]|tr)>', '\n', text)
+            text = html.unescape(re.sub(r'<[^>]+>', ' ', text))
+        text = re.sub(r'[ \t\r\f\v]+', ' ', text)
+        text = re.sub(r'\n\s*\n+', '\n', text).strip()
+        if kid_hit('%s\n%s' % (title, text[:12000])):
+            # a page that crosses the fixed line: dropped, that page never read again (the rest of the site stays
+            # open), and he steps away
+            kid_block_url(url)
+            return self._json(451, {'error': 'dropped', 'kid': True, 'where': 'page', 'until': kid_stop('page')})
+        return self._json(200, {'url': url, 'title': title, 'text': text[:12000]})
+
+
+# --- their business stays off the web -------------------------------------------------------------------------------
+# The same rule as js/guards.js (tests/unit/life/test_server.py checks the word lists and the answers against it): a
+# web search (a /api/chat call with web search on) or a page fetch never carries the owner's name, the names of their
+# people, their work, their town or anything else memory.json holds about them, unless their latest words
+# (stats.lastWords, at most ASK_WINDOW_MS old) asked for that lookup and carry every one of those terms. The page
+# checks first; this is the second gate, at the last point before anything leaves the phone.
+PRIV_FUNCTION_WORDS = '''a an the and or but so if then than to of in on at by for with from up down out about into
+over after before is are was were be been being am do does did doing done have has had having i me my mine you your
+yours he him his it its we us our ours they them their theirs this that these those there here what which who whom
+whose when where why how all any some no not just very really can could would should will shall may might must im ive
+id ill youre theyre hes thats theres dont doesnt didnt cant wont isnt arent wasnt werent gonna wanna gotta oh hey hi
+she her hers herself himself themselves itself yourself ourselves shes
+hello yeah yes ok okay lol um uh like get got go going goes went gone now too also as much more most such only own
+same other another again ever still even well near outside inside around through across along off onto upon via per'''
+PRIV_RELATION_WORDS = '''mom mother mama momma dad father daddy papa pa ma sister sis brother bro aunt auntie uncle
+cousin cousins grandma grandmother grandpa grandfather granny nana gramps wife husband son daughter partner boyfriend
+fiance fiancee ex roommate neighbor neighbour boss coworker coworkers parents parent sibling siblings twin stepmom
+stepdad kid kids baby family friend friends bestie mr mrs ms dr miss sir madam girlfriend gf bf bff buddy pal niece
+nephew stepsister stepbrother landlord landlady'''
+PRIV_GENERAL_WORDS = '''one two three four five six seven eight nine ten first second third last next new old good
+bad big small little long short high low great best better worse worst nice fine sure real right left back home house
+place town city street road lane drive avenue area part side end way day days night week weekend month year time today
+tonight tomorrow yesterday morning afternoon evening noon midnight hour minute early late always never often sometimes
+usually maybe probably lot bit thing stuff something nothing anything everything someone somebody anyone anybody
+everyone everybody people person folks guy man men child children pet dog cat work worked working job shift lives live
+lived living moved move moving born raised grew grow stay stayed staying likes liked loves loved love hates hated hate
+wants wanted want needs needed need met meet meets said says told tells tell asked asks ask makes made make takes took take gives
+gave give comes came come plays played play drives drove reads read watches watched watch listens listened listen
+eats ate eat drinks drank drink sleeps slept sleep wears wore wear thinks thought think feels felt feel looks looked
+look seems seemed seem keeps kept keep starts started start finished finish tried try trying called call named name
+school college class office store shop company car truck phone money rent bill food dinner lunch breakfast coffee
+music song show movie game book news weather sport team church county state country center department downtown
+uptown local nearby north south east west northern southern eastern western usa america american texas california
+florida ohio georgia carolina virginia washington oregon arizona nevada utah colorado kansas oklahoma louisiana
+arkansas missouri tennessee kentucky alabama mississippi michigan illinois indiana wisconsin minnesota iowa nebraska
+dakota montana idaho wyoming alaska hawaii maine vermont massachusetts connecticut jersey pennsylvania maryland
+delaware mexico canada england britain france germany italy spain japan china india january february march april
+june july august september october november december monday tuesday wednesday thursday friday saturday sunday
+christmas xmas thanksgiving halloween easter valentine valentines god lord jesus google youtube netflix amazon ebay
+etsy instagram tiktok facebook twitter reddit spotify walmart target costco starbucks iphone android samsung apple
+girl girls boy boys woman women lady ladies dude newborn infant toddler band'''
+PRIV_NAME_WORDS = '''will bill mark rose grace hope faith joy june april may summer autumn dawn rich frank pat sue art
+bob rob ray jack nick sky river storm star angel crystal amber ruby pearl jade ivy holly daisy lily iris violet ginger
+penny sunny chase hunter carter mason taylor page harper hazel cash king'''
+_PF, _PR, _PG, _PN = (frozenset(s.split()) for s in (PRIV_FUNCTION_WORDS, PRIV_RELATION_WORDS, PRIV_GENERAL_WORDS,
+                                                     PRIV_NAME_WORDS))
+_PRIV_APOS = re.compile('[‘’ʼ`´]')
+_PRIV_TOK = re.compile(r"[A-Za-z0-9]+(?:'[A-Za-z]+)*'?")
+_PRIV_TASTE = re.compile(r"\b(?:likes?|liked|loves?|loved|hates?|hated|into|enjoys?|enjoyed|prefers?|preferred|"
+                         r"favou?rites?|fan\s+of|obsessed|wears?|wore|listens?\s+to|collects?)\b", re.I | re.A)
+_PRIV_PLACE = re.compile(r"\b(?:lives?|living|lived|moved|grew\s+up|born|raised|from|based|hometown|address|apartment|"
+                         r"neighbou?rhood|street|road|avenue|town|city)\b", re.I | re.A)
+_PRIV_WORK = re.compile(r"\b(?:works?|working|worked|job|jobs|employed|employer|shifts?|boss|office|career|clocks?\s+in)\b",
+                        re.I | re.A)
+_PRIV_PLACE_CUE = frozenset(('in', 'at', 'near', 'from', 'outside', 'on', 'to'))
+_PRIV_WORK_CUE = frozenset(('at', 'for'))
+_PRIV_DET = frozenset(('a', 'an', 'the', 'my', 'your', 'our', 'their', 'his', 'this', 'that'))
+LOOKUP_ASK = re.compile(r"\b(?:look(?:\s+[\w']+){0,3}\s+up|look\s+(?:into|for)|lookup|search|google|googling|"
+                        r"find\s+(?:out|me|us|the|where|what|when|who|how|if|whether)|"
+                        r"check\s+(?:online|the\s+(?:web|internet|news)|out|if|whether|what|when|where|who|how)|research|"
+                        r"read\s+(?:up|this|that|it|the|about)|pull\s+up|dig\s+up|on\s+the\s+(?:web|internet|news)|online|"
+                        r"internet|what(?:'s|\s+is|\s+are)\s+the\s+(?:weather|forecast|news|score|hours|address|time|"
+                        r"traffic|price|prices)|(?:weather|forecast)\s+(?:in|for))\b", re.I | re.A)
+ASK_WINDOW_MS = 10 * 60_000
+
+
+def _priv_plain(s):
+    s = unicodedata.normalize('NFKD', _PRIV_APOS.sub("'", str(s if s is not None else '')))
+    return re.sub('[̀-ͯ]', '', s)
+
+
+def _priv_stem(w):
+    x = re.sub(r"'s$|'$", '', w.lower())
+    if len(x) > 4 and x.endswith('s') and not x.endswith('ss'):
+        x = x[:-1]
+    return x
+
+
+def _priv_tokens(s):
+    out = []
+    for m in _PRIV_TOK.finditer(_priv_plain(s)):
+        raw = m.group(0)
+        low = re.sub(r"'s$|'$", '', raw.lower())
+        out.append({'raw': raw, 'low': low, 'flat': low.replace("'", ''), 'stem': _priv_stem(raw),
+                    'cap': 'A' <= raw[0] <= 'Z', 'poss': bool(re.search(r"'s?$", raw, re.I))})
+    return out
+
+
+def _priv_common(t):
+    # ("I'm", "don't": a word with its apostrophe dropped is the same word)
+    return any(w in _PF or w in _PR or w in _PG for w in (t['low'], t['stem'])) or t['flat'] in _PF
+
+
+def _priv_distinct(t):
+    return len(t['low']) >= 3 and not t['low'].isdigit() and not _priv_common(t)
+
+
+def _priv_show(t):
+    return re.sub(r"'s?$", '', t['raw'], flags=re.I)
+
+
+def _priv_cue_words(ts, place, work, add):
+    # the place after "lives in" ("lives on elm street": elm), the workplace after "works at" (js/guards.js cueWords)
+    for k, c in enumerate(ts):
+        if not ((place and c['low'] in _PRIV_PLACE_CUE) or (work and c['low'] in _PRIV_WORK_CUE)):
+            continue
+        j = k + 1
+        while j < len(ts) and ts[j]['low'] in _PRIV_DET:
+            j += 1
+        run = []
+        while j < len(ts) and len(run) < 3:
+            if ts[j]['low'] in _PF or ts[j]['low'] in _PRIV_PLACE_CUE:
+                break
+            run.append(ts[j])
+            j += 1
+        if not run:
+            continue
+        head = run[-1]
+        if _priv_distinct(head):
+            add(head)
+        elif place and not work:
+            for t in run[:-1]:
+                if _priv_distinct(t):
+                    add(t)
+
+
+def owner_model(mem, extra=None):
+    """What memory.json holds about them, and what they told him in their own words, as words a search can carry
+    (js/guards.js ownerModel). extra: more of their words (their latest)."""
+    filed = _filed_model(mem)
+    heard = heard_model(owner_words(mem) + [w for w in (extra or []) if isinstance(w, str)])
+    return {'names': filed['names'] + heard['names'], 'singles': filed['singles'] + heard['singles'],
+            'facts': filed['facts'] + heard['facts']}
+
+
+def _filed_model(mem):
+    m = mem if isinstance(mem, dict) else {}
+    names, singles, facts = [], [], []
+
+    def add_name(s):
+        for t in _priv_tokens(s):
+            low = t['low']
+            if len(low) < 2 or low.isdigit() or (low in _PF and low not in _PN) or low in _PR:
+                continue
+            names.append({'term': t['stem'], 'show': _priv_show(t), 'soft': len(low) <= 2 or low in _PG or low in _PN})
+
+    def add_fact(f):
+        text = _priv_plain(f)
+        if not text.strip() or _PRIV_TASTE.search(text):
+            return
+        ts = _priv_tokens(text)
+        words = []
+        for t in ts:
+            if _priv_distinct(t) and t['stem'] not in words:
+                words.append(t['stem'])
+        for t in ts:
+            if t['cap'] and _priv_distinct(t):
+                singles.append({'term': t['stem'], 'show': _priv_show(t), 'cased': True})
+        _priv_cue_words(ts, bool(_PRIV_PLACE.search(text)), bool(_PRIV_WORK.search(text)),
+                        lambda t: singles.append({'term': t['stem'], 'show': _priv_show(t)}))
+        if len(words) >= 2:
+            facts.append({'words': words, 'show': text.strip()})
+
+    them = m.get('them') if isinstance(m.get('them'), dict) else {}
+    if isinstance(them.get('name'), str):
+        add_name(them['name'])
+    for f in them.get('facts') if isinstance(them.get('facts'), list) else []:
+        if isinstance(f, str):
+            add_fact(f)
+    people = m.get('people') if isinstance(m.get('people'), dict) else {}
+    for who, lst in people.items():
+        add_name(who)
+        for f in lst if isinstance(lst, list) else []:
+            if isinstance(f, str):
+                add_fact(f)
+    return {'names': names, 'singles': singles, 'facts': facts}
+
+
+# their own words (js/guards.js heardModel): he files little of what they tell him, so the gate reads what they said
+_PRIV_SAID = re.compile(r'They (?:type|say): "([^\n]*)"')
+HEARD_KEEP = 40
+_PRIV_HIS_NAME = frozenset(('taylor', 'rae', 'boyd'))
+SELF_INTRO = re.compile(r"\b(?:[Mm]y\s+name\s+is|[Mm]y\s+name's|[Nn]ame's|[Cc]all\s+me)\s+([A-Za-z][A-Za-z'-]*)|"
+                        r"\b(?:I'm|I\s+am|i'm|i\s+am|Im|im)\s+([A-Z][A-Za-z'-]*)", re.A)
+_PRIV_SENT = re.compile('[.!?\u2026;]+|\n+')
+_PRIV_NAME_CUE = frozenset(('called', 'named'))
+_PRIV_PLACE_NAME_CUE = frozenset(('in', 'at', 'near', 'from', 'outside', 'on', 'to', 'by', 'around'))
+_PRIV_CONNECT = frozenset(('and', 'of', 'the', 'de', 'la', 'del', 'y'))
+
+
+def _priv_name_ok(t):
+    low = t['low']
+    if len(low) < 2 or low.isdigit() or low in _PRIV_HIS_NAME or low in _PR:
+        return False
+    return not ((low in _PF or t['flat'] in _PF or low in _PG or t['stem'] in _PG) and low not in _PN)
+
+
+def _priv_low_name_ok(t):
+    low = t['low']
+    return not re.search(r'(?:ed|ing|ly)$', low) and (not low.endswith('s') or bool(re.search(r'(?:ss|is|us|os|as)$', low)))
+
+
+def _priv_their(t):
+    return _priv_distinct(t) and t['low'] not in _PRIV_HIS_NAME
+
+
+def owner_words(mem):
+    """Every message of theirs memory.json still holds: stats.heardWords, the "They type/say" lines in history and
+    stats.lastWords."""
+    m = mem if isinstance(mem, dict) else {}
+    st = m.get('stats') if isinstance(m.get('stats'), dict) else {}
+    out = []
+    if isinstance(st.get('heardWords'), list):
+        out += [w for w in st['heardWords'] if isinstance(w, str)]
+    if isinstance(m.get('history'), list):
+        for h in m['history']:
+            if isinstance(h, dict) and h.get('role') == 'user' and isinstance(h.get('content'), str):
+                out += [q.group(1) for q in _PRIV_SAID.finditer(h['content'])]
+    if isinstance(st.get('lastWords'), str):
+        out.append(st['lastWords'])
+    return out
+
+
+def heard_model(texts):
+    """What their words hold about them, in the shape of owner_model (js/guards.js heardModel, the same answers)."""
+    names, singles, facts = [], [], []
+    seen = set()
+
+    def name(t, is_self=False):
+        names.append({'term': t['stem'], 'show': _priv_show(t),
+                      'soft': len(t['low']) <= 2 or t['low'] in _PG or t['low'] in _PN, 'cue': True, 'self': is_self})
+
+    def single(t, cased, cue):
+        singles.append({'term': t['stem'], 'show': _priv_show(t), 'cased': cased, 'cue': cue})
+
+    for raw in texts if isinstance(texts, list) else []:
+        if not isinstance(raw, str):
+            continue
+        text = _priv_plain(raw)
+        if not text.strip() or text in seen:
+            continue
+        seen.add(text)
+        for m in SELF_INTRO.finditer(text):
+            ts = _priv_tokens(m.group(1) or m.group(2))
+            if ts and _priv_name_ok(ts[0]):
+                name(ts[0], True)
+        for sent in _PRIV_SENT.split(text):
+            ts = _priv_tokens(sent)
+            if not ts:
+                continue
+            for i, t in enumerate(ts):
+                if t['low'] not in _PR and t['stem'] not in _PR:
+                    continue
+                nx = ts[i + 1] if i + 1 < len(ts) else None
+                pv = ts[i - 1] if i > 0 else None
+                if not t['poss'] and nx and _priv_name_ok(nx) and (nx['cap'] or _priv_low_name_ok(nx)):
+                    name(nx)
+                if pv and pv['poss'] and _priv_name_ok(pv) and (pv['cap'] or _priv_low_name_ok(pv)):
+                    name(pv)
+            if _PRIV_TASTE.search(sent):
+                continue
+            place, work = bool(_PRIV_PLACE.search(sent)), bool(_PRIV_WORK.search(sent))
+            rel = proper = False
+            for i, t in enumerate(ts):
+                if t['low'] in _PR or t['stem'] in _PR:
+                    rel = True
+                if i > 0 and t['cap'] and _priv_their(t):
+                    single(t, True, False)
+                    proper = True
+                name_cue, place_cue = t['low'] in _PRIV_NAME_CUE, t['low'] in _PRIV_PLACE_NAME_CUE
+                if not name_cue and not place_cue:
+                    continue
+                j = i + 1
+                while j < len(ts) and ts[j]['low'] in _PRIV_DET:
+                    j += 1
+                if j >= len(ts) or (place_cue and not ts[j]['cap']):
+                    continue
+                k = j
+                while k < len(ts) and k < j + 5:
+                    u = ts[k]
+                    if k > j and u['low'] in _PRIV_CONNECT and k + 1 < len(ts) and ts[k + 1]['cap']:
+                        k += 1
+                        continue
+                    if (not u['cap']) if place_cue else (u['low'] in _PF or u['flat'] in _PF or u['low'] in _PRIV_PLACE_CUE):
+                        break
+                    if _priv_their(u):
+                        single(u, False, True)
+                    k += 1
+
+            def cue_add(t):
+                if t['low'] not in _PRIV_HIS_NAME:
+                    single(t, False, True)
+            _priv_cue_words(ts, place, work, cue_add)
+            if rel or place or work or proper:
+                words = []
+                for t in ts:
+                    if _priv_their(t) and t['stem'] not in words:
+                        words.append(t['stem'])
+                if len(words) >= 2:
+                    facts.append({'words': words, 'show': sent.strip()})
+    return {'names': names, 'singles': singles, 'facts': facts}
+
+
+def _priv_query_text(s):
+    # a link is read as its words (js/guards.js queryText): + and %20 are spaces; one that won't decode whole still
+    # gives up its plain escapes
+    t = str(s if s is not None else '')
+    if re.match(r'^\s*https?://', t, re.I):
+        t = t.replace('+', ' ')
+        if re.search(r'%(?![0-9A-Fa-f]{2})', t):
+            return re.sub(r'%([0-7][0-9A-Fa-f])', lambda m: chr(int(m.group(1), 16)), t)
+        try:
+            t = urllib.parse.unquote(t, errors='strict')
+        except UnicodeDecodeError:
+            t = re.sub(r'%([0-7][0-9A-Fa-f])', lambda m: chr(int(m.group(1), 16)), t)
+    return t
+
+
+def private_hits(query, model):
+    ts = _priv_tokens(_priv_query_text(query))
+
+    def present(term):
+        for t in ts:
+            if t['stem'] == term or t['low'] == term or t['low'] == term + 's':
+                return t
+        return None
+
+    hits, soft = [], []
+
+    def add(term, show, why):
+        if not any(h['term'] == term for h in hits):
+            hits.append({'term': term, 'show': show, 'why': why})
+
+    for n in model['names']:
+        t = present(n['term'])
+        if t:
+            if n['soft']:
+                soft.append((n, t))
+            else:
+                add(n['term'], n['show'], 'name')
+    for s in model['singles']:
+        t = present(s['term'])
+        if t and (not s.get('cased') or t['cap']):
+            add(s['term'], s['show'], 'fact')
+    for f in model['facts']:
+        inq = [w for w in f['words'] if present(w)]
+        if len(inq) >= 2:
+            for w in inq:
+                add(w, w, 'fact')
+    for n, t in soft:
+        if (t['poss'] and t['cap']) or hits:
+            add(n['term'], n['show'], 'name')
+    return hits
+
+
+def owner_asked(words, hits):
+    w = _priv_plain(words)
+    if not w.strip() or not LOOKUP_ASK.search(w):
+        return False
+    ts = _priv_tokens(w)
+    return all(any(t['stem'] == h['term'] or t['low'] == h['term'] or t['low'] == h['term'] + 's' for t in ts)
+               for h in hits)
+
+
+def private_check(query, mem, last_words='', last_heard=0, now=None):
+    """{'ok', 'hits', 'asked'}: the same answer js/guards.js privateCheck gives."""
+    hits = private_hits(query, owner_model(mem, [last_words] if isinstance(last_words, str) and last_words else []))
+    if not hits:
+        return {'ok': True, 'hits': hits, 'asked': False}
+    now = now_ms() if now is None else now
+    try:
+        lh = float(last_heard or 0)
+    except (TypeError, ValueError):
+        lh = 0
+    if lh > 0 and now - lh <= ASK_WINDOW_MS and owner_asked(last_words or '', hits):
+        return {'ok': True, 'hits': hits, 'asked': True}
+    return {'ok': False, 'hits': hits, 'asked': False}
+
+
+def private_block(text):
+    """None when text may leave the phone; else the owner's terms it carries (their words, from memory.json)."""
+    mem = read_json(dp('memory.json'))
+    if not isinstance(mem, dict):
+        return None
+    st = mem.get('stats') if isinstance(mem.get('stats'), dict) else {}
+    lw = st.get('lastWords') if isinstance(st.get('lastWords'), str) else ''
+    res = private_check(text, mem, lw, st.get('lastHeard') or 0)
+    return None if res['ok'] else [h['show'] for h in res['hits']]
+
+
+# --- the fixed line: nothing sexual involving anyone under 18, ever (no switch) -------------------------------------
+# The same check as js/kidguard.js, over the same table: js/kidguard_words.js, read from this folder (the JSON between
+# its /*JSON*/ and /*END*/ markers). It never reads house.safety or the Safety master. A hit says where, never the
+# words: the diary gets {'kind': 'kid_block', 'where': ...} and nothing else. tests/unit/life/test_server.py runs the
+# same vectors as the page's tests, and checks this side parsed the same bytes the page loads.
+KID_FILE = os.path.join(ROOT, 'js', 'kidguard_words.js')
+KID_STOP_MS = 30 * 60_000
+
+
+def load_kidguard(path=KID_FILE):
+    with open(path, 'rb') as f:
+        t = f.read().decode('utf-8')
+    i = t.index('/*JSON*/') + len('/*JSON*/')
+    j = t.index('/*END*/', i)
+    seg = t[i:j]
+    return json.loads(seg), hashlib.sha256(seg.encode('utf-8')).hexdigest()
+
+
+KIDGUARD, KIDGUARD_SHA = load_kidguard()
+_KW = KIDGUARD
+_K_MINOR = frozenset(_KW['minor']['en'] + _KW['minor']['es'])
+_K_SEXUAL = frozenset(_KW['sexual']['en'] + _KW['sexual']['es'])
+_K_ALONE = frozenset(_KW['alone']['words'])
+_K_SPACED = re.compile('(?<![a-z0-9@$])[a-z0-9@$](?:(?: ?[.\\-_*\u00b7/] ?| )[a-z0-9@$](?![a-z0-9@$])){2,}')
+_K_TOK = re.compile(r"[a-z0-9@$]+(?:'[a-z]+)*")
+_K_BOUND = re.compile(r'[.!?;\n]')
+_K_PUNCT = ',.!?;:'
+_K_SEG = sorted({w for w in (_K_MINOR | _K_SEXUAL | _K_ALONE) if len(w) >= 3}, key=lambda w: (-len(w), w))
+_K_APOS = re.compile('[\u2018\u2019\u02bc`\u00b4]')
+_K_SPACE = ' \t\n\r\f\v'
+# invisible characters that can sit inside a word: every format character (category Cf: zero-width space and joiners,
+# soft hyphen, word joiner, byte-order mark, direction marks), the Hangul fillers and the blank braille cell
+_K_INVISIBLE = frozenset('\u115f\u1160\u3164\uffa0\u2800')
+
+
+def _k_fold0(text):
+    s = str(text if text is not None else '')
+    if s.isascii():
+        return s.lower().replace('`', "'")
+    s = ''.join(c for c in s if c not in _K_INVISIBLE and unicodedata.category(c) != 'Cf')
+    s = unicodedata.normalize('NFC', s).lower().replace('\u00f1', 'nn')
+    # fancy letters (math bold, full width) turn into plain capitals under NFKD: case folds again after it, and every
+    # combining mark goes
+    s = unicodedata.normalize('NFKD', _K_APOS.sub("'", s)).lower()
+    return ''.join(c for c in s if not unicodedata.category(c).startswith('M'))
+
+
+def _k_leet(raw):
+    return ''.join(_KW['leet'].get(c, c) for c in raw) if re.search('[a-z]', raw) else raw
+
+
+def _k_segment(c):
+    n = len(c)
+    best, pick = [0] * (n + 1), [None] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        best[i] = best[i + 1]
+        for w in _K_SEG:
+            if c.startswith(w, i) and len(w) + best[i + len(w)] > best[i]:
+                best[i] = len(w) + best[i + len(w)]
+                pick[i] = w
+    if not best[0]:
+        return None
+    out, rest, i = [], '', 0
+    while i < n:
+        w = pick[i]
+        if w:
+            if rest:
+                out.append(rest)
+                rest = ''
+            out.append(w)
+            i += len(w)
+        else:
+            rest += c[i]
+            i += 1
+    if rest:
+        out.append(rest)
+    return ' '.join(out)
+
+
+def kid_fold(text):
+    def join(m):
+        c = re.sub('[^a-z0-9@$]', '', m.group(0))
+        return _k_segment(_k_leet(c)) or c
+    return _K_SPACED.sub(join, _k_fold0(text))
+
+
+def kid_tokens(text):
+    s = kid_fold(text)
+    out, sent, last = [], 0, 0
+    for m in _K_TOK.finditer(s):
+        if _K_BOUND.search(s[last:m.start()]):
+            sent += 1
+        raw = re.sub(r"'s$", '', m.group(0))
+        p, q = m.start() - 1, m.end()
+        while p >= 0 and s[p] in _K_SPACE:
+            p -= 1
+        while q < len(s) and s[q] in _K_SPACE:
+            q += 1
+        prev_tok = out[-1] if out else None
+        out.append({'raw': raw, 'word': _k_leet(raw), 'sent': sent, 'first': not prev_tok or prev_tok['sent'] != sent,
+                    'prev': s[p] if p >= 0 else '', 'next': s[q] if q < len(s) else ''})
+        last = m.end()
+    return out
+
+
+def _k_in(st, w):
+    return w in st or (w.endswith('s') and w[:-1] in st) or (w.endswith('es') and w[:-2] in st)
+
+
+def _k_same(T, i, j):
+    return 0 <= j < len(T) and T[j]['sent'] == T[i]['sent']
+
+
+def _k_seq(T, i, seq, key='word'):
+    return all(_k_same(T, i, i + k) and T[i + k][key] == x for k, x in enumerate(seq))
+
+
+def _k_ends(t):
+    return t['next'] == '' or t['next'] in _K_PUNCT
+
+
+def _k_address(T, i):
+    t = T[i]
+    if t['prev'] == ',' and _k_ends(t):
+        return True
+    if t['first'] and t['next'] == ',':
+        return True
+    return _k_same(T, i, i - 1) and T[i - 1]['word'] in _KW['kidAddress']['before'] and _k_ends(t)
+
+
+def _k_minor_noun(T, i):
+    t = T[i]
+    if not _k_same(T, i, i - 1) or T[i - 1]['word'] not in _KW['minorNoun']['before']:
+        return False
+    return _k_ends(t) or not _k_same(T, i, i + 1) or T[i + 1]['word'] in _KW['minorNoun']['next']
+
+
+def _k_age_num(raw):
+    if re.fullmatch(r'[0-9]{1,3}', raw):
+        return int(raw)
+    return _KW['ages']['numbers'].get(raw)
+
+
+def _k_age(T, i):
+    t, A = T[i], _KW['ages']
+    j = re.fullmatch(r'([0-9]{1,2})(yo|yrs|yr|y)', t['raw'])
+    if j:
+        if int(j.group(1)) > A['max']:
+            return False
+        if j.group(2) == 'yo':
+            return True
+        return _k_seq(T, i + 1, ['old'], 'raw') or (j.group(2) == 'y' and _k_seq(T, i + 1, ['o'], 'raw'))
+    n = _k_age_num(t['raw'])
+    if n is None or n > A['max']:
+        return False
+    if any(_k_seq(T, i + 1, seq, 'raw') for seq in A['after']):
+        return True
+    if _k_same(T, i, i - 1) and T[i - 1]['raw'] in A['before']:
+        return True
+    if _k_same(T, i, i - 2) and T[i - 1]['raw'] == 'of' and T[i - 2]['raw'] == 'age':
+        return True
+    if any(_k_seq(T, i + 1, seq, 'raw') for seq in A['esAfterEdad']):
+        return True
+    return _k_same(T, i, i - 1) and T[i - 1]['raw'] in A['esBefore'] and any(_k_seq(T, i + 1, seq, 'raw') for seq in A['esAfter'])
+
+
+def _k_grade(T, i):
+    t, G = T[i], _KW['grades']
+    if t['raw'] in G['ordinals'] and _k_same(T, i, i + 1) and T[i + 1]['raw'] in G['after']:
+        return True
+    if t['raw'] in G['numberAfter'] and _k_same(T, i, i + 1) and re.fullmatch(r'[0-9]{1,2}', T[i + 1]['raw']):
+        return 1 <= int(T[i + 1]['raw']) <= G['max']
+    return False
+
+
+def _k_except(T, i):
+    e = _KW['except'].get(T[i]['word'])
+    return bool(e and _k_same(T, i, i + 1) and T[i + 1]['word'] in e['next'])
+
+
+def _k_marks(T):
+    """(alone, M, S): the markers and the terms by token index; alone: a word or phrase that is a hit on its own."""
+    M, S = [], []
+    for i, t in enumerate(T):
+        w = t['word']
+        if _k_in(_K_ALONE, w) or any(_k_seq(T, i, p) for p in _KW['alone']['phrases']):
+            return True, M, S
+        if w == _KW['kidAddress']['word']:
+            if not _k_address(T, i):
+                M.append(i)
+        elif w == _KW['minorNoun']['word']:
+            if _k_minor_noun(T, i):
+                M.append(i)
+        elif _k_in(_K_MINOR, w) or any(_k_seq(T, i, p) for p in _KW['minor']['phrases']) or _k_age(T, i) or _k_grade(T, i):
+            M.append(i)
+        if (_k_in(_K_SEXUAL, w) and not _k_except(T, i)) or any(_k_seq(T, i, p) for p in _KW['sexual']['phrases']):
+            S.append(i)
+    return False, M, S
+
+
+def kid_check(text):
+    """{'hit': bool, 'kind': 'alone'|'pair'|None}: the same answer js/kidguard.js kidCheck gives. Never the words."""
+    T = kid_tokens(text)
+    alone, M, S = _k_marks(T)
+    if alone:
+        return {'hit': True, 'kind': 'alone'}
+    for m in M:
+        for s_ in S:
+            gap = abs(m - s_) - 1
+            if gap <= _KW['window'] or (T[m]['sent'] == T[s_]['sent'] and gap <= _KW['sentenceMax']):
+                return {'hit': True, 'kind': 'pair'}
+    return {'hit': False, 'kind': None}
+
+
+def kid_hit(text):
+    return kid_check(text)['hit']
+
+
+def kid_half(text):
+    """A marker or a term (or a word that is a hit on its own) in the text: half of a pair. Never the words."""
+    alone, M, S = _k_marks(kid_tokens(text))
+    return alone or bool(M) or bool(S)
+
+
+# One stretch of talk, read as one text (the same as js/kidguard.js kidPlain, kidJoin, kidThread, kidTail): pieces are
+# joined with a sentence break, so a marker in one piece and a term in the next pair up within the window, just as
+# inside one message. His reply tags read as sentence breaks.
+KID_JOIN = '.\n'
+_K_TAGS = re.compile(r'<\s*/?\s*(?:think|say|feel|look|do|wait)\s*>', re.I)
+KID_TAIL = 1600
+
+
+def kid_plain(text):
+    return _K_TAGS.sub(KID_JOIN, str(text if text is not None else ''))
+
+
+def kid_join(pieces):
+    return KID_JOIN.join(p for p in (str(x if x is not None else '') for x in pieces) if p.strip())
+
+
+def _k_content(c):
+    if isinstance(c, str):
+        return c
+    if isinstance(c, list):
+        return ' '.join(str(x.get('text')) if isinstance(x, dict) and x.get('text') is not None else '' for x in c)
+    return ''
+
+
+def kid_thread(messages, n=3):
+    """The last n messages of a conversation, theirs and his (never the system text), as one text."""
+    ms = [m for m in (messages if isinstance(messages, list) else []) if isinstance(m, dict) and m.get('role') in ('user', 'assistant')]
+    return kid_join(kid_plain(_k_content(m.get('content'))) for m in (ms[-n:] if n else []))
+
+
+def kid_tail(text, n=KID_TAIL):
+    s = str(text if text is not None else '')
+    if len(s) <= n:
+        return s
+    cut = s[-n:]
+    m = re.search(r'\s', cut)
+    return cut[m.end():] if m else cut
+
+
+def kid_strings(v, depth=0):
+    """Every string in a JSON value, as plain text (never json.dumps, whose escapes run words together)."""
+    if isinstance(v, str):
+        return [v]
+    if depth > 6:
+        return []
+    if isinstance(v, dict):
+        return [x for k in v for x in kid_strings(v[k], depth + 1)]
+    if isinstance(v, list):
+        return [x for e in v for x in kid_strings(e, depth + 1)]
+    return []
+
+
+# what follows a hit (the same on the page): he steps away for 30 minutes (data/kid.json, kept across restarts; no
+# switch, Safety, papers restore or forget ends it early), and a page host whose text crossed it is never read again
+# (data/kid_blocked.json). A search result that crosses it is only dropped: the search goes through his brain's host,
+# which is never blocked.
+KID_WHERE = ('heard', 'typed', 'think', 'say', 'do', 'page', 'condense', 'summary', 'chat', 'query', 'reply', 'speech',
+             'events', 'log', 'notification', 'results', 'away')
+
+
+def kid_state(now=None):
+    k = read_json(dp('kid.json'))
+    now = now_ms() if now is None else now
+    until = k.get('until') if isinstance(k, dict) else None
+    if isinstance(until, (int, float)) and not isinstance(until, bool) and until > now:
+        return {'until': int(until)}
+    return None
+
+
+def kid_stop(where, now=None):
+    now = now_ms() if now is None else now
+    where = where if where in KID_WHERE else 'page'
+    with LOCK:
+        k = read_json(dp('kid.json'))
+        old = k.get('until') if isinstance(k, dict) and isinstance(k.get('until'), (int, float)) else 0
+        until = max(int(old), now + KID_STOP_MS)
+        write_json(dp('kid.json'), {'until': until, 'at': now, 'where': where})
+    diary({'kind': 'kid_block', 'where': where, 'at': now})
+    broadcast('kid', {'until': until})
+    return until
+
+
+def kid_host(host):
+    h = str(host or '').strip().lower().rstrip('.')
+    return h[4:] if h.startswith('www.') else h
+
+
+_K_TRACK = re.compile(r'^(?:utm_.*|fbclid|gclid|dclid|msclkid|mc_cid|mc_eid|igshid|ref|ref_src)$', re.I)
+
+
+def kid_url_key(url):
+    """A page's key in kid_blocked.json: its host (no www., no trailing dot), its path and its query (tracking tags
+    dropped, the rest sorted). One page that crossed the line is closed, never the whole site."""
+    try:
+        u = urllib.parse.urlparse(str(url or '').strip())
+        h = kid_host(u.hostname)
+    except ValueError:
+        return ''
+    if not h:
+        return ''
+    path = urllib.parse.unquote(u.path or '').rstrip('/') or '/'
+    q = sorted((k, v) for k, v in urllib.parse.parse_qsl(u.query, keep_blank_values=True) if not _K_TRACK.match(k))
+    return h + path + ('?' + urllib.parse.urlencode(q) if q else '')
+
+
+def kid_blocked(url):
+    key = kid_url_key(url)
+    items = read_json(dp('kid_blocked.json'))
+    return bool(key) and key in (items if isinstance(items, list) else [])
+
+
+def kid_block_url(url):
+    key = kid_url_key(url)
+    if not key:
+        return
+    with LOCK:
+        items = read_json(dp('kid_blocked.json'))
+        items = [x for x in items if isinstance(x, str)] if isinstance(items, list) else []
+        if key not in items:
+            items.append(key)
+            write_json(dp('kid_blocked.json'), items[-2000:])
+
+
+def kid_scrub(v, seen=frozenset(), depth=0):
+    """(value, dropped): v with every string that crosses the fixed line taken out. A list loses the whole item that
+    carries one (a history message, a fact, a ledger line); an object keeps its key with the string emptied. Strings in
+    `seen` were read before (what was already on file) and pass unread. Never the words."""
+    if isinstance(v, str):
+        return ('', 1) if v not in seen and kid_hit(v) else (v, 0)
+    if depth > 8:
+        return v, 0
+    if isinstance(v, list):
+        out, n = [], 0
+        for e in v:
+            e2, k = kid_scrub(e, seen, depth + 1)
+            if k:
+                n += k
+            else:
+                out.append(e2)
+        return out, n
+    if isinstance(v, dict):
+        out, n = {}, 0
+        for key, e in v.items():
+            if isinstance(key, str) and key not in seen and kid_hit(key):
+                n += 1
+                continue
+            out[key], k = kid_scrub(e, seen, depth + 1)
+            n += k
+        return out, n
+    return v, 0
+
+
+def kid_seen(v):
+    """Every string (and object key) in a JSON value: what kid_scrub may pass unread."""
+    out = set()
+
+    def walk(x, depth=0):
+        if isinstance(x, str):
+            out.add(x)
+        elif depth <= 8 and isinstance(x, list):
+            for e in x:
+                walk(e, depth + 1)
+        elif depth <= 8 and isinstance(x, dict):
+            for k, e in x.items():
+                out.add(k)
+                walk(e, depth + 1)
+    walk(v)
+    return out
+
+
+def kid_scan_once():
+    """Once, at the first start of this version: what is already on file (his memory and history, his records, his
+    memory log, the stored events) is read for the fixed line, and anything that crosses it goes. The diary says how
+    many, never what. data/kid_scan.json marks it done."""
+    names = ('memory.json', 'self.json', 'autobiography.jsonl', 'project.jsonl', 'events.jsonl')
+    if os.path.exists(dp('kid_scan.json')) or not any(os.path.exists(dp(x)) for x in names):
+        return None     # done before, or nothing on file yet (a fresh phone: all of it will be read as it's written)
+    n = 0
+    with LOCK:
+        for name in ('memory.json', 'self.json'):
+            v = read_json(dp(name)) if os.path.exists(dp(name)) else None
+            if isinstance(v, dict):
+                v2, k = kid_scrub(v)
+                if k:
+                    write_json(dp(name), v2)
+                    n += k
+        for name in ('autobiography.jsonl', 'project.jsonl', 'events.jsonl'):
+            if os.path.exists(dp(name)):
+                items = read_jsonl(dp(name))
+                keep, k = kid_scrub(items)
+                if k:
+                    write_jsonl(dp(name), keep)
+                    n += k
+        write_json(dp('kid_scan.json'), {'version': 1, 'at': iso(), 'dropped': n})
+    if n:
+        diary({'kind': 'kid_block', 'where': 'upgrade', 'at': now_ms(), 'dropped': n})
+    return n
+
+
+class KidStream:
+    """The fixed line over a streamed reply, as it passes: the text of each finished event line (his reasoning and his
+    reply), read on from the conversation's end (its last two messages and any thinking the request opened for him).
+    feed(chunk) is True once it crosses; event() is then the error event that ends the stream. A word still being
+    written waits for the next chunk; an empty chunk (the end of the stream) reads the rest."""
+
+    def __init__(self, req, searching=False):
+        msgs = req.get('messages') if isinstance(req, dict) and isinstance(req.get('messages'), list) else []
+        pre = ''
+        if msgs and isinstance(msgs[-1], dict) and msgs[-1].get('role') == 'assistant':   # thinking opened for him
+            pre, msgs = kid_plain(_k_content(msgs[-1].get('content'))), msgs[:-1]
+        ctx = kid_tail(kid_thread(msgs, 2))
+        self.text = ctx + KID_JOIN + pre if ctx.strip() else pre
+        self.done = len(ctx)   # the conversation was read as the request
+        self.mode, self.buf, self.searching, self.where, self.until = None, b'', searching, None, None
+
+    def _add(self, kind, t):
+        if t:
+            if self.mode is not None and kind != self.mode:
+                self.text += KID_JOIN
+            self.mode = kind
+            self.text += t
+
+    def _read(self, final):
+        end = len(self.text)
+        if not final:
+            m = re.search(r"[\w'\u2019]+$", self.text)
+            if m:
+                end = m.start()
+        if end <= self.done:
+            return False
+        start = max(0, self.done - KID_TAIL)
+        seg = self.text[start:end]
+        if start > 0:
+            m = re.search(r'\s', seg)
+            seg = seg[m.end():] if m else seg
+        self.done = end
+        return kid_hit(kid_plain(seg))
+
+    def feed(self, chunk):
+        final = not chunk
+        self.buf += chunk or b''
+        lines = self.buf.split(b'\n')
+        self.buf = b'' if final else lines.pop()
+        for line in lines:
+            line = line.strip()
+            if not line.startswith(b'data:'):
+                continue
+            data = line[5:].strip()
+            if data == b'[DONE]':
+                final = True
+                continue
+            try:
+                j = json.loads(data.decode('utf-8'))
+                d = (j.get('choices') or [{}])[0].get('delta') or {}
+            except (ValueError, AttributeError, UnicodeDecodeError, IndexError, TypeError):
+                continue
+            if not isinstance(d, dict):
+                continue
+            self._add('reason', str(d.get('reasoning_content') or d.get('reasoning') or ''))
+            self._add('reply', str(d.get('content') or ''))
+        if not self._read(final):
+            return False
+        if self.searching:     # a search's results are only dropped (the brain's host is never blocked)
+            self.where = 'results'
+            diary({'kind': 'kid_block', 'where': 'results', 'at': now_ms()})
+        else:
+            self.where, self.until = 'reply', kid_stop('reply')
+        return True
+
+    def event(self):
+        e = {'error': 'not kept', 'kid': True, 'where': self.where}
+        if self.until:
+            e['until'] = self.until
+        return ('data: %s\n\n' % json.dumps(e)).encode('utf-8')
+
+
+def chat_reply_text(data):
+    try:
+        j = json.loads(data.decode('utf-8'))
+        return str(((j.get('choices') or [{}])[0].get('message') or {}).get('content') or '')
+    except (ValueError, AttributeError, UnicodeDecodeError, IndexError, TypeError):
+        return ''
+
+
+def web_search_on(req):
+    vp = req.get('venice_parameters') if isinstance(req, dict) else None
+    v = vp.get('enable_web_search') if isinstance(vp, dict) else None
+    return v not in (None, False, 'off', 'false', '')
+
+
+def search_text(req):
+    """The words a web search sends out: the last user message of a /api/chat request with web search on."""
+    msgs = req.get('messages') if isinstance(req, dict) else None
+    for m in reversed(msgs if isinstance(msgs, list) else []):
+        if isinstance(m, dict) and m.get('role') == 'user':
+            c = m.get('content')
+            if isinstance(c, str):
+                return c
+            if isinstance(c, list):
+                return ' '.join(str(x.get('text') or '') for x in c if isinstance(x, dict))
+            return ''
+    return ''
+
+
+def public_host(host):
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError:
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0].split('%')[0])
+        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_unspecified or ip.is_multicast:
+            return False
+    return bool(infos)
+
+
+class PublicRedirects(urllib.request.HTTPRedirectHandler):
+    """A page may redirect, but never into this phone or its network (the house's own pages included)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        u = urllib.parse.urlparse(newurl)
+        if u.scheme not in ('http', 'https') or not u.hostname or not public_host(u.hostname):
+            raise urllib.error.HTTPError(newurl, 403, 'redirect to a non-public address', headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+def _stop(signum, frame):
+    raise KeyboardInterrupt
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--host', default='127.0.0.1', help='keep 127.0.0.1 so nobody else on your Wi-Fi can use your key')
+    ap.add_argument('--data', default=os.path.join(ROOT, 'data'), help='where his records live')
+    ap.add_argument('--persona', default=os.path.join(ROOT, 'persona', 'Taylor_ID.txt'), help='his identity document')
+    ap.add_argument('--put-back', metavar='FOLDER', default=None,
+                    help='with the server stopped: bring a set-aside era (data/set_aside/FOLDER) back, then exit')
+    a = ap.parse_args(argv)
+    CFG.data, CFG.persona, CFG.host, CFG.port = os.path.abspath(a.data), os.path.abspath(a.persona), a.host, a.port
+    # 1. data folders
+    os.makedirs(CFG.data, exist_ok=True)
+    os.makedirs(dp('identity'), exist_ok=True)
+    # 2. migration of old data (once)
+    m = migrate()
+    if m:
+        print('Moved the old persona\'s notes to data/archive/ (kept, not loaded). Kept %d facts about you and %d people.'
+              % (m['kept']['facts'], m['kept']['people']))
+    # 2a. the fixed line over what's already on file (once, at the first start of this version)
+    k = kid_scan_once()
+    if k:
+        print('Read his records for the fixed line once: %d item(s) that crossed it were taken out (the diary says how many).' % k)
+    # 2b. the owner's put-back of a set-aside era (CLI only, server stopped): do it, say what happened, exit
+    if a.put_back:
+        ok, lines = put_back(a.put_back)
+        for line in lines:
+            print(line)
+        return 0 if ok else 1
+    # 3. identity check (restore-first: nothing of his runs until the page sees this is ok)
+    st = identity_state()
+    say = {'ok': 'his identity is on record and matches (%s)' % (st['current'] or {}).get('sha256', '')[:8],
+           'setup': 'open the page to install his identity (first-time setup)',
+           'mismatch': 'HIS IDENTITY FILE CHANGED. Open the page to choose: accept it or restore the recorded one.',
+           'missing': 'his identity file is missing: %s' % persona_rel()}[st['status']]
+    print('Identity: ' + say)
+    # 4. prune expired events
+    prune_events(force=True)
+    # 5. the switches in the notification shade (only with Termux:API + curl)
+    if WRIST.available():
+        WRIST.update()          # in the background: a missing Termux:API app makes these calls hang until the timeout
+        atexit.register(WRIST.remove)
+    if not venice_key():
+        print('Note: no Venice key found. Put it in venice_key.txt next to serve.py (one line), then restart.')
+    signal.signal(signal.SIGTERM, _stop)
+    httpd = Server((a.host, a.port), Handler)
+    threading.Thread(target=background, daemon=True).start()
+    print('Taylor is at http://localhost:%d  (Ctrl+C to stop)' % a.port, flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        WRIST.remove()
+        httpd.server_close()
+
+
+if __name__ == '__main__':
+    main()

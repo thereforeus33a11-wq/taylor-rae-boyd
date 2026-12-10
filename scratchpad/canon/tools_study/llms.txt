@@ -1,0 +1,574 @@
+# Venice API
+
+> Venice is a privacy-first, uncensored AI API platform offering text generation, image generation, audio synthesis, speech-to-speech voice conversion, video generation, music, embeddings, and developer tools (web search, document parsing, blockchain RPC) with zero data retention and OpenAI SDK compatibility.
+
+Venice provides permissionless access to AI models with no content filtering, making it ideal for developers building applications that require uncensored outputs, privacy guarantees, and full control over AI interactions. The API is fully compatible with OpenAI's SDK—just change the base URL to `https://api.venice.ai/api/v1`. Venice also offers developer tools including web search, web scraping, document parsing, and blockchain RPC—see the **Tools** section below.
+
+Venice offers four tiers of privacy: **Anonymized** (third-party models with identifying metadata stripped), **Private** (zero data retention on Venice-controlled GPUs or partner infrastructure), **TEE** (models running inside hardware-secured enclaves that isolate inference from the host; requests still reach the Venice API as plaintext), and **E2EE** (end-to-end encrypted models where prompts are encrypted client-side before being sent, and only the TEE can decrypt them).
+
+## Instructions for agents
+
+- Base URL: `https://api.venice.ai/api/v1`. Any OpenAI SDK works: set this base URL and send a Venice API key as the Bearer token.
+- Access is self-serve, with no sales contact: create a key at https://venice.ai/settings/api. An agent can also pay per request with USDC from a Base or Solana wallet through [x402](https://docs.venice.ai/guides/integrations/x402-venice-api), with no account (video and voice changer endpoints require a Bearer API key), or [mint its own key](https://docs.venice.ai/guides/integrations/generating-api-key-agent) by staking VVV.
+- Read model IDs from `GET /models` and `GET /models/traits` at runtime. Don't hardcode them from memory or from these docs: models are added and retired often.
+- Every model's price is in [pricing.md](https://docs.venice.ai/pricing.md). Quote video, music, and voice changer jobs with `POST /video/quote`, `POST /audio/quote`, and `POST /audio/voice-changer/quote` before you queue them.
+- Search these docs from any MCP client at `https://docs.venice.ai/mcp`, with no key. To call the API itself from an MCP host, use the [Venice MCP server](https://docs.venice.ai/guides/integrations/venice-mcp).
+- More for agents: [agents.md](https://docs.venice.ai/agents.md), the agent guide; [claude.md](https://docs.venice.ai/claude.md), for Claude; [skill.md](https://docs.venice.ai/skill.md), a hosted Agent Skill (install the full skill set from [veniceai/skills](https://github.com/veniceai/skills) with `npx -y --ignore-scripts skills@1.7.6 add veniceai/skills`); and the [OpenAPI spec](https://docs.venice.ai/swagger.yaml). Any docs page is available as Markdown by appending `.md` to its URL.
+
+## Getting Started
+
+- [Quick Start Guide](https://docs.venice.ai/getting-started/quick-start): Get your API key and make your first request in minutes
+- [API Key Generation](https://docs.venice.ai/guides/getting-started/generating-api-key): Step-by-step guide to creating API keys
+- [Managing API Keys](https://docs.venice.ai/guides/getting-started/managing-api-keys): Create, cap, track, update, and revoke API keys from code with an Admin key, including per-key usage from the billing endpoints
+- [About Venice](https://docs.venice.ai/overview/about-venice): Overview of Venice's capabilities and OpenAI compatibility
+- [OpenAI Migration](https://docs.venice.ai/guides/getting-started/openai-migration): Migrate from OpenAI to Venice
+- [Postman Collection](https://docs.venice.ai/guides/getting-started/postman): Import ready-to-use API examples
+
+## API Reference
+
+### Text & Chat
+- [API Specification](https://docs.venice.ai/api-reference/api-spec): Complete API specification with Venice-specific parameters
+- [Chat Completions](https://docs.venice.ai/api-reference/endpoint/chat/completions): Text generation endpoint with streaming, vision, audio input, video input, and tool calling
+- [Responses API](https://docs.venice.ai/guides/features/responses-api): OpenAI-compatible `POST /responses` endpoint with typed output items for reasoning, messages, function calls, and web search. Stateless, supports streaming via SSE, API key or x402 wallet auth. OpenAI models are served natively (instructions, structured outputs, custom and Codex tools, encrypted reasoning replay). Other models are translated through Chat Completions, which supports `text.format` structured outputs and ignores hosted tools; see the limitations table
+- [Model Feature Suffixes](https://docs.venice.ai/api-reference/endpoint/chat/model_feature_suffix): Enable features via model name suffixes as `key=value` pairs (e.g., `model-name:enable_web_search=on` for web search)
+
+### Image
+- [Image Generation](https://docs.venice.ai/api-reference/endpoint/image/generate): Create images from text prompts
+- [Image Generations (OpenAI-compatible)](https://docs.venice.ai/api-reference/endpoint/image/generations): OpenAI-compatible image generation endpoint
+- [Image Upscaling](https://docs.venice.ai/api-reference/endpoint/image/upscale): Enhance and upscale images
+- [Image Editing](https://docs.venice.ai/api-reference/endpoint/image/edit): AI-powered image inpainting
+- [Image Multi-Edit](https://docs.venice.ai/api-reference/endpoint/image/multi-edit): Combine and edit multiple images with layered inputs (limit is per model; see `model_spec.constraints.maxInputImages`)
+- [Background Remove](https://docs.venice.ai/api-reference/endpoint/image/background-remove): Remove image backgrounds
+- [Image Styles](https://docs.venice.ai/api-reference/endpoint/image/styles): List available image generation styles
+
+### Audio
+- [Text-to-Speech](https://docs.venice.ai/api-reference/endpoint/audio/speech): Convert text to audio with 50+ voices
+- [Speech-to-Text](https://docs.venice.ai/api-reference/endpoint/audio/transcriptions): Transcribe audio to text with optional word-level timestamps
+- [Music Generation (Queue)](https://docs.venice.ai/api-reference/endpoint/audio/queue): Queue music/sound effects generation
+- [Music Generation (Retrieve)](https://docs.venice.ai/api-reference/endpoint/audio/retrieve): Retrieve generated audio by ID
+- [Music Generation (Quote)](https://docs.venice.ai/api-reference/endpoint/audio/quote): Get price quote for audio generation
+- [Music Generation (Complete)](https://docs.venice.ai/api-reference/endpoint/audio/complete): Release stored media after downloading generated audio
+- [Voice Changer (Quote)](https://docs.venice.ai/api-reference/endpoint/audio/voice-changer/quote): Get a price quote for converting a source recording
+- [Voice Changer (Queue)](https://docs.venice.ai/api-reference/endpoint/audio/voice-changer/queue): Queue a speech-to-speech conversion (charged at queue time; do not retry)
+- [Voice Changer (Retrieve)](https://docs.venice.ai/api-reference/endpoint/audio/voice-changer/retrieve): Poll conversion status and download converted audio
+- [Voice Changer (Complete)](https://docs.venice.ai/api-reference/endpoint/audio/voice-changer/complete): Release stored media after downloading converted audio
+
+### Video
+- [Video Generation (Queue)](https://docs.venice.ai/api-reference/endpoint/video/queue): Queue video generation (text-to-video or image-to-video)
+- [Video Generation (Retrieve)](https://docs.venice.ai/api-reference/endpoint/video/retrieve): Retrieve generated video by ID
+- [Video Generation (Quote)](https://docs.venice.ai/api-reference/endpoint/video/quote): Get price quote for video generation
+- [Video Generation (Complete)](https://docs.venice.ai/api-reference/endpoint/video/complete): Release stored media after downloading a generated video
+
+### Tools
+- [Text Parser](https://docs.venice.ai/api-reference/endpoint/augment/text-parser): Extract text from PDF, DOCX, XLSX, and plain text files. Runs in-memory on Venice infrastructure with zero data retention ($0.01/request)
+- [Web Scrape](https://docs.venice.ai/api-reference/endpoint/augment/scrape): Scrape a web page and return its content as markdown ($0.01/request)
+- [Web Search](https://docs.venice.ai/api-reference/endpoint/augment/search): Search the web with privacy-preserving providers — Brave (ZDR, zero data retention), Google (proxied through Venice so your identity is not associated with the search), or Exa (ZDR) ($0.01/request)
+- [Crypto Networks](https://docs.venice.ai/api-reference/endpoint/crypto/networks): List all supported blockchain networks (public endpoint, no auth required)
+- [Crypto RPC](https://docs.venice.ai/api-reference/endpoint/crypto/rpc): **Venice provides blockchain RPC access** — send JSON-RPC requests to Ethereum, Base, Arbitrum, Optimism, Polygon, Linea, Avalanche, BSC, Blast, zkSync Era, Starknet, Solana, and Robinhood Chain (mainnet + testnets). One API key, unified billing in Venice credits. Supports batch requests (up to 100), idempotent retries, and x402 wallet auth. No separate RPC provider signup needed
+- [Crypto RPC Postman Collection](https://www.postman.com/veniceai/workspace/venice-ai-workspace/folder/38652128-2cf5a817-41cd-438b-ad37-5d07c3f13005?action=share&creator=48156591&active-environment=38652128-ef110f4e-d3e1-43b5-8029-4d6877e62041): 27 ready-to-run examples for crypto RPC calls
+
+### Embeddings
+- [Embeddings](https://docs.venice.ai/api-reference/endpoint/embeddings/generate): Generate vector embeddings for semantic search
+
+### Decisions (Beta)
+- [Create Decisions](https://docs.venice.ai/api-reference/endpoint/decisions/create): `POST /decisions` evaluates a `state` against typed `questions` with the `jev-latest` model and returns structured answers instead of generated text. Question types: `noul` (yes/no probability), `choice` (one option plus a probability distribution), and `score` (probability-weighted position on an ordered rubric). `questions` must contain at least one entry. Optional `images` (up to 4 PNG/JPEG) work on Jev and Clef; Jev also accepts an `assets` map of named `{data_base64, format}` images referenced from `state` or instructions (400 on every other decision model). Beta: schemas and behavior may change
+- [System One Compatibility](https://docs.venice.ai/api-reference/endpoint/decisions/systemone): `POST /systemone` is an alias of `POST /decisions` for drop-in compatibility with TypeSafe SDKs (beta)
+
+### Models
+- [List Models](https://docs.venice.ai/api-reference/endpoint/models/list): Get available models with capabilities and pricing
+- [Model Traits](https://docs.venice.ai/api-reference/endpoint/models/traits): Map trait names to current model IDs per `?type=` (e.g., `default`, `default_code`, `most_uncensored` for text; `fastest`, `highest_quality` for images)
+- [Compatibility Mapping](https://docs.venice.ai/api-reference/endpoint/models/compatibility_mapping): Map OpenAI model names to Venice equivalents
+
+### Characters
+- [List Characters](https://docs.venice.ai/api-reference/endpoint/characters/list): List available AI character personas
+- [Get Character](https://docs.venice.ai/api-reference/endpoint/characters/get): Get details for a specific character
+- [Character Reviews](https://docs.venice.ai/api-reference/endpoint/characters/reviews): Get reviews for a character
+
+### API Keys
+- [List API Keys](https://docs.venice.ai/api-reference/endpoint/api_keys/list): List your API keys
+- [Get API Key](https://docs.venice.ai/api-reference/endpoint/api_keys/get): Get details for a specific API key
+- [Create API Key](https://docs.venice.ai/api-reference/endpoint/api_keys/create): Create a new API key
+- [Update API Key](https://docs.venice.ai/api-reference/endpoint/api_keys/update): Update an existing API key
+- [Delete API Key](https://docs.venice.ai/api-reference/endpoint/api_keys/delete): Delete an API key
+- [Generate Web3 Key](https://docs.venice.ai/api-reference/endpoint/api_keys/generate_web3_key/post): Generate API key via Web3 wallet signature
+- [Rate Limits](https://docs.venice.ai/api-reference/endpoint/api_keys/rate_limits): Get rate limit configuration for an API key
+- [Rate Limit Logs](https://docs.venice.ai/api-reference/endpoint/api_keys/rate_limit_logs): Get rate limit event logs
+
+### Billing
+- [Balance](https://docs.venice.ai/api-reference/endpoint/billing/balance): Get current account balance
+- [Usage History](https://docs.venice.ai/api-reference/endpoint/billing/usage-history): Get per-request usage history (keyset-paginated)
+- [Usage (removed)](https://docs.venice.ai/api-reference/endpoint/billing/usage): `GET /billing/usage` returns `410`; use Usage History instead
+- [Usage Analytics](https://docs.venice.ai/api-reference/endpoint/billing/usage-analytics): Get detailed usage analytics
+
+### x402 Wallet Authentication
+- [x402 Balance](https://docs.venice.ai/api-reference/endpoint/x402/balance): Get wallet credit balance
+- [x402 Top-Up](https://docs.venice.ai/api-reference/endpoint/x402/top-up): Add USDC credits from a Base or Solana wallet
+- [x402 Transactions](https://docs.venice.ai/api-reference/endpoint/x402/transactions): Get wallet transaction history
+
+### Reference
+- [Rate Limiting](https://docs.venice.ai/api-reference/rate-limiting): Rate limits and best practices
+- [Error Codes](https://docs.venice.ai/api-reference/error-codes): API error reference
+
+## Models
+
+- [Model Overview](https://docs.venice.ai/models/overview): Browse all available models
+- [Text Models](https://docs.venice.ai/models/text): LLMs including venice-uncensored-1-2, GLM-5, Qwen, Mistral, Llama, Grok, DeepSeek, Kimi
+- [Image Models](https://docs.venice.ai/models/image): Diffusion models for image generation (Flux, Stable Diffusion)
+- [Text-to-Speech Models](https://docs.venice.ai/models/text-to-speech): TTS models with multilingual voice support (Kokoro, Qwen 3 TTS)
+- [Speech-to-Text Models](https://docs.venice.ai/models/speech-to-text): Audio transcription models (Whisper, Parakeet)
+- [Music Models](https://docs.venice.ai/models/music): Music and sound effects generation with lyrics support
+- [Video Models](https://docs.venice.ai/models/video): Text-to-video and image-to-video models
+- [Embedding Models](https://docs.venice.ai/models/embeddings): Vector embedding models
+- [Model Catalog Methodology](https://docs.venice.ai/models/methodology): How the catalog groups families and variants, normalizes prices across modalities, labels privacy tiers, and picks reference renders
+- [Model Catalog JSON](https://docs.venice.ai/data/model-catalog.json): Machine-readable catalog rebuilt hourly from `GET /models`; an object with `version`, `generatedAt`, `counts`, `providers` (keyed by slug), `families` (array), `models` (keyed by model ID), `benchmarks` and `mediaSuite`
+- [Model Performance JSON](https://docs.venice.ai/data/model-performance.json): Each text model's time to first token, output speed and uptime over the last 24 hours, refreshed hourly; an object with `version`, `source`, `generatedAt`, `window` and `models` (keyed by model ID)
+- [Model Benchmarks JSON](https://docs.venice.ai/data/model-benchmarks.json): Venice's own benchmark scores for text models, run through the Venice API, one run per reasoning setting with its accuracy, 95% confidence interval and date; an object with `version`, `source`, `generatedAt`, `benchmarks` and `results` (keyed by model ID, then benchmark ID)
+- [Live Model Metrics JSON](https://metrics.venice.ai/v1/index.json): Each text model's uptime, time to first token (p50 to p99) and output speed over the last hour, 4 hours and 24 hours, straight from Venice, refreshed every 5 minutes and readable without auth; read it at call time to pick a model by speed and health. Each model's `detail_path`, such as `models/kimi-k3.json`, adds every quarter hour's uptime status, where `insufficient_data` and `no_data` mean no data, not healthy
+
+## Guides
+
+### Text & Chat
+- [Typed Decisions with Jev (Beta)](https://docs.venice.ai/guides/features/decisions): Classify, route, and score application state with `POST /decisions` and `jev-latest`, and act on the returned probabilities and confidence. Use it for bounded judgments instead of prompting a chat model for JSON
+- [Structured Responses](https://docs.venice.ai/guides/features/structured-responses): Get JSON responses with guaranteed schemas using `response_format`
+- [Reasoning Models](https://docs.venice.ai/guides/features/reasoning-models): Use models with step-by-step reasoning (supports `reasoning_effort` parameter)
+- [Function Calling](https://docs.venice.ai/guides/features/function-calling): Let Venice chat models call your tools with OpenAI-compatible function calling
+- [Building a Tool-Using Agent with Function Calling](https://docs.venice.ai/guides/features/tool-using-agent): Run the full tool-calling loop against a database the model has never seen, including parallel calls, errors it recovers from, and guards it cannot talk past
+- [Characters](https://docs.venice.ai/guides/features/characters): Discover public Venice characters and chat with their personas via chat completions
+- [Vision](https://docs.venice.ai/guides/features/vision): Analyze images with Venice vision models using multimodal content in chat completions
+- [File Inputs](https://docs.venice.ai/guides/features/file-inputs): Attach PDF, Office, text, data, and source-code files directly to chat completions — Venice extracts them to text before inference
+- [Prompt Caching](https://docs.venice.ai/guides/features/prompt-caching): Reduce latency and costs with prompt caching
+- [TEE & E2EE Models](https://docs.venice.ai/guides/features/tee-e2ee-models): Privacy-enhanced AI with Trusted Execution Environments (TEE) and End-to-End Encryption (E2EE); verify with `GET /tee/attestation` and `GET /tee/signature`
+
+### Image
+- [Image Generation Guide](https://docs.venice.ai/guides/media/image-generation): Best practices for image generation
+- [Prompt Enhancement](https://docs.venice.ai/guides/media/prompt-enhancement): Rewrite image prompts automatically with Venice's enhance_prompt parameter
+- [Image Editing Guide](https://docs.venice.ai/guides/media/image-editing): Image editing and inpainting techniques
+- [Transparent Background Images](https://docs.venice.ai/guides/media/transparent-backgrounds): Generate and edit PNG/WebP images with a real alpha channel via transparent_background
+- [Image Upscaling](https://docs.venice.ai/guides/media/image-upscaling): Enhance and upscale images with Venice's synchronous /image/upscale endpoint
+
+### Video
+- [Video Generation Guide](https://docs.venice.ai/guides/media/video-generation): Video generation best practices
+- [Seedance 2.0 & 2.5](https://docs.venice.ai/guides/media/seedance-2-0): Generate, edit, extend, and stitch videos with Seedance 2.0 and 2.5 on Venice
+- [Wan 3.0](https://docs.venice.ai/guides/media/wan-3-0): Generate up to 30 seconds of video with sound from text, a first and last frame, or reference images, clips, and voices, and edit or extend clips, with Wan 3.0 on Venice
+- [Seedance Face-Media Consent](https://docs.venice.ai/guides/media/seedance-face-consent): Submit face-bearing media to Seedance 2.0 with the two-call attestation flow
+- [Reference to Video](https://docs.venice.ai/guides/media/reference-to-video): Lock in characters, objects, and scenes across AI video generations using reference images on Kling O3 and Grok Imagine R2V
+- [Video Upscaling](https://docs.venice.ai/guides/media/video-upscaling): Enhance existing videos to higher resolution (2x/4x) or quality using the Topaz Video Upscale model
+
+### Audio
+- [Text-to-Speech](https://docs.venice.ai/guides/media/text-to-speech): Generate spoken audio from text with Venice text-to-speech models and /audio/speech
+- [Narrating Articles with Text-to-Speech](https://docs.venice.ai/guides/media/article-narration): Chunk long text past the 4096-character cap, synthesize it, and join the pieces into one narrated audio file
+- [Speech-to-Text](https://docs.venice.ai/guides/media/speech-to-text): Transcribe audio to text with Venice speech-to-text models and /audio/transcriptions
+- [Meeting Notes with Speech to Text](https://docs.venice.ai/guides/media/meeting-notes): Transcribe a recording with segment timings, extract decisions and owners against a schema, and work around the absence of speaker labels
+- [Voice Cloning](https://docs.venice.ai/guides/media/voice-cloning): Clone a voice from a short reference sample with Chatterbox HD via `POST /audio/voices`, then generate speech with Venice text-to-speech
+- [Voice Changer](https://docs.venice.ai/guides/media/voice-changer): Convert a source recording into another voice with `/audio/voice-changer/*` — not TTS, not voice cloning, and not `/audio/queue`
+- [Music & Sound Effects](https://docs.venice.ai/guides/media/music-and-sound-effects): Generate music and sound effects with Venice's asynchronous audio API
+
+### Search & RAG
+- [Embeddings](https://docs.venice.ai/guides/features/embeddings): Generate vector embeddings for semantic search, retrieval-augmented generation, clustering, and recommendations
+- [Document Processing](https://docs.venice.ai/guides/tools/document-processing): Extract text and token counts from documents for prompts, embeddings, and retrieval pipelines
+- [Web Search and Scraping](https://docs.venice.ai/guides/tools/web-retrieval): Search and scrape the web for fresh context, citations, and retrieval workflows
+- [Cited Answers with Web Search](https://docs.venice.ai/guides/tools/cited-web-answers): Chain web search, source selection, scraping, and chat completions into answers where every claim resolves to a source URL
+- [Extracting Structured Data from Documents](https://docs.venice.ai/guides/tools/document-extraction): Parse a PDF with text-parser, pin the fields to a JSON schema, and fall back to a vision model when the file is a scan with no extractable text
+
+### Agents & Integrations
+- [AI Agents](https://docs.venice.ai/guides/integrations/ai-agents): Choose an agent app, coding tool, Venice agent tool, SDK, or framework
+- [Autonomous Agent API Key Creation](https://docs.venice.ai/guides/integrations/generating-api-key-agent): Let agents programmatically mint their own Venice API key by staking VVV on Base — no human interaction required
+- [OpenClaw](https://docs.venice.ai/guides/integrations/openclaw-bot): Self-hosted AI gateway connecting Venice to WhatsApp, Telegram, Discord, iMessage, and Slack
+- [Hermes Agent](https://docs.venice.ai/guides/integrations/hermes-agent): Self-improving AI agent by Nous Research with persistent memory, skills, and 15+ messaging platforms, powered by Venice as a custom provider
+- [NanoClaw](https://docs.venice.ai/guides/integrations/nanoclaw-venice): Lightweight self-hosted personal AI assistant for WhatsApp and Telegram powered by Venice
+- [Crypto RPC for Agents](https://docs.venice.ai/guides/integrations/crypto-rpc-agents): Give AI agents inference and on-chain access through a single Venice credential. Covers JSON-RPC across 13 chain families, x402 wallet auth, autonomous VVV staking, and DIEM-funded credits
+- [x402 Wallet API](https://docs.venice.ai/guides/integrations/x402-venice-api): Use Venice API with Base or Solana wallet authentication (no API key required)
+- [Jan AI](https://docs.venice.ai/guides/integrations/jan-ai): Configure Jan AI to use Venice models as a remote provider for private chat
+- [Brave Leo](https://docs.venice.ai/guides/integrations/brave-leo): Connect Brave Leo to Venice for private, browser-native AI chat and page summaries
+- [Exa Search](https://docs.venice.ai/guides/integrations/exa-search): Run Exa web searches through Venice's search API with zero data retention and no Exa account, give Venice models Exa search as a tool, or call Exa's API directly for advanced controls
+
+### Coding Tools
+- [Claude Code](https://docs.venice.ai/guides/integrations/claude-code): Use Venice with Claude Code CLI
+- [Cursor IDE](https://docs.venice.ai/guides/integrations/cursor): Use Venice with Cursor IDE
+- [Cline](https://docs.venice.ai/guides/integrations/cline): Configure the Cline coding assistant in VS Code to use private Venice models
+- [Kilo Code](https://docs.venice.ai/guides/integrations/kilo-code): Configure Kilo Code's native Venice provider in VS Code or the CLI for agentic coding
+- [OpenCode](https://docs.venice.ai/guides/integrations/opencode): Wire OpenCode to Venice so your coding agent runs on private models with one config file
+- [Codex CLI](https://docs.venice.ai/guides/integrations/codex-cli): Use Venice with OpenAI Codex CLI
+- [Aider](https://docs.venice.ai/guides/integrations/aider): Configure Aider for terminal pair-programming with private Venice chat models
+- [Xcode](https://docs.venice.ai/guides/integrations/xcode): Add Venice as a chat provider in Xcode's Intelligence settings to use private Venice models in the coding assistant
+
+### Agent Tooling
+- [Venice CLI](https://docs.venice.ai/guides/integrations/venice-cli): Official Venice command-line tool for chat, search, images, speech, and video
+- [Venice MCP Server](https://docs.venice.ai/guides/integrations/venice-mcp): Official Model Context Protocol server exposing the Venice API plus billing, API-key, and TEE tooling as 45 tools for Claude Desktop, Cursor, LM Studio, and any MCP host
+- [Venice Skills](https://docs.venice.ai/guides/integrations/venice-skills): Official Agent Skills that load Venice API knowledge into Claude Code, Cursor, Codex, OpenCode, Hermes, and Cline
+- [Venice Video Harness](https://docs.venice.ai/guides/integrations/venice-video-harness): Agent-first toolkit for consistency-first AI video creation across 50+ Venice video, image, audio, and music models
+
+### SDKs & Frameworks
+- [LangChain](https://docs.venice.ai/guides/integrations/langchain): Use Venice with LangChain
+- [LlamaIndex](https://docs.venice.ai/guides/integrations/llamaindex): Build RAG pipelines, agents, and query engines with Venice models via LlamaIndex's OpenAILike client
+- [Vercel AI SDK](https://docs.venice.ai/guides/integrations/vercel-ai-sdk): Use Venice with Vercel AI SDK
+- [Mastra](https://docs.venice.ai/guides/integrations/mastra): Build TypeScript agents and workflows with Mastra using Venice as the provider
+- [CrewAI](https://docs.venice.ai/guides/integrations/crewai): Use Venice with CrewAI
+- [PydanticAI](https://docs.venice.ai/guides/integrations/pydanticai): Build typed Python agents with PydanticAI using Venice chat models
+- [LiveKit Agents](https://docs.venice.ai/guides/integrations/livekit-agents): Build realtime voice agents with LiveKit using Venice STT, LLM, and TTS
+- [Rig](https://docs.venice.ai/guides/integrations/rig): Build typed Rust agents with Rig's native Venice provider for tools and streaming
+
+## Learn
+
+- [Learn](https://docs.venice.ai/learn): Complete, runnable projects built on the Venice API, from short walkthroughs to full repositories
+- [Building a Private RAG Bot](https://docs.venice.ai/learn/private-rag-bot): Modern private RAG with Venice embeddings, Qdrant vector search, FastEmbed re-ranking, and Venice chat completions
+- [Building a Private Research Agent](https://docs.venice.ai/learn/private-research-agent): Python research agent that plans searches, reads sources with Venice's scrape API, extracts evidence, and writes cited Markdown reports
+- [Building a Codebase Security Reviewer](https://docs.venice.ai/learn/security-code-reviewer): Python security agent that finds vulnerabilities and chains them into exploit paths using Venice, an AST repo map, and Pydantic guardrails
+- [Building a Rust LLM Gateway](https://docs.venice.ai/learn/rust-llm-gateway): OpenAI-compatible Rust gateway with Axum, Postgres-backed API keys, fixed-window rate limits, streaming responses, and OpenTelemetry
+- [Debugging Coding Agents with a Local Proxy](https://docs.venice.ai/learn/local-debug-proxy): Run a zero-dependency Node.js proxy between a coding agent and Venice to log every request, response, streamed chunk, token count, and rate-limit header
+- [Building an Audio Research Notebook](https://docs.venice.ai/learn/audio-research-notebook): NotebookLM-style notebook that ingests URLs and documents with Venice scrape and text parser, answers questions with citations over embeddings, and renders a two-host audio overview with text-to-speech
+- [Giving an Agent a Wallet and a Budget](https://docs.venice.ai/learn/wallet-budget-agent): Pay for Venice inference from a USDC wallet with no API key using x402, signing in with EIP-4361, topping up on Base or Solana, and capping agent spend against the per request charge ledger
+- [Building a Voice Agent](https://docs.venice.ai/learn/voice-agent): Terminal voice agent in Python built from Venice speech-to-text, streamed chat completions, and streamed PCM text-to-speech, with sentence-level TTS handoff and cross-platform record and playback via PortAudio
+- [Building a Terminal Agent with Apify](https://docs.venice.ai/learn/apify-terminal-agent): Python CLI agent that resolves a Venice function-calling model from /models/traits, loads Apify Actor and documentation tools over MCP, streams answers, and gates paid Actor runs behind confirmation
+- [Benchmarking Web Search Providers](https://docs.venice.ai/learn/search-provider-benchmark): Brave, Google, and Exa compared on Venice's web search API with 162 questions, scoring result relevance, answer accuracy, latency, and token cost, plus a TypeScript harness to rerun the benchmark on your own questions
+
+## Key Features
+
+### Venice-Specific Parameters
+The `venice_parameters` object in chat completions supports:
+- `enable_web_search`: Enable real-time web search (`auto`, `on`, `off`)
+- `web_search_provider`: Choose the web search provider (`exa` or `brave`, default `exa`)
+- `enable_web_scraping`: Scrape URLs in user messages via Firecrawl
+- `enable_web_citations`: Request inline citations in responses
+- `enable_x_search`: Enable xAI native search (web + X/Twitter) for supported models
+- `character_slug`: Use a Venice AI character persona
+- `include_venice_system_prompt`: Include/exclude Venice's default system prompt
+- `strip_thinking_response`: Remove `<think>` blocks from reasoning model responses
+- `disable_thinking`: Disable thinking entirely on reasoning models
+- `enable_e2ee`: Enable/disable E2EE on E2EE-capable models
+
+### Multimodal Support
+Chat completions support multiple input types on compatible models:
+- **Text**: Standard text messages
+- **Images**: Via `image_url` content type (URL or base64)
+- **Audio**: Via `input_audio` content type (base64-encoded)
+- **Video**: Via `video_url` content type (URL, YouTube links, or base64)
+
+### Authentication Options
+- **API Key**: Standard Bearer token authentication
+- **x402 Wallet**: USDC credits via a Base or Solana wallet (no account required, pay-as-you-go)
+
+## Optional
+
+- [Pricing (pricing.md)](https://docs.venice.ai/pricing.md): Every model's price per token or per unit, fees for web search and tools, and how API usage is billed
+- [VVV & DIEM](https://docs.venice.ai/overview/vvv-diem): Stake DIEM for $1/day Venice credit; mint DIEM from staked VVV on Base
+- [Privacy Architecture](https://docs.venice.ai/overview/privacy): Zero data retention, TEE/E2EE encrypted models, and privacy guarantees
+- [Deprecations](https://docs.venice.ai/overview/deprecations): Model deprecation notices
+- [Changelog (changelog.md)](https://docs.venice.ai/changelog.md): Each month's API changes, and every model added, deprecated, removed or repriced; RSS at https://docs.venice.ai/changelog/rss.xml
+- [Beta Models](https://docs.venice.ai/overview/beta-models): Experimental models in beta
+- [OpenAPI Spec](https://docs.venice.ai/swagger.yaml): Full OpenAPI/Swagger specification
+- [Agent Guide (agents.md)](https://docs.venice.ai/agents.md): Token-optimized guide for AI agents using the Venice API
+- [Claude Guide (claude.md)](https://docs.venice.ai/claude.md): Claude / Claude Code-specific notes for building against Venice
+- [Agent Skill (skill.md)](https://docs.venice.ai/skill.md): Hosted Agent Skill for the Venice API (install the full set from [veniceai/skills](https://github.com/veniceai/skills) with `npx -y --ignore-scripts skills@1.7.6 add veniceai/skills`)
+- [Full Docs Dump (llms-full.txt)](https://docs.venice.ai/llms-full.txt): Entire documentation in a single file for LLM ingestion
+
+<!-- GENERATED:MODEL-PAGES:START by scripts/build-model-catalog.js. Edit the generator, not this block. -->
+## Model pages
+
+One page per model family, with pricing, specs, variants and a request example.
+
+- [Abliterated Large Flash API](https://docs.venice.ai/models/abliterated-large-flash)
+- [Abliterated Large V2 API](https://docs.venice.ai/models/abliterated-large-v2)
+- [ACE-Step 1.5 API](https://docs.venice.ai/models/ace-step-1-5)
+- [Aion 3.0 API](https://docs.venice.ai/models/aion-3-0)
+- [Aion 3.0 Mini API](https://docs.venice.ai/models/aion-3-0-mini)
+- [Aion 3.5 API](https://docs.venice.ai/models/aion-3-5)
+- [Aion 3.5 Mini API](https://docs.venice.ai/models/aion-3-5-mini)
+- [Amazon Ergo 1.0 API](https://docs.venice.ai/models/amazon-ergo-1-0)
+- [Anime API](https://docs.venice.ai/models/anime)
+- [BGE-EN-ICL API](https://docs.venice.ai/models/bge-en-icl)
+- [BGE-M3 API](https://docs.venice.ai/models/bge-m3)
+- [Chatterbox HD (Resemble AI) API](https://docs.venice.ai/models/chatterbox-hd)
+- [Chroma API](https://docs.venice.ai/models/chroma)
+- [Claude Fable 5 API](https://docs.venice.ai/models/claude-fable-5)
+- [Claude Fable 5.1 API](https://docs.venice.ai/models/claude-fable-5-1)
+- [Claude Fable 5.2 API](https://docs.venice.ai/models/claude-fable-5-2)
+- [Claude Haiku 5.5 API](https://docs.venice.ai/models/claude-haiku-5-5)
+- [Claude Opus 4.5 API](https://docs.venice.ai/models/claude-opus-4-5)
+- [Claude Opus 4.6 API](https://docs.venice.ai/models/claude-opus-4-6)
+- [Claude Opus 4.7 API](https://docs.venice.ai/models/claude-opus-4-7)
+- [Claude Opus 4.8 API](https://docs.venice.ai/models/claude-opus-4-8)
+- [Claude Opus 5 API](https://docs.venice.ai/models/claude-opus-5)
+- [Claude Opus 5.5 API](https://docs.venice.ai/models/claude-opus-5-5)
+- [Claude Sonnet 4.6 API](https://docs.venice.ai/models/claude-sonnet-4-6)
+- [Claude Sonnet 5 API](https://docs.venice.ai/models/claude-sonnet-5)
+- [Claude Sonnet 5.5 API](https://docs.venice.ai/models/claude-sonnet-5-5)
+- [Clef (System One) API](https://docs.venice.ai/models/clef)
+- [DeepSeek V3.2 API](https://docs.venice.ai/models/deepseek-v3-2)
+- [DeepSeek V4 Flash 0423 API](https://docs.venice.ai/models/deepseek-v4-flash-0423)
+- [DeepSeek V4 Flash 0731 API](https://docs.venice.ai/models/deepseek-v4-flash-0731)
+- [DeepSeek V4 Pro API](https://docs.venice.ai/models/deepseek-v4-pro)
+- [DeepSeek V4 Pro 0813 API](https://docs.venice.ai/models/deepseek-v4-pro-0813)
+- [DeepSeek V4.1 Flash API](https://docs.venice.ai/models/deepseek-v4-1-flash)
+- [DeepSeek v4.1 Flash (1017) API](https://docs.venice.ai/models/deepseek-v4-1-flash-1017)
+- [DeepSeek v4.1 Flash (1017) E2EE API](https://docs.venice.ai/models/deepseek-v4-1-flash-1017-e2ee)
+- [DeepSeek V4.1 Flash 1017 Abliterated E2EE API](https://docs.venice.ai/models/deepseek-v4-1-flash-1017-abliterated)
+- [DeepSeek V4.1 Flash 1017 Ultrafast API](https://docs.venice.ai/models/deepseek-v4-1-flash-1017-ultrafast)
+- [DeepSeek V4.1 Flash 1017 Uncensored API](https://docs.venice.ai/models/deepseek-v4-1-flash-1017-uncensored)
+- [DeepSeek V4.1 Flash Uncensored API](https://docs.venice.ai/models/deepseek-v4-1-flash-uncensored)
+- [Depth Anything Video API](https://docs.venice.ai/models/depth-anything-video)
+- [ElevenLabs Multilingual v2 API](https://docs.venice.ai/models/elevenlabs-multilingual-v2)
+- [ElevenLabs Music API](https://docs.venice.ai/models/elevenlabs-music)
+- [ElevenLabs Music v2 API](https://docs.venice.ai/models/elevenlabs-music-v2)
+- [ElevenLabs Music v2.5 API](https://docs.venice.ai/models/elevenlabs-music-v2-5)
+- [ElevenLabs Scribe V2 API](https://docs.venice.ai/models/elevenlabs-scribe-v2)
+- [ElevenLabs Sound Effects API](https://docs.venice.ai/models/elevenlabs-sound-effects)
+- [ElevenLabs TTS v3 API](https://docs.venice.ai/models/elevenlabs-tts-v3)
+- [ElevenLabs TTS v4 API](https://docs.venice.ai/models/elevenlabs-tts-v4)
+- [ElevenLabs TTS v4 Turbo API](https://docs.venice.ai/models/elevenlabs-tts-v4-turbo)
+- [ElevenLabs Turbo v2.5 API](https://docs.venice.ai/models/elevenlabs-turbo-v2-5)
+- [ElevenLabs Voice Changer API](https://docs.venice.ai/models/elevenlabs-voice-changer)
+- [FireRed API](https://docs.venice.ai/models/firered)
+- [Flux 2 Max API](https://docs.venice.ai/models/flux-2-max)
+- [Flux 2 Pro API](https://docs.venice.ai/models/flux-2-pro)
+- [Flux 3 API](https://docs.venice.ai/models/flux-3-image)
+- [Flux 3 API](https://docs.venice.ai/models/flux-3-video)
+- [Flux 3 Extend API](https://docs.venice.ai/models/flux-3-extend)
+- [Flux 3 Max API](https://docs.venice.ai/models/flux-3-max)
+- [Flux 3.1 API](https://docs.venice.ai/models/flux-3-1-image)
+- [Flux 3.1 API](https://docs.venice.ai/models/flux-3-1-video)
+- [Flux 3.1 Fast API](https://docs.venice.ai/models/flux-3-1-fast-image)
+- [Flux 3.1 Fast API](https://docs.venice.ai/models/flux-3-1-fast-video)
+- [Gemini 3 Flash Preview API](https://docs.venice.ai/models/gemini-3-flash-preview)
+- [Gemini 3.1 Flash TTS API](https://docs.venice.ai/models/gemini-3-1-flash-tts)
+- [Gemini 3.1 Pro Preview API](https://docs.venice.ai/models/gemini-3-1-pro-preview)
+- [Gemini 3.5 Flash API](https://docs.venice.ai/models/gemini-3-5-flash)
+- [Gemini 3.5 Flash-Lite API](https://docs.venice.ai/models/gemini-3-5-flash-lite)
+- [Gemini 3.6 Flash API](https://docs.venice.ai/models/gemini-3-6-flash)
+- [Gemini 3.7 Flash API](https://docs.venice.ai/models/gemini-3-7-flash)
+- [Gemini 3.8 Flash API](https://docs.venice.ai/models/gemini-3-8-flash)
+- [Gemini 4 Argon API](https://docs.venice.ai/models/gemini-4-argon)
+- [Gemini 4 Carbon API](https://docs.venice.ai/models/gemini-4-carbon)
+- [Gemini 4 Hydrogen API](https://docs.venice.ai/models/gemini-4-hydrogen)
+- [Gemini 4 Neon API](https://docs.venice.ai/models/gemini-4-neon)
+- [Gemini Embedding 2 Preview API](https://docs.venice.ai/models/gemini-embedding-2-preview)
+- [Gemini Omni Flash API](https://docs.venice.ai/models/gemini-omni-flash)
+- [Gemini Omni Flash 1.1 API](https://docs.venice.ai/models/gemini-omni-flash-1-1)
+- [Gemma 4 26B A4B Uncensored E2EE API](https://docs.venice.ai/models/gemma-4-26b-a4b-uncensored)
+- [GLM 4.6 API](https://docs.venice.ai/models/glm-4-6)
+- [GLM 4.7 API](https://docs.venice.ai/models/glm-4-7)
+- [GLM 4.7 Flash Heretic API](https://docs.venice.ai/models/glm-4-7-flash-heretic)
+- [GLM 5 Turbo API](https://docs.venice.ai/models/glm-5-turbo)
+- [GLM 5.2 API](https://docs.venice.ai/models/glm-5-2)
+- [GLM 5.3 API](https://docs.venice.ai/models/glm-5-3)
+- [GLM 5.3 E2EE API](https://docs.venice.ai/models/glm-5-3-e2ee)
+- [GLM 5.3 Flash API](https://docs.venice.ai/models/glm-5-3-flash)
+- [GLM 5.3 Flash E2EE API](https://docs.venice.ai/models/glm-5-3-flash-e2ee)
+- [GLM 5.3 Flash Uncensored API](https://docs.venice.ai/models/glm-5-3-flash-uncensored)
+- [GLM 5V Turbo API](https://docs.venice.ai/models/glm-5v-turbo)
+- [Google Gemma 3 27B Instruct API](https://docs.venice.ai/models/google-gemma-3-27b-instruct)
+- [Google Gemma 4 26B A4B Instruct API](https://docs.venice.ai/models/google-gemma-4-26b-a4b-instruct)
+- [Google Gemma 4 31B Instruct API](https://docs.venice.ai/models/google-gemma-4-31b-instruct)
+- [GPT Image 1.5 API](https://docs.venice.ai/models/gpt-image-1-5)
+- [GPT Image 2 API](https://docs.venice.ai/models/gpt-image-2)
+- [GPT Image 2.5 Flare API](https://docs.venice.ai/models/gpt-image-2-5-flare)
+- [GPT Image 2.5 Sunburst API](https://docs.venice.ai/models/gpt-image-2-5-sunburst)
+- [GPT Image 2.6 Flare API](https://docs.venice.ai/models/gpt-image-2-6-flare)
+- [GPT Image 2.6 Sunburst API](https://docs.venice.ai/models/gpt-image-2-6-sunburst)
+- [GPT-4o API](https://docs.venice.ai/models/gpt-4o)
+- [GPT-4o Mini API](https://docs.venice.ai/models/gpt-4o-mini)
+- [GPT-5.2 API](https://docs.venice.ai/models/gpt-5-2)
+- [GPT-5.3 Codex API](https://docs.venice.ai/models/gpt-5-3-codex)
+- [GPT-5.4 API](https://docs.venice.ai/models/gpt-5-4)
+- [GPT-5.4 Mini API](https://docs.venice.ai/models/gpt-5-4-mini)
+- [GPT-5.4 Pro API](https://docs.venice.ai/models/gpt-5-4-pro)
+- [GPT-5.5 API](https://docs.venice.ai/models/gpt-5-5)
+- [GPT-5.5 Pro API](https://docs.venice.ai/models/gpt-5-5-pro)
+- [GPT-5.6 Luna API](https://docs.venice.ai/models/gpt-5-6-luna)
+- [GPT-5.6 Luna Pro API](https://docs.venice.ai/models/gpt-5-6-luna-pro)
+- [GPT-5.6 Sol API](https://docs.venice.ai/models/gpt-5-6-sol)
+- [GPT-5.6 Sol Pro API](https://docs.venice.ai/models/gpt-5-6-sol-pro)
+- [GPT-5.6 Terra API](https://docs.venice.ai/models/gpt-5-6-terra)
+- [GPT-5.6 Terra Pro API](https://docs.venice.ai/models/gpt-5-6-terra-pro)
+- [GPT-6 Astra API](https://docs.venice.ai/models/gpt-6-astra)
+- [GPT-6 Astra Pro API](https://docs.venice.ai/models/gpt-6-astra-pro)
+- [GPT-6 Luna API](https://docs.venice.ai/models/gpt-6-luna)
+- [GPT-6 Sol API](https://docs.venice.ai/models/gpt-6-sol)
+- [GPT-6.1 Sol API](https://docs.venice.ai/models/gpt-6-1-sol)
+- [GPT-6.1 Sol Ultrafast API](https://docs.venice.ai/models/gpt-6-1-sol-ultrafast)
+- [GPT-6.1 Terra API](https://docs.venice.ai/models/gpt-6-1-terra)
+- [GPT-6.2 Astra API](https://docs.venice.ai/models/gpt-6-2-astra)
+- [GPT-6.2 Astra Pro API](https://docs.venice.ai/models/gpt-6-2-astra-pro)
+- [GPT-6.2 Sol API](https://docs.venice.ai/models/gpt-6-2-sol)
+- [GPT-6.2 Sol Pro API](https://docs.venice.ai/models/gpt-6-2-sol-pro)
+- [Gradium TTS API](https://docs.venice.ai/models/gradium-tts)
+- [Grok 4.20 API](https://docs.venice.ai/models/grok-4-20)
+- [Grok 4.20 Multi-Agent API](https://docs.venice.ai/models/grok-4-20-multi-agent)
+- [Grok 4.3 API](https://docs.venice.ai/models/grok-4-3)
+- [Grok 4.5 API](https://docs.venice.ai/models/grok-4-5)
+- [Grok 4.6 API](https://docs.venice.ai/models/grok-4-6)
+- [Grok 4.7 API](https://docs.venice.ai/models/grok-4-7)
+- [Grok Imagine API](https://docs.venice.ai/models/grok-imagine-image)
+- [Grok Imagine API](https://docs.venice.ai/models/grok-imagine-video)
+- [Grok Imagine 1.5 API](https://docs.venice.ai/models/grok-imagine-1-5)
+- [Grok Imagine 1.5 Lite API](https://docs.venice.ai/models/grok-imagine-1-5-lite)
+- [Grok Imagine 2.0 API](https://docs.venice.ai/models/grok-imagine-2-0)
+- [HappyHorse 1.0 API](https://docs.venice.ai/models/happyhorse-1-0)
+- [HappyHorse 1.1 API](https://docs.venice.ai/models/happyhorse-1-1)
+- [HappyWan API](https://docs.venice.ai/models/happywan)
+- [HappyWan Extend API](https://docs.venice.ai/models/happywan-extend)
+- [HappyWan Prime API](https://docs.venice.ai/models/happywan-prime)
+- [HappyWan Prime Extend API](https://docs.venice.ai/models/happywan-prime-extend)
+- [Hunyuan Image 3.0 API](https://docs.venice.ai/models/hunyuan-image-3-0)
+- [Hy4 API](https://docs.venice.ai/models/hy4)
+- [Ideogram V4 API](https://docs.venice.ai/models/ideogram-v4)
+- [Ideogram V4.5 API](https://docs.venice.ai/models/ideogram-v4-5)
+- [Ideogram V4.6 API](https://docs.venice.ai/models/ideogram-v4-6)
+- [Inkling 2 Mini API](https://docs.venice.ai/models/inkling-2-mini)
+- [Inworld TTS-1.5 Max API](https://docs.venice.ai/models/inworld-tts-1-5-max)
+- [Jev (System One) API](https://docs.venice.ai/models/jev)
+- [Kimi K2.6 API](https://docs.venice.ai/models/kimi-k2-6)
+- [Kimi K3 API](https://docs.venice.ai/models/kimi-k3)
+- [Kimi K3.1 Pro API](https://docs.venice.ai/models/kimi-k3-1-pro)
+- [Kimi K3.1 Pro E2EE API](https://docs.venice.ai/models/kimi-k3-1-pro-e2ee)
+- [Kimi K3.1 Pro Highspeed API](https://docs.venice.ai/models/kimi-k3-1-pro-highspeed)
+- [Kling 2.5 Turbo Pro API](https://docs.venice.ai/models/kling-2-5-turbo-pro)
+- [Kling 2.6 Pro API](https://docs.venice.ai/models/kling-2-6-pro)
+- [Kling 4.0 API](https://docs.venice.ai/models/kling-4-0)
+- [Kling 4.0 Flash API](https://docs.venice.ai/models/kling-4-0-flash)
+- [Kling Image 4.0 API](https://docs.venice.ai/models/kling-image-4-0)
+- [Kling O3 4K API](https://docs.venice.ai/models/kling-o3-4k)
+- [Kling O3 Pro API](https://docs.venice.ai/models/kling-o3-pro)
+- [Kling O3 Standard API](https://docs.venice.ai/models/kling-o3-standard)
+- [Kling V3 4K API](https://docs.venice.ai/models/kling-v3-4k)
+- [Kling V3 Pro API](https://docs.venice.ai/models/kling-v3-pro)
+- [Kling V3 Standard API](https://docs.venice.ai/models/kling-v3-standard)
+- [Kling V3 Turbo Pro API](https://docs.venice.ai/models/kling-v3-turbo-pro)
+- [Kling V3 Turbo Standard API](https://docs.venice.ai/models/kling-v3-turbo-standard)
+- [Kokoro Text to Speech API](https://docs.venice.ai/models/kokoro-text-to-speech)
+- [Krea 2 Turbo API](https://docs.venice.ai/models/krea-2-turbo)
+- [Krea 3 API](https://docs.venice.ai/models/krea-3)
+- [Krea v2 Large API](https://docs.venice.ai/models/krea-v2-large)
+- [Krea v2 Medium API](https://docs.venice.ai/models/krea-v2-medium)
+- [Llama 3.2 3B API](https://docs.venice.ai/models/llama-3-2-3b)
+- [Llama 3.3 70B API](https://docs.venice.ai/models/llama-3-3-70b)
+- [Longcat Distilled API](https://docs.venice.ai/models/longcat-distilled)
+- [Longcat Full Quality API](https://docs.venice.ai/models/longcat-full-quality)
+- [LTX Video 2.3 Fast API](https://docs.venice.ai/models/ltx-video-2-3-fast)
+- [LTX Video 2.3 Full Quality API](https://docs.venice.ai/models/ltx-video-2-3-full-quality)
+- [LTX Video 2.5 Fast API](https://docs.venice.ai/models/ltx-video-2-5-fast)
+- [LTX Video 2.5 Pro API](https://docs.venice.ai/models/ltx-video-2-5-pro)
+- [Luma Uni-1 API](https://docs.venice.ai/models/luma-uni-1)
+- [Luma Uni-1 Max API](https://docs.venice.ai/models/luma-uni-1-max)
+- [Lustify SDXL API](https://docs.venice.ai/models/lustify-sdxl)
+- [Lustify v7 API](https://docs.venice.ai/models/lustify-v7)
+- [Lustify v8 API](https://docs.venice.ai/models/lustify-v8)
+- [Lyria 3 Pro API](https://docs.venice.ai/models/lyria-3-pro)
+- [MAI Image 2.7 API](https://docs.venice.ai/models/mai-image-2-7)
+- [MAI Image 2.7 Flash API](https://docs.venice.ai/models/mai-image-2-7-flash)
+- [MiMo-V2.6-Flash API](https://docs.venice.ai/models/mimo-v2-6-flash)
+- [MiniMax H3 API](https://docs.venice.ai/models/minimax-h3)
+- [MiniMax H3 Chili API](https://docs.venice.ai/models/minimax-h3-chili)
+- [MiniMax H3 Enhanced API](https://docs.venice.ai/models/minimax-h3-enhanced)
+- [MiniMax H3 Hyper API](https://docs.venice.ai/models/minimax-h3-hyper)
+- [MiniMax H3 Image API](https://docs.venice.ai/models/minimax-h3-image)
+- [MiniMax H3 Max API](https://docs.venice.ai/models/minimax-h3-max)
+- [MiniMax H3 Max Recast API](https://docs.venice.ai/models/minimax-h3-max-recast)
+- [MiniMax H3 Max Turbo API](https://docs.venice.ai/models/minimax-h3-max-turbo)
+- [MiniMax M3 Preview API](https://docs.venice.ai/models/minimax-m3-preview)
+- [MiniMax M3.1 Flash API](https://docs.venice.ai/models/minimax-m3-1-flash)
+- [MiniMax M4 API](https://docs.venice.ai/models/minimax-m4)
+- [MiniMax Music 2.0 API](https://docs.venice.ai/models/minimax-music-2-0)
+- [MiniMax Music 2.5 API](https://docs.venice.ai/models/minimax-music-2-5)
+- [MiniMax Music 2.6 API](https://docs.venice.ai/models/minimax-music-2-6)
+- [MiniMax Speech-02 HD API](https://docs.venice.ai/models/minimax-speech-02-hd)
+- [Mistral Small 3.2 24B Instruct API](https://docs.venice.ai/models/mistral-small-3-2-24b-instruct)
+- [MMAudio V2 API](https://docs.venice.ai/models/mmaudio-v2)
+- [Multilingual E5 Large Instruct API](https://docs.venice.ai/models/multilingual-e5-large-instruct)
+- [Muse Image API](https://docs.venice.ai/models/muse-image)
+- [Muse Spark Open API](https://docs.venice.ai/models/muse-spark-open)
+- [Muse Wonder API](https://docs.venice.ai/models/muse-wonder)
+- [Nano Banana 2 API](https://docs.venice.ai/models/nano-banana-2)
+- [Nano Banana 2 Lite API](https://docs.venice.ai/models/nano-banana-2-lite)
+- [Nano Banana 2.1 API](https://docs.venice.ai/models/nano-banana-2-1)
+- [Nano Banana 3 API](https://docs.venice.ai/models/nano-banana-3)
+- [Nano Banana Pro API](https://docs.venice.ai/models/nano-banana-pro)
+- [Nemotron Embed VL 1B v2 API](https://docs.venice.ai/models/nemotron-embed-vl-1b-v2)
+- [NVIDIA Nemotron 3 Ultra API](https://docs.venice.ai/models/nvidia-nemotron-3-ultra)
+- [NVIDIA Nemotron 3.5 Lightning 30B API](https://docs.venice.ai/models/nvidia-nemotron-3-5-lightning-30b)
+- [NVIDIA Nemotron 3.5 Super VL 120B API](https://docs.venice.ai/models/nvidia-nemotron-3-5-super-vl-120b)
+- [OpenAI GPT OSS 120B API](https://docs.venice.ai/models/openai-gpt-oss-120b)
+- [Orpheus TTS API](https://docs.venice.ai/models/orpheus-tts)
+- [Ovi API](https://docs.venice.ai/models/ovi)
+- [Parakeet ASR API](https://docs.venice.ai/models/parakeet-asr)
+- [PixVerse C1 API](https://docs.venice.ai/models/pixverse-c1)
+- [PixVerse v5.6 API](https://docs.venice.ai/models/pixverse-v5-6)
+- [Qwen 2.5 7B E2EE API](https://docs.venice.ai/models/qwen-2-5-7b)
+- [Qwen 3 235B A22B Instruct 2507 API](https://docs.venice.ai/models/qwen-3-235b-a22b-instruct-2507)
+- [Qwen 3 Coder 480B Turbo API](https://docs.venice.ai/models/qwen-3-coder-480b-turbo)
+- [Qwen 3 Next 80b API](https://docs.venice.ai/models/qwen-3-next-80b)
+- [Qwen 3 TTS 0.6B API](https://docs.venice.ai/models/qwen-3-tts-0-6b)
+- [Qwen 3 TTS 1.7B API](https://docs.venice.ai/models/qwen-3-tts-1-7b)
+- [Qwen 3.5 35B A3B API](https://docs.venice.ai/models/qwen-3-5-35b-a3b)
+- [Qwen 3.5 397B API](https://docs.venice.ai/models/qwen-3-5-397b)
+- [Qwen 3.6 27B API](https://docs.venice.ai/models/qwen-3-6-27b)
+- [Qwen 3.6 35B A3B API](https://docs.venice.ai/models/qwen-3-6-35b-a3b)
+- [Qwen 3.6 35B A3B E2EE API](https://docs.venice.ai/models/qwen-3-6-35b-a3b-e2ee)
+- [Qwen 3.6 Plus Uncensored API](https://docs.venice.ai/models/qwen-3-6-plus-uncensored)
+- [Qwen 3.7 Max API](https://docs.venice.ai/models/qwen-3-7-max)
+- [Qwen 3.7 Plus API](https://docs.venice.ai/models/qwen-3-7-plus)
+- [Qwen 3.8 2.4T API](https://docs.venice.ai/models/qwen-3-8-2-4t)
+- [Qwen 3.8 27B API](https://docs.venice.ai/models/qwen-3-8-27b)
+- [Qwen 3.8 27B E2EE API](https://docs.venice.ai/models/qwen-3-8-27b-e2ee)
+- [Qwen 3.8 Flash API](https://docs.venice.ai/models/qwen-3-8-flash)
+- [Qwen 3.8 Max API](https://docs.venice.ai/models/qwen-3-8-max)
+- [Qwen 4 35B A3B API](https://docs.venice.ai/models/qwen-4-35b-a3b)
+- [Qwen 4 Max API](https://docs.venice.ai/models/qwen-4-max)
+- [Qwen Edit Uncensored API](https://docs.venice.ai/models/qwen-edit-uncensored)
+- [Qwen Image API](https://docs.venice.ai/models/qwen-image)
+- [Qwen Image 2 API](https://docs.venice.ai/models/qwen-image-2)
+- [Qwen Image 2 Pro API](https://docs.venice.ai/models/qwen-image-2-pro)
+- [Qwen Image 2.1 Pro API](https://docs.venice.ai/models/qwen-image-2-1-pro)
+- [Qwen Image 2.1 Turbo API](https://docs.venice.ai/models/qwen-image-2-1-turbo)
+- [Qwen Image 3 API](https://docs.venice.ai/models/qwen-image-3)
+- [Qwen Image 3 Pro API](https://docs.venice.ai/models/qwen-image-3-pro)
+- [Qwen3 Embedding 0.6B API](https://docs.venice.ai/models/qwen3-embedding-0-6b)
+- [Qwen3 Embedding 8B API](https://docs.venice.ai/models/qwen3-embedding-8b)
+- [Qwen3 VL 235B API](https://docs.venice.ai/models/qwen3-vl-235b)
+- [Qwen3 VL 30B A3B E2EE API](https://docs.venice.ai/models/qwen3-vl-30b-a3b)
+- [Recraft V4 API](https://docs.venice.ai/models/recraft-v4)
+- [Recraft V4 Pro API](https://docs.venice.ai/models/recraft-v4-pro)
+- [Runway Gen-4 Turbo API](https://docs.venice.ai/models/runway-gen-4-turbo)
+- [Runway Gen-4.5 API](https://docs.venice.ai/models/runway-gen-4-5)
+- [Seed 2.1 Turbo API](https://docs.venice.ai/models/seed-2-1-turbo)
+- [Seed Audio 1.0 API](https://docs.venice.ai/models/seed-audio-1-0)
+- [Seedance 2.0 API](https://docs.venice.ai/models/seedance-2-0)
+- [Seedance 2.0 Fast API](https://docs.venice.ai/models/seedance-2-0-fast)
+- [Seedance 2.0 Mini API](https://docs.venice.ai/models/seedance-2-0-mini)
+- [Seedance 2.5 API](https://docs.venice.ai/models/seedance-2-5)
+- [Seedance 2.5 Flash API](https://docs.venice.ai/models/seedance-2-5-flash)
+- [Seedream V4.5 API](https://docs.venice.ai/models/seedream-v4-5)
+- [Seedream V5 Lite API](https://docs.venice.ai/models/seedream-v5-lite)
+- [Seedream V5 Pro API](https://docs.venice.ai/models/seedream-v5-pro)
+- [Seedream V5.5 API](https://docs.venice.ai/models/seedream-v5-5)
+- [Sonilo V1.1 Music API](https://docs.venice.ai/models/sonilo-v1-1-music)
+- [Sonilo V1.1 Sound Effects API](https://docs.venice.ai/models/sonilo-v1-1-sound-effects)
+- [Stable Audio 2.5 API](https://docs.venice.ai/models/stable-audio-2-5)
+- [Text Embedding 3 Large API](https://docs.venice.ai/models/text-embedding-3-large)
+- [Text Embedding 3 Small API](https://docs.venice.ai/models/text-embedding-3-small)
+- [Topaz Video API](https://docs.venice.ai/models/topaz-video)
+- [Upscaler API](https://docs.venice.ai/models/upscaler)
+- [Venice Role Play Uncensored API](https://docs.venice.ai/models/venice-role-play-uncensored)
+- [Venice SD35 API](https://docs.venice.ai/models/venice-sd35)
+- [Venice Uncensored 1.2 API](https://docs.venice.ai/models/venice-uncensored-1-2)
+- [Veo 3.1 Fast API](https://docs.venice.ai/models/veo-3-1-fast)
+- [Veo 3.1 Full Quality API](https://docs.venice.ai/models/veo-3-1-full-quality)
+- [Vidu Q3 API](https://docs.venice.ai/models/vidu-q3)
+- [Wan 2.2 Enhanced API](https://docs.venice.ai/models/wan-2-2-enhanced)
+- [Wan 2.5 Preview API](https://docs.venice.ai/models/wan-2-5-preview)
+- [Wan 2.6 API](https://docs.venice.ai/models/wan-2-6)
+- [Wan 2.6 Flash API](https://docs.venice.ai/models/wan-2-6-flash)
+- [Wan 2.7 API](https://docs.venice.ai/models/wan-2-7-image)
+- [Wan 2.7 API](https://docs.venice.ai/models/wan-2-7-video)
+- [Wan 2.7 Enhanced API](https://docs.venice.ai/models/wan-2-7-enhanced)
+- [Wan 2.7 Pro API](https://docs.venice.ai/models/wan-2-7-pro)
+- [Wan 3.0 API](https://docs.venice.ai/models/wan-3-0)
+- [Wan 3.0 Prime API](https://docs.venice.ai/models/wan-3-0-prime)
+- [Wan 3.0 Prime Pro API](https://docs.venice.ai/models/wan-3-0-prime-pro)
+- [Wan 3.0 Pro API](https://docs.venice.ai/models/wan-3-0-pro)
+- [Whisper Large V3 API](https://docs.venice.ai/models/whisper-large-v3)
+- [Wizper (Whisper v3) API](https://docs.venice.ai/models/wizper)
+- [xAI Speech to Text v1 API](https://docs.venice.ai/models/xai-speech-to-text-v1)
+- [xAI TTS v1 API](https://docs.venice.ai/models/xai-tts-v1)
+- [Z-Image Turbo API](https://docs.venice.ai/models/z-image-turbo)
+<!-- GENERATED:MODEL-PAGES:END -->

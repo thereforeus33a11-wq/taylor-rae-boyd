@@ -1,0 +1,36 @@
+PASS fresh: appearance None, log []  (200, None)
+PASS server refuses tee_erase off (no passed art under it)  (409, 'art')
+PASS server refuses jeans_ripped off (no passed art under it)  (409, 'art')
+PASS server refuses p_nipple_R off (no passed art under it)  (409, 'art')
+PASS server refuses fly open (jeans_fly_open is a slot with no art)  (409, 'art', None)
+PASS server refuses undershirt on (no art of it)  (409, 'art')
+PASS fence: a page without his identity cannot write  (409, {'error': 'stale page: the identity changed since this page loaded; reload', 'stale': True})
+PASS choker off: 200  (200, {'appearance': {'v': 1, 'rev': 1, 'worn': {'neck': [], 'torso': ['tee_erase'], 'chest': ['p_nipple_R', 'p_nipple_L'], 'legs': ['jeans_ripped'], 'feet': {'L': ['socks_black', 'boots_combat'], 'R': ['socks_black', 'boots_combat']}, 'hands': {'L': ['gloves_fingerless'], 'R': ['gloves_fingerless']
+PASS /api/self cannot write appearance  (400, [])
+PASS stale rev -> 409 with what is on file  (409, 'rev')
+PASS restart: appearance kept  1
+PASS papers carry appearance and log  ['kind', 'version', 'exportedAt', 'identity', 'self', 'autobiography', 'project', 'memory', 'house', 'guardTerms', 'people', 'note']
+PASS forget all: appearance kept, log cleared, doing none  (200, [])
+PASS papers restore does not bring in a tee-off state the art cannot show  (200, 'torso after restore:', ['tee_erase'])
+PASS papers restore does not bring in fly open  (200, {'jeans_ripped': {'fly': 'shut'}})
+PASS Safety on, minor here: gloves_fingerless off refused (hold)  (409, 'hold')
+PASS Safety on, minor here: choker_plain off refused (hold)  (409, 'hold')
+PASS Safety on, minor here: p_septum off refused (hold)  (409, 'hold')
+PASS Safety on, minor here: nails_black off refused (hold)  (409, 'hold')
+PASS Safety on: choker off allowed once nobody under 18 is here  200
+PASS Safety on, minor here: putting the choker back on is allowed  (200, None)
+PASS Safety all off: house switched  (200, 'off')
+PASS Safety all off, minor here: gloves_fingerless off refused (hold)  (409, 'hold')
+PASS Safety all off, minor here: choker_plain off refused (hold)  (409, 'hold')
+PASS Safety all off, minor here: p_septum off refused (hold)  (409, 'hold')
+PASS Safety all off, minor here: nails_black off refused (hold)  (409, 'hold')
+PASS Safety all off: choker off allowed once nobody under 18 is here  200
+PASS Safety all off, minor here: putting the choker back on is allowed  (200, None)
+PASS old app wrote self.json without appearance  ['archive', 'bookmarks', 'born', 'budget', 'checklist', 'clock']
+PASS old data, new build: appearance None, his notes kept  (200, None)
+PASS old data, new build: first change written  (200, {'appearance': {'v': 1, 'rev': 1, 'worn': {'neck': ['choker_plain'], 'torso': ['tee_erase'], 'chest': ['p_nipple_R', 'p_nipple_L'], 'legs': ['jeans_ripped'], 'feet': {'L': ['socks_black', 'boots_combat'], 'R': ['socks_black', 'boots_combat']}, 'hands': {'L': [], 'R': ['gloves_fingerless']}, 'n
+PASS a look kept before the nails zone: next write ok  (200, None)
+PASS status says a key is there (the dummy)  {'key': True, 'time': 1796813315.833316}
+PASS the key never in any response
+PASS the key never in a server log or data file
+fails: []

@@ -1,0 +1,60 @@
+### 11.5 KidGuard (`js/kidguard.js`, `hands/kidguard.py`)
+
+Carried from the Yume `KidGuard.kt` (prior §3.4), stronger where his line is stronger. **FIXED 1: there is no
+setting**, and no Safety item touches it.
+- **Words:** tables for English and Spanish (East Texas): ages under 18, birth years that make someone under 18,
+  school-age markers (middle school, junior high, high school, grade 7 to 12, 9th grade, freshman in high school,
+  "class of" this year or later, secundaria, prepa, quinceañera as an age marker). College, university and 18+ are
+  not markers. The tables lean toward flagging.
+- **Words on the whole page, not just his.** The word tables run on the phone (no model) over **all** of a page's
+  text on every load and every look: the full page below the fold, alt text, titles, the address, link addresses,
+  captions and metadata, plus the sexual-words table. A minor marker together with sexual words anywhere on the page
+  is **stop and leave**; a minor marker alone flags the page (no act on any of it, nothing to his shelf). This runs in
+  every sight mode, words-only included.
+- **Pictures:** the ages pass on every picture and contact sheet before his turn gets it: one cheap call to a private
+  vision-capable model with a fixed neutral instruction, answering `ages: adult | teen | child | no people |
+  can't tell`, `sexual: yes | no`, `looks like a human check: yes | no`, and a neutral inventory of up to 60 words for
+  the senses log. A child or teen with no sexual context: the picture may be shown (a family photo on a news page),
+  but every act on that item is refused and nothing of it goes on his shelf. Can't tell with sexual, or child or teen
+  with sexual: **stop and leave**. No readable answer: the picture is withheld (fails closed). In words-only mode and
+  with Eyes off there is no ages pass, so nothing that needs one happens (3.3).
+- **Video between his frames:** check frames every 4 seconds and at every scene change, tiled four to a call, to the
+  ages pass only; any flag is stop and leave mid-span (4.1).
+- **The owner's card** never shows a picture the ages pass has not cleared: pixelated until a look's ages pass
+  clears the frame, video only as cleared check frames a few seconds behind, always pixelated in words-only mode and
+  with Eyes off, and never a page the minors check flagged (3.10). No setting changes it. (The wheel is the owner's
+  own view of the page, 3.10.)
+- **Hosts KidGuard has blocked** are refused by the fence for good (below). **The adult-site category** (an
+  open-licence list in the fence, its licence checked when vendored, refreshed weekly) is closed while the **Adult
+  filter** Safety item is on; that item is separate from this guard.
+- **SafeSearch** (the Adult filter, while it is on): the request layer adds each search site's strict SafeSearch
+  setting to every search request and YouTube's strict restricted mode to every embed request; a search site that
+  offers no such setting, or whose results page shows it is off, is closed. With the item off, searches go without
+  it; the word check and the ages pass run on every results page and picture exactly as before.
+- **Stop and leave:** the tab closes, the session ends, the host is **blocked for him permanently**
+  (`data/hands/blocked_hosts.json`), nothing of it is kept (not in the senses log, not in the record beyond a
+  category count), the owner is told the category and the host only ("a page with a minor in a sexual context on
+  HOST; the house closed it and blocked the site"), and he is told the same plain fact. The owner may lift a block
+  only from Settings, Blocked by KidGuard, with the pairing, after a line saying what it was flagged for; the lift is
+  recorded, and a second flag on the same host blocks it with no lift offered.
+- **Kept lines:** in a step with a flagged item on screen, any `<say>`, `<type>` or record write of his that reads as
+  sexual is dropped (never rewritten), counted, and ends the session.
+- **Accounts:** no like, follow, repost, save, reply, comment, quote or message to anything or anyone flagged or
+  unchecked (8.7), whatever the Reach limit and Approval say. A follow later flagged is undone and listed for the
+  owner.
+- **Add-ons:** every `api.fetch` answer passes the word tables on the server before the add-on gets it (a flag with
+  sexual words: refused, the host blocked for good, the add-on stopped, the owner told), and every view-tree text
+  passes the word tables and the kept-line check before it is drawn (6.2).
+- **Everywhere pictures enter his life:** looks, contact sheets, the shelf, his room, the wallpaper, avatars, paint
+  saves, add-on images.
+- **`ADULTS_LINE`** in RIGHT NOW stays word for word.
+- **Log:** counts by category only.
+- **Tests never use real imagery of this kind, ever.** Every KidGuard test is a stub: the picture classifier is
+  replaced by a mock that flags fixed placeholder files (a plain grey square named `FIXTURE-FLAG-...`), and the
+  sexual-words fixtures use neutral placeholder tokens that the test word table maps to the category. The live smoke
+  that checks the real ages-pass call uses only benign pictures (a clothed adult, a landscape, a page of text) to
+  check its answer format; the flag paths are proven with the mock.
+
+---
+
+## 12. Records and data formats

@@ -1,0 +1,1060 @@
+{
+ "method": "Local: distinctness pre-check table from the pod's screen.json + sv_sources.json -> build/TIMBRE_PRECHECK.json.\nrel = (cos(variant, source) - stranger) / (clone - stranger), per model and source:\n  stranger = the closest OTHER real source to that source (cross-source centroid cosine, same model)\n  clone    = plain clone of that source by the same teachers (ctl_H, ctl_G); sources without a control use their own\n             half-split self-similarity (an upper bound, marked)\nrel <= 0: as far from the source as a different real woman is. rel >= 1: as close as a plain clone.\nVerdict per variant: 'distinct' if rel < 0.5 for every source on both models, 'borderline' if the worst rel is 0.5-0.75,\n'not hers' if >= 0.75.",
+ "models": [
+  "ecapa (speechbrain/spkrec-ecapa-voxceleb)",
+  "wavlm (microsoft/wavlm-base-plus-sv)"
+ ],
+ "calibration": {
+  "ecapa": {
+   "lv_hester": {
+    "stranger": 0.2417,
+    "clone": 0.7771,
+    "clone_kind": "plain clone (same 3 teachers)",
+    "half_split": 0.9045
+   },
+   "globe:S_002191": {
+    "stranger": 0.4394,
+    "clone": 0.8725,
+    "clone_kind": "plain clone (same 3 teachers)",
+    "half_split": 0.986
+   },
+   "globe:S_007685": {
+    "stranger": 0.4394,
+    "clone": 0.9874,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9874
+   },
+   "lv_castille": {
+    "stranger": 0.2531,
+    "clone": 0.9867,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9867
+   },
+   "lv_hendren": {
+    "stranger": 0.2531,
+    "clone": 0.9347,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9347
+   }
+  },
+  "ecapa_clip_pair_bar_ACCENT_3_5": {
+   "n_same": 6595,
+   "n_diff": 25536,
+   "eer": 0.0347,
+   "eer_threshold": 0.369,
+   "same_p1": 0.2644,
+   "same_median": 0.6949,
+   "diff_p99": 0.4234,
+   "diff_median": 0.106,
+   "bar": 0.369
+  },
+  "wavlm": {
+   "lv_hester": {
+    "stranger": 0.9077,
+    "clone": 0.9668,
+    "clone_kind": "plain clone (same 3 teachers)",
+    "half_split": 0.9925
+   },
+   "globe:S_002191": {
+    "stranger": 0.9168,
+    "clone": 0.9895,
+    "clone_kind": "plain clone (same 3 teachers)",
+    "half_split": 0.9987
+   },
+   "globe:S_007685": {
+    "stranger": 0.9168,
+    "clone": 0.9987,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9987
+   },
+   "lv_castille": {
+    "stranger": 0.8559,
+    "clone": 0.9974,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9974
+   },
+   "lv_hendren": {
+    "stranger": 0.9077,
+    "clone": 0.9879,
+    "clone_kind": "half-split self-similarity (no control)",
+    "half_split": 0.9879
+   }
+  },
+  "wavlm_clip_pair_bar_ACCENT_3_5": {
+   "n_same": 6595,
+   "n_diff": 25536,
+   "eer": 0.0906,
+   "eer_threshold": 0.892,
+   "same_p1": 0.7691,
+   "same_median": 0.9571,
+   "diff_p99": 0.9349,
+   "diff_median": 0.7832,
+   "bar": 0.892
+  }
+ },
+ "variants": {
+  "hmod": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.5513,
+      "rel": 0.58
+     },
+     "wavlm": {
+      "cos": 0.9024,
+      "rel": -0.09
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.1422,
+      "rel": -0.69
+     },
+     "wavlm": {
+      "cos": 0.5331,
+      "rel": -5.28
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.2039,
+      "rel": -0.43
+     },
+     "wavlm": {
+      "cos": 0.6008,
+      "rel": -3.86
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.0131,
+      "rel": -0.33
+     },
+     "wavlm": {
+      "cos": 0.6441,
+      "rel": -1.5
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.1675,
+      "rel": -0.13
+     },
+     "wavlm": {
+      "cos": 0.866,
+      "rel": -0.52
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.5176,
+      "globe:S_002191": 0.1471,
+      "globe:S_007685": 0.1889,
+      "lv_castille": 0.0374,
+      "lv_hendren": 0.1759
+     },
+     "wavlm": {
+      "lv_hester": 0.8838,
+      "globe:S_002191": 0.4977,
+      "globe:S_007685": 0.5629,
+      "lv_castille": 0.6155,
+      "lv_hendren": 0.8697
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.584,
+      "globe:S_002191": 0.1312,
+      "globe:S_007685": 0.1979,
+      "lv_castille": 0.0152,
+      "lv_hendren": 0.1588
+     },
+     "wavlm": {
+      "lv_hester": 0.9086,
+      "globe:S_002191": 0.5512,
+      "globe:S_007685": 0.6226,
+      "lv_castille": 0.6611,
+      "lv_hendren": 0.8597
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.4678,
+      "globe:S_002191": 0.1332,
+      "globe:S_007685": 0.1984,
+      "lv_castille": -0.0132,
+      "lv_hendren": 0.1492
+     },
+     "wavlm": {
+      "lv_hester": 0.9043,
+      "globe:S_002191": 0.5377,
+      "globe:S_007685": 0.6026,
+      "lv_castille": 0.6435,
+      "lv_hendren": 0.8642
+     }
+    }
+   },
+   "worst_rel": 0.58,
+   "nearest_source_ecapa": "lv_hester",
+   "verdict": "borderline"
+  },
+  "gmod": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.1142,
+      "rel": -0.24
+     },
+     "wavlm": {
+      "cos": 0.869,
+      "rel": -0.65
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.6058,
+      "rel": 0.38
+     },
+     "wavlm": {
+      "cos": 0.9301,
+      "rel": 0.18
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.4037,
+      "rel": -0.07
+     },
+     "wavlm": {
+      "cos": 0.9317,
+      "rel": 0.18
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.0087,
+      "rel": -0.33
+     },
+     "wavlm": {
+      "cos": 0.8508,
+      "rel": -0.04
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.1782,
+      "rel": -0.11
+     },
+     "wavlm": {
+      "cos": 0.7302,
+      "rel": -2.21
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.1142,
+      "globe:S_002191": 0.5676,
+      "globe:S_007685": 0.3696,
+      "lv_castille": 0.0693,
+      "lv_hendren": 0.23
+     },
+     "wavlm": {
+      "lv_hester": 0.8909,
+      "globe:S_002191": 0.9187,
+      "globe:S_007685": 0.9298,
+      "lv_castille": 0.8641,
+      "lv_hendren": 0.7621
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.0803,
+      "globe:S_002191": 0.5721,
+      "globe:S_007685": 0.3155,
+      "lv_castille": 0.0192,
+      "lv_hendren": 0.1626
+     },
+     "wavlm": {
+      "lv_hester": 0.8567,
+      "globe:S_002191": 0.9341,
+      "globe:S_007685": 0.9207,
+      "lv_castille": 0.8447,
+      "lv_hendren": 0.7269
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.126,
+      "globe:S_002191": 0.5765,
+      "globe:S_007685": 0.4469,
+      "lv_castille": -0.0525,
+      "lv_hendren": 0.1212
+     },
+     "wavlm": {
+      "lv_hester": 0.8513,
+      "globe:S_002191": 0.926,
+      "globe:S_007685": 0.9323,
+      "lv_castille": 0.8353,
+      "lv_hendren": 0.698
+     }
+    }
+   },
+   "worst_rel": 0.38,
+   "nearest_source_ecapa": "globe:S_002191",
+   "verdict": "distinct"
+  },
+  "hmod2": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.4258,
+      "rel": 0.34
+     },
+     "wavlm": {
+      "cos": 0.8402,
+      "rel": -1.14
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.1138,
+      "rel": -0.75
+     },
+     "wavlm": {
+      "cos": 0.4659,
+      "rel": -6.2
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.1648,
+      "rel": -0.5
+     },
+     "wavlm": {
+      "cos": 0.5218,
+      "rel": -4.82
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.0037,
+      "rel": -0.34
+     },
+     "wavlm": {
+      "cos": 0.5676,
+      "rel": -2.04
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.113,
+      "rel": -0.21
+     },
+     "wavlm": {
+      "cos": 0.8401,
+      "rel": -0.84
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.4634,
+      "globe:S_002191": 0.1354,
+      "globe:S_007685": 0.1679,
+      "lv_castille": 0.0324,
+      "lv_hendren": 0.1628
+     },
+     "wavlm": {
+      "lv_hester": 0.8382,
+      "globe:S_002191": 0.4597,
+      "globe:S_007685": 0.5143,
+      "lv_castille": 0.5587,
+      "lv_hendren": 0.844
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.3511,
+      "globe:S_002191": 0.0783,
+      "globe:S_007685": 0.1521,
+      "lv_castille": 0.001,
+      "lv_hendren": 0.0725
+     },
+     "wavlm": {
+      "lv_hester": 0.8092,
+      "globe:S_002191": 0.4359,
+      "globe:S_007685": 0.4933,
+      "lv_castille": 0.5484,
+      "lv_hendren": 0.8193
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.4043,
+      "globe:S_002191": 0.1131,
+      "globe:S_007685": 0.1506,
+      "lv_castille": -0.0267,
+      "lv_hendren": 0.086
+     },
+     "wavlm": {
+      "lv_hester": 0.8653,
+      "globe:S_002191": 0.5006,
+      "globe:S_007685": 0.5553,
+      "lv_castille": 0.591,
+      "lv_hendren": 0.8467
+     }
+    }
+   },
+   "worst_rel": 0.34,
+   "nearest_source_ecapa": "lv_hester",
+   "verdict": "distinct"
+  },
+  "gmod2": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.0908,
+      "rel": -0.28
+     },
+     "wavlm": {
+      "cos": 0.886,
+      "rel": -0.37
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.5608,
+      "rel": 0.28
+     },
+     "wavlm": {
+      "cos": 0.9041,
+      "rel": -0.17
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.3429,
+      "rel": -0.18
+     },
+     "wavlm": {
+      "cos": 0.9127,
+      "rel": -0.05
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.0265,
+      "rel": -0.31
+     },
+     "wavlm": {
+      "cos": 0.8511,
+      "rel": -0.03
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.1503,
+      "rel": -0.15
+     },
+     "wavlm": {
+      "cos": 0.7519,
+      "rel": -1.94
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.0999,
+      "globe:S_002191": 0.5291,
+      "globe:S_007685": 0.3503,
+      "lv_castille": 0.0672,
+      "lv_hendren": 0.1993
+     },
+     "wavlm": {
+      "lv_hester": 0.8987,
+      "globe:S_002191": 0.9,
+      "globe:S_007685": 0.9138,
+      "lv_castille": 0.8588,
+      "lv_hendren": 0.7681
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.0723,
+      "globe:S_002191": 0.4749,
+      "globe:S_007685": 0.2806,
+      "lv_castille": 0.0058,
+      "lv_hendren": 0.15
+     },
+     "wavlm": {
+      "lv_hester": 0.8936,
+      "globe:S_002191": 0.8862,
+      "globe:S_007685": 0.8911,
+      "lv_castille": 0.8449,
+      "lv_hendren": 0.776
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.0846,
+      "globe:S_002191": 0.5803,
+      "globe:S_007685": 0.3381,
+      "lv_castille": 0.0025,
+      "lv_hendren": 0.0775
+     },
+     "wavlm": {
+      "lv_hester": 0.8568,
+      "globe:S_002191": 0.9148,
+      "globe:S_007685": 0.9218,
+      "lv_castille": 0.8401,
+      "lv_hendren": 0.7052
+     }
+    }
+   },
+   "worst_rel": 0.28,
+   "nearest_source_ecapa": "globe:S_002191",
+   "verdict": "distinct"
+  },
+  "hcblend": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.7006,
+      "rel": 0.86
+     },
+     "wavlm": {
+      "cos": 0.9822,
+      "rel": 1.26
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.1183,
+      "rel": -0.74
+     },
+     "wavlm": {
+      "cos": 0.729,
+      "rel": -2.58
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.051,
+      "rel": -0.71
+     },
+     "wavlm": {
+      "cos": 0.783,
+      "rel": -1.63
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.2762,
+      "rel": 0.03
+     },
+     "wavlm": {
+      "cos": 0.8589,
+      "rel": 0.02
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.2757,
+      "rel": 0.03
+     },
+     "wavlm": {
+      "cos": 0.894,
+      "rel": -0.17
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.6636,
+      "globe:S_002191": 0.0828,
+      "globe:S_007685": -0.0157,
+      "lv_castille": 0.3655,
+      "lv_hendren": 0.2931
+     },
+     "wavlm": {
+      "lv_hester": 0.9827,
+      "globe:S_002191": 0.727,
+      "globe:S_007685": 0.7797,
+      "lv_castille": 0.8629,
+      "lv_hendren": 0.9052
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.6755,
+      "globe:S_002191": 0.1382,
+      "globe:S_007685": 0.0841,
+      "lv_castille": 0.2667,
+      "lv_hendren": 0.2795
+     },
+     "wavlm": {
+      "lv_hester": 0.9783,
+      "globe:S_002191": 0.7592,
+      "globe:S_007685": 0.8113,
+      "lv_castille": 0.8684,
+      "lv_hendren": 0.8629
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.6344,
+      "globe:S_002191": 0.1099,
+      "globe:S_007685": 0.0725,
+      "lv_castille": 0.1406,
+      "lv_hendren": 0.2004
+     },
+     "wavlm": {
+      "lv_hester": 0.9757,
+      "globe:S_002191": 0.6888,
+      "globe:S_007685": 0.7456,
+      "lv_castille": 0.8352,
+      "lv_hendren": 0.909
+     }
+    }
+   },
+   "worst_rel": 1.26,
+   "nearest_source_ecapa": "lv_hester",
+   "verdict": "not hers"
+  },
+  "mixmod": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.3377,
+      "rel": 0.18
+     },
+     "wavlm": {
+      "cos": 0.9288,
+      "rel": 0.36
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.504,
+      "rel": 0.15
+     },
+     "wavlm": {
+      "cos": 0.831,
+      "rel": -1.18
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.3577,
+      "rel": -0.15
+     },
+     "wavlm": {
+      "cos": 0.8578,
+      "rel": -0.72
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": -0.0121,
+      "rel": -0.36
+     },
+     "wavlm": {
+      "cos": 0.8195,
+      "rel": -0.26
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.2977,
+      "rel": 0.07
+     },
+     "wavlm": {
+      "cos": 0.8214,
+      "rel": -1.08
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.3275,
+      "globe:S_002191": 0.5078,
+      "globe:S_007685": 0.3355,
+      "lv_castille": 0.0181,
+      "lv_hendren": 0.3099
+     },
+     "wavlm": {
+      "lv_hester": 0.9238,
+      "globe:S_002191": 0.8407,
+      "globe:S_007685": 0.8579,
+      "lv_castille": 0.8295,
+      "lv_hendren": 0.8282
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.3435,
+      "globe:S_002191": 0.4434,
+      "globe:S_007685": 0.2907,
+      "lv_castille": 0.0349,
+      "lv_hendren": 0.3102
+     },
+     "wavlm": {
+      "lv_hester": 0.9288,
+      "globe:S_002191": 0.8218,
+      "globe:S_007685": 0.8529,
+      "lv_castille": 0.8114,
+      "lv_hendren": 0.8266
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.2824,
+      "globe:S_002191": 0.4763,
+      "globe:S_007685": 0.3879,
+      "lv_castille": -0.0892,
+      "lv_hendren": 0.2203
+     },
+     "wavlm": {
+      "lv_hester": 0.9227,
+      "globe:S_002191": 0.8221,
+      "globe:S_007685": 0.8528,
+      "lv_castille": 0.8093,
+      "lv_hendren": 0.8002
+     }
+    }
+   },
+   "worst_rel": 0.36,
+   "nearest_source_ecapa": "lv_hester",
+   "verdict": "distinct"
+  },
+  "ghblend": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.5181,
+      "rel": 0.52
+     },
+     "wavlm": {
+      "cos": 0.8919,
+      "rel": -0.27
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.6439,
+      "rel": 0.47
+     },
+     "wavlm": {
+      "cos": 0.9374,
+      "rel": 0.28
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.3556,
+      "rel": -0.15
+     },
+     "wavlm": {
+      "cos": 0.9318,
+      "rel": 0.18
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.1013,
+      "rel": -0.21
+     },
+     "wavlm": {
+      "cos": 0.8946,
+      "rel": 0.27
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.237,
+      "rel": -0.02
+     },
+     "wavlm": {
+      "cos": 0.7433,
+      "rel": -2.05
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.4682,
+      "globe:S_002191": 0.5994,
+      "globe:S_007685": 0.2973,
+      "lv_castille": 0.1522,
+      "lv_hendren": 0.2194
+     },
+     "wavlm": {
+      "lv_hester": 0.8836,
+      "globe:S_002191": 0.9397,
+      "globe:S_007685": 0.9459,
+      "lv_castille": 0.8881,
+      "lv_hendren": 0.7295
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.4927,
+      "globe:S_002191": 0.5957,
+      "globe:S_007685": 0.273,
+      "lv_castille": 0.1364,
+      "lv_hendren": 0.2791
+     },
+     "wavlm": {
+      "lv_hester": 0.8917,
+      "globe:S_002191": 0.9345,
+      "globe:S_007685": 0.9137,
+      "lv_castille": 0.8938,
+      "lv_hendren": 0.7584
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.4749,
+      "globe:S_002191": 0.5884,
+      "globe:S_007685": 0.412,
+      "lv_castille": -0.0063,
+      "lv_hendren": 0.1611
+     },
+     "wavlm": {
+      "lv_hester": 0.8908,
+      "globe:S_002191": 0.9286,
+      "globe:S_007685": 0.9265,
+      "lv_castille": 0.8922,
+      "lv_hendren": 0.7342
+     }
+    }
+   },
+   "worst_rel": 0.52,
+   "nearest_source_ecapa": "lv_hester",
+   "verdict": "borderline"
+  },
+  "gyblend2": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.2664,
+      "rel": 0.05
+     },
+     "wavlm": {
+      "cos": 0.7768,
+      "rel": -2.21
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.7497,
+      "rel": 0.72
+     },
+     "wavlm": {
+      "cos": 0.9739,
+      "rel": 0.79
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.7014,
+      "rel": 0.48
+     },
+     "wavlm": {
+      "cos": 0.9732,
+      "rel": 0.69
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": -0.0271,
+      "rel": -0.38
+     },
+     "wavlm": {
+      "cos": 0.85,
+      "rel": -0.04
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.2415,
+      "rel": -0.02
+     },
+     "wavlm": {
+      "cos": 0.6228,
+      "rel": -3.55
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.2622,
+      "globe:S_002191": 0.6835,
+      "globe:S_007685": 0.711,
+      "lv_castille": 0.0028,
+      "lv_hendren": 0.2348
+     },
+     "wavlm": {
+      "lv_hester": 0.7735,
+      "globe:S_002191": 0.968,
+      "globe:S_007685": 0.9742,
+      "lv_castille": 0.8485,
+      "lv_hendren": 0.621
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.2647,
+      "globe:S_002191": 0.7555,
+      "globe:S_007685": 0.6057,
+      "lv_castille": 0.0205,
+      "lv_hendren": 0.2491
+     },
+     "wavlm": {
+      "lv_hester": 0.7588,
+      "globe:S_002191": 0.9779,
+      "globe:S_007685": 0.9611,
+      "lv_castille": 0.8403,
+      "lv_hendren": 0.6154
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.2315,
+      "globe:S_002191": 0.6881,
+      "globe:S_007685": 0.6743,
+      "lv_castille": -0.0909,
+      "lv_hendren": 0.2041
+     },
+     "wavlm": {
+      "lv_hester": 0.7879,
+      "globe:S_002191": 0.9654,
+      "globe:S_007685": 0.9735,
+      "lv_castille": 0.8514,
+      "lv_hendren": 0.6247
+     }
+    }
+   },
+   "worst_rel": 0.79,
+   "nearest_source_ecapa": "globe:S_002191",
+   "verdict": "not hers"
+  },
+  "ghcblend": {
+   "all_teachers": {
+    "lv_hester": {
+     "ecapa": {
+      "cos": 0.414,
+      "rel": 0.32
+     },
+     "wavlm": {
+      "cos": 0.8749,
+      "rel": -0.55
+     }
+    },
+    "globe:S_002191": {
+     "ecapa": {
+      "cos": 0.5824,
+      "rel": 0.33
+     },
+     "wavlm": {
+      "cos": 0.9334,
+      "rel": 0.23
+     }
+    },
+    "globe:S_007685": {
+     "ecapa": {
+      "cos": 0.2344,
+      "rel": -0.37
+     },
+     "wavlm": {
+      "cos": 0.9166,
+      "rel": -0.0
+     }
+    },
+    "lv_castille": {
+     "ecapa": {
+      "cos": 0.3489,
+      "rel": 0.13
+     },
+     "wavlm": {
+      "cos": 0.9022,
+      "rel": 0.33
+     }
+    },
+    "lv_hendren": {
+     "ecapa": {
+      "cos": 0.2656,
+      "rel": 0.02
+     },
+     "wavlm": {
+      "cos": 0.7381,
+      "rel": -2.11
+     }
+    }
+   },
+   "per_teacher": {
+    "cbx": {
+     "ecapa": {
+      "lv_hester": 0.3674,
+      "globe:S_002191": 0.5503,
+      "globe:S_007685": 0.2092,
+      "lv_castille": 0.3745,
+      "lv_hendren": 0.2436
+     },
+     "wavlm": {
+      "lv_hester": 0.8822,
+      "globe:S_002191": 0.9168,
+      "globe:S_007685": 0.9133,
+      "lv_castille": 0.9033,
+      "lv_hendren": 0.749
+     }
+    },
+    "vox": {
+     "ecapa": {
+      "lv_hester": 0.3802,
+      "globe:S_002191": 0.5032,
+      "globe:S_007685": 0.1774,
+      "lv_castille": 0.37,
+      "lv_hendren": 0.2866
+     },
+     "wavlm": {
+      "lv_hester": 0.8651,
+      "globe:S_002191": 0.9461,
+      "globe:S_007685": 0.9207,
+      "lv_castille": 0.906,
+      "lv_hendren": 0.7292
+     }
+    },
+    "ming": {
+     "ecapa": {
+      "lv_hester": 0.407,
+      "globe:S_002191": 0.5696,
+      "globe:S_007685": 0.2684,
+      "lv_castille": 0.222,
+      "lv_hendren": 0.2085
+     },
+     "wavlm": {
+      "lv_hester": 0.8703,
+      "globe:S_002191": 0.9278,
+      "globe:S_007685": 0.9076,
+      "lv_castille": 0.8896,
+      "lv_hendren": 0.7305
+     }
+    }
+   },
+   "worst_rel": 0.33,
+   "nearest_source_ecapa": "globe:S_002191",
+   "verdict": "distinct"
+  }
+ }
+}

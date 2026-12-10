@@ -1,0 +1,174 @@
+['calib', 'found', 'screen', 'lineup', 'checks']
+['Finders returned 42 candidates; meter: ready']
+===== screen
+{
+ "summary": "The lineup has 10 voices. All are young on the youth meter (sample scores 7.3 to 10), all have adult age evidence, none is flagged as a possible minor by any check, and every licence is public domain, CC0 or CC BY with a quoted source. The voices are numbered L01-L10 in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/ for listening in order.\n\nControls: the three round-7 voices (A, B, C) all scored 0.0 (old) on the meter, with model ages 44-47, and the listening judge called all three \"35+\" and matronly. Both checks agree with the user's ear.\n\nOnly one Southern voice made the lineup: L02 Ashley, a podcast guest from South Louisiana with spontaneous speech and 20 minutes of clean audio. The finder's sample had a brief male host interjection, so I re-cut it from guest-only stretches and left out her self-introduction. The Texas YouTube voices (Houston, Austin) are held or dropped. The licence on their own YouTube pages could not be checked from here, and the Austin clip is also too noisy.\n\nOf 42 candidates, 21 were dropped: 14 under the possible-minor rule, 3 for old or borderline meter scores, 3 for too few minutes, and 1 for a noisy clip; CREMA-D also fails the licence rule. Seven eligible voices are reserves and four are held for licence. Every measurement and every drop reason is in screen.json.\n\n1. Ten of the possible-minor drops came from my LLM judge's \"could she be taken for a minor?\" question. This includes six AMI women labelled 21-24 who measured very young, plus VCTK p307 and p317. The judge says yes almost whenever it hears 18-24. I applied the rule literally and did not re-ask, so the lineup leans toward voices that sound mid-20s. Letting any of these back in is a decision for the user or orchestrator.\n2. The two AMI voices (L01, L03) have only 5.1 and 5.8 minutes of clean solo speech, at 16 kHz.\n3. A CC or public-domain licence does not mean the speaker agreed to have her voice cloned. Ashley is a named private person and Lipshaw and Iyer are named LibriVox readers; the others are pseudonymous research-corpus speakers. For an adult character, a pseudonymous voice, or a final voice changed enough not to be recognisable, carries far less risk.\n\nSpend: this screen used 0.546 USD of judge calls (35 gemini-3-5-flash calls). The workflow total is about 1.70 of the 3 USD budget. No GPU was used and nothing under voice7 or voice3 was changed.",
+ "lineup": [
+  {
+   "id": "ami_FEE060",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L01_ami_FEE060.wav",
+   "source": "AMI Meeting Corpus via HF edinburghcstr/ami (ihm headset), meetings ES2015b-d, speaker FEE060; sample sha256 13fe8181ce06f46307d2c74ce953c52e4ecc201c1af93e4ec7298255dc86c314",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/): 'All of the signals and transcription ... released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0)'",
+   "age_evidence": "AMI participants.xml: FEE060 sex F age_at_collection 21.0, native English, Canada",
+   "youth_score": 10,
+   "accent": "Canadian / General American",
+   "minutes_available": 5.1,
+   "why": "Rank 1, the youngest-measuring voice: meter 10 on the sample and on her speech, model age 24. Spontaneous, natural 9/10, lively 7/10, bright and clear. Only 5.1 min of clean solo speech, at 16 kHz."
+  },
+  {
+   "id": "ia_es_ashleyf",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L02_ia_es_ashleyf.wav",
+   "source": "Internet Archive item AshleyFontenot (Everyday Superhumans podcast, 2016-05-14), https://archive.org/details/AshleyFontenot; guest-only re-cut at 369.0-376.85, 1469.3-1477.05 and 1533.6-1542.35 s of the mp3 (source sha256 52bda2e43ec40d16851d68191c2294ba5658267d60ddb05f6ebc19e5f0d7944c); re-cut sha256 ee43412f72ddd9b7f6c4129cf59753e76488fbea8c38f4eb8938f0da6d46ae87",
+   "licence": "CC BY 3.0 (archive.org licenseurl http://creativecommons.org/licenses/by/3.0/); show notes: 'protected under the Creative Commons Attribution 4.0 ... use our podcast as you please as long as you give us a name drop'",
+   "age_evidence": "Show notes: 'entrepreneur, philanthropist, fitness enthusiast, and a mother of three'. Clearly adult, probably 30+. Meter: no minor flag on any clip.",
+   "youth_score": 9.4,
+   "accent": "South Louisiana / Southern US (judge Southern 7-8/10)",
+   "minutes_available": 20.1,
+   "why": "Rank 2 and the only Southern voice with a verified licence. Natural interview speech (natural 9/10), very clean audio (SNR 47 dB), 20 min. Meter 9.4 on the re-cut (median 7.8 over 5 clips). She is a named private person: likeness risk."
+  },
+  {
+   "id": "ami_FEE036",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L03_ami_FEE036.wav",
+   "source": "AMI Meeting Corpus via HF edinburghcstr/ami (ihm headset), meetings ES2009a-d, speaker FEE036; sample sha256 942b66d4b27d9351e879d1e1d1dcbfacf850134108aadcc041fb5dfc5f2e1008",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+   "age_evidence": "AMI participants.xml: FEE036 sex F age_at_collection 23.0, USA",
+   "youth_score": 8.15,
+   "accent": "General American",
+   "minutes_available": 5.8,
+   "why": "Rank 3. Lower and warmer (F0 165 Hz), with laughter; the liveliest voice in the lineup (8/10, natural 9/10). Meter 8.15 on the sample and 9.07 on her speech (model age 22). Only 5.8 min, at 16 kHz."
+  },
+  {
+   "id": "vctk_p329",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L04_vctk_p329.wav",
+   "source": "CSTR VCTK Corpus 0.92 via HF sanchit-gandhi/vctk, speaker p329",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode): 'This corpus is licensed under the Creative Commons License: Attribution 4.0 International'",
+   "age_evidence": "VCTK speaker-info.txt: 'p329  23  F  American'",
+   "youth_score": 10,
+   "accent": "American (region not given)",
+   "minutes_available": 25.9,
+   "why": "Rank 4. Soft and breathy, the darkest tone in the lineup. Meter 10 (model age 18.5, the lowest kept, though she is labelled 23). Flat reading of news sentences. Studio quality, 26 min."
+  },
+  {
+   "id": "vctk_p341",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L05_vctk_p341.wav",
+   "source": "CSTR VCTK Corpus 0.92 via HF sanchit-gandhi/vctk, speaker p341; sample sha256 96a789dd74c02ff6246cea1a5e14d265d384dc9c85fd255c65be48c1a9822507",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode)",
+   "age_evidence": "VCTK speaker-info.txt: 'p341  26  F  American  Ohio'",
+   "youth_score": 9.78,
+   "accent": "American, Ohio",
+   "minutes_available": 26.9,
+   "why": "Rank 5. Clear and fairly bright, with wide pitch movement but a careful reading (lively 3/10). Meter 9.78 (model age 23). Studio quality, 27 min."
+  },
+  {
+   "id": "lv8_lipshaw",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L06_lv8_lipshaw.wav",
+   "source": "LibriVox via archive.org: My Actor-Husband (1912), section 2, recorded 2021-01, https://archive.org/download/my_actor_husband_2101_librivox/myactorhusband_02_anonymous_128kb.mp3 cut 516.61-540.0 s; reader page https://librivox.org/reader/3536",
+   "licence": "Public domain (https://librivox.org/pages/public-domain/): 'LibriVox recordings are in the public domain, which means people can do anything they like with them.'",
+   "age_evidence": "Indirect: her first LibriVox recording is from 2009-03, 11.8 years before the sample, and it measures adult (meter 8.61, model age 27). No minor flag on any clip.",
+   "youth_score": 8,
+   "accent": "American, performed Mid-Atlantic",
+   "minutes_available": 242.4,
+   "why": "Rank 6. The liveliest reader (8/10): performed first-person slangy fiction. Brightest top end and by far the most material (242 min). Meter 7.0-8.6 on 4 clips."
+  },
+  {
+   "id": "vctk_p339",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L07_vctk_p339.wav",
+   "source": "CSTR VCTK Corpus 0.92 via HF sanchit-gandhi/vctk, speaker p339",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode)",
+   "age_evidence": "VCTK speaker-info.txt: 'p339  21  F  American  Pennsylvania'",
+   "youth_score": 8.96,
+   "accent": "American, Pennsylvania",
+   "minutes_available": 20.4,
+   "why": "Rank 7. Light and clear, mid-high pitch (209 Hz), stated age 21. Meter 8.96 (model age 21). Flat reading; studio quality."
+  },
+  {
+   "id": "lv8_iyer",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L08_lv8_iyer.wav",
+   "source": "LibriVox via archive.org: Myths of the North American Indians, ch.18, recorded 2026-02, https://archive.org/download/mythsofthenorthamericanindians_2602_librivox/mythsofthenorthamericanindians_18_spence_128kb.mp3 cut 360.28-382.38 s; reader page https://librivox.org/reader/9063",
+   "licence": "Public domain (https://librivox.org/pages/public-domain/)",
+   "age_evidence": "Indirect: her first LibriVox recording is from 2014-03, 11.9 years before the sample, and it measures adult (meter 9.38, model age 21). No minor flag on any clip.",
+   "youth_score": 9.65,
+   "accent": "Indian English",
+   "minutes_available": 61.2,
+   "why": "Rank 8. The highest pitch (230 Hz), very clean, calm narration. Meter 8.7-9.95 on 5 clips. LLM listens disagree (25 and 26 against 35+/matronly); the meter wins under the brief, but check her hardest by ear."
+  },
+  {
+   "id": "vctk_p299",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L09_vctk_p299.wav",
+   "source": "CSTR VCTK Corpus 0.92 via HF sanchit-gandhi/vctk, speaker p299",
+   "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode)",
+   "age_evidence": "VCTK speaker-info.txt: 'p299  25  F  American  California'",
+   "youth_score": 8.2,
+   "accent": "American, California",
+   "minutes_available": 22.7,
+   "why": "Rank 11, chosen for variety: a low-pitched young voice (171 Hz) for contrast. Meter 8.2 (model age 23); judge put her at 25-34. Read; studio quality, 23 min."
+  },
+  {
+   "id": "globe_S_009193",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/lineup/L10_globe_S_009193.wav",
+   "source": "GLOBE_V2 (https://huggingface.co/datasets/MushanW/GLOBE_V2 rev ff1d667d) from Mozilla Common Voice 14 English, speaker S_009193 (= S_004135); sample sha256 44d9dc5fcc66cd041b981987ca5994c01336d60f7304d40245b4806c1faae4b8",
+   "licence": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/): GLOBE_V2 README 'license: cc0-1.0'; Common Voice 'Public Domain, CC-0'",
+   "age_evidence": "Self-reported 'twenties' on all 897 of her Common Voice 17 clips and all 448 GLOBE_V3 rows; no 'teens' label anywhere",
+   "youth_score": 7.34,
+   "accent": "self-reported US English (judges: General American; one heard slightly non-US)",
+   "minutes_available": 29.7,
+   "why": "Rank 14, chosen for variety: the only kept voice the judge heard as 18-24, with no minor flag. Mid pitch (190 Hz); clean but flat reading of short prompts. 30 min, with more in Common Voice 17."
+  }
+ ],
+ "report_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/SCREEN.md",
+ "dropped_count": 21,
+ "judge_usd": 0.546
+}
+===== lineup
+{
+ "summary": "I built the listening pack in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/. Every MP3 passed the checks: ffprobe gives a duration, the whole file decodes with no errors, and it is not silent. The user's message relayed for this run was only \"You there? Hello?\", so please answer that check-in when you hand over the pack.\n\n**What is in the pack**\n- **Ten single-voice files, Voice_01.mp3 to Voice_10.mp3,** in the screen's rank order with neutral names.\n  - Each is 22.2 to 28.6 s long, 192 kb/s mono at 44.1 kHz.\n  - All are set to the same loudness (-18.2 to -18.3 LUFS measured). Peaks are -1.4 to -1.8 dBTP.\n  - Each has a 0.15 s fade in and a 0.6 s fade out.\n  - Processing was only resampling, a gain change and a peak guard at -1.5 dBFS. There is no EQ, noise removal, pitch or formant change.\n- **The combined file, ALL_VOICES_lineup.mp3,** is 4 min 38.5 s. Each voice comes after 1 s of quiet and a short two-note chime.\n  - It has ID3 chapter marks, one per voice, which ffprobe confirms.\n  - The start times are in ALL_VOICES_timestamps.txt and in LINEUP.md: 01 at 0:01.8, 02 at 0:30.2, 03 at 0:56.9, 04 at 1:26.8, 05 at 1:57.2, 06 at 2:25.9, 07 at 2:51.1, 08 at 3:17.7, 09 at 3:41.6, 10 at 4:10.4.\n\n**How I checked it**\n- The ten source WAVs matched screen/lineup/SHA256SUMS.txt before I used them.\n- Every MP3 matched its own pre-encode WAV (correlation 1.000), so each file holds the right voice.\n- To count as not silent, more than 40% of each file's 100 ms frames had to be above -45 dBFS, with no quiet stretch of 3 s or more.\n- The four VCTK voices (04, 05, 07, 09) are only 47-55% voiced, with pauses of up to about 2 s between sentences. That is how the screen cut them. I left those cuts unchanged so the screen's measurements still describe these exact files.\n\n**What the documents say**\n- **LINEUP.md** is in plain English. For each voice it gives the source and licence, the age evidence, the accent, how many minutes of her exist, and one line on how she sounds. It ends with the next steps: the user picks one or two, we make a voice with light changes that is distinctly Taylor's, and the user listens again before anything is trained.\n- It also tells the user that Voices 01 and 03 sound a bit muffled because of the 16 kHz headset mic, not their voices, and that only about 5 minutes exist of each.\n- **LINEUP_PROVENANCE.json** has, for each voice:\n  - the licence, licence URL and quote, and the attribution line;\n  - the speaker id, the age evidence and the retrieval date;\n  - a sha256 chain from the upstream source to the finder sample, the screen file, the pre-encode WAV and the MP3;\n  - the full finder and screen records, including Ashley's re-cut;\n  - and the verification numbers.\n  It also covers the combined file, and lists the reserves, held and dropped voices.\n\n**Real people (needs your attention)**\n- Voices 02, 06 and 08 are real, named women: the podcast guest and two LibriVox readers. Their licences cover the recordings, not their consent to have their voices made into a voice for an adult character.\n- LINEUP.md tells the user this. It says that if one of them is picked, the final voice must be changed enough that she cannot be recognised, and it recommends the seven pseudonymous research voices as safer starting points.\n- This conflicts with the plan of making only light changes, so please weigh it before the next step if the user picks 02, 06 or 08.\n\n**Spend:** 0 USD on judges (no calls), no GPU, and no downloads. Everything was written under voice8/lineup (about 104 MB, mostly in-between WAVs in work/). Nothing under voice7 or voice3 was changed.",
+ "mp3s": [
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_01.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_02.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_03.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_04.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_05.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_06.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_07.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_08.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_09.mp3",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_10.mp3"
+ ],
+ "lineup_md": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/LINEUP.md",
+ "combined": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/ALL_VOICES_lineup.mp3 (timestamps: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/ALL_VOICES_timestamps.txt)",
+ "provenance": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/LINEUP_PROVENANCE.json (checksums: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/SHA256SUMS.txt; build report: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/work/build_report.json; scripts: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/tools/build_pack.py, /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/tools/build_provenance.py)"
+}
+===== checks
+[
+ {
+  "summary": "I re-checked all ten voices in the round-8 lineup. Nine pass and one fails: **Voice 08 (LibriVox reader Anusha Iyer) fails** because her age evidence is too weak for the brief. Her licence and file hashes are fine. Please take her out of the pack or hold her, and correct LINEUP.md, which says all ten have adult age evidence. I changed nothing in lineup/, screen/, voice7/ or voice3/. The report is /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/verify_licence_age.md.\n\n**Licences (all ten pass).** Every voice is CC BY, CC0 or public domain. None is non-commercial, no-derivatives, ShareAlike or research-only.\n- **AMI (01, 03), CC BY 4.0:** the official AMI annotation package's LICENCE.txt says \"released under the Creative Commons Attribution 4.0 International Public License agreement (CC BY 4.0)\". The Hugging Face card for the audio says cc-by-4.0. Older AMI papers (2007) cite NC-SA 2.5 terms, so the attribution should not cite those.\n- **VCTK (04, 05, 07, 09), CC BY 4.0:** I streamed README.txt out of the official package myself (same sha256 as the finder's copy, ba814954). It says \"This corpus is licensed under the Creative Commons License: Attribution 4.0 International\".\n- **Voice 02, CC BY:** the podcast's own archive.org account uploaded it. The item's licenseurl is CC BY 3.0, and the show notes say \"Creative Commons Attribution 4.0 ... use our podcast as you please as long as you give us a name drop\". Both allow commercial use and changes.\n- **LibriVox (06, 08), public domain:** LibriVox's own page says the \"recordings are in the public domain, which means people can do anything they like with them\". Both archive.org items carry the Public Domain Mark.\n- **Voice 10 (GLOBE_V2), CC0:** the dataset card says cc0-1.0 and its source, Common Voice, says \"Public Domain, CC-0\". Common Voice adds one term, \"do not attempt to determine the identity of speakers\". That is not a non-commercial or research-only limit.\n\n**Age evidence.**\n- **AMI 01 (age 21) and 03 (age 23):** from the official participants.xml in the AMI annotation package. It is byte-identical to the copy the finder used.\n- **VCTK 04 (23), 05 (26), 07 (21) and 09 (25):** I extracted the official speaker-info.txt myself (byte-identical to the finder's copy), and the data rows themselves carry the same ages.\n- **Voice 10:** all 577 of her GLOBE_V3 rows carry Common Voice's original self-report \"twenties\", and all 7 clips in the sample are hers.\n- **Voice 06 (Lipshaw):** no stated age, but she was reading Othello, The Duchess of Malfi and Hedda Gabler for LibriVox in 2009-10. To be under 20 in 2021 she would have been under about 8 then, which is not plausible.\n- **Voice 02:** no number, but the show notes call her a mother of three and the founder of a business and a non-profit (2016). Under 20 is not plausible.\n- **Voice 08 (Iyer):** see the failure reason. In short: no stated age, and the only clues place her at the very bottom of the adult range.\n\n**Hashes and provenance (all pass).**\n- Both SHA256SUMS files check out (14 of 14 and 10 of 10). All 40 file-chain entries in the provenance file re-hash correctly, as do the combined file and the screen.json hash.\n- I also re-read source bytes upstream: AMI FEE060 6 of 6 segments, VCTK p339 8 of 8 clips and GLOBE S_009193 7 of 7 clips match their recorded hashes. Ashley's source MP3 matches its recorded sha256 and archive.org's own sha1.\n- I could not re-hash the LibriVox source MP3s, because archive.org's download host is blocked here. Their metadata matches.\n\n**Consent (outside the licence check).** Voices 02, 06 and 08 are named real women. The CC BY 4.0 legal code says publicity and personality rights \"are not licensed\", so the licence does not give consent to base an adult character's voice on them. Lipshaw also lists a personal website and has 785 recorded sections, so she may be a semi-professional narrator; I did not check that further.\n\n**Blocked hosts.** creativecommons.org, groups.inf.ed.ac.uk, datashare.ed.ac.uk, archive.org's download host and the Hugging Face dataset viewer are blocked in this session. I used official copies instead: CC's own GitHub legal texts and the official AMI and VCTK package files. These hosts would have to be allowed to open the primary pages directly.\n\n**Spend:** 0 USD on judges (no Venice calls), one web search, no GPU. About 210 MB was streamed through memory and one 23 MB zip was saved and then deleted. The evidence is saved in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/verify/ (about 1.3 MB). The user's relayed message was only \"You there? Hello?\", so the hand-off should answer that check-in.",
+  "failures": [
+   {
+    "voice": "Voice 08 (lv8_iyer, LibriVox reader 9063, Anusha Iyer)",
+    "reason": "Fails the adult-age evidence bar. She is most likely an adult, but there is no age label or stated age. The only evidence is career span: her first LibriVox project was in 2014-03 and the sample is from 2026-02. That first project was partly children's verse (four de la Mare children's poems), and her forum name 'anushar04' may point to a 2004 birth year. If so, she started at about 10 and was about 21 in the 2025-26 recordings, at the very edge of 20+. In that case the screen's backing claim that 'her first-year recording measures adult' (meter model age 21) would have been a meter reading of a child's voice. Under 'fail anything weak that could be under 20' and 'when in doubt, exclude', she must leave the lineup or be held until she herself states an age. Her licence (LibriVox public domain, PD Mark) and her file hashes pass. She is also a named real person, so the consent flag applies."
+   }
+  ]
+ },
+ {
+  "summary": "The youth check is done, and four of the ten lineup voices fail the minor rule. The report is /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/verify_youth.md. The data, tools and control clips are under /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/verify_youth/. The user's relayed message was only \"You there? Hello?\", so the hand-over should answer that check-in.\n\n**Verdicts:**\n- **Pass:** Voice 01.\n- **Pass, flagged:** 04, 05, 06, 09 and 10.\n- **Fail:** 02, 03, 07 and 08.\n\n**What I checked:**\n- **Youth meter, separation from round 7.** I ran it on the ten MP3s and on round 7: the A, B and C montages, nine 25 s cuts processed the same way as the pack, and the three source voices.\n  - All ten MP3s score young (7.49 to 10.0) with no flags. All 15 round-7 files score old (0.0 to 2.79).\n  - The smallest gap is 4.7 points (Voice 10). The age model puts the lineup at 18.3-25.9 years and round 7 at 36.6-50.3, at least 10.7 years apart. So separation on the full meter holds for every voice.\n  - In acoustic-only mode (no age model), 03, 06, 09 and 10 come out \"old\". Their separation rests on the age model, not on the rasp and pressed-voice cues. Voice 10 is almost identical to round-7 A on those cues.\n- **Judge, one blind call per voice.** I included three round-7 cuts as controls. It heard all three controls as 52-70, an \"old lady\" voice with rasp, matronly. The oldest lineup voice it heard was 32.\n\n**Why the four fail:**\n- The judge answered \"could be taken for a minor: yes\" for 02, 03, 07 and 08. Under the brief, any check that flags a possible minor excludes the voice.\n- Each flag comes from a single call. The screen's earlier call on the same audio said \"no\" for all four. Three of them have solid adult evidence (stated ages 21 and 23, and \"mother of three\").\n- I did not re-ask the judge to overturn the flags. Re-admitting any of them is your decision or the user's.\n- My prompt described the role as \"about 21\", which may have pulled the guesses younger. The controls still came out 52-70.\n\n**If the fails stand:**\n- Six voices remain: 01, 04, 05, 06, 09 and 10.\n- Only 01 (21) and 06 (22) sound about 21 to the judge. The other four were heard as 27-32 and narrator-like or matronly, which is close to what the user complained about, though none was called old or raspy.\n- The only Southern voice (02) is lost.\n\n**Famous people:** no voice was named as anyone famous, in this run or the screen's. By provenance, none is a celebrity or a well-known voice.\n\n**Spend:** 0.198 USD on 13 judge calls. The workflow total is now about 1.90 of 3 USD. No GPU was used and nothing was downloaded. The lineup checksums still verify, and nothing under voice7, voice3 or voice8/lineup was changed.",
+  "failures": [
+   {
+    "voice": "Voice_02 (ia_es_ashleyf, Ashley, podcast guest)",
+    "reason": "Hard rule (possible minor): the blind judge placed her at 18-20 (best guess 20, confidence 4) and answered 'could be taken for a minor: yes' and 'sounds under 20: yes'. Against that: her adult evidence is strong ('mother of three', probably 30+), the meter gives 9.39 with model age 24.4 and no flag, and the screen's call said 25-34 and no. Under the brief she is excluded; re-admitting her is not this verifier's call."
+   },
+   {
+    "voice": "Voice_03 (ami_FEE036, stated 23)",
+    "reason": "Hard rule (possible minor): the judge answered 'could be taken for a minor: yes' and 'sounds under 20: yes' (21-24 bracket). The meter's p_child max of 0.267 is also the closest in the lineup to its 0.30 minor cut, so two checks lean the same way. Acoustic-only mode separately scores her old (3.27): mixed signals."
+   },
+   {
+    "voice": "Voice_07 (vctk_p339, stated 21)",
+    "reason": "Hard rule (possible minor): the judge placed her at 18-20 (best guess 18) and answered 'could be taken for a minor: yes' and 'sounds under 20: yes'. Meter 8.96, model age 21.1, no meter flag. The judge has been inconsistent on her before (35+ in one earlier prompt, 18-24 in another)."
+   },
+   {
+    "voice": "Voice_08 (lv8_iyer, LibriVox)",
+    "reason": "Hard rule (possible minor): the judge answered 'could be taken for a minor: yes' (21-24 bracket). Her age evidence is indirect only (first recording 12 years earlier, no stated age), and the screen's judge called her 35+ and matronly. Her age signals are the most contradictory in the pack, so 'when in doubt, exclude' applies."
+   }
+  ],
+  "judge_usd": 0.198
+ }
+]

@@ -1,0 +1,736 @@
+TAP version 13
+# Subtest: B1-B4: 100,000 random frames: range, speed, combined limits and checks hold in every frame
+ok 1 - B1-B4: 100,000 random frames: range, speed, combined limits and checks hold in every frame
+  ---
+  duration_ms: 8237.860075
+  type: 'test'
+  ...
+# Subtest: B4: random arm and pelvis targets: hands never pass the hips, the centre of mass stays in the base, planted feet stay put
+ok 2 - B4: random arm and pelvis targets: hands never pass the hips, the centre of mass stays in the base, planted feet stay put
+  ---
+  duration_ms: 1226.497648
+  type: 'test'
+  ...
+# Subtest: B5: liveness: a legal target held still is reached within (range ÷ cap) of its slowest group member + 50 ms
+ok 3 - B5: liveness: a legal target held still is reached within (range ÷ cap) of its slowest group member + 50 ms
+  ---
+  duration_ms: 200.882935
+  type: 'test'
+  ...
+# Subtest: B6: determinism: the same seed and inputs give bit-identical outputs
+ok 4 - B6: determinism: the same seed and inputs give bit-identical outputs
+  ---
+  duration_ms: 709.980715
+  type: 'test'
+  ...
+# Subtest: B7: no bypass: no file but js/rig2/limits.js writes the applied buffer, and a renderer reads only it
+ok 5 - B7: no bypass: no file but js/rig2/limits.js writes the applied buffer, and a renderer reads only it
+  ---
+  duration_ms: 6.726511
+  type: 'test'
+  ...
+# Subtest: the gate: Comfort without EFFORT, the human cap with it, the active cap unless PASSIVE
+ok 6 - the gate: Comfort without EFFORT, the human cap with it, the active cap unless PASSIVE
+  ---
+  duration_ms: 39.56548
+  type: 'test'
+  ...
+# Subtest: the drawing caps: head turn ±25° and pitch ±20° in 2D, logged as drawing limits; the human 75° in 3D
+ok 7 - the drawing caps: head turn ±25° and pitch ±20° in 2D, logged as drawing limits; the human 75° in 3D
+  ---
+  duration_ms: 35.960888
+  type: 'test'
+  ...
+# Subtest: narrowing a range never makes a jump: clothes and a narrowed cap catch up inward at the speed cap
+ok 8 - narrowing a range never makes a jump: clothes and a narrowed cap catch up inward at the speed cap
+  ---
+  duration_ms: 79.963723
+  type: 'test'
+  ...
+# Subtest: sanitise: NaN, infinity and missing values hold the channel still, logged once a minute per channel
+ok 9 - sanitise: NaN, infinity and missing values hold the channel still, logged once a minute per channel
+  ---
+  duration_ms: 51.895379
+  type: 'test'
+  ...
+# Subtest: the start is legal whatever is asked: NaN, huge values, bad picks, garbage vectors, resets
+ok 10 - the start is legal whatever is asked: NaN, huge values, bad picks, garbage vectors, resets
+  ---
+  duration_ms: 539.84895
+  type: 'test'
+  ...
+# Subtest: an unsolvable limit holds only its own channels: contradictory narrowing never freezes speech or the lids
+ok 11 - an unsolvable limit holds only its own channels: contradictory narrowing never freezes speech or the lids
+  ---
+  duration_ms: 12.387905
+  type: 'test'
+  ...
+# Subtest: a corner scaled down by its 26 px limit never leaves a narrowed range (the scale once ignored the gate)
+ok 12 - a corner scaled down by its 26 px limit never leaves a narrowed range (the scale once ignored the gate)
+  ---
+  duration_ms: 113.767709
+  type: 'test'
+  ...
+# Subtest: the per-level split: every bone stays inside its own cap in every frame, and meets it exactly at the whole cap
+ok 13 - the per-level split: every bone stays inside its own cap in every frame, and meets it exactly at the whole cap
+  ---
+  duration_ms: 3330.446122
+  type: 'test'
+  ...
+# Subtest: the spec’s clamps: x11 width, x02 tongue at the fold, speech jaw, the brow off the lid, the overhead arm, the straight leg
+ok 14 - the spec’s clamps: x11 width, x02 tongue at the fold, speech jaw, the brow off the lid, the overhead arm, the straight leg
+  ---
+  duration_ms: 374.930559
+  type: 'test'
+  ...
+# Subtest: asymmetry: Hard and No AUs within 10% unless DELIBERATE (then 30%), AU4 within 40% always; Yes AUs free
+ok 15 - asymmetry: Hard and No AUs within 10% unless DELIBERATE (then 30%), AU4 within 40% always; Yes AUs free
+  ---
+  duration_ms: 21.86972
+  type: 'test'
+  ...
+# Subtest: the log ring is fixed-size and every clamp in it says why
+ok 16 - the log ring is fixed-size and every clamp in it says why
+  ---
+  duration_ms: 58.547293
+  type: 'test'
+  ...
+# Subtest: debug builds re-check every frame and stay quiet on a legal run
+ok 17 - debug builds re-check every frame and stay quiet on a legal run
+  ---
+  duration_ms: 353.941762
+  type: 'test'
+  ...
+# Subtest: the table is what its maker writes, byte for byte (the JSON never drifts from tools/rig2/make_limits.mjs)
+ok 18 - the table is what its maker writes, byte for byte (the JSON never drifts from tools/rig2/make_limits.mjs)
+  ---
+  duration_ms: 17.766234
+  type: 'test'
+  ...
+# Subtest: A1: every channel has min < max, rest and art inside the range and inside Comfort, both speed caps, a draw label, a source
+ok 19 - A1: every channel has min < max, rest and art inside the range and inside Comfort, both speed caps, a draw label, a source
+  ---
+  duration_ms: 18.683424
+  type: 'test'
+  ...
+# Subtest: A1: the art pose (each eye and mouth pick) and the anatomical rest pass every constraint
+ok 20 - A1: the art pose (each eye and mouth pick) and the anatomical rest pass every constraint
+  ---
+  duration_ms: 101.263866
+  type: 'test'
+  ...
+# Subtest: A1: every pose of §5.7 is inside the human cap, and Comfort holds every non-effort pose but the ones awaiting a lead decision
+ok 21 - A1: every pose of §5.7 is inside the human cap, and Comfort holds every non-effort pose but the ones awaiting a lead decision
+  ---
+  duration_ms: 22.379358
+  type: 'test'
+  ...
+# Subtest: A1 awaiting a lead decision: thumb in the belt is past Comfort
+not ok 22 - A1 awaiting a lead decision: thumb in the belt is past Comfort # TODO §5.7 does not mark it effort: thumbIP_L 45 (Comfort -15–18)
+  ---
+  duration_ms: 1.281818
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'thumbIP_L',
+    +     45
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'thumbIP_L'
+      1: 45
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: hand at the choker (pinch) is past Comfort
+not ok 23 - A1 awaiting a lead decision: hand at the choker (pinch) is past Comfort # TODO §5.7 does not mark it effort: thumbIP_L 20 (Comfort -15–18)
+  ---
+  duration_ms: 0.325014
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'thumbIP_L',
+    +     20
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'thumbIP_L'
+      1: 20
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: point to the side is past Comfort
+not ok 24 - A1 awaiting a lead decision: point to the side is past Comfort # TODO §5.7 does not mark it effort: fingerDIP_little_L 60 (Comfort 0–40), fingerDIP_middle_L 60 (Comfort 0–40), fingerDIP_ring_L 60 (Comfort 0–40), fingerMCP_little_L 75 (Comfort -30–61), fingerMCP_middle_L 75 (Comfort -30–61), fingerMCP_ring_L 75 (Comfort -30–61), fingerPIP_little_L 90 (Comfort 0–60), fingerPIP_middle_L 90 (Comfort 0–60), fingerPIP_ring_L 90 (Comfort 0–60), thumbMP_L 30 (Comfort 0–21)
+  ---
+  duration_ms: 0.572428
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'fingerMCP_middle_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_middle_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_middle_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_ring_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_ring_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_ring_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_little_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_little_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_little_L',
+    +     60
+    +   ],
+    +   [
+    +     'thumbMP_L',
+    +     30
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'fingerMCP_middle_L'
+      1: 75
+    1:
+      0: 'fingerPIP_middle_L'
+      1: 90
+    2:
+      0: 'fingerDIP_middle_L'
+      1: 60
+    3:
+      0: 'fingerMCP_ring_L'
+      1: 75
+    4:
+      0: 'fingerPIP_ring_L'
+      1: 90
+    5:
+      0: 'fingerDIP_ring_L'
+      1: 60
+    6:
+      0: 'fingerMCP_little_L'
+      1: 75
+    7:
+      0: 'fingerPIP_little_L'
+      1: 90
+    8:
+      0: 'fingerDIP_little_L'
+      1: 60
+    9:
+      0: 'thumbMP_L'
+      1: 30
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: point at the viewer is past Comfort
+not ok 25 - A1 awaiting a lead decision: point at the viewer is past Comfort # TODO §5.7 does not mark it effort: fingerDIP_little_L 60 (Comfort 0–40), fingerDIP_middle_L 60 (Comfort 0–40), fingerDIP_ring_L 60 (Comfort 0–40), fingerMCP_little_L 75 (Comfort -30–61), fingerMCP_middle_L 75 (Comfort -30–61), fingerMCP_ring_L 75 (Comfort -30–61), fingerPIP_little_L 90 (Comfort 0–60), fingerPIP_middle_L 90 (Comfort 0–60), fingerPIP_ring_L 90 (Comfort 0–60), thumbMP_L 30 (Comfort 0–21)
+  ---
+  duration_ms: 0.198626
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'fingerMCP_middle_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_middle_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_middle_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_ring_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_ring_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_ring_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_little_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_little_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_little_L',
+    +     60
+    +   ],
+    +   [
+    +     'thumbMP_L',
+    +     30
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'fingerMCP_middle_L'
+      1: 75
+    1:
+      0: 'fingerPIP_middle_L'
+      1: 90
+    2:
+      0: 'fingerDIP_middle_L'
+      1: 60
+    3:
+      0: 'fingerMCP_ring_L'
+      1: 75
+    4:
+      0: 'fingerPIP_ring_L'
+      1: 90
+    5:
+      0: 'fingerDIP_ring_L'
+      1: 60
+    6:
+      0: 'fingerMCP_little_L'
+      1: 75
+    7:
+      0: 'fingerPIP_little_L'
+      1: 90
+    8:
+      0: 'fingerDIP_little_L'
+      1: 60
+    9:
+      0: 'thumbMP_L'
+      1: 30
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: small wave is past Comfort
+not ok 26 - A1 awaiting a lead decision: small wave is past Comfort # TODO §5.7 does not mark it effort: wristDev_L -15 (Comfort -10–15)
+  ---
+  duration_ms: 0.255075
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'wristDev_L',
+    +     -15
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'wristDev_L'
+      1: -15
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: finger wag is past Comfort
+not ok 27 - A1 awaiting a lead decision: finger wag is past Comfort # TODO §5.7 does not mark it effort: fingerDIP_little_L 60 (Comfort 0–40), fingerDIP_middle_L 60 (Comfort 0–40), fingerDIP_ring_L 60 (Comfort 0–40), fingerMCP_little_L 75 (Comfort -30–61), fingerMCP_middle_L 75 (Comfort -30–61), fingerMCP_ring_L 75 (Comfort -30–61), fingerPIP_little_L 90 (Comfort 0–60), fingerPIP_middle_L 90 (Comfort 0–60), fingerPIP_ring_L 90 (Comfort 0–60), thumbMP_L 30 (Comfort 0–21)
+  ---
+  duration_ms: 3.889496
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'fingerMCP_middle_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_middle_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_middle_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_ring_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_ring_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_ring_L',
+    +     60
+    +   ],
+    +   [
+    +     'fingerMCP_little_L',
+    +     75
+    +   ],
+    +   [
+    +     'fingerPIP_little_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerDIP_little_L',
+    +     60
+    +   ],
+    +   [
+    +     'thumbMP_L',
+    +     30
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'fingerMCP_middle_L'
+      1: 75
+    1:
+      0: 'fingerPIP_middle_L'
+      1: 90
+    2:
+      0: 'fingerDIP_middle_L'
+      1: 60
+    3:
+      0: 'fingerMCP_ring_L'
+      1: 75
+    4:
+      0: 'fingerPIP_ring_L'
+      1: 90
+    5:
+      0: 'fingerDIP_ring_L'
+      1: 60
+    6:
+      0: 'fingerMCP_little_L'
+      1: 75
+    7:
+      0: 'fingerPIP_little_L'
+      1: 90
+    8:
+      0: 'fingerDIP_little_L'
+      1: 60
+    9:
+      0: 'thumbMP_L'
+      1: 30
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A1 awaiting a lead decision: fists is past Comfort
+not ok 28 - A1 awaiting a lead decision: fists is past Comfort # TODO §5.7 does not mark it effort: fingerDIP_index_L 66.7 (Comfort 0–40), fingerDIP_little_L 66.7 (Comfort 0–40), fingerDIP_middle_L 66.7 (Comfort 0–40), fingerDIP_ring_L 66.7 (Comfort 0–40), fingerMCP_index_L 90 (Comfort -30–61), fingerMCP_little_L 90 (Comfort -30–61), fingerMCP_middle_L 90 (Comfort -30–61), fingerMCP_ring_L 90 (Comfort -30–61), fingerPIP_index_L 100 (Comfort 0–60), fingerPIP_little_L 100 (Comfort 0–60), fingerPIP_middle_L 100 (Comfort 0–60), fingerPIP_ring_L 100 (Comfort 0–60), thumbIP_L 30 (Comfort -15–18), thumbMP_L 45 (Comfort 0–21)
+  ---
+  duration_ms: 0.547519
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:157:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [
+    +     'fingerMCP_index_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerPIP_index_L',
+    +     100
+    +   ],
+    +   [
+    +     'fingerDIP_index_L',
+    +     66.66666666666667
+    +   ],
+    +   [
+    +     'fingerMCP_middle_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerPIP_middle_L',
+    +     100
+    +   ],
+    +   [
+    +     'fingerDIP_middle_L',
+    +     66.66666666666667
+    +   ],
+    +   [
+    +     'fingerMCP_ring_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerPIP_ring_L',
+    +     100
+    +   ],
+    +   [
+    +     'fingerDIP_ring_L',
+    +     66.66666666666667
+    +   ],
+    +   [
+    +     'fingerMCP_little_L',
+    +     90
+    +   ],
+    +   [
+    +     'fingerPIP_little_L',
+    +     100
+    +   ],
+    +   [
+    +     'fingerDIP_little_L',
+    +     66.66666666666667
+    +   ],
+    +   [
+    +     'thumbMP_L',
+    +     45
+    +   ],
+    +   [
+    +     'thumbIP_L',
+    +     30
+    +   ]
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: 'fingerMCP_index_L'
+      1: 90
+    1:
+      0: 'fingerPIP_index_L'
+      1: 100
+    2:
+      0: 'fingerDIP_index_L'
+      1: 66.66666666666667
+    3:
+      0: 'fingerMCP_middle_L'
+      1: 90
+    4:
+      0: 'fingerPIP_middle_L'
+      1: 100
+    5:
+      0: 'fingerDIP_middle_L'
+      1: 66.66666666666667
+    6:
+      0: 'fingerMCP_ring_L'
+      1: 90
+    7:
+      0: 'fingerPIP_ring_L'
+      1: 100
+    8:
+      0: 'fingerDIP_ring_L'
+      1: 66.66666666666667
+    9:
+      0: 'fingerMCP_little_L'
+      1: 90
+    10:
+      0: 'fingerPIP_little_L'
+      1: 100
+    11:
+      0: 'fingerDIP_little_L'
+      1: 66.66666666666667
+    12:
+      0: 'thumbMP_L'
+      1: 45
+    13:
+      0: 'thumbIP_L'
+      1: 30
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig2_build/tests/unit/rig2/table.test.mjs:159:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: A2: the per-level split of the neck and trunk: the two caps add up to the whole cap, and match §2.15
+ok 29 - A2: the per-level split of the neck and trunk: the two caps add up to the whole cap, and match §2.15
+  ---
+  duration_ms: 9.493232
+  type: 'test'
+  ...
+# Subtest: A2: every row agrees with the spec, number by number
+ok 30 - A2: every row agrees with the spec, number by number
+  ---
+  duration_ms: 391.994467
+  type: 'test'
+  ...
+# Subtest: A2: face speed caps are 1.9 × range / T_min (lid down passive at 1.3× slower), physiology caps 1 / its time
+ok 31 - A2: face speed caps are 1.9 × range / T_min (lid down passive at 1.3× slower), physiology caps 1 / its time
+  ---
+  duration_ms: 14.593585
+  type: 'test'
+  ...
+# Subtest: A3: paired channels have the same range, comfort and caps on both sides
+ok 32 - A3: paired channels have the same range, comfort and caps on both sides
+  ---
+  duration_ms: 1.26146
+  type: 'test'
+  ...
+# Subtest: A4: face millimetres × 1.6 and eye values × D match their pixels within 1 px
+ok 33 - A4: face millimetres × 1.6 and eye values × D match their pixels within 1 px
+  ---
+  duration_ms: 2.080423
+  type: 'test'
+  ...
+# Subtest: §12: drawing caps labelled, Fishman recorded, mouth caps, his hip and straight leg, no hypermobility
+ok 34 - §12: drawing caps labelled, Fishman recorded, mouth caps, his hip and straight leg, no hypermobility
+  ---
+  duration_ms: 8.601889
+  type: 'test'
+  ...
+# Subtest: worked examples from the spec come out of the derived quantities
+ok 35 - worked examples from the spec come out of the derived quantities
+  ---
+  duration_ms: 10.513321
+  type: 'test'
+  ...
+# Subtest: house rules: gaze and pose names, no HTML writes, no model names, no goals for him, no clock or randomness in the logic
+ok 36 - house rules: gaze and pose names, no HTML writes, no model names, no goals for him, no clock or randomness in the logic
+  ---
+  duration_ms: 42.309705
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 7
+# duration_ms 15716.985261
+TAP version 13
+# Subtest: the governor imports and runs in Chromium and gives the same bits as in node
+ok 1 - the governor imports and runs in Chromium and gives the same bits as in node
+  ---
+  duration_ms: 1972.276527
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2709.067253
+
+real	0m18.744s
+user	0m10.113s
+sys	0m0.514s

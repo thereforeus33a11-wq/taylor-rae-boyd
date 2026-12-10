@@ -1,0 +1,570 @@
+{
+ "method": "Per-clip low-register / vocal-fry / husky measures (Praat via parselmouth; numpy, soundfile). Run with python -I.\n  husky.py OUT.json WAV [WAV ...]        (a WAV arg may be a glob; ids = file stem)\nPer clip: F0 (Praat pitch ac, 10 ms, floor 50 Hz, ceiling 600 Hz) median / p5 / p10 / p90, low-register fraction\n(voiced frames < 150 Hz), fry-like fraction (voiced frames < 100 Hz or < 0.55 x the clip median: creak and octave-down\nperiods), jitter (local) and shimmer (local) on a cc PointProcess (Praat standard 0.0001-0.02 s, 1.3, 1.6), HNR (cc,\n75 Hz floor, mean over voiced frames) and CPPS (smoothed cepstral peak prominence; lower = breathier / huskier).\nMoments: 1.0 s windows, hop 0.25 s; a window is flagged \"low\" (median F0 < 150 Hz), \"fry\" (fry-like frac >= 0.15) or\n\"husky\" (HNR mean < 9 dB with >= 40 % voiced) and touching flagged windows are merged.\nScores are z-scores across the clips given: low = -z(f0 median) + z(low frac); fry = z(fry frac); husky = -z(HNR)\n- z(CPPS) + z(shimmer) + z(jitter) (each / its count); combined = mean of the three.",
+ "n_clips": 18,
+ "set_medians": {
+  "f0_median": {
+   "median": 189.7
+  },
+  "low_frac": {
+   "median": 0.094
+  },
+  "fry_frac": {
+   "median": 0.035
+  },
+  "jitter_local_pct": {
+   "median": 2.126
+  },
+  "shimmer_local_pct": {
+   "median": 7.31
+  },
+  "hnr_db": {
+   "median": 15.745
+  },
+  "cpps_db": {
+   "median": 8.7
+  }
+ },
+ "rank_combined": [
+  "p294_026_mic2",
+  "p294_027_mic2",
+  "p318_026_mic2",
+  "p301_026_mic2",
+  "p294_025_mic2",
+  "p301_025_mic2",
+  "p301_027_mic2",
+  "p318_025_mic2",
+  "p318_027_mic2",
+  "p310_026_mic2",
+  "p310_025_mic2",
+  "p310_027_mic2",
+  "p362_027_mic2",
+  "p330_026_mic2",
+  "p330_025_mic2",
+  "p330_027_mic2",
+  "p362_029_mic2",
+  "p362_028_mic2"
+ ],
+ "rank_low": [
+  "p294_026_mic2",
+  "p301_027_mic2",
+  "p294_025_mic2",
+  "p301_026_mic2",
+  "p318_026_mic2",
+  "p294_027_mic2",
+  "p318_027_mic2",
+  "p318_025_mic2",
+  "p301_025_mic2",
+  "p330_026_mic2",
+  "p330_025_mic2",
+  "p330_027_mic2",
+  "p310_026_mic2",
+  "p362_027_mic2",
+  "p362_029_mic2",
+  "p362_028_mic2",
+  "p310_027_mic2",
+  "p310_025_mic2"
+ ],
+ "rank_fry": [
+  "p318_026_mic2",
+  "p294_026_mic2",
+  "p310_027_mic2",
+  "p310_026_mic2",
+  "p294_027_mic2",
+  "p301_026_mic2",
+  "p294_025_mic2",
+  "p310_025_mic2",
+  "p301_027_mic2",
+  "p318_025_mic2",
+  "p301_025_mic2",
+  "p318_027_mic2",
+  "p330_025_mic2",
+  "p330_026_mic2",
+  "p330_027_mic2",
+  "p362_027_mic2",
+  "p362_028_mic2",
+  "p362_029_mic2"
+ ],
+ "rank_husky": [
+  "p294_027_mic2",
+  "p301_025_mic2",
+  "p294_026_mic2",
+  "p310_025_mic2",
+  "p318_025_mic2",
+  "p318_027_mic2",
+  "p362_027_mic2",
+  "p294_025_mic2",
+  "p301_026_mic2",
+  "p318_026_mic2",
+  "p330_026_mic2",
+  "p301_027_mic2",
+  "p310_026_mic2",
+  "p330_027_mic2",
+  "p362_029_mic2",
+  "p330_025_mic2",
+  "p362_028_mic2",
+  "p310_027_mic2"
+ ],
+ "clips": [
+  {
+   "id": "p294_025_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p294/p294_025_mic2.flac",
+   "dur_s": 3.38,
+   "voiced_frac": 0.402,
+   "f0_median": 177.5,
+   "f0_p5": 80.9,
+   "f0_p10": 102.8,
+   "f0_p90": 207.7,
+   "low_frac": 0.164,
+   "fry_frac": 0.075,
+   "jitter_local_pct": 2.882,
+   "shimmer_local_pct": 7.07,
+   "hnr_db": 14.71,
+   "cpps_db": 9.25,
+   "moments": [
+    {
+     "start_s": 2.0,
+     "end_s": 3.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.0,
+   "score_low": 0.94,
+   "score_fry": 0.36,
+   "score_husky": 0.04,
+   "score_combined": 0.45
+  },
+  {
+   "id": "p294_026_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p294/p294_026_mic2.flac",
+   "dur_s": 3.83,
+   "voiced_frac": 0.422,
+   "f0_median": 165.1,
+   "f0_p5": 77.2,
+   "f0_p10": 79.1,
+   "f0_p90": 229.6,
+   "low_frac": 0.214,
+   "fry_frac": 0.157,
+   "jitter_local_pct": 2.735,
+   "shimmer_local_pct": 10.24,
+   "hnr_db": 12.62,
+   "cpps_db": 8.82,
+   "moments": [
+    {
+     "start_s": 2.0,
+     "end_s": 3.75,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": 1.55,
+   "score_fry": 1.78,
+   "score_husky": 0.64,
+   "score_combined": 1.32
+  },
+  {
+   "id": "p294_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p294/p294_027_mic2.flac",
+   "dur_s": 3.39,
+   "voiced_frac": 0.375,
+   "f0_median": 188.7,
+   "f0_p5": 98.6,
+   "f0_p10": 115.9,
+   "f0_p90": 226.4,
+   "low_frac": 0.128,
+   "fry_frac": 0.104,
+   "jitter_local_pct": 3.386,
+   "shimmer_local_pct": 19.83,
+   "hnr_db": 12.22,
+   "cpps_db": 7.5,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": 0.47,
+   "score_fry": 0.86,
+   "score_husky": 2.19,
+   "score_combined": 1.17
+  },
+  {
+   "id": "p301_025_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p301/p301_025_mic2.flac",
+   "dur_s": 3.72,
+   "voiced_frac": 0.311,
+   "f0_median": 168.1,
+   "f0_p5": 152.1,
+   "f0_p10": 152.9,
+   "f0_p90": 182.7,
+   "low_frac": 0.018,
+   "fry_frac": 0.018,
+   "jitter_local_pct": 3.013,
+   "shimmer_local_pct": 10.44,
+   "hnr_db": 12.23,
+   "cpps_db": 7.74,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": 0.09,
+   "score_fry": -0.62,
+   "score_husky": 1.19,
+   "score_combined": 0.22
+  },
+  {
+   "id": "p301_026_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p301/p301_026_mic2.flac",
+   "dur_s": 3.49,
+   "voiced_frac": 0.282,
+   "f0_median": 168.1,
+   "f0_p5": 85.4,
+   "f0_p10": 126.3,
+   "f0_p90": 179.3,
+   "low_frac": 0.113,
+   "fry_frac": 0.103,
+   "jitter_local_pct": 2.187,
+   "shimmer_local_pct": 6.54,
+   "hnr_db": 14.99,
+   "cpps_db": 8.0,
+   "moments": [
+    {
+     "start_s": 0.75,
+     "end_s": 2.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": 0.77,
+   "score_fry": 0.85,
+   "score_husky": 0.03,
+   "score_combined": 0.55
+  },
+  {
+   "id": "p301_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p301/p301_027_mic2.flac",
+   "dur_s": 4.08,
+   "voiced_frac": 0.393,
+   "f0_median": 172.2,
+   "f0_p5": 137.5,
+   "f0_p10": 143.4,
+   "f0_p90": 188.2,
+   "low_frac": 0.177,
+   "fry_frac": 0.044,
+   "jitter_local_pct": 1.788,
+   "shimmer_local_pct": 6.65,
+   "hnr_db": 15.49,
+   "cpps_db": 9.25,
+   "moments": [
+    {
+     "start_s": 2.25,
+     "end_s": 3.25,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 1.0,
+   "score_low": 1.14,
+   "score_fry": -0.17,
+   "score_husky": -0.63,
+   "score_combined": 0.11
+  },
+  {
+   "id": "p310_025_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p310/p310_025_mic2.flac",
+   "dur_s": 3.96,
+   "voiced_frac": 0.322,
+   "f0_median": 245.1,
+   "f0_p5": 205.0,
+   "f0_p10": 216.0,
+   "f0_p90": 274.9,
+   "low_frac": 0.048,
+   "fry_frac": 0.048,
+   "jitter_local_pct": 2.241,
+   "shimmer_local_pct": 7.11,
+   "hnr_db": 12.28,
+   "cpps_db": 7.67,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 3.0,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 1.25,
+   "score_low": -1.22,
+   "score_fry": -0.11,
+   "score_husky": 0.57,
+   "score_combined": -0.25
+  },
+  {
+   "id": "p310_026_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p310/p310_026_mic2.flac",
+   "dur_s": 2.81,
+   "voiced_frac": 0.436,
+   "f0_median": 235.1,
+   "f0_p5": 113.9,
+   "f0_p10": 117.5,
+   "f0_p90": 280.0,
+   "low_frac": 0.108,
+   "fry_frac": 0.108,
+   "jitter_local_pct": 2.069,
+   "shimmer_local_pct": 7.51,
+   "hnr_db": 16.33,
+   "cpps_db": 9.81,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 2.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.25,
+   "score_low": -0.59,
+   "score_fry": 0.93,
+   "score_husky": -0.72,
+   "score_combined": -0.13
+  },
+  {
+   "id": "p310_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p310/p310_027_mic2.flac",
+   "dur_s": 5.19,
+   "voiced_frac": 0.366,
+   "f0_median": 257.7,
+   "f0_p5": 119.7,
+   "f0_p10": 131.7,
+   "f0_p90": 296.4,
+   "low_frac": 0.112,
+   "fry_frac": 0.112,
+   "jitter_local_pct": 1.557,
+   "shimmer_local_pct": 5.0,
+   "hnr_db": 16.87,
+   "cpps_db": 8.78,
+   "moments": [
+    {
+     "start_s": 2.25,
+     "end_s": 4.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": -1.01,
+   "score_fry": 1.0,
+   "score_husky": -0.9,
+   "score_combined": -0.3
+  },
+  {
+   "id": "p318_025_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p318/p318_025_mic2.flac",
+   "dur_s": 2.87,
+   "voiced_frac": 0.267,
+   "f0_median": 189.7,
+   "f0_p5": 142.2,
+   "f0_p10": 157.1,
+   "f0_p90": 209.5,
+   "low_frac": 0.08,
+   "fry_frac": 0.027,
+   "jitter_local_pct": 2.107,
+   "shimmer_local_pct": 9.9,
+   "hnr_db": 15.32,
+   "cpps_db": 7.07,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": 0.1,
+   "score_fry": -0.47,
+   "score_husky": 0.51,
+   "score_combined": 0.05
+  },
+  {
+   "id": "p318_026_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p318/p318_026_mic2.flac",
+   "dur_s": 3.05,
+   "voiced_frac": 0.393,
+   "f0_median": 204.5,
+   "f0_p5": 73.5,
+   "f0_p10": 75.3,
+   "f0_p90": 226.9,
+   "low_frac": 0.178,
+   "fry_frac": 0.178,
+   "jitter_local_pct": 2.144,
+   "shimmer_local_pct": 7.51,
+   "hnr_db": 16.18,
+   "cpps_db": 8.19,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 2.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.5,
+   "score_low": 0.51,
+   "score_fry": 2.14,
+   "score_husky": -0.14,
+   "score_combined": 0.84
+  },
+  {
+   "id": "p318_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p318/p318_027_mic2.flac",
+   "dur_s": 3.29,
+   "voiced_frac": 0.359,
+   "f0_median": 190.4,
+   "f0_p5": 139.9,
+   "f0_p10": 143.5,
+   "f0_p90": 232.1,
+   "low_frac": 0.112,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.864,
+   "shimmer_local_pct": 8.92,
+   "hnr_db": 16.0,
+   "cpps_db": 8.01,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": 0.32,
+   "score_fry": -0.94,
+   "score_husky": 0.41,
+   "score_combined": -0.07
+  },
+  {
+   "id": "p330_025_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p330/p330_025_mic2.flac",
+   "dur_s": 3.65,
+   "voiced_frac": 0.462,
+   "f0_median": 188.1,
+   "f0_p5": 158.4,
+   "f0_p10": 161.2,
+   "f0_p90": 231.7,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.842,
+   "shimmer_local_pct": 6.76,
+   "hnr_db": 16.99,
+   "cpps_db": 9.21,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.43,
+   "score_fry": -0.94,
+   "score_husky": -0.78,
+   "score_combined": -0.72
+  },
+  {
+   "id": "p330_026_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p330/p330_026_mic2.flac",
+   "dur_s": 2.93,
+   "voiced_frac": 0.341,
+   "f0_median": 189.7,
+   "f0_p5": 157.2,
+   "f0_p10": 165.9,
+   "f0_p90": 215.5,
+   "low_frac": 0.041,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.775,
+   "shimmer_local_pct": 6.57,
+   "hnr_db": 17.0,
+   "cpps_db": 7.64,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.17,
+   "score_fry": -0.94,
+   "score_husky": -0.32,
+   "score_combined": -0.48
+  },
+  {
+   "id": "p330_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p330/p330_027_mic2.flac",
+   "dur_s": 4.13,
+   "voiced_frac": 0.505,
+   "f0_median": 189.7,
+   "f0_p5": 163.1,
+   "f0_p10": 166.4,
+   "f0_p90": 223.0,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.988,
+   "shimmer_local_pct": 6.88,
+   "hnr_db": 16.67,
+   "cpps_db": 9.49,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.47,
+   "score_fry": -0.94,
+   "score_husky": -0.75,
+   "score_combined": -0.72
+  },
+  {
+   "id": "p362_027_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p362/p362_027_mic2.flac",
+   "dur_s": 3.54,
+   "voiced_frac": 0.458,
+   "f0_median": 196.9,
+   "f0_p5": 170.6,
+   "f0_p10": 176.9,
+   "f0_p90": 233.4,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.605,
+   "shimmer_local_pct": 9.03,
+   "hnr_db": 13.8,
+   "cpps_db": 9.11,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.61,
+   "score_fry": -0.94,
+   "score_husky": 0.23,
+   "score_combined": -0.44
+  },
+  {
+   "id": "p362_028_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p362/p362_028_mic2.flac",
+   "dur_s": 2.51,
+   "voiced_frac": 0.37,
+   "f0_median": 201.3,
+   "f0_p5": 161.6,
+   "f0_p10": 170.8,
+   "f0_p90": 255.6,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.709,
+   "shimmer_local_pct": 7.86,
+   "hnr_db": 18.26,
+   "cpps_db": 8.93,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.7,
+   "score_fry": -0.94,
+   "score_husky": -0.84,
+   "score_combined": -0.82
+  },
+  {
+   "id": "p362_029_mic2",
+   "file": "dl/vctk_cand/wav48_silence_trimmed/p362/p362_029_mic2.flac",
+   "dur_s": 2.39,
+   "voiced_frac": 0.389,
+   "f0_median": 200.8,
+   "f0_p5": 168.9,
+   "f0_p10": 181.9,
+   "f0_p90": 253.1,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.817,
+   "shimmer_local_pct": 5.52,
+   "hnr_db": 17.37,
+   "cpps_db": 8.62,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.69,
+   "score_fry": -0.94,
+   "score_husky": -0.75,
+   "score_combined": -0.79
+  }
+ ]
+}

@@ -1,0 +1,181 @@
+# Taylor, live on your phone
+
+Taylor runs inside Chrome on your Android phone. A small local server in Termux (`serve.py`) serves his page and
+keeps his records on the phone. You own the phone, so you hold every control, and he can't change any of them.
+
+## Your controls (Settings, the ⋯ button)
+
+Every switch takes effect on the page at once (well under half a second), then on the server, and then he is told
+in plain words. He has no control that switches any of them back.
+
+| Switch | What it does at once |
+|---|---|
+| **Eyes** | Stops the front camera (the camera light goes off). His list of what he has marks FRONT CAM off. |
+| **Ears** | Releases the microphone. Anything still being turned into text is dropped. |
+| **Voice** | Silences him mid-word. Whatever he hadn't said yet, and everything after, shows as text on screen. |
+| **His mind** | Pauses him: the brain request in flight is dropped, nothing goes to his brain, he starts nothing on his own. When you switch him back he is told how long he was paused. |
+| **Hands** | None in this version. He can't tap, type, open apps, set alarms or reminders, send messages or buy anything on your phone. When you ask him for one of those, a reply that goes along with it ("Sure thing", "What time?") is held back before any of it is said and he is asked again; he answers in his own way that it can't be done. |
+| **Forget** | Two choices. *Forget what he knows about you* clears his memory of you and your talks, his diary and his recent senses; his own memory log, ledger, archive, notes and tastes stay (they may still mention you). *Forget everything, his records too* also clears his memory log, ledger, archive, notes, his own things and the archived old notes. His identity file and your house rules stay either way, and set-aside eras in data/set_aside/ are not touched. |
+
+The mic and camera buttons at the bottom of the screen are the Ears and Eyes switches too.
+If the server isn't answering when you flip a switch, the switch still holds on the page (the camera, mic or voice
+is off, or he is paused), you get a note saying so, and the page sends it again every few seconds until the server
+is back. The server's older copy of the switches never turns a sense back on by itself.
+If the Termux:API app (and `curl`) is installed, Eyes, Ears and Pause also sit in your notification shade.
+
+**House rules** (in Settings, and at setup): quiet hours (he starts nothing and dozes once it's quiet), privacy
+depth for notifications, and whether he may see notification summaries at all. **Money** is shown locked: there is
+no way for him to buy anything in this app, so there is no switch for it.
+
+**Brain**: Settings lets you pick which Venice model he thinks with. The default lives in `js/config.js`; your
+pick is kept in this browser only.
+
+**Builder view** (Settings) shows everything he does: every private thought (raw and as kept, with the five
+checks), what he said and what was dropped before it reached you and why, what he reached for, touches on
+the screen, what had his attention and what sat at the edge of it, when he'll next do something on his own and
+why, his drift counters, his identity checksum, his records, and (only if you turned them on) the notification
+summaries he saw. Nothing is hidden from you, and there are no hidden copies of anything.
+
+## Who he is
+
+Taylor Rae Boyd, 22, he/him: your own original character. Who he is lives in one file, `persona/Taylor_ID.txt`,
+which is loaded whole, word for word, every time he thinks. Nothing paraphrases it.
+
+- File: `persona/Taylor_ID.txt`, 38,615 bytes
+- SHA-256: `ee968b5716a589ff28052aee0374a32bb73c2b41226714ce0be3c2fb778fdb86`
+
+The checksum is recorded when you install the file at setup. On every wake both the server and the page check it
+again. If the file on disk changed, he stays asleep and you get a plain choice: **Accept the new file as a
+house-installed upgrade**, or **Restore the recorded one** (the changed file is moved to `persona/archive/`, never
+deleted). Any earlier identity file this phone kept a copy of is offered too (**Restore the one from …**). If the
+file is missing you can restore the recorded copy. If it changes while he's awake, the server refuses his next
+thought and you get the same choice. The checksum is taken over the file's exact bytes; the file must be plain
+UTF-8 text (a byte-order mark is fine), and a file that isn't is refused with a plain note instead of being installed.
+
+His hours run on Texas time (America/Chicago), whatever zone your phone is in: he is a night owl, slow in the
+morning and sharpest in the dead of night. He has no job, no routes and no fixed schedule. Your quiet hours (on your
+phone's clock) still win: he starts nothing in them, even when it's his hour.
+
+**His body is hidden for now.** The 2D art in `rig/` is not him yet, so the page doesn't show it and his list of what
+he has marks the body lines off ("your body isn't drawn yet"). His own rig turns it back on with no code change
+(its `rig.json` carries `"subject": "taylor-him"`). **His voice is interim:** a male Kokoro voice (`am_puck`) on the
+phone and as the cloud stand-in, until his own trained voice is dropped into `vendor/voice/`.
+
+## Set it up (once)
+
+1. Install **Termux** from F-Droid (the Play Store version is out of date).
+2. In Termux:
+   ```
+   pkg update
+   pkg install python unzip
+   termux-setup-storage
+   ```
+3. Unzip his folder into your Termux home and run the setup. It downloads about 200 MB once, from the official
+   sources, and checks every file against a fingerprint:
+   ```
+   cd ~
+   unzip /sdcard/Download/taylor-live.zip
+   cd taylor-live
+   python setup.py
+   ```
+4. Put your Venice key in a file next to `serve.py` (or set `VENICE_API_KEY`):
+   ```
+   nano venice_key.txt
+   ```
+   Paste the key on one line and save. The key never leaves the phone: it is never sent to the page, never logged
+   and never put in his papers.
+5. Optional: install **Termux:API** (F-Droid) and run `pkg install termux-api` for the battery reading, the
+   switches in your notification shade, and (only if you turn it on) notification summaries. Everything works
+   without it.
+
+## Wake him up
+
+```
+cd ~/taylor-live
+termux-wake-lock
+python serve.py
+```
+
+Open **Chrome** at `http://localhost:8765` and tap **Wake him up**. Chrome menu → **Add to Home screen** makes him
+open like an app (while `python serve.py` is running).
+
+**The first time**, a short setup walks you through it:
+
+1. **Senses**: allow or decline the camera and the microphone (and notifications, if Termux:API can read them).
+   "Not now" is a fine answer; that sense just stays off and he's told so. Hands are not in this version.
+2. **Identity**: the page shows his identity file, its size and the checksum it computed itself. **Install as his
+   identity** records it.
+3. **Manifest**: a live check of what he really has on this phone, line by line. You can switch a true sense off
+   here; nobody can mark a false one true. He may only claim what is checked.
+4. **House rules**: quiet hours, money (locked), privacy, notifications.
+5. **Wake**: his first words.
+
+Setup also offers **Restore his papers** if you are moving him from another phone.
+
+## His papers
+
+Settings → **His papers** → **Export** saves one file with his identity checksum (and the file itself), his memory
+log, ledger, archive, his own things, tastes, his memory of you and your house rules. Keep it somewhere safe.
+**Restore** reads it back (here or on a new phone at setup). The identity file must match the papers' checksum, or
+nothing is changed and you're told which file to put in place.
+
+## Talking with him
+
+Just talk, or type in the box. You can cut him off mid-word; he knows what you actually heard. Captions are on by default, and always on while his voice is off.
+
+He looks at himself in his mirror now and then on his own time, when something in his body is new, or when you
+ask him to; not as an answer to you, not while his guard is up, and not again within half an hour. What the mirror
+showed waits for his next moment instead of starting one.
+
+## Files
+
+- `serve.py`: the local server. It listens only on the phone itself (127.0.0.1), never on your Wi-Fi. Its `/api`
+  answers only his own page: a request from any other web page (another site's Origin, a foreign Host name, or a
+  cross-site fetch) is refused, so a site you visit in Chrome can't flip a switch, read his records or use your key.
+- `setup.py`: fetches and checks the big engine files.
+- `persona/Taylor_ID.txt`: who he is. `persona/archive/` holds files that were replaced (never loaded).
+- `js/`: his mind (`mind.js`, `self.js`, `config.js`), life clock (`life.js`), senses (`senses.js`, `eyes.js`,
+  `ears.js`), voice (`voice.js`), body (`body.js`, `rig.js`) and the page wiring (`main.js`).
+- `rig/`: his 2D face and body. `vendor/`: the on-phone engines, each with its license.
+- `data/`: everything he keeps, as plain JSON files you can read:
+  `memory.json` (his memory of you), `diary.jsonl` (what he did, for the builder view), `self.json` (identity
+  record, setup, his own things, tastes, notes, ledger, archive), `autobiography.jsonl` (his memory log, append-only),
+  `house.json` (your rules and switches), `events.jsonl` (his recent senses,
+  most gone after 24 hours), `identity/` (the recorded copy of his identity file), `archive/` (old data from the
+  earlier version, never loaded).
+- `tests/`: `tests/run.sh` runs every check (unit tests, then the browser tests with a pretend brain).
+  `tests/run.sh --live` also runs a short live smoke against the real brain (his upgrade path and five exchanges; it costs Venice credits, capped at 16 brain calls).
+
+## Privacy
+
+- His eyes, ears, voice, face and records all run and stay on the phone. Only text goes to his brain (Venice):
+  what he's thinking about, never a picture or a sound recording. Web pages he reads are fetched by the server.
+- Your Venice key stays in `venice_key.txt` (or `VENICE_API_KEY`) on the phone.
+- Notification reading is off by default. If you turn it on, only short summaries (as deep as your privacy setting)
+  reach him, and they are gone after 24 hours. A summary's words reach only the one brain request where he
+  notices it (or thinks back to it); his history, his diary and the builder's event log keep "a notification" only.
+- His data is plain JSON in `data/`, not encrypted and not in Android's Keystore. Anyone with your unlocked phone
+  and Termux can read it.
+- **Never zip or share `venice_key.txt` or `data/`.** Share his papers export only with yourself.
+
+## Updating to him
+
+1. Stop `serve.py` (Ctrl+C in Termux).
+2. `cd ~ && unzip -o /sdcard/Download/taylor-live.zip`. Keep `data/`; never delete the folder.
+3. `python serve.py`
+4. Open the page. It says **A new self document is here**; tap **Accept him (sets the earlier records aside)**.
+5. The earlier Taylor's records (memory log, project log, diary, senses, her identity copies, and byte copies of
+   `self.json` and `memory.json`) go to `data/set_aside/<folder>/`. They are moved, never deleted, and the app never
+   loads them. What you told the earlier Taylor about yourself (your name, facts about you, other people in your
+   life) is kept; facts that were about her are held back and listed in that folder's `SET_ASIDE.json`.
+6. To undo: stop the server and run `python serve.py --put-back data/set_aside/<folder>`. That puts her records and
+   her file back (his own era is set aside the same way first, so nothing is lost). Running her exactly as she was
+   also needs the earlier zip.
+
+Very old installs (the v1 `persona/taylor.md`) are still migrated once on first start: what it knew about you is
+kept, its old self-notes go to `data/archive/` and are never loaded.
+
+## Licenses of the parts used
+
+Kokoro-82M and its voices: Apache-2.0 · kokoro-js and transformers.js: Apache-2.0 · ONNX Runtime Web: MIT ·
+Moonshine: MIT · MediaPipe Tasks Vision and its face landmark model: Apache-2.0.

@@ -1,0 +1,2827 @@
+{
+ "method": "Gate 1, distinctness (help venv, GPU). The voice7 method (judge/pod/tc.py, tools/tc_local.py):\nECAPA (speechbrain spkrec-ecapa-voxceleb) and WavLM-base-plus-SV; a 10-clip centroid of the voice (one take per line drawn\nfirst) against a random 10-clip centroid of each person, 200 draws, mean cosine per person.\nPeople = HER (69 clean clips, voice9/data/wavs) + the voice7 stranger set (5 voice7 sources + GLOBE women, 24 clips each,\nminus the 11 GLOBE ids voice7 dropped as not one person). Bounds (voice7, 10-clip centroid level, stranger 99th pct):\nECAPA 0.512, WavLM 0.960. Outlier rule: nearest person's z over all people <= 3.\nUsage: run9.sh help build_light/pod/sv_light.py OUTNAME 'name=glob;name=glob'  -> res/sv_<OUTNAME>.json",
+ "bounds": {
+  "ecapa": 0.512,
+  "wavlm": 0.96
+ },
+ "k": 10,
+ "draws": 200,
+ "n_people": 39,
+ "her_clips": 69,
+ "voices": {
+  "raw_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/raw/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.8916,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.3796,
+     "her_z": 4.84,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8916,
+     "nearest_z": 4.84,
+     "nearest_stranger": "globe:S_008593",
+     "nearest_stranger_mean_k10": 0.3487,
+     "top5": [
+      [
+       "HER",
+       0.8916
+      ],
+      [
+       "globe:S_008593",
+       0.3487
+      ],
+      [
+       "globe:S_022348",
+       0.337
+      ],
+      [
+       "globe:S_017692",
+       0.3216
+      ],
+      [
+       "globe:S_016208",
+       0.3004
+      ]
+     ],
+     "all_people_mean": 0.1607,
+     "all_people_sd": 0.1511,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9924,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0324,
+     "her_z": 1.43,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9924,
+     "nearest_z": 1.43,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9506,
+     "top5": [
+      [
+       "HER",
+       0.9924
+      ],
+      [
+       "globe:S_022348",
+       0.9506
+      ],
+      [
+       "globe:S_017692",
+       0.9473
+      ],
+      [
+       "globe:S_016208",
+       0.9459
+      ],
+      [
+       "globe:S_018680",
+       0.937
+      ]
+     ],
+     "all_people_mean": 0.7194,
+     "all_people_sd": 0.1913,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "raw_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/raw/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.8461,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.3341,
+     "her_z": 4.63,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8461,
+     "nearest_z": 4.63,
+     "nearest_stranger": "v7src:lv_hendren",
+     "nearest_stranger_mean_k10": 0.3447,
+     "top5": [
+      [
+       "HER",
+       0.8461
+      ],
+      [
+       "v7src:lv_hendren",
+       0.3447
+      ],
+      [
+       "globe:S_008593",
+       0.331
+      ],
+      [
+       "globe:S_022348",
+       0.3285
+      ],
+      [
+       "globe:S_017692",
+       0.2946
+      ]
+     ],
+     "all_people_mean": 0.1494,
+     "all_people_sd": 0.1504,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9843,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0243,
+     "her_z": 1.46,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9843,
+     "nearest_z": 1.46,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9495,
+     "top5": [
+      [
+       "HER",
+       0.9843
+      ],
+      [
+       "globe:S_022348",
+       0.9495
+      ],
+      [
+       "globe:S_016208",
+       0.928
+      ],
+      [
+       "globe:S_017692",
+       0.9258
+      ],
+      [
+       "globe:S_018680",
+       0.919
+      ]
+     ],
+     "all_people_mean": 0.6964,
+     "all_people_sd": 0.1968,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "raw_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/raw/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.8751,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.3631,
+     "her_z": 4.76,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8751,
+     "nearest_z": 4.76,
+     "nearest_stranger": "globe:S_008593",
+     "nearest_stranger_mean_k10": 0.3382,
+     "top5": [
+      [
+       "HER",
+       0.8751
+      ],
+      [
+       "globe:S_008593",
+       0.3382
+      ],
+      [
+       "globe:S_022348",
+       0.3356
+      ],
+      [
+       "v7src:lv_hendren",
+       0.3192
+      ],
+      [
+       "globe:S_017692",
+       0.3125
+      ]
+     ],
+     "all_people_mean": 0.1562,
+     "all_people_sd": 0.1509,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9897,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0297,
+     "her_z": 1.45,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9897,
+     "nearest_z": 1.45,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9515,
+     "top5": [
+      [
+       "HER",
+       0.9897
+      ],
+      [
+       "globe:S_022348",
+       0.9515
+      ],
+      [
+       "globe:S_016208",
+       0.9377
+      ],
+      [
+       "globe:S_017692",
+       0.9375
+      ],
+      [
+       "globe:S_018680",
+       0.929
+      ]
+     ],
+     "all_people_mean": 0.7085,
+     "all_people_sd": 0.1942,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f103p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f103p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.7104,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.1984,
+     "her_z": 4.45,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.7104,
+     "nearest_z": 4.45,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3803,
+     "top5": [
+      [
+       "HER",
+       0.7104
+      ],
+      [
+       "globe:S_022348",
+       0.3803
+      ],
+      [
+       "globe:S_008593",
+       0.3065
+      ],
+      [
+       "globe:S_011819",
+       0.265
+      ],
+      [
+       "globe:S_017692",
+       0.265
+      ]
+     ],
+     "all_people_mean": 0.1392,
+     "all_people_sd": 0.1284,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9689,
+     "her_frac_draws_ge_bound": 0.955,
+     "her_margin_under_bound": -0.0089,
+     "her_z": 1.48,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9689,
+     "nearest_z": 1.48,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9326,
+     "top5": [
+      [
+       "HER",
+       0.9689
+      ],
+      [
+       "globe:S_022348",
+       0.9326
+      ],
+      [
+       "globe:S_017692",
+       0.906
+      ],
+      [
+       "globe:S_016208",
+       0.9051
+      ],
+      [
+       "globe:S_018680",
+       0.9037
+      ]
+     ],
+     "all_people_mean": 0.646,
+     "all_people_sd": 0.2188,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f103p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f103p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.6306,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.1186,
+     "her_z": 4.11,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.6306,
+     "nearest_z": 4.11,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3282,
+     "top5": [
+      [
+       "HER",
+       0.6306
+      ],
+      [
+       "globe:S_022348",
+       0.3282
+      ],
+      [
+       "globe:S_011819",
+       0.3029
+      ],
+      [
+       "globe:S_017692",
+       0.2829
+      ],
+      [
+       "globe:S_008593",
+       0.2399
+      ]
+     ],
+     "all_people_mean": 0.1285,
+     "all_people_sd": 0.1222,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9582,
+     "her_frac_draws_ge_bound": 0.385,
+     "her_margin_under_bound": 0.0018,
+     "her_z": 1.47,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9582,
+     "nearest_z": 1.47,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9264,
+     "top5": [
+      [
+       "HER",
+       0.9582
+      ],
+      [
+       "globe:S_022348",
+       0.9264
+      ],
+      [
+       "v7src:lv_hendren",
+       0.9012
+      ],
+      [
+       "globe:S_016208",
+       0.8965
+      ],
+      [
+       "globe:S_017692",
+       0.8935
+      ]
+     ],
+     "all_people_mean": 0.6404,
+     "all_people_sd": 0.2167,
+     "pass_bound": true,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f103p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f103p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.676,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.164,
+     "her_z": 4.33,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.676,
+     "nearest_z": 4.33,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3562,
+     "top5": [
+      [
+       "HER",
+       0.676
+      ],
+      [
+       "globe:S_022348",
+       0.3562
+      ],
+      [
+       "globe:S_011819",
+       0.2876
+      ],
+      [
+       "globe:S_017692",
+       0.2756
+      ],
+      [
+       "globe:S_008593",
+       0.2735
+      ]
+     ],
+     "all_people_mean": 0.1346,
+     "all_people_sd": 0.1251,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9639,
+     "her_frac_draws_ge_bound": 0.75,
+     "her_margin_under_bound": -0.0039,
+     "her_z": 1.47,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9639,
+     "nearest_z": 1.47,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9309,
+     "top5": [
+      [
+       "HER",
+       0.9639
+      ],
+      [
+       "globe:S_022348",
+       0.9309
+      ],
+      [
+       "globe:S_016208",
+       0.9024
+      ],
+      [
+       "globe:S_017692",
+       0.9007
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8988
+      ]
+     ],
+     "all_people_mean": 0.6434,
+     "all_people_sd": 0.2181,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f105p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f105p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.6446,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.1326,
+     "her_z": 4.53,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.6446,
+     "nearest_z": 4.53,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3758,
+     "top5": [
+      [
+       "HER",
+       0.6446
+      ],
+      [
+       "globe:S_022348",
+       0.3758
+      ],
+      [
+       "globe:S_008593",
+       0.2579
+      ],
+      [
+       "globe:S_011819",
+       0.201
+      ],
+      [
+       "globe:S_017692",
+       0.2001
+      ]
+     ],
+     "all_people_mean": 0.1248,
+     "all_people_sd": 0.1148,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9498,
+     "her_frac_draws_ge_bound": 0.045,
+     "her_margin_under_bound": 0.0102,
+     "her_z": 1.48,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9498,
+     "nearest_z": 1.48,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9155,
+     "top5": [
+      [
+       "HER",
+       0.9498
+      ],
+      [
+       "globe:S_022348",
+       0.9155
+      ],
+      [
+       "globe:S_000371",
+       0.8927
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8882
+      ],
+      [
+       "globe:S_016208",
+       0.8855
+      ]
+     ],
+     "all_people_mean": 0.6219,
+     "all_people_sd": 0.2213,
+     "pass_bound": true,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f105p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f105p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.5649,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0529,
+     "her_z": 4.39,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.5649,
+     "nearest_z": 4.39,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2946,
+     "top5": [
+      [
+       "HER",
+       0.5649
+      ],
+      [
+       "globe:S_022348",
+       0.2946
+      ],
+      [
+       "globe:S_011819",
+       0.2335
+      ],
+      [
+       "v7src:lv_hendren",
+       0.2
+      ],
+      [
+       "globe:S_017692",
+       0.1833
+      ]
+     ],
+     "all_people_mean": 0.1012,
+     "all_people_sd": 0.1057,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9327,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0273,
+     "her_z": 1.5,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9327,
+     "nearest_z": 1.5,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9002,
+     "top5": [
+      [
+       "HER",
+       0.9327
+      ],
+      [
+       "globe:S_022348",
+       0.9002
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8805
+      ],
+      [
+       "globe:S_000371",
+       0.8773
+      ],
+      [
+       "globe:S_016208",
+       0.863
+      ]
+     ],
+     "all_people_mean": 0.5992,
+     "all_people_sd": 0.2225,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f105p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f105p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.6111,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0991,
+     "her_z": 4.5,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.6111,
+     "nearest_z": 4.5,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3376,
+     "top5": [
+      [
+       "HER",
+       0.6111
+      ],
+      [
+       "globe:S_022348",
+       0.3376
+      ],
+      [
+       "globe:S_011819",
+       0.2201
+      ],
+      [
+       "globe:S_008593",
+       0.2185
+      ],
+      [
+       "globe:S_017692",
+       0.1931
+      ]
+     ],
+     "all_people_mean": 0.1144,
+     "all_people_sd": 0.1105,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9421,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0179,
+     "her_z": 1.49,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9421,
+     "nearest_z": 1.49,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9077,
+     "top5": [
+      [
+       "HER",
+       0.9421
+      ],
+      [
+       "globe:S_022348",
+       0.9077
+      ],
+      [
+       "v7src:lv_hendren",
+       0.886
+      ],
+      [
+       "globe:S_000371",
+       0.8843
+      ],
+      [
+       "globe:S_016208",
+       0.8747
+      ]
+     ],
+     "all_people_mean": 0.6112,
+     "all_people_sd": 0.2217,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f107p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f107p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.5425,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0305,
+     "her_z": 4.57,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.5425,
+     "nearest_z": 4.57,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3138,
+     "top5": [
+      [
+       "HER",
+       0.5425
+      ],
+      [
+       "globe:S_022348",
+       0.3138
+      ],
+      [
+       "globe:S_008593",
+       0.194
+      ],
+      [
+       "globe:S_014806",
+       0.1565
+      ],
+      [
+       "globe:S_011819",
+       0.1457
+      ]
+     ],
+     "all_people_mean": 0.0961,
+     "all_people_sd": 0.0977,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9038,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0562,
+     "her_z": 1.5,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9038,
+     "nearest_z": 1.5,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.8731,
+     "top5": [
+      [
+       "HER",
+       0.9038
+      ],
+      [
+       "globe:S_022348",
+       0.8731
+      ],
+      [
+       "globe:S_000371",
+       0.8698
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8633
+      ],
+      [
+       "globe:S_011819",
+       0.8441
+      ]
+     ],
+     "all_people_mean": 0.5756,
+     "all_people_sd": 0.2187,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f107p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f107p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.4707,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0413,
+     "her_z": 4.2,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.4707,
+     "nearest_z": 4.2,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2611,
+     "top5": [
+      [
+       "HER",
+       0.4707
+      ],
+      [
+       "globe:S_022348",
+       0.2611
+      ],
+      [
+       "globe:S_011819",
+       0.1972
+      ],
+      [
+       "globe:S_017692",
+       0.1549
+      ],
+      [
+       "globe:S_010157",
+       0.1514
+      ]
+     ],
+     "all_people_mean": 0.0853,
+     "all_people_sd": 0.0918,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.89,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.07,
+     "her_z": 1.53,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.89,
+     "nearest_z": 1.53,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8606,
+     "top5": [
+      [
+       "HER",
+       0.89
+      ],
+      [
+       "globe:S_000371",
+       0.8606
+      ],
+      [
+       "globe:S_022348",
+       0.8597
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8461
+      ],
+      [
+       "globe:S_011819",
+       0.8279
+      ]
+     ],
+     "all_people_mean": 0.5551,
+     "all_people_sd": 0.2196,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f107p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f107p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.5102,
+     "her_frac_draws_ge_bound": 0.445,
+     "her_margin_under_bound": 0.0018,
+     "her_z": 4.42,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.5102,
+     "nearest_z": 4.42,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2917,
+     "top5": [
+      [
+       "HER",
+       0.5102
+      ],
+      [
+       "globe:S_022348",
+       0.2917
+      ],
+      [
+       "globe:S_011819",
+       0.1737
+      ],
+      [
+       "globe:S_008593",
+       0.1635
+      ],
+      [
+       "globe:S_010157",
+       0.1491
+      ]
+     ],
+     "all_people_mean": 0.0916,
+     "all_people_sd": 0.0946,
+     "pass_bound": true,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8953,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0647,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8953,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8663,
+     "top5": [
+      [
+       "HER",
+       0.8953
+      ],
+      [
+       "globe:S_000371",
+       0.8663
+      ],
+      [
+       "globe:S_022348",
+       0.8655
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8575
+      ],
+      [
+       "globe:S_011819",
+       0.8347
+      ]
+     ],
+     "all_people_mean": 0.5648,
+     "all_people_sd": 0.2195,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f109p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f109p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.4641,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0479,
+     "her_z": 4.43,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.4641,
+     "nearest_z": 4.43,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2757,
+     "top5": [
+      [
+       "HER",
+       0.4641
+      ],
+      [
+       "globe:S_022348",
+       0.2757
+      ],
+      [
+       "globe:S_010157",
+       0.149
+      ],
+      [
+       "globe:S_011819",
+       0.1334
+      ],
+      [
+       "globe:S_014591",
+       0.1332
+      ]
+     ],
+     "all_people_mean": 0.0801,
+     "all_people_sd": 0.0868,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8681,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0919,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8681,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8515,
+     "top5": [
+      [
+       "HER",
+       0.8681
+      ],
+      [
+       "globe:S_000371",
+       0.8515
+      ],
+      [
+       "globe:S_022348",
+       0.8426
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8333
+      ],
+      [
+       "globe:S_011819",
+       0.8135
+      ]
+     ],
+     "all_people_mean": 0.5368,
+     "all_people_sd": 0.219,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f109p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f109p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.3759,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1361,
+     "her_z": 3.65,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.3759,
+     "nearest_z": 3.65,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.216,
+     "top5": [
+      [
+       "HER",
+       0.3759
+      ],
+      [
+       "globe:S_022348",
+       0.216
+      ],
+      [
+       "globe:S_011819",
+       0.1947
+      ],
+      [
+       "globe:S_000371",
+       0.1754
+      ],
+      [
+       "globe:S_010157",
+       0.1549
+      ]
+     ],
+     "all_people_mean": 0.0864,
+     "all_people_sd": 0.0793,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8586,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1014,
+     "her_z": 1.52,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8586,
+     "nearest_z": 1.52,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8419,
+     "top5": [
+      [
+       "HER",
+       0.8586
+      ],
+      [
+       "globe:S_000371",
+       0.8419
+      ],
+      [
+       "globe:S_022348",
+       0.8284
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8218
+      ],
+      [
+       "globe:S_011819",
+       0.8058
+      ]
+     ],
+     "all_people_mean": 0.5279,
+     "all_people_sd": 0.2178,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f109p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f109p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.4276,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0844,
+     "her_z": 4.14,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.4276,
+     "nearest_z": 4.14,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.251,
+     "top5": [
+      [
+       "HER",
+       0.4276
+      ],
+      [
+       "globe:S_022348",
+       0.251
+      ],
+      [
+       "globe:S_011819",
+       0.1639
+      ],
+      [
+       "globe:S_010157",
+       0.1562
+      ],
+      [
+       "globe:S_002205",
+       0.1405
+      ]
+     ],
+     "all_people_mean": 0.0838,
+     "all_people_sd": 0.0831,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8641,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0959,
+     "her_z": 1.52,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8641,
+     "nearest_z": 1.52,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8463,
+     "top5": [
+      [
+       "HER",
+       0.8641
+      ],
+      [
+       "globe:S_000371",
+       0.8463
+      ],
+      [
+       "globe:S_022348",
+       0.8345
+      ],
+      [
+       "v7src:lv_hendren",
+       0.828
+      ],
+      [
+       "globe:S_011819",
+       0.8097
+      ]
+     ],
+     "all_people_mean": 0.5323,
+     "all_people_sd": 0.2186,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f111p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f111p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.3545,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1575,
+     "her_z": 3.78,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.3545,
+     "nearest_z": 3.78,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2188,
+     "top5": [
+      [
+       "HER",
+       0.3545
+      ],
+      [
+       "globe:S_022348",
+       0.2188
+      ],
+      [
+       "globe:S_010890",
+       0.1639
+      ],
+      [
+       "globe:S_014591",
+       0.1421
+      ],
+      [
+       "globe:S_010157",
+       0.1376
+      ]
+     ],
+     "all_people_mean": 0.0689,
+     "all_people_sd": 0.0757,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8387,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1213,
+     "her_z": 1.5,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8387,
+     "nearest_z": 1.5,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8358,
+     "top5": [
+      [
+       "HER",
+       0.8387
+      ],
+      [
+       "globe:S_000371",
+       0.8358
+      ],
+      [
+       "globe:S_022348",
+       0.8121
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8104
+      ],
+      [
+       "globe:S_011819",
+       0.798
+      ]
+     ],
+     "all_people_mean": 0.516,
+     "all_people_sd": 0.2147,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f111p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f111p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.2907,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.2213,
+     "her_z": 3.21,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.2907,
+     "nearest_z": 3.21,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.193,
+     "top5": [
+      [
+       "HER",
+       0.2907
+      ],
+      [
+       "globe:S_022348",
+       0.193
+      ],
+      [
+       "globe:S_011819",
+       0.1574
+      ],
+      [
+       "globe:S_010890",
+       0.1506
+      ],
+      [
+       "globe:S_004576",
+       0.1335
+      ]
+     ],
+     "all_people_mean": 0.0601,
+     "all_people_sd": 0.0718,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8388,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1212,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8388,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8344,
+     "top5": [
+      [
+       "HER",
+       0.8388
+      ],
+      [
+       "globe:S_000371",
+       0.8344
+      ],
+      [
+       "globe:S_022348",
+       0.8127
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8091
+      ],
+      [
+       "globe:S_011819",
+       0.7944
+      ]
+     ],
+     "all_people_mean": 0.5132,
+     "all_people_sd": 0.2163,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f111p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f111p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.3222,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1898,
+     "her_z": 3.52,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.3222,
+     "nearest_z": 3.52,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2055,
+     "top5": [
+      [
+       "HER",
+       0.3222
+      ],
+      [
+       "globe:S_022348",
+       0.2055
+      ],
+      [
+       "globe:S_010890",
+       0.1593
+      ],
+      [
+       "globe:S_014591",
+       0.1389
+      ],
+      [
+       "globe:S_011819",
+       0.1373
+      ]
+     ],
+     "all_people_mean": 0.0654,
+     "all_people_sd": 0.0729,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8392,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1208,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8392,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8345,
+     "top5": [
+      [
+       "HER",
+       0.8392
+      ],
+      [
+       "globe:S_000371",
+       0.8345
+      ],
+      [
+       "globe:S_022348",
+       0.812
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8088
+      ],
+      [
+       "globe:S_011819",
+       0.7955
+      ]
+     ],
+     "all_people_mean": 0.5148,
+     "all_people_sd": 0.2154,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f112p05_U": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f112p05/vox_probe/l*_t0.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.317,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.195,
+     "her_z": 3.59,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.317,
+     "nearest_z": 3.59,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.1762,
+     "top5": [
+      [
+       "HER",
+       0.317
+      ],
+      [
+       "globe:S_022348",
+       0.1762
+      ],
+      [
+       "globe:S_010890",
+       0.1563
+      ],
+      [
+       "globe:S_014591",
+       0.1411
+      ],
+      [
+       "globe:S_011819",
+       0.1391
+      ]
+     ],
+     "all_people_mean": 0.0558,
+     "all_people_sd": 0.0728,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8363,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1237,
+     "her_z": 1.51,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8363,
+     "nearest_z": 1.51,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8336,
+     "top5": [
+      [
+       "HER",
+       0.8363
+      ],
+      [
+       "globe:S_000371",
+       0.8336
+      ],
+      [
+       "globe:S_022348",
+       0.8123
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8107
+      ],
+      [
+       "globe:S_011819",
+       0.7941
+      ]
+     ],
+     "all_people_mean": 0.5138,
+     "all_people_sd": 0.214,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f112p05_C": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f112p05/vox_probe/l*_t1.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.2926,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.2194,
+     "her_z": 3.25,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.2926,
+     "nearest_z": 3.25,
+     "nearest_stranger": "globe:S_011819",
+     "nearest_stranger_mean_k10": 0.1673,
+     "top5": [
+      [
+       "HER",
+       0.2926
+      ],
+      [
+       "globe:S_011819",
+       0.1673
+      ],
+      [
+       "globe:S_022348",
+       0.1635
+      ],
+      [
+       "globe:S_010890",
+       0.1484
+      ],
+      [
+       "globe:S_014591",
+       0.1463
+      ]
+     ],
+     "all_people_mean": 0.0643,
+     "all_people_sd": 0.0703,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8195,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1405,
+     "her_z": 1.52,
+     "her_rank": 2,
+     "nearest_person": "globe:S_000371",
+     "nearest_mean_k10": 0.821,
+     "nearest_z": 1.53,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.821,
+     "top5": [
+      [
+       "globe:S_000371",
+       0.821
+      ],
+      [
+       "HER",
+       0.8195
+      ],
+      [
+       "v7src:lv_hendren",
+       0.794
+      ],
+      [
+       "globe:S_022348",
+       0.7929
+      ],
+      [
+       "globe:S_011819",
+       0.7707
+      ]
+     ],
+     "all_people_mean": 0.492,
+     "all_people_sd": 0.215,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "f112p05_UC": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/takes/f112p05/vox_probe/l*_t*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.3094,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.2026,
+     "her_z": 3.5,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.3094,
+     "nearest_z": 3.5,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.17,
+     "top5": [
+      [
+       "HER",
+       0.3094
+      ],
+      [
+       "globe:S_022348",
+       0.17
+      ],
+      [
+       "globe:S_011819",
+       0.1528
+      ],
+      [
+       "globe:S_010890",
+       0.151
+      ],
+      [
+       "globe:S_014591",
+       0.1457
+      ]
+     ],
+     "all_people_mean": 0.0607,
+     "all_people_sd": 0.0711,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.827,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.133,
+     "her_z": 1.51,
+     "her_rank": 2,
+     "nearest_person": "globe:S_000371",
+     "nearest_mean_k10": 0.8275,
+     "nearest_z": 1.52,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8275,
+     "top5": [
+      [
+       "globe:S_000371",
+       0.8275
+      ],
+      [
+       "HER",
+       0.827
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8029
+      ],
+      [
+       "globe:S_022348",
+       0.8028
+      ],
+      [
+       "globe:S_011819",
+       0.7829
+      ]
+     ],
+     "all_people_mean": 0.5028,
+     "all_people_sd": 0.2142,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f103p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f103p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.8425,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.3305,
+     "her_z": 4.95,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8425,
+     "nearest_z": 4.95,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.4095,
+     "top5": [
+      [
+       "HER",
+       0.8425
+      ],
+      [
+       "globe:S_022348",
+       0.4095
+      ],
+      [
+       "globe:S_008593",
+       0.2806
+      ],
+      [
+       "v7src:lv_hendren",
+       0.2482
+      ],
+      [
+       "globe:S_017692",
+       0.2291
+      ]
+     ],
+     "all_people_mean": 0.1559,
+     "all_people_sd": 0.1386,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.976,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.016,
+     "her_z": 1.44,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.976,
+     "nearest_z": 1.44,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9446,
+     "top5": [
+      [
+       "HER",
+       0.976
+      ],
+      [
+       "globe:S_022348",
+       0.9446
+      ],
+      [
+       "globe:S_017692",
+       0.9215
+      ],
+      [
+       "globe:S_016208",
+       0.9196
+      ],
+      [
+       "globe:S_000371",
+       0.9158
+      ]
+     ],
+     "all_people_mean": 0.6687,
+     "all_people_sd": 0.2137,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f105p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f105p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.7303,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.2183,
+     "her_z": 4.93,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.7303,
+     "nearest_z": 4.93,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3685,
+     "top5": [
+      [
+       "HER",
+       0.7303
+      ],
+      [
+       "globe:S_022348",
+       0.3685
+      ],
+      [
+       "globe:S_008593",
+       0.2336
+      ],
+      [
+       "v7src:lv_hendren",
+       0.2213
+      ],
+      [
+       "globe:S_014806",
+       0.2143
+      ]
+     ],
+     "all_people_mean": 0.1364,
+     "all_people_sd": 0.1206,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9504,
+     "her_frac_draws_ge_bound": 0.065,
+     "her_margin_under_bound": 0.0096,
+     "her_z": 1.46,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9504,
+     "nearest_z": 1.46,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9209,
+     "top5": [
+      [
+       "HER",
+       0.9504
+      ],
+      [
+       "globe:S_022348",
+       0.9209
+      ],
+      [
+       "globe:S_000371",
+       0.9062
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8917
+      ],
+      [
+       "globe:S_017692",
+       0.8893
+      ]
+     ],
+     "all_people_mean": 0.6308,
+     "all_people_sd": 0.2191,
+     "pass_bound": true,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f107p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f107p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.6084,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0964,
+     "her_z": 4.76,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.6084,
+     "nearest_z": 4.76,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.3257,
+     "top5": [
+      [
+       "HER",
+       0.6084
+      ],
+      [
+       "globe:S_022348",
+       0.3257
+      ],
+      [
+       "globe:S_008593",
+       0.2035
+      ],
+      [
+       "globe:S_014806",
+       0.2001
+      ],
+      [
+       "globe:S_010157",
+       0.1936
+      ]
+     ],
+     "all_people_mean": 0.1133,
+     "all_people_sd": 0.104,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9186,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0414,
+     "her_z": 1.47,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9186,
+     "nearest_z": 1.47,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.8934,
+     "top5": [
+      [
+       "HER",
+       0.9186
+      ],
+      [
+       "globe:S_022348",
+       0.8934
+      ],
+      [
+       "globe:S_000371",
+       0.8903
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8741
+      ],
+      [
+       "globe:S_011819",
+       0.8567
+      ]
+     ],
+     "all_people_mean": 0.5946,
+     "all_people_sd": 0.2202,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f109p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f109p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.5056,
+     "her_frac_draws_ge_bound": 0.245,
+     "her_margin_under_bound": 0.0064,
+     "her_z": 4.47,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.5056,
+     "nearest_z": 4.47,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2812,
+     "top5": [
+      [
+       "HER",
+       0.5056
+      ],
+      [
+       "globe:S_022348",
+       0.2812
+      ],
+      [
+       "globe:S_014806",
+       0.1887
+      ],
+      [
+       "globe:S_010157",
+       0.1819
+      ],
+      [
+       "globe:S_010890",
+       0.1783
+      ]
+     ],
+     "all_people_mean": 0.0964,
+     "all_people_sd": 0.0915,
+     "pass_bound": true,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8892,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.0708,
+     "her_z": 1.48,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8892,
+     "nearest_z": 1.48,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8738,
+     "top5": [
+      [
+       "HER",
+       0.8892
+      ],
+      [
+       "globe:S_000371",
+       0.8738
+      ],
+      [
+       "globe:S_022348",
+       0.8651
+      ],
+      [
+       "v7src:lv_hendren",
+       0.855
+      ],
+      [
+       "globe:S_011819",
+       0.8355
+      ]
+     ],
+     "all_people_mean": 0.5658,
+     "all_people_sd": 0.2188,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f111p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f111p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.4119,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1001,
+     "her_z": 4.03,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.4119,
+     "nearest_z": 4.03,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2349,
+     "top5": [
+      [
+       "HER",
+       0.4119
+      ],
+      [
+       "globe:S_022348",
+       0.2349
+      ],
+      [
+       "globe:S_010890",
+       0.1875
+      ],
+      [
+       "globe:S_014806",
+       0.1777
+      ],
+      [
+       "globe:S_010157",
+       0.1665
+      ]
+     ],
+     "all_people_mean": 0.0813,
+     "all_people_sd": 0.082,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.866,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.094,
+     "her_z": 1.48,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.866,
+     "nearest_z": 1.48,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8591,
+     "top5": [
+      [
+       "HER",
+       0.866
+      ],
+      [
+       "globe:S_000371",
+       0.8591
+      ],
+      [
+       "globe:S_022348",
+       0.8425
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8355
+      ],
+      [
+       "globe:S_011819",
+       0.8171
+      ]
+     ],
+     "all_people_mean": 0.5434,
+     "all_people_sd": 0.2176,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_f112p05": {
+   "n_clips": 10,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "glob": "/workspace/taylor/voice9/build_light/refs/f112p05/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.3689,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1431,
+     "her_z": 3.73,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.3689,
+     "nearest_z": 3.73,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.2186,
+     "top5": [
+      [
+       "HER",
+       0.3689
+      ],
+      [
+       "globe:S_022348",
+       0.2186
+      ],
+      [
+       "globe:S_010890",
+       0.1933
+      ],
+      [
+       "globe:S_014806",
+       0.1767
+      ],
+      [
+       "globe:S_010157",
+       0.1559
+      ]
+     ],
+     "all_people_mean": 0.0766,
+     "all_people_sd": 0.0783,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.8548,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_margin_under_bound": 0.1052,
+     "her_z": 1.49,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.8548,
+     "nearest_z": 1.49,
+     "nearest_stranger": "globe:S_000371",
+     "nearest_stranger_mean_k10": 0.8522,
+     "top5": [
+      [
+       "HER",
+       0.8548
+      ],
+      [
+       "globe:S_000371",
+       0.8522
+      ],
+      [
+       "globe:S_022348",
+       0.8327
+      ],
+      [
+       "v7src:lv_hendren",
+       0.8265
+      ],
+      [
+       "globe:S_011819",
+       0.8083
+      ]
+     ],
+     "all_people_mean": 0.5326,
+     "all_people_sd": 0.2167,
+     "pass_bound": true,
+     "pass_margin_0015": true,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  },
+  "ref_raw_all20": {
+   "n_clips": 20,
+   "lines": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "glob": "/workspace/taylor/voice9/data/refs/v9r_*.wav",
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.9805,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.4685,
+     "her_z": 4.98,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9805,
+     "nearest_z": 4.98,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.397,
+     "top5": [
+      [
+       "HER",
+       0.9805
+      ],
+      [
+       "globe:S_022348",
+       0.397
+      ],
+      [
+       "globe:S_008593",
+       0.3469
+      ],
+      [
+       "v7src:lv_hendren",
+       0.3051
+      ],
+      [
+       "globe:S_016208",
+       0.2953
+      ]
+     ],
+     "all_people_mean": 0.1695,
+     "all_people_sd": 0.1629,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9975,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_margin_under_bound": -0.0375,
+     "her_z": 1.46,
+     "her_rank": 1,
+     "nearest_person": "HER",
+     "nearest_mean_k10": 0.9975,
+     "nearest_z": 1.46,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_mean_k10": 0.9503,
+     "top5": [
+      [
+       "HER",
+       0.9975
+      ],
+      [
+       "globe:S_022348",
+       0.9503
+      ],
+      [
+       "globe:S_016208",
+       0.9482
+      ],
+      [
+       "globe:S_017692",
+       0.9474
+      ],
+      [
+       "globe:S_018680",
+       0.9451
+      ]
+     ],
+     "all_people_mean": 0.7053,
+     "all_people_sd": 0.2006,
+     "pass_bound": false,
+     "pass_margin_0015": false,
+     "pass_outlier": true,
+     "strangers_all_below_bound": true
+    }
+   },
+   "gate1_pass": false,
+   "gate1_pass_with_margin": false
+  }
+ },
+ "her_half_split_k10": {
+  "ecapa": 0.9665,
+  "wavlm": 0.9959
+ }
+}

@@ -1,0 +1,182 @@
+{
+ "candidate": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/chest/B/clothed_v16chest_t9.png",
+ "reference": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/front/clothed_v14.png",
+ "mask": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/chest/measure/allowed_mask.png",
+ "thresholds": {
+  "edge_width_plus": 0.15,
+  "edge_p75_plus": 0.15,
+  "ink_level_plus": 8.0,
+  "lap_ratio": 0.95,
+  "min_tiles": 20,
+  "sat_rel": 0.03,
+  "seam_delta": 10.0,
+  "seam_excess": 10.0,
+  "seam_run": 6,
+  "seam_window": 15,
+  "seam_window_shift": 6.0
+ },
+ "verdict": "PASS",
+ "checks": [
+  {
+   "key": "a1",
+   "name": "ink edge width, median 10-90 % (px)",
+   "result": "PASS",
+   "ref": 1.395,
+   "cand": 1.435,
+   "rule": "<= 1.545 (ref + 0.15)"
+  },
+  {
+   "key": "a2",
+   "name": "ink edge width, 75th percentile (px)",
+   "result": "PASS",
+   "ref": 1.58,
+   "cand": 1.592,
+   "rule": "<= 1.730 (ref + 0.15)"
+  },
+  {
+   "key": "a3",
+   "name": "ink blackness, median dark-end luma",
+   "result": "PASS",
+   "ref": 16.9,
+   "cand": 14.1,
+   "rule": "<= 24.9 (ref + 8)"
+  },
+  {
+   "key": "a.i",
+   "name": "ink edges counted",
+   "result": "INFO",
+   "ref": 1825,
+   "cand": 1888,
+   "rule": "context"
+  },
+  {
+   "key": "b1",
+   "name": "Laplacian variance, matched unchanged-style tiles",
+   "result": "PASS",
+   "ref": 1.0,
+   "cand": 0.97,
+   "rule": ">= 0.95 of ref over 69 matched of 164 structured 12-px tiles (need >= 20)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian var / grad energy, ink band",
+   "result": "INFO",
+   "ref": 4.869,
+   "cand": 4.594,
+   "rule": "context (cand 94.3 %; moves with line thickness)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian variance, ink band (raw; falls with ink/skin contrast)",
+   "result": "INFO",
+   "ref": 11831.3,
+   "cand": 11024.6,
+   "rule": "context (cand 93.2 %)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian var / gradient energy, whole region",
+   "result": "INFO",
+   "ref": 4.428,
+   "cand": 4.227,
+   "rule": "context (cand 95.5 % of ref)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian variance, whole region (raw)",
+   "result": "INFO",
+   "ref": 1862.8,
+   "cand": 1779.7,
+   "rule": "context (cand 95.5 %)"
+  },
+  {
+   "key": "c",
+   "name": "skin saturation at matched luma (weighted rel. diff)",
+   "result": "PASS",
+   "ref": 0.0,
+   "cand": -1.97,
+   "rule": "within +-3 % (cand -1.97 %)"
+  },
+  {
+   "key": "c.i",
+   "name": "skin saturation, plain mean",
+   "result": "INFO",
+   "ref": 0.4135,
+   "cand": 0.4242,
+   "rule": "context (+2.6 %; moves with the tan/pale area mix)"
+  },
+  {
+   "key": "c.i",
+   "name": "flat-skin grain (luma - median5, std)",
+   "result": "INFO",
+   "ref": 1.25,
+   "cand": 1.07,
+   "rule": "context (generated texture raises it)"
+  },
+  {
+   "key": "d",
+   "name": "pixels changed outside the allowed mask",
+   "result": "PASS",
+   "ref": 0,
+   "cand": 0,
+   "rule": "== 0; changed inside: 15760"
+  },
+  {
+   "key": "e",
+   "name": "seams along the mask edge (longest run / windows)",
+   "result": "PASS",
+   "ref": "0 / 0",
+   "cand": "2 / 0",
+   "rule": "run < 6 px and 0 windows (flagged px 4 of 1088)"
+  }
+ ],
+ "tiles": {
+  "ratio": 0.9702145818019527,
+  "matched": 69,
+  "structured": 164
+ },
+ "ref_measure": {
+  "edge_width_median": 1.3949723613971767,
+  "edge_width_p75": 1.5795105161028418,
+  "edge_points": 1825,
+  "ink_level_median": 16.897318951054466,
+  "lap_var_inkband": 11831.307530037342,
+  "inkband_sharp": 4.869412519912738,
+  "inkband_px": 6161,
+  "lap_var_region": 1862.7967828938351,
+  "grad_energy": 420.6771813717365,
+  "sharp_ratio": 4.428090862498559,
+  "skin_sat_mean": 0.4135294774251989,
+  "skin_px": 17753,
+  "grain": 1.2458654086384624
+ },
+ "cand_measure": {
+  "edge_width_median": 1.435196864091096,
+  "edge_width_p75": 1.5919607961769648,
+  "edge_points": 1888,
+  "ink_level_median": 14.090374208041178,
+  "lap_var_inkband": 11024.565830365307,
+  "inkband_sharp": 4.593730566866673,
+  "inkband_px": 6340,
+  "lap_var_region": 1779.6873773999198,
+  "grad_energy": 421.0382767853564,
+  "sharp_ratio": 4.226901627538242,
+  "skin_sat_mean": 0.42420554176824,
+  "skin_px": 15367,
+  "grain": 1.0656094392843019
+ },
+ "outside_mask": {
+  "outside": 0,
+  "changed_inside": 15760,
+  "boxes": [],
+  "n_boxes": 0
+ },
+ "seams": {
+  "boundary_px": 1088,
+  "flagged": 4,
+  "longest_run": 2,
+  "run_boxes": [],
+  "windows": [],
+  "n_windows": 0
+ }
+}

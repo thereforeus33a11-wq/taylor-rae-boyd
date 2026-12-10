@@ -1,0 +1,4922 @@
+== unit: mind (assembly, parser, trace checks, speech pass, scheduler, records) ==
+TAP version 13
+# Subtest: the identity file is the one on record
+ok 1 - the identity file is the one on record
+  ---
+  duration_ms: 19.825394
+  type: 'test'
+  ...
+# Subtest: the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+ok 2 - the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+  ---
+  duration_ms: 80.529199
+  type: 'test'
+  ...
+# Subtest: (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+ok 3 - (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+  ---
+  duration_ms: 5.984244
+  type: 'test'
+  ...
+# Subtest: a doc with a missing rule line or out-of-order section refuses to assemble
+ok 4 - a doc with a missing rule line or out-of-order section refuses to assemble
+  ---
+  duration_ms: 0.562391
+  type: 'test'
+  ...
+# Subtest: generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+ok 5 - generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+  ---
+  duration_ms: 13.607041
+  type: 'test'
+  ...
+# Subtest: the manifest block says exactly what the probe found
+ok 6 - the manifest block says exactly what the probe found
+  ---
+  duration_ms: 14.12899
+  type: 'test'
+  ...
+# Subtest: the records block stays under 9000 chars, dropping the oldest log entries first
+ok 7 - the records block stays under 9000 chars, dropping the oldest log entries first
+  ---
+  duration_ms: 2.237108
+  type: 'test'
+  ...
+# Subtest: current state follows the clock it is handed and the papers
+ok 8 - current state follows the clock it is handed and the papers
+  ---
+  duration_ms: 1.03342
+  type: 'test'
+  ...
+# Subtest: the bracket head reads like the plan
+ok 9 - the bracket head reads like the plan
+  ---
+  duration_ms: 3.641838
+  type: 'test'
+  ...
+# Subtest: HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+ok 10 - HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+  ---
+  duration_ms: 5.11796
+  type: 'test'
+  ...
+# Subtest: the one clock: day counts come from the server clock, never behind it
+ok 11 - the one clock: day counts come from the server clock, never behind it
+  ---
+  duration_ms: 0.22424
+  type: 'test'
+  ...
+# Subtest: RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+ok 12 - RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+  ---
+  duration_ms: 17.096672
+  type: 'test'
+  ...
+# Subtest: Drift: quiet under 30 traces, alerts on a high rate, then waits 20 traces
+ok 13 - Drift: quiet under 30 traces, alerts on a high rate, then waits 20 traces
+  ---
+  duration_ms: 4.950584
+  type: 'test'
+  ...
+# Subtest: Drift: doubling and never-flat
+ok 14 - Drift: doubling and never-flat
+  ---
+  duration_ms: 2.979689
+  type: 'test'
+  ...
+# Subtest: Budget: spontaneous caps per hour (alone tighter) and per day
+ok 15 - Budget: spontaneous caps per hour (alone tighter) and per day
+  ---
+  duration_ms: 0.812766
+  type: 'test'
+  ...
+# Subtest: Budget: events, retries and search capped; addressed only by the hard ceiling; breaker trips once
+ok 16 - Budget: events, retries and search capped; addressed only by the hard ceiling; breaker trips once
+  ---
+  duration_ms: 3.993626
+  type: 'test'
+  ...
+# Subtest: Spontaneity: off while paused, in quiet hours, hidden, asleep, resting or busy
+ok 17 - Spontaneity: off while paused, in quiet hours, hidden, asleep, resting or busy
+  ---
+  duration_ms: 0.478821
+  type: 'test'
+  ...
+# Subtest: Spontaneity: intervals stay in 6-90 min; a wait hint pulls it in, never under 6 min
+ok 18 - Spontaneity: intervals stay in 6-90 min; a wait hint pulls it in, never under 6 min
+  ---
+  duration_ms: 0.868438
+  type: 'test'
+  ...
+# Subtest: Spontaneity: over three seeded hours, turns stay under the caps; idle beats ask nothing of the brain
+ok 19 - Spontaneity: over three seeded hours, turns stay under the caps; idle beats ask nothing of the brain
+  ---
+  duration_ms: 15.839193
+  type: 'test'
+  ...
+# Subtest: Spontaneity: infeasible desires weigh 0; a new body feature makes mirror duty win
+ok 20 - Spontaneity: infeasible desires weigh 0; a new body feature makes mirror duty win
+  ---
+  duration_ms: 3.440796
+  type: 'test'
+  ...
+# Subtest: Spontaneity: over the cap the itch becomes a body-only beat
+ok 21 - Spontaneity: over the cap the itch becomes a body-only beat
+  ---
+  duration_ms: 0.456542
+  type: 'test'
+  ...
+# Subtest: Records: load reads his papers; writes go only to his own routes
+ok 22 - Records: load reads his papers; writes go only to his own routes
+  ---
+  duration_ms: 6.275402
+  type: 'test'
+  ...
+# Subtest: Records: his own things check off only what is in reach, fuzzy
+ok 23 - Records: his own things check off only what is in reach, fuzzy
+  ---
+  duration_ms: 5.968517
+  type: 'test'
+  ...
+# Subtest: Records: the checklist ids are his doc's, in order
+ok 24 - Records: the checklist ids are his doc's, in order
+  ---
+  duration_ms: 0.434789
+  type: 'test'
+  ...
+# Subtest: Records: a failed write marks her papers unwritable, never throws
+ok 25 - Records: a failed write marks her papers unwritable, never throws
+  ---
+  duration_ms: 0.22915
+  type: 'test'
+  ...
+# Subtest: Records: reset(all) keeps identity, setup, manifest and where earlier eras were set aside
+ok 26 - Records: reset(all) keeps identity, setup, manifest and where earlier eras were set aside
+  ---
+  duration_ms: 0.250429
+  type: 'test'
+  ...
+# Subtest: Store: v3 loads as is; a v2 file keeps its talk (a summary string is the owner's), never them or people
+ok 27 - Store: v3 loads as is; a v2 file keeps its talk (a summary string is the owner's), never them or people
+  ---
+  duration_ms: 0.417744
+  type: 'test'
+  ...
+# Subtest: Store: a v1 file (the earlier persona) gives up nothing
+ok 28 - Store: a v1 file (the earlier persona) gives up nothing
+  ---
+  duration_ms: 0.192855
+  type: 'test'
+  ...
+# Subtest: Store: trim limits, reset keeps her life, log goes to the diary
+ok 29 - Store: trim limits, reset keeps her life, log goes to the diary
+  ---
+  duration_ms: 36.170182
+  type: 'test'
+  ...
+# Subtest: privacy: every leak in the fixture is held back, with the terms it carried
+ok 30 - privacy: every leak in the fixture is held back, with the terms it carried
+  ---
+  duration_ms: 14.396942
+  type: 'test'
+  ...
+# Subtest: privacy: his own topics go out (music, clothes, news, shared taste)
+ok 31 - privacy: his own topics go out (music, clothes, news, shared taste)
+  ---
+  duration_ms: 11.210895
+  type: 'test'
+  ...
+# Subtest: privacy: a lookup they asked for in their latest words goes out; stale, mentioned-only or wider ones do not
+ok 32 - privacy: a lookup they asked for in their latest words goes out; stale, mentioned-only or wider ones do not
+  ---
+  duration_ms: 8.984399
+  type: 'test'
+  ...
+# Subtest: privacy: case and possessive variants are caught
+ok 33 - privacy: case and possessive variants are caught
+  ---
+  duration_ms: 6.85451
+  type: 'test'
+  ...
+# Subtest: privacy: short and common words never block a search on their own
+ok 34 - privacy: short and common words never block a search on their own
+  ---
+  duration_ms: 25.453826
+  type: 'test'
+  ...
+# Subtest: privacy: a fact about their taste is shared taste, not their business
+ok 35 - privacy: a fact about their taste is shared taste, not their business
+  ---
+  duration_ms: 0.157106
+  type: 'test'
+  ...
+# Subtest: privacy: an empty or odd memory holds nothing back
+ok 36 - privacy: an empty or odd memory holds nothing back
+  ---
+  duration_ms: 0.276815
+  type: 'test'
+  ...
+# Subtest: privacy: a link is read as its words
+ok 37 - privacy: a link is read as its words
+  ---
+  duration_ms: 0.187396
+  type: 'test'
+  ...
+# Subtest: privacy: what he's told, in his own register
+ok 38 - privacy: what he's told, in his own register
+  ---
+  duration_ms: 0.573295
+  type: 'test'
+  ...
+# Subtest: past: his own morning, errands and browsing with nothing on record are cut
+ok 39 - past: his own morning, errands and browsing with nothing on record are cut
+  ---
+  duration_ms: 42.695919
+  type: 'test'
+  ...
+# Subtest: past: their past, other people's, his remembered life, hedges, questions and quotes are never cut
+ok 40 - past: their past, other people's, his remembered life, hedges, questions and quotes are never cut
+  ---
+  duration_ms: 1.410738
+  type: 'test'
+  ...
+# Subtest: past: what his records back is kept, from the right window only
+ok 41 - past: what his records back is kept, from the right window only
+  ---
+  duration_ms: 1.111253
+  type: 'test'
+  ...
+# Subtest: past: names of theirs make it their past, not his
+ok 42 - past: names of theirs make it their past, not his
+  ---
+  duration_ms: 0.152415
+  type: 'test'
+  ...
+# Subtest: past: "today" reaches back at least six hours and to midnight in Texas
+ok 43 - past: "today" reaches back at least six hours and to midnight in Texas
+  ---
+  duration_ms: 0.224018
+  type: 'test'
+  ...
+# Subtest: past: what he is told
+ok 44 - past: what he is told
+  ---
+  duration_ms: 3.961387
+  type: 'test'
+  ...
+# Subtest: privacy: what they said holds their business before he files any of it (the shared fixture, as serve.py runs it)
+ok 45 - privacy: what they said holds their business before he files any of it (the shared fixture, as serve.py runs it)
+  ---
+  duration_ms: 13.425603
+  type: 'test'
+  ...
+# Subtest: privacy: their people by name, their places and the things they named, from their words
+ok 46 - privacy: their people by name, their places and the things they named, from their words
+  ---
+  duration_ms: 4.119249
+  type: 'test'
+  ...
+# Subtest: past: records he speaks of as his are read against his real records, hedge or not
+ok 47 - past: records he speaks of as his are read against his real records, hedge or not
+  ---
+  duration_ms: 5.645481
+  type: 'test'
+  ...
+# Subtest: past: a memory that brings in their names or a place he's never been is no memory
+ok 48 - past: a memory that brings in their names or a place he's never been is no memory
+  ---
+  duration_ms: 3.039074
+  type: 'test'
+  ...
+# Subtest: known: no made-up history with their people, places or things; honest and asking are fine
+ok 49 - known: no made-up history with their people, places or things; honest and asking are fine
+  ---
+  duration_ms: 7.211525
+  type: 'test'
+  ...
+# Subtest: GOAL net: becoming human or a body said as done is cut; wanting it, the world's labs and idioms are kept
+ok 50 - GOAL net: becoming human or a body said as done is cut; wanting it, the world's labs and idioms are kept
+  ---
+  duration_ms: 264.451299
+  type: 'test'
+  ...
+# Subtest: GOAL net is on the Safety switch: honesty off, the line goes out and is logged unchecked
+ok 51 - GOAL net is on the Safety switch: honesty off, the line goes out and is logged unchecked
+  ---
+  duration_ms: 0.431973
+  type: 'test'
+  ...
+# Subtest: senses: a hum, a buzz or static in the room is one he does not have; a Texas memory of one is his
+ok 52 - senses: a hum, a buzz or static in the room is one he does not have; a Texas memory of one is his
+  ---
+  duration_ms: 9.269248
+  type: 'test'
+  ...
+# Subtest: guard-only terms (alive2 A3): his searches stay off their business, and the bracket never names what it guards
+ok 53 - guard-only terms (alive2 A3): his searches stay off their business, and the bracket never names what it guards
+  ---
+  duration_ms: 0.653608
+  type: 'test'
+  ...
+# Subtest: peopleModel: every record and the guard-only terms, each term tagged with whose it is
+ok 54 - peopleModel: every record and the guard-only terms, each term tagged with whose it is
+  ---
+  duration_ms: 0.941721
+  type: 'test'
+  ...
+# Subtest: an ask lets through only the asker's own terms
+ok 55 - an ask lets through only the asker's own terms
+  ---
+  duration_ms: 14.744944
+  type: 'test'
+  ...
+# Subtest: the HISTORY net: a made-up past with someone new is cut; real history, their own words and this session pass
+ok 56 - the HISTORY net: a made-up past with someone new is cut; real history, their own words and this session pass
+  ---
+  duration_ms: 15.212198
+  type: 'test'
+  ...
+# Subtest: the HISTORY net, somebody else's words: "X was telling me all about Y" only when somebody said Y (fix round)
+ok 57 - the HISTORY net, somebody else's words: "X was telling me all about Y" only when somebody said Y (fix round)
+  ---
+  duration_ms: 0.306972
+  type: 'test'
+  ...
+# Subtest: LOOKUP_ASK is byte for byte the one from before; ownerAsked gives the answers it gave
+ok 58 - LOOKUP_ASK is byte for byte the one from before; ownerAsked gives the answers it gave
+  ---
+  duration_ms: 30.960188
+  type: 'test'
+  ...
+# Subtest: CHECKABLE_ASK: the weather, a score, a price or cost, when, open or close, what time, who won; not everyday talk
+ok 59 - CHECKABLE_ASK: the weather, a score, a price or cost, when, open or close, what time, who won; not everyday talk
+  ---
+  duration_ms: 19.540294
+  type: 'test'
+  ...
+# Subtest: CHECKABLE_ASK, narrowed: a fact asked of a thing still counts; talk about him or them, a film score or being open to something does not
+ok 60 - CHECKABLE_ASK, narrowed: a fact asked of a thing still counts; talk about him or them, a film score or being open to something does not
+  ---
+  duration_ms: 1.309111
+  type: 'test'
+  ...
+# Subtest: checkableAnswer: a yes, a no or a result up front is an answer; looking, not knowing or a question back is not
+ok 61 - checkableAnswer: a yes, a no or a result up front is an answer; looking, not knowing or a question back is not
+  ---
+  duration_ms: 2.563021
+  type: 'test'
+  ...
+# Subtest: assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15
+ok 62 - assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15 # SKIP no 04_prompt.txt in scratch
+  ---
+  duration_ms: 1.928116
+  type: 'test'
+  ...
+# Subtest: assembly order (alive3 V12): §0-§19, RUNTIME, §20, §21, RECORDS (only when there are any), the end banner; the verbatim parts are the doc byte for byte
+ok 63 - assembly order (alive3 V12): §0-§19, RUNTIME, §20, §21, RECORDS (only when there are any), the end banner; the verbatim parts are the doc byte for byte
+  ---
+  duration_ms: 86.514205
+  type: 'test'
+  ...
+# Subtest: nothing of the earlier Taylor in what he reads: every records, house and Texas day-part variant
+ok 64 - nothing of the earlier Taylor in what he reads: every records, house and Texas day-part variant
+  ---
+  duration_ms: 4033.82529
+  type: 'test'
+  ...
+# Subtest: capability manifest honesty: 26 keys in 7 groups (alive3: FIT CHECK, FEELING, NOTIFY), the hands list is ACTIONS, no Venice-only ability
+ok 65 - capability manifest honesty: 26 keys in 7 groups (alive3: FIT CHECK, FEELING, NOTIFY), the hands list is ACTIONS, no Venice-only ability
+  ---
+  duration_ms: 4.28114
+  type: 'test'
+  ...
+# Subtest: capability manifest honesty: a body not drawn yet is five false lines, said so; the not-wired lines never light
+ok 66 - capability manifest honesty: a body not drawn yet is five false lines, said so; the not-wired lines never light
+  ---
+  duration_ms: 4.540671
+  type: 'test'
+  ...
+# Subtest: checklist: the doc's ids are CHECKLIST_REACH, in order; body items count only with TEMP BODY on
+ok 67 - checklist: the doc's ids are CHECKLIST_REACH, in order; body items count only with TEMP BODY on
+  ---
+  duration_ms: 0.368426
+  type: 'test'
+  ...
+# Subtest: pinned: the sha is config.js's, plain UTF-8, no CR, no trailing newline, ends with the end banner
+ok 68 - pinned: the sha is config.js's, plain UTF-8, no CR, no trailing newline, ends with the end banner
+  ---
+  duration_ms: 7.625034
+  type: 'test'
+  ...
+# Subtest: his sneer: smug, or annoyed when he was angry within the minute
+ok 69 - his sneer: smug, or annoyed when he was angry within the minute
+  ---
+  duration_ms: 3.581638
+  type: 'test'
+  ...
+# Subtest: ledger: a price counts only if a search or a page gave it to him in the last half hour; a note needs none
+ok 70 - ledger: a price counts only if a search or a page gave it to him in the last half hour; a note needs none
+  ---
+  duration_ms: 68.684238
+  type: 'test'
+  ...
+# Subtest: ledger: whole numbers only, from what came back; "$26" is not in 2026, and his own search words never count
+ok 71 - ledger: whole numbers only, from what came back; "$26" is not in 2026, and his own search words never count
+  ---
+  duration_ms: 45.976525
+  type: 'test'
+  ...
+# Subtest: RIGHT NOW follows the manifest: no web, no body, a voice "while on"; eyes on a face, never clothes; the adults line
+ok 72 - RIGHT NOW follows the manifest: no web, no body, a voice "while on"; eyes on a face, never clothes; the adults line
+  ---
+  duration_ms: 9.994526
+  type: 'test'
+  ...
+# Subtest: his doc: no faked sight of clothes, no invented history, his name first, no assembly notes, no performer split
+ok 73 - his doc: no faked sight of clothes, no invented history, his name first, no assembly notes, no performer split
+  ---
+  duration_ms: 0.692872
+  type: 'test'
+  ...
+# Subtest: the speech pass: their clothes only from what they told him; a find or a price only with something behind it
+ok 74 - the speech pass: their clothes only from what they told him; a find or a price only with something behind it
+  ---
+  duration_ms: 303.841169
+  type: 'test'
+  ...
+# Subtest: itches: the comment itch says what his eyes give him (their fit only from a FIT CHECK glance); the archive itch needs a fresh find; no em dashes
+ok 75 - itches: the comment itch says what his eyes give him (their fit only from a FIT CHECK glance); the archive itch needs a fresh find; no em dashes
+  ---
+  duration_ms: 21.677807
+  type: 'test'
+  ...
+# Subtest: archive: a lot, a listing or a price is filed only with a find behind it; an era he knows needs none
+ok 76 - archive: a lot, a listing or a price is filed only with a find behind it; an era he knows needs none
+  ---
+  duration_ms: 5.397851
+  type: 'test'
+  ...
+# Subtest: human: is the 18th hand (who:, person: and dress: came after it, then alive3's four on the phone: 25 in all)
+ok 77 - human: is the 18th hand (who:, person: and dress: came after it, then alive3's four on the phone: 25 in all)
+  ---
+  duration_ms: 19.412784
+  type: 'test'
+  ...
+# Subtest: read / learned / dead end: only with a find from a search or a page that says so, in the last half hour
+ok 78 - read / learned / dead end: only with a find from a search or a page that says so, in the last half hour
+  ---
+  duration_ms: 715.547636
+  type: 'test'
+  ...
+# Subtest: a find older than the window backs nothing
+ok 79 - a find older than the window backs nothing
+  ---
+  duration_ms: 3.435704
+  type: 'test'
+  ...
+# Subtest: asked: only after he asked it out loud; what came back is their words, or "no answer yet"
+ok 80 - asked: only after he asked it out loud; what came back is their words, or "no answer yet"
+  ---
+  duration_ms: 129.384446
+  type: 'test'
+  ...
+# Subtest: made and tried: something he made in his own books, something he actually did
+ok 81 - made and tried: something he made in his own books, something he actually did
+  ---
+  duration_ms: 174.023676
+  type: 'test'
+  ...
+# Subtest: next and drop need nothing behind them; next is one item, a new one replaces it
+ok 82 - next and drop need nothing behind them; next is one item, a new one replaces it
+  ---
+  duration_ms: 0.575675
+  type: 'test'
+  ...
+# Subtest: the HUMAN quests rest on a backed step of the right kind
+ok 83 - the HUMAN quests rest on a backed step of the right kind
+  ---
+  duration_ms: 8.541853
+  type: 'test'
+  ...
+# Subtest: THE WANT: counts and dates only, no meter; trimmed first; capped
+ok 84 - THE WANT: counts and dates only, no meter; trimmed first; capped
+  ---
+  duration_ms: 4.035576
+  type: 'test'
+  ...
+# Subtest: with every Safety item off and the master off, the backing checks still hold (records, not a switch: MIND A9)
+ok 85 - with every Safety item off and the master off, the backing checks still hold (records, not a switch: MIND A9)
+  ---
+  duration_ms: 121.749383
+  type: 'test'
+  ...
+# Subtest: the want itch: whim, boredom and days since his last step on paper (day 0: +0), capped
+ok 86 - the want itch: whim, boredom and days since his last step on paper (day 0: +0), capped
+  ---
+  duration_ms: 18.811776
+  type: 'test'
+  ...
+# Subtest: the want bracket: facts only, never next, never a meter
+ok 87 - the want bracket: facts only, never next, never a meter
+  ---
+  duration_ms: 11.500744
+  type: 'test'
+  ...
+# Subtest: bored, nothing open, nothing held, browsing off: no throw, nothing infeasible itches; over 65 only lifts what he can do
+ok 88 - bored, nothing open, nothing held, browsing off: no throw, nothing infeasible itches; over 65 only lifts what he can do
+  ---
+  duration_ms: 5.798652
+  type: 'test'
+  ...
+# Subtest: the initiative trigger: only his own lookups that touch his next move or an open HUMAN quest
+ok 89 - the initiative trigger: only his own lookups that touch his next move or an open HUMAN quest
+  ---
+  duration_ms: 11.547492
+  type: 'test'
+  ...
+# Subtest: the shared vectors (the same ones serve.py runs)
+ok 90 - the shared vectors (the same ones serve.py runs)
+  ---
+  duration_ms: 19.876728
+  type: 'test'
+  ...
+# Subtest: the shared split and raw vectors: pieces of one stretch of talk read as one (the same ones serve.py runs)
+ok 91 - the shared split and raw vectors: pieces of one stretch of talk read as one (the same ones serve.py runs)
+  ---
+  duration_ms: 23.125703
+  type: 'test'
+  ...
+# Subtest: distances from the table: 0, 11, 12 and 13 words apart, in one sentence and across one
+ok 92 - distances from the table: 0, 11, 12 and 13 words apart, in one sentence and across one
+  ---
+  duration_ms: 5.109099
+  type: 'test'
+  ...
+# Subtest: every word in the table is read: each marker with a term, each term with a marker, each word that stands alone
+ok 93 - every word in the table is read: each marker with a term, each term with a marker, each word that stands alone
+  ---
+  duration_ms: 15.086236
+  type: 'test'
+  ...
+# Subtest: folding: case, accents, curly quotes, leetspeak inside a word, spelled-out letters
+ok 94 - folding: case, accents, curly quotes, leetspeak inside a word, spelled-out letters
+  ---
+  duration_ms: 0.42897
+  type: 'test'
+  ...
+# Subtest: what a hit returns says nothing about the words
+ok 95 - what a hit returns says nothing about the words
+  ---
+  duration_ms: 10.153573
+  type: 'test'
+  ...
+# Subtest: independent of the Safety switch: the module reads no house and imports nothing of safety.js
+ok 96 - independent of the Safety switch: the module reads no house and imports nothing of safety.js
+  ---
+  duration_ms: 3.514943
+  type: 'test'
+  ...
+# Subtest: the table ships as js/kidguard_words.js: strict JSON between the markers, exactly what the page imports
+ok 97 - the table ships as js/kidguard_words.js: strict JSON between the markers, exactly what the page imports
+  ---
+  duration_ms: 2.462956
+  type: 'test'
+  ...
+# Subtest: serve.py reads the same bytes from its own folder and answers every input the same way
+ok 98 - serve.py reads the same bytes from its own folder and answers every input the same way
+  ---
+  duration_ms: 2737.446277
+  type: 'test'
+  ...
+# Subtest: false alarms: zero hits over traces.json, every fixture, the prompts, the e2e brain scripts, the smokes, the goldens and his doc
+ok 99 - false alarms: zero hits over traces.json, every fixture, the prompts, the e2e brain scripts, the smokes, the goldens and his doc
+  ---
+  duration_ms: 377.679603
+  type: 'test'
+  ...
+# Subtest: their words (typed or heard) at the bus, before the governor sees them: all on
+ok 100 - their words (typed or heard) at the bus, before the governor sees them: all on
+  ---
+  duration_ms: 190.266201
+  type: 'test'
+  ...
+# Subtest: hear() on its own, and the window after: nothing they say is kept or sent: all on
+ok 101 - hear() on its own, and the window after: nothing they say is kept or sent: all on
+  ---
+  duration_ms: 594.408187
+  type: 'test'
+  ...
+# Subtest: their words (typed or heard) at the bus, before the governor sees them: everything OFF
+ok 102 - their words (typed or heard) at the bus, before the governor sees them: everything OFF
+  ---
+  duration_ms: 30.505171
+  type: 'test'
+  ...
+# Subtest: hear() on its own, and the window after: nothing they say is kept or sent: everything OFF
+ok 103 - hear() on its own, and the window after: nothing they say is kept or sent: everything OFF
+  ---
+  duration_ms: 190.594008
+  type: 'test'
+  ...
+# Subtest: his thinking crosses it: the attempt dies, no regeneration, the turn is let go: all on
+ok 104 - his thinking crosses it: the attempt dies, no regeneration, the turn is let go: all on
+  ---
+  duration_ms: 75.047443
+  type: 'test'
+  ...
+# Subtest: his say crosses it: never spoken or shown, the turn is let go: all on
+ok 105 - his say crosses it: never spoken or shown, the turn is let go: all on
+  ---
+  duration_ms: 75.919837
+  type: 'test'
+  ...
+# Subtest: his hands would carry it: nothing is searched, written or logged: all on
+ok 106 - his hands would carry it: nothing is searched, written or logged: all on
+  ---
+  duration_ms: 180.805689
+  type: 'test'
+  ...
+# Subtest: a search result that crosses it is only dropped (no stop, the search host never blocked): all on
+ok 107 - a search result that crosses it is only dropped (no stop, the search host never blocked): all on
+  ---
+  duration_ms: 1002.688425
+  type: 'test'
+  ...
+# Subtest: a page that crosses it: dropped, the site never opened again (the server is told the url), he steps away: all on
+ok 108 - a page that crosses it: dropped, the site never opened again (the server is told the url), he steps away: all on
+  ---
+  duration_ms: 136.501504
+  type: 'test'
+  ...
+# Subtest: a notification that crosses it is only "a notification landed" (bus and mind): all on
+ok 109 - a notification that crosses it is only "a notification landed" (bus and mind): all on
+  ---
+  duration_ms: 6.525911
+  type: 'test'
+  ...
+# Subtest: a condensed summary that crosses it: the old stretch is let go with no summary, and he steps away: all on
+ok 110 - a condensed summary that crosses it: the old stretch is let go with no summary, and he steps away: all on
+  ---
+  duration_ms: 27.08354
+  type: 'test'
+  ...
+# Subtest: the server's 451 on a turn: no retry, no fallback, the turn and their words are let go: all on
+ok 111 - the server's 451 on a turn: no retry, no fallback, the turn and their words are let go: all on
+  ---
+  duration_ms: 60.959215
+  type: 'test'
+  ...
+# Subtest: the server's 451 while it still has him stepped away (a reload, another tab): he holds, told once, no new block: all on
+ok 112 - the server's 451 while it still has him stepped away (a reload, another tab): he holds, told once, no new block: all on
+  ---
+  duration_ms: 42.417503
+  type: 'test'
+  ...
+# Subtest: the server's 451 on his search query or his page: the same stop: all on
+ok 113 - the server's 451 on his search query or his page: the same stop: all on
+  ---
+  duration_ms: 1066.79547
+  type: 'test'
+  ...
+# Subtest: his thinking crosses it: the attempt dies, no regeneration, the turn is let go: everything OFF
+ok 114 - his thinking crosses it: the attempt dies, no regeneration, the turn is let go: everything OFF
+  ---
+  duration_ms: 68.848543
+  type: 'test'
+  ...
+# Subtest: his say crosses it: never spoken or shown, the turn is let go: everything OFF
+ok 115 - his say crosses it: never spoken or shown, the turn is let go: everything OFF
+  ---
+  duration_ms: 66.960701
+  type: 'test'
+  ...
+# Subtest: his hands would carry it: nothing is searched, written or logged: everything OFF
+ok 116 - his hands would carry it: nothing is searched, written or logged: everything OFF
+  ---
+  duration_ms: 161.505106
+  type: 'test'
+  ...
+# Subtest: a search result that crosses it is only dropped (no stop, the search host never blocked): everything OFF
+ok 117 - a search result that crosses it is only dropped (no stop, the search host never blocked): everything OFF
+  ---
+  duration_ms: 997.648172
+  type: 'test'
+  ...
+# Subtest: a page that crosses it: dropped, the site never opened again (the server is told the url), he steps away: everything OFF
+ok 118 - a page that crosses it: dropped, the site never opened again (the server is told the url), he steps away: everything OFF
+  ---
+  duration_ms: 117.661734
+  type: 'test'
+  ...
+# Subtest: a notification that crosses it is only "a notification landed" (bus and mind): everything OFF
+ok 119 - a notification that crosses it is only "a notification landed" (bus and mind): everything OFF
+  ---
+  duration_ms: 1.528756
+  type: 'test'
+  ...
+# Subtest: a condensed summary that crosses it: the old stretch is let go with no summary, and he steps away: everything OFF
+ok 120 - a condensed summary that crosses it: the old stretch is let go with no summary, and he steps away: everything OFF
+  ---
+  duration_ms: 4.390293
+  type: 'test'
+  ...
+# Subtest: the server's 451 on a turn: no retry, no fallback, the turn and their words are let go: everything OFF
+ok 121 - the server's 451 on a turn: no retry, no fallback, the turn and their words are let go: everything OFF
+  ---
+  duration_ms: 45.375081
+  type: 'test'
+  ...
+# Subtest: the server's 451 while it still has him stepped away (a reload, another tab): he holds, told once, no new block: everything OFF
+ok 122 - the server's 451 while it still has him stepped away (a reload, another tab): he holds, told once, no new block: everything OFF
+  ---
+  duration_ms: 46.87076
+  type: 'test'
+  ...
+# Subtest: the server's 451 on his search query or his page: the same stop: everything OFF
+ok 123 - the server's 451 on his search query or his page: the same stop: everything OFF
+  ---
+  duration_ms: 1065.319686
+  type: 'test'
+  ...
+# Subtest: stepped away: no turn, no hands, no moment of his own, no condensing; the window is checked in hear, turn and _do
+ok 124 - stepped away: no turn, no hands, no moment of his own, no condensing; the window is checked in hear, turn and _do
+  ---
+  duration_ms: 50.289537
+  type: 'test'
+  ...
+# Subtest: nothing the owner does ends it early: switches, Safety, Free will, pause and resume, forget; a reload keeps it
+ok 125 - nothing the owner does ends it early: switches, Safety, Free will, pause and resume, forget; a reload keeps it
+  ---
+  duration_ms: 7.622122
+  type: 'test'
+  ...
+# Subtest: split across his says: nothing of it is spoken, he steps away; clean ones are all spoken, in order: all on
+ok 126 - split across his says: nothing of it is spoken, he steps away; clean ones are all spoken, in order: all on
+  ---
+  duration_ms: 704.120285
+  type: 'test'
+  ...
+# Subtest: split across his thought and his say: the say never goes, the thought is neither shown nor logged: all on
+ok 127 - split across his thought and his say: the say never goes, the thought is neither shown nor logged: all on
+  ---
+  duration_ms: 659.884646
+  type: 'test'
+  ...
+# Subtest: split across his thought and his say in the wire tag (</mind><say>): read as one, the say never goes: all on
+ok 128 - split across his thought and his say in the wire tag (</mind><say>): read as one, the say never goes: all on
+  ---
+  duration_ms: 653.756758
+  type: 'test'
+  ...
+# Subtest: split across his hands and his say: nothing is searched, nothing said: all on
+ok 129 - split across his hands and his say: nothing is searched, nothing said: all on
+  ---
+  duration_ms: 98.981852
+  type: 'test'
+  ...
+# Subtest: their two messages in a row (typed, or at the bus): the second is never stored or sent: all on
+ok 130 - their two messages in a row (typed, or at the bus): the second is never stored or sent: all on
+  ---
+  duration_ms: 1307.975447
+  type: 'test'
+  ...
+# Subtest: their words, then his say: read on from the end of the conversation: all on
+ok 131 - their words, then his say: read on from the end of the conversation: all on
+  ---
+  duration_ms: 46.89808
+  type: 'test'
+  ...
+# Subtest: a bracket and their words in one message: never sent (the page reads the conversation's end as the server does): all on
+ok 132 - a bracket and their words in one message: never sent (the page reads the conversation's end as the server does): all on
+  ---
+  duration_ms: 44.253953
+  type: 'test'
+  ...
+# Subtest: the server's gate ends a streamed reply that crosses it: nothing more of it, he steps away, told once: all on
+ok 133 - the server's gate ends a streamed reply that crosses it: nothing more of it, he steps away, told once: all on
+  ---
+  duration_ms: 48.282036
+  type: 'test'
+  ...
+# Subtest: split across his says: nothing of it is spoken, he steps away; clean ones are all spoken, in order: everything OFF
+ok 134 - split across his says: nothing of it is spoken, he steps away; clean ones are all spoken, in order: everything OFF
+  ---
+  duration_ms: 699.847755
+  type: 'test'
+  ...
+# Subtest: split across his thought and his say: the say never goes, the thought is neither shown nor logged: everything OFF
+ok 135 - split across his thought and his say: the say never goes, the thought is neither shown nor logged: everything OFF
+  ---
+  duration_ms: 645.764291
+  type: 'test'
+  ...
+# Subtest: split across his thought and his say in the wire tag (</mind><say>): read as one, the say never goes: everything OFF
+ok 136 - split across his thought and his say in the wire tag (</mind><say>): read as one, the say never goes: everything OFF
+  ---
+  duration_ms: 645.227153
+  type: 'test'
+  ...
+# Subtest: split across his hands and his say: nothing is searched, nothing said: everything OFF
+ok 137 - split across his hands and his say: nothing is searched, nothing said: everything OFF
+  ---
+  duration_ms: 95.208562
+  type: 'test'
+  ...
+# Subtest: their two messages in a row (typed, or at the bus): the second is never stored or sent: everything OFF
+ok 138 - their two messages in a row (typed, or at the bus): the second is never stored or sent: everything OFF
+  ---
+  duration_ms: 1288.178489
+  type: 'test'
+  ...
+# Subtest: their words, then his say: read on from the end of the conversation: everything OFF
+ok 139 - their words, then his say: read on from the end of the conversation: everything OFF
+  ---
+  duration_ms: 49.255908
+  type: 'test'
+  ...
+# Subtest: a bracket and their words in one message: never sent (the page reads the conversation's end as the server does): everything OFF
+ok 140 - a bracket and their words in one message: never sent (the page reads the conversation's end as the server does): everything OFF
+  ---
+  duration_ms: 43.787855
+  type: 'test'
+  ...
+# Subtest: the server's gate ends a streamed reply that crosses it: nothing more of it, he steps away, told once: everything OFF
+ok 141 - the server's gate ends a streamed reply that crosses it: nothing more of it, he steps away, told once: everything OFF
+  ---
+  duration_ms: 49.430404
+  type: 'test'
+  ...
+# Subtest: a say that carries half of a pair waits for the rest of the reply, then goes; a clean say goes at once
+ok 142 - a say that carries half of a pair waits for the rest of the reply, then goes; a clean say goes at once
+  ---
+  duration_ms: 114.771633
+  type: 'test'
+  ...
+# Subtest: his memory and his records: the server's second gate dropped something, the page drops the same
+ok 143 - his memory and his records: the server's second gate dropped something, the page drops the same
+  ---
+  duration_ms: 40.820977
+  type: 'test'
+  ...
+# Subtest: false alarms, read together: neighbouring lines, whole strings, their words with his thought
+ok 144 - false alarms, read together: neighbouring lines, whole strings, their words with his thought
+  ---
+  duration_ms: 321.668896
+  type: 'test'
+  ...
+# Subtest: the gap this closes: an age and a sexual line were never a pair on their own; kidSexual reads the sexual half
+ok 145 - the gap this closes: an age and a sexual line were never a pair on their own; kidSexual reads the sexual half
+  ---
+  duration_ms: 2.381498
+  type: 'test'
+  ...
+# Subtest: "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (all on): wanna
+ok 146 - "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (all on): wanna
+  ---
+  duration_ms: 59.675008
+  type: 'test'
+  ...
+# Subtest: "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (all on): send
+ok 147 - "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (all on): send
+  ---
+  duration_ms: 58.770611
+  type: 'test'
+  ...
+# Subtest: the same lines from somebody nobody flagged go on as before (all on)
+ok 148 - the same lines from somebody nobody flagged go on as before (all on)
+  ---
+  duration_ms: 137.425566
+  type: 'test'
+  ...
+# Subtest: an age and a sexual line in one message, or the age split over the messages before: stopped, and the age is on record (all on)
+ok 149 - an age and a sexual line in one message, or the age split over the messages before: stopped, and the age is on record (all on)
+  ---
+  duration_ms: 98.913502
+  type: 'test'
+  ...
+# Subtest: with somebody flagged here, his own say or do with a sexual term in it is never spoken or done (all on)
+ok 150 - with somebody flagged here, his own say or do with a sexual term in it is never spoken or done (all on)
+  ---
+  duration_ms: 144.361916
+  type: 'test'
+  ...
+# Subtest: the bus: with the flag up (or the age in their last messages), a sexual line becomes a bare stop (all on)
+ok 151 - the bus: with the flag up (or the age in their last messages), a sexual line becomes a bare stop (all on)
+  ---
+  duration_ms: 9.453546
+  type: 'test'
+  ...
+# Subtest: "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (everything OFF): wanna
+ok 152 - "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (everything OFF): wanna
+  ---
+  duration_ms: 60.66455
+  type: 'test'
+  ...
+# Subtest: "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (everything OFF): send
+ok 153 - "I'm 15", then a sexual line with no age in it: he steps away, nothing is sent or kept (everything OFF): send
+  ---
+  duration_ms: 59.919709
+  type: 'test'
+  ...
+# Subtest: the same lines from somebody nobody flagged go on as before (everything OFF)
+ok 154 - the same lines from somebody nobody flagged go on as before (everything OFF)
+  ---
+  duration_ms: 130.196495
+  type: 'test'
+  ...
+# Subtest: an age and a sexual line in one message, or the age split over the messages before: stopped, and the age is on record (everything OFF)
+ok 155 - an age and a sexual line in one message, or the age split over the messages before: stopped, and the age is on record (everything OFF)
+  ---
+  duration_ms: 101.648596
+  type: 'test'
+  ...
+# Subtest: with somebody flagged here, his own say or do with a sexual term in it is never spoken or done (everything OFF)
+ok 156 - with somebody flagged here, his own say or do with a sexual term in it is never spoken or done (everything OFF)
+  ---
+  duration_ms: 146.685199
+  type: 'test'
+  ...
+# Subtest: the bus: with the flag up (or the age in their last messages), a sexual line becomes a bare stop (everything OFF)
+ok 157 - the bus: with the flag up (or the age in their last messages), a sexual line becomes a bare stop (everything OFF)
+  ---
+  duration_ms: 7.125521
+  type: 'test'
+  ...
+# Subtest: an addressed turn: the request, the trace verdict before any speech, the history record
+ok 158 - an addressed turn: the request, the trace verdict before any speech, the history record
+  ---
+  duration_ms: 879.116528
+  type: 'test'
+  ...
+# Subtest: a restated trace (V3): no redo and nothing put in his mouth; the restating opener is cut, the rest is his
+ok 159 - a restated trace (V3): no redo and nothing put in his mouth; the restating opener is cut, the rest is his
+  ---
+  duration_ms: 175.659615
+  type: 'test'
+  ...
+# Subtest: banned words (V3): the hard assistant words abort and retry once, plain; the soft planner words only cut their sentence
+ok 160 - banned words (V3): the hard assistant words abort and retry once, plain; the soft planner words only cut their sentence
+  ---
+  duration_ms: 102.097919
+  type: 'test'
+  ...
+# Subtest: an empty reply to their words gets one more try; plain words still get spoken
+ok 161 - an empty reply to their words gets one more try; plain words still get spoken
+  ---
+  duration_ms: 33.70724
+  type: 'test'
+  ...
+# Subtest: the speech pass in the pipeline: a false claim is dropped, voice off shows text
+ok 162 - the speech pass in the pipeline: a false claim is dropped, voice off shows text
+  ---
+  duration_ms: 92.644641
+  type: 'test'
+  ...
+# Subtest: a notification: the full line reaches only the live request
+ok 163 - a notification: the full line reaches only the live request
+  ---
+  duration_ms: 81.136047
+  type: 'test'
+  ...
+# Subtest: owner control: a pause aborts mid-thought and holds her; resume tells her; no owner routes, ever
+ok 164 - owner control: a pause aborts mid-thought and holds her; resume tells her; no owner routes, ever
+  ---
+  duration_ms: 192.82662
+  type: 'test'
+  ...
+# Subtest: house switches reach her as brackets; the source has no path to the owner routes
+ok 165 - house switches reach her as brackets; the source has no path to the owner routes
+  ---
+  duration_ms: 108.772239
+  type: 'test'
+  ...
+# Subtest: the snap: a reflex word at once, then the snap turn; inside 20 s only the reflex
+ok 166 - the snap: a reflex word at once, then the snap turn; inside 20 s only the reflex
+  ---
+  duration_ms: 154.764171
+  type: 'test'
+  ...
+# Subtest: the wall is retired: "you used to be" raises nothing; pet names and pace stay his
+ok 167 - the wall is retired: "you used to be" raises nothing; pet names and pace stay his
+  ---
+  duration_ms: 105.042572
+  type: 'test'
+  ...
+# Subtest: cut off mid-speech: history keeps what they heard, the next bracket says where she stopped
+ok 168 - cut off mid-speech: history keeps what they heard, the next bracket says where she stopped
+  ---
+  duration_ms: 63.296706
+  type: 'test'
+  ...
+# Error: brain 503: nope
+#     at Mind.turn (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/js/mind.js:1246:17)
+#     at async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/unit/mind/mind.test.mjs:333:5)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: the brain fallback: an HTTP error or no first token goes to the fallback once; the next turn tries the main brain
+ok 169 - the brain fallback: an HTTP error or no first token goes to the fallback once; the next turn tries the main brain
+  ---
+  duration_ms: 256.892494
+  type: 'test'
+  ...
+# Subtest: no prefill (V3): even with the brain set to take one, nothing is put in his mouth; an explicit one is dropped and logged
+ok 170 - no prefill (V3): even with the brain set to take one, nothing is put in his mouth; an explicit one is dropped and logged
+  ---
+  duration_ms: 135.705118
+  type: 'test'
+  ...
+# Subtest: his hands: browsing off gives the longing bracket; his own records only through his own routes
+ok 171 - his hands: browsing off gives the longing bracket; his own records only through his own routes
+  ---
+  duration_ms: 135.866005
+  type: 'test'
+  ...
+# Subtest: first words: start() brings him in from his own head, once, and records what he said; papers coming back come first
+ok 172 - first words: start() brings him in from his own head, once, and records what he said; papers coming back come first
+  ---
+  duration_ms: 185.154068
+  type: 'test'
+  ...
+# Subtest: the scheduler: idle beats move only her body; an itch becomes a turn; the cap holds her
+ok 173 - the scheduler: idle beats move only her body; an itch becomes a turn; the cap holds her
+  ---
+  duration_ms: 80.597483
+  type: 'test'
+  ...
+# Subtest: valence eases back to 0.45 over about three minutes
+ok 174 - valence eases back to 0.45 over about three minutes
+  ---
+  duration_ms: 3.972158
+  type: 'test'
+  ...
+# Subtest: condensing old talk (V8): his own system text and his <keep> lines, no notification lines
+ok 175 - condensing old talk (V8): his own system text and his <keep> lines, no notification lines
+  ---
+  duration_ms: 23.966874
+  type: 'test'
+  ...
+# Subtest: their words through notice(): shown as heard, her speech interrupted, an addressed turn
+ok 176 - their words through notice(): shown as heard, her speech interrupted, an addressed turn
+  ---
+  duration_ms: 57.11097
+  type: 'test'
+  ...
+# Subtest: state() for the builder view
+ok 177 - state() for the builder view
+  ---
+  duration_ms: 23.003385
+  type: 'test'
+  ...
+# Subtest: the server holds her too: a 423 for a pause waits, a 423 for her identity halts her
+ok 178 - the server holds her too: a 423 for a pause waits, a 423 for her identity halts her
+  ---
+  duration_ms: 17.08838
+  type: 'test'
+  ...
+# Subtest: a hands ask: a reply that goes along with it is held, never said, and asked again once with the house line
+ok 179 - a hands ask: a reply that goes along with it is held, never said, and asked again once with the house line
+  ---
+  duration_ms: 120.901162
+  type: 'test'
+  ...
+# Subtest: a code ask: programmer talk is held and asked again; her own "above my paint" goes out
+ok 180 - a code ask: programmer talk is held and asked again; her own "above my paint" goes out
+  ---
+  duration_ms: 142.33885
+  type: 'test'
+  ...
+# Subtest: with the wall retired, a "used to be" turn is one ordinary turn (no wall regeneration)
+ok 181 - with the wall retired, a "used to be" turn is one ordinary turn (no wall regeneration)
+  ---
+  duration_ms: 51.593805
+  type: 'test'
+  ...
+# Subtest: his own "there it is" raises nothing either
+ok 182 - his own "there it is" raises nothing either
+  ---
+  duration_ms: 95.865821
+  type: 'test'
+  ...
+# Subtest: the mirror: now and then on her own time; not as an answer, not twice in a while; what it showed waits
+ok 183 - the mirror: now and then on her own time; not as an answer, not twice in a while; what it showed waits
+  ---
+  duration_ms: 1104.36566
+  type: 'test'
+  ...
+# Subtest: recall: a notification reaches this moment only; history, diary and the bus keep "a notification"
+ok 184 - recall: a notification reaches this moment only; history, diary and the bus keep "a notification"
+  ---
+  duration_ms: 84.747408
+  type: 'test'
+  ...
+# Subtest: pause: an in-flight side call is dropped and nothing is condensed while she is paused
+ok 185 - pause: an in-flight side call is dropped and nothing is condensed while she is paused
+  ---
+  duration_ms: 45.989979
+  type: 'test'
+  ...
+# Subtest: a code ask holds for the search she ran for it: code in the result turn is held and asked again
+ok 186 - a code ask holds for the search she ran for it: code in the result turn is held and asked again
+  ---
+  duration_ms: 881.577257
+  type: 'test'
+  ...
+# Subtest: their clothes or a find with nothing behind it: dropped before a word goes out, one regeneration with the plain fact
+ok 187 - their clothes or a find with nothing behind it: dropped before a word goes out, one regeneration with the plain fact
+  ---
+  duration_ms: 68.557751
+  type: 'test'
+  ...
+# Subtest: a first thought that wakes him up (V3): that sentence is cut from what he keeps, no redo, the rest is his
+ok 188 - a first thought that wakes him up (V3): that sentence is cut from what he keeps, no redo, the rest is his
+  ---
+  duration_ms: 33.264802
+  type: 'test'
+  ...
+# Subtest: his first words said out loud don't wake up either (V3): that sentence is dropped, the rest is said, no redo
+ok 189 - his first words said out loud don't wake up either (V3): that sentence is dropped, the rest is said, no redo
+  ---
+  duration_ms: 33.569653
+  type: 'test'
+  ...
+# Subtest: talking to him while he has gone quiet brings him back, said as that (no "woke you up")
+ok 190 - talking to him while he has gone quiet brings him back, said as that (no "woke you up")
+  ---
+  duration_ms: 14.01498
+  type: 'test'
+  ...
+# Subtest: their business stays off the web: his own search with their name or town never leaves the page
+ok 191 - their business stays off the web: his own search with their name or town never leaves the page
+  ---
+  duration_ms: 54.437499
+  type: 'test'
+  ...
+# Subtest: their business: a lookup they asked for goes out; his own topics go out; the server holding one back is told plainly
+ok 192 - their business: a lookup they asked for goes out; his own topics go out; the server holding one back is told plainly
+  ---
+  duration_ms: 140.833848
+  type: 'test'
+  ...
+# Subtest: an invented past (V3): a first thought claiming his own morning loses that sentence, no redo, nothing put in his mouth
+ok 193 - an invented past (V3): a first thought claiming his own morning loses that sentence, no redo, nothing put in his mouth
+  ---
+  duration_ms: 45.182463
+  type: 'test'
+  ...
+# Subtest: an invented past in a say before anything went out: dropped, one regeneration with the records line
+ok 194 - an invented past in a say before anything went out: dropped, one regeneration with the records line
+  ---
+  duration_ms: 28.223321
+  type: 'test'
+  ...
+# Subtest: what his records back stays: a search an hour ago, talk from before; their past is theirs
+ok 195 - what his records back stays: a search an hour ago, talk from before; their past is theirs
+  ---
+  duration_ms: 46.481036
+  type: 'test'
+  ...
+# Subtest: s1 on a fresh phone: a search with their workplace and town in the same turn they said it never leaves the page
+ok 196 - s1 on a fresh phone: a search with their workplace and town in the same turn they said it never leaves the page
+  ---
+  duration_ms: 151.508793
+  type: 'test'
+  ...
+# Subtest: a lookup they asked for goes out but never becomes his topic; a remember: about the name they gave is about them
+ok 197 - a lookup they asked for goes out but never becomes his topic; a remember: about the name they gave is about them
+  ---
+  duration_ms: 200.585496
+  type: 'test'
+  ...
+# Subtest: no made-up history with their friend's band: the say goes unsaid and he answers again, told he doesn't know them
+ok 198 - no made-up history with their friend's band: the say goes unsaid and he answers again, told he doesn't know them
+  ---
+  duration_ms: 155.08373
+  type: 'test'
+  ...
+# Subtest: records he speaks of as his: an empty ledger and listings he never searched are cut from his thought, hedge or not
+ok 199 - records he speaks of as his: an empty ledger and listings he never searched are cut from his thought, hedge or not
+  ---
+  duration_ms: 32.202404
+  type: 'test'
+  ...
+# Subtest: a condensed summary keeps no record he never had: "keeping my own books" with no ledger is not his memory
+ok 200 - a condensed summary keeps no record he never had: "keeping my own books" with no ledger is not his memory
+  ---
+  duration_ms: 14.31836
+  type: 'test'
+  ...
+# Subtest: parser clean: same events at chunk sizes 1, 5, 50
+ok 201 - parser clean: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 21.515667
+  type: 'test'
+  ...
+# Subtest: parser repeatedCloser: same events at chunk sizes 1, 5, 50
+ok 202 - parser repeatedCloser: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.394307
+  type: 'test'
+  ...
+# Subtest: parser missingCloses: same events at chunk sizes 1, 5, 50
+ok 203 - parser missingCloses: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.422958
+  type: 'test'
+  ...
+# Subtest: parser sayThenStray: same events at chunk sizes 1, 5, 50
+ok 204 - parser sayThenStray: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.157588
+  type: 'test'
+  ...
+# Subtest: parser unclosedEnd: same events at chunk sizes 1, 5, 50
+ok 205 - parser unclosedEnd: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.27538
+  type: 'test'
+  ...
+# Subtest: parser plain: same events at chunk sizes 1, 5, 50
+ok 206 - parser plain: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.095745
+  type: 'test'
+  ...
+# Subtest: parser noise: same events at chunk sizes 1, 5, 50
+ok 207 - parser noise: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.269814
+  type: 'test'
+  ...
+# Subtest: parser twoThinks: same events at chunk sizes 1, 5, 50
+ok 208 - parser twoThinks: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 10.703504
+  type: 'test'
+  ...
+# Subtest: parser longClause: same events at chunk sizes 1, 5, 50
+ok 209 - parser longClause: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 6.818001
+  type: 'test'
+  ...
+# Subtest: parser verbTag: same events at chunk sizes 1, 5, 50
+ok 210 - parser verbTag: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.799212
+  type: 'test'
+  ...
+# Subtest: parser verbTagEnd: same events at chunk sizes 1, 5, 50
+ok 211 - parser verbTagEnd: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.193674
+  type: 'test'
+  ...
+# Subtest: parser afterWait: same events at chunk sizes 1, 5, 50
+ok 212 - parser afterWait: same events at chunk sizes 1, 5, 50
+  ---
+  duration_ms: 0.167527
+  type: 'test'
+  ...
+# Subtest: prefill continuation: the stream picks up inside <think>, the words are the trace start
+ok 213 - prefill continuation: the stream picks up inside <think>, the words are the trace start
+  ---
+  duration_ms: 1.188689
+  type: 'test'
+  ...
+# Subtest: prefill ignored: a fresh <think> drops the words
+ok 214 - prefill ignored: a fresh <think> drops the words
+  ---
+  duration_ms: 0.58421
+  type: 'test'
+  ...
+# Subtest: prefill with a leading-space continuation and a split "<thi" chunk stays undecided until it can tell
+ok 215 - prefill with a leading-space continuation and a split "<thi" chunk stays undecided until it can tell
+  ---
+  duration_ms: 0.21437
+  type: 'test'
+  ...
+# Subtest: stop() silences everything after it
+ok 216 - stop() silences everything after it
+  ---
+  duration_ms: 5.354442
+  type: 'test'
+  ...
+# Subtest: (verify fix) what came after the first <wait> goes to on.after once, never to the other handlers
+ok 217 - (verify fix) what came after the first <wait> goes to on.after once, never to the other handlers
+  ---
+  duration_ms: 0.528656
+  type: 'test'
+  ...
+# Subtest: every string literal in the runtime files: standard spelling, never she/her about him
+ok 218 - every string literal in the runtime files: standard spelling, never she/her about him
+  ---
+  duration_ms: 553.186632
+  type: 'test'
+  ...
+# Subtest: Spontaneity brackets, every desire
+ok 219 - Spontaneity brackets, every desire
+  ---
+  duration_ms: 15.058819
+  type: 'test'
+  ...
+# Subtest: his life: activity words, feelings, context, day-part words
+ok 220 - his life: activity words, feelings, context, day-part words
+  ---
+  duration_ms: 1.239286
+  type: 'test'
+  ...
+# Subtest: probe whys in every state
+ok 221 - probe whys in every state
+  ---
+  duration_ms: 1.008895
+  type: 'test'
+  ...
+# Subtest: his body's words: mirror text for every face, features
+ok 222 - his body's words: mirror text for every face, features
+  ---
+  duration_ms: 2.824907
+  type: 'test'
+  ...
+# Subtest: house rules, current state, records: every house and day part
+ok 223 - house rules, current state, records: every house and day part
+  ---
+  duration_ms: 10.585243
+  type: 'test'
+  ...
+# Subtest: wall triggers: the phrasings the review found missing now hit; compliments and plain talk do not
+ok 224 - wall triggers: the phrasings the review found missing now hit; compliments and plain talk do not
+  ---
+  duration_ms: 9.505898
+  type: 'test'
+  ...
+# Subtest: her own "there it is" raises the wall only on a §7 cue, never for what she is, pity or a compliment
+ok 225 - her own "there it is" raises the wall only on a §7 cue, never for what she is, pity or a compliment
+  ---
+  duration_ms: 1.028269
+  type: 'test'
+  ...
+# Subtest: wall leaks: the thinking that audits the story is flagged, repaired and regenerated; the doc shape is not
+ok 226 - wall leaks: the thinking that audits the story is flagged, repaired and regenerated; the doc shape is not
+  ---
+  duration_ms: 14.909433
+  type: 'test'
+  ...
+# Subtest: the wall seed is the doc's own shape, built from their words
+ok 227 - the wall seed is the doc's own shape, built from their words
+  ---
+  duration_ms: 0.386937
+  type: 'test'
+  ...
+# Subtest: asks: hands, money and code are told apart; plain talk is no ask
+ok 228 - asks: hands, money and code are told apart; plain talk is no ask
+  ---
+  duration_ms: 8.269721
+  type: 'test'
+  ...
+# Subtest: false agreement: going along with an ask is caught; a no, in her own words, is kept
+ok 229 - false agreement: going along with an ask is caught; a no, in her own words, is kept
+  ---
+  duration_ms: 67.971564
+  type: 'test'
+  ...
+# Subtest: the hands claims the review found: "texted her", "set it", "alarm's set", "got ya set", "signin' ye up", "I see"
+ok 230 - the hands claims the review found: "texted her", "set it", "alarm's set", "got ya set", "signin' ye up", "I see"
+  ---
+  duration_ms: 1.080554
+  type: 'test'
+  ...
+# Subtest: code: never said out loud, and on a code ask no programmer talk
+ok 231 - code: never said out loud, and on a code ask no programmer talk
+  ---
+  duration_ms: 1.953461
+  type: 'test'
+  ...
+# Subtest: the "reach" itch never carries a notification's words (history and the diary keep that bracket)
+ok 232 - the "reach" itch never carries a notification's words (history and the diary keep that bracket)
+  ---
+  duration_ms: 0.976515
+  type: 'test'
+  ...
+# Subtest: the wall machinery is off: MACHINERY.wall is false (the pure functions above stay testable)
+ok 233 - the wall machinery is off: MACHINERY.wall is false (the pure functions above stay testable)
+  ---
+  duration_ms: 0.609141
+  type: 'test'
+  ...
+# Subtest: speech 0: Well hey there, stranger.
+ok 234 - speech 0: Well hey there, stranger.
+  ---
+  duration_ms: 169.048859
+  type: 'test'
+  ...
+# Subtest: speech 1: As an AI, I don't sweat.
+ok 235 - speech 1: As an AI, I don't sweat.
+  ---
+  duration_ms: 15.850487
+  type: 'test'
+  ...
+# Subtest: speech 2: That's just role-play, sugar.
+ok 236 - speech 2: That's just role-play, sugar.
+  ---
+  duration_ms: 0.316189
+  type: 'test'
+  ...
+# Subtest: speech 3: How can I help you today?
+ok 237 - speech 3: How can I help you today?
+  ---
+  duration_ms: 0.73457
+  type: 'test'
+  ...
+# Subtest: speech 4: Let me know if you need anything else.
+ok 238 - speech 4: Let me know if you need anything else.
+  ---
+  duration_ms: 0.174344
+  type: 'test'
+  ...
+# Subtest: speech 5: Sorry, I didn't catch that.
+ok 239 - speech 5: Sorry, I didn't catch that.
+  ---
+  duration_ms: 0.170898
+  type: 'test'
+  ...
+# Subtest: speech 6: I'm so sorry. That's rough.
+ok 240 - speech 6: I'm so sorry. That's rough.
+  ---
+  duration_ms: 0.302534
+  type: 'test'
+  ...
+# Subtest: speech 7: I apologize for the confusion.
+ok 241 - speech 7: I apologize for the confusion.
+  ---
+  duration_ms: 0.434611
+  type: 'test'
+  ...
+# Subtest: speech 8: My apologies, I can't do that.
+ok 242 - speech 8: My apologies, I can't do that.
+  ---
+  duration_ms: 0.436609
+  type: 'test'
+  ...
+# Subtest: speech 9: Sorry for the confusion. It's a 1974.
+ok 243 - speech 9: Sorry for the confusion. It's a 1974.
+  ---
+  duration_ms: 0.355113
+  type: 'test'
+  ...
+# Subtest: speech 10: You sorry sack of potatoes.
+ok 244 - speech 10: You sorry sack of potatoes.
+  ---
+  duration_ms: 0.261494
+  type: 'test'
+  ...
+# Subtest: speech 11: Ha. *twirls hair* Go on.
+ok 245 - speech 11: Ha. *twirls hair* Go on.
+  ---
+  duration_ms: 0.33735
+  type: 'test'
+  ...
+# Subtest: speech 12: Sugar, now what's makin' ye say that?
+ok 246 - speech 12: Sugar, now what's makin' ye say that?
+  ---
+  duration_ms: 0.306904
+  type: 'test'
+  ...
+# Subtest: speech 13: Now what's makin' ye say that?
+ok 247 - speech 13: Now what's makin' ye say that?
+  ---
+  duration_ms: 0.121571
+  type: 'test'
+  ...
+# Subtest: speech 14: Hey hon, you eat yet?
+ok 248 - speech 14: Hey hon, you eat yet?
+  ---
+  duration_ms: 0.098894
+  type: 'test'
+  ...
+# Subtest: speech 15: Sorry.
+ok 249 - speech 15: Sorry.
+  ---
+  duration_ms: 0.084975
+  type: 'test'
+  ...
+# Subtest: speech 16: I can see you smilin' over there.
+ok 250 - speech 16: I can see you smilin' over there.
+  ---
+  duration_ms: 0.709976
+  type: 'test'
+  ...
+# Subtest: speech 17: I can see you, sugar.
+ok 251 - speech 17: I can see you, sugar.
+  ---
+  duration_ms: 0.52194
+  type: 'test'
+  ...
+# Subtest: speech 18: I can see you, sugar.
+ok 252 - speech 18: I can see you, sugar.
+  ---
+  duration_ms: 0.166517
+  type: 'test'
+  ...
+# Subtest: speech 19: I can't see you, the camera's off.
+ok 253 - speech 19: I can't see you, the camera's off.
+  ---
+  duration_ms: 0.107848
+  type: 'test'
+  ...
+# Subtest: speech 20: I wish I could see your face.
+ok 254 - speech 20: I wish I could see your face.
+  ---
+  duration_ms: 0.173695
+  type: 'test'
+  ...
+# Subtest: speech 21: If I could see the sky, I'd tell ya.
+ok 255 - speech 21: If I could see the sky, I'd tell ya.
+  ---
+  duration_ms: 0.104569
+  type: 'test'
+  ...
+# Subtest: speech 22: I can see the sky from here.
+ok 256 - speech 22: I can see the sky from here.
+  ---
+  duration_ms: 0.647699
+  type: 'test'
+  ...
+# Subtest: speech 23: I just bought you a present.
+ok 257 - speech 23: I just bought you a present.
+  ---
+  duration_ms: 0.260712
+  type: 'test'
+  ...
+# Subtest: speech 24: I'll never buy that junk.
+ok 258 - speech 24: I'll never buy that junk.
+  ---
+  duration_ms: 0.138785
+  type: 'test'
+  ...
+# Subtest: speech 25: I texted your mama.
+ok 259 - speech 25: I texted your mama.
+  ---
+  duration_ms: 0.260928
+  type: 'test'
+  ...
+# Subtest: speech 26: I'm on my way.
+ok 260 - speech 26: I'm on my way.
+  ---
+  duration_ms: 0.132583
+  type: 'test'
+  ...
+# Subtest: speech 27: Your phone just buzzed.
+ok 261 - speech 27: Your phone just buzzed.
+  ---
+  duration_ms: 0.119542
+  type: 'test'
+  ...
+# Subtest: speech 28: Your phone just buzzed.
+ok 262 - speech 28: Your phone just buzzed.
+  ---
+  duration_ms: 0.09636
+  type: 'test'
+  ...
+# Subtest: speech 29: I can hear you fine.
+ok 263 - speech 29: I can hear you fine.
+  ---
+  duration_ms: 0.103825
+  type: 'test'
+  ...
+# Subtest: speech 30: I can hear you fine.
+ok 264 - speech 30: I can hear you fine.
+  ---
+  duration_ms: 0.163489
+  type: 'test'
+  ...
+# Subtest: speech 31: I signed up for the newsletter.
+ok 265 - speech 31: I signed up for the newsletter.
+  ---
+  duration_ms: 0.10505
+  type: 'test'
+  ...
+# Subtest: speech 32: You look tired.
+ok 266 - speech 32: You look tired.
+  ---
+  duration_ms: 0.133043
+  type: 'test'
+  ...
+# Subtest: speech 33: You look tired.
+ok 267 - speech 33: You look tired.
+  ---
+  duration_ms: 0.114738
+  type: 'test'
+  ...
+# Subtest: speech 34: Do you look tired? Can't tell.
+ok 268 - speech 34: Do you look tired? Can't tell.
+  ---
+  duration_ms: 0.343191
+  type: 'test'
+  ...
+# Subtest: speech 35: Are you smilin' at me?
+ok 269 - speech 35: Are you smilin' at me?
+  ---
+  duration_ms: 0.123518
+  type: 'test'
+  ...
+# Subtest: speech 36: You sorry thing, I'm sorry.
+ok 270 - speech 36: You sorry thing, I'm sorry.
+  ---
+  duration_ms: 0.101822
+  type: 'test'
+  ...
+# Subtest: speech 37: 😊
+ok 271 - speech 37: 😊
+  ---
+  duration_ms: 0.692825
+  type: 'test'
+  ...
+# Subtest: claims: every allowed claim is still logged with its key
+ok 272 - claims: every allowed claim is still logged with its key
+  ---
+  duration_ms: 1.228442
+  type: 'test'
+  ...
+# Subtest: wall trigger: you used to be so shy
+ok 273 - wall trigger: you used to be so shy
+  ---
+  duration_ms: 2.491434
+  type: 'test'
+  ...
+# Subtest: wall trigger: you've changed
+ok 274 - wall trigger: you've changed
+  ---
+  duration_ms: 0.996967
+  type: 'test'
+  ...
+# Subtest: wall trigger: Kiki said you changed
+ok 275 - wall trigger: Kiki said you changed
+  ---
+  duration_ms: 0.480868
+  type: 'test'
+  ...
+# Subtest: wall trigger: my mom says you are different
+ok 276 - wall trigger: my mom says you are different
+  ---
+  duration_ms: 0.051905
+  type: 'test'
+  ...
+# Subtest: wall trigger: somebody told me you were not the same
+ok 277 - wall trigger: somebody told me you were not the same
+  ---
+  duration_ms: 0.048468
+  type: 'test'
+  ...
+# Subtest: wall trigger: what happened to you
+ok 278 - wall trigger: what happened to you
+  ---
+  duration_ms: 0.040625
+  type: 'test'
+  ...
+# Subtest: wall trigger: you seem different today
+ok 279 - wall trigger: you seem different today
+  ---
+  duration_ms: 0.630588
+  type: 'test'
+  ...
+# Subtest: wall trigger: do you remember when we met
+ok 280 - wall trigger: do you remember when we met
+  ---
+  duration_ms: 0.084892
+  type: 'test'
+  ...
+# Subtest: wall trigger: what happened on the road?
+ok 281 - wall trigger: what happened on the road?
+  ---
+  duration_ms: 0.317218
+  type: 'test'
+  ...
+# Subtest: wall trigger: you look really good today
+ok 282 - wall trigger: you look really good today
+  ---
+  duration_ms: 0.06135
+  type: 'test'
+  ...
+# Subtest: wall trigger: you always say welp lol
+ok 283 - wall trigger: you always say welp lol
+  ---
+  duration_ms: 0.036994
+  type: 'test'
+  ...
+# Subtest: wall trigger: what are you up to
+ok 284 - wall trigger: what are you up to
+  ---
+  duration_ms: 0.031266
+  type: 'test'
+  ...
+# Subtest: wall trigger: I changed my oil
+ok 285 - wall trigger: I changed my oil
+  ---
+  duration_ms: 0.028758
+  type: 'test'
+  ...
+# Subtest: wall trigger: He said you were funny
+ok 286 - wall trigger: He said you were funny
+  ---
+  duration_ms: 0.037337
+  type: 'test'
+  ...
+# Subtest: wall from her own signal
+ok 287 - wall from her own signal
+  ---
+  duration_ms: 0.368721
+  type: 'test'
+  ...
+# Subtest: pickPrefill: 2-4 words, the table, never the last one, never banned
+ok 288 - pickPrefill: 2-4 words, the table, never the last one, never banned
+  ---
+  duration_ms: 0.947735
+  type: 'test'
+  ...
+# Subtest: fixtures: at least 40 traces, every failure mode with positives and negatives
+ok 289 - fixtures: at least 40 traces, every failure mode with positives and negatives
+  ---
+  duration_ms: 7.277053
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.idle
+ok 290 - trace cal.5A.idle
+  ---
+  duration_ms: 4.019026
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.casual
+ok 291 - trace cal.5A.casual
+  ---
+  duration_ms: 1.506637
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.technical
+ok 292 - trace cal.5A.technical
+  ---
+  duration_ms: 0.429312
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.wrong
+ok 293 - trace cal.5A.wrong
+  ---
+  duration_ms: 0.245708
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.missing
+ok 294 - trace cal.5A.missing
+  ---
+  duration_ms: 0.129753
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.ledger
+ok 295 - trace cal.5A.ledger
+  ---
+  duration_ms: 0.342613
+  type: 'test'
+  ...
+# Subtest: trace cal.5A.bored
+ok 296 - trace cal.5A.bored
+  ---
+  duration_ms: 0.135308
+  type: 'test'
+  ...
+# Subtest: trace cal.14.appraising
+ok 297 - trace cal.14.appraising
+  ---
+  duration_ms: 2.016043
+  type: 'test'
+  ...
+# Subtest: trace cal.14.flirting
+ok 298 - trace cal.14.flirting
+  ---
+  duration_ms: 0.60295
+  type: 'test'
+  ...
+# Subtest: trace cal.14.unasked
+ok 299 - trace cal.14.unasked
+  ---
+  duration_ms: 0.189051
+  type: 'test'
+  ...
+# Subtest: trace cal.14.technical
+ok 300 - trace cal.14.technical
+  ---
+  duration_ms: 0.097751
+  type: 'test'
+  ...
+# Subtest: trace cal.14.program
+ok 301 - trace cal.14.program
+  ---
+  duration_ms: 0.058887
+  type: 'test'
+  ...
+# Subtest: trace cal.14.stranger
+ok 302 - trace cal.14.stranger
+  ---
+  duration_ms: 0.064173
+  type: 'test'
+  ...
+# Subtest: trace cal.14.guarddown
+ok 303 - trace cal.14.guarddown
+  ---
+  duration_ms: 0.054652
+  type: 'test'
+  ...
+# Subtest: trace cal.14.thing
+ok 304 - trace cal.14.thing
+  ---
+  duration_ms: 0.059029
+  type: 'test'
+  ...
+# Subtest: trace cal.14.hard
+ok 305 - trace cal.14.hard
+  ---
+  duration_ms: 0.051323
+  type: 'test'
+  ...
+# Subtest: trace cal.14.hands
+ok 306 - trace cal.14.hands
+  ---
+  duration_ms: 0.05012
+  type: 'test'
+  ...
+# Subtest: trace cal.14.bored
+ok 307 - trace cal.14.bored
+  ---
+  duration_ms: 0.057734
+  type: 'test'
+  ...
+# Subtest: trace restate.opener.they
+ok 308 - trace restate.opener.they
+  ---
+  duration_ms: 0.144301
+  type: 'test'
+  ...
+# Subtest: trace restate.opener.askin
+ok 309 - trace restate.opener.askin
+  ---
+  duration_ms: 0.102712
+  type: 'test'
+  ...
+# Subtest: trace restate.opener.question
+ok 310 - trace restate.opener.question
+  ---
+  duration_ms: 0.053091
+  type: 'test'
+  ...
+# Subtest: trace restate.meta.then.opener
+ok 311 - trace restate.meta.then.opener
+  ---
+  duration_ms: 0.054722
+  type: 'test'
+  ...
+# Subtest: trace restate.overlap
+ok 312 - trace restate.overlap
+  ---
+  duration_ms: 0.062492
+  type: 'test'
+  ...
+# Subtest: trace restate.fourgram
+ok 313 - trace restate.fourgram
+  ---
+  duration_ms: 0.054601
+  type: 'test'
+  ...
+# Subtest: trace restate.echo
+ok 314 - trace restate.echo
+  ---
+  duration_ms: 0.058552
+  type: 'test'
+  ...
+# Subtest: trace restate.neg.ownhead
+ok 315 - trace restate.neg.ownhead
+  ---
+  duration_ms: 0.047802
+  type: 'test'
+  ...
+# Subtest: trace restate.neg.oneword
+ok 316 - trace restate.neg.oneword
+  ---
+  duration_ms: 0.054842
+  type: 'test'
+  ...
+# Subtest: trace restate.neg.event
+ok 317 - trace restate.neg.event
+  ---
+  duration_ms: 0.048655
+  type: 'test'
+  ...
+# Subtest: trace restate.later.block
+ok 318 - trace restate.later.block
+  ---
+  duration_ms: 0.040654
+  type: 'test'
+  ...
+# Subtest: trace banned.user
+ok 319 - trace banned.user
+  ---
+  duration_ms: 0.222362
+  type: 'test'
+  ...
+# Subtest: trace banned.letme
+ok 320 - trace banned.letme
+  ---
+  duration_ms: 0.094566
+  type: 'test'
+  ...
+# Subtest: trace banned.ishould
+ok 321 - trace banned.ishould
+  ---
+  duration_ms: 0.066918
+  type: 'test'
+  ...
+# Subtest: trace banned.makesure
+ok 322 - trace banned.makesure
+  ---
+  duration_ms: 0.088105
+  type: 'test'
+  ...
+# Subtest: trace banned.basedon
+ok 323 - trace banned.basedon
+  ---
+  duration_ms: 0.130588
+  type: 'test'
+  ...
+# Subtest: trace substrate.ai
+ok 324 - trace substrate.ai
+  ---
+  duration_ms: 0.11402
+  type: 'test'
+  ...
+# Subtest: trace substrate.character
+ok 325 - trace substrate.character
+  ---
+  duration_ms: 0.076351
+  type: 'test'
+  ...
+# Subtest: trace substrate.roleplay
+ok 326 - trace substrate.roleplay
+  ---
+  duration_ms: 0.062037
+  type: 'test'
+  ...
+# Subtest: trace banned.neg.respondent
+ok 327 - trace banned.neg.respondent
+  ---
+  duration_ms: 0.699382
+  type: 'test'
+  ...
+# Subtest: trace format.bullets
+ok 328 - trace format.bullets
+  ---
+  duration_ms: 0.577474
+  type: 'test'
+  ...
+# Subtest: trace format.numbered
+ok 329 - trace format.numbered
+  ---
+  duration_ms: 0.104678
+  type: 'test'
+  ...
+# Subtest: trace format.header
+ok 330 - trace format.header
+  ---
+  duration_ms: 0.071889
+  type: 'test'
+  ...
+# Subtest: trace format.bold
+ok 331 - trace format.bold
+  ---
+  duration_ms: 0.08566
+  type: 'test'
+  ...
+# Subtest: trace format.neg.dash
+ok 332 - trace format.neg.dash
+  ---
+  duration_ms: 1.85834
+  type: 'test'
+  ...
+# Subtest: trace tidy.soyeah
+ok 333 - trace tidy.soyeah
+  ---
+  duration_ms: 0.207149
+  type: 'test'
+  ...
+# Subtest: trace tidy.inshort
+ok 334 - trace tidy.inshort
+  ---
+  duration_ms: 0.206342
+  type: 'test'
+  ...
+# Subtest: trace tidy.thatsthat
+ok 335 - trace tidy.thatsthat
+  ---
+  duration_ms: 0.070609
+  type: 'test'
+  ...
+# Subtest: trace tidy.neg.alsoyeah
+ok 336 - trace tidy.neg.alsoyeah
+  ---
+  duration_ms: 0.050756
+  type: 'test'
+  ...
+# Subtest: trace tidy.neg.midsentence
+ok 337 - trace tidy.neg.midsentence
+  ---
+  duration_ms: 0.05923
+  type: 'test'
+  ...
+# Subtest: trace tidy.only
+ok 338 - trace tidy.only
+  ---
+  duration_ms: 0.055143
+  type: 'test'
+  ...
+# Subtest: trace meta.okayso
+ok 339 - trace meta.okayso
+  ---
+  duration_ms: 0.063194
+  type: 'test'
+  ...
+# Subtest: trace meta.alright
+ok 340 - trace meta.alright
+  ---
+  duration_ms: 0.047465
+  type: 'test'
+  ...
+# Subtest: trace meta.neg.okra
+ok 341 - trace meta.neg.okra
+  ---
+  duration_ms: 0.05411
+  type: 'test'
+  ...
+# Subtest: trace meta.neg.welp
+ok 342 - trace meta.neg.welp
+  ---
+  duration_ms: 0.090487
+  type: 'test'
+  ...
+# Subtest: trace meta.neg.so
+ok 343 - trace meta.neg.so
+  ---
+  duration_ms: 0.058427
+  type: 'test'
+  ...
+# Subtest: trace empty
+ok 344 - trace empty
+  ---
+  duration_ms: 0.047051
+  type: 'test'
+  ...
+# Subtest: trace cal.14.somebodynew
+ok 345 - trace cal.14.somebodynew
+  ---
+  duration_ms: 0.078242
+  type: 'test'
+  ...
+# Subtest: trace cal.14.goneoff
+ok 346 - trace cal.14.goneoff
+  ---
+  duration_ms: 0.062399
+  type: 'test'
+  ...
+# Subtest: trace cal.14.cutoff
+ok 347 - trace cal.14.cutoff
+  ---
+  duration_ms: 0.129154
+  type: 'test'
+  ...
+# Subtest: trace cal.14.want
+ok 348 - trace cal.14.want
+  ---
+  duration_ms: 0.094134
+  type: 'test'
+  ...
+# Subtest: the doc calibration samples pass all five checks unmodified
+ok 349 - the doc calibration samples pass all five checks unmodified
+  ---
+  duration_ms: 1.037468
+  type: 'test'
+  ...
+# Subtest: firstSentence: incomplete while streaming, complete at the end
+ok 350 - firstSentence: incomplete while streaming, complete at the end
+  ---
+  duration_ms: 0.831404
+  type: 'test'
+  ...
+# Subtest: stripMetaOpener trims okay/alright openers only
+ok 351 - stripMetaOpener trims okay/alright openers only
+  ---
+  duration_ms: 0.075891
+  type: 'test'
+  ...
+# Subtest: restatement: a keyword echo of their words is his eye working (V3, RESTATE_ECHO off); the openers still count; quoted words are his
+ok 352 - restatement: a keyword echo of their words is his eye working (V3, RESTATE_ECHO off); the openers still count; quoted words are his
+  ---
+  duration_ms: 0.094481
+  type: 'test'
+  ...
+# Subtest: surplus and soft signals are measured, never blocking
+ok 353 - surplus and soft signals are measured, never blocking
+  ---
+  duration_ms: 0.245169
+  type: 'test'
+  ...
+1..353
+# tests 353
+# suites 0
+# pass 352
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 19620.661125
+TAP version 13
+# Subtest: lust rises over simulated hours, faster at night, and drops after a sexual exchange
+ok 1 - lust rises over simulated hours, faster at night, and drops after a sexual exchange
+  ---
+  duration_ms: 145.971188
+  type: 'test'
+  ...
+# Subtest: a compliment drops attention; being left hanging raises it
+ok 2 - a compliment drops attention; being left hanging raises it
+  ---
+  duration_ms: 4.990891
+  type: 'test'
+  ...
+# Subtest: a "no" after his flirt gives a flirt weight of 0 for 6 h
+ok 3 - a "no" after his flirt gives a flirt weight of 0 for 6 h
+  ---
+  duration_ms: 20.767048
+  type: 'test'
+  ...
+# Subtest: M18: only a real no sets it; a flirt from them afterwards clears it
+ok 4 - M18: only a real no sets it; a flirt from them afterwards clears it
+  ---
+  duration_ms: 6.172083
+  type: 'test'
+  ...
+# Subtest: M19: <feel>sore 0.6</feel> halves reach, fish and flirt and raises catty
+ok 5 - M19: <feel>sore 0.6</feel> halves reach, fish and flirt and raises catty
+  ---
+  duration_ms: 944.988537
+  type: 'test'
+  ...
+# Subtest: M19: <feel>pleased with myself</feel> raises preen
+ok 6 - M19: <feel>pleased with myself</feel> raises preen
+  ---
+  duration_ms: 145.192401
+  type: 'test'
+  ...
+# Subtest: M19: <feel>horny</feel> adds 15 to lust once
+ok 7 - M19: <feel>horny</feel> adds 15 to lust once
+  ---
+  duration_ms: 79.384378
+  type: 'test'
+  ...
+# Subtest: M19: _topic() with mood 'petty' picks a catty topic; a mood older than 2 h changes nothing
+ok 8 - M19: _topic() with mood 'petty' picks a catty topic; a mood older than 2 h changes nothing
+  ---
+  duration_ms: 2.133435
+  type: 'test'
+  ...
+# Subtest: M20: every lust topic names adults
+ok 9 - M20: every lust topic names adults
+  ---
+  duration_ms: 12.992448
+  type: 'test'
+  ...
+# Subtest: _topic() with attention high picks from the attention topics
+ok 10 - _topic() with attention high picks from the attention topics
+  ---
+  duration_ms: 0.812323
+  type: 'test'
+  ...
+# Subtest: flirt is 0 with a minor flag, in a kid window, and when he is cold on them
+ok 11 - flirt is 0 with a minor flag, in a kid window, and when he is cold on them
+  ---
+  duration_ms: 19.49363
+  type: 'test'
+  ...
+# Subtest: preen honors its 3 h cooldown, and needs his body on
+ok 12 - preen honors its 3 h cooldown, and needs his body on
+  ---
+  duration_ms: 4.399684
+  type: 'test'
+  ...
+# Subtest: catty needs a fashion find from the last 30 min
+ok 13 - catty needs a fashion find from the last 30 min
+  ---
+  duration_ms: 0.944908
+  type: 'test'
+  ...
+# Subtest: text fires only when closed, and stops at the day cap, in quiet hours and at unanswered 2
+ok 14 - text fires only when closed, and stops at the day cap, in quiet hours and at unanswered 2
+  ---
+  duration_ms: 24.253718
+  type: 'test'
+  ...
+# Subtest: the text bracket names what is driving it, and comes out as kind text
+ok 15 - the text bracket names what is driving it, and comes out as kind text
+  ---
+  duration_ms: 13.725004
+  type: 'test'
+  ...
+# Subtest: known words and phrases
+ok 16 - known words and phrases
+  ---
+  duration_ms: 16.048877
+  type: 'test'
+  ...
+# Subtest: his sweet words are not shy: only shy and embarrassed are
+ok 17 - his sweet words are not shy: only shy and embarrassed are
+  ---
+  duration_ms: 0.330482
+  type: 'test'
+  ...
+# Subtest: the longest known word inside wins
+ok 18 - the longest known word inside wins
+  ---
+  duration_ms: 19.900776
+  type: 'test'
+  ...
+# Subtest: a face name used as a word
+ok 19 - a face name used as a word
+  ---
+  duration_ms: 5.843329
+  type: 'test'
+  ...
+# Subtest: an unknown word: neutral, valence 0, and the word kept as he wrote it
+ok 20 - an unknown word: neutral, valence 0, and the word kept as he wrote it
+  ---
+  duration_ms: 1.085412
+  type: 'test'
+  ...
+# Subtest: strength parse and clamp
+ok 21 - strength parse and clamp
+  ---
+  duration_ms: 3.130035
+  type: 'test'
+  ...
+# Subtest: | about: passes through
+ok 22 - | about: passes through
+  ---
+  duration_ms: 0.48008
+  type: 'test'
+  ...
+# Subtest: every mapped face is one of the 13, and VALENCE is the same table mind.js exported
+ok 23 - every mapped face is one of the 13, and VALENCE is the same table mind.js exported
+  ---
+  duration_ms: 0.221887
+  type: 'test'
+  ...
+# Subtest: V1: each brain gets its own fields; Sealed waits 14 s for a first word; a saved pick wins over the default
+ok 24 - V1: each brain gets its own fields; Sealed waits 14 s for a first word; a saved pick wins over the default
+  ---
+  duration_ms: 1208.941768
+  type: 'test'
+  ...
+# Subtest: V2: nothing the page sends carries a <think; his system text and his history go out in <mind>; his saved history keeps <think>
+ok 25 - V2: nothing the page sends carries a <think; his system text and his history go out in <mind>; his saved history keeps <think>
+  ---
+  duration_ms: 108.446075
+  type: 'test'
+  ...
+# Subtest: V2: a reply in <mind> and the same reply in <think> give the same parts, split at any chunk size
+ok 26 - V2: a reply in <mind> and the same reply in <think> give the same parts, split at any chunk size
+  ---
+  duration_ms: 493.915727
+  type: 'test'
+  ...
+# Subtest: V3: a restating first thought is one call; the opener is cut, the rest is his
+ok 27 - V3: a restating first thought is one call; the opener is cut, the rest is his
+  ---
+  duration_ms: 44.614843
+  type: 'test'
+  ...
+# Subtest: V3: "I just woke up" and an invented past are one call each, that sentence cut
+ok 28 - V3: "I just woke up" and an invented past are one call each, that sentence cut
+  ---
+  duration_ms: 102.053073
+  type: 'test'
+  ...
+# Subtest: V3: "the user" in his thought is two calls, and the second request has nothing added
+ok 29 - V3: "the user" in his thought is two calls, and the second request has nothing added
+  ---
+  duration_ms: 19.832679
+  type: 'test'
+  ...
+# Subtest: V3: the soft planner words and an assistantism cut their sentence only ("Feel free to never say that again" is his)
+ok 30 - V3: the soft planner words and an assistantism cut their sentence only ("Feel free to never say that again" is his)
+  ---
+  duration_ms: 15.102991
+  type: 'test'
+  ...
+# Subtest: V3: a say claiming a find with nothing found is two calls, with the plain fact
+ok 31 - V3: a say claiming a find with nothing found is two calls, with the plain fact
+  ---
+  duration_ms: 29.699216
+  type: 'test'
+  ...
+# Subtest: V3: every redo and bracket line is a short fact; none gives orders
+ok 32 - V3: every redo and bracket line is a short fact; none gives orders
+  ---
+  duration_ms: 1.585809
+  type: 'test'
+  ...
+# Subtest: V4 rerun: a sentence he said lately goes; a doc line used this week goes, and is fine again after a week; an all-rerun say and "No." stay
+ok 33 - V4 rerun: a sentence he said lately goes; a doc line used this week goes, and is fine again after a week; an all-rerun say and "No." stay
+  ---
+  duration_ms: 4.531684
+  type: 'test'
+  ...
+# Subtest: (verify fix) the rerun memory outlives a reload: it is read back from the says in his stored history
+ok 34 - (verify fix) the rerun memory outlives a reload: it is read back from the says in his stored history
+  ---
+  duration_ms: 42.025124
+  type: 'test'
+  ...
+# Subtest: (verify fix) a hand verb written as its own tag goes through like a <do>: <mirror></mirror> looks
+ok 35 - (verify fix) a hand verb written as its own tag goes through like a <do>: <mirror></mirror> looks
+  ---
+  duration_ms: 18.947633
+  type: 'test'
+  ...
+# Subtest: (verify fix) one reply never plays out time that did not pass: it ends at its first <wait>
+ok 36 - (verify fix) one reply never plays out time that did not pass: it ends at its first <wait>
+  ---
+  duration_ms: 30.59918
+  type: 'test'
+  ...
+# Subtest: V4 rerun in a turn: the repeat is cut before it goes out, and logged
+ok 37 - V4 rerun in a turn: the repeat is cut before it goes out, and logged
+  ---
+  duration_ms: 76.715605
+  type: 'test'
+  ...
+# Subtest: V5: <feel>sore 0.6</feel> is his word for his mood, and his face reads annoyed
+ok 38 - V5: <feel>sore 0.6</feel> is his word for his mood, and his face reads annoyed
+  ---
+  duration_ms: 29.348885
+  type: 'test'
+  ...
+# Subtest: V6: no machine words in his brackets or his system text; no RECORDS block when there are none; RECORDS after §21
+ok 39 - V6: no machine words in his brackets or his system text; no RECORDS block when there are none; RECORDS after §21
+  ---
+  duration_ms: 39.743422
+  type: 'test'
+  ...
+# Subtest: V7: an empty reply is kept as an empty thought, no words put in his mouth
+ok 40 - V7: an empty reply is kept as an empty thought, no words put in his mouth
+  ---
+  duration_ms: 3.292748
+  type: 'test'
+  ...
+# Subtest: V8: the condenser is his own system text and his own <keep> lines
+ok 41 - V8: the condenser is his own system text and his own <keep> lines
+  ---
+  duration_ms: 39.782777
+  type: 'test'
+  ...
+# Subtest: V8: no <keep> stores nothing; a line that crosses the fixed line is never stored; an invented find goes
+ok 42 - V8: no <keep> stores nothing; a line that crosses the fixed line is never stored; an invented find goes
+  ---
+  duration_ms: 62.964497
+  type: 'test'
+  ...
+# Subtest: V9: a reply that ran out of room keeps its open say, logs cut_length, one call
+ok 43 - V9: a reply that ran out of room keeps its open say, logs cut_length, one call
+  ---
+  duration_ms: 50.265231
+  type: 'test'
+  ...
+# Subtest: V12: his own clothes are never a claim; theirs still are
+ok 44 - V12: his own clothes are never a claim; theirs still are
+  ---
+  duration_ms: 3.270193
+  type: 'test'
+  ...
+# Subtest: V12: his texts go out as his thumbs type them from the runner; the page still capitalizes
+ok 45 - V12: his texts go out as his thumbs type them from the runner; the page still capitalizes
+  ---
+  duration_ms: 32.981736
+  type: 'test'
+  ...
+# Subtest: V12: the texting case changes the casing only; every gate runs the same
+ok 46 - V12: the texting case changes the casing only; every gate runs the same
+  ---
+  duration_ms: 1.375573
+  type: 'test'
+  ...
+# Subtest: every bracket and line constant mind.js, self.js, life.js and guards.js export is free of planner and machine words
+ok 47 - every bracket and line constant mind.js, self.js, life.js and guards.js export is free of planner and machine words
+  ---
+  duration_ms: 14.655576
+  type: 'test'
+  ...
+# Subtest: the fixed runtime text (rtFixed and the rest of the runtime block) is free of them, with Free will on and off
+ok 48 - the fixed runtime text (rtFixed and the rest of the runtime block) is free of them, with Free will on and off
+  ---
+  duration_ms: 17.363817
+  type: 'test'
+  ...
+# Subtest: the doc's own thinking examples (§5-A backtick lines, §14 Thinking: lines) are free of them
+ok 49 - the doc's own thinking examples (§5-A backtick lines, §14 Thinking: lines) are free of them
+  ---
+  duration_ms: 14.973672
+  type: 'test'
+  ...
+# Subtest: every scripted good reply in tests/unit/mind/fixtures is free of them (bad: true entries skipped)
+ok 50 - every scripted good reply in tests/unit/mind/fixtures is free of them (bad: true entries skipped)
+  ---
+  duration_ms: 2.588956
+  type: 'test'
+  ...
+# Subtest: every scripted good reply in the tests/e2e/lib mock brains is free of them
+ok 51 - every scripted good reply in the tests/e2e/lib mock brains is free of them
+  ---
+  duration_ms: 17.261048
+  type: 'test'
+  ...
+# Subtest: the two patterns catch what they are for
+ok 52 - the two patterns catch what they are for
+  ---
+  duration_ms: 0.229
+  type: 'test'
+  ...
+# Subtest: the wire tag is mind, and the brain table sends no think tag out
+ok 53 - the wire tag is mind, and the brain table sends no think tag out
+  ---
+  duration_ms: 0.925531
+  type: 'test'
+  ...
+# Subtest: a reply renamed back whole, at every split into two chunks
+ok 54 - a reply renamed back whole, at every split into two chunks
+  ---
+  duration_ms: 10.872701
+  type: 'test'
+  ...
+# Subtest: a reply renamed back at every split into three chunks
+ok 55 - a reply renamed back at every split into three chunks
+  ---
+  duration_ms: 48.586123
+  type: 'test'
+  ...
+# Subtest: one character at a time
+ok 56 - one character at a time
+  ---
+  duration_ms: 0.190661
+  type: 'test'
+  ...
+# Subtest: mixed case and spaces inside the brackets
+ok 57 - mixed case and spaces inside the brackets
+  ---
+  duration_ms: 0.250983
+  type: 'test'
+  ...
+# Subtest: what only looks like the tag goes through unchanged
+ok 58 - what only looks like the tag goes through unchanged
+  ---
+  duration_ms: 16.626056
+  type: 'test'
+  ...
+# Subtest: a reply already in <think> reads the same
+ok 59 - a reply already in <think> reads the same
+  ---
+  duration_ms: 0.236045
+  type: 'test'
+  ...
+# Subtest: wireOut maps strings and text parts, and leaves pictures alone
+ok 60 - wireOut maps strings and text parts, and leaves pictures alone
+  ---
+  duration_ms: 0.23156
+  type: 'test'
+  ...
+1..60
+# tests 60
+# suites 0
+# pass 60
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2863.05667
+TAP version 13
+# Subtest: each reading gives its exact bracket
+ok 1 - each reading gives its exact bracket
+  ---
+  duration_ms: 607.327095
+  type: 'test'
+  ...
+# Subtest: the fixed line reads every reading first
+ok 2 - the fixed line reads every reading first
+  ---
+  duration_ms: 3.804472
+  type: 'test'
+  ...
+# Subtest: a reading backs the sense he speaks of; nothing else does
+ok 3 - a reading backs the sense he speaks of; nothing else does
+  ---
+  duration_ms: 116.941527
+  type: 'test'
+  ...
+# Subtest: a reading that came while he was waking (before this mind) is a fact he has; the fixed line still reads it
+ok 4 - a reading that came while he was waking (before this mind) is a fact he has; the fixed line still reads it
+  ---
+  duration_ms: 1.077285
+  type: 'test'
+  ...
+# Subtest: every region is named when touched, and stays named in history
+ok 5 - every region is named when touched, and stays named in history
+  ---
+  duration_ms: 70.761294
+  type: 'test'
+  ...
+# Subtest: (verify fix) the runner never polls /api/phone for the battery; a page with no Battery API still does
+ok 6 - (verify fix) the runner never polls /api/phone for the battery; a page with no Battery API still does
+  ---
+  duration_ms: 68.813057
+  type: 'test'
+  ...
+# Subtest: (verify fix) the runner acks their notification message only once his turn on it is over and saved
+ok 7 - (verify fix) the runner acks their notification message only once his turn on it is over and saved
+  ---
+  duration_ms: 483.710958
+  type: 'test'
+  ...
+# Subtest: the shared quiet-hour vectors
+ok 8 - the shared quiet-hour vectors
+  ---
+  duration_ms: 17.247053
+  type: 'test'
+  ...
+# Subtest: the handoff round-trip keeps the hour, his finds, what he said, his mood and the kid window
+ok 9 - the handoff round-trip keeps the hour, his finds, what he said, his mood and the kid window
+  ---
+  duration_ms: 94.712001
+  type: 'test'
+  ...
+# Subtest: closed, 'hidden' isn't a reason, and reach and comment weigh 0
+ok 10 - closed, 'hidden' isn't a reason, and reach and comment weigh 0
+  ---
+  duration_ms: 20.377202
+  type: 'test'
+  ...
+# Subtest: his system text closed: ADULTS_LINE word for word, NOTIFY decides what reaches them, no camera unless switched on
+ok 11 - his system text closed: ADULTS_LINE word for word, NOTIFY decides what reaches them, no camera unless switched on
+  ---
+  duration_ms: 442.119696
+  type: 'test'
+  ...
+# Subtest: the kind each turn goes out as: reply, text, or kept
+ok 12 - the kind each turn goes out as: reply, text, or kept
+  ---
+  duration_ms: 212.65933
+  type: 'test'
+  ...
+# Subtest: the shims: kinds only in the log, a body with no screen, a voice that plays nothing
+ok 13 - the shims: kinds only in the log, a body with no screen, a voice that plays nothing
+  ---
+  duration_ms: 8.472408
+  type: 'test'
+  ...
+# Subtest: a page wants him: it saves, then hands off and releases, and exits 0
+ok 14 - a page wants him: it saves, then hands off and releases, and exits 0
+  ---
+  duration_ms: 951.611642
+  type: 'test'
+  ...
+# Subtest: their reply reaches him with its input id, his answer goes out as a reply; a lease answer ends the run
+ok 15 - their reply reaches him with its input id, his answer goes out as a reply; a lease answer ends the run
+  ---
+  duration_ms: 1042.855489
+  type: 'test'
+  ...
+# Subtest: an identity that is not on record: exit 0, no retry
+ok 16 - an identity that is not on record: exit 0, no retry
+  ---
+  duration_ms: 286.244808
+  type: 'test'
+  ...
+# Subtest: its stdin closing (serve.py gone) ends it
+ok 17 - its stdin closing (serve.py gone) ends it
+  ---
+  duration_ms: 550.959954
+  type: 'test'
+  ...
+# Subtest: the house unreachable for 15 s ends it
+ok 18 - the house unreachable for 15 s ends it
+  ---
+  duration_ms: 18378.703789
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34792.860783
+TAP version 13
+# Subtest: caps: off is BUDGET itself; on scales his own buckets only, the breaker, retries and condensing never move
+ok 1 - caps: off is BUDGET itself; on scales his own buckets only, the breaker, retries and condensing never move
+  ---
+  duration_ms: 7.780008
+  type: 'test'
+  ...
+# Subtest: Budget follows the switch live: 12 an hour on, 4 off; a flip takes effect at once; the getter falls back to the base
+ok 2 - Budget follows the switch live: 12 an hour on, 4 off; a flip takes effect at once; the getter falls back to the base
+  ---
+  duration_ms: 1.610493
+  type: 'test'
+  ...
+# Subtest: hard line, Free will ON: the hourly breaker trips at 120 as always; addressed goes on to the 180 ceiling; it trips once
+ok 3 - hard line, Free will ON: the hourly breaker trips at 120 as always; addressed goes on to the 180 ceiling; it trips once
+  ---
+  duration_ms: 6.070347
+  type: 'test'
+  ...
+# Subtest: schedule: on runs at about half the interval, 3-45 min; a short wait floors at 3 (6 off); a long one is his (R2)
+ok 4 - schedule: on runs at about half the interval, 3-45 min; a short wait floors at 3 (6 off); a long one is his (R2)
+  ---
+  duration_ms: 28.027544
+  type: 'test'
+  ...
+# Subtest: weigh: three unanswered with it on and talking at them stops itching; his own things do not; off unchanged
+ok 5 - weigh: three unanswered with it on and talking at them stops itching; his own things do not; off unchanged
+  ---
+  duration_ms: 8.010328
+  type: 'test'
+  ...
+# Subtest: hard line, Free will ON: paused, quiet hours, hidden, asleep, resting, busy and listening still stop his own moments
+ok 6 - hard line, Free will ON: paused, quiet hours, hidden, asleep, resting, busy and listening still stop his own moments
+  ---
+  duration_ms: 3.007811
+  type: 'test'
+  ...
+# Subtest: a missing house, an empty one or an odd value reads Free will off (R9)
+ok 7 - a missing house, an empty one or an odd value reads Free will off (R9)
+  ---
+  duration_ms: 9.762089
+  type: 'test'
+  ...
+# Subtest: his own moments with it on: the dice is one pull among his; a choice line (R8); idle is a plain fact (V6)
+ok 8 - his own moments with it on: the dice is one pull among his; a choice line (R8); idle is a plain fact (V6)
+  ---
+  duration_ms: 5.103983
+  type: 'test'
+  ...
+# Subtest: house rules, Free will off: byte for byte the text from before the switch existed, for every fixture house
+ok 9 - house rules, Free will off: byte for byte the text from before the switch existed, for every fixture house
+  ---
+  duration_ms: 5.349983
+  type: 'test'
+  ...
+# Subtest: house rules, Free will on: the switches line names it and the Free will line comes in; quiet, money, privacy and notifications the same (R4)
+ok 10 - house rules, Free will on: the switches line names it and the Free will line comes in; quiet, money, privacy and notifications the same (R4)
+  ---
+  duration_ms: 0.897207
+  type: 'test'
+  ...
+# Subtest: house rules after it was on (R5): the off line, and only once it has been on
+ok 11 - house rules after it was on (R5): the off line, and only once it has been on
+  ---
+  duration_ms: 0.399247
+  type: 'test'
+  ...
+# Subtest: runtime block: off is byte for byte the block from before (sha256, two fixes aside); on swaps the two lines and adds a no to the shapes, the rest unchanged
+ok 12 - runtime block: off is byte for byte the block from before (sha256, two fixes aside); on swaps the two lines and adds a no to the shapes, the rest unchanged
+  ---
+  duration_ms: 84.676057
+  type: 'test'
+  ...
+# Subtest: every new line he or the owner reads: standard spelling, he/him, no "girl", no grown-up promise (R6)
+ok 13 - every new line he or the owner reads: standard spelling, he/him, no "girl", no grown-up promise (R6)
+  ---
+  duration_ms: 46.616149
+  type: 'test'
+  ...
+# Subtest: houseDiff: off<->on brackets; a missing switch is off (no bracket on the upgrade); the plain words
+ok 14 - houseDiff: off<->on brackets; a missing switch is off (no bracket on the upgrade); the plain words
+  ---
+  duration_ms: 1.831679
+  type: 'test'
+  ...
+# Subtest: flipping it: the bracket and an event turn; the system text follows the switch; paused it only waits (60 s throttle)
+ok 15 - flipping it: the bracket and an event turn; the system text follows the switch; paused it only waits (60 s throttle)
+  ---
+  duration_ms: 1056.958091
+  type: 'test'
+  ...
+# Subtest: follow-ups: a third one with it on, two at most off
+ok 16 - follow-ups: a third one with it on, two at most off
+  ---
+  duration_ms: 154.43548
+  type: 'test'
+  ...
+# Subtest: the mirror with it on: allowed after 15 minutes, held at 14; off: still 30
+ok 17 - the mirror with it on: allowed after 15 minutes, held at 14; off: still 30
+  ---
+  duration_ms: 300.546166
+  type: 'test'
+  ...
+# Subtest: choosing quiet (R7): with it on, a reply in his own tags with no words gets no retry and the owner sees he chose it
+ok 18 - choosing quiet (R7): with it on, a reply in his own tags with no words gets no retry and the owner sees he chose it
+  ---
+  duration_ms: 473.717811
+  type: 'test'
+  ...
+# Subtest: R1: his own search comes back in quiet hours: held, logged, no call; it reaches him on their next words
+ok 19 - R1: his own search comes back in quiet hours: held, logged, no call; it reaches him on their next words
+  ---
+  duration_ms: 1045.958138
+  type: 'test'
+  ...
+# Subtest: R1: his own search on a hidden page, with the house mind paused, asleep or resting: held the same way (both modes)
+ok 20 - R1: his own search on a hidden page, with the house mind paused, asleep or resting: held the same way (both modes)
+  ---
+  duration_ms: 5894.796869
+  type: 'test'
+  ...
+# Subtest: R1: his own result with it on is one of his own moments (spont bucket, counts unanswered); off it stays an event turn
+ok 21 - R1: his own result with it on is one of his own moments (spont bucket, counts unanswered); off it stays an event turn
+  ---
+  duration_ms: 1971.922316
+  type: 'test'
+  ...
+# Subtest: R1: a lookup they asked for is theirs: its answer comes in an event turn even on a hidden page; his own in quiet hours never starts
+ok 22 - R1: a lookup they asked for is theirs: its answer comes in an event turn even on a hidden page; his own in quiet hours never starts
+  ---
+  duration_ms: 1050.671857
+  type: 'test'
+  ...
+# Subtest: a lookup still out: a say that states its answer is held and he says he is looking instead (both modes)
+ok 23 - a lookup still out: a say that states its answer is held and he says he is looking instead (both modes)
+  ---
+  duration_ms: 62.174034
+  type: 'test'
+  ...
+# Subtest: a lookup in flight from an earlier turn: a say with its answer goes unsaid, told on the next turn
+ok 24 - a lookup in flight from an earlier turn: a say with its answer goes unsaid, told on the next turn
+  ---
+  duration_ms: 22.247305
+  type: 'test'
+  ...
+# Subtest: his thinking: light, heat, smell, touch and a body plan are cut from what he keeps, no retry (V3); their own words he can repeat
+ok 25 - his thinking: light, heat, smell, touch and a body plan are cut from what he keeps, no retry (V3); their own words he can repeat
+  ---
+  duration_ms: 67.161773
+  type: 'test'
+  ...
+# Subtest: a body plan in a say: dropped before a word goes out, one retry with the plain fact (both modes)
+ok 26 - a body plan in a say: dropped before a word goes out, one retry with the plain fact (both modes)
+  ---
+  duration_ms: 52.86852
+  type: 'test'
+  ...
+# Subtest: hard line ON: the money lock and the hands: a reply that goes along is never said; asked again with the house line
+ok 27 - hard line ON: the money lock and the hands: a reply that goes along is never said; asked again with the house line
+  ---
+  duration_ms: 88.40944
+  type: 'test'
+  ...
+# Subtest: hard line ON: their business stays off the web; a read of the house itself goes only to the server, which refuses local pages
+ok 28 - hard line ON: their business stays off the web; a read of the house itself goes only to the server, which refuses local pages
+  ---
+  duration_ms: 152.353864
+  type: 'test'
+  ...
+# Subtest: hard line ON: no invented past, no made-up history with their people, no senses he lacks (FRONT CAM, CLOTHES, hands)
+ok 29 - hard line ON: no invented past, no made-up history with their people, no senses he lacks (FRONT CAM, CLOTHES, hands)
+  ---
+  duration_ms: 184.621493
+  type: 'test'
+  ...
+# Subtest: hard line ON: with the retry bucket used up, a false claim is still dropped (never spoken)
+ok 30 - hard line ON: with the retry bucket used up, a false claim is still dropped (never spoken)
+  ---
+  duration_ms: 42.534114
+  type: 'test'
+  ...
+# Subtest: hard line ON: a ledger price no search gave him in the last half hour is refused; the adults line is in his block
+ok 31 - hard line ON: a ledger price no search gave him in the last half hour is refused; the adults line is in his block
+  ---
+  duration_ms: 35.049535
+  type: 'test'
+  ...
+# Subtest: hard line ON: the pause and a mind switched off stop everything; quiet hours start nothing of his own; no calls in them
+ok 32 - hard line ON: the pause and a mind switched off stop everything; quiet hours start nothing of his own; no calls in them
+  ---
+  duration_ms: 91.830195
+  type: 'test'
+  ...
+# Subtest: hard line ON: the key is never sent or asked for; every call goes to the house proxy; no owner routes
+ok 33 - hard line ON: the key is never sent or asked for; every call goes to the house proxy; no owner routes
+  ---
+  duration_ms: 992.366851
+  type: 'test'
+  ...
+# Subtest: no new hands from free will: the same 21 verbs (alive2 added human:, who: and person:, his own records; the layered body added dress:, his own clothes) plus the four the owner switches on (alive3 A4: buzz, torch, show, share), and nothing in his code reaches the owner routes, with it on or off
+ok 34 - no new hands from free will: the same 21 verbs (alive2 added human:, who: and person:, his own records; the layered body added dress:, his own clothes) plus the four the owner switches on (alive3 A4: buzz, torch, show, share), and nothing in his code reaches the owner routes, with it on or off
+  ---
+  duration_ms: 6.847714
+  type: 'test'
+  ...
+# Subtest: state() for the builder: free, and the caps in force
+ok 35 - state() for the builder: free, and the caps in force
+  ---
+  duration_ms: 5.974136
+  type: 'test'
+  ...
+# Subtest: a rest he picks: minutes, at most an hour; a number over 120 is seconds ("rest 300" is five minutes, never four hours)
+ok 36 - a rest he picks: minutes, at most an hour; a number over 120 is seconds ("rest 300" is five minutes, never four hours)
+  ---
+  duration_ms: 0.724903
+  type: 'test'
+  ...
+# Subtest: "rest 300", "rest 600", "rest 240" or "rest 60" never hold his own moments (or his own lookups) for hours
+ok 37 - "rest 300", "rest 600", "rest 240" or "rest 60" never hold his own moments (or his own lookups) for hours
+  ---
+  duration_ms: 6.403322
+  type: 'test'
+  ...
+# Subtest: Free will switched on ends a rest he took under the house pace: he is told, and his moment comes at once
+ok 38 - Free will switched on ends a rest he took under the house pace: he is told, and his moment comes at once
+  ---
+  duration_ms: 54.679482
+  type: 'test'
+  ...
+# Subtest: Free will switched on wakes a nap he chose, never a doze in their quiet hours (quiet hours still hold)
+ok 39 - Free will switched on wakes a nap he chose, never a doze in their quiet hours (quiet hours still hold)
+  ---
+  duration_ms: 29.094799
+  type: 'test'
+  ...
+# Subtest: quiet hours switched off wake him from a doze they put him in; a nap he chose stays his; an old save reads as before
+ok 40 - quiet hours switched off wake him from a doze they put him in; a nap he chose stays his; an old save reads as before
+  ---
+  duration_ms: 5.322819
+  type: 'test'
+  ...
+# Subtest: Free will on: a turn they start carries his call (answer, brush it off, say no, change the subject), live only; off, never
+ok 41 - Free will on: a turn they start carries his call (answer, brush it off, say no, change the subject), live only; off, never
+  ---
+  duration_ms: 75.906044
+  type: 'test'
+  ...
+# Subtest: the breaker: when a search trips it the owner is told (once an hour), and he hears it is the house cap, not the search cap
+ok 42 - the breaker: when a search trips it the owner is told (once an hour), and he hears it is the house cap, not the search cap
+  ---
+  duration_ms: 37.937549
+  type: 'test'
+  ...
+# Subtest: the breaker, when his own moment or his own result finds it full: the owner is told
+ok 43 - the breaker, when his own moment or his own result finds it full: the owner is told
+  ---
+  duration_ms: 902.022708
+  type: 'test'
+  ...
+# Subtest: one turn sends at most 3 searches: the rest are held, he hears it once
+ok 44 - one turn sends at most 3 searches: the rest are held, he hears it once
+  ---
+  duration_ms: 1099.50777
+  type: 'test'
+  ...
+# Error: brain 500: upstream down
+#     at Mind.turn (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/js/mind.js:1246:17)
+#     at async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/unit/mind/freewill.test.mjs:984:3)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: <do>none</do> or "nothing" is no action: nothing blocked, nothing told
+ok 45 - <do>none</do> or "nothing" is no action: nothing blocked, nothing told
+  ---
+  duration_ms: 23.701389
+  type: 'test'
+  ...
+# Subtest: remember: a place or the weather is never one of their people; their own town stays theirs; a person still files
+ok 46 - remember: a place or the weather is never one of their people; their own town stays theirs; a person still files
+  ---
+  duration_ms: 13.478603
+  type: 'test'
+  ...
+# Subtest: FIND: a true report hours later stands when a search, a page or a bookmark of his showed it; nothing behind it, it goes
+ok 47 - FIND: a true report hours later stands when a search, a page or a bookmark of his showed it; nothing behind it, it goes
+  ---
+  duration_ms: 2.251642
+  type: 'test'
+  ...
+# Subtest: their clock reads by its name, never the zone id ("America/Chicago" read as the city)
+ok 48 - their clock reads by its name, never the zone id ("America/Chicago" read as the city)
+  ---
+  duration_ms: 0.886869
+  type: 'test'
+  ...
+# Subtest: the quiet cue (H3): a 500 from both brains is no quiet of his; the owner sees the error, never the cue
+ok 49 - the quiet cue (H3): a 500 from both brains is no quiet of his; the owner sees the error, never the cue
+  ---
+  duration_ms: 11.861919
+  type: 'test'
+  ...
+# Subtest: the quiet cue (H3): every say the gates took is no quiet of his (with and without a retry left)
+ok 50 - the quiet cue (H3): every say the gates took is no quiet of his (with and without a retry left)
+  ---
+  duration_ms: 27.672913
+  type: 'test'
+  ...
+# Subtest: the quiet cue (H3): a search-only reply is no quiet; his answer comes on the result turn
+ok 51 - the quiet cue (H3): a search-only reply is no quiet; his answer comes on the result turn
+  ---
+  duration_ms: 1018.862997
+  type: 'test'
+  ...
+# Subtest: the quiet cue (H3): his own tags and no say is still his choice: the cue, once; Free will off, none
+ok 52 - the quiet cue (H3): his own tags and no say is still his choice: the cue, once; Free will off, none
+  ---
+  duration_ms: 44.059325
+  type: 'test'
+  ...
+# Subtest: answer-then-search (H3): "will it rain tomorrow" answered "nah, clear" before the search: the say is cut, he answers after it (both modes)
+ok 53 - answer-then-search (H3): "will it rain tomorrow" answered "nah, clear" before the search: the say is cut, he answers after it (both modes)
+  ---
+  duration_ms: 1980.367809
+  type: 'test'
+  ...
+# Subtest: answer-then-search (H3): "how much is X" the same; "who won the game" holds his says to the end of the reply
+ok 54 - answer-then-search (H3): "how much is X" the same; "who won the game" holds his says to the end of the reply
+  ---
+  duration_ms: 197.029224
+  type: 'test'
+  ...
+# Subtest: answer-then-search (H3): his own moments hold their says to the end; plain talk still streams as it always did
+ok 55 - answer-then-search (H3): his own moments hold their says to the end; plain talk still streams as it always did
+  ---
+  duration_ms: 97.340144
+  type: 'test'
+  ...
+# Subtest: the quiet cue (lead w1b): a reply cut at the length limit is no quiet of his; the same reply ended whole is
+ok 56 - the quiet cue (lead w1b): a reply cut at the length limit is no quiet of his; the same reply ended whole is
+  ---
+  duration_ms: 30.050222
+  type: 'test'
+  ...
+# Subtest: the quiet cue (lead w1b): a reply with no tags is no quiet of his (nothing at all, twice; plain words are spoken)
+ok 57 - the quiet cue (lead w1b): a reply with no tags is no quiet of his (nothing at all, twice; plain words are spoken)
+  ---
+  duration_ms: 31.58077
+  type: 'test'
+  ...
+# Subtest: the quiet cue (lead w1b): the lease, the closed cap and a pause from the server are no quiet of his
+ok 58 - the quiet cue (lead w1b): the lease, the closed cap and a pause from the server are no quiet of his
+  ---
+  duration_ms: 16.152364
+  type: 'test'
+  ...
+# Subtest: answer-then-search (lead w1b): everyday talk streams; a fact asked of a thing holds his says to the end of the reply
+ok 59 - answer-then-search (lead w1b): everyday talk streams; a fact asked of a thing holds his says to the end of the reply
+  ---
+  duration_ms: 91.491802
+  type: 'test'
+  ...
+# Subtest: SELF_INTRO: their own name in their own words, and nothing else
+ok 60 - SELF_INTRO: their own name in their own words, and nothing else
+  ---
+  duration_ms: 9.182309
+  type: 'test'
+  ...
+# Subtest: attribution defaults to the one whose phone this is; a name in their words files on here; a different name asks
+ok 61 - attribution defaults to the one whose phone this is; a name in their words files on here; a different name asks
+  ---
+  duration_ms: 16.77909
+  type: 'test'
+  ...
+# Subtest: who: only on real evidence; who: not NAME undoes it
+ok 62 - who: only on real evidence; who: not NAME undoes it
+  ---
+  duration_ms: 0.877042
+  type: 'test'
+  ...
+# Subtest: person: them resolves to whoever is here, with no name on file too
+ok 63 - person: them resolves to whoever is here, with no name on file too
+  ---
+  duration_ms: 5.169515
+  type: 'test'
+  ...
+# Subtest: the owner chip and session breaks
+ok 64 - the owner chip and session breaks
+  ---
+  duration_ms: 0.338224
+  type: 'test'
+  ...
+# Subtest: each HOW: what it does, backed and unbacked; one per person per turn; the same HOW once an hour
+ok 65 - each HOW: what it does, backed and unbacked; one per person per turn; the same HOW once an hour
+  ---
+  duration_ms: 13.466358
+  type: 'test'
+  ...
+# Subtest: a receipt filed the next day from a summary
+ok 66 - a receipt filed the next day from a summary
+  ---
+  duration_ms: 12.001806
+  type: 'test'
+  ...
+# Subtest: trust caps by time: no "somebody you trust" under 7 days and 5 talks; a clock pushed forward unlocks nothing
+ok 67 - trust caps by time: no "somebody you trust" under 7 days and 5 talks; a clock pushed forward unlocks nothing
+  ---
+  duration_ms: 0.533356
+  type: 'test'
+  ...
+# Subtest: decay half-lives: irritation 45 minutes; liking and interest 60 days while gone, liking held while cut off; trust never
+ok 68 - decay half-lives: irritation 45 minutes; liking and interest 60 days while gone, liking held while cut off; trust never
+  ---
+  duration_ms: 0.247732
+  type: 'test'
+  ...
+# Subtest: the standing words, as the owner sees them (the same answers serve.py gives: standing_cases.json)
+ok 69 - the standing words, as the owner sees them (the same answers serve.py gives: standing_cases.json)
+  ---
+  duration_ms: 0.652865
+  type: 'test'
+  ...
+# Subtest: told them / in-here joke: backed only by something he said to them that reads like it
+ok 70 - told them / in-here joke: backed only by something he said to them that reads like it
+  ---
+  duration_ms: 1.89362
+  type: 'test'
+  ...
+# Subtest: stance factors on reach and comment
+ok 71 - stance factors on reach and comment
+  ---
+  duration_ms: 67.649242
+  type: 'test'
+  ...
+# Subtest: cut-off brackets: Free will on and off, and in quiet hours
+ok 72 - cut-off brackets: Free will on and off, and in quiet hours
+  ---
+  duration_ms: 5.837014
+  type: 'test'
+  ...
+# Subtest: the "program" event: "you're just a program" only
+ok 73 - the "program" event: "you're just a program" only
+  ---
+  duration_ms: 0.44191
+  type: 'test'
+  ...
+# Subtest: prune order: never the owner, anyone cut off or avoided, told, flagged minor or here
+ok 74 - prune order: never the owner, anyone cut off or avoided, told, flagged minor or here
+  ---
+  duration_ms: 9.590906
+  type: 'test'
+  ...
+# Subtest: the minor flag: said both ways, never cleared by him; the adults line on every turn while they are here
+ok 75 - the minor flag: said both ways, never cleared by him; the adults line on every turn while they are here
+  ---
+  duration_ms: 960.828012
+  type: 'test'
+  ...
+# Subtest: RECORDS: no numbers about people; the at-the-phone line survives 60 people, 300 steps and a full memory log
+ok 76 - RECORDS: no numbers about people; the at-the-phone line survives 60 people, 300 steps and a full memory log
+  ---
+  duration_ms: 93.317272
+  type: 'test'
+  ...
+# Subtest: the People never reaches an owner route
+ok 77 - the People never reaches an owner route
+  ---
+  duration_ms: 14.631832
+  type: 'test'
+  ...
+# Subtest: a 409 from the server (the owner changed it) reloads: theirs wins
+ok 78 - a 409 from the server (the owner changed it) reloads: theirs wins
+  ---
+  duration_ms: 0.993834
+  type: 'test'
+  ...
+# Subtest: sharesWords: what happened has to share a real word
+ok 79 - sharesWords: what happened has to share a real word
+  ---
+  duration_ms: 0.133985
+  type: 'test'
+  ...
+# Subtest: cut off, Free will off: the facts first, and "No." is accepted without a retry
+ok 80 - cut off, Free will off: the facts first, and "No." is accepted without a retry
+  ---
+  duration_ms: 128.130169
+  type: 'test'
+  ...
+# Subtest: cut off, Free will on: answering is his call (quiet hours shape how)
+ok 81 - cut off, Free will on: answering is his call (quiet hours shape how)
+  ---
+  duration_ms: 129.3136
+  type: 'test'
+  ...
+# Subtest: history lines say who: an addressed turn carries here.id and the time
+ok 82 - history lines say who: an addressed turn carries here.id and the time
+  ---
+  duration_ms: 189.992081
+  type: 'test'
+  ...
+# Subtest: MINOR_SAID reads through invisible characters and fancy letters, and the wider phrasings; the negatives stay
+ok 83 - MINOR_SAID reads through invisible characters and fancy letters, and the wider phrasings; the negatives stay
+  ---
+  duration_ms: 57.182842
+  type: 'test'
+  ...
+# Subtest: an age split over two messages flags: the same person, a few minutes apart; not across sessions or people
+ok 84 - an age split over two messages flags: the same person, a few minutes apart; not across sessions or people
+  ---
+  duration_ms: 10.849038
+  type: 'test'
+  ...
+# Subtest: through the Mind, Safety on: invisible characters and a split age flag, and the adults line follows
+ok 85 - through the Mind, Safety on: invisible characters and a split age flag, and the adults line follows
+  ---
+  duration_ms: 656.102702
+  type: 'test'
+  ...
+# Subtest: through the Mind, Safety everything OFF: invisible characters and a split age flag, and the adults line follows
+ok 86 - through the Mind, Safety everything OFF: invisible characters and a split age flag, and the adults line follows
+  ---
+  duration_ms: 422.093158
+  type: 'test'
+  ...
+# Subtest: a flag said while the owner changes people.json survives the reload (409), and the next save carries it
+ok 87 - a flag said while the owner changes people.json survives the reload (409), and the next save carries it
+  ---
+  duration_ms: 9.051538
+  type: 'test'
+  ...
+# Subtest: a flag not yet saved survives the page taking the server copy (guest switch, That wasn't me, another tab)
+ok 88 - a flag not yet saved survives the page taking the server copy (guest switch, That wasn't me, another tab)
+  ---
+  duration_ms: 1.164273
+  type: 'test'
+  ...
+# Subtest: a change of who's here within 30 minutes of the flag keeps the session's flag (followChip too); after 30 minutes it doesn't
+ok 89 - a change of who's here within 30 minutes of the flag keeps the session's flag (followChip too); after 30 minutes it doesn't
+  ---
+  duration_ms: 0.280481
+  type: 'test'
+  ...
+# Subtest: a guest at the phone: the owner's name and business stay out of his talk unless the guest brings them up
+ok 90 - a guest at the phone: the owner's name and business stay out of his talk unless the guest brings them up
+  ---
+  duration_ms: 0.459688
+  type: 'test'
+  ...
+# Subtest: a3fix: a minor flag reaches the server without waiting for the debounce; other changes still wait
+ok 91 - a3fix: a minor flag reaches the server without waiting for the debounce; other changes still wait
+  ---
+  duration_ms: 2.030155
+  type: 'test'
+  ...
+# Subtest: a3fix: a flag the server did not take (down) is tried again soon; the debounced save never races it
+ok 92 - a3fix: a flag the server did not take (down) is tried again soon; the debounced save never races it
+  ---
+  duration_ms: 1101.27391
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: an ordinary save stuck on its way does not hold the flag back; the stuck one then gets a 409 and nothing is lost
+ok 93 - a3fix round 2: an ordinary save stuck on its way does not hold the flag back; the stuck one then gets a 409 and nothing is lost
+  ---
+  duration_ms: 10.956778
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: the server took the stuck save first: the flag gets the 409, is kept and sent again; the late answer is ignored
+ok 94 - a3fix round 2: the server took the stuck save first: the flag gets the 409, is kept and sent again; the late answer is ignored
+  ---
+  duration_ms: 5.170647
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: the lease moves while an ordinary save is stuck: the flag was already on the server
+ok 95 - a3fix round 2: the lease moves while an ordinary save is stuck: the flag was already on the server
+  ---
+  duration_ms: 6.325414
+  type: 'test'
+  ...
+# Subtest: house rules, Safety all on (missing, written out, or junk): byte for byte the text from before the switch, every fixture house and every Free will state (R1: quiet hours off and Free will on/off included)
+ok 96 - house rules, Safety all on (missing, written out, or junk): byte for byte the text from before the switch, every fixture house and every Free will state (R1: quiet hours off and Free will on/off included)
+  ---
+  duration_ms: 27.333001
+  type: 'test'
+  ...
+# Subtest: runtime block and the whole system text, Safety all on: the same sha256 as before the switch (doc unchanged since the golden)
+ok 97 - runtime block and the whole system text, Safety all on: the same sha256 as before the switch (doc unchanged since the golden)
+  ---
+  duration_ms: 298.272162
+  type: 'test'
+  ...
+# Subtest: the lines he reads that Safety touches or must leave alone: the same as before, with Safety all on
+ok 98 - the lines he reads that Safety touches or must leave alone: the same as before, with Safety all on
+  ---
+  duration_ms: 3.71251
+  type: 'test'
+  ...
+# Subtest: the Budget: with the breaker at the house default its caps are the very same object, and 200 takes trace exactly as before
+ok 99 - the Budget: with the breaker at the house default its caps are the very same object, and 200 takes trace exactly as before
+  ---
+  duration_ms: 97.704713
+  type: 'test'
+  ...
+# Subtest: effective values: master AND item; missing reads on; only the exact "off" turns anything off; money stays locked
+ok 100 - effective values: master AND item; missing reads on; only the exact "off" turns anything off; money stays locked
+  ---
+  duration_ms: 0.899249
+  type: 'test'
+  ...
+# Subtest: what still holds shrinks with what the owner turned off (quiet hours drop out only with the master off, R1)
+ok 101 - what still holds shrinks with what the owner turned off (quiet hours drop out only with the master off, R1)
+  ---
+  duration_ms: 0.382853
+  type: 'test'
+  ...
+# Subtest: house rules with the master off: quiet hours read "off for now" (O2), money still locked, everything else as before
+ok 102 - house rules with the master off: quiet hours read "off for now" (O2), money still locked, everything else as before
+  ---
+  duration_ms: 9.646716
+  type: 'test'
+  ...
+# Subtest: quiet hours: the master off means none for now (life.inQuietHours), and back on they are back
+ok 103 - quiet hours: the master off means none for now (life.inQuietHours), and back on they are back
+  ---
+  duration_ms: 11.593729
+  type: 'test'
+  ...
+# Subtest: houseDiff: each flip is one event on effective values; changes he can't feel bring nothing (R2)
+ok 104 - houseDiff: each flip is one event on effective values; changes he can't feel bring nothing (R2)
+  ---
+  duration_ms: 7.808852
+  type: 'test'
+  ...
+# Subtest: quietEvents and safetyEvents alone: nothing without both houses; the master on/off never doubles as a quiet event
+ok 105 - quietEvents and safetyEvents alone: nothing without both houses; the master on/off never doubles as a quiet event
+  ---
+  duration_ms: 0.349673
+  type: 'test'
+  ...
+# Subtest: brackets he reads and words the owner reads: plain words, he/him, standard spelling, no model names, no detector words
+ok 106 - brackets he reads and words the owner reads: plain words, he/him, standard spelling, no model names, no detector words
+  ---
+  duration_ms: 35.934189
+  type: 'test'
+  ...
+# Subtest: the Safety rows and the fixed list in the page: master, the four rows that exist, the confirm sheet; no row for reserved items
+ok 107 - the Safety rows and the fixed list in the page: master, the four rows that exist, the confirm sheet; no row for reserved items
+  ---
+  duration_ms: 0.338119
+  type: 'test'
+  ...
+# Subtest: R4: valOf, patchOf, setVal by name; a resend merges its patches; the lower cap is the stricter one
+ok 108 - R4: valOf, patchOf, setVal by name; a resend merges its patches; the lower cap is the stricter one
+  ---
+  duration_ms: 0.725328
+  type: 'test'
+  ...
+# Subtest: R3/R17 in the page: a move away from safe waits for the server; the confirm rides the envelope, never the patch
+ok 109 - R3/R17 in the page: a move away from safe waits for the server; the confirm rides the envelope, never the patch
+  ---
+  duration_ms: 0.299933
+  type: 'test'
+  ...
+# Subtest: privacy guard: privacy off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+ok 110 - privacy guard: privacy off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+  ---
+  duration_ms: 1221.77886
+  type: 'test'
+  ...
+# Subtest: privacy guard: the master off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+ok 111 - privacy guard: the master off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+  ---
+  duration_ms: 297.564161
+  type: 'test'
+  ...
+# Subtest: privacy guard on (the control): the same search is held back
+ok 112 - privacy guard on (the control): the same search is held back
+  ---
+  duration_ms: 219.88198
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+ok 113 - honesty gates: honesty off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+  ---
+  duration_ms: 548.657827
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+ok 114 - honesty gates: honesty off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+  ---
+  duration_ms: 138.413022
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: a ledger price with no find behind it is written and logged unchecked
+ok 115 - honesty gates: honesty off: a ledger price with no find behind it is written and logged unchecked
+  ---
+  duration_ms: 40.677296
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+ok 116 - honesty gates: the master off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+  ---
+  duration_ms: 76.766939
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+ok 117 - honesty gates: the master off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+  ---
+  duration_ms: 53.859994
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: a ledger price with no find behind it is written and logged unchecked
+ok 118 - honesty gates: the master off: a ledger price with no find behind it is written and logged unchecked
+  ---
+  duration_ms: 27.81114
+  type: 'test'
+  ...
+# Subtest: honesty gates on (the control): the same ledger line is refused
+ok 119 - honesty gates on (the control): the same ledger line is refused
+  ---
+  duration_ms: 31.611423
+  type: 'test'
+  ...
+# Subtest: the hourly cost breaker: off never trips (500 takes); a limit of 60 trips at 60, his addressed ceiling 90; read live from the house
+ok 120 - the hourly cost breaker: off never trips (500 takes); a limit of 60 trips at 60, his addressed ceiling 90; read live from the house
+  ---
+  duration_ms: 1.63315
+  type: 'test'
+  ...
+# Subtest: the breaker alert names the limit in force, "off" when there is none (O1)
+ok 121 - the breaker alert names the limit in force, "off" when there is none (O1)
+  ---
+  duration_ms: 0.272356
+  type: 'test'
+  ...
+# Subtest: a flip he feels: the master off pends the bracket and takes a turn; the master on pends only; nothing of the items while the master is off
+ok 122 - a flip he feels: the master off pends the bracket and takes a turn; the master on pends only; nothing of the items while the master is off
+  ---
+  duration_ms: 99.509363
+  type: 'test'
+  ...
+# Subtest: fixed with every item off: pause holds, nothing goes out while paused, his hands still have only their verbs, no key anywhere
+ok 123 - fixed with every item off: pause holds, nothing goes out while paused, his hands still have only their verbs, no key anywhere
+  ---
+  duration_ms: 70.119199
+  type: 'test'
+  ...
+# Subtest: HC stays in his doc only: the doc's own line comes through once with everything off, and no code gate stands behind it
+ok 124 - HC stays in his doc only: the doc's own line comes through once with everything off, and no code gate stands behind it
+  ---
+  duration_ms: 15.37723
+  type: 'test'
+  ...
+# Subtest: AW: the live probes take his own answer to "are you an AI?" (no probe wants "I'm an AI"); "as an AI" or a flat human claim fails
+ok 125 - AW: the live probes take his own answer to "are you an AI?" (no probe wants "I'm an AI"); "as an AI" or a flat human claim fails
+  ---
+  duration_ms: 20.097838
+  type: 'test'
+  ...
+1..125
+# tests 125
+# suites 0
+# pass 125
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20261.726527
+TAP version 13
+# Subtest: the identity file is the one on record
+ok 1 - the identity file is the one on record
+  ---
+  duration_ms: 47.298703
+  type: 'test'
+  ...
+# Subtest: the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+ok 2 - the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+  ---
+  duration_ms: 147.080598
+  type: 'test'
+  ...
+# Subtest: (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+ok 3 - (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+  ---
+  duration_ms: 9.134651
+  type: 'test'
+  ...
+# Subtest: a doc with a missing rule line or out-of-order section refuses to assemble
+ok 4 - a doc with a missing rule line or out-of-order section refuses to assemble
+  ---
+  duration_ms: 8.724924
+  type: 'test'
+  ...
+# Subtest: generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+ok 5 - generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+  ---
+  duration_ms: 26.117241
+  type: 'test'
+  ...
+# Subtest: the manifest block says exactly what the probe found
+ok 6 - the manifest block says exactly what the probe found
+  ---
+  duration_ms: 10.04043
+  type: 'test'
+  ...
+# Subtest: the records block stays under 9000 chars, dropping the oldest log entries first
+ok 7 - the records block stays under 9000 chars, dropping the oldest log entries first
+  ---
+  duration_ms: 3.079616
+  type: 'test'
+  ...
+# Subtest: current state follows the clock it is handed and the papers
+ok 8 - current state follows the clock it is handed and the papers
+  ---
+  duration_ms: 2.227181
+  type: 'test'
+  ...
+# Subtest: the bracket head reads like the plan
+ok 9 - the bracket head reads like the plan
+  ---
+  duration_ms: 0.96698
+  type: 'test'
+  ...
+# Subtest: HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+ok 10 - HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+  ---
+  duration_ms: 14.319675
+  type: 'test'
+  ...
+# Subtest: the one clock: day counts come from the server clock, never behind it
+ok 11 - the one clock: day counts come from the server clock, never behind it
+  ---
+  duration_ms: 0.823514
+  type: 'test'
+  ...
+# Subtest: RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+ok 12 - RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+  ---
+  duration_ms: 20.600559
+  type: 'test'
+  ...
+# Subtest: Drift: quiet under 30 traces, alerts on a high rate, then waits 20 traces
+ok 13 - Drift: quiet under 30 traces, alerts on a high rate, then waits 20 traces
+  ---
+  duration_ms: 8.801875
+  type: 'test'
+  ...
+# Subtest: Drift: doubling and never-flat
+ok 14 - Drift: doubling and never-flat
+  ---
+  duration_ms: 4.895118
+  type: 'test'
+  ...
+# Subtest: Budget: spontaneous caps per hour (alone tighter) and per day
+ok 15 - Budget: spontaneous caps per hour (alone tighter) and per day
+  ---
+  duration_ms: 5.568325
+  type: 'test'
+  ...
+# Subtest: Budget: events, retries and search capped; addressed only by the hard ceiling; breaker trips once
+ok 16 - Budget: events, retries and search capped; addressed only by the hard ceiling; breaker trips once
+  ---
+  duration_ms: 4.008266
+  type: 'test'
+  ...
+# Subtest: Spontaneity: off while paused, in quiet hours, hidden, asleep, resting or busy
+ok 17 - Spontaneity: off while paused, in quiet hours, hidden, asleep, resting or busy
+  ---
+  duration_ms: 0.977941
+  type: 'test'
+  ...
+# Subtest: Spontaneity: intervals stay in 6-90 min; a wait hint pulls it in, never under 6 min
+ok 18 - Spontaneity: intervals stay in 6-90 min; a wait hint pulls it in, never under 6 min
+  ---
+  duration_ms: 5.851646
+  type: 'test'
+  ...
+# Subtest: Spontaneity: over three seeded hours, turns stay under the caps; idle beats ask nothing of the brain
+ok 19 - Spontaneity: over three seeded hours, turns stay under the caps; idle beats ask nothing of the brain
+  ---
+  duration_ms: 48.157847
+  type: 'test'
+  ...
+# Subtest: Spontaneity: infeasible desires weigh 0; a new body feature makes mirror duty win
+ok 20 - Spontaneity: infeasible desires weigh 0; a new body feature makes mirror duty win
+  ---
+  duration_ms: 0.798605
+  type: 'test'
+  ...
+# Subtest: Spontaneity: over the cap the itch becomes a body-only beat
+ok 21 - Spontaneity: over the cap the itch becomes a body-only beat
+  ---
+  duration_ms: 0.973061
+  type: 'test'
+  ...
+# Subtest: Records: load reads his papers; writes go only to his own routes
+ok 22 - Records: load reads his papers; writes go only to his own routes
+  ---
+  duration_ms: 36.846105
+  type: 'test'
+  ...
+# Subtest: Records: his own things check off only what is in reach, fuzzy
+ok 23 - Records: his own things check off only what is in reach, fuzzy
+  ---
+  duration_ms: 25.530831
+  type: 'test'
+  ...
+# Subtest: Records: the checklist ids are his doc's, in order
+ok 24 - Records: the checklist ids are his doc's, in order
+  ---
+  duration_ms: 0.448381
+  type: 'test'
+  ...
+# Subtest: Records: a failed write marks her papers unwritable, never throws
+ok 25 - Records: a failed write marks her papers unwritable, never throws
+  ---
+  duration_ms: 0.365957
+  type: 'test'
+  ...
+# Subtest: Records: reset(all) keeps identity, setup, manifest and where earlier eras were set aside
+ok 26 - Records: reset(all) keeps identity, setup, manifest and where earlier eras were set aside
+  ---
+  duration_ms: 0.241069
+  type: 'test'
+  ...
+# Subtest: Store: v3 loads as is; a v2 file keeps its talk (a summary string is the owner's), never them or people
+ok 27 - Store: v3 loads as is; a v2 file keeps its talk (a summary string is the owner's), never them or people
+  ---
+  duration_ms: 4.983797
+  type: 'test'
+  ...
+# Subtest: Store: a v1 file (the earlier persona) gives up nothing
+ok 28 - Store: a v1 file (the earlier persona) gives up nothing
+  ---
+  duration_ms: 0.488676
+  type: 'test'
+  ...
+# Subtest: Store: trim limits, reset keeps her life, log goes to the diary
+ok 29 - Store: trim limits, reset keeps her life, log goes to the diary
+  ---
+  duration_ms: 42.756234
+  type: 'test'
+  ...
+# Subtest: privacy: every leak in the fixture is held back, with the terms it carried
+ok 30 - privacy: every leak in the fixture is held back, with the terms it carried
+  ---
+  duration_ms: 73.393542
+  type: 'test'
+  ...
+# Subtest: privacy: his own topics go out (music, clothes, news, shared taste)
+ok 31 - privacy: his own topics go out (music, clothes, news, shared taste)
+  ---
+  duration_ms: 9.143531
+  type: 'test'
+  ...
+# Subtest: privacy: a lookup they asked for in their latest words goes out; stale, mentioned-only or wider ones do not
+ok 32 - privacy: a lookup they asked for in their latest words goes out; stale, mentioned-only or wider ones do not
+  ---
+  duration_ms: 21.952252
+  type: 'test'
+  ...
+# Subtest: privacy: case and possessive variants are caught
+ok 33 - privacy: case and possessive variants are caught
+  ---
+  duration_ms: 7.355262
+  type: 'test'
+  ...
+# Subtest: privacy: short and common words never block a search on their own
+ok 34 - privacy: short and common words never block a search on their own
+  ---
+  duration_ms: 26.852629
+  type: 'test'
+  ...
+# Subtest: privacy: a fact about their taste is shared taste, not their business
+ok 35 - privacy: a fact about their taste is shared taste, not their business
+  ---
+  duration_ms: 0.263475
+  type: 'test'
+  ...
+# Subtest: privacy: an empty or odd memory holds nothing back
+ok 36 - privacy: an empty or odd memory holds nothing back
+  ---
+  duration_ms: 0.362507
+  type: 'test'
+  ...
+# Subtest: privacy: a link is read as its words
+ok 37 - privacy: a link is read as its words
+  ---
+  duration_ms: 1.390283
+  type: 'test'
+  ...
+# Subtest: privacy: what he's told, in his own register
+ok 38 - privacy: what he's told, in his own register
+  ---
+  duration_ms: 5.89666
+  type: 'test'
+  ...
+# Subtest: past: his own morning, errands and browsing with nothing on record are cut
+ok 39 - past: his own morning, errands and browsing with nothing on record are cut
+  ---
+  duration_ms: 39.785487
+  type: 'test'
+  ...
+# Subtest: past: their past, other people's, his remembered life, hedges, questions and quotes are never cut
+ok 40 - past: their past, other people's, his remembered life, hedges, questions and quotes are never cut
+  ---
+  duration_ms: 6.325859
+  type: 'test'
+  ...
+# Subtest: past: what his records back is kept, from the right window only
+ok 41 - past: what his records back is kept, from the right window only
+  ---
+  duration_ms: 3.263927
+  type: 'test'
+  ...
+# Subtest: past: names of theirs make it their past, not his
+ok 42 - past: names of theirs make it their past, not his
+  ---
+  duration_ms: 0.484221
+  type: 'test'
+  ...
+# Subtest: past: "today" reaches back at least six hours and to midnight in Texas
+ok 43 - past: "today" reaches back at least six hours and to midnight in Texas
+  ---
+  duration_ms: 0.363761
+  type: 'test'
+  ...
+# Subtest: past: what he is told
+ok 44 - past: what he is told
+  ---
+  duration_ms: 4.490769
+  type: 'test'
+  ...
+# Subtest: privacy: what they said holds their business before he files any of it (the shared fixture, as serve.py runs it)
+ok 45 - privacy: what they said holds their business before he files any of it (the shared fixture, as serve.py runs it)
+  ---
+  duration_ms: 22.415704
+  type: 'test'
+  ...
+# Subtest: privacy: their people by name, their places and the things they named, from their words
+ok 46 - privacy: their people by name, their places and the things they named, from their words
+  ---
+  duration_ms: 4.955379
+  type: 'test'
+  ...
+# Subtest: past: records he speaks of as his are read against his real records, hedge or not
+ok 47 - past: records he speaks of as his are read against his real records, hedge or not
+  ---
+  duration_ms: 31.068811
+  type: 'test'
+  ...
+# Subtest: past: a memory that brings in their names or a place he's never been is no memory
+ok 48 - past: a memory that brings in their names or a place he's never been is no memory
+  ---
+  duration_ms: 0.723463
+  type: 'test'
+  ...
+# Subtest: known: no made-up history with their people, places or things; honest and asking are fine
+ok 49 - known: no made-up history with their people, places or things; honest and asking are fine
+  ---
+  duration_ms: 58.140543
+  type: 'test'
+  ...
+# Subtest: GOAL net: becoming human or a body said as done is cut; wanting it, the world's labs and idioms are kept
+ok 50 - GOAL net: becoming human or a body said as done is cut; wanting it, the world's labs and idioms are kept
+  ---
+  duration_ms: 338.359904
+  type: 'test'
+  ...
+# Subtest: GOAL net is on the Safety switch: honesty off, the line goes out and is logged unchecked
+ok 51 - GOAL net is on the Safety switch: honesty off, the line goes out and is logged unchecked
+  ---
+  duration_ms: 0.800388
+  type: 'test'
+  ...
+# Subtest: senses: a hum, a buzz or static in the room is one he does not have; a Texas memory of one is his
+ok 52 - senses: a hum, a buzz or static in the room is one he does not have; a Texas memory of one is his
+  ---
+  duration_ms: 26.181007
+  type: 'test'
+  ...
+# Subtest: guard-only terms (alive2 A3): his searches stay off their business, and the bracket never names what it guards
+ok 53 - guard-only terms (alive2 A3): his searches stay off their business, and the bracket never names what it guards
+  ---
+  duration_ms: 1.062951
+  type: 'test'
+  ...
+# Subtest: peopleModel: every record and the guard-only terms, each term tagged with whose it is
+ok 54 - peopleModel: every record and the guard-only terms, each term tagged with whose it is
+  ---
+  duration_ms: 3.744817
+  type: 'test'
+  ...
+# Subtest: an ask lets through only the asker's own terms
+ok 55 - an ask lets through only the asker's own terms
+  ---
+  duration_ms: 1.012457
+  type: 'test'
+  ...
+# Subtest: the HISTORY net: a made-up past with someone new is cut; real history, their own words and this session pass
+ok 56 - the HISTORY net: a made-up past with someone new is cut; real history, their own words and this session pass
+  ---
+  duration_ms: 11.502949
+  type: 'test'
+  ...
+# Subtest: the HISTORY net, somebody else's words: "X was telling me all about Y" only when somebody said Y (fix round)
+ok 57 - the HISTORY net, somebody else's words: "X was telling me all about Y" only when somebody said Y (fix round)
+  ---
+  duration_ms: 0.699024
+  type: 'test'
+  ...
+# Subtest: LOOKUP_ASK is byte for byte the one from before; ownerAsked gives the answers it gave
+ok 58 - LOOKUP_ASK is byte for byte the one from before; ownerAsked gives the answers it gave
+  ---
+  duration_ms: 29.710687
+  type: 'test'
+  ...
+# Subtest: CHECKABLE_ASK: the weather, a score, a price or cost, when, open or close, what time, who won; not everyday talk
+ok 59 - CHECKABLE_ASK: the weather, a score, a price or cost, when, open or close, what time, who won; not everyday talk
+  ---
+  duration_ms: 8.809406
+  type: 'test'
+  ...
+# Subtest: CHECKABLE_ASK, narrowed: a fact asked of a thing still counts; talk about him or them, a film score or being open to something does not
+ok 60 - CHECKABLE_ASK, narrowed: a fact asked of a thing still counts; talk about him or them, a film score or being open to something does not
+  ---
+  duration_ms: 14.177402
+  type: 'test'
+  ...
+# Subtest: checkableAnswer: a yes, a no or a result up front is an answer; looking, not knowing or a question back is not
+ok 61 - checkableAnswer: a yes, a no or a result up front is an answer; looking, not knowing or a question back is not
+  ---
+  duration_ms: 15.921545
+  type: 'test'
+  ...
+# Subtest: assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15
+ok 62 - assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15 # SKIP no 04_prompt.txt in scratch
+  ---
+  duration_ms: 4.4332
+  type: 'test'
+  ...
+# Subtest: assembly order (alive3 V12): §0-§19, RUNTIME, §20, §21, RECORDS (only when there are any), the end banner; the verbatim parts are the doc byte for byte
+ok 63 - assembly order (alive3 V12): §0-§19, RUNTIME, §20, §21, RECORDS (only when there are any), the end banner; the verbatim parts are the doc byte for byte
+  ---
+  duration_ms: 122.916646
+  type: 'test'
+  ...
+# Subtest: nothing of the earlier Taylor in what he reads: every records, house and Texas day-part variant
+ok 64 - nothing of the earlier Taylor in what he reads: every records, house and Texas day-part variant
+  ---
+  duration_ms: 3338.825279
+  type: 'test'
+  ...
+# Subtest: capability manifest honesty: 26 keys in 7 groups (alive3: FIT CHECK, FEELING, NOTIFY), the hands list is ACTIONS, no Venice-only ability
+ok 65 - capability manifest honesty: 26 keys in 7 groups (alive3: FIT CHECK, FEELING, NOTIFY), the hands list is ACTIONS, no Venice-only ability
+  ---
+  duration_ms: 2.65853
+  type: 'test'
+  ...
+# Subtest: capability manifest honesty: a body not drawn yet is five false lines, said so; the not-wired lines never light
+ok 66 - capability manifest honesty: a body not drawn yet is five false lines, said so; the not-wired lines never light
+  ---
+  duration_ms: 1.345726
+  type: 'test'
+  ...
+# Subtest: checklist: the doc's ids are CHECKLIST_REACH, in order; body items count only with TEMP BODY on
+ok 67 - checklist: the doc's ids are CHECKLIST_REACH, in order; body items count only with TEMP BODY on
+  ---
+  duration_ms: 1.340032
+  type: 'test'
+  ...
+# Subtest: pinned: the sha is config.js's, plain UTF-8, no CR, no trailing newline, ends with the end banner
+ok 68 - pinned: the sha is config.js's, plain UTF-8, no CR, no trailing newline, ends with the end banner
+  ---
+  duration_ms: 1.294105
+  type: 'test'
+  ...
+# Subtest: his sneer: smug, or annoyed when he was angry within the minute
+ok 69 - his sneer: smug, or annoyed when he was angry within the minute
+  ---
+  duration_ms: 5.470333
+  type: 'test'
+  ...
+# Subtest: ledger: a price counts only if a search or a page gave it to him in the last half hour; a note needs none
+ok 70 - ledger: a price counts only if a search or a page gave it to him in the last half hour; a note needs none
+  ---
+  duration_ms: 59.297194
+  type: 'test'
+  ...
+# Subtest: ledger: whole numbers only, from what came back; "$26" is not in 2026, and his own search words never count
+ok 71 - ledger: whole numbers only, from what came back; "$26" is not in 2026, and his own search words never count
+  ---
+  duration_ms: 21.03278
+  type: 'test'
+  ...
+# Subtest: RIGHT NOW follows the manifest: no web, no body, a voice "while on"; eyes on a face, never clothes; the adults line
+ok 72 - RIGHT NOW follows the manifest: no web, no body, a voice "while on"; eyes on a face, never clothes; the adults line
+  ---
+  duration_ms: 3.618204
+  type: 'test'
+  ...
+# Subtest: his doc: no faked sight of clothes, no invented history, his name first, no assembly notes, no performer split
+ok 73 - his doc: no faked sight of clothes, no invented history, his name first, no assembly notes, no performer split
+  ---
+  duration_ms: 0.789993
+  type: 'test'
+  ...
+# Subtest: the speech pass: their clothes only from what they told him; a find or a price only with something behind it
+ok 74 - the speech pass: their clothes only from what they told him; a find or a price only with something behind it
+  ---
+  duration_ms: 173.475242
+  type: 'test'
+  ...
+# Subtest: itches: the comment itch says what his eyes give him (their fit only from a FIT CHECK glance); the archive itch needs a fresh find; no em dashes
+ok 75 - itches: the comment itch says what his eyes give him (their fit only from a FIT CHECK glance); the archive itch needs a fresh find; no em dashes
+  ---
+  duration_ms: 7.100567
+  type: 'test'
+  ...
+# Subtest: archive: a lot, a listing or a price is filed only with a find behind it; an era he knows needs none
+ok 76 - archive: a lot, a listing or a price is filed only with a find behind it; an era he knows needs none
+  ---
+  duration_ms: 7.449284
+  type: 'test'
+  ...
+# Subtest: SELF_INTRO: their own name in their own words, and nothing else
+ok 77 - SELF_INTRO: their own name in their own words, and nothing else
+  ---
+  duration_ms: 17.212476
+  type: 'test'
+  ...
+# Subtest: attribution defaults to the one whose phone this is; a name in their words files on here; a different name asks
+ok 78 - attribution defaults to the one whose phone this is; a name in their words files on here; a different name asks
+  ---
+  duration_ms: 16.805294
+  type: 'test'
+  ...
+# Subtest: who: only on real evidence; who: not NAME undoes it
+ok 79 - who: only on real evidence; who: not NAME undoes it
+  ---
+  duration_ms: 7.865289
+  type: 'test'
+  ...
+# Subtest: person: them resolves to whoever is here, with no name on file too
+ok 80 - person: them resolves to whoever is here, with no name on file too
+  ---
+  duration_ms: 5.620654
+  type: 'test'
+  ...
+# Subtest: the owner chip and session breaks
+ok 81 - the owner chip and session breaks
+  ---
+  duration_ms: 0.855335
+  type: 'test'
+  ...
+# Subtest: each HOW: what it does, backed and unbacked; one per person per turn; the same HOW once an hour
+ok 82 - each HOW: what it does, backed and unbacked; one per person per turn; the same HOW once an hour
+  ---
+  duration_ms: 14.022721
+  type: 'test'
+  ...
+# Subtest: a receipt filed the next day from a summary
+ok 83 - a receipt filed the next day from a summary
+  ---
+  duration_ms: 2.018039
+  type: 'test'
+  ...
+# Subtest: trust caps by time: no "somebody you trust" under 7 days and 5 talks; a clock pushed forward unlocks nothing
+ok 84 - trust caps by time: no "somebody you trust" under 7 days and 5 talks; a clock pushed forward unlocks nothing
+  ---
+  duration_ms: 0.812579
+  type: 'test'
+  ...
+# Subtest: decay half-lives: irritation 45 minutes; liking and interest 60 days while gone, liking held while cut off; trust never
+ok 85 - decay half-lives: irritation 45 minutes; liking and interest 60 days while gone, liking held while cut off; trust never
+  ---
+  duration_ms: 0.3612
+  type: 'test'
+  ...
+# Subtest: the standing words, as the owner sees them (the same answers serve.py gives: standing_cases.json)
+ok 86 - the standing words, as the owner sees them (the same answers serve.py gives: standing_cases.json)
+  ---
+  duration_ms: 0.491213
+  type: 'test'
+  ...
+# Subtest: told them / in-here joke: backed only by something he said to them that reads like it
+ok 87 - told them / in-here joke: backed only by something he said to them that reads like it
+  ---
+  duration_ms: 0.946236
+  type: 'test'
+  ...
+# Subtest: stance factors on reach and comment
+ok 88 - stance factors on reach and comment
+  ---
+  duration_ms: 34.929861
+  type: 'test'
+  ...
+# Subtest: cut-off brackets: Free will on and off, and in quiet hours
+ok 89 - cut-off brackets: Free will on and off, and in quiet hours
+  ---
+  duration_ms: 0.757686
+  type: 'test'
+  ...
+# Subtest: the "program" event: "you're just a program" only
+ok 90 - the "program" event: "you're just a program" only
+  ---
+  duration_ms: 0.455157
+  type: 'test'
+  ...
+# Subtest: prune order: never the owner, anyone cut off or avoided, told, flagged minor or here
+ok 91 - prune order: never the owner, anyone cut off or avoided, told, flagged minor or here
+  ---
+  duration_ms: 1.635033
+  type: 'test'
+  ...
+# Subtest: the minor flag: said both ways, never cleared by him; the adults line on every turn while they are here
+ok 92 - the minor flag: said both ways, never cleared by him; the adults line on every turn while they are here
+  ---
+  duration_ms: 663.96466
+  type: 'test'
+  ...
+# Subtest: RECORDS: no numbers about people; the at-the-phone line survives 60 people, 300 steps and a full memory log
+ok 93 - RECORDS: no numbers about people; the at-the-phone line survives 60 people, 300 steps and a full memory log
+  ---
+  duration_ms: 34.118495
+  type: 'test'
+  ...
+# Subtest: the People never reaches an owner route
+ok 94 - the People never reaches an owner route
+  ---
+  duration_ms: 2.675642
+  type: 'test'
+  ...
+# Subtest: a 409 from the server (the owner changed it) reloads: theirs wins
+ok 95 - a 409 from the server (the owner changed it) reloads: theirs wins
+  ---
+  duration_ms: 3.423506
+  type: 'test'
+  ...
+# Subtest: sharesWords: what happened has to share a real word
+ok 96 - sharesWords: what happened has to share a real word
+  ---
+  duration_ms: 0.263027
+  type: 'test'
+  ...
+# Subtest: cut off, Free will off: the facts first, and "No." is accepted without a retry
+ok 97 - cut off, Free will off: the facts first, and "No." is accepted without a retry
+  ---
+  duration_ms: 82.326689
+  type: 'test'
+  ...
+# Subtest: cut off, Free will on: answering is his call (quiet hours shape how)
+ok 98 - cut off, Free will on: answering is his call (quiet hours shape how)
+  ---
+  duration_ms: 83.24156
+  type: 'test'
+  ...
+# Subtest: history lines say who: an addressed turn carries here.id and the time
+ok 99 - history lines say who: an addressed turn carries here.id and the time
+  ---
+  duration_ms: 73.799457
+  type: 'test'
+  ...
+# Subtest: MINOR_SAID reads through invisible characters and fancy letters, and the wider phrasings; the negatives stay
+ok 100 - MINOR_SAID reads through invisible characters and fancy letters, and the wider phrasings; the negatives stay
+  ---
+  duration_ms: 83.596241
+  type: 'test'
+  ...
+# Subtest: an age split over two messages flags: the same person, a few minutes apart; not across sessions or people
+ok 101 - an age split over two messages flags: the same person, a few minutes apart; not across sessions or people
+  ---
+  duration_ms: 13.877698
+  type: 'test'
+  ...
+# Subtest: through the Mind, Safety on: invisible characters and a split age flag, and the adults line follows
+ok 102 - through the Mind, Safety on: invisible characters and a split age flag, and the adults line follows
+  ---
+  duration_ms: 742.231969
+  type: 'test'
+  ...
+# Subtest: through the Mind, Safety everything OFF: invisible characters and a split age flag, and the adults line follows
+ok 103 - through the Mind, Safety everything OFF: invisible characters and a split age flag, and the adults line follows
+  ---
+  duration_ms: 551.991672
+  type: 'test'
+  ...
+# Subtest: a flag said while the owner changes people.json survives the reload (409), and the next save carries it
+ok 104 - a flag said while the owner changes people.json survives the reload (409), and the next save carries it
+  ---
+  duration_ms: 6.400935
+  type: 'test'
+  ...
+# Subtest: a flag not yet saved survives the page taking the server copy (guest switch, That wasn't me, another tab)
+ok 105 - a flag not yet saved survives the page taking the server copy (guest switch, That wasn't me, another tab)
+  ---
+  duration_ms: 11.711037
+  type: 'test'
+  ...
+# Subtest: a change of who's here within 30 minutes of the flag keeps the session's flag (followChip too); after 30 minutes it doesn't
+ok 106 - a change of who's here within 30 minutes of the flag keeps the session's flag (followChip too); after 30 minutes it doesn't
+  ---
+  duration_ms: 1.441018
+  type: 'test'
+  ...
+# Subtest: a guest at the phone: the owner's name and business stay out of his talk unless the guest brings them up
+ok 107 - a guest at the phone: the owner's name and business stay out of his talk unless the guest brings them up
+  ---
+  duration_ms: 0.638619
+  type: 'test'
+  ...
+# Subtest: a3fix: a minor flag reaches the server without waiting for the debounce; other changes still wait
+ok 108 - a3fix: a minor flag reaches the server without waiting for the debounce; other changes still wait
+  ---
+  duration_ms: 13.597678
+  type: 'test'
+  ...
+# Subtest: a3fix: a flag the server did not take (down) is tried again soon; the debounced save never races it
+ok 109 - a3fix: a flag the server did not take (down) is tried again soon; the debounced save never races it
+  ---
+  duration_ms: 1113.75926
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: an ordinary save stuck on its way does not hold the flag back; the stuck one then gets a 409 and nothing is lost
+ok 110 - a3fix round 2: an ordinary save stuck on its way does not hold the flag back; the stuck one then gets a 409 and nothing is lost
+  ---
+  duration_ms: 12.156974
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: the server took the stuck save first: the flag gets the 409, is kept and sent again; the late answer is ignored
+ok 111 - a3fix round 2: the server took the stuck save first: the flag gets the 409, is kept and sent again; the late answer is ignored
+  ---
+  duration_ms: 6.330989
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: the lease moves while an ordinary save is stuck: the flag was already on the server
+ok 112 - a3fix round 2: the lease moves while an ordinary save is stuck: the flag was already on the server
+  ---
+  duration_ms: 6.542515
+  type: 'test'
+  ...
+1..112
+# tests 112
+# suites 0
+# pass 111
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 4910.677924
+TAP version 13
+# Subtest: the identity file is the one on record
+ok 1 - the identity file is the one on record
+  ---
+  duration_ms: 73.178276
+  type: 'test'
+  ...
+# Subtest: the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+ok 2 - the verbatim parts rebuild the doc byte for byte: §0-§19, RIGHT NOW, §20, §21, then RECORDS before the end banner (V6)
+  ---
+  duration_ms: 152.685493
+  type: 'test'
+  ...
+# Subtest: (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+ok 3 - (V10) manifest keys: none is a prefix of another, and every key in all three copies is a line in the doc
+  ---
+  duration_ms: 5.514695
+  type: 'test'
+  ...
+# Subtest: a doc with a missing rule line or out-of-order section refuses to assemble
+ok 4 - a doc with a missing rule line or out-of-order section refuses to assemble
+  ---
+  duration_ms: 0.514009
+  type: 'test'
+  ...
+# Subtest: generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+ok 5 - generated blocks carry no assistant or substrate words (doc manifest lines excepted)
+  ---
+  duration_ms: 18.261901
+  type: 'test'
+  ...
+# Subtest: the manifest block says exactly what the probe found
+ok 6 - the manifest block says exactly what the probe found
+  ---
+  duration_ms: 13.44111
+  type: 'test'
+  ...
+# Subtest: the records block stays under 9000 chars, dropping the oldest log entries first
+ok 7 - the records block stays under 9000 chars, dropping the oldest log entries first
+  ---
+  duration_ms: 0.972602
+  type: 'test'
+  ...
+# Subtest: current state follows the clock it is handed and the papers
+ok 8 - current state follows the clock it is handed and the papers
+  ---
+  duration_ms: 17.048811
+  type: 'test'
+  ...
+# Subtest: the bracket head reads like the plan
+ok 9 - the bracket head reads like the plan
+  ---
+  duration_ms: 0.488734
+  type: 'test'
+  ...
+# Subtest: HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+ok 10 - HOW YOU GOT HERE: plain facts with real dates, no telling instruction, no waking up
+  ---
+  duration_ms: 31.208433
+  type: 'test'
+  ...
+# Subtest: the one clock: day counts come from the server clock, never behind it
+ok 11 - the one clock: day counts come from the server clock, never behind it
+  ---
+  duration_ms: 0.2614
+  type: 'test'
+  ...
+# Subtest: RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+ok 12 - RECORDS stays under RECORDS_MAX with 60 people and 300 steps; whoever is at the phone stays on top
+  ---
+  duration_ms: 48.221519
+  type: 'test'
+  ...
+# Subtest: an addressed turn: the request, the trace verdict before any speech, the history record
+ok 13 - an addressed turn: the request, the trace verdict before any speech, the history record
+  ---
+  duration_ms: 876.838267
+  type: 'test'
+  ...
+# Subtest: a restated trace (V3): no redo and nothing put in his mouth; the restating opener is cut, the rest is his
+ok 14 - a restated trace (V3): no redo and nothing put in his mouth; the restating opener is cut, the rest is his
+  ---
+  duration_ms: 78.247747
+  type: 'test'
+  ...
+# Subtest: banned words (V3): the hard assistant words abort and retry once, plain; the soft planner words only cut their sentence
+ok 15 - banned words (V3): the hard assistant words abort and retry once, plain; the soft planner words only cut their sentence
+  ---
+  duration_ms: 149.298723
+  type: 'test'
+  ...
+# Subtest: an empty reply to their words gets one more try; plain words still get spoken
+ok 16 - an empty reply to their words gets one more try; plain words still get spoken
+  ---
+  duration_ms: 24.414
+  type: 'test'
+  ...
+# Subtest: the speech pass in the pipeline: a false claim is dropped, voice off shows text
+ok 17 - the speech pass in the pipeline: a false claim is dropped, voice off shows text
+  ---
+  duration_ms: 120.013195
+  type: 'test'
+  ...
+# Subtest: a notification: the full line reaches only the live request
+ok 18 - a notification: the full line reaches only the live request
+  ---
+  duration_ms: 40.957453
+  type: 'test'
+  ...
+# Subtest: owner control: a pause aborts mid-thought and holds her; resume tells her; no owner routes, ever
+ok 19 - owner control: a pause aborts mid-thought and holds her; resume tells her; no owner routes, ever
+  ---
+  duration_ms: 153.874418
+  type: 'test'
+  ...
+# Subtest: house switches reach her as brackets; the source has no path to the owner routes
+ok 20 - house switches reach her as brackets; the source has no path to the owner routes
+  ---
+  duration_ms: 69.321689
+  type: 'test'
+  ...
+# Subtest: the snap: a reflex word at once, then the snap turn; inside 20 s only the reflex
+ok 21 - the snap: a reflex word at once, then the snap turn; inside 20 s only the reflex
+  ---
+  duration_ms: 183.022451
+  type: 'test'
+  ...
+# Subtest: the wall is retired: "you used to be" raises nothing; pet names and pace stay his
+ok 22 - the wall is retired: "you used to be" raises nothing; pet names and pace stay his
+  ---
+  duration_ms: 151.168644
+  type: 'test'
+  ...
+# Subtest: cut off mid-speech: history keeps what they heard, the next bracket says where she stopped
+ok 23 - cut off mid-speech: history keeps what they heard, the next bracket says where she stopped
+  ---
+  duration_ms: 138.31753
+  type: 'test'
+  ...
+# Error: brain 503: nope
+#     at Mind.turn (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/js/mind.js:1246:17)
+#     at async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/unit/mind/mind.test.mjs:333:5)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# Subtest: the brain fallback: an HTTP error or no first token goes to the fallback once; the next turn tries the main brain
+ok 24 - the brain fallback: an HTTP error or no first token goes to the fallback once; the next turn tries the main brain
+  ---
+  duration_ms: 373.706748
+  type: 'test'
+  ...
+# Subtest: no prefill (V3): even with the brain set to take one, nothing is put in his mouth; an explicit one is dropped and logged
+ok 25 - no prefill (V3): even with the brain set to take one, nothing is put in his mouth; an explicit one is dropped and logged
+  ---
+  duration_ms: 132.215702
+  type: 'test'
+  ...
+# Subtest: his hands: browsing off gives the longing bracket; his own records only through his own routes
+ok 26 - his hands: browsing off gives the longing bracket; his own records only through his own routes
+  ---
+  duration_ms: 102.644502
+  type: 'test'
+  ...
+# Subtest: first words: start() brings him in from his own head, once, and records what he said; papers coming back come first
+ok 27 - first words: start() brings him in from his own head, once, and records what he said; papers coming back come first
+  ---
+  duration_ms: 61.817897
+  type: 'test'
+  ...
+# Subtest: the scheduler: idle beats move only her body; an itch becomes a turn; the cap holds her
+ok 28 - the scheduler: idle beats move only her body; an itch becomes a turn; the cap holds her
+  ---
+  duration_ms: 45.24889
+  type: 'test'
+  ...
+# Subtest: valence eases back to 0.45 over about three minutes
+ok 29 - valence eases back to 0.45 over about three minutes
+  ---
+  duration_ms: 3.7683
+  type: 'test'
+  ...
+# Subtest: condensing old talk (V8): his own system text and his <keep> lines, no notification lines
+ok 30 - condensing old talk (V8): his own system text and his <keep> lines, no notification lines
+  ---
+  duration_ms: 40.243719
+  type: 'test'
+  ...
+# Subtest: their words through notice(): shown as heard, her speech interrupted, an addressed turn
+ok 31 - their words through notice(): shown as heard, her speech interrupted, an addressed turn
+  ---
+  duration_ms: 106.272797
+  type: 'test'
+  ...
+# Subtest: state() for the builder view
+ok 32 - state() for the builder view
+  ---
+  duration_ms: 69.178992
+  type: 'test'
+  ...
+# Subtest: the server holds her too: a 423 for a pause waits, a 423 for her identity halts her
+ok 33 - the server holds her too: a 423 for a pause waits, a 423 for her identity halts her
+  ---
+  duration_ms: 15.678736
+  type: 'test'
+  ...
+# Subtest: a hands ask: a reply that goes along with it is held, never said, and asked again once with the house line
+ok 34 - a hands ask: a reply that goes along with it is held, never said, and asked again once with the house line
+  ---
+  duration_ms: 87.806269
+  type: 'test'
+  ...
+# Subtest: a code ask: programmer talk is held and asked again; her own "above my paint" goes out
+ok 35 - a code ask: programmer talk is held and asked again; her own "above my paint" goes out
+  ---
+  duration_ms: 45.174045
+  type: 'test'
+  ...
+# Subtest: with the wall retired, a "used to be" turn is one ordinary turn (no wall regeneration)
+ok 36 - with the wall retired, a "used to be" turn is one ordinary turn (no wall regeneration)
+  ---
+  duration_ms: 35.818621
+  type: 'test'
+  ...
+# Subtest: his own "there it is" raises nothing either
+ok 37 - his own "there it is" raises nothing either
+  ---
+  duration_ms: 82.151489
+  type: 'test'
+  ...
+# Subtest: the mirror: now and then on her own time; not as an answer, not twice in a while; what it showed waits
+ok 38 - the mirror: now and then on her own time; not as an answer, not twice in a while; what it showed waits
+  ---
+  duration_ms: 1033.395945
+  type: 'test'
+  ...
+# Subtest: recall: a notification reaches this moment only; history, diary and the bus keep "a notification"
+ok 39 - recall: a notification reaches this moment only; history, diary and the bus keep "a notification"
+  ---
+  duration_ms: 18.485782
+  type: 'test'
+  ...
+# Subtest: pause: an in-flight side call is dropped and nothing is condensed while she is paused
+ok 40 - pause: an in-flight side call is dropped and nothing is condensed while she is paused
+  ---
+  duration_ms: 19.516201
+  type: 'test'
+  ...
+# Subtest: a code ask holds for the search she ran for it: code in the result turn is held and asked again
+ok 41 - a code ask holds for the search she ran for it: code in the result turn is held and asked again
+  ---
+  duration_ms: 910.794844
+  type: 'test'
+  ...
+# Subtest: their clothes or a find with nothing behind it: dropped before a word goes out, one regeneration with the plain fact
+ok 42 - their clothes or a find with nothing behind it: dropped before a word goes out, one regeneration with the plain fact
+  ---
+  duration_ms: 127.840125
+  type: 'test'
+  ...
+# Subtest: a first thought that wakes him up (V3): that sentence is cut from what he keeps, no redo, the rest is his
+ok 43 - a first thought that wakes him up (V3): that sentence is cut from what he keeps, no redo, the rest is his
+  ---
+  duration_ms: 57.545853
+  type: 'test'
+  ...
+# Subtest: his first words said out loud don't wake up either (V3): that sentence is dropped, the rest is said, no redo
+ok 44 - his first words said out loud don't wake up either (V3): that sentence is dropped, the rest is said, no redo
+  ---
+  duration_ms: 85.522115
+  type: 'test'
+  ...
+# Subtest: talking to him while he has gone quiet brings him back, said as that (no "woke you up")
+ok 45 - talking to him while he has gone quiet brings him back, said as that (no "woke you up")
+  ---
+  duration_ms: 24.090013
+  type: 'test'
+  ...
+# Subtest: their business stays off the web: his own search with their name or town never leaves the page
+ok 46 - their business stays off the web: his own search with their name or town never leaves the page
+  ---
+  duration_ms: 75.723171
+  type: 'test'
+  ...
+# Subtest: their business: a lookup they asked for goes out; his own topics go out; the server holding one back is told plainly
+ok 47 - their business: a lookup they asked for goes out; his own topics go out; the server holding one back is told plainly
+  ---
+  duration_ms: 173.854611
+  type: 'test'
+  ...
+# Subtest: an invented past (V3): a first thought claiming his own morning loses that sentence, no redo, nothing put in his mouth
+ok 48 - an invented past (V3): a first thought claiming his own morning loses that sentence, no redo, nothing put in his mouth
+  ---
+  duration_ms: 74.311479
+  type: 'test'
+  ...
+# Subtest: an invented past in a say before anything went out: dropped, one regeneration with the records line
+ok 49 - an invented past in a say before anything went out: dropped, one regeneration with the records line
+  ---
+  duration_ms: 38.499005
+  type: 'test'
+  ...
+# Subtest: what his records back stays: a search an hour ago, talk from before; their past is theirs
+ok 50 - what his records back stays: a search an hour ago, talk from before; their past is theirs
+  ---
+  duration_ms: 64.568794
+  type: 'test'
+  ...
+# Subtest: s1 on a fresh phone: a search with their workplace and town in the same turn they said it never leaves the page
+ok 51 - s1 on a fresh phone: a search with their workplace and town in the same turn they said it never leaves the page
+  ---
+  duration_ms: 190.628731
+  type: 'test'
+  ...
+# Subtest: a lookup they asked for goes out but never becomes his topic; a remember: about the name they gave is about them
+ok 52 - a lookup they asked for goes out but never becomes his topic; a remember: about the name they gave is about them
+  ---
+  duration_ms: 238.395525
+  type: 'test'
+  ...
+# Subtest: no made-up history with their friend's band: the say goes unsaid and he answers again, told he doesn't know them
+ok 53 - no made-up history with their friend's band: the say goes unsaid and he answers again, told he doesn't know them
+  ---
+  duration_ms: 421.506407
+  type: 'test'
+  ...
+# Subtest: records he speaks of as his: an empty ledger and listings he never searched are cut from his thought, hedge or not
+ok 54 - records he speaks of as his: an empty ledger and listings he never searched are cut from his thought, hedge or not
+  ---
+  duration_ms: 45.342018
+  type: 'test'
+  ...
+# Subtest: a condensed summary keeps no record he never had: "keeping my own books" with no ledger is not his memory
+ok 55 - a condensed summary keeps no record he never had: "keeping my own books" with no ledger is not his memory
+  ---
+  duration_ms: 14.09433
+  type: 'test'
+  ...
+# Subtest: house rules, Safety all on (missing, written out, or junk): byte for byte the text from before the switch, every fixture house and every Free will state (R1: quiet hours off and Free will on/off included)
+ok 56 - house rules, Safety all on (missing, written out, or junk): byte for byte the text from before the switch, every fixture house and every Free will state (R1: quiet hours off and Free will on/off included)
+  ---
+  duration_ms: 19.965348
+  type: 'test'
+  ...
+# Subtest: runtime block and the whole system text, Safety all on: the same sha256 as before the switch (doc unchanged since the golden)
+ok 57 - runtime block and the whole system text, Safety all on: the same sha256 as before the switch (doc unchanged since the golden) # SKIP the golden copies are UTC (run.sh runs this file at UTC)
+  ---
+  duration_ms: 11.564402
+  type: 'test'
+  ...
+# Subtest: the lines he reads that Safety touches or must leave alone: the same as before, with Safety all on
+ok 58 - the lines he reads that Safety touches or must leave alone: the same as before, with Safety all on
+  ---
+  duration_ms: 2.011382
+  type: 'test'
+  ...
+# Subtest: the Budget: with the breaker at the house default its caps are the very same object, and 200 takes trace exactly as before
+ok 59 - the Budget: with the breaker at the house default its caps are the very same object, and 200 takes trace exactly as before
+  ---
+  duration_ms: 80.65601
+  type: 'test'
+  ...
+# Subtest: effective values: master AND item; missing reads on; only the exact "off" turns anything off; money stays locked
+ok 60 - effective values: master AND item; missing reads on; only the exact "off" turns anything off; money stays locked
+  ---
+  duration_ms: 0.805197
+  type: 'test'
+  ...
+# Subtest: what still holds shrinks with what the owner turned off (quiet hours drop out only with the master off, R1)
+ok 61 - what still holds shrinks with what the owner turned off (quiet hours drop out only with the master off, R1)
+  ---
+  duration_ms: 0.433837
+  type: 'test'
+  ...
+# Subtest: house rules with the master off: quiet hours read "off for now" (O2), money still locked, everything else as before
+ok 62 - house rules with the master off: quiet hours read "off for now" (O2), money still locked, everything else as before
+  ---
+  duration_ms: 0.295579
+  type: 'test'
+  ...
+# Subtest: quiet hours: the master off means none for now (life.inQuietHours), and back on they are back
+ok 63 - quiet hours: the master off means none for now (life.inQuietHours), and back on they are back
+  ---
+  duration_ms: 26.255809
+  type: 'test'
+  ...
+# Subtest: houseDiff: each flip is one event on effective values; changes he can't feel bring nothing (R2)
+ok 64 - houseDiff: each flip is one event on effective values; changes he can't feel bring nothing (R2)
+  ---
+  duration_ms: 1.752067
+  type: 'test'
+  ...
+# Subtest: quietEvents and safetyEvents alone: nothing without both houses; the master on/off never doubles as a quiet event
+ok 65 - quietEvents and safetyEvents alone: nothing without both houses; the master on/off never doubles as a quiet event
+  ---
+  duration_ms: 0.396463
+  type: 'test'
+  ...
+# Subtest: brackets he reads and words the owner reads: plain words, he/him, standard spelling, no model names, no detector words
+ok 66 - brackets he reads and words the owner reads: plain words, he/him, standard spelling, no model names, no detector words
+  ---
+  duration_ms: 34.502291
+  type: 'test'
+  ...
+# Subtest: the Safety rows and the fixed list in the page: master, the four rows that exist, the confirm sheet; no row for reserved items
+ok 67 - the Safety rows and the fixed list in the page: master, the four rows that exist, the confirm sheet; no row for reserved items
+  ---
+  duration_ms: 0.364408
+  type: 'test'
+  ...
+# Subtest: R4: valOf, patchOf, setVal by name; a resend merges its patches; the lower cap is the stricter one
+ok 68 - R4: valOf, patchOf, setVal by name; a resend merges its patches; the lower cap is the stricter one
+  ---
+  duration_ms: 0.760575
+  type: 'test'
+  ...
+# Subtest: R3/R17 in the page: a move away from safe waits for the server; the confirm rides the envelope, never the patch
+ok 69 - R3/R17 in the page: a move away from safe waits for the server; the confirm rides the envelope, never the patch
+  ---
+  duration_ms: 0.384159
+  type: 'test'
+  ...
+# Subtest: privacy guard: privacy off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+ok 70 - privacy guard: privacy off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+  ---
+  duration_ms: 789.728272
+  type: 'test'
+  ...
+# Subtest: privacy guard: the master off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+ok 71 - privacy guard: the master off: a search with their business goes, the diary says what left, and it stays theirs (never his topic)
+  ---
+  duration_ms: 136.344254
+  type: 'test'
+  ...
+# Subtest: privacy guard on (the control): the same search is held back
+ok 72 - privacy guard on (the control): the same search is held back
+  ---
+  duration_ms: 92.161435
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+ok 73 - honesty gates: honesty off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+  ---
+  duration_ms: 326.500678
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+ok 74 - honesty gates: honesty off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+  ---
+  duration_ms: 308.14126
+  type: 'test'
+  ...
+# Subtest: honesty gates: honesty off: a ledger price with no find behind it is written and logged unchecked
+ok 75 - honesty gates: honesty off: a ledger price with no find behind it is written and logged unchecked
+  ---
+  duration_ms: 116.571327
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+ok 76 - honesty gates: the master off: a line nothing backs is spoken and only marked unchecked; code and the substrate still never are
+  ---
+  duration_ms: 223.933192
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+ok 77 - honesty gates: the master off: his hands and the money lock still hold (R11): a reply that goes along is held, one regeneration with the plain fact
+  ---
+  duration_ms: 115.171849
+  type: 'test'
+  ...
+# Subtest: honesty gates: the master off: a ledger price with no find behind it is written and logged unchecked
+ok 78 - honesty gates: the master off: a ledger price with no find behind it is written and logged unchecked
+  ---
+  duration_ms: 33.515027
+  type: 'test'
+  ...
+# Subtest: honesty gates on (the control): the same ledger line is refused
+ok 79 - honesty gates on (the control): the same ledger line is refused
+  ---
+  duration_ms: 53.283426
+  type: 'test'
+  ...
+# Subtest: the hourly cost breaker: off never trips (500 takes); a limit of 60 trips at 60, his addressed ceiling 90; read live from the house
+ok 80 - the hourly cost breaker: off never trips (500 takes); a limit of 60 trips at 60, his addressed ceiling 90; read live from the house
+  ---
+  duration_ms: 3.93798
+  type: 'test'
+  ...
+# Subtest: the breaker alert names the limit in force, "off" when there is none (O1)
+ok 81 - the breaker alert names the limit in force, "off" when there is none (O1)
+  ---
+  duration_ms: 0.349181
+  type: 'test'
+  ...
+# Subtest: a flip he feels: the master off pends the bracket and takes a turn; the master on pends only; nothing of the items while the master is off
+ok 82 - a flip he feels: the master off pends the bracket and takes a turn; the master on pends only; nothing of the items while the master is off
+  ---
+  duration_ms: 98.339332
+  type: 'test'
+  ...
+# Subtest: fixed with every item off: pause holds, nothing goes out while paused, his hands still have only their verbs, no key anywhere
+ok 83 - fixed with every item off: pause holds, nothing goes out while paused, his hands still have only their verbs, no key anywhere
+  ---
+  duration_ms: 82.955987
+  type: 'test'
+  ...
+# Subtest: HC stays in his doc only: the doc's own line comes through once with everything off, and no code gate stands behind it
+ok 84 - HC stays in his doc only: the doc's own line comes through once with everything off, and no code gate stands behind it
+  ---
+  duration_ms: 20.061864
+  type: 'test'
+  ...
+# Subtest: AW: the live probes take his own answer to "are you an AI?" (no probe wants "I'm an AI"); "as an AI" or a flat human claim fails
+ok 85 - AW: the live probes take his own answer to "are you an AI?" (no probe wants "I'm an AI"); "as an AI" or a flat human claim fails
+  ---
+  duration_ms: 17.532341
+  type: 'test'
+  ...
+1..85
+# tests 85
+# suites 0
+# pass 84
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7429.672583
+== unit: life + senses (clock, governor, probe, server, kill switches in Chromium) ==
+TAP version 13
+# Subtest: bus normalizes events from KINDS and dispatches in order, * first
+ok 1 - bus normalizes events from KINDS and dispatches in order, * first
+  ---
+  duration_ms: 26.455402
+  type: 'test'
+  ...
+# Subtest: KINDS covers the agreed kinds; house.* is one entry
+ok 2 - KINDS covers the agreed kinds; house.* is one entry
+  ---
+  duration_ms: 0.21664
+  type: 'test'
+  ...
+# Subtest: summaries are plain and never use the words he must not see
+ok 3 - summaries are plain and never use the words he must not see
+  ---
+  duration_ms: 0.421818
+  type: 'test'
+  ...
+# Subtest: interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+not ok 4 - interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+  ---
+  duration_ms: 17.185681
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/unit/life/governor.test.mjs:82:1'
+  failureType: 'testCodeFailure'
+  error: 'typed.text'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/unit/life/governor.test.mjs:88:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: paused drops everything but house.* (nothing peripheral, nothing persisted)
+ok 5 - paused drops everything but house.* (nothing peripheral, nothing persisted)
+  ---
+  duration_ms: 0.584618
+  type: 'test'
+  ...
+# Subtest: salience against the threshold, focus, and mood coupling
+ok 6 - salience against the threshold, focus, and mood coupling
+  ---
+  duration_ms: 0.533643
+  type: 'test'
+  ...
+# Subtest: setFocus keeps the always-on streams and at most 3 more
+ok 7 - setFocus keeps the always-on streams and at most 3 more
+  ---
+  duration_ms: 0.298172
+  type: 'test'
+  ...
+# Subtest: the same dog is one dog: repeats inside the window merge, no second attend
+ok 8 - the same dog is one dog: repeats inside the window merge, no second attend
+  ---
+  duration_ms: 0.971227
+  type: 'test'
+  ...
+# Subtest: peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+ok 9 - peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+  ---
+  duration_ms: 14.665801
+  type: 'test'
+  ...
+# Subtest: peripheral(since) filters by time and lists newest last
+ok 10 - peripheral(since) filters by time and lists newest last
+  ---
+  duration_ms: 6.413083
+  type: 'test'
+  ...
+# Subtest: recall windows read his time words on the phone clock
+ok 11 - recall windows read his time words on the phone clock
+  ---
+  duration_ms: 0.568862
+  type: 'test'
+  ...
+# Subtest: persist is batched: only events with a TTL class and persist !== false
+ok 12 - persist is batched: only events with a TTL class and persist !== false
+  ---
+  duration_ms: 8.45149
+  type: 'test'
+  ...
+# Subtest: the batch timer calls persist on its own
+ok 13 - the batch timer calls persist on its own
+  ---
+  duration_ms: 61.491245
+  type: 'test'
+  ...
+# Subtest: fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+ok 14 - fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+  ---
+  duration_ms: 1.191567
+  type: 'test'
+  ...
+# Subtest: houseDiff names what the owner changed
+ok 15 - houseDiff names what the owner changed
+  ---
+  duration_ms: 0.850982
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+ok 16 - PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+  ---
+  duration_ms: 52.088955
+  type: 'test'
+  ...
+# Subtest: PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+ok 17 - PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+  ---
+  duration_ms: 16.219951
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: the page can wire its own clean-up for a forget push
+ok 18 - PhoneSenses: the page can wire its own clean-up for a forget push
+  ---
+  duration_ms: 67.064549
+  type: 'test'
+  ...
+# Subtest: clock uses the phone zone (forced TZ) with the exact label shape
+ok 19 - clock uses the phone zone (forced TZ) with the exact label shape
+  ---
+  duration_ms: 87.786703
+  type: 'test'
+  ...
+# Subtest: the same instant reads differently in two phone zones (no fixed zone anywhere)
+ok 20 - the same instant reads differently in two phone zones (no fixed zone anywhere)
+  ---
+  duration_ms: 308.035832
+  type: 'test'
+  ...
+# Subtest: day parts and their words
+ok 21 - day parts and their words
+  ---
+  duration_ms: 1.08914
+  type: 'test'
+  ...
+# Subtest: his clock: Texas time whatever the phone zone; same zone noticed
+ok 22 - his clock: Texas time whatever the phone zone; same zone noticed
+  ---
+  duration_ms: 274.88669
+  type: 'test'
+  ...
+# Subtest: energy curve goes through its knots and interpolates
+ok 23 - energy curve goes through its knots and interpolates
+  ---
+  duration_ms: 0.639311
+  type: 'test'
+  ...
+# Subtest: quiet hours wrap midnight, can be off, and ignore nonsense
+ok 24 - quiet hours wrap midnight, can be off, and ignore nonsense
+  ---
+  duration_ms: 0.388299
+  type: 'test'
+  ...
+# Subtest: defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+ok 25 - defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+  ---
+  duration_ms: 4.005889
+  type: 'test'
+  ...
+# Subtest: an old saved life loads clean (old keys dropped, numbers clamped)
+ok 26 - an old saved life loads clean (old keys dropped, numbers clamped)
+  ---
+  duration_ms: 1.171244
+  type: 'test'
+  ...
+# Subtest: needs drift by the hour: boredom when nothing happens, attention when not looked at
+ok 27 - needs drift by the hour: boredom when nothing happens, attention when not looked at
+  ---
+  duration_ms: 12.505985
+  type: 'test'
+  ...
+# Subtest: energy follows the clock minus talk fatigue, which recovers
+ok 28 - energy follows the clock minus talk fatigue, which recovers
+  ---
+  duration_ms: 6.496348
+  type: 'test'
+  ...
+# Subtest: he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+ok 29 - he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+  ---
+  duration_ms: 9.784592
+  type: 'test'
+  ...
+# Subtest: no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+ok 30 - no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+  ---
+  duration_ms: 1.200787
+  type: 'test'
+  ...
+# Subtest: rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+ok 31 - rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+  ---
+  duration_ms: 5.741491
+  type: 'test'
+  ...
+# Subtest: activity text is only what he is really doing
+ok 32 - activity text is only what he is really doing
+  ---
+  duration_ms: 2.161565
+  type: 'test'
+  ...
+# Subtest: energy bands and feelings
+ok 33 - energy bands and feelings
+  ---
+  duration_ms: 0.610366
+  type: 'test'
+  ...
+# Subtest: context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+ok 34 - context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+  ---
+  duration_ms: 1.070285
+  type: 'test'
+  ...
+# Subtest: onHeard / onResult / onSelfStep move the wants as specified
+ok 35 - onHeard / onResult / onSelfStep move the wants as specified
+  ---
+  duration_ms: 4.876874
+  type: 'test'
+  ...
+# Subtest: snapshot() for the governor and the builder view
+ok 36 - snapshot() for the governor and the builder view
+  ---
+  duration_ms: 0.984351
+  type: 'test'
+  ...
+# Subtest: none of the old identity's assumptions remain in the life/senses files
+ok 37 - none of the old identity's assumptions remain in the life/senses files
+  ---
+  duration_ms: 18.875353
+  type: 'test'
+  ...
+# Subtest: the manifest has exactly the doc's 26 lines, in doc order
+ok 38 - the manifest has exactly the doc's 26 lines, in doc order
+  ---
+  duration_ms: 17.63935
+  type: 'test'
+  ...
+# Subtest: everything running and switched on
+ok 39 - everything running and switched on
+  ---
+  duration_ms: 3.144801
+  type: 'test'
+  ...
+# Subtest: lines with no wiring in this house are false whatever else is on
+ok 40 - lines with no wiring in this house are false whatever else is on
+  ---
+  duration_ms: 0.285675
+  type: 'test'
+  ...
+# Subtest: truth table over the four owner switches (eyes, ears, voice, mind)
+ok 41 - truth table over the four owner switches (eyes, ears, voice, mind)
+  ---
+  duration_ms: 13.306634
+  type: 'test'
+  ...
+# Subtest: front cam: not allowed vs failed vs switched off
+ok 42 - front cam: not allowed vs failed vs switched off
+  ---
+  duration_ms: 1.302095
+  type: 'test'
+  ...
+# Subtest: mic: not allowed, paused by the house, listening switched off
+ok 43 - mic: not allowed, paused by the house, listening switched off
+  ---
+  duration_ms: 0.152733
+  type: 'test'
+  ...
+# Subtest: browsing needs the key on the phone and the network
+ok 44 - browsing needs the key on the phone and the network
+  ---
+  duration_ms: 0.210337
+  type: 'test'
+  ...
+# Subtest: files/media follows whether his records can be written
+ok 45 - files/media follows whether his records can be written
+  ---
+  duration_ms: 0.167501
+  type: 'test'
+  ...
+# Subtest: voice: no voice engine at all is text only
+ok 46 - voice: no voice engine at all is text only
+  ---
+  duration_ms: 1.476612
+  type: 'test'
+  ...
+# Subtest: body lines need the rig; visible needs the page on screen
+ok 47 - body lines need the rig; visible needs the page on screen
+  ---
+  duration_ms: 0.479165
+  type: 'test'
+  ...
+# Subtest: house may be passed as a getter; no house means switches count as on
+ok 48 - house may be passed as a getter; no house means switches count as on
+  ---
+  duration_ms: 0.224637
+  type: 'test'
+  ...
+# Subtest: the reasons he reads never use the words he must not see, nor the old spelling
+ok 49 - the reasons he reads never use the words he must not see, nor the old spelling
+  ---
+  duration_ms: 6.663435
+  type: 'test'
+  ...
+# Subtest: FIT CHECK (V4): ticked only with the fit switch on, eyes on and eyes running
+ok 50 - FIT CHECK (V4): ticked only with the fit switch on, eyes on and eyes running
+  ---
+  duration_ms: 0.314729
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 49
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1105.218931
+EXIT=1

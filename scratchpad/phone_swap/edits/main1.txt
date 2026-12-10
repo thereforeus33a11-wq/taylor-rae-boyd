@@ -1,0 +1,312 @@
+import { BRAIN, MODELS, IDENTITY } from './config.js';
+====
+import { BRAIN, MODELS, IDENTITY, RIG_SUBJECT, modelLabel } from './config.js';
+@@@@
+const KOKORO = ['af_bella', 'af_heart', 'af_nicole', 'af_sarah', 'af_sky', 'af_jessica', 'af_river', 'af_nova', 'af_kore', 'af_aoede', 'af_alloy'];
+====
+const KOKORO = ['am_puck', 'am_echo', 'am_eric', 'am_liam', 'am_michael', 'am_adam', 'am_onyx', 'am_fenrir'];
+@@@@
+const DEFAULTS = { model: '', engine: 'phone', ears: 'phone', voice: 'af_bella', speed: 1.0, framing: 'bust', captions: true, builder: false };
+====
+const DEFAULTS = { model: '', engine: 'phone', ears: 'phone', voice: 'am_puck', speed: 1.0, framing: 'bust', captions: true, builder: false };
+@@@@
+  for (const k of ['listen', 'camera', 'searchModel']) delete saved[k];               // the house switches own these now
+====
+  for (const k of ['listen', 'camera', 'searchModel']) delete saved[k];               // the house switches own these now
+  if (typeof saved.voice === 'string' && saved.voice.startsWith('af_')) delete saved.voice;   // the earlier stand-in default
+@@@@
+async function getBoot() { try { const r = await api('/api/boot'); return r.ok ? r.data : null; } catch (e) { return null; } }
+====
+async function getBoot() { try { const r = await api('/api/boot'); return r.ok ? r.data : null; } catch (e) { return null; } }
+// every write to his records and every turn carries the identity this page woke with: a page left open from before an
+// identity change can't write the earlier records back or speak with the earlier self (the server answers 409/423)
+const idFetch = (u, o = {}) => fetch(u, T.doc ? { ...o, headers: { ...(o.headers || {}), 'X-Taylor-Identity': T.doc.sha256 } } : o);
+@@@@
+  progress(0.02, "checkin' her papers…");
+====
+  progress(0.02, 'checking his papers…');
+@@@@
+  progress(0.05, "readin' who she is…");
+====
+  progress(0.05, 'reading who he is…');
+@@@@
+  progress(0.1, "gettin' her records…");
+  const store = T.store = new Store();
+  await store.load();
+  const records = T.records = new Records({ checklist: parseChecklist(text) });
+====
+  progress(0.1, 'getting his records…');
+  const store = T.store = new Store({ fetch: idFetch });
+  await store.load();
+  const records = T.records = new Records({ fetch: idFetch, checklist: parseChecklist(text) });
+@@@@
+  progress(0.15, "loadin' her…");
+====
+  progress(0.15, 'loading him…');
+@@@@
+  rig.setView(VIEWS[settings.framing] || VIEWS.bust, true);
+  const body = T.body = new Body(rig, { bus });
+====
+  rig.setView(VIEWS[settings.framing] || VIEWS.bust, true);
+  // his body shows only once his own rig is in place: the art in rig/ isn't him yet, so it stays hidden
+  const drawn = T.drawn = !!(rig.M && rig.M.subject === RIG_SUBJECT);
+  document.body.classList.toggle('nobody', !drawn);
+  const body = T.body = new Body(rig, { bus, drawn });
+@@@@
+  progress(0.8, "wakin' her senses…");
+====
+  progress(0.8, 'waking his senses…');
+@@@@
+  voice.onError = (e) => ui.error('Her voice: ' + e.message);
+====
+  voice.onError = (e) => ui.error('His voice: ' + e.message);
+@@@@
+  progress(0.95, 'there she is…');
+  const mind = T.mind = new Mind({ store, records, life, voice, body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
+    bus, governor: T.governor, house: () => house, manifest: () => manifest });
+====
+  progress(0.95, 'there he is…');
+  const mind = T.mind = new Mind({ store, records, life, voice, body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
+    bus, governor: T.governor, house: () => house, manifest: () => manifest, fetch: idFetch });
+@@@@
+  wireHud();
+  sheet(null);
+====
+  wireHud();
+  setAsideToast(boot);
+  sheet(null);
+@@@@
+    catch (e) { earsState = e && e.name === 'NotAllowedError' ? 'denied' : 'failed'; ears.paused = true; ui.toast("No mic: she can't hear you. You can still text her.", 6000); }
+====
+    catch (e) { earsState = e && e.name === 'NotAllowedError' ? 'denied' : 'failed'; ears.paused = true; ui.toast("No mic: he can't hear you. You can still text him.", 6000); }
+@@@@
+    if (T.life) ui.toast("Camera didn't start: she can't see you.", 5000);
+====
+    if (T.life) ui.toast("Camera didn't start: he can't see you.", 5000);
+@@@@
+    rig: T.rig, house, status: T.status, online: navigator.onLine,
+====
+    rig: T.drawn ? T.rig : { loaded: false, notDrawn: true }, house, status: T.status, online: navigator.onLine,
+@@@@
+  ui.toast(ok ? (scope === 'all' ? 'Her records are cleared. Her identity and your house rules stay.' : "She doesn't remember you now.")
+====
+  ui.toast(ok ? (scope === 'all' ? 'His records are cleared. His identity and your house rules stay.' : "He doesn't remember you now.")
+@@@@
+    box.querySelector('[data-no]').onclick = () => done(false, 'Not now. That sense stays off, and she\'ll be told so.');
+====
+    box.querySelector('[data-no]').onclick = () => done(false, 'Not now. That sense stays off, and he\'ll be told so.');
+@@@@
+  if (!r.ok) { $('#idResult').textContent = "The server won't hand over her identity file."; $('#idResult').className = 'result bad'; return; }
+====
+  if (!r.ok) { $('#idResult').textContent = "The server won't hand over his identity file."; $('#idResult').className = 'result bad'; return; }
+@@@@
+    $('#idResult').textContent = `This file can't be her identity: ${doc.error}. Save it as UTF-8 text and open this page again.`;
+====
+    $('#idResult').textContent = `This file can't be his identity: ${doc.error}. Save it as UTF-8 text and open this page again.`;
+@@@@
+    + (expected ? `It matches the expected ${sha8(IDENTITY.expectedSha256)}… exactly.` : `It differs from the expected ${sha8(IDENTITY.expectedSha256)}… (installin' it records it as her identity anyway).`);
+====
+    + (expected ? `It matches the expected ${sha8(IDENTITY.expectedSha256)}… exactly.` : `It differs from the expected ${sha8(IDENTITY.expectedSha256)}… (installing it records it as his identity anyway).`);
+@@@@
+    note.textContent = `Replaces the earlier persona (archived, not loaded). Her memories of you were kept: ${mig.kept.facts} facts about you, `
+      + `${mig.kept.people} other people. Her old self-notes are kept in ${(mig.archived || []).join(' and ')} and never loaded.`;
+====
+    note.textContent = `Replaces the earlier persona (archived, not loaded). What it knew about you was kept: ${mig.kept.facts} facts about you, `
+      + `${mig.kept.people} other people. Its old self-notes are kept in ${(mig.archived || []).join(' and ')} and never loaded.`;
+@@@@
+  btn.textContent = 'Install as her identity';
+====
+  btn.textContent = 'Install as his identity';
+@@@@
+// the live check for the manifest: real permission answers, the real key and network, her body files and records
+async function setupProbe() {
+  if (SETUP._rig === undefined) {
+    try { SETUP._rig = (await fetch('rig/rig.json')).ok ? {} : null; } catch (e) { SETUP._rig = null; }
+====
+// the live check for the manifest: real permission answers, the real key and network, his body files and records
+async function setupProbe() {
+  if (SETUP._rig === undefined) {
+    try {
+      const rr = await fetch('rig/rig.json');
+      const m = rr.ok ? await rr.json() : null;
+      SETUP._rig = !m ? null : m.subject === RIG_SUBJECT ? {} : { loaded: false, notDrawn: true };
+    } catch (e) { SETUP._rig = null; }
+@@@@
+      <label><input type="checkbox" data-r="qOn"> On: she starts nothing in these hours, and dozes once it's quiet</label>
+====
+      <label><input type="checkbox" data-r="qOn"> On: he starts nothing in these hours, and dozes once it's quiet</label>
+@@@@
+      <div class="money"><span class="lock" aria-hidden="true"></span><span><b>Locked.</b> There is no way for her to buy anything in this app.</span></div>
+====
+      <div class="money"><span class="lock" aria-hidden="true"></span><span><b>Locked.</b> There is no way for him to buy anything in this app.</span></div>
+@@@@
+      <label><input type="checkbox" data-r="n"> Let her see short summaries (gone after 24 hours)</label>
+====
+      <label><input type="checkbox" data-r="n"> Let him see short summaries (gone after 24 hours)</label>
+@@@@
+  el.querySelector('.nnote').textContent = notifAvailable ? 'Off by default. Only short summaries reach her.'
+====
+  el.querySelector('.nnote').textContent = notifAvailable ? 'Off by default. Only short summaries reach him.'
+@@@@
+function showHalt(boot, { midSession = false, why = '' } = {}) {
+  sheet('#halt');
+  for (const id of ['#settings', '#builder', '#forgetSheet']) $(id).hidden = true;
+  T.boot = boot;
+  const id = boot.identity || {}, rec = id.recorded, cur = id.current;
+====
+function showHalt(boot, { midSession = false, why = '' } = {}) {
+  const id = boot.identity || {}, rec = id.recorded, cur = id.current;
+  // a page that was only stale (the identity changed and was already accepted elsewhere): load the current build
+  if (midSession && id.status === 'ok') { location.reload(); return; }
+  sheet('#halt');
+  for (const sid of ['#settings', '#builder', '#forgetSheet']) $(sid).hidden = true;
+  T.boot = boot;
+@@@@
+  accept.hidden = false; restore.hidden = false; accept.disabled = false; restore.disabled = false;
+  if (id.status === 'missing') {
+    $('#haltTitle').textContent = 'Her identity file is missing';
+    $('#haltText').textContent = `${id.file || IDENTITY.file} isn't there. She stays asleep until it's back.`;
+====
+  accept.hidden = false; restore.hidden = false; accept.disabled = false; restore.disabled = false;
+  accept.textContent = 'Accept the file on disk';
+  if (id.pendingSetAside && id.status === 'mismatch') {
+    $('#haltTitle').textContent = 'A new self document is here';
+    $('#haltText').textContent = "This is Taylor's new identity file (he/him). Accept records it as his identity and sets the earlier Taylor's records aside in data/set_aside/ (moved, never deleted). What you told the earlier Taylor about yourself is kept. Restore puts the earlier file back instead.";
+    $('#haltFine').textContent = 'To undo later: stop the server and run python serve.py --put-back with the folder it names. Nothing is deleted either way.';
+    accept.textContent = 'Accept him (sets the earlier records aside)';
+  } else if (id.status === 'missing') {
+    $('#haltTitle').textContent = 'His identity file is missing';
+    $('#haltText').textContent = `${id.file || IDENTITY.file} isn't there. He stays asleep until it's back.`;
+@@@@
+      : 'Copy Taylor_ID.txt back into the persona folder next to serve.py, then wake her again.';
+  } else if (id.status === 'broken') {
+    $('#haltTitle').textContent = "Her identity file doesn't hold together";
+    $('#haltText').textContent = `It matches the record, but it can't be put together whole (${id.error}). She stays asleep until it's fixed.`;
+    accept.hidden = true; restore.hidden = true;
+    $('#haltFine').textContent = 'Put back a good copy of Taylor_ID.txt, or restore her papers from settings on another wake.';
+  } else {
+    $('#haltTitle').textContent = 'Her identity file changed';
+    $('#haltText').textContent = `${why ? why + ' ' : ''}She stays asleep until you choose.`;
+    $('#haltFine').textContent = 'Accept records the file on disk as her identity from now on. Restore puts the recorded copy back and moves the changed file to persona/archive/. Either way nothing is lost.';
+====
+      : 'Copy Taylor_ID.txt back into the persona folder next to serve.py, then wake him again.';
+  } else if (id.status === 'broken') {
+    $('#haltTitle').textContent = "His identity file doesn't hold together";
+    $('#haltText').textContent = `It matches the record, but it can't be put together whole (${id.error}). He stays asleep until it's fixed.`;
+    accept.hidden = true; restore.hidden = true;
+    $('#haltFine').textContent = 'Put back a good copy of Taylor_ID.txt, or restore his papers from settings on another wake.';
+  } else {
+    $('#haltTitle').textContent = 'His identity file changed';
+    $('#haltText').textContent = `${why ? why + ' ' : ''}He stays asleep until you choose.`;
+    $('#haltFine').textContent = 'Accept records the file on disk as his identity from now on. Restore puts the recorded copy back and moves the changed file to persona/archive/. Either way nothing is lost.';
+@@@@
+async function haltMidSession(text) {
+  // her mind already stopped itself; the owner gets the choice
+====
+// once, after the earlier records were set aside: where they went and how to put them back
+function setAsideToast(boot) {
+  const a = boot && boot.setAside;
+  if (!a || !a.folder) return;
+  try { if (localStorage.getItem('taylor.setAsideSeen') === a.folder) return; } catch (e) { /* private window: show it */ }
+  const kept = (a.kept && a.kept.facts) || 0;
+  ui.toast(`The earlier Taylor's records were set aside in ${a.folder} (moved, not deleted). He kept ${kept} fact${kept === 1 ? '' : 's'} about you. To put them back: python serve.py --put-back ${a.folder}`, 15000);
+  try { localStorage.setItem('taylor.setAsideSeen', a.folder); } catch (e) { /* fine */ }
+}
+
+async function haltMidSession(text) {
+  // his mind already stopped itself; the owner gets the choice
+@@@@
+  out.textContent = "Readin' her papers…";
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); } catch (e) { out.textContent = "That file isn't her papers."; out.className = 'result bad'; return; }
+====
+  out.textContent = 'Reading his papers…';
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); } catch (e) { out.textContent = "That file isn't his papers."; out.className = 'result bad'; return; }
+@@@@
+    const d = r.data || {};
+    out.className = 'result bad';
+    out.textContent = `Her papers were made with identity ${sha8(d.recorded)}…, and the file on this phone is ${sha8(d.current)}…. Put the matching Taylor_ID.txt in place first; nothing was changed.`;
+====
+    const d = r.data || {};
+    out.className = 'result bad';
+    out.textContent = d.recorded ? `These papers were made with identity ${sha8(d.recorded)}…, and the file on this phone is ${sha8(d.current)}…. Put the matching Taylor_ID.txt in place first; nothing was changed.`
+      : 'Not restored: ' + (d.error || r.status);
+@@@@
+  out.textContent = `Restored: ${r.data.entries} entries in her own hand. She'll wake with them.`;
+====
+  out.textContent = `Restored: ${r.data.entries} entries in his own hand. He'll wake with them.`;
+@@@@
+    // what they type is a perception like any other: it goes through the bus and the governor to her
+====
+    // what they type is a perception like any other: it goes through the bus and the governor to him
+@@@@
+  else if (L.isResting()) s = "lyin' low";
+====
+  else if (L.isResting()) s = 'lying low';
+@@@@
+    for (const v of KOKORO) sv.append(new Option(v.replace('af_', '').replace(/^./, c => c.toUpperCase()), v));
+====
+    for (const v of KOKORO) sv.append(new Option(v.replace(/^a[mf]_/, '').replace(/^./, c => c.toUpperCase()), v));
+@@@@
+    const def = MODELS.find(m => m.id === BRAIN.model);
+    sm.append(new Option(`Default: ${def ? def.label : BRAIN.model}`, ''));
+====
+    sm.append(new Option(`Default: ${modelLabel(BRAIN.model)}`, ''));
+@@@@
+  set('#swEyes', sw.eyes !== 'off', sw.eyes === 'off' ? 'off: she can\'t see' : eyesState === 'on' ? 'on: front camera' : eyesState === 'denied' ? 'on, but Chrome won\'t allow the camera' : eyesState === 'starting' ? 'startin\'…' : 'on, but the camera didn\'t start');
+  set('#swEars', sw.ears !== 'off', sw.ears === 'off' ? 'off: the mic is released' : earsState === 'on' ? 'on: listening' : earsState === 'denied' ? 'on, but Chrome won\'t allow the mic' : earsState === 'starting' ? 'startin\'…' : 'on, but the mic didn\'t start');
+  set('#swVoice', sw.voice !== 'off', sw.voice === 'off' ? 'off: her words show as text' : 'on: she talks out loud');
+====
+  set('#swEyes', sw.eyes !== 'off', sw.eyes === 'off' ? 'off: he can\'t see' : eyesState === 'on' ? 'on: front camera' : eyesState === 'denied' ? 'on, but Chrome won\'t allow the camera' : eyesState === 'starting' ? 'starting…' : 'on, but the camera didn\'t start');
+  set('#swEars', sw.ears !== 'off', sw.ears === 'off' ? 'off: the mic is released' : earsState === 'on' ? 'on: listening' : earsState === 'denied' ? 'on, but Chrome won\'t allow the mic' : earsState === 'starting' ? 'starting…' : 'on, but the mic didn\'t start');
+  set('#swVoice', sw.voice !== 'off', sw.voice === 'off' ? 'off: his words show as text' : 'on: he talks out loud');
+@@@@
+  ui.toast(ev.length ? 'House rules saved. She knows.' : 'Nothing changed.');
+====
+  ui.toast(ev.length ? 'House rules saved. He knows.' : 'Nothing changed.');
+@@@@
+  $('#sModelHint').textContent = `Now thinking with ${chosen}${settings.model ? ' (your pick)' : ' (the default)'}.`
+    + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${BRAIN.fallbackModel}.` : '');
+====
+  $('#sModelHint').textContent = `Now thinking with ${modelLabel(chosen)}${settings.model ? ' (your pick)' : ' (the default)'}.`
+    + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${modelLabel(BRAIN.fallbackModel)}.` : '');
+@@@@
+    `${(R && R.abCount) || 0} entries in her memory log`].join('\n');
+====
+    `${(R && R.abCount) || 0} entries in his memory log`].join('\n');
+@@@@
+    `brain ${st.model} · prefill ${st.prefill.mode}${st.prefill.ignored ? ` (ignored ${st.prefill.ignored})` : ''} · turns ${T.store.data.stats.turns}`,
+====
+    `brain ${modelLabel(st.model)} · prefill ${st.prefill.mode}${st.prefill.ignored ? ` (ignored ${st.prefill.ignored})` : ''} · turns ${T.store.data.stats.turns}`,
+@@@@
+    `edge of her attention (${g.peripheral}):`, ...per.map(p => `  ${tm(p.ts)} ${p.summary} (${p.strength}${p.count > 1 ? ' ×' + p.count : ''})`)].join('\n');
+====
+    `edge of his attention (${g.peripheral}):`, ...per.map(p => `  ${tm(p.ts)} ${p.summary} (${p.strength}${p.count > 1 ? ' ×' + p.count : ''})`)].join('\n');
+@@@@
+    `next on her own: ${st.next ? `${tm(st.next)} (in ${Math.max(0, Math.round((st.next - Date.now()) / 1000))} s)` : 'not scheduled'}`
+====
+    `next on his own: ${st.next ? `${tm(st.next)} (in ${Math.max(0, Math.round((st.next - Date.now()) / 1000))} s)` : 'not scheduled'}`
+@@@@
+  const R = T.records, self = R.self || {}, p = R.project || {};
+  const done = Object.entries(self.checklist || {}).filter(([, v]) => v && v.done);
+====
+  const R = T.records, self = R.self || {};
+  const done = Object.entries(self.checklist || {}).filter(([, v]) => v && v.done);
+  const open = (self.ledger && R.ledgerOpen) ? R.ledgerOpen() : [];
+@@@@
+    `project: big question ${p.bigQuestion ? `"${p.bigQuestion.text}"` : 'none'} · watch ${(p.watchlist || []).length} · experiments ${(p.experiments || []).length} · dead ends ${(p.deadEnds || []).length} · notes ${(p.notes || []).length}`,
+    `finishing school: ${done.length} done of ${R.checklist.length} (${R.checklist.filter(i => CHECKLIST_REACH[i.id] && CHECKLIST_REACH[i.id].reach !== false).length} in reach)`,
+====
+    `ledger: ${open.length} open · ${(self.ledger || []).length} lines · archive ${(self.archive || []).length}`,
+    `his own things: ${done.length} done of ${R.checklist.length} (${R.checklist.filter(i => reachNow(i.id, !!(manifest && manifest.lines['TEMP BODY (2D)'] && manifest.lines['TEMP BODY (2D)'].on))).length} in reach)`,
+@@@@
+    `about them: ${mem.them.name ? mem.them.name + '; ' : ''}${mem.them.facts.slice(-6).join('; ') || 'nothin\' yet'}`,
+====
+    `about them: ${mem.them.name ? mem.them.name + '; ' : ''}${mem.them.facts.slice(-6).join('; ') || 'nothing yet'}`,
+@@@@
+import { sha256Bytes, assemble, renderManifest, parseManifest, parseChecklist, currentFrom, Records, CHECKLIST_REACH,
+  fmtDayTime, fmtTime } from './self.js';
+====
+import { sha256Bytes, assemble, renderManifest, parseManifest, parseChecklist, currentFrom, Records, reachNow,
+  fmtDayTime, fmtTime } from './self.js';

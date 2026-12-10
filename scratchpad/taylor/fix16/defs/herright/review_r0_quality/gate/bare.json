@@ -1,0 +1,393 @@
+{
+ "result": "PASS",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/herright/bare_v14.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/bare_v16defs.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 16,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 509,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": true,
+   "value": {
+    "new": 0.907,
+    "v14_matched": 1.304,
+    "bins": [
+     {
+      "bin": "0.0-1.4",
+      "n_new": 293,
+      "new_median": 0.819,
+      "ref": 1.174,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.4-1.9",
+      "n_new": 163,
+      "new_median": 1.253,
+      "ref": 1.499,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 52,
+      "new_median": 1.132,
+      "ref": 1.417,
+      "ref_src": "base"
+     },
+     {
+      "bin": "2.6-99.0",
+      "n_new": 1,
+      "new_median": 2.446,
+      "ref": 1.601,
+      "ref_src": "base"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": true,
+   "value": {
+    "new": 1.462,
+    "v14": 1.597
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": true,
+   "value": {
+    "new": 0.907,
+    "v14": 1.486,
+    "new_fwhm": 1.33,
+    "v14_fwhm": 2.08
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 1.33,
+    "cov": 0.51,
+    "v14_fwhm": 2.08,
+    "v14_cov": 1.31
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.21,
+    "strokes": [
+     {
+      "bbox": [
+       710,
+       1296,
+       713,
+       1296
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       695,
+       1297,
+       707,
+       1297
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       801,
+       1544,
+       801,
+       1547
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       764,
+       1634,
+       764,
+       1643
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       763,
+       1651,
+       763,
+       1658
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       762,
+       1661,
+       762,
+       1665
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       761,
+       1667,
+       761,
+       1670
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     },
+     {
+      "bbox": [
+       759,
+       1672,
+       760,
+       1678
+      ],
+      "rgb": [
+       18,
+       5,
+       3
+      ],
+      "nearest": "v14 dark ink (herright_bare)",
+      "dE": 0.21
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     77,
+     46,
+     39
+    ],
+    "v14": [
+     18,
+     4,
+     3
+    ],
+    "dE": 24.2
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/review_r0_quality/gate/bare_sheet_01.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/review_r0_quality/gate/bare_sheet_02.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/review_r0_quality/gate/bare_sheet_03.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/review_r0_quality/gate/bare_sheet_04.png"
+ ],
+ "regions": [
+  [
+   889,
+   678,
+   999,
+   854
+  ],
+  [
+   857,
+   976,
+   959,
+   1196
+  ],
+  [
+   857,
+   1196,
+   959,
+   1218
+  ],
+  [
+   637,
+   1013,
+   733,
+   1232
+  ],
+  [
+   681,
+   1253,
+   759,
+   1473
+  ],
+  [
+   681,
+   1473,
+   759,
+   1534
+  ],
+  [
+   780,
+   1258,
+   810,
+   1291
+  ],
+  [
+   788,
+   1360,
+   848,
+   1580
+  ],
+  [
+   788,
+   1580,
+   848,
+   1618
+  ],
+  [
+   716,
+   1609,
+   778,
+   1721
+  ],
+  [
+   820,
+   1681,
+   857,
+   1762
+  ],
+  [
+   757,
+   1788,
+   790,
+   1998
+  ],
+  [
+   690,
+   1956,
+   745,
+   2004
+  ],
+  [
+   712,
+   2181,
+   754,
+   2298
+  ]
+ ]
+}

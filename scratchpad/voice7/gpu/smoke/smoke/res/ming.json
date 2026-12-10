@@ -1,0 +1,59 @@
+{
+ "name": "ming",
+ "tests": {
+  "tts_clone": {
+   "ok": true,
+   "load_s": 1.36,
+   "gen_s": 10.54,
+   "audio_s": 5.5,
+   "rtf": 1.916,
+   "sr": 44100,
+   "peak_alloc_gb": 2.84,
+   "nvsmi_mb": 12530,
+   "out": "/workspace/taylor/voice7/smoke/out/ming_tts_clone.wav",
+   "call": "MingTTS(model_path, text_normalization=TN).synthesize(task='TTS', language_id='English', text=line, prompt_wav_path=CUT_4_6s, prompt_text=CUT_TEXT, use_spk_emb=True, output_path=out)  # prompt <= ~5-8 s"
+  },
+  "tts_tags": {
+   "ok": true,
+   "load_s": 1.36,
+   "gen_s": 6.19,
+   "audio_s": 6.8,
+   "rtf": 0.91,
+   "sr": 44100,
+   "peak_alloc_gb": 2.84,
+   "nvsmi_mb": 12530,
+   "out": "/workspace/taylor/voice7/smoke/out/ming_tts_tags.wav",
+   "call": "same as tts_clone with inline [Laughter] / [Sigh] / [Dissatisfaction-hnn] tags in text"
+  },
+  "emotion_angry": {
+   "ok": true,
+   "load_s": 1.36,
+   "gen_s": 4.44,
+   "audio_s": 4.9,
+   "rtf": 0.906,
+   "sr": 44100,
+   "peak_alloc_gb": 2.84,
+   "nvsmi_mb": 12576,
+   "out": "/workspace/taylor/voice7/smoke/out/ming_emotion_angry.wav",
+   "call": "EMOTION with 愤怒 (angry)"
+  },
+  "emotion_happy": {
+   "ok": true,
+   "load_s": 1.36,
+   "gen_s": 4.58,
+   "audio_s": 5.3,
+   "rtf": 0.864,
+   "sr": 44100,
+   "peak_alloc_gb": 2.84,
+   "nvsmi_mb": 12624,
+   "out": "/workspace/taylor/voice7/smoke/out/ming_emotion_happy.wav",
+   "call": "m.synthesize(task='EMOTION', text=line, controls={'emotion': '高兴'}, prompt_wav_path=REF, use_spk_emb=True, output_path=out)  # 高兴 happy, 愤怒 angry, 中性 neutral"
+  }
+ },
+ "notes": [
+  "text_normalization=True (pynini present)",
+  "synthesize signature: (task, text, language_id=None, instruction=None, controls=None, instruction_schema=None, prompt_wav_path=None, prompt_text=None, spk_emb_path=None, use_spk_emb=False, use_zero_spk_emb=False, cfg=2.0, sigma=0.25, temperature=0.0, max_length=24, max_decode_steps=1000, trim_silence=True, raw_text=False, output_path=None)",
+  "attrs with spk/speaker/emb: _speaker_embeddings, spkemb_extractor",
+  "TTS prompt = first 4.6 s of our clip (44.1 kHz) + its words; a 10.75 s prompt returned 0.3 s of audio"
+ ]
+}

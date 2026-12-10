@@ -1,0 +1,10 @@
+import fs from 'fs';
+const S = process.argv[2];
+const A = await import(S + '/app/js/appearance.js');
+const rig = JSON.parse(fs.readFileSync(S + '/app/rig/rig.json', 'utf8'));
+const art = rig.layers;
+const out = {};
+const single = [['choker_plain',null],['boots_combat','R'],['boots_combat','L'],['gloves_fingerless','R'],['gloves_fingerless','L'],['nails_black','R'],['nails_black','L'],['p_helix_L',null],['p_midhoop_L',null],['p_lobe_L',null],['p_rim_R',null],['p_lobe_R',null],['p_navel_skull',null],['p_septum',null],['p_brow',null],['p_vamp_R',null],['p_vamp_L',null]];
+for (const [id, side] of single) out[id + (side ? ':' + side : '')] = A.drawState(A.withChange(A.initial(), { op: 'off', id, side }), art);
+for (const side of ['R','L']) out['sock:' + side] = A.drawState(A.withChange(A.withChange(A.initial(), { op: 'off', id: 'boots_combat', side }), { op: 'off', id: 'socks_black', side }), art);
+console.log(JSON.stringify(out));

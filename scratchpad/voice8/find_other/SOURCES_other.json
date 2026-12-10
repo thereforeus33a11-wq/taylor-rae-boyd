@@ -1,0 +1,3180 @@
+{
+ "finder": "voice8 find_other: other licensed corpora (expressive or conversational)",
+ "retrieved": "2026-12-08",
+ "meter": "voice8/meter/youth_meter.py 1.0 (in-memory wrapper tools/memmeter.py)",
+ "judge": {
+  "model": "gemini-3-5-flash (Venice)",
+  "clips": 12,
+  "usd_estimate": 0.1395,
+  "price_basis": "input 1.55 USD/M, output 9.45 USD/M (voice7/find_datasets/meta/venice_models.json)"
+ },
+ "candidates": [
+  {
+   "id": "ami_FEE030",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE030",
+   "age_at_collection": "23.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2008a",
+    "ES2008b",
+    "ES2008c",
+    "ES2008d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 19.82,
+    "dnn_p_child": 0.0098,
+    "p_female": 0.9845,
+    "f0_median": 221.9111,
+    "f0_p20": 205.0741,
+    "hnr_db_central": 21.5395,
+    "h1h2_db_central": 6.5831,
+    "snr_db": 47.4,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 95.5,
+    "error": null
+   },
+   "meter_input": "14 cleanest non-overlapped segments, 92 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=23.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE030\" sex=\"F\" age_at_collection=\"23.0\" native_language=\"English\" meeting=\"ES2008\">\n      <english_language nite:id=\"participants.53\" region=\"USA\">\n         <influence nite:id=\"participants.54\" name=\"Spanish\"/>\n         <influence nite:id=\"participants.55\" name=\"Italian\"/>\n      </english_language>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 34.6,
+    "non_overlapped_1.2_15s_segments": 15.1,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00011-of-00042.parquet",
+     "row_group": 18,
+     "lfs_sha256": "22842bd56592f0b0cdb23bc952467833edba8aa3e0a0e93bee040c5496789c85",
+     "size": 278663562
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00011-of-00042.parquet",
+     "row_group": 21,
+     "lfs_sha256": "22842bd56592f0b0cdb23bc952467833edba8aa3e0a0e93bee040c5496789c85",
+     "size": 278663562
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00011-of-00042.parquet",
+     "row_group": 23,
+     "lfs_sha256": "22842bd56592f0b0cdb23bc952467833edba8aa3e0a0e93bee040c5496789c85",
+     "size": 278663562
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE030.wav",
+   "sample_sha256": "144b64fba30b5bca27ea3f71c62ce7d97650350b75f973452625053391eb411b",
+   "sample_duration_s": 24.8,
+   "sample_cut": "3 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2008c_H01_FEE030_0016592_0017318",
+     "file": "ihm/train-00011-of-00042.parquet",
+     "row_group": 21,
+     "meeting": "ES2008c",
+     "begin": 165.92,
+     "end": 173.18,
+     "text": "UM I'M VERY EXCITED BY THIS ONE ACTUALLY GUYS I UH HAD A LOT OF FUN DOING IT",
+     "sha256_segment_bytes": "671ffa78d76fe09705990375fec3d03f9202232b222a208752c51334797b480d",
+     "snr_db": 42.9,
+     "f0_range_st": 20.28
+    },
+    {
+     "audio_id": "AMI_ES2008c_H01_FEE030_0017517_0018367",
+     "file": "ihm/train-00011-of-00042.parquet",
+     "row_group": 23,
+     "meeting": "ES2008c",
+     "begin": 175.17,
+     "end": 183.67,
+     "text": "THIS IS WHERE YOU LOOK AT WHAT DOES IT TAKE TO MAKE A REMOTE CONTROL AND WHAT SHOULD WE MAKE OUR SPECIFIC REMOTE CONTROL OUT OF",
+     "sha256_segment_bytes": "d0c9813aee0280600f86113162316818f9ef94d950bfe9c7ce514d5284b83a67",
+     "snr_db": 35.6,
+     "f0_range_st": 15.21
+    },
+    {
+     "audio_id": "AMI_ES2008c_H01_FEE030_0195893_0196727",
+     "file": "ihm/train-00011-of-00042.parquet",
+     "row_group": 18,
+     "meeting": "ES2008c",
+     "begin": 1958.93,
+     "end": 1967.27,
+     "text": "I SAY PUSHBUTTONS AT LEAST UNLESS WE GET ANY INFORMATION BUT I HAVE NO IDEA HOW MUCH MORE EXPENSIVE A SCROLL WHEEL IS THAN THAN A PUSHBUTTON",
+     "sha256_segment_bytes": "ea6229d57adf325e3dce2c1a11a38c63d9739e2a98a67e38be2dffda60df0900",
+     "snr_db": 37.3,
+     "f0_range_st": 15.79
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -41.9,
+    "gain_db": 23.9,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 9.67,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 24.7,
+    "dnn_p_child": 0.0038,
+    "p_female": 0.9905,
+    "f0_median": 218.7819,
+    "f0_p20": 129.1648,
+    "hnr_db_central": 19.5781,
+    "h1h2_db_central": 9.2614,
+    "snr_db": 42.2,
+    "reason": "young cues: clear tone (HNR) 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 24.8,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 217.8,
+    "f0_p10_hz": 114.6,
+    "f0_range_st_p10_p90": 16.6,
+    "f0_sd_st": 6.25,
+    "voiced_s": 11.6,
+    "intensity_peaks_per_s": 9.31,
+    "duration_s": 24.8,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 5,
+    "natural_talking": 8,
+    "expressiveness": 5,
+    "recording_quality": 7,
+    "voice_description": "A soft, youthful, and slightly breathy voice with a gentle, warm timbre and a relatively high pitch.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1167,
+     "completion_tokens": 1025,
+     "total_tokens": 2192,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 827,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE036",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE036",
+   "age_at_collection": "23.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2009a",
+    "ES2009b",
+    "ES2009c",
+    "ES2009d"
+   ],
+   "meter": {
+    "youth_score": 9.07,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 24.12,
+    "dnn_p_child": 0.0415,
+    "p_female": 0.934,
+    "f0_median": 184.4406,
+    "f0_p20": 165.1987,
+    "hnr_db_central": 18.8558,
+    "h1h2_db_central": 0.738,
+    "snr_db": 47.8,
+    "reason": "young cues: clear tone (HNR) 10.0, age-model estimate 9.9",
+    "duration_s": 95.15,
+    "error": null
+   },
+   "meter_input": "12 cleanest non-overlapped segments, 92 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=23.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE036\" sex=\"F\" age_at_collection=\"23.0\" native_language=\"English\" meeting=\"ES2009\">\n      <english_language nite:id=\"participants.65\" region=\"USA\"/>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 24.6,
+    "non_overlapped_1.2_15s_segments": 5.8,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00012-of-00042.parquet",
+     "row_group": 17,
+     "lfs_sha256": "e1c93e47245f74445d1ea580b2317557e8afc65e8cc4792b2d36e56836e2d1f0",
+     "size": 279223002
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00012-of-00042.parquet",
+     "row_group": 20,
+     "lfs_sha256": "e1c93e47245f74445d1ea580b2317557e8afc65e8cc4792b2d36e56836e2d1f0",
+     "size": 279223002
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00012-of-00042.parquet",
+     "row_group": 21,
+     "lfs_sha256": "e1c93e47245f74445d1ea580b2317557e8afc65e8cc4792b2d36e56836e2d1f0",
+     "size": 279223002
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 2,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE036.wav",
+   "sample_sha256": "942b66d4b27d9351e879d1e1d1dcbfacf850134108aadcc041fb5dfc5f2e1008",
+   "sample_duration_s": 28.1,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2009b_H03_FEE036_0086396_0087329",
+     "file": "ihm/train-00012-of-00042.parquet",
+     "row_group": 17,
+     "meeting": "ES2009b",
+     "begin": 863.96,
+     "end": 873.29,
+     "text": "THINGS THAT YOU'RE NOT GONNA USE EVERY DAY AND THAT A LOT OF PEOPLE AREN'T GONNA USE BUT IT IS AN OPTION THERE FOR THIS HI TECH MARKET THAT SORT OF RE IS THE SLEEK THING WE'RE GOING FOR",
+     "sha256_segment_bytes": "e19d1f117f152b35f10b469336291d70ba1a046bb850e75e48ff1d8e277555d3",
+     "snr_db": 40.3,
+     "f0_range_st": 4.16
+    },
+    {
+     "audio_id": "AMI_ES2009c_H03_FEE036_0115226_0115941",
+     "file": "ihm/train-00012-of-00042.parquet",
+     "row_group": 20,
+     "meeting": "ES2009c",
+     "begin": 1152.26,
+     "end": 1159.41,
+     "text": "BUT DEFINITELY WE KNOW THE MARKET IS THERE FOR VOICE RECOGNITION SO TO SAY WE HAVE THE TECHNOLOGY AND WE'RE NOT GONNA USE IT EVEN THOUGH WE KNOW IT'LL SELL",
+     "sha256_segment_bytes": "4d4289de762de1c12c135e621caf9c3301bc779f9b04be26b1210ea51f605a53",
+     "snr_db": 36.4,
+     "f0_range_st": 6.61
+    },
+    {
+     "audio_id": "AMI_ES2009c_H03_FEE036_0120559_0121066",
+     "file": "ihm/train-00012-of-00042.parquet",
+     "row_group": 21,
+     "meeting": "ES2009c",
+     "begin": 1205.59,
+     "end": 1210.66,
+     "text": "WELL WE ALREADY HAVE RESEARCH BACKING VOICE RECOGNITION AS YOU KNOW",
+     "sha256_segment_bytes": "607856f464bd1de77fb8bf818a855aa0403c49af876921ebd406ceddacb243ae",
+     "snr_db": 48.6,
+     "f0_range_st": 9.47
+    },
+    {
+     "audio_id": "AMI_ES2009d_H03_FEE036_0159162_0159712",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 2,
+     "meeting": "ES2009d",
+     "begin": 1591.62,
+     "end": 1597.12,
+     "text": "OKAY WELL NOT ENTIRELY BUT STILL I DOODLED LESS THAN I USUALLY DO",
+     "sha256_segment_bytes": "607caf98ad10ad27a1a3b88292753b8361d9f7b18b95a2326a32b5c0a554867b",
+     "snr_db": 53.9,
+     "f0_range_st": 9.65
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -38.0,
+    "gain_db": 21.9,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 8.15,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 22.22,
+    "dnn_p_child": 0.0446,
+    "p_female": 0.9297,
+    "f0_median": 167.0992,
+    "f0_p20": 150.9307,
+    "hnr_db_central": 17.1282,
+    "h1h2_db_central": -0.3504,
+    "snr_db": 47.9,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 6.2",
+    "duration_s": 28.1,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 165.9,
+    "f0_p10_hz": 136.9,
+    "f0_range_st_p10_p90": 7.95,
+    "f0_sd_st": 3.63,
+    "voiced_s": 14.6,
+    "intensity_peaks_per_s": 7.4,
+    "duration_s": 28.1,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 30,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 7,
+    "natural_talking": 9,
+    "expressiveness": 7,
+    "recording_quality": 8,
+    "voice_description": "A warm, mid-pitched female voice with a bright, friendly tone and a hint of breathiness.",
+    "girlish": "no",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1250,
+     "completion_tokens": 906,
+     "total_tokens": 2156,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 777,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE043",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE043",
+   "age_at_collection": "21.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2011a",
+    "ES2011b",
+    "ES2011c",
+    "ES2011d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 19.78,
+    "dnn_p_child": 0.0193,
+    "p_female": 0.967,
+    "f0_median": 183.6685,
+    "f0_p20": 169.3542,
+    "hnr_db_central": 21.2135,
+    "h1h2_db_central": 5.1386,
+    "snr_db": 53.2,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 95.52,
+    "error": null
+   },
+   "meter_input": "16 cleanest non-overlapped segments, 92 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=21.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE043\" sex=\"F\" age_at_collection=\"21.0\" native_language=\"English\" meeting=\"ES2011\">\n      <english_language nite:id=\"participants.73\" region=\"USA\"/>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 25.3,
+    "non_overlapped_1.2_15s_segments": 7.1,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00000-of-00005.parquet",
+     "row_group": 4,
+     "lfs_sha256": "30a90f2fc82658c2f749864236813d1ca106060fc3870676a7e9afb423d45f47",
+     "size": 339196635
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00000-of-00005.parquet",
+     "row_group": 6,
+     "lfs_sha256": "30a90f2fc82658c2f749864236813d1ca106060fc3870676a7e9afb423d45f47",
+     "size": 339196635
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00002-of-00005.parquet",
+     "row_group": 9,
+     "lfs_sha256": "95f38f49576d75388de4f57033852e64601ad3eefca4210406619edb93882821",
+     "size": 235500520
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE043.wav",
+   "sample_sha256": "f95fc9fb351736bae9b3ee7a3a777c6fb65354f64034f2cd1d92e22bb2b66a82",
+   "sample_duration_s": 25.41,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2011b_H02_FEE043_0121589_0121991",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 9,
+     "meeting": "ES2011b",
+     "begin": 1215.89,
+     "end": 1219.91,
+     "text": "IT'S IT'S FUNNY LIKE YOU F LIKE I JUST I DON'T HAVE AN IPOD BUT LIKE I YOU KNOW",
+     "sha256_segment_bytes": "95309a3bf194961afed4172786101eacf0c7b089765dbfee31101b022c9b3708",
+     "snr_db": 43.6,
+     "f0_range_st": 6.33
+    },
+    {
+     "audio_id": "AMI_ES2011b_H02_FEE043_0132231_0132936",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 9,
+     "meeting": "ES2011b",
+     "begin": 1322.31,
+     "end": 1329.36,
+     "text": "LIKE Y SO YOU'RE EITHER IN THAT MODE OR YOU'RE IN THE MODE WHERE LIKE IT JUST HAS LIKE THE FOUR LIKE YOU KNOW THIS IS CHANNEL THAT WAY",
+     "sha256_segment_bytes": "92382fb94a45ef633e669914157bf512178b4e1bf351e0647926c8b6ace34a73",
+     "snr_db": 49.1,
+     "f0_range_st": 5.26
+    },
+    {
+     "audio_id": "AMI_ES2011c_H02_FEE043_0078914_0079709",
+     "file": "ihm/validation-00000-of-00005.parquet",
+     "row_group": 4,
+     "meeting": "ES2011c",
+     "begin": 789.14,
+     "end": 797.09,
+     "text": "BUT I DUNNO AND THEN SO IT JUST IM REALLY ALL YOU NEED IS LIKE THIS LITTLE WHEEL THEN AND YOU CAN CONTROL EVERYTHING",
+     "sha256_segment_bytes": "e8731f0ca5eb380ab00b0df77180b60735d943a9b333a0281918a4861ba17a2f",
+     "snr_db": 45.3,
+     "f0_range_st": 4.73
+    },
+    {
+     "audio_id": "AMI_ES2011c_H02_FEE043_0132294_0132828",
+     "file": "ihm/validation-00000-of-00005.parquet",
+     "row_group": 6,
+     "meeting": "ES2011c",
+     "begin": 1322.94,
+     "end": 1328.28,
+     "text": "I MEAN I THINK UH AND I THINK THE HANDHE I THINK THE HANDHELD PART IS DEFINITELY",
+     "sha256_segment_bytes": "5965a98b31821fe80df3c3746e5375cd2c2f926194583b3e4f5c4173dfa324c7",
+     "snr_db": 54.5,
+     "f0_range_st": 5.96
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -35.5,
+    "gain_db": 18.1,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 9.88,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 20.31,
+    "dnn_p_child": 0.0161,
+    "p_female": 0.9599,
+    "f0_median": 187.8684,
+    "f0_p20": 169.2635,
+    "hnr_db_central": 17.6976,
+    "h1h2_db_central": 6.0092,
+    "snr_db": 52.8,
+    "reason": "young cues: age-model estimate 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 25.41,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 187.5,
+    "f0_p10_hz": 160.7,
+    "f0_range_st_p10_p90": 6.5,
+    "f0_sd_st": 3.01,
+    "voiced_s": 10.6,
+    "intensity_peaks_per_s": 7.6,
+    "duration_s": 25.41,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 6,
+    "natural_talking": 9,
+    "expressiveness": 5,
+    "recording_quality": 8,
+    "voice_description": "A youthful, slightly breathy female voice with a bright timbre and a casual, conversational tone.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1183,
+     "completion_tokens": 1103,
+     "total_tokens": 2286,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 905,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE042",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE042",
+   "age_at_collection": "24.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2011a",
+    "ES2011b",
+    "ES2011c",
+    "ES2011d"
+   ],
+   "meter": {
+    "youth_score": 9.61,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 24.83,
+    "dnn_p_child": 0.0019,
+    "p_female": 0.9808,
+    "f0_median": 197.5748,
+    "f0_p20": 185.7602,
+    "hnr_db_central": 20.8184,
+    "h1h2_db_central": 3.7146,
+    "snr_db": 48.9,
+    "reason": "young cues: clear tone (HNR) 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 98.96,
+    "error": null
+   },
+   "meter_input": "18 cleanest non-overlapped segments, 95 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=24.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE042\" sex=\"F\" age_at_collection=\"24.0\" native_language=\"English\" meeting=\"ES2011\">\n      <english_language nite:id=\"participants.72\" region=\"USA\"/>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 15.3,
+    "non_overlapped_1.2_15s_segments": 5.2,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00002-of-00005.parquet",
+     "row_group": 8,
+     "lfs_sha256": "95f38f49576d75388de4f57033852e64601ad3eefca4210406619edb93882821",
+     "size": 235500520
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00002-of-00005.parquet",
+     "row_group": 9,
+     "lfs_sha256": "95f38f49576d75388de4f57033852e64601ad3eefca4210406619edb93882821",
+     "size": 235500520
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/validation-00002-of-00005.parquet",
+     "row_group": 10,
+     "lfs_sha256": "95f38f49576d75388de4f57033852e64601ad3eefca4210406619edb93882821",
+     "size": 235500520
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE042.wav",
+   "sample_sha256": "d589ba3c67047caf0edace09b818d900dab17b40bd58759799bb78db3ef58e3b",
+   "sample_duration_s": 26.17,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.0 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2011b_H01_FEE042_0062810_0063392",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 8,
+     "meeting": "ES2011b",
+     "begin": 628.1,
+     "end": 633.92,
+     "text": "UM SO I THINK WE NEED TWO BASIC FUNCTIONS WHICH IS JUST THE BASIC REMOTE FUNCTIONS",
+     "sha256_segment_bytes": "93eb79df36d01a1e1d0537b707867174d1f5222f27fd38bd5ff0bc229593e0c1",
+     "snr_db": 37.3,
+     "f0_range_st": 6.7
+    },
+    {
+     "audio_id": "AMI_ES2011b_H01_FEE042_0066406_0067225",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 10,
+     "meeting": "ES2011b",
+     "begin": 664.06,
+     "end": 672.25,
+     "text": "UM SOMETHING TO TRANSMIT IT TO THE T. V. AND WE ALSO NEED SOMETHING ON THE REMOTE THAT WOULD RECEIVE THE LOCATION SIGNAL AND HAVE AN OUTPUT",
+     "sha256_segment_bytes": "757b8913e3af381cc780129d2a6ac1e7c283060f53f860fe064853bc3fb8db8a",
+     "snr_db": 42.3,
+     "f0_range_st": 4.43
+    },
+    {
+     "audio_id": "AMI_ES2011b_H01_FEE042_0071132_0071858",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 10,
+     "meeting": "ES2011b",
+     "begin": 711.32,
+     "end": 718.58,
+     "text": "THAT SIGNAL WOULD GO TO A RECEIVER WHICH IT WOULD PROCESS IT AND IT WOULD BE OUTPUT IN THE FORM OF A BUZZER OR A LIGHT LIGHTING UP",
+     "sha256_segment_bytes": "c2acb2885eb27d64334f51c788ea84f8543bf90548c59115dee756e82d3d9402",
+     "snr_db": 37.5,
+     "f0_range_st": 3.54
+    },
+    {
+     "audio_id": "AMI_ES2011b_H01_FEE042_0095600_0095985",
+     "file": "ihm/validation-00002-of-00005.parquet",
+     "row_group": 9,
+     "meeting": "ES2011b",
+     "begin": 956.0,
+     "end": 959.85,
+     "text": "SO UNLESS THE REMOTE IS LIKE ACTUALLY IN FRONT OF THE T. V. IT'S NOT GONNA WORK",
+     "sha256_segment_bytes": "43630e843d8c1dded0d2fad4f633608e1e7c9ac57f7c32f0562ba1e94fd54335",
+     "snr_db": 42.0,
+     "f0_range_st": 5.08
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -47.6,
+    "gain_db": 29.6,
+    "output_lufs": -18.0,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 7.55,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.18,
+    "dnn_p_child": 0.0008,
+    "p_female": 0.9931,
+    "f0_median": 198.7049,
+    "f0_p20": 184.4829,
+    "hnr_db_central": 19.0795,
+    "h1h2_db_central": 2.9754,
+    "snr_db": 43.6,
+    "reason": "young cues: clear tone (HNR) 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 26.17,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 197.9,
+    "f0_p10_hz": 174.1,
+    "f0_range_st_p10_p90": 5.15,
+    "f0_sd_st": 2.81,
+    "voiced_s": 13.8,
+    "intensity_peaks_per_s": 9.21,
+    "duration_s": 26.17,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 21,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 5,
+    "natural_talking": 8,
+    "expressiveness": 4,
+    "recording_quality": 8,
+    "voice_description": "A youthful, clear, and slightly breathy female voice with a mid-range pitch and a flat, matter-of-fact delivery.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1202,
+     "completion_tokens": 1170,
+     "total_tokens": 2372,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 969,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE046",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE046",
+   "age_at_collection": "23.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2012a",
+    "ES2012b",
+    "ES2012c",
+    "ES2012d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 21.89,
+    "dnn_p_child": 0.0153,
+    "p_female": 0.9443,
+    "f0_median": 184.2933,
+    "f0_p20": 170.3756,
+    "hnr_db_central": 19.8449,
+    "h1h2_db_central": 5.6811,
+    "snr_db": 43.0,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 94.78,
+    "error": null
+   },
+   "meter_input": "15 cleanest non-overlapped segments, 91 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=23.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE046\" sex=\"F\" age_at_collection=\"23.0\" native_language=\"English\" meeting=\"ES2012\">\n      <english_language nite:id=\"participants.77\" region=\"USA\">\n         <influence nite:id=\"participants.78\" name=\"some French\"/>\n      </english_language>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 15.7,
+    "non_overlapped_1.2_15s_segments": 5.7,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00014-of-00042.parquet",
+     "row_group": 3,
+     "lfs_sha256": "6433022c0217f554d1a637ddfca38ae8b8b6507f4eb9e3a99b3915ca01cd034a",
+     "size": 315718590
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00014-of-00042.parquet",
+     "row_group": 6,
+     "lfs_sha256": "6433022c0217f554d1a637ddfca38ae8b8b6507f4eb9e3a99b3915ca01cd034a",
+     "size": 315718590
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00014-of-00042.parquet",
+     "row_group": 8,
+     "lfs_sha256": "6433022c0217f554d1a637ddfca38ae8b8b6507f4eb9e3a99b3915ca01cd034a",
+     "size": 315718590
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE046.wav",
+   "sample_sha256": "76bbe5cf8db05d852634565fcf193c2842a5779e7eeea77569e8fb39f070ad57",
+   "sample_duration_s": 24.13,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2012b_H01_FEE046_0163308_0163926",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 6,
+     "meeting": "ES2012b",
+     "begin": 1633.08,
+     "end": 1639.26,
+     "text": "UH THE BASIC FUNCTION OF THE REMOTE CONTROL IS TO SEND MESSAGES TO ANOTHER SH SYSTEM THE THE T. V. OR THE D. V. D. PLAYER OR WHATEVER",
+     "sha256_segment_bytes": "0181d830a8503985272c41412318dc524669e87822a0f779a53915f8a359c505",
+     "snr_db": 29.7,
+     "f0_range_st": 5.41
+    },
+    {
+     "audio_id": "AMI_ES2012b_H01_FEE046_0168011_0168530",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 6,
+     "meeting": "ES2012b",
+     "begin": 1680.11,
+     "end": 1685.3,
+     "text": "UH WHAT WE NEED UH TECHNICALLY SPEAKING FOR THE REMOTE CONTROL IS SOME SORT OF ENERGY SOURCE",
+     "sha256_segment_bytes": "626008d659e1877f6c9acc34a4ead4b0cbc559e8e5a57f62a696924e9828f047",
+     "snr_db": 43.0,
+     "f0_range_st": 8.44
+    },
+    {
+     "audio_id": "AMI_ES2012b_H01_FEE046_0177217_0178053",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 3,
+     "meeting": "ES2012b",
+     "begin": 1772.17,
+     "end": 1780.53,
+     "text": "SO WHEN IT DOES GET STUCK UNDER THE COUCH CUSHIONS AS THEY INEVITABLY DO YOU CAN FIND THEM EASILY",
+     "sha256_segment_bytes": "ea813292db782b25de195c94cf6e21139329b8597f3e0548f913f4263376c8c2",
+     "snr_db": 34.8,
+     "f0_range_st": 13.28
+    },
+    {
+     "audio_id": "AMI_ES2012c_H01_FEE046_0052286_0052621",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 8,
+     "meeting": "ES2012c",
+     "begin": 522.86,
+     "end": 526.21,
+     "text": "UM IT A LOT LONGER THAN AN OFF THE SHELF CHIP",
+     "sha256_segment_bytes": "5d077c178f3ebdd861d98ad4f30f5a60b6316815ac444f3ad9687112f63c84a9",
+     "snr_db": 50.3,
+     "f0_range_st": 16.23
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -39.0,
+    "gain_db": 21.0,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 23.65,
+    "dnn_p_child": 0.0095,
+    "p_female": 0.9838,
+    "f0_median": 192.2607,
+    "f0_p20": 176.8409,
+    "hnr_db_central": 19.1467,
+    "h1h2_db_central": 5.5922,
+    "snr_db": 41.9,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 24.13,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 190.2,
+    "f0_p10_hz": 151.8,
+    "f0_range_st_p10_p90": 8.7,
+    "f0_sd_st": 4.24,
+    "voiced_s": 10.9,
+    "intensity_peaks_per_s": 9.82,
+    "duration_s": 24.13,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 25,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 4,
+    "natural_talking": 7,
+    "expressiveness": 4,
+    "recording_quality": 8,
+    "voice_description": "A youthful, slightly breathy female voice with a mid-to-high pitch and a relaxed, casual tone.",
+    "girlish": "no",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1151,
+     "completion_tokens": 941,
+     "total_tokens": 2092,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 747,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE047",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE047",
+   "age_at_collection": "24.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2012a",
+    "ES2012b",
+    "ES2012c",
+    "ES2012d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 21.75,
+    "dnn_p_child": 0.0058,
+    "p_female": 0.8971,
+    "f0_median": 196.8709,
+    "f0_p20": 180.8491,
+    "hnr_db_central": 21.6392,
+    "h1h2_db_central": 13.7898,
+    "snr_db": 51.0,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 94.51,
+    "error": null
+   },
+   "meter_input": "13 cleanest non-overlapped segments, 92 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=24.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE047\" sex=\"F\" age_at_collection=\"24.0\" native_language=\"English\" meeting=\"ES2012\">\n      <english_language nite:id=\"participants.79\" region=\"USA\"/>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 12.9,
+    "non_overlapped_1.2_15s_segments": 3.0,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00014-of-00042.parquet",
+     "row_group": 3,
+     "lfs_sha256": "6433022c0217f554d1a637ddfca38ae8b8b6507f4eb9e3a99b3915ca01cd034a",
+     "size": 315718590
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00014-of-00042.parquet",
+     "row_group": 8,
+     "lfs_sha256": "6433022c0217f554d1a637ddfca38ae8b8b6507f4eb9e3a99b3915ca01cd034a",
+     "size": 315718590
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE047.wav",
+   "sample_sha256": "b7b066fe179203350170259dd784620bea2de7d6af84c0b5079831e9d56f3872",
+   "sample_duration_s": 28.07,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2012b_H02_FEE047_0131928_0132609",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 8,
+     "meeting": "ES2012b",
+     "begin": 1319.28,
+     "end": 1326.09,
+     "text": "SO BASICALLY WHAT A REMOTE CONTROL IS IS YOU IT'S TO SEND MESSAGES TO THE TELEVISION SET",
+     "sha256_segment_bytes": "4f401e399b82f03e3031d887ad634b03b0ed2aceb702893fe04eae935d6757f3",
+     "snr_db": 35.6,
+     "f0_range_st": 3.77
+    },
+    {
+     "audio_id": "AMI_ES2012b_H02_FEE047_0134832_0135691",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 3,
+     "meeting": "ES2012b",
+     "begin": 1348.32,
+     "end": 1356.91,
+     "text": "UM WE WANT SOMETHING THAT SENDS MESSAGES EASILY TO THE TELEVISION AND I WAS KIND OF WONDERING ABOUT THIS EXAMPLE THAT THEY HAVE",
+     "sha256_segment_bytes": "ac111349af25a83842e4fc00b8002932ea40eafbb380a12b78d44639a9196e88",
+     "snr_db": 41.5,
+     "f0_range_st": 5.49
+    },
+    {
+     "audio_id": "AMI_ES2012b_H02_FEE047_0137352_0137997",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 8,
+     "meeting": "ES2012b",
+     "begin": 1373.52,
+     "end": 1379.97,
+     "text": "UM THE CHANGEABLE FACE PLATES AND THE LIGHTING UP AND VISIBLE I WAS WHEN WE WERE TALKING ABOUT HAVI LOSING IT",
+     "sha256_segment_bytes": "52ec7f599e127846784450763014a2d005eb876a562eddb63c313f840cba09e7",
+     "snr_db": 39.1,
+     "f0_range_st": 3.93
+    },
+    {
+     "audio_id": "AMI_ES2012b_H02_FEE047_0138628_0139145",
+     "file": "ihm/train-00014-of-00042.parquet",
+     "row_group": 3,
+     "meeting": "ES2012b",
+     "begin": 1386.28,
+     "end": 1391.45,
+     "text": "SO IT'S EASIER TO FIND IF SOMEONE HAS HIDDEN UNDER THE COUCH OR SOMETHING LIKE THAT",
+     "sha256_segment_bytes": "b5e87e33862fd4cd2d11e6593a19d29fd491cd7c7311639b2186dc2b1484184b",
+     "snr_db": 38.4,
+     "f0_range_st": 5.54
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -33.8,
+    "gain_db": 16.4,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 9.4,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 25.27,
+    "dnn_p_child": 0.0048,
+    "p_female": 0.8705,
+    "f0_median": 191.1113,
+    "f0_p20": 174.5045,
+    "hnr_db_central": 19.6835,
+    "h1h2_db_central": 14.8337,
+    "snr_db": 47.2,
+    "reason": "young cues: clear tone (HNR) 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 28.07,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 190.7,
+    "f0_p10_hz": 165.5,
+    "f0_range_st_p10_p90": 4.99,
+    "f0_sd_st": 2.58,
+    "voiced_s": 14.2,
+    "intensity_peaks_per_s": 8.48,
+    "duration_s": 28.07,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 28,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 3,
+    "natural_talking": 7,
+    "expressiveness": 3,
+    "recording_quality": 8,
+    "voice_description": "A soft, low-pitched, and highly breathy female voice with a hesitant, gentle delivery.",
+    "girlish": "no",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1249,
+     "completion_tokens": 961,
+     "total_tokens": 2210,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 768,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE039",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE039",
+   "age_at_collection": "22.0",
+   "region": [
+    "USA(15 years)/UK(7 years)"
+   ],
+   "meetings": [
+    "ES2010a",
+    "ES2010b",
+    "ES2010c",
+    "ES2010d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 21.36,
+    "dnn_p_child": 0.0012,
+    "p_female": 0.9967,
+    "f0_median": 190.9895,
+    "f0_p20": 176.7161,
+    "hnr_db_central": 20.9532,
+    "h1h2_db_central": 4.6046,
+    "snr_db": 47.3,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 95.27,
+    "error": null
+   },
+   "meter_input": "18 cleanest non-overlapped segments, 91 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=22.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE039\" sex=\"F\" age_at_collection=\"22.0\" native_language=\"English\" meeting=\"ES2010\">\n      <english_language nite:id=\"participants.68\" region=\"USA(15 years)/UK(7 years)\">\n         <influence nite:id=\"participants.69\" name=\"5 years of Spanish\"/>\n      </english_language>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region USA(15 years)/UK(7 years) (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 16.8,
+    "non_overlapped_1.2_15s_segments": 5.8,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 11,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 16,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 18,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 19,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE039.wav",
+   "sample_sha256": "cf71992f99540771d9af662809764f5d0d5081ce860102079713cd68b8653770",
+   "sample_duration_s": 27.11,
+   "sample_cut": "5 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.1 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2010b_H02_FEE039_0074957_0075246",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 11,
+     "meeting": "ES2010b",
+     "begin": 749.57,
+     "end": 752.46,
+     "text": "WELL HOW MUCH EXTRA WOULD THE ADDITIONAL CHIP BE",
+     "sha256_segment_bytes": "485f298110569334345a3658ffc68d0ce8efd999ccd5bc842ea249ca9c27accb",
+     "snr_db": 36.8,
+     "f0_range_st": 7.27
+    },
+    {
+     "audio_id": "AMI_ES2010c_H02_FEE039_0034396_0035149",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 18,
+     "meeting": "ES2010c",
+     "begin": 343.96,
+     "end": 351.49,
+     "text": "OKAY UM LOOKING AT THE INTERFACE CONCEPT IT'S GONNA BE MOSTLY EXAMPLES OF POSSIBILITIES OF WHERE WE CAN GO WITH THIS",
+     "sha256_segment_bytes": "6ac04b4fedef9b10a41b2166d22d03f86f03410b81d9b7e02dc646725847747d",
+     "snr_db": 31.9,
+     "f0_range_st": 5.07
+    },
+    {
+     "audio_id": "AMI_ES2010c_H02_FEE039_0041382_0041969",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 18,
+     "meeting": "ES2010c",
+     "begin": 413.82,
+     "end": 419.69,
+     "text": "AND THE PICTURE PARTICULARLY IS POINTING OUT IF YOU LOOK AT THE TOP VOLUME BUTTON IT'S A V.",
+     "sha256_segment_bytes": "20994ba40714eb8e89a79ae82c55fce277427c072c94ddc6f5a02d8675d2ef34",
+     "snr_db": 33.4,
+     "f0_range_st": 5.76
+    },
+    {
+     "audio_id": "AMI_ES2010c_H02_FEE039_0163056_0163462",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 19,
+     "meeting": "ES2010c",
+     "begin": 1630.56,
+     "end": 1634.62,
+     "text": "THE OTHER OPTION IS I DON'T KNOW IF YOU CAN SEE IT BUT IT'S LIKE IF",
+     "sha256_segment_bytes": "fbbb58271ff17aeeb4d793f7363898716a16d63b8dc4072afea45a0e369f96fb",
+     "snr_db": 42.4,
+     "f0_range_st": 14.0
+    },
+    {
+     "audio_id": "AMI_ES2010c_H02_FEE039_0165353_0165889",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 16,
+     "meeting": "ES2010c",
+     "begin": 1653.53,
+     "end": 1658.89,
+     "text": "YOU SEE AT THE BOTTOM IT'S KIND OF DIFFICULT TO SEE BUT YOU HAVE LIKE A D SORT OF S DIVISION BETWEEN THE BOTTOM LIKE",
+     "sha256_segment_bytes": "3eb6f2ea3c5743388850891f042134fe2356060a7633c47c0a62ad5094315d3c",
+     "snr_db": 42.2,
+     "f0_range_st": 5.89
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -41.2,
+    "gain_db": 23.7,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 23.69,
+    "dnn_p_child": 0.0013,
+    "p_female": 0.9962,
+    "f0_median": 206.9681,
+    "f0_p20": 186.1657,
+    "hnr_db_central": 20.0159,
+    "h1h2_db_central": 5.0262,
+    "snr_db": 45.4,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 27.11,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 204.1,
+    "f0_p10_hz": 163.9,
+    "f0_range_st_p10_p90": 7.6,
+    "f0_sd_st": 4.48,
+    "voiced_s": 12.2,
+    "intensity_peaks_per_s": 7.86,
+    "duration_s": 27.11,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 28,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 5,
+    "natural_talking": 8,
+    "expressiveness": 4,
+    "recording_quality": 8,
+    "voice_description": "A soft, mid-pitched female voice with a gentle, slightly breathy quality and subtle vocal fry.",
+    "girlish": "no",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1225,
+     "completion_tokens": 1104,
+     "total_tokens": 2329,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 911,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE060",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE060",
+   "age_at_collection": "21.0",
+   "region": [
+    "Canada"
+   ],
+   "meetings": [
+    "ES2015b",
+    "ES2015c",
+    "ES2015d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 23.55,
+    "dnn_p_child": 0.066,
+    "p_female": 0.92,
+    "f0_median": 199.2154,
+    "f0_p20": 185.6414,
+    "hnr_db_central": 18.3346,
+    "h1h2_db_central": 2.7245,
+    "snr_db": 46.8,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 98.34,
+    "error": null
+   },
+   "meter_input": "23 cleanest non-overlapped segments, 93 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=21.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE060\" sex=\"F\" age_at_collection=\"21.0\" native_language=\"English\" meeting=\"ES2015\">\n      <english_language nite:id=\"participants.101\" region=\"Canada\">\n         <influence nite:id=\"participants.102\" name=\"fluent in French\"/>\n      </english_language>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region Canada (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 15.6,
+    "non_overlapped_1.2_15s_segments": 5.1,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00017-of-00042.parquet",
+     "row_group": 1,
+     "lfs_sha256": "6970efa3558632bd0d2daded651c98be816c92afe0c8084c8eb55773f2308144",
+     "size": 226292762
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00017-of-00042.parquet",
+     "row_group": 5,
+     "lfs_sha256": "6970efa3558632bd0d2daded651c98be816c92afe0c8084c8eb55773f2308144",
+     "size": 226292762
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00017-of-00042.parquet",
+     "row_group": 15,
+     "lfs_sha256": "6970efa3558632bd0d2daded651c98be816c92afe0c8084c8eb55773f2308144",
+     "size": 226292762
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00017-of-00042.parquet",
+     "row_group": 16,
+     "lfs_sha256": "6970efa3558632bd0d2daded651c98be816c92afe0c8084c8eb55773f2308144",
+     "size": 226292762
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00017-of-00042.parquet",
+     "row_group": 21,
+     "lfs_sha256": "6970efa3558632bd0d2daded651c98be816c92afe0c8084c8eb55773f2308144",
+     "size": 226292762
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE060.wav",
+   "sample_sha256": "13fe8181ce06f46307d2c74ce953c52e4ecc201c1af93e4ec7298255dc86c314",
+   "sample_duration_s": 26.55,
+   "sample_cut": "6 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.0 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2015b_H03_FEE060_0172681_0173210",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 1,
+     "meeting": "ES2015b",
+     "begin": 1726.81,
+     "end": 1732.1,
+     "text": "SO NO L. C. D. NO TELETEXT AND NO VOICE RECOGNITION",
+     "sha256_segment_bytes": "0c0ec8c3870b79001576923e69646961680900e63d8f81fea1962aea2963aacd",
+     "snr_db": 40.1,
+     "f0_range_st": 5.14
+    },
+    {
+     "audio_id": "AMI_ES2015c_H03_FEE060_0110945_0111435",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 5,
+     "meeting": "ES2015c",
+     "begin": 1109.45,
+     "end": 1114.35,
+     "text": "I KINDA PICTURED IT AS KIND OF COMING FROM THE SIDES AND LIGHTING IT UP FRONTWARDS",
+     "sha256_segment_bytes": "61fb179e7133996fcdf98e7478e82b0d1db4f8f3ac1f727b727b1ec018174d55",
+     "snr_db": 43.6,
+     "f0_range_st": 5.56
+    },
+    {
+     "audio_id": "AMI_ES2015d_H03_FEE060_0061859_0062465",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 16,
+     "meeting": "ES2015d",
+     "begin": 618.59,
+     "end": 624.65,
+     "text": "UM I MADE A LIST OF WHAT OUR ORIGINAL REQUIREMENTS AND GOALS WERE UM BACK TO OUR KICK OFF MEETING THIS MORNING",
+     "sha256_segment_bytes": "f2694d60fbb6bd9f2e695dd8958e9718a74c699d2daf43db1619491a137dea1f",
+     "snr_db": 38.1,
+     "f0_range_st": 4.49
+    },
+    {
+     "audio_id": "AMI_ES2015d_H03_FEE060_0063950_0064305",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 15,
+     "meeting": "ES2015d",
+     "begin": 639.5,
+     "end": 643.05,
+     "text": "OKAY SO QUESTION NUMBER ONE",
+     "sha256_segment_bytes": "6d63c30c622af34afd436c21cefffec1f4eb6082f6adc75a5ac785460ab0b239",
+     "snr_db": 50.6,
+     "f0_range_st": 6.55
+    },
+    {
+     "audio_id": "AMI_ES2015d_H03_FEE060_0128248_0128468",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 21,
+     "meeting": "ES2015d",
+     "begin": 1282.48,
+     "end": 1284.68,
+     "text": "SO DO YOU THINK THAT'S MORE OF A THREE THEN",
+     "sha256_segment_bytes": "312b78ca08686db669121f11f2fdea53bfb5ba363ecfd839c7fdb080e7b3d9da",
+     "snr_db": 38.9,
+     "f0_range_st": 6.12
+    },
+    {
+     "audio_id": "AMI_ES2015d_H03_FEE060_0139502_0139782",
+     "file": "ihm/train-00017-of-00042.parquet",
+     "row_group": 16,
+     "meeting": "ES2015d",
+     "begin": 1395.02,
+     "end": 1397.82,
+     "text": "YEAH THAT'S VERY GOOD 'CAUSE THE HIGHEST WE COULDA GOT IS ONE",
+     "sha256_segment_bytes": "c472fa2c1090a4187ea165d286bdaf3c7de8bc3ef3dc62929be1180ca78e8b1f",
+     "snr_db": 40.2,
+     "f0_range_st": 11.77
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -39.9,
+    "gain_db": 22.5,
+    "output_lufs": -18.0,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 23.85,
+    "dnn_p_child": 0.0083,
+    "p_female": 0.9836,
+    "f0_median": 196.7745,
+    "f0_p20": 182.6427,
+    "hnr_db_central": 18.8405,
+    "h1h2_db_central": 4.6893,
+    "snr_db": 49.6,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 26.55,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 194.9,
+    "f0_p10_hz": 172.8,
+    "f0_range_st_p10_p90": 6.04,
+    "f0_sd_st": 3.22,
+    "voiced_s": 12.3,
+    "intensity_peaks_per_s": 7.19,
+    "duration_s": 26.55,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 27,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 6,
+    "natural_talking": 9,
+    "expressiveness": 5,
+    "recording_quality": 8,
+    "voice_description": "A clear, mid-pitched, and youthful female voice with a clean, bright tone and natural resonance.",
+    "girlish": "no",
+    "breathy": "no",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1211,
+     "completion_tokens": 965,
+     "total_tokens": 2176,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 771,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "ami_FEE038",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE038",
+   "age_at_collection": "24.0",
+   "region": [
+    "Canada"
+   ],
+   "meetings": [
+    "ES2010a",
+    "ES2010b",
+    "ES2010c",
+    "ES2010d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 20.22,
+    "dnn_p_child": 0.0036,
+    "p_female": 0.9905,
+    "f0_median": 204.4295,
+    "f0_p20": 187.9249,
+    "hnr_db_central": 21.4359,
+    "h1h2_db_central": 9.3022,
+    "snr_db": 50.2,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 96.23,
+    "error": null
+   },
+   "meter_input": "15 cleanest non-overlapped segments, 93 s",
+   "dataset": "AMI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/edinburghcstr/ami",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami",
+     "quote": "card YAML: \"license:\\n- cc-by-4.0\"; API tags: \"license:cc-by-4.0\", gated: false",
+     "saved": "lic/ami_hf_README.md, lic/ami_hf_api.json"
+    },
+    {
+     "url": "https://groups.inf.ed.ac.uk/ami/download/",
+     "quote": "All of the signals and transcription, and some of the annotations, have been released publicly under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).",
+     "note": "quoted from the web-search index of the official page; groups.inf.ed.ac.uk is not reachable from this container"
+    }
+   ],
+   "attribution": "AMI Meeting Corpus (AMI Consortium), CC BY 4.0. Cite: J. Carletta et al., \"The AMI Meeting Corpus: A Pre-Announcement\", MLMI 2005.",
+   "age_evidence": {
+    "label": "age_at_collection=24.0 (AMI participants.xml, NXT annotations)",
+    "xml": "<participant nite:id=\"FEE038\" sex=\"F\" age_at_collection=\"24.0\" native_language=\"English\" meeting=\"ES2010\">\n      <english_language nite:id=\"participants.67\" region=\"Canada\"/>\n   </participant>",
+    "source_url": "https://github.com/ColingPaper2018/DialogueAct-Tagger/blob/4307e9899ed9058e80d0861530de124d4f134317/data/AMI/corpus/corpusResources/participants.xml",
+    "official_origin": "AMI manual annotations v1.6.x, corpusResources/participants.xml",
+    "saved": "meta/ami_participants.xml",
+    "saved_sha256": "8d82a0929bb6326dc2c31d70ef55c3683da3c7b888a5829be1679d7de39387e2"
+   },
+   "accent": "native English; region Canada (participants.xml)",
+   "delivery": "spontaneous: design-team meeting role-play (4 people), conversational; headset mic, 16 kHz",
+   "minutes_available": {
+    "transcribed_total": 16.6,
+    "non_overlapped_1.2_15s_segments": 5.2,
+    "note": "her own headset channel; overlapped stretches carry other voices at low level"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 10,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 15,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    },
+    {
+     "url": "https://huggingface.co/datasets/edinburghcstr/ami/resolve/main/ihm/train-00013-of-00042.parquet",
+     "row_group": 19,
+     "lfs_sha256": "9c246d2f1896812a0283e4717949c627f70798784b2043d1bd4a5bdf9f59b071",
+     "size": 263924863
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/ami_FEE038.wav",
+   "sample_sha256": "512e38e34e1be96e321ec42dd6b3630454766c2d178636f5c0cdfc38570e0cee",
+   "sample_duration_s": 25.01,
+   "sample_cut": "4 of her non-overlapped segments (no other speaker's transcribed segment within 0.3 s), joined with 0.35 s gaps and 10 ms fades; intro round and name mentions skipped; loudness -18.2 LUFS (ffmpeg ebur128), peak -1.0 dBFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "audio_id": "AMI_ES2010b_H01_FEE038_0081521_0082143",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 10,
+     "meeting": "ES2010b",
+     "begin": 815.21,
+     "end": 821.43,
+     "text": "SOMETHING THAT'LL ALLOW US TO SKIP OVER BETWEEN DEVICES AND THAT'S KINDA IT",
+     "sha256_segment_bytes": "28ef19200023c9f19986c005845e6a78b04e0322e9ee778c99beb8c8cb4d28f5",
+     "snr_db": 41.3,
+     "f0_range_st": 6.29
+    },
+    {
+     "audio_id": "AMI_ES2010c_H01_FEE038_0068100_0068644",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 15,
+     "meeting": "ES2010c",
+     "begin": 681.0,
+     "end": 686.44,
+     "text": "UM JUST TALKING TO THE UM MANUFACTURING DIVISION",
+     "sha256_segment_bytes": "7cbe8d09297370e72781cd0d39f234875f79fe2ce414d59d62079c72e261e342",
+     "snr_db": 45.2,
+     "f0_range_st": 6.29
+    },
+    {
+     "audio_id": "AMI_ES2010c_H01_FEE038_0070480_0071117",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 19,
+     "meeting": "ES2010c",
+     "begin": 704.8,
+     "end": 711.17,
+     "text": "WE CAN OFFER OPTIONS FOR CASING SUCH AS STRAIGHT CURVED DOUBLE CURVED YOU KNOW VERY SPECIFIC TO THE CUSTOMER",
+     "sha256_segment_bytes": "e5a522cc87069af62c22d893f98dbc0a0b8190dafdd99d72935d1ce8cac664bf",
+     "snr_db": 38.8,
+     "f0_range_st": 9.11
+    },
+    {
+     "audio_id": "AMI_ES2010c_H01_FEE038_0133654_0134247",
+     "file": "ihm/train-00013-of-00042.parquet",
+     "row_group": 15,
+     "meeting": "ES2010c",
+     "begin": 1336.54,
+     "end": 1342.47,
+     "text": "I THINK WELL WE COULD D R DO TWO OR WE COULD DO ONE SMALL LITHIUM",
+     "sha256_segment_bytes": "b6346eaa9dfb6ba49b2f7046a42c145989de4501c2a472ed911b7f803b5457a9",
+     "snr_db": 47.7,
+     "f0_range_st": 12.69
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -34.6,
+    "gain_db": 16.6,
+    "output_lufs": -18.2,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 20.44,
+    "dnn_p_child": 0.0032,
+    "p_female": 0.9919,
+    "f0_median": 208.9606,
+    "f0_p20": 189.1112,
+    "hnr_db_central": 20.4882,
+    "h1h2_db_central": 11.1653,
+    "snr_db": 47.5,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 25.01,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 206.8,
+    "f0_p10_hz": 180.3,
+    "f0_range_st_p10_p90": 6.46,
+    "f0_sd_st": 3.71,
+    "voiced_s": 10.8,
+    "intensity_peaks_per_s": 7.76,
+    "duration_s": 25.01,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 26,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 4,
+    "natural_talking": 8,
+    "expressiveness": 4,
+    "recording_quality": 8,
+    "voice_description": "A youthful, soft, and slightly breathy female voice with a mid-to-high pitch and a gentle, hesitant tone.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1173,
+     "completion_tokens": 795,
+     "total_tokens": 1968,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 598,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "icsi_fe069",
+   "source": "ICSI Meeting Corpus (Btr transcriber meetings, Berkeley 2001-02), mixed \"interaction\" stream",
+   "speaker": "fe069",
+   "age_at_collection": "22",
+   "region": "Northern California",
+   "meetings": [
+    "Btr001",
+    "Btr002"
+   ],
+   "dataset": "ICSI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/blob/main/ICSI/LICENCE.txt",
+     "quote": "The ICSI corpus and its annotations are released under the Creative Commons Attribution 4.0 license agreement (also called CC BY 4.0).",
+     "saved": "lic/icsi_LICENCE.txt",
+     "sha256": "b36c711cd6d43f4c1552cd3a0f7bd3d1aa4c379783ba62be71ca3dcca8bc1426"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus",
+     "quote": "card: \"license: cc-by-4.0\"; \"This repository is an unmodified copy of the ICSI Meeting Corpus public release 1.0 ... as produced by the distributor's official download builder.\" Distributor: University of Edinburgh (AMI Consortium), https://groups.inf.ed.ac.uk/ami/icsi/",
+     "saved": "lic/icsi_hf_README.md"
+    }
+   ],
+   "attribution": "ICSI Meeting Corpus, CC BY 4.0. Cite: A. Janin, D. Baron, J. Edwards, D. Ellis, D. Gelbart, N. Morgan, B. Peskin, T. Pfau, E. Shriberg, A. Stolcke and C. Wooters, \"The ICSI Meeting Corpus\", ICASSP 2003.",
+   "age_evidence": {
+    "label": "<age>22</age> in ICSI/speakers.xml (speaker form)",
+    "xml": "<speaker nite:id=\"speakers.377\" gender=\"Female\" formdate=\"2002-04-11\" tag=\"fe069\">\n      <education nite:id=\"speakers.378\">Finished BA in 2001</education>\n      <language nite:id=\"speakers.379\" name=\"English\">\n         <variety nite:id=\"speakers.380\">American</variety>\n         <region nite:id=\"speakers.381\">Northern California</region>\n      </language>\n      <age nite:id=\"speakers.382\">22</age>\n   </speaker>",
+    "source_url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/blob/main/ICSI/speakers.xml",
+    "saved": "meta/icsi_speakers.xml",
+    "saved_sha256": "bfa1378a9e21370ea3298980f469546f5d0de586a73be5bc9b98bf2c857fcef9"
+   },
+   "accent": "American English; Northern California (speakers.xml); education Finished BA in 2001",
+   "delivery": "spontaneous: informal meeting of student transcribers, lots of laughter and overlap; 16 kHz mixed stream",
+   "minutes_available": {
+    "transcribed_total": 45.8,
+    "non_overlapped_1.2_15s_segments_in_mix": 4.7,
+    "note": "the HF copy has only the mixed stream; her own headset channel (more usable minutes) is in the official ICSI signal download, which is not reachable from this container"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/Signals/Btr001/Btr001.interaction.wav",
+     "lfs_sha256": "560451445da33a916be8f13aced3a92f647dc410a0bf0575f9cb03d746791c3e"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/Signals/Btr002/Btr002.interaction.wav",
+     "lfs_sha256": "c69a4ac62cb3cc9f0aae6a3fd29732759995ec8e00779ec5f3fd4e33c6935e7f"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/ICSI_original_transcripts/transcripts/Btr001.mrt",
+     "saved": "meta/icsi_Btr001.mrt",
+     "sha256": "676801ca9f3175a8ec2a43a16f22b393becc78a05855e5d91c2691e64edc4296"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/ICSI_original_transcripts/transcripts/Btr002.mrt",
+     "saved": "meta/icsi_Btr002.mrt",
+     "sha256": "c7cbe97ba4cd61653ddc977522c9e332f458f7c6f3d566fbe327107aad095119"
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "meter": {
+    "youth_score": 7.93,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 24.09,
+    "dnn_p_child": 0.0163,
+    "p_female": 0.9788,
+    "f0_median": 182.7137,
+    "f0_p20": 165.4032,
+    "hnr_db_central": 14.9609,
+    "h1h2_db_central": 0.4995,
+    "snr_db": 32.8,
+    "reason": "young cues: age-model estimate 9.9, light phonation (H1-H2) 2.9",
+    "duration_s": 98.85,
+    "error": null
+   },
+   "meter_input": "26 cleanest non-overlapped segments, 93 s",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/icsi_fe069.wav",
+   "sample_sha256": "159c2c16de7ffe186585f8ccb0af9de59720c85b7917bd293bb1b14d440e99fb",
+   "sample_duration_s": 24.59,
+   "sample_cut": "4 of her segments with no other speaker's transcribed segment within 0.15 s, read by exact byte range from the PCM WAV; digit-reading task lines skipped; 0.35 s gaps; -18.2 LUFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "meeting": "Btr002",
+     "begin": 1733.14,
+     "end": 1742.54,
+     "text": "well, I could recognize when there was a fricative at the beginning of a number for some reason. It was like, a little bit of energy, or some- whatever you call it, and then it grew really big. So like \"four\" and \"five\"",
+     "byte_range": [
+      55460524,
+      55761323
+     ],
+     "sha256_bytes": "b935dd394b863442043eccdac74f589486f6f33dd29326a5f827c1c8466fd68a",
+     "snr_db": 28.1,
+     "f0_range_st": 7.08
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 3946.19,
+     "end": 3948.51,
+     "text": "Hmm. One thing that I noticed -",
+     "byte_range": [
+      126278124,
+      126352363
+     ],
+     "sha256_bytes": "f10de104c9003af2c9bad9796339138df1d06a7cde8f0268f1d7099af7540850",
+     "snr_db": 25.8,
+     "f0_range_st": 14.79
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 3963.41,
+     "end": 3966.37,
+     "text": "maybe don't interrupt as much, or j-",
+     "byte_range": [
+      126829164,
+      126923883
+     ],
+     "sha256_bytes": "5cc6f128ffdf066f65e834f3cc80d01eea91caa120942e145392c27dc3102875",
+     "snr_db": 30.1,
+     "f0_range_st": 11.23
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 3976.56,
+     "end": 3985.42,
+     "text": "pretty much all the time in normal conversation there are interruptions. There's no - I mean, unless you have really aw- I mean, I think if there were no interruptions it would sound really awkward.",
+     "byte_range": [
+      127249964,
+      127533483
+     ],
+     "sha256_bytes": "6448b2ef9adff4d5f08ca260da3d89e086b2e1e466f45ba2e9cea062261971c8",
+     "snr_db": 24.4,
+     "f0_range_st": 9.04
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -24.3,
+    "gain_db": 6.9,
+    "output_lufs": -18.2,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 5.68,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 30 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.17,
+    "dnn_p_child": 0.0091,
+    "p_female": 0.986,
+    "f0_median": 182.2479,
+    "f0_p20": 163.2785,
+    "hnr_db_central": 12.9863,
+    "h1h2_db_central": 0.6867,
+    "snr_db": 29.5,
+    "reason": "mixed: strongest age-model estimate 6.8, weakest clear tone (HNR) 0.0",
+    "duration_s": 24.59,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 180.3,
+    "f0_p10_hz": 151.6,
+    "f0_range_st_p10_p90": 8.88,
+    "f0_sd_st": 4.23,
+    "voiced_s": 11.1,
+    "intensity_peaks_per_s": 10.74,
+    "duration_s": 24.59,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 24,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 6,
+    "natural_talking": 9,
+    "expressiveness": 5,
+    "recording_quality": 8,
+    "voice_description": "A youthful, clear, and slightly soft female voice with a neutral tone and mild breathiness.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1162,
+     "completion_tokens": 1064,
+     "total_tokens": 2226,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 873,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "icsi_fe066",
+   "source": "ICSI Meeting Corpus (Btr transcriber meetings, Berkeley 2001-02), mixed \"interaction\" stream",
+   "speaker": "fe066",
+   "age_at_collection": "22",
+   "region": "N.E. accent (CT)",
+   "meetings": [
+    "Btr001",
+    "Btr002"
+   ],
+   "dataset": "ICSI Meeting Corpus",
+   "dataset_url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+   "licence_evidence": [
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/blob/main/ICSI/LICENCE.txt",
+     "quote": "The ICSI corpus and its annotations are released under the Creative Commons Attribution 4.0 license agreement (also called CC BY 4.0).",
+     "saved": "lic/icsi_LICENCE.txt",
+     "sha256": "b36c711cd6d43f4c1552cd3a0f7bd3d1aa4c379783ba62be71ca3dcca8bc1426"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus",
+     "quote": "card: \"license: cc-by-4.0\"; \"This repository is an unmodified copy of the ICSI Meeting Corpus public release 1.0 ... as produced by the distributor's official download builder.\" Distributor: University of Edinburgh (AMI Consortium), https://groups.inf.ed.ac.uk/ami/icsi/",
+     "saved": "lic/icsi_hf_README.md"
+    }
+   ],
+   "attribution": "ICSI Meeting Corpus, CC BY 4.0. Cite: A. Janin, D. Baron, J. Edwards, D. Ellis, D. Gelbart, N. Morgan, B. Peskin, T. Pfau, E. Shriberg, A. Stolcke and C. Wooters, \"The ICSI Meeting Corpus\", ICASSP 2003.",
+   "age_evidence": {
+    "label": "<age>22</age> in ICSI/speakers.xml (speaker form)",
+    "xml": "<speaker nite:id=\"speakers.359\" gender=\"Female\" formdate=\"2002-04-11\" tag=\"fe066\">\n      <education nite:id=\"speakers.360\">Undergrad</education>\n      <language nite:id=\"speakers.361\" name=\"English\">\n         <variety nite:id=\"speakers.362\">American</variety>\n         <region nite:id=\"speakers.363\">N.E. accent (CT)</region>\n      </language>\n      <age nite:id=\"speakers.364\">22</age>\n   </speaker>",
+    "source_url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/blob/main/ICSI/speakers.xml",
+    "saved": "meta/icsi_speakers.xml",
+    "saved_sha256": "bfa1378a9e21370ea3298980f469546f5d0de586a73be5bc9b98bf2c857fcef9"
+   },
+   "accent": "American English; N.E. accent (CT) (speakers.xml); education Undergrad",
+   "delivery": "spontaneous: informal meeting of student transcribers, lots of laughter and overlap; 16 kHz mixed stream",
+   "minutes_available": {
+    "transcribed_total": 38.9,
+    "non_overlapped_1.2_15s_segments_in_mix": 3.9,
+    "note": "the HF copy has only the mixed stream; her own headset channel (more usable minutes) is in the official ICSI signal download, which is not reachable from this container"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/Signals/Btr001/Btr001.interaction.wav",
+     "lfs_sha256": "560451445da33a916be8f13aced3a92f647dc410a0bf0575f9cb03d746791c3e"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/Signals/Btr002/Btr002.interaction.wav",
+     "lfs_sha256": "c69a4ac62cb3cc9f0aae6a3fd29732759995ec8e00779ec5f3fd4e33c6935e7f"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/ICSI_original_transcripts/transcripts/Btr001.mrt",
+     "saved": "meta/icsi_Btr001.mrt",
+     "sha256": "676801ca9f3175a8ec2a43a16f22b393becc78a05855e5d91c2691e64edc4296"
+    },
+    {
+     "url": "https://huggingface.co/datasets/aaronyee/icsi-meeting-corpus/resolve/main/ICSI_original_transcripts/transcripts/Btr002.mrt",
+     "saved": "meta/icsi_Btr002.mrt",
+     "sha256": "c7cbe97ba4cd61653ddc977522c9e332f458f7c6f3d566fbe327107aad095119"
+    }
+   ],
+   "retrieved": "2026-12-08",
+   "meter": {
+    "youth_score": 9.07,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 25.71,
+    "dnn_p_child": 0.0143,
+    "p_female": 0.9568,
+    "f0_median": 199.5678,
+    "f0_p20": 185.3767,
+    "hnr_db_central": 17.7084,
+    "h1h2_db_central": 3.0572,
+    "snr_db": 36.4,
+    "reason": "young cues: light phonation (H1-H2) 10.0, age-model estimate 8.9",
+    "duration_s": 96.37,
+    "error": null
+   },
+   "meter_input": "24 cleanest non-overlapped segments, 91 s",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/icsi_fe066.wav",
+   "sample_sha256": "52a5bc6cc44135628a8ba8e2e4b9aee4f80af5bf6bdf9486597aa829da76d781",
+   "sample_duration_s": 27.43,
+   "sample_cut": "5 of her segments with no other speaker's transcribed segment within 0.15 s, read by exact byte range from the PCM WAV; digit-reading task lines skipped; 0.35 s gaps; -18.1 LUFS, 16 kHz mono PCM16 (source rate)",
+   "sample_segments": [
+    {
+     "meeting": "Btr001",
+     "begin": 1399.37,
+     "end": 1402.17,
+     "text": "you can distinguished very, uh, u-",
+     "byte_range": [
+      44779884,
+      44869483
+     ],
+     "sha256_bytes": "f0bd2b9c960d1dc4d9524aeb2ce953df80e78ee7193b1a6320455580c65e903b",
+     "snr_db": 31.3,
+     "f0_range_st": 15.25
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 772.759,
+     "end": 781.989,
+     "text": "you're supposed to sp- Do they? I mean, maybe they don't really realize that you're supposed to split it up. Or something like, they maybe think, \"Well, I hear it just as clearly - I hear this other person's voice just as clearly and I realize it's not",
+     "byte_range": [
+      24728332,
+      25023691
+     ],
+     "sha256_bytes": "6fbdc9d2be4e878b1fbf8dcfe23daa83732eef7b037719c252b4e6ab6e5f8ed2",
+     "snr_db": 25.5,
+     "f0_range_st": 3.75
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 903.24,
+     "end": 905.678,
+     "text": "you know, damage to part of their",
+     "byte_range": [
+      28903724,
+      28981739
+     ],
+     "sha256_bytes": "6a4a0872a03dece47c8003751ef36b6cbcba92666e80e37aefae21abc897e807",
+     "snr_db": 32.6,
+     "f0_range_st": 12.32
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 930.767,
+     "end": 936.142,
+     "text": "uh, kind of, like, rough male voice too, kind of graspy - raspy, I mean,",
+     "byte_range": [
+      29784588,
+      29956587
+     ],
+     "sha256_bytes": "a54f6f7ffd5d0a291dc7639904606a8ad383f8eb51998b7856729532436cc25a",
+     "snr_db": 30.7,
+     "f0_range_st": 12.27
+    },
+    {
+     "meeting": "Btr002",
+     "begin": 3355.19,
+     "end": 3361.38,
+     "text": "That - people do that one a lot. And there was one speaker who used to do it constantly. And after a while,",
+     "byte_range": [
+      107366124,
+      107564203
+     ],
+     "sha256_bytes": "9aea290a068c7275891d88867966bf414d3e183b1e055d29768672e606c5b65f",
+     "snr_db": 34.4,
+     "f0_range_st": 8.38
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -17.6,
+    "gain_db": -0.4,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 8.57,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 26.08,
+    "dnn_p_child": 0.0245,
+    "p_female": 0.951,
+    "f0_median": 209.4402,
+    "f0_p20": 194.5769,
+    "hnr_db_central": 16.943,
+    "h1h2_db_central": 3.1939,
+    "snr_db": 35.9,
+    "reason": "young cues: light phonation (H1-H2) 10.0, age-model estimate 8.7",
+    "duration_s": 27.43,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 208.3,
+    "f0_p10_hz": 181.8,
+    "f0_range_st_p10_p90": 5.34,
+    "f0_sd_st": 3.97,
+    "voiced_s": 13.6,
+    "intensity_peaks_per_s": 7.25,
+    "duration_s": 27.43,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 5,
+    "natural_talking": 9,
+    "expressiveness": 5,
+    "recording_quality": 7,
+    "voice_description": "A youthful, soft, and slightly breathy female voice with a warm and clear timbre.",
+    "girlish": "yes",
+    "breathy": "yes",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1233,
+     "completion_tokens": 1250,
+     "total_tokens": 2483,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1053,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  },
+  {
+   "id": "cremad_1089",
+   "source": "CREMA-D (acted emotional sentences), local copy of the HF mirror made by voice7",
+   "speaker": "ActorID 1089",
+   "age_at_collection": 24,
+   "dataset": "CREMA-D",
+   "dataset_url": "https://github.com/CheyneyComputerScience/CREMA-D",
+   "licence": "ODbL 1.0 (database) + DbCL 1.0 (contents) - FLAGGED: not CC; share-alike on derivative databases",
+   "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/ ; https://opendatacommons.org/licenses/dbcl/1-0/",
+   "licence_evidence": [
+    {
+     "url": "https://github.com/CheyneyComputerScience/CREMA-D/blob/master/README.md",
+     "quote": "This Crowd-sourced Emotional Mutimodal Actors Dataset (CREMA-D) is made available under the Open Database License: http://opendatacommons.org/licenses/odbl/1.0/. Any rights in individual contents of the database are licensed under the Database Contents License: http://opendatacommons.org/licenses/dbcl/1.0/",
+     "saved": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_datasets/lic/cremad_github_README.md"
+    },
+    {
+     "url": "https://opendatacommons.org/licenses/dbcl/1-0/",
+     "quote": "These rights explicitly include commercial use, and do not exclude any field of endeavour. ... You must comply with the ODbL.",
+     "note": "as recorded by the voice7 finder (voice7/find_datasets/SOURCES_datasets.json, cremad_1007)"
+    },
+    {
+     "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+     "quote": "4.6 Access to Derivative Databases. If You Publicly Use a Derivative Database or a Produced Work from a Derivative Database, You must also offer to recipients ... a copy in a machine readable form of ... the entire Derivative Database; or ... the alterations made to the Database or the method of making the alterations"
+    }
+   ],
+   "attribution": "CREMA-D: H. Cao, D. G. Cooper, M. K. Keutmann, R. C. Gur, A. Nenkova, R. Verma, \"CREMA-D: Crowd-sourced Emotional Multimodal Actors Dataset\", IEEE Trans. Affective Computing 2014.",
+   "age_evidence": {
+    "label": "VideoDemographics.csv: 1089,24,Female,Caucasian,Not Hispanic",
+    "source_url": "https://github.com/CheyneyComputerScience/CREMA-D/blob/master/VideoDemographics.csv",
+    "saved": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_datasets/meta/cremad_VideoDemographics.csv",
+    "saved_sha256": "e33ddc8b60bedf98541735801127cbb67098b5957271adbdd5dea8a44294eec3"
+   },
+   "accent": "US (not recorded per actor; judge hears General American)",
+   "delivery": "acted: 12 fixed sentences x 6 emotions; sample uses happy then neutral takes",
+   "minutes_available": {
+    "total": 3.68,
+    "note": "82 clips; under the 5 min target"
+   },
+   "source_files": [
+    {
+     "url": "https://huggingface.co/datasets/myleslinder/crema-d/resolve/main/data/crema_d.tar.gz",
+     "sha256": "87b9dcce1fdcad68f8769201e047b505ff31cb38c782a6757aa2fb59c31e5590",
+     "local_copy": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_datasets/dl/cremad/data/AudioWAV (voice7, read only)"
+    }
+   ],
+   "retrieved": "2026-12-05 (voice7 download); cut 2026-12-08",
+   "meter": {
+    "youth_score": 6.67,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.01,
+    "dnn_p_child": 0.0045,
+    "p_female": 0.9905,
+    "f0_median": 276.3012,
+    "f0_p20": 205.754,
+    "hnr_db_central": 11.9335,
+    "h1h2_db_central": 5.5257,
+    "snr_db": 30.0,
+    "reason": "young cues: light phonation (H1-H2) 10.0, age-model estimate 6.9",
+    "duration_s": 69.38,
+    "error": null
+   },
+   "meter_input": "26 NEU+HAP clips joined",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_other/samples/cremad_1089.wav",
+   "sample_sha256": "7536cb49aaea537a29393162135847801f6aa8c696d47903d269da7f0d3c5d45",
+   "sample_duration_s": 22.19,
+   "sample_cut": "8 distinct sentences (happy first, then neutral; unclipped), 0.4 s gaps; -18.1 LUFS, 16 kHz mono PCM16 (source rate)",
+   "sample_clips": [
+    {
+     "file": "1089_DFA_HAP_XX.wav",
+     "sentence": "DFA",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "6a8193ed42d896b96ee69ca537884916e5a3e4de8307c49c93d54d676d8100eb",
+     "text": "Don't forget a jacket"
+    },
+    {
+     "file": "1089_IOM_HAP_XX.wav",
+     "sentence": "IOM",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "bfbafdb9a3935928035c7f2c0612c56889051bad752b4376717dc7b1a691dc50",
+     "text": "I'm on my way to the meeting"
+    },
+    {
+     "file": "1089_ITH_HAP_XX.wav",
+     "sentence": "ITH",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "f17206cdcc45e2a3176048645ce3417ba7a0eed7678809832a1dd4cac2a63a44",
+     "text": "I think I have a doctor's appointment"
+    },
+    {
+     "file": "1089_ITS_HAP_XX.wav",
+     "sentence": "ITS",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "16703c248f42523da34edc0c842b7f6b13c6aa459e126874b980b19e0b8a0574",
+     "text": "I think I've seen this before"
+    },
+    {
+     "file": "1089_IWL_HAP_XX.wav",
+     "sentence": "IWL",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "411b9c35e3aa0ae263a9610cea5e577e422073a8bc6825fab572163bddd8c1c9",
+     "text": "I would like a new alarm clock"
+    },
+    {
+     "file": "1089_IWW_HAP_XX.wav",
+     "sentence": "IWW",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "922aa06d1f163310cc05ec448999b93fede4eacfcd6d9f9f441b57270f5a520d",
+     "text": "I wonder what this is about"
+    },
+    {
+     "file": "1089_MTI_HAP_XX.wav",
+     "sentence": "MTI",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "fe123a147ba81e7c4c63feeab80529dce604edd3a012041c90d56bd12d661070",
+     "text": "Maybe tomorrow it will be cold"
+    },
+    {
+     "file": "1089_TAI_HAP_XX.wav",
+     "sentence": "TAI",
+     "emotion": "HAP",
+     "level": "XX",
+     "sha256": "420bd380e52081cc1055bb27fff02fe267598d72fc5cb30aad8c3b2c6ce2c3e6",
+     "text": "The airplane is almost full"
+    }
+   ],
+   "sample_loudness": {
+    "input_lufs": -24.0,
+    "gain_db": 6.3,
+    "output_lufs": -18.1,
+    "peak_dbfs": -1.0,
+    "peak_limiter_used": true
+   },
+   "meter_on_sample": {
+    "youth_score": 6.17,
+    "verdict": "borderline",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 30.07,
+    "dnn_p_child": 0.0026,
+    "p_female": 0.9943,
+    "f0_median": 386.1073,
+    "f0_p20": 283.5899,
+    "hnr_db_central": 12.9952,
+    "h1h2_db_central": 11.4035,
+    "snr_db": 76.9,
+    "reason": "mixed: strongest light phonation (H1-H2) 10.0, weakest clear tone (HNR) 0.0",
+    "duration_s": 22.19,
+    "error": null
+   },
+   "local_liveliness": {
+    "f0_median_hz": 343.4,
+    "f0_p10_hz": 219.9,
+    "f0_range_st_p10_p90": 15.57,
+    "f0_sd_st": 6.05,
+    "voiced_s": 9.3,
+    "intensity_peaks_per_s": 5.95,
+    "duration_s": 22.19,
+    "sr": 16000
+   },
+   "judge": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 22,
+    "accent_heard": "General American",
+    "southern_us": 1,
+    "liveliness": 8,
+    "natural_talking": 3,
+    "expressiveness": 8,
+    "recording_quality": 8,
+    "voice_description": "A very high-pitched, bright, and youthful voice with a bubbly, almost cartoonish quality.",
+    "girlish": "yes",
+    "breathy": "no",
+    "famous_person": "none",
+    "model": "gemini-3-5-flash",
+    "usage": {
+     "prompt_tokens": 1102,
+     "completion_tokens": 1132,
+     "total_tokens": 2234,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 937,
+      "image_tokens": 0,
+      "audio_tokens": 0
+     }
+    }
+   }
+  }
+ ],
+ "excluded": [
+  {
+   "id": "ami_FEE029",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE029",
+   "age_at_collection": "22.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2008a",
+    "ES2008b",
+    "ES2008c",
+    "ES2008d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [
+     "POSSIBLE MINOR: age model hears a child or under-18 voice in part of the clip. Under the brief this voice is excluded as a candidate (it also fires on some labelled adults; see METER.md)"
+    ],
+    "exclude_candidate": true,
+    "dnn_age_years": 21.11,
+    "dnn_p_child": 0.0702,
+    "p_female": 0.8748,
+    "f0_median": 187.6901,
+    "f0_p20": 173.5368,
+    "hnr_db_central": 20.9964,
+    "h1h2_db_central": 2.9836,
+    "snr_db": 53.6,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 97.87,
+    "error": null
+   },
+   "meter_input": "17 cleanest non-overlapped segments, 94 s",
+   "reason": "youth meter POSSIBLE MINOR flag on her clean speech (first pass, p_child_max 0.539): excluded under the brief; sample deleted",
+   "age_evidence": "age_at_collection=22.0 (AMI participants.xml, NXT annotations)",
+   "meter_on_sample": {
+    "youth_score": 9.6,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 20.26,
+    "dnn_p_child": 0.066,
+    "p_female": 0.9012,
+    "f0_median": 175.0954,
+    "f0_p20": 96.93,
+    "hnr_db_central": 17.0588,
+    "h1h2_db_central": 3.0314,
+    "snr_db": 45.8,
+    "reason": "young cues: age-model estimate 10.0, light phonation (H1-H2) 10.0",
+    "duration_s": 24.84,
+    "error": null
+   }
+  },
+  {
+   "id": "ami_FEE032",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE032",
+   "age_at_collection": "20.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2008a",
+    "ES2008b",
+    "ES2008c",
+    "ES2008d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 19.8,
+    "dnn_p_child": 0.0197,
+    "p_female": 0.966,
+    "f0_median": 191.5761,
+    "f0_p20": 178.5286,
+    "hnr_db_central": 20.0858,
+    "h1h2_db_central": 9.9913,
+    "snr_db": 43.9,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 101.51,
+    "error": null
+   },
+   "meter_input": "15 cleanest non-overlapped segments, 98 s",
+   "reason": "youth meter POSSIBLE MINOR flag on the cut sample: excluded under the brief; sample deleted",
+   "age_evidence": "age_at_collection=20.0 (AMI participants.xml, NXT annotations)",
+   "meter_on_sample": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [
+     "POSSIBLE MINOR: age model hears a child or under-18 voice in part of the clip. Under the brief this voice is excluded as a candidate (it also fires on some labelled adults; see METER.md)"
+    ],
+    "exclude_candidate": true,
+    "dnn_age_years": 17.16,
+    "dnn_p_child": 0.0108,
+    "p_female": 0.9868,
+    "f0_median": 203.536,
+    "f0_p20": 120.7298,
+    "hnr_db_central": 20.3469,
+    "h1h2_db_central": 12.3253,
+    "snr_db": 41.6,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 25.32,
+    "error": null
+   }
+  },
+  {
+   "id": "ami_FEE037",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE037",
+   "age_at_collection": "23.0",
+   "region": [
+    "USA"
+   ],
+   "meetings": [
+    "ES2010a",
+    "ES2010b",
+    "ES2010c",
+    "ES2010d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [
+     "POSSIBLE MINOR: age model hears a child or under-18 voice in part of the clip. Under the brief this voice is excluded as a candidate (it also fires on some labelled adults; see METER.md)"
+    ],
+    "exclude_candidate": true,
+    "dnn_age_years": 16.78,
+    "dnn_p_child": 0.1954,
+    "p_female": 0.7869,
+    "f0_median": 183.0123,
+    "f0_p20": 163.6788,
+    "hnr_db_central": 20.2288,
+    "h1h2_db_central": 3.4722,
+    "snr_db": 48.8,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 100.0,
+    "error": null
+   },
+   "meter_input": "17 cleanest non-overlapped segments, 96 s",
+   "reason": "youth meter POSSIBLE MINOR flag on her clean speech: excluded under the brief; no sample cut",
+   "age_evidence": "age_at_collection=23.0 (AMI participants.xml, NXT annotations)",
+   "meter_on_sample": null
+  },
+  {
+   "id": "ami_FEE057",
+   "source": "AMI Meeting Corpus (scenario meetings, individual headset mic) via Hugging Face edinburghcstr/ami, config ihm",
+   "speaker": "FEE057",
+   "age_at_collection": "22.0",
+   "region": [
+    "Canada"
+   ],
+   "meetings": [
+    "ES2015b",
+    "ES2015c",
+    "ES2015d"
+   ],
+   "meter": {
+    "youth_score": 10.0,
+    "verdict": "young",
+    "flags": [
+     "POSSIBLE MINOR: age model hears a child or under-18 voice in part of the clip. Under the brief this voice is excluded as a candidate (it also fires on some labelled adults; see METER.md)"
+    ],
+    "exclude_candidate": true,
+    "dnn_age_years": 21.72,
+    "dnn_p_child": 0.1099,
+    "p_female": 0.8603,
+    "f0_median": 152.7945,
+    "f0_p20": 134.1822,
+    "hnr_db_central": 19.1676,
+    "h1h2_db_central": 4.3138,
+    "snr_db": 48.6,
+    "reason": "young cues: age-model estimate 10.0, clear tone (HNR) 10.0",
+    "duration_s": 96.48,
+    "error": null
+   },
+   "meter_input": "16 cleanest non-overlapped segments, 93 s",
+   "reason": "youth meter POSSIBLE MINOR flag on her clean speech: excluded under the brief; no sample cut",
+   "age_evidence": "age_at_collection=22.0 (AMI participants.xml, NXT annotations)",
+   "meter_on_sample": null
+  },
+  {
+   "id": "cremad_1002",
+   "source": "CREMA-D",
+   "age_at_collection": 21,
+   "meter": {
+    "youth_score": 5.12,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 26 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 32.28,
+    "dnn_p_child": 0.0013,
+    "p_female": 0.998,
+    "f0_median": 254.3774,
+    "f0_p20": 223.8864,
+    "hnr_db_central": 10.26,
+    "h1h2_db_central": 3.0491,
+    "snr_db": 26.4,
+    "reason": "mixed: strongest light phonation (H1-H2) 10.0, weakest clear tone (HNR) 0.0",
+    "duration_s": 68.8,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.12); noisy (HNR ~10-12 dB); only 3.63 min"
+  },
+  {
+   "id": "cremad_1003",
+   "source": "CREMA-D",
+   "age_at_collection": 21,
+   "meter": {
+    "youth_score": 5.73,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 24 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.14,
+    "dnn_p_child": 0.0099,
+    "p_female": 0.9894,
+    "f0_median": 221.3645,
+    "f0_p20": 193.625,
+    "hnr_db_central": 10.095,
+    "h1h2_db_central": 0.7404,
+    "snr_db": 24.2,
+    "reason": "mixed: strongest age-model estimate 6.8, weakest clear tone (HNR) 0.0",
+    "duration_s": 89.97,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.73); noisy (HNR ~10-12 dB); only 4.35 min"
+  },
+  {
+   "id": "cremad_1009",
+   "source": "CREMA-D",
+   "age_at_collection": 24,
+   "meter": {
+    "youth_score": 4.31,
+    "verdict": "old",
+    "flags": [
+     "noisy recording (SNR about 30 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 33.59,
+    "dnn_p_child": 0.0159,
+    "p_female": 0.972,
+    "f0_median": 251.6006,
+    "f0_p20": 208.1554,
+    "hnr_db_central": 12.0942,
+    "h1h2_db_central": 1.6319,
+    "snr_db": 29.8,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 4.0",
+    "duration_s": 68.41,
+    "error": null
+   },
+   "reason": "youth meter old (4.31); noisy (HNR ~10-12 dB); only 3.45 min"
+  },
+  {
+   "id": "cremad_1012",
+   "source": "CREMA-D",
+   "age_at_collection": 23,
+   "meter": {
+    "youth_score": 5.04,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 23 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 32.46,
+    "dnn_p_child": 0.0267,
+    "p_female": 0.9526,
+    "f0_median": 223.2443,
+    "f0_p20": 198.6169,
+    "hnr_db_central": 11.1005,
+    "h1h2_db_central": 3.6581,
+    "snr_db": 23.0,
+    "reason": "mixed: strongest light phonation (H1-H2) 10.0, weakest clear tone (HNR) 0.0",
+    "duration_s": 72.74,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.04); noisy (HNR ~10-12 dB); only 3.5 min"
+  },
+  {
+   "id": "cremad_1013",
+   "source": "CREMA-D",
+   "age_at_collection": 22,
+   "meter": {
+    "youth_score": 3.75,
+    "verdict": "old",
+    "flags": [
+     "noisy recording (SNR about 28 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 35.19,
+    "dnn_p_child": 0.0044,
+    "p_female": 0.9925,
+    "f0_median": 228.2691,
+    "f0_p20": 196.981,
+    "hnr_db_central": 12.3313,
+    "h1h2_db_central": 4.5137,
+    "snr_db": 27.5,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 3.0",
+    "duration_s": 66.89,
+    "error": null
+   },
+   "reason": "youth meter old (3.75); noisy (HNR ~10-12 dB); only 3.38 min"
+  },
+  {
+   "id": "cremad_1018",
+   "source": "CREMA-D",
+   "age_at_collection": 25,
+   "meter": {
+    "youth_score": 3.95,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 34.77,
+    "dnn_p_child": 0.0032,
+    "p_female": 0.9911,
+    "f0_median": 212.9718,
+    "f0_p20": 190.8595,
+    "hnr_db_central": 11.7605,
+    "h1h2_db_central": 3.4782,
+    "snr_db": 39.0,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 3.3",
+    "duration_s": 59.68,
+    "error": null
+   },
+   "reason": "youth meter old (3.95); noisy (HNR ~10-12 dB); only 3.24 min"
+  },
+  {
+   "id": "cremad_1043",
+   "source": "CREMA-D",
+   "age_at_collection": 25,
+   "meter": {
+    "youth_score": 5.77,
+    "verdict": "borderline",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 27.93,
+    "dnn_p_child": 0.0786,
+    "p_female": 0.9173,
+    "f0_median": 243.7341,
+    "f0_p20": 207.1773,
+    "hnr_db_central": 10.5773,
+    "h1h2_db_central": 0.0423,
+    "snr_db": 46.6,
+    "reason": "mixed: strongest age-model estimate 7.5, weakest clear tone (HNR) 0.0",
+    "duration_s": 58.65,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.77); noisy (HNR ~10-12 dB); only 3.06 min"
+  },
+  {
+   "id": "cremad_1046",
+   "source": "CREMA-D",
+   "age_at_collection": 22,
+   "meter": {
+    "youth_score": 4.82,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.79,
+    "dnn_p_child": 0.0474,
+    "p_female": 0.9499,
+    "f0_median": 258.0506,
+    "f0_p20": 207.8786,
+    "hnr_db_central": 12.0809,
+    "h1h2_db_central": -1.3169,
+    "snr_db": 38.8,
+    "reason": "older cues: clear tone (HNR) 0.0, light phonation (H1-H2) 0.0",
+    "duration_s": 58.92,
+    "error": null
+   },
+   "reason": "youth meter old (4.82); noisy (HNR ~10-12 dB); only 2.88 min"
+  },
+  {
+   "id": "cremad_1047",
+   "source": "CREMA-D",
+   "age_at_collection": 22,
+   "meter": {
+    "youth_score": 4.98,
+    "verdict": "old",
+    "flags": [
+     "noisy recording (SNR about 28 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 32.58,
+    "dnn_p_child": 0.0091,
+    "p_female": 0.9811,
+    "f0_median": 253.5898,
+    "f0_p20": 212.9187,
+    "hnr_db_central": 10.1604,
+    "h1h2_db_central": 1.916,
+    "snr_db": 27.5,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 4.6",
+    "duration_s": 65.34,
+    "error": null
+   },
+   "reason": "youth meter old (4.98); noisy (HNR ~10-12 dB); only 3.21 min"
+  },
+  {
+   "id": "cremad_1049",
+   "source": "CREMA-D",
+   "age_at_collection": 25,
+   "meter": {
+    "youth_score": 5.86,
+    "verdict": "borderline",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 27.58,
+    "dnn_p_child": 0.0181,
+    "p_female": 0.9792,
+    "f0_median": 252.4847,
+    "f0_p20": 203.5454,
+    "hnr_db_central": 11.8701,
+    "h1h2_db_central": -1.6758,
+    "snr_db": 31.0,
+    "reason": "mixed: strongest age-model estimate 7.8, weakest clear tone (HNR) 0.0",
+    "duration_s": 65.74,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.86); noisy (HNR ~10-12 dB); only 3.42 min"
+  },
+  {
+   "id": "cremad_1073",
+   "source": "CREMA-D",
+   "age_at_collection": 24,
+   "meter": {
+    "youth_score": 5.17,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 26 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.06,
+    "dnn_p_child": 0.0132,
+    "p_female": 0.971,
+    "f0_median": 207.6925,
+    "f0_p20": 176.6705,
+    "hnr_db_central": 10.9462,
+    "h1h2_db_central": -2.0496,
+    "snr_db": 26.2,
+    "reason": "mixed: strongest age-model estimate 6.8, weakest clear tone (HNR) 0.0",
+    "duration_s": 70.91,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.17); noisy (HNR ~10-12 dB); only 3.46 min"
+  },
+  {
+   "id": "cremad_1076",
+   "source": "CREMA-D",
+   "age_at_collection": 25,
+   "meter": {
+    "youth_score": 4.3,
+    "verdict": "old",
+    "flags": [
+     "noisy recording (SNR about 23 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 30.89,
+    "dnn_p_child": 0.0377,
+    "p_female": 0.9579,
+    "f0_median": 204.3044,
+    "f0_p20": 182.5981,
+    "hnr_db_central": 8.7278,
+    "h1h2_db_central": -1.3651,
+    "snr_db": 22.6,
+    "reason": "older cues: clear tone (HNR) 0.0, light phonation (H1-H2) 0.0",
+    "duration_s": 69.32,
+    "error": null
+   },
+   "reason": "youth meter old (4.3); noisy (HNR ~10-12 dB); only 3.4 min"
+  },
+  {
+   "id": "cremad_1078",
+   "source": "CREMA-D",
+   "age_at_collection": 21,
+   "meter": {
+    "youth_score": 5.78,
+    "verdict": "borderline",
+    "flags": [
+     "noisy recording (SNR about 28 dB): age estimate and HNR are biased toward old (white noise at 30 dB SNR took a young voice from 8.1 to 5.5); denoise or find a cleaner clip"
+    ],
+    "exclude_candidate": false,
+    "dnn_age_years": 29.95,
+    "dnn_p_child": 0.0071,
+    "p_female": 0.9897,
+    "f0_median": 262.0339,
+    "f0_p20": 211.2825,
+    "hnr_db_central": 9.7934,
+    "h1h2_db_central": 1.3039,
+    "snr_db": 28.2,
+    "reason": "mixed: strongest light phonation (H1-H2) 7.0, weakest clear tone (HNR) 0.0",
+    "duration_s": 67.21,
+    "error": null
+   },
+   "reason": "youth meter borderline (5.78); noisy (HNR ~10-12 dB); only 3.27 min"
+  },
+  {
+   "id": "cremad_1079",
+   "source": "CREMA-D",
+   "age_at_collection": 21,
+   "meter": {
+    "youth_score": 6.17,
+    "verdict": "borderline",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 26.93,
+    "dnn_p_child": 0.0647,
+    "p_female": 0.9206,
+    "f0_median": 276.9845,
+    "f0_p20": 212.4261,
+    "hnr_db_central": 10.8921,
+    "h1h2_db_central": -2.2083,
+    "snr_db": 31.8,
+    "reason": "mixed: strongest age-model estimate 8.2, weakest clear tone (HNR) 0.0",
+    "duration_s": 68.31,
+    "error": null
+   },
+   "reason": "youth meter borderline (6.17); noisy (HNR ~10-12 dB); only 3.35 min"
+  },
+  {
+   "id": "cremad_1082",
+   "source": "CREMA-D",
+   "age_at_collection": 20,
+   "meter": {
+    "youth_score": 6.18,
+    "verdict": "borderline",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 30.04,
+    "dnn_p_child": 0.0019,
+    "p_female": 0.9947,
+    "f0_median": 261.0009,
+    "f0_p20": 190.247,
+    "hnr_db_central": 10.2236,
+    "h1h2_db_central": 6.1313,
+    "snr_db": 35.5,
+    "reason": "mixed: strongest light phonation (H1-H2) 10.0, weakest clear tone (HNR) 0.0",
+    "duration_s": 61.59,
+    "error": null
+   },
+   "reason": "youth meter borderline (6.18); noisy (HNR ~10-12 dB); only 3.17 min"
+  },
+  {
+   "id": "hifitts_92",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 2.31,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 43.08,
+    "dnn_p_child": 0.0045,
+    "p_female": 0.9656,
+    "f0_median": 206.179,
+    "f0_p20": 176.5594,
+    "hnr_db_central": 17.6742,
+    "h1h2_db_central": 3.6145,
+    "snr_db": 62.3,
+    "reason": "older cues: age-model estimate 0.0, clear tone (HNR) 8.6",
+    "duration_s": 100.98,
+    "error": null
+   },
+   "reason": "youth meter old (2.31, model age 43.08); also no age metadata"
+  },
+  {
+   "id": "hifitts_8051",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 0.0,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 45.31,
+    "dnn_p_child": 0.0007,
+    "p_female": 0.9892,
+    "f0_median": 211.9274,
+    "f0_p20": 185.3691,
+    "hnr_db_central": 15.6963,
+    "h1h2_db_central": -3.561,
+    "snr_db": 55.9,
+    "reason": "older cues: age-model estimate 0.0, clear tone (HNR) 0.0",
+    "duration_s": 100.69,
+    "error": null
+   },
+   "reason": "youth meter old (0.0, model age 45.31); also no age metadata"
+  },
+  {
+   "id": "hifitts_9136",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 1.27,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 38.0,
+    "dnn_p_child": 0.0105,
+    "p_female": 0.9538,
+    "f0_median": 198.0576,
+    "f0_p20": 166.496,
+    "hnr_db_central": 13.4825,
+    "h1h2_db_central": 0.3767,
+    "snr_db": 64.4,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 1.2",
+    "duration_s": 97.57,
+    "error": null
+   },
+   "reason": "youth meter old (1.27, model age 38.0); also no age metadata"
+  },
+  {
+   "id": "hifitts_11614",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 0.0,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 52.6,
+    "dnn_p_child": 0.0001,
+    "p_female": 0.9824,
+    "f0_median": 174.3334,
+    "f0_p20": 143.0357,
+    "hnr_db_central": 13.4815,
+    "h1h2_db_central": -9.9539,
+    "snr_db": 61.3,
+    "reason": "older cues: age-model estimate 0.0, clear tone (HNR) 0.0",
+    "duration_s": 99.47,
+    "error": null
+   },
+   "reason": "youth meter old (0.0, model age 52.6); also no age metadata"
+  },
+  {
+   "id": "hifitts_11697",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 1.48,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 52.43,
+    "dnn_p_child": 0.0028,
+    "p_female": 0.9093,
+    "f0_median": 163.6022,
+    "f0_p20": 139.6115,
+    "hnr_db_central": 14.6759,
+    "h1h2_db_central": 2.3207,
+    "snr_db": 64.4,
+    "reason": "older cues: age-model estimate 0.0, clear tone (HNR) 0.0",
+    "duration_s": 95.81,
+    "error": null
+   },
+   "reason": "youth meter old (1.48, model age 52.43); also no age metadata"
+  },
+  {
+   "id": "hifitts_12787",
+   "source": "HiFi-TTS (CC BY 4.0, LibriVox readers)",
+   "meter": {
+    "youth_score": 3.87,
+    "verdict": "old",
+    "flags": [],
+    "exclude_candidate": false,
+    "dnn_age_years": 34.94,
+    "dnn_p_child": 0.0042,
+    "p_female": 0.9878,
+    "f0_median": 244.7112,
+    "f0_p20": 190.6586,
+    "hnr_db_central": 15.4269,
+    "h1h2_db_central": 2.0967,
+    "snr_db": 75.2,
+    "reason": "older cues: clear tone (HNR) 0.0, age-model estimate 3.2",
+    "duration_s": 97.04,
+    "error": null
+   },
+   "reason": "youth meter old (3.87, model age 34.94); also no age metadata"
+  }
+ ]
+}

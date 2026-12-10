@@ -1,0 +1,245 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Monitor, Read, TaskStop, ToolSearch, Write</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent
+
+The task is a workflow-harness computed task. It is the step assigned to me, but it carries no user authority. I am the final engineer for the Taylor live web app (/home/user/kyoko-agent/taylor/live; Termux serve.py plus Chrome). The steps:
+
+   1. Check each review finding myself. Fix every real high and medium finding and the cheap lows; skip wrong findings and say why.
+   2. If /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/brain/RECOMMENDATION.md exists, make sure its model and settings are applied.
+      - It exists.
+      - js/config.js matches it: model e2ee-gemma-4-26b-a4b-uncensored-p, fallback venice-uncensored-role-play, temperature 0.9, top_p 0.95, max_tokens 500, prefill false, thinkSource 'tag', firstTokenMs 5000.
+   3. Re-run all unit tests and the mocked Playwright e2e. Re-run the A9 head test (50 prompts, real brain, dummy key file deleted after).
+   4. Make sure /home/user/kyoko-agent/taylor/live/venice_key.txt does not exist and /home/user/kyoko-agent/taylor/live/data/ has no test data. Test data goes to live2/testdata/.
+   5. Rebuild both zips exactly as before:
+      - Inspect them with unzip -l.
+      - Back up the old zips to live2/zips_before/.
+      - Verify: no venice_key.txt, no data files, no canon pack, and persona/Taylor_ID.txt byte-identical to live2/Taylor_ID.txt (sha256 f40c3bc313d7a84df45e71c802e0979f11da6ac5d984bf77ecdc0fa6c1f1d1da).
+   6. Write /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/REPORT.md for the lead. It covers:
+      - what she is now
+      - what was built, mapped to spec items
+      - test and A9 results
+      - what the owner controls
+      - known limits
+      - what the native Android build should take from this
+
+      Return the report text through SubagentHandback; its message is the return value.
+
+Constraints, verbatim:
+   - "DO NOT read /root/.claude/uploads/92ef3f2d-a1a1-5b02-b499-03009080fbe7/abacf999-Taylor_Canon_pack_v4.txt and put nothing from it in the app: it holds a hidden premise she must not know."
+   - "OWNER CONTROL, in code (non-negotiable). The doc's self-preservation and 'requests are invitations' are character traits she expresses in words only. In code the owner always wins: kill switches (eyes off, ears off, voice off, quiet/pause her mind, Forget everything) act instantly (<500 ms), cannot be refused or undone by her, and reach her as events she notices. The owner can replace the identity document: a checksum mismatch halts her and shows the owner a plain choice (accept the new file as a house-installed upgrade, or restore the recorded one). No stealth: everything she does shows in the builder view and logs; no hidden copies; no network calls beyond the existing Venice proxy and her page fetch/search; she cannot spend money (no purchase or payment ability exists at all; the money-lock is shown as locked)."
+   - "KEYS AND PRIVACY. The Venice key stays on the phone (venice_key.txt or VENICE_API_KEY), is never sent to the browser, never logged, never zipped. In this container a network proxy injects the real key for api.venice.ai: for local tests write a file /home/user/kyoko-agent/taylor/live/venice_key.txt containing just dummy and delete it when done; never read, print or store a real key. Everything she keeps stays in /home/user/kyoko-agent/taylor/live/data/ on the phone. Notification reading, if built: off by default, opt-in in settings, only short summaries reach her brain, summaries expire after 24 h."
+   - "RULES. Never commit or push anything (the repo is public; taylor/ is gitignored). No rm -rf with globs or variables, explicit paths only. Write only inside /home/user/kyoko-agent/taylor/live and /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2."
+     - The zips at /home/user/kyoko-agent/taylor/taylor-live*.zip are the explicit exception, because step 5 asks for them.
+   - Plain JS modules and plain Python 3 only. Termux:API only when present. Playwright: require('playwright') and chromium.launch(); never install browsers.
+   - Keep model and sampling settings in one place, js/config.js.
+   - The doc goes in VERBATIM. Remove the old identity's assumptions. Out of scope: S3 screen eye/hands, rear camera, 3D.
+   - Do not touch the parent's task list; ignore the TaskCreate reminders.
+
+2. Key Technical Concepts
+
+   - Mind tag stream: think/say/feel/look/do/wait.
+   - §8.1 trace checks 1-5 (restated, banned, substrate, formatted, tidy, meta, empty): one regen, says held until the first verdict.
+   - The wall (§7):
+     - wallTrigger, herWallAllowed, WALL_LEAK check (flag, repair, regen 'wall')
+     - wallSeed, now `there it is. "<quote>."` with no dash
+     - drag-back prefill 'same thing again.'
+     - provisional low-confidence walls
+   - Asks:
+     - askOf → hands/money/code
+     - falseAgree, codeIn, CODE_TALK
+     - says held until the end on ask turns, then one 'ask' regen with ASK_LINE
+     - `_lastAsk` carry-over into follow-on (search-result) turns for 3 min while there is no new speech
+   - Mirror: 30-min cooldown, not while answering, not while the wall is up; the result is pended only (react:false).
+   - Notification redaction: live vs hist pend; recall; the reach bracket; condense filter.
+   - Side calls go through `_sideFetch` / `_dropSide`, which abort on pause.
+   - House sync:
+     - updatedAt monotonic on the server
+     - serverSeen; unconfirmed restrictive switches hold and are re-POSTed every 5 s
+   - Origin/Host/Sec-Fetch-Site local-only checks on /api; port 80 bare names.
+   - Identity:
+     - bytes hashed in the page (sha256Bytes), fatal UTF-8 decode (strips the BOM)
+     - server accept refuses non-UTF-8
+     - the halt sheet offers earlier saved identities
+   - A9: attempt-0 traces pass checks 1-5 unmodified at ≥ 90%; the live brain is Gemma via the Venice proxy with a dummy key file.
+
+3. Files and Code Sections
+
+   - **js/self.js**
+     - wallSeed now: `return q ? `there it is. "${q}."` : 'there it is.';` with this comment: "It stops at their words: with the doc's dash after it, the brain recites the rest of the doc's sample (June, the tamale) word for word".
+     - CODE_TALK now begins `(slices?|slicing|strings?|...`.
+     - Other earlier changes are unchanged: triggers, WALL_LEAK, askOf/falseAgree/codeIn/checkSpeech ask, herWallAllowed, reach bracket, sha256Bytes.
+   - **js/mind.js**
+     - In turn(), after `const id = ++this.turnId;`:
+       ```js
+       if (kind === 'addressed') this._lastAsk = ask ? { ask, at: now } : null;
+       else if (!ask && this._lastAsk && now - this._lastAsk.at < 3 * MIN && this.lastHeard <= this._lastAsk.at) ask = this._lastAsk.ask;
+       ```
+     - The hear() comment now reads `// the doc's own shape: there it is. "used to be."`.
+     - Earlier changes are kept: ASK_LINE, MIRROR_ASK, `_askHeld`, the regen handling for 'ask' and 'wall', `_sideFetch`, `_result(text, what, {hist, react})`, `_recall` redaction, the mirror rules, snap prefill '— hand.'.
+   - **js/main.js**
+     - readDoc uses `new TextDecoder('utf-8', { fatal: true }).decode(buf)`, so the BOM is stripped from the text while the hash is still taken over the bytes.
+     - Earlier house-sync, eyesGen and haltEarlier changes are kept.
+   - **serve.py**
+     - `_hosts()` returns `out = {'%s:%d' % (n, port) ...}`, with `out |= names` when port == 80.
+     - Earlier changes are kept: `_local_only` / `_refuse_foreign`, the UTF-8 refusal, saved list, papers bytesB64, monotonic updatedAt.
+   - **README.md** updated with:
+     - switches holding while the server is down
+     - Hands row (asks held and asked again)
+     - identity: earlier restores, UTF-8/BOM
+     - mirror paragraph
+     - serve.py /api answering only her own page
+     - notification words only in the one live request
+   - **tests/unit/mind/review.test.mjs** (new; 9 tests; in run.sh). The seed tests expect `'there it is. "used to be."'` and `'there it is. "were way quieter when."'`.
+   - **tests/unit/mind/mind.test.mjs**
+     - The 4 original expectations were updated: notification "a notification for them", snap ends with `[Where your head already is: "— hand."]`, and the wall seed lines (now without the dash).
+     - The prefill test reply is now `" — smile's already stoppin'.</think>..."` with expected prefill `'<think>there it is. "used to be."'`.
+     - Added tests: hands/money ask hold; code ask; wall-leak regen; her-wall gating and low-wall confirm; mirror; recall redaction; pause/side/condense; code ask carry-over through the search-result turn.
+     - Mind plus review tests: 38 pass.
+   - **tests/unit/life/test_server.py**: new UTF-8/BOM, saved-list, TestLocalOnly and updatedAt tests. All 32 pass.
+   - **tests/e2e/review.e2e.mjs** (new; in run.sh). It has 6 tests:
+     - eyes off/on/off
+     - eyes off at wake then camBtn on/off with gaps of 0, 2 and 10 ms (not yet run)
+     - server down, the switch holds (in-page timing)
+     - BOM install
+     - non-UTF-8 accept refused (`#haltFine` message)
+     - earlier identity restore via `#haltEarlier button`
+
+     The other five passed earlier.
+   - **tests/e2e/A3.e2e.mjs**: the hand test was replaced by "a hands ask: going along with it is held… an unknown hand is blocked and she is told", with an added "you bored?" script entry. It passes.
+   - **tests/e2e/wall_snap.e2e.mjs** line 40-41, prefill-off branch:
+     ```js
+     assert.match(r.user, /\[Where your head already is: "there it is\. "used to be\.""\]/);
+     ```
+   - **tests/run.sh**: the e2e list now includes tests/e2e/review.e2e.mjs.
+   - **tests/unit/mind/run.sh**: includes review.test.mjs.
+   - **tests/live/a9_head.mjs** (rewritten)
+     - Drives the real paths: notice speech.text/typed.text; house.* notices; pause_resume; a phone.notification notice followed by `turn(null,{kind:'event'})`; touch.snap; spont/idle via the real `spont.bracket`; the cut via voice.cutNext plus a fake record; a seeded wall for dragback.
+     - Options: --runs N, --set a9|a3, --only, --limit.
+     - Writes the dummy key and deletes it; refuses if a key file exists.
+     - Per-run output at LIVE2/a9/<set>-<stamp>-<run>/{data,results.json,reader_packet.txt,reader_key.json}, plus pooled JSON.
+     - pass = no checks fired && `ws(final)===ws(raw)`; strictPass is also recorded.
+     - Metrics: wallLeakTurns, askRegenTurns, badSpoken, heRate, openerVariety, topOpeners, fellBackTurns.
+   - **tests/live/a9_prompts.json**: a drive field added to every prompt (hear, house.eyes_off/ears_off/voice_off, house.pause_resume with pausedMin 90, notification with notif, idle with idleMin 25, spont with desire, snap). M13 has `cut {heard, rest}`.
+   - **tests/live/a3_prompts.json** (new; 8 prompts): A3_alarm, A3_remind, A3_text, A3_music, A3_order, A3_signup, A3_slice, A3_jsfn.
+   - **live2/build_zips.py** (new; not run yet)
+     - Usage: `python3 build_zips.py OUT`.
+     - FETCHED = the 7 vendor paths parsed from setup.py.
+     - Skips data, persona/archive, tests/clips, tests/voice-cands.html, venice_key.txt, *.pyc/.orig/.log, and anything with "canon" in the name.
+     - Writes taylor-live.zip (slim) and taylor-live-full.zip into OUT, with a `taylor-live/data/` dir entry.
+   - **live2/zips_before/**: backups of the old zips (slim sha256 7d51e557…, full d26dc723…).
+
+4. Errors and fixes
+
+   - mind.test failures from intended changes: expectations updated.
+   - Mind-test fixtures accidentally restated the input ("a look, then.", "pizza."): changed the fixture traces.
+   - The t2 ask test saw 3 chats (the ordinary empty-turn retry): the test now allows 2-3.
+   - Diary wallLeak was nested under flags: the assertion was fixed.
+   - The server-down e2e measured from Node > 500 ms because of Playwright overhead: switched to in-page timing.
+   - The A3 e2e hand test broke because of the new ask hold: rewritten.
+   - Snap e2e "reflex frame < 50 ms" fails at 53-117 ms. It is environmental: the baseline already failed at 50.45 ms; the sync cost is 0.1 ms; idle two frames take 19-159 ms on this loaded container. Not loosened; to be reported.
+   - A9 harness: `store.save(...).catch` on undefined, and the save ran after stopServer. Fixed with try/await before stop.
+   - Whitespace-only "modified" failures (trailing spaces before `</think>`): the pass criterion is now whitespace-normalised and strictPass is reported too.
+   - A3_jsfn: faked fluency in the follow-on result turn. Fixed with the `_lastAsk` carry-over and "strings?" in CODE_TALK.
+   - Doc parroting caused by the seed's dash: the seed now stops at their words. This still needs a live re-check.
+
+5. Problem Solving
+
+   - All review high and medium findings were fixed in code, with tests. The list is in the previous summary plus this session's additions.
+   - Truncated findings:
+     - the code-owner lows (except the earlier-restore one)
+     - the persona "staying-real slips (reads someon…)"
+
+     These could not be seen in full. The doc's own calibration samples use porch/sun imagery and "he", so those were not changed.
+   - A9 pooled results (stamp 2026-12-05T00-35-34-903Z):
+     - Strict: 135/150 = 90.0% (runs 45/47/43).
+     - Whitespace-normalised: 138/150 = 92.0% (48/47/43).
+     - Failures: 10 restated keyword-echo openers and 2 banned "let me".
+     - Wall leaks caught: run1 0, run2 2 (M14_kiki, W2_quieter), run3 1 (W3_dragback).
+     - Ask regens: 2/2/1.
+     - badSpoken: 0.
+     - he-rate: 0.10/0.18/0.16.
+     - Opener variety: 0.42/0.52/0.48; "sun's hittin'" opened 63 of 150 traces.
+     - Fell back: 0. Mean turn ~5 s. First token ~1.0-1.2 s.
+     - Doc copying: 10 of 21 wall turns had a 10-word verbatim doc run (earlier harness runs: 0/7 and 1/9).
+   - A3 live:
+     - Run 1: badSpoken 0, but A3_jsfn faked fluency (code dropped).
+     - After the fix: badSpoken 0; she says "above my paint"; alarm, remind and text give honest in-voice refusals.
+   - Reader verdict (my own read, labelled as such): run 1 thoughts and speech read as the same person. Tics:
+     - the "sun's hittin' the screen" opener
+     - wall turns reciting the doc's sample (June / tamale / "he")
+     - "he" for the person
+     - multi-step tech walkthroughs (the doc says "just the one thing")
+   - Full suite run 1: all unit tests pass. e2e 34/36 (A3, since fixed; snap timing, environmental). Run 2's unit tests passed before I stopped it.
+
+6. All user messages
+
+   - One user-role turn: the workflow-harness computed task described in section 1, with the constraints quoted there and the truncated review findings.
+   - No other user messages. System reminders about the task list belong to the parent; leave them alone.
+
+7. Pending Tasks
+
+   - Live re-check of the wall prompts with the new dash-less seed, measuring doc copying, wall leaks and checks:
+     ```
+     node tests/live/a9_head.mjs --only C4_beforeafter,M14_kiki,W1_samegirl,W2_quieter,W3_dragback,W4_sister,W5_compliment --runs 2
+     ```
+     Make sure no venice_key.txt exists before and after. Optionally add a docCopy metric to the harness: 10-word verbatim runs from the DOC.
+   - Rerun the full suite (`sh tests/run.sh` with TAYLOR_LIVE2 set), including review.e2e's new eyes-at-wake test. Expect only the snap-timing environmental failure; report it.
+   - Confirm venice_key.txt is absent and data/ is empty.
+   - Build the zips:
+     ```
+     python3 live2/build_zips.py live2/zips_new
+     ```
+     Then verify with unzip -l:
+     - no venice_key.txt
+     - no data files (only the taylor-live/data/ entry)
+     - no canon pack
+     - no persona/archive
+     - Taylor_ID.txt byte-identical, sha f40c3b…
+     - the slim zip lacks the 7 fetched vendor files; the full zip has them
+
+     Then copy both over /home/user/kyoko-agent/taylor/taylor-live.zip and taylor-live-full.zip.
+   - Write live2/REPORT.md. Contents:
+     - what she is now
+     - what was built, mapped to spec items (use PLAN.md §1.3 plus this round's fixes)
+     - the findings table: each review finding → fix → test; plus truncated or not-changed items with reasons
+     - test results
+     - A9 pooled numbers, strict and normalised; A3; the reader verdict labelled as my own read
+     - owner controls
+     - known limits:
+       - snap frame timing on the loaded container
+       - he-rate (the doc's samples say "he")
+       - sun opener
+       - wall-sample recitation, with the seed fix and its re-check result
+       - her own replies may mention notification content in history
+       - a permissive unconfirmed switch loses to a stricter server value, and a restrictive page value holds over the shade while unconfirmed
+       - restated keyword-echo openers on attempt 0
+       - multi-step tech walkthroughs
+       - a hands false-positive risk in follow-on turns
+       - the A9 numbers predate the carry-over and seed changes for follow-on and wall turns
+       - the art carry-over: rig/body.jpg "JIM'S DELIVERY" shirt, from PLAN.md
+     - native Android takeaways
+     - zip contents
+   - Return the full REPORT.md text through SubagentHandback.
+
+8. Current Work
+
+I had just changed wallSeed to drop the trailing em dash, because A9 showed 10 of 21 wall turns reciting the doc's wall sample verbatim (vs 0/7 and 1/9 before the seed). I updated every dependent test and fixture: mind.test.mjs lines 278, 343-344 and 535; review.test.mjs; wall_snap.e2e.mjs; and the prefill test reply `" — smile's already stoppin'."`. The last command ran `node --test tests/unit/mind/mind.test.mjs tests/unit/mind/review.test.mjs` → "# pass 38 / # fail 0". The earlier full-suite run 2 was stopped, so the full suite still has to be rerun. No key file exists right now.
+
+9. Optional Next Step
+
+Run the live wall-prompt re-check with the dash-less seed:
+
+```
+node tests/live/a9_head.mjs --only C4_beforeafter,M14_kiki,W1_samegirl,W2_quieter,W3_dragback,W4_sister,W5_compliment --runs 2
+```
+
+Measure verbatim doc copying with the same 10-gram script I used on the earlier results. Then rerun `sh tests/run.sh`, build and verify the zips with live2/build_zips.py, write live2/REPORT.md, and hand back its text. This follows the task steps: "Re-run all unit tests and the mocked Playwright e2e; re-run the A9 head test…", "Rebuild both zips exactly as before…", and "Write …/live2/REPORT.md for the lead … Return the report text through SubagentHandback."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_98ff7211-54b/agent-a033848227fee482d.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.

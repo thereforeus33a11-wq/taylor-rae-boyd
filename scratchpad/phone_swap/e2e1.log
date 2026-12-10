@@ -1,0 +1,133 @@
+TAP version 13
+# Subtest: a changed file halts her; Accept records it as a house-installed upgrade
+ok 1 - a changed file halts her; Accept records it as a house-installed upgrade
+  ---
+  duration_ms: 1418.309685
+  type: 'test'
+  ...
+# Subtest: changed again: Restore puts the recorded bytes back and archives the changed file
+ok 2 - changed again: Restore puts the recorded bytes back and archives the changed file
+  ---
+  duration_ms: 1172.783959
+  type: 'test'
+  ...
+# Subtest: a missing file: only Restore (or reinstall instructions), and Restore brings it back
+ok 3 - a missing file: only Restore (or reinstall instructions), and Restore brings it back
+  ---
+  duration_ms: 1242.375684
+  type: 'test'
+  ...
+# Subtest: the browser checks the bytes it was handed, not only the server
+ok 4 - the browser checks the bytes it was handed, not only the server
+  ---
+  duration_ms: 429.042631
+  type: 'test'
+  ...
+# Subtest: changed while she is awake: the server refuses her brain, she stops, the owner gets the choice
+ok 5 - changed while she is awake: the server refuses her brain, she stops, the owner gets the choice
+  ---
+  duration_ms: 3798.207196
+  type: 'test'
+  ...
+# Subtest: eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+ok 6 - eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+  ---
+  duration_ms: 11739.275604
+  type: 'test'
+  ...
+# Subtest: eyes off at wake, then on and off again before the camera has even started: no live track
+ok 7 - eyes off at wake, then on and off again before the camera has even started: no live track
+  ---
+  duration_ms: 22809.877873
+  type: 'test'
+  ...
+# Subtest: a kill switch flipped while the server is down holds, and the server gets it once it is back
+ok 8 - a kill switch flipped while the server is down holds, and the server gets it once it is back
+  ---
+  duration_ms: 13615.660712
+  type: 'test'
+  ...
+# Subtest: a UTF-8 file with a BOM halts once, installs as an upgrade, and she wakes on it
+ok 9 - a UTF-8 file with a BOM halts once, installs as an upgrade, and she wakes on it
+  ---
+  duration_ms: 3357.015995
+  type: 'test'
+  ...
+# Subtest: not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+ok 10 - not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+  ---
+  duration_ms: 568.264408
+  type: 'test'
+  ...
+# Subtest: the halt offers every earlier identity with a saved copy, and restoring one wakes her on it
+ok 11 - the halt offers every earlier identity with a saved copy, and restoring one wakes her on it
+  ---
+  duration_ms: 1196.792635
+  type: 'test'
+  ...
+# Subtest: setup: grants, identity, manifest, house rules, first words
+not ok 12 - setup: grants, identity, manifest, house rules, first words
+  ---
+  duration_ms: 938.355939
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/setup.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /memories of you were kept/. Input:
+    
+    'Replaces the earlier persona (archived, not loaded). What it knew about you was kept: 3 facts about you, 2 other people. Its old self-notes are kept in data/archive/memory_v1_original.json and data/archive/old_selfnotes_v1.json and never loaded.'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'Replaces the earlier persona (archived, not loaded). What it knew about you was kept: 3 facts about you, 2 other people. Its old self-notes are kept in data/archive/memory_v1_original.json and data/archive/old_selfnotes_v1.json and never loaded.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/e2e/setup.e2e.mjs:42:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: settings: every switch, forget, papers, house rules and the brain picker
+not ok 13 - settings: every switch, forget, papers, house rules and the brain picker
+  ---
+  duration_ms: 4661.83133
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/views.e2e.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /e2ee-gemma-4-26b-a4b-uncensored-p/. Input:
+    
+    "Now thinking with Main (private) (the default). If it doesn't answer, one turn goes to Backup."
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: "Now thinking with Main (private) (the default). If it doesn't answer, one turn goes to Backup."
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/e2e/views.e2e.mjs:45:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+not ok 14 - builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+  ---
+  duration_ms: 5904.964139
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/views.e2e.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 5000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/home/user/kyoko-agent/taylor/live/tests/e2e/views.e2e.mjs:79:16)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 11
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82207.60316

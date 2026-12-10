@@ -1,0 +1,26 @@
+BUILDER-ONLY NOTE (not for the user: it names models). Companion to RESEARCH.md, section 2.
+Read from https://docs.venice.ai/overview/models and https://docs.venice.ai/overview/pricing on 8 Dec 2026.
+Prices are USD per 1M tokens, input / output. Re-read GET /models at build time: Venice says to take ids from it.
+
+His brain today (js/config.js):
+  main   e2ee-gemma-4-26b-a4b-uncensored-p   $0.19 / $0.88   NOT in the Vision list
+  backup venice-uncensored-role-play          $0.50 / $2.00   Vision
+  search venice-uncensored-1-2                $0.20 / $0.90   Vision
+
+Vision-capable, cheapest and private candidates for a "seeing pass":
+  mistral-small-3-2-24b-instruct              $0.075 / $0.20
+  google-gemma-3-27b-it                       $0.12 / $0.20
+  google-gemma-4-31b-it                       $0.12 / $0.36
+  google-gemma-4-26b-a4b-it                   $0.13 / $0.40   (cache read $0.05)
+  nvidia-nemotron-3-5-super-vl-120b-a12b      $0.20 / $0.50   (cache read $0.04)
+  qwen3-vl-235b-a22b                          $0.21 / $1.90   (cache read $0.10; Venice's own vision example)
+  e2ee-qwen3-vl-30b-a3b-p                     $0.25 / $0.90   end-to-end encrypted
+  e2ee-glm-5-3-flash                          $0.16 / $0.54   end-to-end encrypted
+  e2ee-qwen3-8-27b                            $0.47 / $3.53   end-to-end encrypted
+
+Image token sources (named families):
+  32x32 px per token, 16 px patches merged 2x2 (Qwen3-VL family): https://arxiv.org/pdf/2611.26318 ,
+    https://huggingface.co/Qwen/Qwen3-VL-Reranker-8B/blob/main/preprocessor_config.json (max_pixels 1310720 = 1280 tokens)
+  Fixed budgets 70/140/280/560/1120 tokens per image (Gemma 4); 256 per image (Gemma 3, 896x896):
+    https://ai.google.dev/gemma/docs/capabilities/vision
+Venice speech-to-text (cloud ears fallback): $0.0001 per second for the Whisper-class engines ($0.006/min).

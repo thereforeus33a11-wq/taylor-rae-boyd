@@ -1,0 +1,15 @@
+Part V (his voice) is built in alive3/live. Hooks Part A picks up from here (facts, as the code stands):
+
+- Mind takes host: 'page' | 'runner' (js/mind.js constructor). 'runner' means closed: reach and comment weigh 0, the text
+  itch can fire (kind 'text', budget bucket 'text', closedTextsPerDay / closedTextGapMin in config.js BUDGET), and
+  texting case is on. Nothing constructs a runner yet; the X-Taylor-* runner headers are not done.
+- mem.said (his says, 24 h, max 200) drives the V4 rerun check. Spec A1 says it travels in the handoff state.
+- house.closed.texts: Mind reads it (_closedTexts, on unless 'off'). serve.py does not validate or store house.closed yet.
+- house.senses.time: life.context() returns '' when it is 'off'. serve.py SENSE_KEYS is still ('fit',), so the server
+  refuses senses.time until A3 adds it.
+- /api/glance is in serve.py FENCED (identity and build fence only). No epoch fence and no server-side glance spend
+  meter yet; the page caps glances with BUDGET.glancesPerHour.
+- HELD, LIGHT AND NEAR, POWER, PLACE, NOTIFY are in the manifest as off, 'not wired in this house' (js/senses.js).
+- tests/unit/life/test_server.py FENCED now lists /api/glance, matching serve.py.
+- Known environment failures before and after Part V: safety.e2e upgrade (this sandbox probes BROWSING as ticked) and
+  upgrade.e2e quiet-hours wake tests when TZ is not set.

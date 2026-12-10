@@ -1,0 +1,2670 @@
+{
+ "finder": "find_commonvoice (voice8)",
+ "retrieved": "2026-12-08",
+ "datasets": {
+  "GLOBE_V2": {
+   "url": "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+   "revision": "ff1d667d02492b92f6c019c2c35b2db04e61a077",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "licence_quotes": [
+    "README YAML: \"license: cc0-1.0\" and \"source_datasets: - mozilla-foundation/common_voice_14_0\" (README sha256 c95b8fd7e8eaa197c0add25cbc511d174bb0362c123cbc2d9c95cb3cba6007af, copy lic/GLOBE_V2_README.md)",
+    "Hub API tags: \"license:cc0-1.0\" (fetched 2026-12-08)"
+   ],
+   "audio": "V2 audio is enhanced and supersampled to 44.1 kHz (\"The V2 version provide audio in 44.1kHz sample rate. (Supersampling)\"); samples resampled to 24 kHz.",
+   "access": "HTTP range reads of single parquet row groups into RAM; no shard downloaded to disk."
+  },
+  "GLOBE_V3": {
+   "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+   "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+   "licence": "CC0-1.0 (Hub tag license:cc0-1.0)",
+   "use": "metadata only: columns common_voice_age / common_voice_gender / common_voice_accents (original Common Voice self-report) and predicted_* (GLOBE model guesses); all 187 shards scanned, text columns only"
+  },
+  "CommonVoice17_en_validated_tsv": {
+   "url": "https://huggingface.co/datasets/fsicoli/common_voice_17_0/resolve/8262c16bf297c87a9cd88c51997c4758ed7a8ba2/transcript/en/validated.tsv",
+   "licence": "CC0-1.0 (mirror card \"license: cc0-1.0\"; \"Licensing Information: Public Domain, CC-0\")",
+   "use": "metadata only, streamed through RAM (1,799,288 rows): self-reported age / gender / accent over all of each contributor's validated clips"
+  },
+  "CommonVoice_terms": {
+   "url": "https://huggingface.co/datasets/legacy-datasets/common_voice",
+   "quotes": [
+    "Licensing Information: Public Domain, [CC-0](https://creativecommons.org/share-your-work/public-domain/cc0/)",
+    "You agree to not attempt to determine the identity of speakers in the Common Voice dataset."
+   ],
+   "copy": "voice7/find_globe/lic/CommonVoice_legacy_README.md sha256 c824794eff1be525cbdc432714f898cdd641d6ae27605ce6a768f5d9346abc73",
+   "note": "We never try to identify anyone; only a 12-character prefix of the pseudonymous client_id is kept."
+  },
+  "CommonVoice_Spontaneous_Speech": {
+   "status": "NOT REACHABLE from this container",
+   "evidence": [
+    "English releases exist on Mozilla Data Collective: SPS 1.0 English (https://datacollective.mozillafoundation.org/datasets/cmihqzerk023co20749miafhq, CC0-1.0, 148 speakers, 9 h) and SPS 3.0 English (https://datacollective.mozillafoundation.org/datasets/cmn1pv5hi00uto1072y1074y7, CC0-1.0, 596 speakers, 18.38 h).",
+    "datacollective.mozillafoundation.org: HTTP 403 from the agent proxy (\"no rule or network setting allows this host\"); MDC downloads also need a signed-in account / API key and acceptance of its terms (SPS 1.0 terms: no re-hosting, no speaker identification).",
+    "No Hugging Face mirror of English SPS found (searched; only a shared-task set of other locales and a German 4.0 copy)."
+   ]
+  }
+ },
+ "age_meter": {
+  "dnn": "audeering/wav2vec2-large-robust-6-ft-age-gender, numpy re-implementation copied from voice8/meter/agemodel.py; weights CC BY-NC-SA 4.0, streamed to RAM, measurement only (never used to make or train a voice)",
+  "calibration": {
+   "round7_old_voices_dnn_age": {
+    "S_002191 src": 39.4,
+    "S_007685 src": 50.8,
+    "Hester src": 36.6,
+    "Castille src": 48.0,
+    "r7 A": 46.4,
+    "r7 B": 46.3,
+    "r7 C": 43.8
+   },
+   "vctk_real_age_20_24_dnn_age": {
+    "p310 (21)": 17.5,
+    "p339 (21)": 21.1,
+    "p297 (20)": 16.5,
+    "p307 (23)": 20.4,
+    "p306 (21)": 19.2,
+    "p303 (24)": 17.5
+   },
+   "reading": "Every voice the user called old measured >= 36.6; real 20-24-year-old studio readers measured 16.5-21.1. Common Voice phone/laptop recordings read several years older than studio ones."
+  }
+ },
+ "minor_rule_applied": {
+  "hard_exclude": "any check: best age estimate < 18, childlike = yes, under-18 confidence >= 5/10, DNN p_child >= 0.15 or DNN age < 18, GLOBE predicted \"teens\" on >= 10 % of her clips, or any self-reported \"teens\"",
+  "soft_flag_held_back": "dedicated minor check answered could_be_under_18 = yes (confidence 2-4/10, best estimate 19-23). Held back from the lineup because the rule says any flag excludes; samples kept in held_back/ for the orchestrator to decide."
+ },
+ "judge": {
+  "model": "gemini-3-5-flash via Venice",
+  "calls": 26,
+  "spend_usd_est": 0.32,
+  "est_basis": "about 0.0123 USD per 25-28 s clip call (voice8/find_vctk: 13 calls = 0.1596 USD)",
+  "prompts": [
+   "voice7/tools/screen_judge.py PROMPT (13 calls)",
+   "tools/minor_check.py PROMPT (13 calls)"
+  ]
+ },
+ "candidates": [
+  {
+   "id": "globe_S_009193",
+   "tier": "lineup",
+   "rank": 1,
+   "speaker": "S_009193",
+   "duplicate_globe_ids_same_recordings": [
+    "S_004135"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "e0b7d7e4c71c",
+    "tied_by": "490 of 490 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [5, 5])",
+    "cv17_validated_clips": 897
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 448
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 448
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00101-of-00181.parquet",
+      11,
+      587,
+      448
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 448
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 897
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 897
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 897}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 897
+   },
+   "minutes_available": 29.7,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 23.88,
+    "dnn_p_child": 0.112,
+    "dnn_p_female": 0.864,
+    "f0_med": 188.2,
+    "f0_range_st": 11.5,
+    "f0_vel": 19.7,
+    "hnr": 13.84,
+    "jitter": 0.0192,
+    "shimmer": 0.0234,
+    "low_frac": 0.007,
+    "snr_db": 32.0,
+    "clipf0_iqr_st": 1.73,
+    "youth_score": -0.63,
+    "live_score": 1.9
+   },
+   "sample_measures": {
+    "dnn_age": 24.65,
+    "dnn_p_child": 0.0302,
+    "f0_med": 186.906,
+    "f0_range_st": 13.514,
+    "f0_vel": 26.489,
+    "hnr": 12.191,
+    "jitter": 0.02,
+    "shimmer": 0.027,
+    "alpha_db": -9.676
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 22,
+    "accent_heard": "Chinese accented",
+    "southern_us": 1.0,
+    "liveliness": 4.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "yes",
+    "famous_person": "none",
+    "voice_description": "A high-pitched, clear, and youthful voice with a gentle, slightly flat tone."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 20,
+    "age_high": 40,
+    "age_best": 28,
+    "could_be_under_18": "no",
+    "under_18_confidence": 1,
+    "sounds_childlike": "no",
+    "why": "The speaker has a mature, clear, and well-developed adult female voice with no childlike qualities."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/samples/globe_S_009193.wav",
+   "sample_sha256": "44d9dc5fcc66cd041b981987ca5994c01336d60f7304d40245b4806c1faae4b8",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.15,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1685,
+     "sha256_flac": "e624dc4664d6c0b553be6b28e485aa7083b3930ae145669ddfc9fecba3fefc5a",
+     "orig_path": "000142.v2.vad.flac",
+     "transcript": "to make a well-defined mapping, some blowing up must be applied to \"v\".",
+     "starts_at_s": 0.0,
+     "dur_s": 4.444,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1781,
+     "sha256_flac": "b6a687f8ff7bc3e621cb2eaae144b092add8aa03c27f5a72832175395f085213",
+     "orig_path": "000475.v2.vad.flac",
+     "transcript": "in other words, ore was \"reduced\" to metal.",
+     "starts_at_s": 4.744,
+     "dur_s": 3.132,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1755,
+     "sha256_flac": "6c117fc42a2a46156746914fc031373b86c40400e06ef59c61665c6625e8bafd",
+     "orig_path": "000422.v2.vad.flac",
+     "transcript": "it can also crash the operating system.",
+     "starts_at_s": 8.176,
+     "dur_s": 2.396,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1447,
+     "sha256_flac": "875c75c520a380d282a6859bafb4c1edadbb969c8d9e088987cbbf34a2711913",
+     "orig_path": "000078.v2.vad.flac",
+     "transcript": "the rate of speed increase varies between individuals.",
+     "starts_at_s": 10.872,
+     "dur_s": 3.036,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1628,
+     "sha256_flac": "ee4ba5bf17c635c749fddbbd206e765968a8ee973cb7e40d36e7f4f650acca6c",
+     "orig_path": "000333.v2.vad.flac",
+     "transcript": "and chinese was extended to english, french, german, russian, and japanese.",
+     "starts_at_s": 14.208,
+     "dur_s": 6.236,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1487,
+     "sha256_flac": "29e0d4de6f540d17a82d579813f71dedab29af45f5bbcae80c7c4aef05374935",
+     "orig_path": "000175.v2.vad.flac",
+     "transcript": "overall monitor image quality is difficult to quantify.",
+     "starts_at_s": 20.744,
+     "dur_s": 3.068,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    },
+    {
+     "shard": "data/train-00009-of-00164.parquet",
+     "row": 1768,
+     "sha256_flac": "ddd01169acc384127d0d671a70ed1f66a2a507fbb8eb5c89644b33176fffc1a1",
+     "orig_path": "000037.v2.vad.flac",
+     "transcript": "magritte painted it as a self-portrait.",
+     "starts_at_s": 24.112,
+     "dur_s": 3.036,
+     "shard_lfs_sha256": "f4aad4842e1caccebe75de4c0fc67fc84c615d149e05d920ae066b459c9ce503"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00009-of-00164.parquet",
+     14
+    ],
+    [
+     "data/train-00009-of-00164.parquet",
+     16
+    ],
+    [
+     "data/train-00009-of-00164.parquet",
+     17
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_003886",
+   "tier": "lineup",
+   "rank": 2,
+   "speaker": "S_003886",
+   "duplicate_globe_ids_same_recordings": [
+    "S_012623"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "d4e591b347d7",
+    "tied_by": "230 of 230 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [6, 2])",
+    "cv17_validated_clips": 366
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 210
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 210
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00007-of-00181.parquet",
+      2070,
+      2330,
+      210
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 210
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 366
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 366
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 366}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 366
+   },
+   "minutes_available": 13.8,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 27.65,
+    "dnn_p_child": 0.0037,
+    "dnn_p_female": 0.9847,
+    "f0_med": 209.7,
+    "f0_range_st": 15.03,
+    "f0_vel": 18.1,
+    "hnr": 14.83,
+    "jitter": 0.0206,
+    "shimmer": 0.0259,
+    "low_frac": 0.059,
+    "snr_db": 31.9,
+    "clipf0_iqr_st": 0.87,
+    "youth_score": -0.83,
+    "live_score": 3.7
+   },
+   "sample_measures": {
+    "dnn_age": 29.53,
+    "dnn_p_child": 0.0025,
+    "f0_med": 210.973,
+    "f0_range_st": 18.89,
+    "f0_vel": 28.392,
+    "hnr": 10.723,
+    "jitter": 0.024,
+    "shimmer": 0.034,
+    "alpha_db": -11.205
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 28,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 5.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, mid-pitched female voice with a bright, clean tone and smooth delivery."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 18,
+    "age_high": 35,
+    "age_best": 25,
+    "could_be_under_18": "no",
+    "under_18_confidence": 1,
+    "sounds_childlike": "no",
+    "why": "The voice is that of an adult female with a clear, steady, and mature tone."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/samples/globe_S_003886.wav",
+   "sample_sha256": "09ac6e4df6962765a4684c19e06db2531d0cb88f047f111ddc4584aea19e98dd",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.64,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1306,
+     "sha256_flac": "17b135f2166e5115f8e760d3725d9320b0cae5224a19076ce9dec804cc6fb5ff",
+     "orig_path": "000173.v2.vad.flac",
+     "transcript": "the tarsus is feathered on the front of the leg half-way to the toes.",
+     "starts_at_s": 0.0,
+     "dur_s": 3.676,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1354,
+     "sha256_flac": "cf0cd9c0212ae43ba62e48e1380dface7f4549040ce14bb9cb52f104720a435c",
+     "orig_path": "000031.v2.vad.flac",
+     "transcript": "there are several classifier forms.",
+     "starts_at_s": 3.976,
+     "dur_s": 2.236,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1497,
+     "sha256_flac": "7e68eb909f4f8c1a921a5b7464762c203a810ac07850b872dffd5790518bab85",
+     "orig_path": "000024.v2.vad.flac",
+     "transcript": "in areas where patients must make a co-pay, kiosks will also collect payment.",
+     "starts_at_s": 6.512,
+     "dur_s": 4.508,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1361,
+     "sha256_flac": "b938c1c47dfc59bb0c4a0f447279ed4daa5296d225009771722e8b99bf9bf43b",
+     "orig_path": "000076.v2.vad.flac",
+     "transcript": "the stone had passed through various collections, but its current location is unknown.",
+     "starts_at_s": 11.32,
+     "dur_s": 4.7,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1391,
+     "sha256_flac": "8bae5ac6dda3c60b73555df428d0d9f6c36d5777083d955cc3c12461cdd0e0f4",
+     "orig_path": "000060.v2.vad.flac",
+     "transcript": "we always encourage communication with your followers.",
+     "starts_at_s": 16.32,
+     "dur_s": 2.812,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1375,
+     "sha256_flac": "36a54520c4629bbcceb8a059a97521ed8e1d890b9c5df35a4e4684d2bc9c95f1",
+     "orig_path": "000005.v2.vad.flac",
+     "transcript": "the information on his ethics is scanty.",
+     "starts_at_s": 19.432,
+     "dur_s": 2.396,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1501,
+     "sha256_flac": "702fdb6173648f60bf9057c01a3b6cb56f2c883863ad11d2d6cad2041305c655",
+     "orig_path": "000165.v2.vad.flac",
+     "transcript": "that format lasted for just two years.",
+     "starts_at_s": 22.128,
+     "dur_s": 2.428,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    },
+    {
+     "shard": "data/train-00158-of-00164.parquet",
+     "row": 1430,
+     "sha256_flac": "1c97090b7b14c003d21fb12c4d519ec857b03c540c81c368f92f2eace366b103",
+     "orig_path": "000059.v2.vad.flac",
+     "transcript": "he is depicted as a dog with the wings of a griffin.",
+     "starts_at_s": 24.856,
+     "dur_s": 2.78,
+     "shard_lfs_sha256": "a3627b96df68880a4d9d9637993d108df96a9fabbbbfad22c5f7504705ef252a"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00158-of-00164.parquet",
+     13
+    ],
+    [
+     "data/train-00158-of-00164.parquet",
+     14
+    ],
+    [
+     "data/train-00158-of-00164.parquet",
+     15
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_008039",
+   "tier": "reserve_sounds_older",
+   "rank": 3,
+   "speaker": "S_008039",
+   "duplicate_globe_ids_same_recordings": [],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "a4dbaf5b3ff9",
+    "tied_by": "129 of 129 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [])",
+    "cv17_validated_clips": 202
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 123
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 123
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00139-of-00181.parquet",
+      1759,
+      1906,
+      123
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 76,
+     "fourties": 29,
+     "thirties": 17,
+     "teens": 1
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 202
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 202
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 202}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "(blank)": 202
+   },
+   "minutes_available": 7.4,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 30.43,
+    "dnn_p_child": 0.0161,
+    "dnn_p_female": 0.9549,
+    "f0_med": 202.2,
+    "f0_range_st": 10.91,
+    "f0_vel": 18.4,
+    "hnr": 13.82,
+    "jitter": 0.0202,
+    "shimmer": 0.0286,
+    "low_frac": 0.012,
+    "snr_db": 30.7,
+    "clipf0_iqr_st": 1.36,
+    "youth_score": -3.0,
+    "live_score": 1.06
+   },
+   "sample_measures": {
+    "dnn_age": 32.95,
+    "dnn_p_child": 0.003,
+    "f0_med": 209.898,
+    "f0_range_st": 15.685,
+    "f0_vel": 28.284,
+    "hnr": 12.279,
+    "jitter": 0.025,
+    "shimmer": 0.035,
+    "alpha_db": -9.153
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 30,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 4.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, mid-pitched female voice with a smooth, slightly bright timbre and minimal breathiness."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 22,
+    "age_high": 38,
+    "age_best": 29,
+    "could_be_under_18": "no",
+    "under_18_confidence": 1,
+    "sounds_childlike": "no",
+    "why": "The speaker has a fully mature female voice with adult resonance and articulation."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/samples/globe_S_008039.wav",
+   "sample_sha256": "1ff150458db64a507a6b315d680c23363e049f392a219964e6effd9af0cb251f",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.68,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2508,
+     "sha256_flac": "c0e31b770db816ce34beb89566434ed1458360ce1fa84a05544daf696a31c5b5",
+     "orig_path": "000007.v2.vad.flac",
+     "transcript": "it is also a tournament format, rather than a challenge.",
+     "starts_at_s": 0.0,
+     "dur_s": 2.62,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2463,
+     "sha256_flac": "6cde02b6ae54c6541b7be0c0817eedaa47bedc52dbe20b0717c5417af07844c5",
+     "orig_path": "000027.v2.vad.flac",
+     "transcript": "he currently holds seven academic degrees.",
+     "starts_at_s": 2.92,
+     "dur_s": 2.46,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2469,
+     "sha256_flac": "e27dcc1a81a2d51b0cc69d2e47398ba9b232d9f8ba359ea5a5d438e1fc730bf0",
+     "orig_path": "000079.v2.vad.flac",
+     "transcript": "it is played with a shaking technique that gives it a raucous sound.",
+     "starts_at_s": 5.68,
+     "dur_s": 2.972,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2478,
+     "sha256_flac": "e221fdd924f91ab095235d7a2131134b33d7c1ffcfa0b638e16fcf35ee56b631",
+     "orig_path": "000046.v2.vad.flac",
+     "transcript": "its tributary is the river cray.",
+     "starts_at_s": 8.952,
+     "dur_s": 1.916,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2483,
+     "sha256_flac": "55bcd73abee2985c35b644734eba2f594198c2eef65e1f435a07166f5a6c813c",
+     "orig_path": "000010.v2.vad.flac",
+     "transcript": "she tells their leader, bill, that she is carrying his baby.",
+     "starts_at_s": 11.168,
+     "dur_s": 3.228,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2513,
+     "sha256_flac": "40ef0ce344f2831b21d9989e93c29fc011d7b43eb342d3586ee6c9e891e4302f",
+     "orig_path": "000043.v2.vad.flac",
+     "transcript": "his brother is football coach paul clement.",
+     "starts_at_s": 14.696,
+     "dur_s": 2.364,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2512,
+     "sha256_flac": "ed0e0a7f595d1ad1c078f5d11fb748d2baaa9c8ee1072b3a1ab614b9d26f722e",
+     "orig_path": "000054.v2.vad.flac",
+     "transcript": "and that control, that outlook for the future, is what makes it the best.",
+     "starts_at_s": 17.36,
+     "dur_s": 4.028,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2520,
+     "sha256_flac": "cc4658e40dbb74d754ba9e2e66db1d1771f490c5019de7d53a21a5725a9467e8",
+     "orig_path": "000123.v2.vad.flac",
+     "transcript": "he was a member of premier richard hatfield's cabinet.",
+     "starts_at_s": 21.688,
+     "dur_s": 2.908,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    },
+    {
+     "shard": "data/train-00120-of-00164.parquet",
+     "row": 2538,
+     "sha256_flac": "551f9682530d13d39f1fcbd8c08e8c2cf665eb9da620908274b57912c1ae4df6",
+     "orig_path": "000073.v2.vad.flac",
+     "transcript": "judiciary powers also belong to the prince.",
+     "starts_at_s": 24.896,
+     "dur_s": 2.78,
+     "shard_lfs_sha256": "e9fb20c76b9e9d681b6ed23277c0d95027daa6b75ad8e03ae486dbcdb1c19748"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00120-of-00164.parquet",
+     24
+    ],
+    [
+     "data/train-00120-of-00164.parquet",
+     25
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_002915",
+   "tier": "reserve_sounds_older",
+   "rank": 4,
+   "speaker": "S_002915",
+   "duplicate_globe_ids_same_recordings": [
+    "S_002920"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "7cc59b14ae72",
+    "tied_by": "285 of 285 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [2, 2])",
+    "cv17_validated_clips": 390
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 273
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 273
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00003-of-00181.parquet",
+      671,
+      972,
+      273
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 272,
+     "thirties": 1
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 390
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 390
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 390}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 390
+   },
+   "minutes_available": 17.3,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 30.4,
+    "dnn_p_child": 0.0025,
+    "dnn_p_female": 0.9668,
+    "f0_med": 185.8,
+    "f0_range_st": 11.09,
+    "f0_vel": 22.8,
+    "hnr": 14.97,
+    "jitter": 0.0207,
+    "shimmer": 0.026,
+    "low_frac": 0.003,
+    "snr_db": 28.4,
+    "clipf0_iqr_st": 0.99,
+    "youth_score": -2.43,
+    "live_score": 2.67
+   },
+   "sample_measures": {
+    "dnn_age": 36.44,
+    "dnn_p_child": 0.0015,
+    "f0_med": 188.551,
+    "f0_range_st": 15.01,
+    "f0_vel": 33.984,
+    "hnr": 14.134,
+    "jitter": 0.023,
+    "shimmer": 0.029,
+    "alpha_db": -7.574
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 26,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 5.0,
+    "natural_talking": 5.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, bright, and youthful female voice with a smooth and steady delivery."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 18,
+    "age_high": 35,
+    "age_best": 25,
+    "could_be_under_18": "no",
+    "under_18_confidence": 1,
+    "sounds_childlike": "no",
+    "why": "The speaker has a clear, mature, and stable adult female voice."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/samples/globe_S_002915.wav",
+   "sample_sha256": "29850630433ecdb87c83dc2b7696dfce43f5e1c55694610c1263a4735ce27616",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 25.74,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2078,
+     "sha256_flac": "8493b72945fbb09508f069b6e9250205298d49cf10e5bc91ae8992777f4b20f1",
+     "orig_path": "000245.v2.vad.flac",
+     "transcript": "chimichanga is about a bearded girl, a gorilla monster and a witch.",
+     "starts_at_s": 0.0,
+     "dur_s": 4.188,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 1981,
+     "sha256_flac": "8b5900a0cde04ff1234ab13ef43b0189377806eba58674db0661c91232209d0c",
+     "orig_path": "000127.v2.vad.flac",
+     "transcript": "he later received a pardon from buchanan.",
+     "starts_at_s": 4.488,
+     "dur_s": 2.14,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2136,
+     "sha256_flac": "ecf54bc4f3f6af201d20be7d6e94180403ebd9dfe55229d238019d43cbd56da5",
+     "orig_path": "000083.v2.vad.flac",
+     "transcript": "the pan-fried version has more of an aroma of cooked vegetables.",
+     "starts_at_s": 6.928,
+     "dur_s": 3.868,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2051,
+     "sha256_flac": "40dcf48db61678b83dba7278972c994515370b5893771d6f9660eabbc83a5a69",
+     "orig_path": "000273.v2.vad.flac",
+     "transcript": "it starts by one person, or side of the crowd, yelling georgia!",
+     "starts_at_s": 11.096,
+     "dur_s": 4.188,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2073,
+     "sha256_flac": "b5afdb261074141145effdd4ae86ce23b283c2fb48b17c072b0036eae9841257",
+     "orig_path": "000167.v2.vad.flac",
+     "transcript": "human capital alone can affect social position to a certain extent.",
+     "starts_at_s": 15.584,
+     "dur_s": 3.516,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2089,
+     "sha256_flac": "561c7dfad9313356d88891b812b63b24184e06ea8dcfb5e6033d2658c1537f0d",
+     "orig_path": "000099.v2.vad.flac",
+     "transcript": "the seat is in gracefield.",
+     "starts_at_s": 19.4,
+     "dur_s": 1.916,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    },
+    {
+     "shard": "data/train-00081-of-00164.parquet",
+     "row": 2019,
+     "sha256_flac": "c898637853f92d56bdf27668a44a3b78200bd69b5a5a30de2b77c6d2f932f3a7",
+     "orig_path": "000154.v2.vad.flac",
+     "transcript": "anticipating future loss, his parents don't give him a name.",
+     "starts_at_s": 21.616,
+     "dur_s": 4.124,
+     "shard_lfs_sha256": "c9bdea64ace56ff2ea3750f043d06426278e6d3044bc1c042bb92fa0c9c520b1"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00081-of-00164.parquet",
+     20
+    ],
+    [
+     "data/train-00081-of-00164.parquet",
+     21
+    ],
+    [
+     "data/train-00081-of-00164.parquet",
+     19
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_015209",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_015209",
+   "duplicate_globe_ids_same_recordings": [
+    "S_010602"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "54dc820077b0",
+    "tied_by": "885 of 885 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [8, 4])",
+    "cv17_validated_clips": 1453
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 810
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 810
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00051-of-00181.parquet",
+      179,
+      1138,
+      810
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 810
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 1453
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 1453
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 1453}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 1453
+   },
+   "minutes_available": 59.2,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 29.89,
+    "dnn_p_child": 0.0309,
+    "dnn_p_female": 0.8899,
+    "f0_med": 230.7,
+    "f0_range_st": 9.79,
+    "f0_vel": 17.1,
+    "hnr": 16.77,
+    "jitter": 0.0177,
+    "shimmer": 0.0202,
+    "low_frac": 0.05,
+    "snr_db": 29.1,
+    "clipf0_iqr_st": 1.09,
+    "youth_score": 1.84,
+    "live_score": -0.12
+   },
+   "sample_measures": {
+    "dnn_age": 27.24,
+    "dnn_p_child": 0.0284,
+    "f0_med": 236.987,
+    "f0_range_st": 16.247,
+    "f0_vel": 23.331,
+    "hnr": 13.545,
+    "jitter": 0.02,
+    "shimmer": 0.027,
+    "alpha_db": -11.89
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 25,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 3.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, youthful, and bright female voice with a smooth, clean timbre and a slightly formal reading tone."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 16,
+    "age_high": 32,
+    "age_best": 23,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 2,
+    "sounds_childlike": "no",
+    "why": "The speaker has a clear, articulate, and mature female voice, likely in her early twenties."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_015209.wav",
+   "sample_sha256": "1f949a90eff6aa095263b520d3d1138b6649d99a539300874311b7dc273bca34",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 24.84,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 399,
+     "sha256_flac": "a1d2d97d0d7ef1ac87b689074ccd4c5dc5691e622eacf9f6a9ddcc596952f686",
+     "orig_path": "000002.v2.vad.flac",
+     "transcript": "a european tour followed, and he registered victories in spain, france, england, and italy.",
+     "starts_at_s": 0.0,
+     "dur_s": 6.556,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    },
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 313,
+     "sha256_flac": "a95d08361e60a08e4c2871831dd66f6ad0b8d9368d404e154fcf62e6f7279865",
+     "orig_path": "000471.v2.vad.flac",
+     "transcript": "the constraint must be a predicate.",
+     "starts_at_s": 6.856,
+     "dur_s": 2.268,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    },
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 707,
+     "sha256_flac": "101098f6411cabb4a4b207a989178ebffd0c6c5561bba3e5ac1f95207cf92adb",
+     "orig_path": "000195.v2.vad.flac",
+     "transcript": "mashhad is the center and capital of the province.",
+     "starts_at_s": 9.424,
+     "dur_s": 3.004,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    },
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 561,
+     "sha256_flac": "19d825476bf122d6c753924770cb4d2bcb5d9289ac8206452498351f62e3d6a6",
+     "orig_path": "000229.v2.vad.flac",
+     "transcript": "she ultimately recorded dozens of albums, mostly for decca records.",
+     "starts_at_s": 12.728,
+     "dur_s": 4.444,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    },
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 737,
+     "sha256_flac": "6cf278162fe3f7487651635c28fa209db1c65e3a407d8bc578c9ced9a705b3ab",
+     "orig_path": "000633.v2.vad.flac",
+     "transcript": "it is bordered to the south by shelby county.",
+     "starts_at_s": 17.472,
+     "dur_s": 2.652,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    },
+    {
+     "shard": "data/train-00099-of-00164.parquet",
+     "row": 356,
+     "sha256_flac": "75ca34de0ee636347788ca5d9d181dbef94d3d49153413a7fdb6eb9983ab2419",
+     "orig_path": "000867.v2.vad.flac",
+     "transcript": "apart from short stretches at each end, the line is not electrified.",
+     "starts_at_s": 20.424,
+     "dur_s": 4.412,
+     "shard_lfs_sha256": "0bdad768ebc64450d58feb457cdf31e950daf518a18b822d00d3ae4179d9cffd"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00099-of-00164.parquet",
+     5
+    ],
+    [
+     "data/train-00099-of-00164.parquet",
+     3
+    ],
+    [
+     "data/train-00099-of-00164.parquet",
+     7
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_020739",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_020739",
+   "duplicate_globe_ids_same_recordings": [
+    "S_007322"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "90d6d58e3bac",
+    "tied_by": "218 of 219 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [1, 1])",
+    "cv17_validated_clips": 438
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 194
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 194
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00011-of-00181.parquet",
+      2489,
+      2727,
+      194
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 194
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 438
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 438
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 438}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 438
+   },
+   "minutes_available": 12.0,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 26.23,
+    "dnn_p_child": 0.0261,
+    "dnn_p_female": 0.9383,
+    "f0_med": 215.0,
+    "f0_range_st": 6.17,
+    "f0_vel": 17.2,
+    "hnr": 16.8,
+    "jitter": 0.0207,
+    "shimmer": 0.0245,
+    "low_frac": 0.035,
+    "snr_db": 26.4,
+    "clipf0_iqr_st": 0.76,
+    "youth_score": 1.07,
+    "live_score": -2.48
+   },
+   "sample_measures": {
+    "dnn_age": 26.02,
+    "dnn_p_child": 0.0076,
+    "f0_med": 218.865,
+    "f0_range_st": 16.254,
+    "f0_vel": 24.748,
+    "hnr": 13.847,
+    "jitter": 0.025,
+    "shimmer": 0.031,
+    "alpha_db": -11.188
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 3.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "yes",
+    "famous_person": "none",
+    "voice_description": "A youthful, clear female voice with a bright tone and a flat, somewhat robotic reading cadence."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 16,
+    "age_high": 28,
+    "age_best": 21,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 3,
+    "sounds_childlike": "no",
+    "why": "The speaker has a clear, mature female voice with adult-like resonance and articulation, though it retains a youthful quality."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_020739.wav",
+   "sample_sha256": "b21b160e03bdf745622262284669b34023f01f89244a809d6e58e64a4fdb80a0",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 26.73,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2701,
+     "sha256_flac": "a18466f29f4f7dc5c38de18249c3c5db982e17934c1e03af7927dd35600472a6",
+     "orig_path": "000050.v2.vad.flac",
+     "transcript": "they are also cooked with other fruits to prepare a christmas punch.",
+     "starts_at_s": 0.0,
+     "dur_s": 3.452,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2717,
+     "sha256_flac": "74509734628c95e9e52e5361e12395277a595818aad9210921c24b41f1483b1a",
+     "orig_path": "000214.v2.vad.flac",
+     "transcript": "among his baseball teammates was jackie robinson.",
+     "starts_at_s": 3.752,
+     "dur_s": 2.556,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2762,
+     "sha256_flac": "5088e9b5697529d3c0c0eb2026882a4a77ac6ee7b61d2c466e2a5eb2047c59a2",
+     "orig_path": "000016.v2.vad.flac",
+     "transcript": "wade's assistant at this execution was robert leslie stewart.",
+     "starts_at_s": 6.608,
+     "dur_s": 3.228,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2806,
+     "sha256_flac": "ebc1cb8934ed419070efe3b316898e584167de2cb4f89d5eabb77a5988f77a3b",
+     "orig_path": "000123.v2.vad.flac",
+     "transcript": "and the question was about what i thought six years ago.",
+     "starts_at_s": 10.136,
+     "dur_s": 2.268,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2840,
+     "sha256_flac": "b4b98206504c9bf9765447a62eb3b3afde9416e6b18d3bf57c4b151ecb306ade",
+     "orig_path": "000091.v2.vad.flac",
+     "transcript": "this will happen after an observation interval of two to three months.",
+     "starts_at_s": 12.704,
+     "dur_s": 3.836,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2791,
+     "sha256_flac": "91eba754c30f96ab26ca373e7d389a0d5295e3b314835d23b808b0c60fd5f696",
+     "orig_path": "000216.v2.vad.flac",
+     "transcript": "this phenomenon, sometimes called splitting, includes a shift from idealizing others to devaluing them.",
+     "starts_at_s": 16.84,
+     "dur_s": 5.372,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    },
+    {
+     "shard": "data/train-00092-of-00164.parquet",
+     "row": 2737,
+     "sha256_flac": "f9f802cc77c776a9ca2ad7ae10306cb011458204836f22d21f9b0c48d4d5a0f0",
+     "orig_path": "000046.v2.vad.flac",
+     "transcript": "the sound is equal measures jazz and punk, with improvisation a key ingredient.",
+     "starts_at_s": 22.512,
+     "dur_s": 4.22,
+     "shard_lfs_sha256": "5af40145ee6db22f5b07d4aedf3c4baa3913b33c70c1c10115057a107d404d34"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00092-of-00164.parquet",
+     27
+    ],
+    [
+     "data/train-00092-of-00164.parquet",
+     28
+    ],
+    [
+     "data/train-00092-of-00164.parquet",
+     26
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_017059",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_017059",
+   "duplicate_globe_ids_same_recordings": [
+    "S_020985"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "05de509eb6cc",
+    "tied_by": "126 of 126 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [1])",
+    "cv17_validated_clips": 218
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 117
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 117
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00106-of-00181.parquet",
+      2489,
+      2626,
+      117
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 117
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 218
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 218
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 218}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 218
+   },
+   "minutes_available": 7.6,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 27.73,
+    "dnn_p_child": 0.0237,
+    "dnn_p_female": 0.9489,
+    "f0_med": 214.5,
+    "f0_range_st": 8.14,
+    "f0_vel": 18.3,
+    "hnr": 15.7,
+    "jitter": 0.0186,
+    "shimmer": 0.0252,
+    "low_frac": 0.014,
+    "snr_db": 28.9,
+    "clipf0_iqr_st": 1.21,
+    "youth_score": -0.06,
+    "live_score": -0.79
+   },
+   "sample_measures": {
+    "dnn_age": 29.59,
+    "dnn_p_child": 0.0065,
+    "f0_med": 222.871,
+    "f0_range_st": 11.723,
+    "f0_vel": 19.759,
+    "hnr": 13.535,
+    "jitter": 0.019,
+    "shimmer": 0.027,
+    "alpha_db": -10.217
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 5.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish": null,
+    "famous_person": "none",
+    "voice_description": "A clear, youthful, and bright female voice with a smooth, slightly high-pitched timbre."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 16,
+    "age_high": 30,
+    "age_best": 22,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 3,
+    "sounds_childlike": "no",
+    "why": "The speaker has a clear, mature female voice with pronunciation and resonance typical of a young adult."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_017059.wav",
+   "sample_sha256": "0c6e684ea35d1b9ee7ad3ee2b866686e14039e3617f40493bdea81770ec54758",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.57,
+   "sample_lufs": -18.0,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2841,
+     "sha256_flac": "9c854232827705e2e2231fbfe7835790deae0815ae6828420696702e92b0e4fb",
+     "orig_path": "000002.v2.vad.flac",
+     "transcript": "it owns five sawmills in canada.",
+     "starts_at_s": 0.0,
+     "dur_s": 2.396,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2861,
+     "sha256_flac": "00552e0aacf71b2353fbb66813112c40ade43552fac77a912e05892f47096c77",
+     "orig_path": "000115.v2.vad.flac",
+     "transcript": "he has also acted as editor, sound mixer, producer, and composer as well.",
+     "starts_at_s": 2.696,
+     "dur_s": 4.38,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2867,
+     "sha256_flac": "af462b099e40ef879ba4d3f569ecb359a8c1b15bf49239e66ec6015a9113eaf3",
+     "orig_path": "000054.v2.vad.flac",
+     "transcript": "the socialists picked up many seats.",
+     "starts_at_s": 7.376,
+     "dur_s": 2.3,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2865,
+     "sha256_flac": "d79a5fb9c9e3f9594b05bc2a22adf1a5d7ebfcfddd71768ac43cc5b8ce797bd1",
+     "orig_path": "000092.v2.vad.flac",
+     "transcript": "the water at that point was clean enough for drinking.",
+     "starts_at_s": 9.976,
+     "dur_s": 2.396,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2799,
+     "sha256_flac": "f76a589451e502c8e8c859d9afb51c9e687a9853cb82cdaa1163b85eeabcf1d4",
+     "orig_path": "000021.v2.vad.flac",
+     "transcript": "originally linen, silk, gold, or silver threads were used.",
+     "starts_at_s": 12.672,
+     "dur_s": 3.836,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2836,
+     "sha256_flac": "629c5e1c289b2776def56299afd539ecaa6232c922ca83b45ebfa65f1a95336b",
+     "orig_path": "000117.v2.vad.flac",
+     "transcript": "frederick goodall specialized in scenes of ancient egypt.",
+     "starts_at_s": 16.808,
+     "dur_s": 3.292,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2857,
+     "sha256_flac": "bea8c3e82c3c2a3436ff4d3ad754a4d946dd07cee327b4a72302a5e8696dd90e",
+     "orig_path": "000001.v2.vad.flac",
+     "transcript": "the province is only partially mountainous.",
+     "starts_at_s": 20.4,
+     "dur_s": 2.492,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    },
+    {
+     "shard": "data/train-00088-of-00164.parquet",
+     "row": 2821,
+     "sha256_flac": "978d5fecb4e5d6c1c79bbb8eebaaaaf5e5ec32fb18e7df7ca717d864db329d4b",
+     "orig_path": "000076.v2.vad.flac",
+     "transcript": "patterns, techniques and colors vary according to region or ethnic group.",
+     "starts_at_s": 23.192,
+     "dur_s": 4.38,
+     "shard_lfs_sha256": "c223641330813b1f882f8646f473910c95a20bd500a1bd86108116e581bdf720"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00088-of-00164.parquet",
+     28
+    ],
+    [
+     "data/train-00088-of-00164.parquet",
+     27
+    ],
+    [
+     "data/train-00088-of-00164.parquet",
+     29
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_003968",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_003968",
+   "duplicate_globe_ids_same_recordings": [
+    "S_011227"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "14bbf87ca520",
+    "tied_by": "102 of 102 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [1])",
+    "cv17_validated_clips": 189
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 99,
+     "nan": 1
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 99,
+     "nan": 1
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00008-of-00181.parquet",
+      3179,
+      3302,
+      100
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 99,
+     "thirties": 1
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 184,
+     "(blank)": 5
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 184,
+     "(blank)": 5
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 184, '(blank)': 5}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 189
+   },
+   "minutes_available": 6.6,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 24.6,
+    "dnn_p_child": 0.0069,
+    "dnn_p_female": 0.983,
+    "f0_med": 191.9,
+    "f0_range_st": 8.34,
+    "f0_vel": 15.3,
+    "hnr": 16.23,
+    "jitter": 0.0179,
+    "shimmer": 0.0223,
+    "low_frac": 0.042,
+    "snr_db": 27.4,
+    "clipf0_iqr_st": 0.76,
+    "youth_score": 0.81,
+    "live_score": -1.66
+   },
+   "sample_measures": {
+    "dnn_age": 18.85,
+    "dnn_p_child": 0.0676,
+    "f0_med": 191.506,
+    "f0_range_st": 19.192,
+    "f0_vel": 16.451,
+    "hnr": 13.88,
+    "jitter": 0.022,
+    "shimmer": 0.024,
+    "alpha_db": -14.998
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 22,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 3.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, youthful female voice with a bright tone and a steady, slightly formal delivery."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 16,
+    "age_high": 28,
+    "age_best": 21,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 4,
+    "sounds_childlike": "no",
+    "why": "The speaker has a clear, youthful female voice with mature pronunciation, suggesting a young adult or older teenager."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_003968.wav",
+   "sample_sha256": "71a80c2476e83fe23075272d2faaae60bb7c79483103ac4c5b14420abe71bcdf",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.35,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.2,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1068,
+     "sha256_flac": "176ef93b1b769d66bd054ecd64bab7c5a200abc98ce13a4a3b4c6154f2d88a54",
+     "orig_path": "000068.v2.vad.flac",
+     "transcript": "they do not count as \"cards\" for the purposes of interpreting rules.",
+     "starts_at_s": 0.0,
+     "dur_s": 3.868,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1071,
+     "sha256_flac": "419b998769da4a8b12ee9a1ea6d9779eb290e68c1fb25a7b228fd21ecb62b8e6",
+     "orig_path": "000010.v2.vad.flac",
+     "transcript": "it is southeast of brooksville, the county seat.",
+     "starts_at_s": 4.168,
+     "dur_s": 3.388,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1116,
+     "sha256_flac": "afb4e054032a56ddb247a2f8d989d10b175be0d32fdf01ae6d8dd45fb4c3828c",
+     "orig_path": "000063.v2.vad.flac",
+     "transcript": "thus is the subject of this amendment.",
+     "starts_at_s": 7.856,
+     "dur_s": 2.428,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1098,
+     "sha256_flac": "6d17a2fe2cf138b9e381f40fff8dcaf1b6cba191430a8a026c31deb4abb0147a",
+     "orig_path": "000003.v2.vad.flac",
+     "transcript": "he agreed to offer a rematch the following year.",
+     "starts_at_s": 10.584,
+     "dur_s": 2.524,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1069,
+     "sha256_flac": "13cf6cc0c8cbfbe96ed48a5bb09cbb821996e2295f3ad842a5d110e0ed426284",
+     "orig_path": "000053.v2.vad.flac",
+     "transcript": "happiness and wealth are like apples and oranges.",
+     "starts_at_s": 13.408,
+     "dur_s": 2.78,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1075,
+     "sha256_flac": "8294b3b73786537eb67f84277cfe7eedcc139332a3546a9762075f111e8c061f",
+     "orig_path": "000022.v2.vad.flac",
+     "transcript": "here, too, he was depicted surrounded by mythical figures.",
+     "starts_at_s": 16.488,
+     "dur_s": 4.028,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1079,
+     "sha256_flac": "6f5042f82fb4e409b1cd3028704985b62d5c4ec22c51958d7654c1e698868cff",
+     "orig_path": "000023.v2.vad.flac",
+     "transcript": "they are homologous to bartholin's glands in females.",
+     "starts_at_s": 20.816,
+     "dur_s": 3.836,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    },
+    {
+     "shard": "data/train-00034-of-00164.parquet",
+     "row": 1028,
+     "sha256_flac": "f5d53a764b33f149cd146f74eb5077d252aeaed1883354752fd45cdcd3f2b721",
+     "orig_path": "000061.v2.vad.flac",
+     "transcript": "she was produced by yash raj.",
+     "starts_at_s": 24.952,
+     "dur_s": 2.396,
+     "shard_lfs_sha256": "689f668f3a6305d0c8b11f71fbde3d3a20e5b7ee4b4f42a9ad55aaddaa4ea725"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00034-of-00164.parquet",
+     10
+    ],
+    [
+     "data/train-00034-of-00164.parquet",
+     11
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_017692",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_017692",
+   "duplicate_globe_ids_same_recordings": [],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "00629ef5283d",
+    "tied_by": "183 of 183 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [2, 1])",
+    "cv17_validated_clips": 331
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 137,
+     "nan": 37
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 174
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00091-of-00181.parquet",
+      3565,
+      3821,
+      174
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 155,
+     "fourties": 5,
+     "thirties": 8,
+     "teens": 6
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 218,
+     "(blank)": 113
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 326,
+     "(blank)": 5
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 218, '(blank)': 113}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "(blank)": 331
+   },
+   "minutes_available": 10.7,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 29.24,
+    "dnn_p_child": 0.0533,
+    "dnn_p_female": 0.8452,
+    "f0_med": 214.3,
+    "f0_range_st": 9.69,
+    "f0_vel": 23.5,
+    "hnr": 14.61,
+    "jitter": 0.0226,
+    "shimmer": 0.0281,
+    "low_frac": 0.016,
+    "snr_db": 31.7,
+    "clipf0_iqr_st": 1.26,
+    "youth_score": -1.71,
+    "live_score": 1.95
+   },
+   "sample_measures": {
+    "dnn_age": 27.4,
+    "dnn_p_child": 0.0523,
+    "f0_med": 222.889,
+    "f0_range_st": 19.568,
+    "f0_vel": 29.761,
+    "hnr": 12.481,
+    "jitter": 0.023,
+    "shimmer": 0.028,
+    "alpha_db": -8.601
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 26,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 4.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, mid-pitched female voice with a bright, crisp timbre and a steady, neutral delivery."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 17,
+    "age_high": 25,
+    "age_best": 20,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 4,
+    "sounds_childlike": "no",
+    "why": "The voice is that of a young female with a clear, mature delivery, typical of a young adult."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_017692.wav",
+   "sample_sha256": "e1614566469e3dffad6245460a25e11db15c5cdab2c2efeaa018112c784211f5",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 27.56,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2115,
+     "sha256_flac": "53c0d061fe0dd38c5e06e6b88fb773dea0d59fd289314cda9277d318372a49c5",
+     "orig_path": "000181.v2.vad.flac",
+     "transcript": "available sources are almost entirely silent about both marriages.",
+     "starts_at_s": 0.0,
+     "dur_s": 4.7,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2110,
+     "sha256_flac": "abe74304ebe4ea8d9c1853ffe7dd41236c68bd58727bf1ce6127c5ef8a41b2e4",
+     "orig_path": "000119.v2.vad.flac",
+     "transcript": "class year indicates the entrance year, not graduating year.",
+     "starts_at_s": 5.0,
+     "dur_s": 3.644,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2219,
+     "sha256_flac": "069b8a62aaa9849bf1acfdf238cc27b7017921772771e95b5b6e435e20c4a548",
+     "orig_path": "000169.v2.vad.flac",
+     "transcript": "it is a popular preparation, particularly in france.",
+     "starts_at_s": 8.944,
+     "dur_s": 3.868,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2164,
+     "sha256_flac": "406d2ab1a6b4eaa6d1879151aa7b2261abaffdc3d76c7a66fdeb902a95fe95e1",
+     "orig_path": "000077.v2.vad.flac",
+     "transcript": "the school has an excellent passing rate.",
+     "starts_at_s": 13.112,
+     "dur_s": 2.556,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2221,
+     "sha256_flac": "6329ed802c72665996090254c9944698b8ceb9d1abf947594676094e3afdde6c",
+     "orig_path": "000150.v2.vad.flac",
+     "transcript": "there are a number of endemic butterflies.",
+     "starts_at_s": 15.968,
+     "dur_s": 2.428,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2143,
+     "sha256_flac": "6a852349ded933521e9b9904eb2754026d9b0b7d311c1659dd1a85db7ab14a11",
+     "orig_path": "000005.v2.vad.flac",
+     "transcript": "the ticker is continuously shown on commercial breaks, only during the business day.",
+     "starts_at_s": 18.696,
+     "dur_s": 5.18,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    },
+    {
+     "shard": "data/train-00022-of-00164.parquet",
+     "row": 2199,
+     "sha256_flac": "712a60d3823f6fbadc6f2566b66f69d16ac4f962285322dcd83044b606fdd118",
+     "orig_path": "000032.v2.vad.flac",
+     "transcript": "several salt flats exist in this area.",
+     "starts_at_s": 24.176,
+     "dur_s": 3.388,
+     "shard_lfs_sha256": "864b54cdc8e8b83cbada4924725d87d5b3c904c02cb88fad0749f2a0e249bff2"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00022-of-00164.parquet",
+     21
+    ],
+    [
+     "data/train-00022-of-00164.parquet",
+     22
+    ],
+    [
+     "data/train-00022-of-00164.parquet",
+     20
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_003070",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_003070",
+   "duplicate_globe_ids_same_recordings": [
+    "S_013021"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "5aec6db3c1b5",
+    "tied_by": "418 of 418 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [1, 1])",
+    "cv17_validated_clips": 1023
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 397
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 397
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00121-of-00181.parquet",
+      2666,
+      3176,
+      397
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "thirties": 210,
+     "twenties": 174,
+     "teens": 7,
+     "fifties": 3,
+     "fourties": 3
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "(blank)": 1,
+     "twenties": 1022
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "(blank)": 1,
+     "female_feminine": 1022
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'(blank)': 1, 'twenties': 1022}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "(blank)": 1023
+   },
+   "minutes_available": 26.0,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 21.61,
+    "dnn_p_child": 0.0394,
+    "dnn_p_female": 0.896,
+    "f0_med": 191.8,
+    "f0_range_st": 7.56,
+    "f0_vel": 14.3,
+    "hnr": 14.38,
+    "jitter": 0.0197,
+    "shimmer": 0.0246,
+    "low_frac": 0.027,
+    "snr_db": 29.2,
+    "clipf0_iqr_st": 1.18,
+    "youth_score": 0.07,
+    "live_score": -2.51
+   },
+   "sample_measures": {
+    "dnn_age": 19.07,
+    "dnn_p_child": 0.1144,
+    "f0_med": 201.1,
+    "f0_range_st": 15.354,
+    "f0_vel": 18.181,
+    "hnr": 12.903,
+    "jitter": 0.024,
+    "shimmer": 0.031,
+    "alpha_db": -10.805
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 22,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 2.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A low-pitched, youthful female voice with a flat, tired, and slightly breathy timbre."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 15,
+    "age_high": 25,
+    "age_best": 19,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 4,
+    "sounds_childlike": "no",
+    "why": "The voice is that of a young female with a mature tone but youthful characteristics, suggesting a late teen or young adult."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_003070.wav",
+   "sample_sha256": "d6ea59d5bd9ce61adcda26bedacafd50af0347476b6afe5e78aa6c453e46cf61",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 25.48,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.4,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 943,
+     "sha256_flac": "6be3a2444b81ddf99494e3b1e89f408047bd8ef75497f24add2c3bc8deee1cfe",
+     "orig_path": "000302.v2.vad.flac",
+     "transcript": "all of the products listed above are currently produced by software service companies.",
+     "starts_at_s": 0.0,
+     "dur_s": 4.764,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    },
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 1095,
+     "sha256_flac": "171361c03b0e48bcbee361b744ec7e9f198405482e9218aa99ee8b1802fec7fc",
+     "orig_path": "000138.v2.vad.flac",
+     "transcript": "most of the time, side stitches occur on the right side of the body.",
+     "starts_at_s": 5.064,
+     "dur_s": 4.06,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    },
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 802,
+     "sha256_flac": "52565e9693f8ac6f9087b5c6a88708d2a98736d261087bfa39cd11fc7f3abed8",
+     "orig_path": "000285.v2.vad.flac",
+     "transcript": "the parish includes the hamlet of abbey hill.",
+     "starts_at_s": 9.424,
+     "dur_s": 2.908,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    },
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 1076,
+     "sha256_flac": "0eefc5c93b719858b1659e9292397f26a5b6e54bde929f1f7a49ec0737ec8cbe",
+     "orig_path": "000240.v2.vad.flac",
+     "transcript": "it was therefore required to be rather simple.",
+     "starts_at_s": 12.632,
+     "dur_s": 2.524,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    },
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 824,
+     "sha256_flac": "a5ed8c3245be14d4fb54f1fd9652a3969394298cfdee78ea17291b346b9c1f31",
+     "orig_path": "000299.v2.vad.flac",
+     "transcript": "most other patients are required to pay for treatments themselves.",
+     "starts_at_s": 15.456,
+     "dur_s": 4.476,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    },
+    {
+     "shard": "data/train-00108-of-00164.parquet",
+     "row": 1068,
+     "sha256_flac": "1d79b6ff41bed165b01c15269faccdfafacd4c7fae8dceb5ed916ea24d6bebd2",
+     "orig_path": "000419.v2.vad.flac",
+     "transcript": "the flowers have white petals and oval to almost round shaped leaves.",
+     "starts_at_s": 20.232,
+     "dur_s": 5.244,
+     "shard_lfs_sha256": "3f48994c580c26a918c6b4951bfae14ddad1e43ce19dbda294d9a9f6dc9709aa"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00108-of-00164.parquet",
+     10
+    ],
+    [
+     "data/train-00108-of-00164.parquet",
+     9
+    ],
+    [
+     "data/train-00108-of-00164.parquet",
+     8
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_009145",
+   "tier": "held_back_soft_minor_flag",
+   "rank": null,
+   "speaker": "S_009145",
+   "duplicate_globe_ids_same_recordings": [
+    "S_012522"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "6c1310d38f93",
+    "tied_by": "243 of 244 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [])",
+    "cv17_validated_clips": 480
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 226
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 226
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00144-of-00181.parquet",
+      1092,
+      1371,
+      226
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 226
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 480
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 480
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 480}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 480
+   },
+   "minutes_available": 15.2,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 24.02,
+    "dnn_p_child": 0.0387,
+    "dnn_p_female": 0.9537,
+    "f0_med": 183.2,
+    "f0_range_st": 5.11,
+    "f0_vel": 12.2,
+    "hnr": 16.54,
+    "jitter": 0.0155,
+    "shimmer": 0.0227,
+    "low_frac": 0.002,
+    "snr_db": 29.6,
+    "clipf0_iqr_st": 0.76,
+    "youth_score": 0.68,
+    "live_score": -4.86
+   },
+   "sample_measures": {
+    "dnn_age": 24.37,
+    "dnn_p_child": 0.0132,
+    "f0_med": 195.089,
+    "f0_range_st": 12.347,
+    "f0_vel": 16.863,
+    "hnr": 15.617,
+    "jitter": 0.023,
+    "shimmer": 0.025,
+    "alpha_db": -12.125
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 24,
+    "accent_heard": "Indian English",
+    "southern_us": 1.0,
+    "liveliness": 5.0,
+    "natural_talking": 4.0,
+    "recording_quality": 9.0,
+    "girlish": "yes",
+    "famous_person": "none",
+    "voice_description": "A youthful, clear female voice with a bright tone and occasional giggles."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 17,
+    "age_high": 25,
+    "age_best": 21,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 3,
+    "sounds_childlike": "no",
+    "why": "The speaker has a youthful female voice with a clear, bright tone and mature articulation, typical of a young adult."
+   },
+   "known_person_flag": false,
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_commonvoice/held_back/globe_S_009145.wav",
+   "sample_sha256": "12fbd1e0758bf0f6347d5c7194eea486e22230b8859c8b18d280837fbc22ebc1",
+   "sample_deleted_sha256": null,
+   "sample_dur_s": 25.44,
+   "sample_lufs": -18.5,
+   "sample_true_peak_dbfs": -1.0,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00058-of-00164.parquet",
+     "row": 3220,
+     "sha256_flac": "5aac00a0616823b7745fe108f50d7219ebbd899a901d47e7d02aa14739f4bcfc",
+     "orig_path": "000136.v2.vad.flac",
+     "transcript": "many people died during partition and india became a democracy.",
+     "starts_at_s": 0.0,
+     "dur_s": 4.06,
+     "shard_lfs_sha256": "8fde759efd2a27f27d444a843adcfbc45354335422fc0ba9a1e4426a4527e740"
+    },
+    {
+     "shard": "data/train-00059-of-00164.parquet",
+     "row": 11,
+     "sha256_flac": "ea1a8d830a6ac2eeed5f50f02173b79547ed54741434a5a4944242362289b38b",
+     "orig_path": "000167.v2.vad.flac",
+     "transcript": "sometimes medication for diabetes, high cholesterol, or high blood pressure are also used.",
+     "starts_at_s": 4.36,
+     "dur_s": 6.524,
+     "shard_lfs_sha256": "17a73d9d9f2d3e58b54cf5d5b9c04b9fa9c7963bed2c4a3dea69f830e4924d30"
+    },
+    {
+     "shard": "data/train-00059-of-00164.parquet",
+     "row": 44,
+     "sha256_flac": "3547e3524332ff0b75643ce083568de8ff08186a96968a67a10c8c587e1f11a7",
+     "orig_path": "000208.v2.vad.flac",
+     "transcript": "it gets its name from concord, massachusetts.",
+     "starts_at_s": 11.184,
+     "dur_s": 3.068,
+     "shard_lfs_sha256": "17a73d9d9f2d3e58b54cf5d5b9c04b9fa9c7963bed2c4a3dea69f830e4924d30"
+    },
+    {
+     "shard": "data/train-00059-of-00164.parquet",
+     "row": 53,
+     "sha256_flac": "8bcabddb02f9d3849458883f78c8bcd05e228dc59edbef86fea17cdfb99b29f4",
+     "orig_path": "000142.v2.vad.flac",
+     "transcript": "there are also rooms for education presentations.",
+     "starts_at_s": 14.552,
+     "dur_s": 3.484,
+     "shard_lfs_sha256": "17a73d9d9f2d3e58b54cf5d5b9c04b9fa9c7963bed2c4a3dea69f830e4924d30"
+    },
+    {
+     "shard": "data/train-00059-of-00164.parquet",
+     "row": 36,
+     "sha256_flac": "2b409af2a72ba42d4d2c40b2034f7f5466363551078c7442c98589e1ec87f6f7",
+     "orig_path": "000096.v2.vad.flac",
+     "transcript": "these included significant number of shakta devotees.",
+     "starts_at_s": 18.336,
+     "dur_s": 3.868,
+     "shard_lfs_sha256": "17a73d9d9f2d3e58b54cf5d5b9c04b9fa9c7963bed2c4a3dea69f830e4924d30"
+    },
+    {
+     "shard": "data/train-00058-of-00164.parquet",
+     "row": 3213,
+     "sha256_flac": "006c5d9d254a297b4a90251fc6c00e61b617bf7758c16e8f4dfee69d2a75cffd",
+     "orig_path": "000125.v2.vad.flac",
+     "transcript": "she wanted to be the fairy queen.",
+     "starts_at_s": 22.504,
+     "dur_s": 2.94,
+     "shard_lfs_sha256": "8fde759efd2a27f27d444a843adcfbc45354335422fc0ba9a1e4426a4527e740"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00059-of-00164.parquet",
+     0
+    ],
+    [
+     "data/train-00058-of-00164.parquet",
+     32
+    ],
+    [
+     "data/train-00059-of-00164.parquet",
+     1
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_006436",
+   "tier": "excluded_minor_flag",
+   "rank": null,
+   "speaker": "S_006436",
+   "duplicate_globe_ids_same_recordings": [
+    "S_003674"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "cd8dbf849e96",
+    "tied_by": "116 of 117 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [])",
+    "cv17_validated_clips": 195
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 109
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 109
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00137-of-00181.parquet",
+      540,
+      670,
+      109
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "thirties": 7,
+     "twenties": 99,
+     "teens": 2,
+     "fourties": 1
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 195
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 195
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 195}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "(blank)": 195
+   },
+   "minutes_available": 7.9,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 26.79,
+    "dnn_p_child": 0.0217,
+    "dnn_p_female": 0.94,
+    "f0_med": 221.1,
+    "f0_range_st": 16.06,
+    "f0_vel": 14.8,
+    "hnr": 17.2,
+    "jitter": 0.0196,
+    "shimmer": 0.0237,
+    "low_frac": 0.089,
+    "snr_db": 30.8,
+    "clipf0_iqr_st": 0.98,
+    "youth_score": 1.57,
+    "live_score": 3.3
+   },
+   "sample_measures": {
+    "dnn_age": 24.66,
+    "dnn_p_child": 0.0079,
+    "f0_med": 223.493,
+    "f0_range_st": 16.939,
+    "f0_vel": 18.139,
+    "hnr": 16.738,
+    "jitter": 0.022,
+    "shimmer": 0.024,
+    "alpha_db": -15.865
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 20,
+    "accent_heard": "General American",
+    "southern_us": 1.0,
+    "liveliness": 4.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "yes",
+    "famous_person": "none",
+    "voice_description": "A youthful, high-pitched female voice with a bright, clean timbre and a slight breathiness."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 10,
+    "age_high": 16,
+    "age_best": 13,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 9,
+    "sounds_childlike": "yes",
+    "why": "The speaker has a very high-pitched, youthful voice and a reading style characteristic of a pre-teen or young teenager."
+   },
+   "known_person_flag": false,
+   "sample_wav": null,
+   "sample_sha256": null,
+   "sample_deleted_sha256": "57ee515ea8158f506a15018eef00b7335cf1069d86744742d8702861dc046c6f",
+   "sample_dur_s": 27.65,
+   "sample_lufs": -18.1,
+   "sample_true_peak_dbfs": -1.5,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2472,
+     "sha256_flac": "a26f932d8fe72bd23aa674492250435300bc2e3b7b5ebe8c61d486f63222aafd",
+     "orig_path": "000064.v2.vad.flac",
+     "transcript": "at this time, blackburn had two platforms.",
+     "starts_at_s": 0.0,
+     "dur_s": 3.036,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    },
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2515,
+     "sha256_flac": "9be302467fa549b41fcccadc2afaeee9b612ff175b2e6cea792ec5dc8192a088",
+     "orig_path": "000006.v2.vad.flac",
+     "transcript": "under the rind, cathare is pure white with a soft, creamy texture.",
+     "starts_at_s": 3.336,
+     "dur_s": 4.54,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    },
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2496,
+     "sha256_flac": "b9c534ec9461bb9dc513fddb97646acd164347fd38489ab9c5d7798320373f7d",
+     "orig_path": "000081.v2.vad.flac",
+     "transcript": "in the beginnings of the church of god, there was a commitment to pacifism.",
+     "starts_at_s": 8.176,
+     "dur_s": 4.508,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    },
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2479,
+     "sha256_flac": "5f09b630bacabc58d81e37bc257e97cc334e6d3dcfbe1da8500f687471fa2c21",
+     "orig_path": "000046.v2.vad.flac",
+     "transcript": "the upper labials are white or yellowish.",
+     "starts_at_s": 12.984,
+     "dur_s": 4.06,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    },
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2436,
+     "sha256_flac": "af9fa754ef32cc4ea00cff4f69c1060328180f4044cf83460ab9e14e4e967f10",
+     "orig_path": "000114.v2.vad.flac",
+     "transcript": "it features interpretive panels, short films, and information about the local area and attractions.",
+     "starts_at_s": 17.344,
+     "dur_s": 7.068,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    },
+    {
+     "shard": "data/train-00083-of-00164.parquet",
+     "row": 2508,
+     "sha256_flac": "7ebef6eac0645c516a1669f64544a439a8ced5837a3530114d9cca76a242637d",
+     "orig_path": "000007.v2.vad.flac",
+     "transcript": "abraham lincoln is a 'mother' of our country.",
+     "starts_at_s": 24.712,
+     "dur_s": 2.94,
+     "shard_lfs_sha256": "6bdbfcd1fc59aabbc977216850c1f28c32a8bcaba144831d4625c2d68d950f03"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00083-of-00164.parquet",
+     24
+    ],
+    [
+     "data/train-00083-of-00164.parquet",
+     25
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  },
+  {
+   "id": "globe_S_009749",
+   "tier": "excluded_minor_flag",
+   "rank": null,
+   "speaker": "S_009749",
+   "duplicate_globe_ids_same_recordings": [
+    "S_006951"
+   ],
+   "source": "GLOBE_V2 (MushanW/GLOBE_V2, curated from Mozilla Common Voice 14.0 English), CC0-1.0",
+   "licence": "CC0-1.0",
+   "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "common_voice_contributor": {
+    "client_id_prefix12": "b0b79274733d",
+    "tied_by": "98 of 98 of her GLOBE sentences found under this one Common Voice 17 contributor (next best contributor: [])",
+    "cv17_validated_clips": 161
+   },
+   "age_evidence": {
+    "globe_v2_label": [
+     "twenties"
+    ],
+    "globe_v2_label_note": "GLOBE labels are partly model predictions; not used as evidence on their own",
+    "common_voice_self_report_globe_v3_rows": {
+     "twenties": 96
+    },
+    "common_voice_self_report_gender_globe_v3_rows": {
+     "female_feminine": 96
+    },
+    "globe_v3_rows": [
+     [
+      "data/train-00147-of-00181.parquet",
+      1708,
+      1827,
+      96
+     ]
+    ],
+    "globe_v3_model_predicted_age_rows": {
+     "twenties": 96
+    },
+    "common_voice_17_self_report_age_all_validated_clips": {
+     "twenties": 161
+    },
+    "common_voice_17_self_report_gender_all_validated_clips": {
+     "female_feminine": 161
+    },
+    "summary": "Self-reported 'twenties' on every labelled Common Voice clip ({'twenties': 161}); no 'teens' label anywhere."
+   },
+   "accent_self_report": {
+    "United States English": 161
+   },
+   "minutes_available": 6.0,
+   "minutes_note": "GLOBE_V2 minutes under this id (duplicate ids hold the same recordings, counted once). Common Voice 17 holds more of her clips (count above) that are not in GLOBE.",
+   "delivery": "read (Common Voice prompt sentences, mostly Wikipedia); short clips 1-7 s",
+   "screen_measures_60_clips": {
+    "dnn_age": 29.58,
+    "dnn_p_child": 0.009,
+    "dnn_p_female": 0.9519,
+    "f0_med": 205.6,
+    "f0_range_st": 8.45,
+    "f0_vel": 19.2,
+    "hnr": 17.2,
+    "jitter": 0.0183,
+    "shimmer": 0.0248,
+    "low_frac": 0.0,
+    "snr_db": 32.0,
+    "clipf0_iqr_st": 1.42,
+    "youth_score": -0.03,
+    "live_score": -0.28
+   },
+   "sample_measures": {
+    "dnn_age": 30.07,
+    "dnn_p_child": 0.0085,
+    "f0_med": 203.723,
+    "f0_range_st": 10.6,
+    "f0_vel": 21.312,
+    "hnr": 16.962,
+    "jitter": 0.02,
+    "shimmer": 0.024,
+    "alpha_db": -10.848
+   },
+   "judge_flash_screen": {
+    "speakers": 1,
+    "gender": "female",
+    "age": 25,
+    "accent_heard": "Russian",
+    "southern_us": 1.0,
+    "liveliness": 4.0,
+    "natural_talking": 3.0,
+    "recording_quality": 9.0,
+    "girlish": "no",
+    "famous_person": "none",
+    "voice_description": "A clear, youthful female voice with a bright tone and a distinct Russian accent."
+   },
+   "judge_flash_minor_check": {
+    "age_low": 15,
+    "age_high": 24,
+    "age_best": 18,
+    "could_be_under_18": "yes",
+    "under_18_confidence": 5,
+    "sounds_childlike": "no",
+    "why": "The speaker has a youthful female voice with a clear, mature tone characteristic of a late teenager or young adult."
+   },
+   "known_person_flag": false,
+   "sample_wav": null,
+   "sample_sha256": null,
+   "sample_deleted_sha256": "298fb32d6a185282490e84951a1fe4d7b06400820d90ead6e90a54dac72fcb45",
+   "sample_dur_s": 27.06,
+   "sample_lufs": -18.2,
+   "sample_true_peak_dbfs": -1.3,
+   "sample_sr": 24000,
+   "sample_clips": [
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 395,
+     "sha256_flac": "3b3abd71b3afdf67e5488ff01fa9024127e2fcfa73a33e7092bf1090d1e3117c",
+     "orig_path": "000042.v2.vad.flac",
+     "transcript": "hence they are also called received words.",
+     "starts_at_s": 0.0,
+     "dur_s": 2.684,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 397,
+     "sha256_flac": "c51f43bc9299ce5a364d6a115aa2522acaa06b0ea29627615377bd5e7245d3de",
+     "orig_path": "000068.v2.vad.flac",
+     "transcript": "afterwards, he pursued his basketball career before serving two years in the army.",
+     "starts_at_s": 2.984,
+     "dur_s": 4.06,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 390,
+     "sha256_flac": "a2283e291cf3366e5eff0168f0eb2173c82a510899766dbd06b4c60ac16ea950",
+     "orig_path": "000012.v2.vad.flac",
+     "transcript": "kaspersky is one of the richest people in russia.",
+     "starts_at_s": 7.344,
+     "dur_s": 2.908,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 374,
+     "sha256_flac": "e8539103850cad80fdedf807e075a9547c139d4cbe56d2f1f65ad51447792916",
+     "orig_path": "000065.v2.vad.flac",
+     "transcript": "most of these are named after individuals.",
+     "starts_at_s": 10.552,
+     "dur_s": 2.364,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 435,
+     "sha256_flac": "c3bdcff0ce3f063338c078db20eed7f2065403543f3996298a758dbf2f66406d",
+     "orig_path": "000052.v2.vad.flac",
+     "transcript": "only one isotope, c's, is stable.",
+     "starts_at_s": 13.216,
+     "dur_s": 2.748,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 366,
+     "sha256_flac": "07f5a970db2277ac1dec7e9633a1a6f379a1e4e0a93f257d8b021a5219ceb5db",
+     "orig_path": "000021.v2.vad.flac",
+     "transcript": "they are now treated similar to other british standards.",
+     "starts_at_s": 16.264,
+     "dur_s": 2.972,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 416,
+     "sha256_flac": "5ec08d05d45c80d9c7fa68f7ef7c1fc5ec5bf32905d87a1efc6f8861bcc24720",
+     "orig_path": "000059.v2.vad.flac",
+     "transcript": "simonetta and marco were married in florence.",
+     "starts_at_s": 19.536,
+     "dur_s": 3.388,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    },
+    {
+     "shard": "data/train-00016-of-00164.parquet",
+     "row": 389,
+     "sha256_flac": "faf12b5d8ac77a5a754b37859bed6793c6982c36bbb5dff6c96ed21563b0c1c0",
+     "orig_path": "000064.v2.vad.flac",
+     "transcript": "kennedy made his pay-per-view debut at smackdown!",
+     "starts_at_s": 23.224,
+     "dur_s": 3.836,
+     "shard_lfs_sha256": "4dff9a9fc0ec911134e752692c49563da5a4e331eb9531f88faa5c14d5727e5c"
+    }
+   ],
+   "row_groups_read": [
+    [
+     "data/train-00016-of-00164.parquet",
+     4
+    ],
+    [
+     "data/train-00016-of-00164.parquet",
+     3
+    ]
+   ],
+   "retrieved": "2026-12-08"
+  }
+ ]
+}

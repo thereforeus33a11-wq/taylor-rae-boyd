@@ -1,0 +1,450 @@
+{
+ "method": "Per-clip low-register / vocal-fry / husky measures (Praat via parselmouth; numpy, soundfile). Run with python -I.\n  husky.py OUT.json WAV [WAV ...]        (a WAV arg may be a glob; ids = file stem)\nPer clip: F0 (Praat pitch ac, 10 ms, floor 50 Hz, ceiling 600 Hz) median / p5 / p10 / p90, low-register fraction\n(voiced frames < 150 Hz), fry-like fraction (voiced frames < 100 Hz or < 0.55 x the clip median: creak and octave-down\nperiods), jitter (local) and shimmer (local) on a cc PointProcess (Praat standard 0.0001-0.02 s, 1.3, 1.6), HNR (cc,\n75 Hz floor, mean over voiced frames) and CPPS (smoothed cepstral peak prominence; lower = breathier / huskier).\nMoments: 1.0 s windows, hop 0.25 s; a window is flagged \"low\" (median F0 < 150 Hz), \"fry\" (fry-like frac >= 0.15) or\n\"husky\" (HNR mean < 9 dB with >= 40 % voiced) and touching flagged windows are merged.\nScores are z-scores across the clips given: low = -z(f0 median) + z(low frac); fry = z(fry frac); husky = -z(HNR)\n- z(CPPS) + z(shimmer) + z(jitter) (each / its count); combined = mean of the three.",
+ "n_clips": 10,
+ "set_medians": {
+  "f0_median": {
+   "median": 131.95
+  },
+  "low_frac": {
+   "median": 0.715
+  },
+  "fry_frac": {
+   "median": 0.026
+  },
+  "jitter_local_pct": {
+   "median": 2.428
+  },
+  "shimmer_local_pct": {
+   "median": 11.26
+  },
+  "hnr_db": {
+   "median": 13.335
+  },
+  "cpps_db": {
+   "median": 11.39
+  }
+ },
+ "rank_combined": [
+  "l5",
+  "l8",
+  "l4",
+  "l2",
+  "l3",
+  "l7",
+  "l9",
+  "l6",
+  "l0",
+  "l1"
+ ],
+ "rank_low": [
+  "l5",
+  "l2",
+  "l3",
+  "l8",
+  "l4",
+  "l6",
+  "l9",
+  "l0",
+  "l1",
+  "l7"
+ ],
+ "rank_fry": [
+  "l5",
+  "l8",
+  "l4",
+  "l3",
+  "l2",
+  "l0",
+  "l6",
+  "l7",
+  "l9",
+  "l1"
+ ],
+ "rank_husky": [
+  "l7",
+  "l4",
+  "l8",
+  "l5",
+  "l2",
+  "l3",
+  "l9",
+  "l0",
+  "l1",
+  "l6"
+ ],
+ "clips": [
+  {
+   "id": "l0",
+   "file": "build_mix/pack/MX8/l0.wav",
+   "dur_s": 5.76,
+   "voiced_frac": 0.702,
+   "f0_median": 142.2,
+   "f0_p5": 109.3,
+   "f0_p10": 115.2,
+   "f0_p90": 177.5,
+   "low_frac": 0.574,
+   "fry_frac": 0.022,
+   "jitter_local_pct": 2.448,
+   "shimmer_local_pct": 11.29,
+   "hnr_db": 13.6,
+   "cpps_db": 13.03,
+   "moments": [
+    {
+     "start_s": 2.25,
+     "end_s": 5.75,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 3.5,
+   "score_low": -0.9,
+   "score_fry": -0.63,
+   "score_husky": -0.58,
+   "score_combined": -0.7
+  },
+  {
+   "id": "l1",
+   "file": "build_mix/pack/MX8/l1.wav",
+   "dur_s": 7.68,
+   "voiced_frac": 0.488,
+   "f0_median": 144.3,
+   "f0_p5": 114.4,
+   "f0_p10": 119.8,
+   "f0_p90": 179.5,
+   "low_frac": 0.602,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.408,
+   "shimmer_local_pct": 9.26,
+   "hnr_db": 13.92,
+   "cpps_db": 10.82,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.5,
+     "kinds": [
+      "low"
+     ]
+    },
+    {
+     "start_s": 1.75,
+     "end_s": 3.5,
+     "kinds": [
+      "low"
+     ]
+    },
+    {
+     "start_s": 4.0,
+     "end_s": 7.5,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.75,
+   "score_low": -0.9,
+   "score_fry": -0.98,
+   "score_husky": -0.58,
+   "score_combined": -0.82
+  },
+  {
+   "id": "l2",
+   "file": "build_mix/pack/MX8/l2.wav",
+   "dur_s": 8.48,
+   "voiced_frac": 0.578,
+   "f0_median": 121.6,
+   "f0_p5": 104.5,
+   "f0_p10": 107.5,
+   "f0_p90": 177.6,
+   "low_frac": 0.825,
+   "fry_frac": 0.031,
+   "jitter_local_pct": 2.223,
+   "shimmer_local_pct": 11.23,
+   "hnr_db": 13.66,
+   "cpps_db": 11.82,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 8.25,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 8.25,
+   "score_low": 1.15,
+   "score_fry": -0.49,
+   "score_husky": -0.53,
+   "score_combined": 0.04
+  },
+  {
+   "id": "l3",
+   "file": "build_mix/pack/MX8/l3.wav",
+   "dur_s": 7.04,
+   "voiced_frac": 0.631,
+   "f0_median": 128.6,
+   "f0_p5": 100.8,
+   "f0_p10": 109.6,
+   "f0_p90": 156.9,
+   "low_frac": 0.812,
+   "fry_frac": 0.045,
+   "jitter_local_pct": 2.281,
+   "shimmer_local_pct": 10.58,
+   "hnr_db": 13.07,
+   "cpps_db": 12.04,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 7.0,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 7.0,
+   "score_low": 0.73,
+   "score_fry": -0.26,
+   "score_husky": -0.54,
+   "score_combined": -0.02
+  },
+  {
+   "id": "l4",
+   "file": "build_mix/pack/MX8/l4.wav",
+   "dur_s": 8.48,
+   "voiced_frac": 0.423,
+   "f0_median": 129.6,
+   "f0_p5": 93.9,
+   "f0_p10": 97.1,
+   "f0_p90": 466.8,
+   "low_frac": 0.669,
+   "fry_frac": 0.146,
+   "jitter_local_pct": 2.852,
+   "shimmer_local_pct": 12.77,
+   "hnr_db": 10.55,
+   "cpps_db": 8.82,
+   "moments": [
+    {
+     "start_s": 2.75,
+     "end_s": 5.75,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    },
+    {
+     "start_s": 6.5,
+     "end_s": 8.25,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 4.75,
+   "score_low": 0.13,
+   "score_fry": 1.36,
+   "score_husky": 1.2,
+   "score_combined": 0.89
+  },
+  {
+   "id": "l5",
+   "file": "build_mix/pack/MX8/l5.wav",
+   "dur_s": 7.84,
+   "voiced_frac": 0.578,
+   "f0_median": 126.0,
+   "f0_p5": 86.6,
+   "f0_p10": 90.1,
+   "f0_p90": 145.5,
+   "low_frac": 0.938,
+   "fry_frac": 0.16,
+   "jitter_local_pct": 2.758,
+   "shimmer_local_pct": 12.94,
+   "hnr_db": 12.93,
+   "cpps_db": 11.33,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 7.75,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 7.75,
+   "score_low": 1.35,
+   "score_fry": 1.58,
+   "score_husky": 0.32,
+   "score_combined": 1.09
+  },
+  {
+   "id": "l6",
+   "file": "build_mix/pack/MX8/l6.wav",
+   "dur_s": 7.04,
+   "voiced_frac": 0.667,
+   "f0_median": 137.6,
+   "f0_p5": 106.4,
+   "f0_p10": 115.0,
+   "f0_p90": 167.1,
+   "low_frac": 0.751,
+   "fry_frac": 0.021,
+   "jitter_local_pct": 2.027,
+   "shimmer_local_pct": 9.62,
+   "hnr_db": 15.32,
+   "cpps_db": 12.7,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 3.25,
+     "kinds": [
+      "low"
+     ]
+    },
+    {
+     "start_s": 3.5,
+     "end_s": 7.0,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.5,
+   "score_low": 0.03,
+   "score_fry": -0.65,
+   "score_husky": -1.35,
+   "score_combined": -0.66
+  },
+  {
+   "id": "l7",
+   "file": "build_mix/pack/MX8/l7.wav",
+   "dur_s": 16.16,
+   "voiced_frac": 0.387,
+   "f0_median": 155.1,
+   "f0_p5": 105.2,
+   "f0_p10": 110.7,
+   "f0_p90": 468.6,
+   "low_frac": 0.468,
+   "fry_frac": 0.019,
+   "jitter_local_pct": 3.209,
+   "shimmer_local_pct": 14.35,
+   "hnr_db": 10.64,
+   "cpps_db": 8.7,
+   "moments": [
+    {
+     "start_s": 0.75,
+     "end_s": 1.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 3.25,
+     "end_s": 6.25,
+     "kinds": [
+      "husky",
+      "low"
+     ]
+    },
+    {
+     "start_s": 10.5,
+     "end_s": 12.5,
+     "kinds": [
+      "low"
+     ]
+    },
+    {
+     "start_s": 12.75,
+     "end_s": 13.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 14.5,
+     "end_s": 16.0,
+     "kinds": [
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 8.5,
+   "score_low": -1.98,
+   "score_fry": -0.68,
+   "score_husky": 1.71,
+   "score_combined": -0.32
+  },
+  {
+   "id": "l8",
+   "file": "build_mix/pack/MX8/l8.wav",
+   "dur_s": 6.88,
+   "voiced_frac": 0.517,
+   "f0_median": 129.0,
+   "f0_p5": 87.4,
+   "f0_p10": 94.6,
+   "f0_p90": 217.7,
+   "low_frac": 0.734,
+   "fry_frac": 0.159,
+   "jitter_local_pct": 2.995,
+   "shimmer_local_pct": 12.62,
+   "hnr_db": 10.68,
+   "cpps_db": 10.74,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.25,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    },
+    {
+     "start_s": 1.5,
+     "end_s": 6.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.25,
+   "score_low": 0.41,
+   "score_fry": 1.57,
+   "score_husky": 0.9,
+   "score_combined": 0.96
+  },
+  {
+   "id": "l9",
+   "file": "build_mix/pack/MX8/l9.wav",
+   "dur_s": 7.84,
+   "voiced_frac": 0.583,
+   "f0_median": 134.3,
+   "f0_p5": 105.8,
+   "f0_p10": 110.9,
+   "f0_p90": 169.4,
+   "low_frac": 0.696,
+   "fry_frac": 0.011,
+   "jitter_local_pct": 2.27,
+   "shimmer_local_pct": 10.52,
+   "hnr_db": 13.66,
+   "cpps_db": 11.45,
+   "moments": [
+    {
+     "start_s": 2.0,
+     "end_s": 7.75,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 5.75,
+   "score_low": -0.01,
+   "score_fry": -0.81,
+   "score_husky": -0.55,
+   "score_combined": -0.46
+  }
+ ]
+}

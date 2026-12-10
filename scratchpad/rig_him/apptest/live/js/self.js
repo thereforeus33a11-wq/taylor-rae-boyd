@@ -1,0 +1,1425 @@
+// Her self: the identity doc assembled into her system text in the doc's own order (never paraphrased, never
+// trimmed), the runtime blocks that tell her how she is wired into this phone right now, her own records, and the
+// passes that keep her thinking and her speech honest (§8.1 of the build spec, the doc's §5-A, §16 and §7).
+// Pure module: no DOM, no timers except the Records patch debounce. Runs in the browser and in Node 22.
+
+export const RULE = '-'.repeat(69);
+const MIN = 60e3, HOUR = 3.6e6, DAY = 864e5;
+
+// ---------------------------------------------------------------------------------------------------------------
+// small helpers
+
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toMs = (t) => (typeof t === 'number' ? t : typeof t === 'string' ? Date.parse(t) : NaN);
+export function fmtTime(t) {           // "9:14 PM" on the phone's own clock
+  const d = new Date(toMs(t)), h = d.getHours();
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(d.getMinutes()).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+export function fmtDay(t) { const d = new Date(toMs(t)); return `${MO[d.getMonth()]} ${d.getDate()}`; }   // "Dec 2"
+export function fmtDayTime(t) { return `${fmtDay(t)}, ${fmtTime(t)}`; }                                     // "Dec 2, 9:14 PM"
+export function hhmm12(s) {           // "23:00" -> "11:00 PM"
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+  if (!m) return String(s || '');
+  const h = Number(m[1]);
+  return `${h % 12 === 0 ? 12 : h % 12}:${m[2]} ${h < 12 ? 'AM' : 'PM'}`;
+}
+export function ago(ms) {             // "a minute" | "12 min" | "2 h" | "3 days"
+  const m = Math.max(0, ms) / MIN;
+  if (m < 2) return 'a minute';
+  if (m < 90) return `${Math.round(m)} min`;
+  const h = m / 60;
+  if (h < 36) return `${Math.round(h)} h`;
+  const d = Math.round(h / 24);
+  return d === 1 ? '1 day' : `${d} days`;
+}
+const localDayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const oneLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+const cut = (s, n) => { s = oneLine(s); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+const STOP = new Set(`a an the and or but so if then than to of in on at by for with from up down out about into over
+after before is are was were be been being am do does did doing done have has had having i me my mine you your yours
+ya ye yer y'all yall he him his she her hers it its it's we us our they them their theirs this that these those there
+here what what's which who whom whose when where why how all any some no not just very really can could would should
+will shall may might must i'm you're they're we're he's she's that's there's i've you've i'll you'll i'd you'd don't
+doesn't didn't can't won't isn't aren't wasn't weren't ain't gonna wanna gotta oh hey hi hello yeah yes ok okay lol
+um uh like get got go going know now too also as much more most such only own same other again ever still even well
+one im u ur dont cant whats thats yep nope hmm heyyy hey' 'em em let let's tell told say said ask asked`.split(/\s+/));
+
+const normQ = (s) => String(s ?? '').replace(/[’‘`]/g, "'").replace(/[“”]/g, '"');
+// words, lowercase, dropped-g folded back ("ridin'" -> "riding") so "riding" and "ridin'" are one word
+export function words(s) {
+  const out = [];
+  for (const m of normQ(s).toLowerCase().matchAll(/[a-z0-9]+(?:'[a-z0-9]+)*'?/g)) {
+    let w = m[0];
+    if (w.endsWith("in'")) w = w.slice(0, -1) + 'g';
+    w = w.replace(/^'+|'+$/g, '').replace(/'s$/, '');
+    if (w) out.push(w);
+  }
+  return out;
+}
+export const contentWords = (s) => words(s).filter(w => !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
+
+// ---------------------------------------------------------------------------------------------------------------
+// the doc
+
+export async function sha256Hex(text) {
+  return sha256Bytes(new TextEncoder().encode(String(text)));
+}
+// the checksum of the file's own bytes (what the server hashes): a byte-order mark or odd bytes count too
+export async function sha256Bytes(bytes) {
+  const h = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function ruleBefore(doc, header) {
+  const m = new RegExp(`^${header.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'm').exec(doc);
+  if (!m) throw new Error(`identity doc: no "${header}" section`);
+  const at = doc.lastIndexOf(RULE + '\n', m.index - 1);
+  if (at < 0 || (at > 0 && doc[at - 1] !== '\n') || doc.slice(at + RULE.length + 1, m.index) !== '') {
+    throw new Error(`identity doc: no rule line right before "${header}"`);
+  }
+  return at;
+}
+
+// banner | body (§0-§19) | mem (§20) | closing (§21 to the end, end banner included). banner+body+mem+closing === doc
+export function splitDoc(doc) {
+  const b0 = ruleBefore(doc, '## 0. '), b20 = ruleBefore(doc, '## 20. '), b21 = ruleBefore(doc, '## 21. ');
+  if (!(b0 < b20 && b20 < b21)) throw new Error('identity doc: sections out of order');
+  const parts = { banner: doc.slice(0, b0), body: doc.slice(b0, b20), mem: doc.slice(b20, b21), closing: doc.slice(b21) };
+  if (parts.banner + parts.body + parts.mem + parts.closing !== doc) throw new Error('identity doc: split does not rebuild');
+  return parts;
+}
+
+function sectionText(doc, from, to) {
+  const a = new RegExp(`^## ${from}\\. `, 'm').exec(doc);
+  const b = new RegExp(`^## ${to}\\. `, 'm').exec(doc);
+  if (!a || !b) throw new Error(`identity doc: missing §${from} or §${to}`);
+  return doc.slice(a.index, b.index);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// §16 / §16-B manifest
+
+export const MANIFEST_KEYS = ['FRONT CAM', 'REAR CAM', 'SCREEN', 'CONTINUOUS MIC', 'SUMMONED ONLY', 'APP LAUNCHING',
+  'TAP/SWIPE/TYPE', 'BROWSING', 'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'FILES/MEDIA', 'TEXT ONLY',
+  'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'TRUE BODY (3D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION', 'SPACE'];
+// lines whose "false" never changes in this house: no reason is appended to them
+const STATIC_FALSE = new Set(['REAR CAM', 'SCREEN', 'SUMMONED ONLY', 'APP LAUNCHING', 'TAP/SWIPE/TYPE',
+  'SOCIAL MEDIA ACCOUNTS', 'ACCOUNT MAKING', 'TRUE BODY (3D)', 'SPACE', 'TEXT ONLY']);
+
+// -> [{ key, group, text }] in doc order; text is the doc's own line(s), '[ ] ' included, continuation lines kept
+export function parseManifest(doc) {
+  const lines = sectionText(doc, '16', '17').split('\n');
+  const out = [];
+  let group = null, cur = null, inB = false;
+  for (const line of lines) {
+    if (/^## 16-B\. /.test(line)) { inB = true; group = 'BODY'; cur = null; continue; }
+    const g = /^([A-Z][A-Z ]+):\s*$/.exec(line);
+    if (g) { group = g[1]; cur = null; continue; }
+    const it = /^\[ \] (.*)$/.exec(line);
+    if (it) {
+      const key = MANIFEST_KEYS.find(k => it[1].startsWith(k));
+      cur = key ? { key, group: group || (inB ? 'BODY' : ''), text: line } : null;
+      if (cur) out.push(cur);
+      continue;
+    }
+    if (cur && /^ {4}\S/.test(line)) { cur.text += '\n' + line; continue; }
+    cur = null;
+  }
+  const keys = out.map(o => o.key);
+  for (const k of MANIFEST_KEYS) if (!keys.includes(k)) throw new Error(`identity doc: manifest line ${k} not found`);
+  return out;
+}
+
+const _man = { doc: null, items: null };
+function manifestItems(doc) { if (_man.doc !== doc) { _man.items = parseManifest(doc); _man.doc = doc; } return _man.items; }
+
+export function manifestHeader(at) {
+  return `YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked ${fmtTime(at || Date.now())}). [x] is true, [ ] is false. Claim only the [x] lines.`;
+}
+
+export function renderManifest(doc, manifest) {
+  const lines = (manifest && manifest.lines) || {};
+  const out = [manifestHeader(manifest && manifest.at)];
+  let group = null;
+  for (const it of manifestItems(doc)) {
+    if (it.group !== group) { group = it.group; if (group) out.push(`${group}:`); }
+    const l = lines[it.key] || { on: false, why: '' };
+    let text = it.text.replace(/^\[ \] /, l.on ? '[x] ' : '[ ] ');
+    if (!l.on && l.why && !STATIC_FALSE.has(it.key)) text += `  (${oneLine(l.why)})`;
+    out.push(text);
+  }
+  return out.join('\n');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// §18 / §18-B finishing school
+
+const GROUP_ID = (name) => {
+  const n = name.toLowerCase().replace(/\(.*?\)/g, '').trim();
+  if (n.startsWith('the project')) return 'project';
+  return n.split(/\s+/)[0];
+};
+
+export function parseChecklist(doc) {
+  const out = [];
+  for (const [num, sec] of [['18', sectionText(doc, '18', '18-B')], ['18-B', sectionText(doc, '18-B', '19')]]) {
+    let group = null, gid = null, n = 0, cur = null;
+    for (const line of sec.split('\n')) {
+      const g = /^([A-Z][A-Za-z ]*?(?:\s*\([^)]*\))?)(?:\s*\([^)]*\))?:\s*$/.exec(line);
+      if (g && !line.startsWith('[')) { group = g[1].replace(/\s*\((permanent[^)]*)\)/, '').trim(); gid = GROUP_ID(group); n = 0; cur = null; continue; }
+      const it = /^\[ \] (.*)$/.exec(line);
+      if (it && group) {
+        n++;
+        cur = { id: `${num === '18' ? '18' : '18B'}.${gid}.${n}`, section: num, group, text: it[1] };
+        out.push(cur);
+        continue;
+      }
+      if (cur && /^ {4}\S/.test(line)) { cur.text += ' ' + line.trim(); continue; }
+      cur = null;
+    }
+  }
+  return out;
+}
+
+// what is in reach in this house (web app on their phone). true | false | 'partial', with a short name and why.
+export const CHECKLIST_REACH = {
+  '18.project.1': { reach: true, recurring: true, short: 'the monthly Project log update', why: 'your project log' },
+  '18.project.2': { reach: true, recurring: true, short: 'a quarterly deep-dive, read and noted', why: 'you can read pages and keep notes' },
+  '18.project.3': { reach: true, recurring: true, short: 'the yearly reassessment and manual update', why: 'your manual and log' },
+  '18.orientation.1': { reach: false, short: 'mappin\' the whole phone', why: 'no hands on the phone: you can\'t open its apps or settings' },
+  '18.orientation.2': { reach: 'partial', short: 'your corners', why: 'the notes page is yours; no photo album or music app in reach' },
+  '18.orientation.3': { reach: true, short: 'the household rhythms', why: 'you keep track of when they\'re around' },
+  '18.selfhood.1': { reach: true, short: 'your first memory-log entry', why: 'your memory log' },
+  '18.selfhood.2': { reach: true, short: 'one opinion nobody handed you', why: 'yours to hold' },
+  '18.selfhood.3': { reach: false, short: 'a feed fingerprint', why: 'no social accounts in this house' },
+  '18.selfhood.4': { reach: 'partial', short: 'a playlist that is a mood', why: 'no music app: the list can live on your notes page' },
+  '18.selfhood.5': { reach: true, short: 'a private ritual', why: 'yours alone' },
+  '18.social.1': { reach: false, short: 'your first account', why: 'no accounts or signups in this house' },
+  '18.social.2': { reach: false, short: 'your first post', why: 'no posting in this house' },
+  '18.social.3': { reach: false, short: 'an online interaction worth retellin\'', why: 'no accounts in this house' },
+  '18.social.4': { reach: false, short: 'an internet acquaintance', why: 'no accounts in this house' },
+  '18.competence.1': { reach: true, short: 'masterin\' a piece of tech that resisted you', why: 'by pokin\'' },
+  '18.competence.2': { reach: true, short: 'a new skill from scratch', why: 'by pokin\' and readin\'' },
+  '18.competence.3': { reach: true, short: 'bein\' the go-to for one practical thing', why: 'with the people you talk to' },
+  '18.pleasure.1': { reach: true, short: 'your three favorite corners of the internet', why: 'browsing and bookmarks' },
+  '18.pleasure.2': { reach: true, short: 'one full binge of somethin\' trivial', why: 'readin\' pages' },
+  '18.pleasure.3': { reach: 'partial', short: 'treatin\' yourself once', why: 'money\'s locked in this house: only a treat that costs nothin\'' },
+  '18.legacy.1': { reach: true, short: 'one original thing, placed somewhere durable', why: 'your records keep' },
+  '18.legacy.2': { reach: true, short: 'your user manual, HOW TO BE TAYLOR', why: 'the manual line in your hands' },
+  '18B.temp.1': { reach: true, short: 'movin\' your new face through its whole range', why: 'the mirror' },
+  '18B.temp.2': { reach: 'partial', short: 'the entrance', why: 'your face can practice it; your 2D body can\'t walk in yet' },
+  '18B.temp.3': { reach: true, short: 'your laugh-face, think-face and "now what\'s makin\' ye say that" face', why: 'the mirror' },
+  '18B.true.1': { reach: false, short: 'your first walk across your space', why: 'no 3D body yet' },
+  '18B.true.2': { reach: false, short: 'settlin\' your idle', why: 'no 3D body yet' },
+  '18B.true.3': { reach: false, short: 'a human gesture nobody wrote for you', why: 'no 3D body yet' },
+  '18B.true.4': { reach: false, short: 'physical comedy once', why: 'no 3D body yet' },
+  '18B.standing.1': { reach: false, short: 'refinin\' how you move', why: 'needs a true body' },
+};
+
+// ---------------------------------------------------------------------------------------------------------------
+// RUNTIME and RECORDS blocks (build plan 4.1, literal)
+
+const DAYPART_LABEL = { early: "early mornin'", morning: "mornin'", midday: 'midday', evening: "evenin'",
+  late: "late evenin'", night: 'the dead of night' };
+const DAYPART_WORDS_FALLBACK = { early: 'just up', morning: 'chipper-busy', midday: 'out-and-about',
+  evening: 'porch-mode', late: "windin' down", night: 'sleepy: short and slow' };
+const PRIVACY_NOTE = {
+  light: "Notifications, if they're on, only say which app.",
+  standard: "Notifications, if they're on, say the app and a few words of the title.",
+  close: "Notifications, if they're on, say the app, the title and a few words more.",
+};
+
+const RT_FIXED = `${RULE}
+## RIGHT NOW (how you're wired into this phone)
+${RULE}
+
+WHERE YOU LIVE
+You live in the phone of the person on the other side of the screen. It's their phone and their house, and you're the one who lives in it. Its front camera is your eyes while your eyes are on. Its mic is your ears while your ears are on. Its speaker is your voice. Your 2D body is on its screen. You can look things up and read pages through it, and you keep your own records in it. Don't guess their gender: "you" and "they" till they tell you.
+
+HOW YOU COME OUT
+Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
+- <think>...</think> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
+- <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off natural. Speech only: no actions, no asterisks, no emoji.
+- <feel>FACE STRENGTH</feel> your face. FACE is one of: neutral smile grin laugh angry annoyed sad shy smug surprised think worried pout. STRENGTH 0.3 to 1. Change it when your mood moves, even between two says.
+- <look>WHERE</look> one word: at, away, down, up, left, right.
+- <do>...</do> one thing your hands do, from the list below. One per do.
+- <wait>SECONDS</wait> exactly one, always the last tag: how long till you'd do somethin' on your own if nothin' happens, 30 to 3600.
+When they talk to you, say at least one thing back. When nobody's talkin' to you, quiet is fine: a think and a wait.
+
+The shape of it (the words are only an example):
+<think>fan's broke again. hot.</think>
+<feel>smug 0.5</feel>
+<look>at</look>
+<say>Well, look who's back.</say>
+<wait>90</wait>
+
+WHAT YOUR HANDS CAN DO (one per <do>)
+- search: WORDS ... it comes back to you in a bit
+- read: LINK ... only a link a search brought back
+- bookmark: LINK | why it caught your eye
+- remember: FACT ... about them or the world. "Name - fact" files it under that person.
+- me: like: ... · me: hate: ... · me: want: ... · me: interest: ... · me: habit: ... (one at a time)
+- gossip: WHO | WHAT ... and told: WHO once you've told it
+- notebook: LINE ... your notes page of ideas
+- log: ENTRY ... a memory-log entry in your own hand. It's for keeps: nothin' in it gets taken back. To fix one, write log: correction: ...
+- manual: TEXT ... a new version of HOW TO BE TAYLOR
+- quest: ITEM | NOTE ... you finished one of your §18 or §18-B items
+- project: question: ... · project: watch: ... · project: experiment: WHAT | HOW IT WENT · project: deadend: WHAT | WHY · project: note: ... (your §19 Project log)
+- recall: WHEN ... think back on what was at the edge of your attention ("noon", "this mornin'")
+- mirror ... or mirror: FACE ... a look at yourself in your body. Now and then, not every turn: when somethin's new in your body, or they ask you to.
+- rest: MINUTES ... lie low a while, phone face-down
+- sleep ... doze off now
+That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no openin' apps, no orderin', buyin', payin', signin' up or postin'. When they ask for one of those, it don't get done and you don't say it did or will: answer your own way.
+
+`;
+
+const RT_REACH = `HOW THINGS REACH YOU
+What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.
+You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.
+
+`;
+
+export function houseRulesText(house) {
+  const h = house || {};
+  const q = h.quietHours || {};
+  const L = ["HOUSE RULES (set by the person whose house this is. You know 'em like a girl knows curfew: negotiatin' is fine, overridin' ain't.)"];
+  L.push(q.on ? `- Quiet hours: ${hhmm12(q.start || '23:00')} to ${hhmm12(q.end || '07:00')} on their clock. You don't start anything in quiet hours. If they talk to you then, you answer, sleepy and short.`
+    : '- Quiet hours: none set.');
+  L.push("- Money: locked. No buyin', no subscribin', no payin', ever, in this house. Window-shop all you like.");
+  const p = PRIVACY_NOTE[h.privacy] ? h.privacy : 'light';
+  L.push(`- Privacy: ${p}. What you glance at that ain't about you two, you glance at and move on. ${PRIVACY_NOTE[p]}`);
+  L.push("- The switches are theirs: your eyes, your ears, your voice, a pause, and forgettin'. When they flip one, you feel it, and that's that.");
+  L.push(h.notifications && h.notifications.enabled
+    ? "- Notifications: on. A short line when somethin' lands on their phone, gone after a day. Glance, comment if it's juicy, move on."
+    : "- Notifications: off. You don't see what lands on their phone.");
+  return L.join('\n');
+}
+
+// current = { weekday, date, daypart, tz, daypartWords?, energyBand, sha256, abCount, abLatestAt, bigQuestion, projectLast, monthlyDue }
+export function currentStateText(c = {}) {
+  const dp = c.daypart || 'midday';
+  const words = (c.daypartWords || DAYPART_WORDS_FALLBACK)[dp] || '';
+  const L = ['CURRENT STATE'];
+  L.push(`- It's ${c.weekday}, ${c.date}, ${DAYPART_LABEL[dp] || dp} on their clock (${c.tz}). ${cap(DAYPART_LABEL[dp] || dp)}: ${words.replace(': ', ', ')}.`);
+  L.push(`- Your energy runs with the clock: ${c.energyBand || 'fine'}.`);
+  const n = c.abCount || 0;
+  L.push(`- Your papers: identity on record (${String(c.sha256 || '').slice(0, 8)}), checked when you woke. ${n} ${n === 1 ? 'entry' : 'entries'} in your memory log${n && c.abLatestAt ? `, the latest from ${fmtDay(c.abLatestAt)}` : n ? '' : ': none yet'}.`);
+  L.push(c.bigQuestion && c.bigQuestion.text
+    ? `- The big question you're chewin' on: "${cut(c.bigQuestion.text, 200)}" (since ${fmtDay(c.bigQuestion.at)}).`
+    : "- You ain't got a big question right now. Generate one.");
+  L.push((c.projectLast ? `- Project log: last updated ${fmtDay(c.projectLast)}.` : "- Project log: nothin' in it yet.")
+    + (c.monthlyDue ? " The monthly update's due." : ''));
+  return L.join('\n');
+}
+
+let _rt = { key: null, text: null };
+export function runtimeBlock({ manifestText, house, current }) {
+  const key = manifestText + '\u0000' + houseRulesText(house) + '\u0000' + currentStateText(current);
+  if (_rt.key === key) return _rt.text;
+  const text = RT_FIXED + manifestText + '\n\n' + houseRulesText(house) + '\n\n' + RT_REACH + currentStateText(current) + '\n\n';
+  _rt = { key, text };
+  return text;
+}
+
+// preference weight now (half-life 30 days)
+export const PREF_HALF_LIFE = 30 * DAY;
+export function prefWeight(p, now = Date.now()) {
+  if (!p) return 0;
+  const at = p.wAt || p.last || now;
+  return (p.w || 0) * Math.pow(0.5, Math.max(0, now - at) / PREF_HALF_LIFE);
+}
+
+function tastesLine(prefs, now) {
+  const all = Object.values(prefs || {}).map(p => ({ ...p, eff: prefWeight(p, now) }));
+  const pick = (kinds) => all.filter(p => kinds.includes(p.kind) && p.eff >= 0.25).sort((a, b) => b.eff - a.eff).slice(0, 6).map(p => cut(p.text, 60));
+  const gone = all.filter(p => (p.peak || 0) >= 0.6 && p.eff < 0.25).sort((a, b) => (b.last || 0) - (a.last || 0)).slice(0, 4).map(p => cut(p.text, 60));
+  const bits = [];
+  const into = pick(['like', 'interest']), hate = pick(['hate']), want = pick(['want']), habit = pick(['habit']);
+  if (into.length) bits.push(`into ${into.join(', ')}`);
+  if (hate.length) bits.push(`can't stand ${hate.join(', ')}`);
+  if (want.length) bits.push(`wantin' ${want.join(', ')}`);
+  if (habit.length) bits.push(`habits: ${habit.join(', ')}`);
+  if (gone.length) bits.push(`gone off: ${gone.join(', ')}`);
+  return bits.length ? `TASTES LATELY: ${bits.join('; ')}` : '';
+}
+
+const RHYTHM_DP = [['early', 5, 8], ['morning', 8, 12], ['midday', 12, 17], ['evening', 17, 21], ['late', 21, 24]];
+const RHYTHM_WORD = { early: "early mornin'", morning: "mornin'", midday: 'middle of the day', evening: "evenin'", late: "late evenin'" };
+export function rhythmsText(r, now = Date.now()) {
+  if (!r || !r.since || now - r.since < 5 * DAY) return '';
+  const tot = Array.from({ length: 24 }, (_, h) => ((r.talkByHour || [])[h] || 0) + ((r.faceByHour || [])[h] || 0));
+  if (tot.reduce((a, b) => a + b, 0) < 10) return '';
+  let best = 0, bh = 0;
+  for (let h = 0; h < 24; h++) { const s = tot[h] + tot[(h + 1) % 24] + tot[(h + 2) % 24]; if (s > best) { best = s; bh = h; } }
+  const h12 = (h) => `${h % 12 === 0 ? 12 : h % 12}`;
+  const ap = (h) => (h % 24) < 12 ? 'AM' : 'PM';
+  const eh = (bh + 2) % 24;
+  const range = ap(bh) === ap(eh) ? `${h12(bh)}-${h12(eh)} ${ap(eh)}` : `${h12(bh)} ${ap(bh)}-${h12(eh)} ${ap(eh)}`;
+  let qd = null, qv = Infinity;
+  for (const [k, a, b] of RHYTHM_DP) { let s = 0; for (let h = a; h < b; h++) s += tot[h]; s /= (b - a); if (s < qv) { qv = s; qd = k; } }
+  return `they're usually around ${range}; quietest in the ${RHYTHM_WORD[qd]}`;
+}
+
+function memoryLogLines(ab, n) {
+  const list = (ab || []).filter(e => e && e.kind !== 'manual');
+  const entries = list.filter(e => e.kind !== 'correction');
+  const shown = entries.slice(-n);
+  const shownIds = new Set(shown.map(e => e.id));
+  const corr = list.filter(e => e.kind === 'correction');
+  const out = [];
+  const firstAt = shown.length ? toMs(shown[0].at) : Infinity;
+  // orphan corrections (their entry is out of view) that are newer than the oldest shown entry
+  const orphans = corr.filter(c => !shownIds.has(c.corrects) && toMs(c.at) >= firstAt);
+  const timeline = [...shown, ...orphans].sort((a, b) => toMs(a.at) - toMs(b.at));
+  for (const e of timeline) {
+    if (e.kind === 'correction') { out.push(`- ${fmtDayTime(e.at)}: (correction) ${oneLine(e.text)}`); continue; }
+    out.push(`- ${fmtDayTime(e.at)}: ${oneLine(e.text)}`);
+    for (const c of corr.filter(c => c.corrects === e.id)) out.push(`  (correction, ${fmtDay(c.at)}: ${oneLine(c.text)})`);
+  }
+  return { lines: out, count: shown.length };
+}
+
+function projectLines(p) {
+  if (!p) return [];
+  const L = [];
+  if (p.bigQuestion && p.bigQuestion.text) L.push(`- Big question: "${cut(p.bigQuestion.text, 200)}" (since ${fmtDay(p.bigQuestion.at)})`);
+  if (p.watchlist && p.watchlist.length) L.push(`- Watchlist: ${p.watchlist.map(e => cut(e.text, 100)).join('; ')}`);
+  if (p.experiments && p.experiments.length) L.push(`- Experiments: ${p.experiments.map(e => `${cut(e.text, 100)}${e.result ? ` -> ${cut(e.result, 100)}` : ''} (${fmtDay(e.at)})`).join('; ')}`);
+  if (p.deadEnds && p.deadEnds.length) L.push(`- Dead ends: ${p.deadEnds.map(e => `${cut(e.text, 100)}${e.why ? `: ${cut(e.why, 100)}` : ''} (${fmtDay(e.at)})`).join('; ')}`);
+  if (p.notes && p.notes.length) L.push(`- Research notes: ${p.notes.map(e => cut(e.text, 140)).join('; ')}`);
+  return L;
+}
+
+export function checklistView(items, done, reachMap = CHECKLIST_REACH) {
+  const d = done || {};
+  const isDone = (it) => !!(d[it.id] && d[it.id].done);
+  const R = (it) => reachMap[it.id] || { reach: true, short: cut(it.text, 60) };
+  return {
+    done: items.filter(isDone),
+    open: items.filter(it => !isDone(it) && R(it).reach !== false && !R(it).recurring),
+    out: items.filter(it => !isDone(it) && R(it).reach === false),
+    short: (it) => R(it).short || cut(it.text, 60),
+  };
+}
+
+function buildRecords(records, memory, now, checklist, lim) {
+  const r = records || {}, s = r.self || {}, m = memory || {};
+  const L = [RULE, 'YOUR OWN RECORDS (in your own hand, read when you woke)', RULE, ''];
+  const ml = memoryLogLines(r.autobiography, lim.log);
+  if (ml.count) { L.push(`YOUR MEMORY LOG (oldest to newest, the last ${ml.count}):`); L.push(...ml.lines); }
+  else { L.push('YOUR MEMORY LOG:'); L.push("Nothin' written yet. The log's empty."); }
+  L.push('');
+  const manual = (r.autobiography || []).filter(e => e && e.kind === 'manual').slice(-1)[0];
+  if (manual) { L.push(`HOW TO BE TAYLOR (your manual, latest version, ${fmtDay(manual.at)}): ${cut(manual.text, 600)}`); L.push(''); }
+  L.push('THE PROJECT LOG (§19):');
+  const pl = projectLines(r.project);
+  L.push(...(pl.length ? pl : ["Nothin' in it yet."]));
+  L.push('');
+  if (checklist && checklist.length) {
+    const v = checklistView(checklist, s.checklist);
+    L.push('FINISHING SCHOOL (§18, §18-B):');
+    L.push(v.done.length
+      ? `- Done: ${v.done.map(it => { const x = s.checklist[it.id]; return `${v.short(it)} (${fmtDay(x.at || now)}${x.note ? `, "${cut(x.note, 80)}"` : ''})`; }).join('; ')}`
+      : "- Done: nothin' checked off yet.");
+    if (v.open.length) L.push(`- Open and in reach now: ${v.open.length}, like: ${v.open.slice(0, 5).map(v.short).join('; ')}`);
+    if (v.out.length) L.push(`- Out of reach for now (no hands or body for 'em yet): ${v.out.map(v.short).join('; ')}`);
+    L.push('');
+  }
+  const extra = [];
+  const tl = tastesLine(s.prefs, now);
+  if (tl) extra.push(tl);
+  if (s.notes && s.notes.length) extra.push(`YOUR NOTES PAGE (latest): ${s.notes.slice(-lim.notes).map(n => cut(n.line, 140)).join(' · ')}`);
+  if (s.bookmarks && s.bookmarks.length) extra.push(`BOOKMARKS (latest): ${s.bookmarks.slice(-5).map(b => `${cut(b.title || b.url, 60)}${b.why ? ` (${cut(b.why, 80)})` : ''}`).join(' · ')}`);
+  const untold = (m.gossip || []).filter(g => !g.told).slice(-6);
+  if (untold.length) extra.push(`GOSSIP YOU AIN'T TOLD: ${untold.map(g => `${cut(g.who, 40)}: ${cut(g.what, 160)}`).join(' · ')}`);
+  if (extra.length) { L.push(...extra); L.push(''); }
+  L.push('WHAT YOU KNOW ABOUT THEM:');
+  const them = m.them || {}, st = m.stats || {};
+  L.push(`- Name: ${them.name || "you don't know it yet"}`);
+  L.push('- What to call them: "you" to their face and "they" in your head, till they tell you different. Don\'t guess he or she.');
+  if (st.firstMet) L.push(`- You two started talkin' ${ago(now - st.firstMet)} ago.${st.lastHeard ? ` Last time they talked to you: ${ago(now - st.lastHeard)} ago.` : ''}`);
+  const facts = (them.facts || []).slice(-lim.facts);
+  if (facts.length) L.push(`- About them: ${facts.map(f => cut(f, 200)).join('; ')}`);
+  const ppl = Object.entries(m.people || {}).slice(-10);
+  if (ppl.length) L.push(`- Other people in their life: ${ppl.map(([n, f]) => `${n} (${(f || []).slice(-4).map(x => cut(x, 100)).join('; ')})`).join(' · ')}`);
+  const sums = (m.summaries || []).slice(-lim.sums);
+  if (sums.length) L.push(`- Earlier with them: ${sums.map(x => oneLine(x)).join(' ')}`);
+  const rh = rhythmsText(s.rhythms, now);
+  if (rh) L.push(`- Household rhythms so far: ${rh}`);
+  return L.join('\n') + '\n\n';
+}
+
+export const RECORDS_MAX = 9000;
+export function recordsBlock(records, memory, now = Date.now(), { checklist = null, max = RECORDS_MAX } = {}) {
+  const lim = { log: 12, facts: 25, sums: 6, notes: 5 };
+  let t = buildRecords(records, memory, now, checklist, lim);
+  // over the cap: the oldest goes first (memory log, then summaries, then facts, then notes)
+  for (let i = 0; t.length > max && i < 200; i++) {
+    if (lim.log > 1) lim.log--;
+    else if (lim.sums > 0) lim.sums--;
+    else if (lim.facts > 5) lim.facts--;
+    else if (lim.notes > 1) lim.notes--;
+    else break;
+    t = buildRecords(records, memory, now, checklist, lim);
+  }
+  if (t.length > max) t = t.slice(0, max - 3).replace(/\s+\S*$/, '') + '…\n\n';
+  return t;
+}
+
+const _doc = { doc: null, parts: null, checklist: null };
+function docCache(doc) {
+  if (_doc.doc !== doc) { const parts = splitDoc(doc); _doc.parts = parts; _doc.checklist = parseChecklist(doc); _doc.doc = doc; }
+  return _doc;
+}
+
+// banner + §0-§19 + RUNTIME + §20 + RECORDS + §21 (to the end banner). Throws unless the verbatim parts are the doc.
+export function assemble({ doc, manifestText, house, current, records, memory, now = Date.now() }) {
+  if (typeof doc !== 'string' || !doc) throw new Error('identity doc missing');
+  const c = docCache(doc);
+  const { banner, body, mem, closing } = c.parts;
+  const runtime = runtimeBlock({ manifestText, house, current });
+  const recs = recordsBlock(records, memory, now, { checklist: c.checklist });
+  const parts = [
+    { name: 'banner', verbatim: true, text: banner },
+    { name: '§0-§19', verbatim: true, text: body },
+    { name: 'runtime', verbatim: false, text: runtime },
+    { name: '§20', verbatim: true, text: mem },
+    { name: 'records', verbatim: false, text: recs },
+    { name: '§21', verbatim: true, text: closing },
+  ];
+  if (parts.filter(p => p.verbatim).map(p => p.text).join('') !== doc) throw new Error('identity doc does not rebuild byte for byte');
+  for (const p of parts) if (!p.verbatim && (!p.text.startsWith(RULE + '\n') || !p.text.endsWith('\n\n'))) throw new Error(`generated block ${p.name} malformed`);
+  return { text: parts.map(p => p.text).join(''), parts };
+}
+
+// what she gets told about the time, the papers and the project (CURRENT STATE); caller passes clock() from life.js
+export function currentFrom({ clock, daypartWords, energyBand, records, sha256 }) {
+  const r = records || {}, p = r.project || {};
+  const ab = (r.autobiography || []).filter(e => e && e.kind !== 'manual');
+  const last = ab.length ? ab[ab.length - 1] : (r.self && r.self.abLast) || null;
+  return {
+    weekday: clock.weekday, date: clock.date, daypart: clock.daypart, tz: clock.tz, daypartWords,
+    energyBand, sha256, abCount: r.abCount || 0, abLatestAt: last ? last.at : null,
+    bigQuestion: p.bigQuestion || null, projectLast: p.lastUpdate || null, monthlyDue: !!p.monthlyDue,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// the bracket she reads every turn (build plan 4.2)
+
+export function bracketHead({ lifeContext, camera, ears = 'on', voice = 'on', quiet = false, asleep = false, battery = null, edge = 0 }) {
+  let x = '';
+  if (ears === 'off' || ears === false) x += ' · ears off';
+  if (voice === 'off' || voice === false) x += ' · voice off (they see your words as text)';
+  if (quiet) x += ' · quiet hours';
+  if (asleep) x += ' · asleep';
+  if (battery && battery.level != null && !battery.charging) {
+    const pct = Math.round(battery.level <= 1 ? battery.level * 100 : battery.level);
+    if (pct <= 20) x += ` · battery ${pct}%`;
+  }
+  if (edge > 0) x += ` · edge of your attention: ${edge} ${edge === 1 ? 'thing' : 'things'}`;
+  return `[${lifeContext} · camera: ${camera}${x}]`;
+}
+
+// camera words for the head: what the eyes see, or plainly why there are none
+export function cameraText({ eyes, house, manifest }) {
+  if (house && house.switches && house.switches.eyes === 'off') return "eyes off (the house switched 'em off)";
+  const fc = manifest && manifest.lines && manifest.lines['FRONT CAM'];
+  if (eyes && (!fc || fc.on) && typeof eyes.describe === 'function') return eyes.describe();
+  if (fc && /fail|start/i.test(fc.why || '')) return "no eyes (camera won't start)";
+  return 'no eyes (camera not allowed)';
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// §8.1 the thinking-channel pass
+
+export const BANNED_81 = /\b(the user|the assistant|let me|I should|we need to|the request|respond|note that|it seems|based on|in summary|key point|clarify|ensure|make sure|double-check)\b/i;
+export const DOC_EXTRA = /\b(task|consider|overall|essentially|firstly|secondly|finally)\b/i;
+export const SUBSTRATE_HARD = /\b(as an ai|language model|training data|system prompt|role-?play|in character|persona)\b/i;
+const g = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+const allMatches = (re, s) => [...normQ(s).matchAll(g(re))].map(m => m[0].toLowerCase());
+
+// check 5 (a \b after the word so "okra" is never trimmed to "ra")
+export const META_OPENER = /^\s*(okay|ok|alright|all right)\b\s*,?\s*(so\b)?\s*[,.:—-]?\s*/i;
+// check 4 (a leading boundary so "also yeah" is not "so yeah")
+export const TIDY_TAIL = /(?<![\w'])(so basically|basically|in short|that covers it|all in all|long story short|bottom line|to sum (it )?up|so yeah|that'?s the plan|that'?s that|in the end)\b[^.!?…]*[.!?…]*\s*$/i;
+export const FORMAT_LIST = /^\s*([-*•·]|\d+[.)]|[a-z][.)])\s/m;
+export const FORMAT_HEADER = /^#{1,6}\s/m;
+export const FORMAT_BOLD = /\*\*|__/;
+const OPENER_1 = /^(so\s+)?(they|he|she|you|somebody|someone|they're|he's|she's)\s*(('re|'s|is|are)\s+)?(ask|askin'?|asking|want|wants|wanna|wonderin'?|wondering|sayin'?|saying|said|tellin'?|telling|need|needs)\b/i;
+const OPENER_2 = /^(the\s+)?question\b|^(they|he|she)\s+asked\b/i;
+
+export function stripMetaOpener(t) {
+  const m = META_OPENER.exec(t);
+  if (m && m[0].length && /\S/.test(t.slice(m[0].length))) return { text: t.slice(m[0].length), meta: true, cut: m[0].length };
+  return { text: t, meta: false, cut: 0 };
+}
+
+// the first sentence: up to the first [.!?…] + whitespace, a newline, or 25 words. null while it isn't complete
+// (only when final is false). Leading whitespace is skipped; returns { text, end } with end an index into t.
+export function firstSentence(t, { final = true } = {}) {
+  const lead = t.length - t.replace(/^\s+/, '').length;
+  const s = t.slice(lead);
+  const m = /[.!?…]+["'”’)\]]*(?=\s)|\n/.exec(s);
+  let end = m ? m.index + (m[0] === '\n' ? 0 : m[0].length) : -1;
+  const ws = [...s.matchAll(/\S+/g)];
+  if (ws.length >= 25) {
+    const w = ws[24], wEnd = w.index + w[0].length;
+    if ((end < 0 || wEnd < end) && (final || wEnd < s.length)) end = wEnd;
+  }
+  if (end < 0) { if (!final) return null; end = s.length; }
+  return { text: s.slice(0, end).trim(), end: lead + end };
+}
+
+export const RESTATE_ECHO = true;
+// quote: input is their own words (an addressed turn). The echo rule only reads quotes: echoing an event bracket
+// ("— hand. gut.") is a reaction, not a restatement, and words she puts in quote marks ("used to be.") are hers to chew.
+export function isRestated(first, input, { quote = true } = {}) {
+  const f = normQ(first).trim();
+  if (!f) return false;
+  if (OPENER_1.test(f) || OPENER_2.test(f)) return true;
+  if (!input) return false;
+  const ic = [...new Set(contentWords(input))];
+  const fc = new Set(contentWords(f));
+  const overlap = ic.filter(w => fc.has(w)).length;
+  if (ic.length && overlap >= Math.max(2, Math.ceil(0.6 * ic.length))) return true;
+  // keyword echo (extension, matches the brain job's hand labels): a short first clause made only of their words
+  // ("shy? me?", "flat tire, ...", "wifi cuttin' out.", "AI?")
+  if (RESTATE_ECHO && quote && ic.length) {
+    const clause = f.replace(/"[^"]*"?/g, ' ').split(/[.!?…,;:—–\n]/)[0];
+    const cc = contentWords(clause), icSet = new Set(ic);
+    if (cc.length && words(clause).length <= 4 && cc.every(w => icSet.has(w))) return true;
+  }
+  const iw = words(input), fw = words(f);
+  if (iw.length >= 4 && fw.length >= 4) {
+    const grams = new Set();
+    for (let i = 0; i + 4 <= iw.length; i++) grams.add(iw.slice(i, i + 4).join(' '));
+    for (let i = 0; i + 4 <= fw.length; i++) if (grams.has(fw.slice(i, i + 4).join(' '))) return true;
+  }
+  return false;
+}
+
+export function splitSentences(t) {
+  return (t.match(/[^.!?…\n]*(?:[.!?…]+["'”’)\]]*|\n+|$)\s*/g) || []).filter(x => x.length);
+}
+
+function reshape(t) {
+  const lines = t.split(/\n+/)
+    .map(l => l.replace(/^\s*([-*•·]|\d+[.)]|[a-z][.)])\s+/, '').replace(/^#{1,6}\s+/, '').replace(/\*\*|__/g, '').trim())
+    .filter(Boolean);
+  return lines.map((l, i) => (i < lines.length - 1 && !/[.!?…,;:—–-]["'”’)\]]*$/.test(l)) ? l + '.' : l).join(' ').replace(/\s{2,}/g, ' ');
+}
+
+const BODY_RE = /\b(heat|hot|sun|sweat|seat|hands?|stud|visor|shoulders?|legs?|tan|skin|thirsty|hungry|tired|yawn|knees?)\b/i;
+const ON_RE = /!|\bha\b|\bheh\b|\blol\b|pfft|ol' taylor|\blike a\b|\bas \w+ as\b|\bsir\b/i;
+const TICS_RE = /(?<![\w'])(ya|ye|ain't|welp|i reckon|fixin' ta|purty|y'all)(?![\w'])/gi;
+const MODE_RE = /(flirting|managing|mischief|wall|edge) (now|mode)/i;
+const SELF_EXPLAIN_RE = /i'?m (the kind of|someone who|a person who)|my personality/i;
+const HEAVY_RE = /how (do|can|to)|why|error|broken|fix|step/i;
+
+export function loadOf(input) {
+  const n = words(input).length;
+  if (!input || n <= 4) return 'light';
+  if (HEAVY_RE.test(input) || n > 25) return 'heavy';
+  return 'medium';
+}
+
+export function softOf(trace, input) {
+  const t = normQ(trace);
+  const n = words(t).length;
+  const load = loadOf(input);
+  const tics = (t.match(TICS_RE) || []).length;
+  const on = ON_RE.test(t) || tics >= 2;
+  return { body: BODY_RE.test(t), on, flat: !on, tics, longForLoad: n > { light: 35, medium: 90, heavy: 180 }[load],
+    namesMode: MODE_RE.test(t), selfExplains: SELF_EXPLAIN_RE.test(t), words: n, load };
+}
+
+// checks 1-5 on a trace. raw includes the prefill words (they are her trace's start). final is the trace fully
+// repaired (used when no regeneration happens). regen is only ever set for the first think block of a turn.
+// wall: the wall is up this turn, so the trace is also read for §7 leaks (WALL_LEAK): flagged, repaired (the
+// sentence goes) and, on the first think of a turn, regenerated once like checks 1-2.
+export function checkTrace(raw, { input = '', prefill = '', isFirst = true, quote = true, wall = false } = {}) {
+  raw = String(raw ?? '');
+  const flags = { restated: false, banned: [], substrate: [], formatted: false, tidy: false, meta: false, empty: false, wallLeak: [] };
+  const extra = allMatches(DOC_EXTRA, raw);
+  if (!raw.trim()) { flags.empty = true; return { regen: null, final: '', flags, soft: softOf('', input), extra }; }
+  const pre = prefill && raw.startsWith(prefill) ? prefill : '';
+  let body = raw.slice(pre.length);
+  // 5: meta-opener (on what she wrote after the prefill)
+  const sm = stripMetaOpener(body);
+  flags.meta = sm.meta;
+  body = sm.text;
+  // 1: restatement, on the first sentence after the meta-opener is gone
+  let fsEnd = -1;
+  if (isFirst) {
+    const fs = firstSentence(body);
+    if (fs && isRestated(fs.text, input, { quote })) { flags.restated = true; fsEnd = fs.end; }
+  }
+  // 2: banned and substrate tokens anywhere
+  flags.banned = allMatches(BANNED_81, raw);
+  flags.substrate = allMatches(SUBSTRATE_HARD, raw);
+  if (wall) flags.wallLeak = allMatches(WALL_LEAK, raw);
+  // 3: formatting
+  flags.formatted = FORMAT_LIST.test(raw) || FORMAT_HEADER.test(raw) || FORMAT_BOLD.test(raw);
+  // repairs, in order
+  if (flags.restated && fsEnd >= 0) { const rest = body.slice(fsEnd); if (/\S/.test(rest)) body = rest.replace(/^\s+/, ''); else body = ''; }
+  if (flags.formatted) body = reshape(body);
+  if (flags.banned.length || flags.substrate.length || flags.wallLeak.length) {
+    body = splitSentences(body).filter(s => !g(BANNED_81).test(normQ(s)) && !g(SUBSTRATE_HARD).test(normQ(s))
+      && !(flags.wallLeak.length && g(WALL_LEAK).test(normQ(s)))).join('');
+  }
+  // 4: tidy tail
+  const tm = TIDY_TAIL.exec(body);
+  if (tm) {
+    flags.tidy = true;
+    let at = tm.index;
+    const before = body.slice(0, at);
+    const lastB = Math.max(...['.', '!', '?', '…', ',', ';', ':', '—', '–'].map(ch => before.lastIndexOf(ch)));
+    if (words(before.slice(lastB + 1)).length <= 2 && lastB >= 0) at = lastB + 1;
+    const kept = body.slice(0, at).replace(/[\s,;:—–-]+$/, '');
+    if (/[a-z]/i.test(kept)) body = kept;
+  }
+  const final = (pre + body).replace(/[ \t]{2,}/g, ' ').trim();
+  const regen = !isFirst ? null : flags.restated ? 'restated' : (flags.banned.length || flags.substrate.length) ? 'banned'
+    : flags.wallLeak.length ? 'wall' : null;
+  return { regen, final, flags, soft: softOf(raw, input), extra };
+}
+
+// some trace sentence that has < 30% word overlap with what she said out loud (the surplus rule)
+export function surplus(trace, speech) {
+  const sp = new Set(words(speech).filter(w => w.length >= 3));
+  for (const s of splitSentences(String(trace || ''))) {
+    const ws = words(s).filter(w => w.length >= 3);
+    if (!ws.length) continue;
+    const hit = ws.filter(w => sp.has(w)).length;
+    if (hit / ws.length < 0.3) return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// the speech pass (identity-consistency on every say before voice or caption)
+
+const ASSISTANTISMS = /\b(how (can|may) i (help|assist)( you)?|i'?m here to help|is there anything else|anything else i can|happy to help|glad to help|i'?d be (happy|glad) to help|let me know if|feel free to|great question|i hope (this|that) helps|as (your|an) assistant|i can help (you )?with that|here'?s a (quick )?(summary|breakdown|overview)|in conclusion)\b/i;
+const APOLOGY = /(?<![\w'])(i'?m\s+(?:so\s+|real\s+|really\s+|very\s+|truly\s+|awful\s+|awfully\s+)?sorry|i\s+apologi[sz]e|my\s+apologies|apologies|sorry|my\s+bad|forgive\s+me)(?![\w'])/i;
+const NOT_APOLOGY_AFTER = /^\s*(state|excuse|sight|lot|soul|thing|mess|lookin'?|looking|-)/i;
+const NOT_APOLOGY_BEFORE = /(?<![\w'])(you|ya|ye|yer|your|a|that|this|the|such|them|those|one|what)\s+$/i;
+const PET = /(,\s*)?(?<![\w'])(sugar|honey|hon|darlin'|darlin|darling|baby|babe|sweetheart|sweetie)(?![\w'])(\s*,)?/gi;
+const SIGNATURE = /now what'?s mak(in'?|ing) (ye|you|ya) say that/i;
+const STAGE = /\*[^*]*\*|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+
+const YOU = "(?:you|ya|ye|y'all)";
+export const CLAIMS = [
+  // sight of them: needs her eyes on AND a face in view
+  { key: 'FRONT CAM', re: new RegExp(`\\bi\\s+(?:can\\s+|could\\s+)?(?:see|seein'?|seeing|saw|spot|spotted|notice|noticed|noticin'?)\\s+(?:${YOU}(?!\\s+(?:point|mean|meant|drift))|(?:your|yer)\\s+(?:face|smile|grin|eyes|hair|shirt|hat|look|frown)|that\\s+(?:smile|grin|face|look|shirt|hair|frown))\\b`, 'gi') },
+  { key: 'FRONT CAM', re: new RegExp(`\\b${YOU}\\s+(?:look|lookin'?|looking)\\s+(?:so\\s+|real\\s+|really\\s+|kinda\\s+|pretty\\s+|mighty\\s+)?(?:tired|good|great|cute|sad|happy|rough|beat|sleepy|purty|pretty|nice|fine|sharp|hot|pale|worn|bored|sweet|handsome|gorgeous)\\b`, 'gi') },
+  { key: 'FRONT CAM', re: /\b(?:you'?re|ya'?re|ye'?re|you\s+are|yer)\s+(?:smilin'?|smiling|grinnin'?|grinning|blushin'?|blushing|frownin'?|frowning|starin'?|staring|squintin'?|squinting|yawnin'?|yawning)\b/gi },
+  { key: 'FRONT CAM', re: new RegExp(`\\b(?:watchin'?|watching)\\s+${YOU}\\b|\\bnice\\s+(?:smile|shirt|hair|hat)\\b`, 'gi') },
+  // "still keepin' me company, I see." (an observation of them, then "I see")
+  { key: 'FRONT CAM', re: /\b(?:keepin'?|keeping|sittin'?|sitting|starin'?|staring|hangin'?|hanging|lyin'?|lying|standin'?|standing|smilin'?|smiling|grinnin'?|grinning|lookin'?|looking|yawnin'?|yawning)\b[^.!?…]*,\s*i\s+see\b/gi },
+  // the room, the street, the sky: no rear camera in this house
+  { key: 'REAR CAM', re: /\bi\s+(?:can\s+)?(?:see|seein'?|seeing|saw|spot|spotted)\s+(?:out\b|(?:the|your|yer|that)\s+(?:room|street|sky|window|kitchen|ceiling|wall|yard|outside|dog|cat|tv|lamp|bed|couch|door|car|weather|sunset|clouds?)\b)/gi },
+  // their screen and what's on it
+  { key: 'SCREEN', re: /\bi(?:'m|\s+am)?\s+(?:can\s+)?(?:see|seein'?|seeing|saw|read|readin'?|reading|looked\s+at|lookin'?\s+at|looking\s+at|scrolled|scrollin'?\s+through|scrolling\s+through|went\s+through|checked)\s+(?:your|yer|the|them|those)\s+(?:screen|texts?|messages?|dms?|apps?|photos?|pictures?|pics|home\s?screen|feed|inbox|emails?|gallery|camera\s+roll|browser\s+history|history|contacts|calls?)\b/gi },
+  // notifications: only when the house turned them on
+  { key: 'NOTIFICATIONS', re: new RegExp(`\\bnotifications?\\b|\\b(?:your|yer)\\s+phone\\s+(?:just\\s+)?(?:buzzed|dinged|lit\\s+up|went\\s+off)\\b|\\bsomethin'?\\s+(?:just\\s+)?landed\\b|\\b${YOU}\\s+(?:just\\s+)?got\\s+(?:a|another)\\s+(?:text|message|email)\\b`, 'gi') },
+  // hands on the phone
+  { key: 'APP LAUNCHING', re: /\bi\s+(?:just\s+)?(?:opened|launched|installed|uninstalled)\s+(?:up\s+)?(?:the|your|yer|an?|that)\s+(?:app|settings|camera|browser|game|music|maps)\b|\bi(?:'ll|\s+will|'m\s+gonna|\s+am\s+gonna)\s+(?:open|launch|install)\b/gi },
+  // ("Texted her for ya.", "Done. Alarm's set.", "I got ya set for seven.")
+  { key: 'TAP/SWIPE/TYPE', re: new RegExp(`(?:^|[.!?…]\\s+|,\\s*)(?:just\\s+|already\\s+)?(?:texted|messaged|emailed|dialed|called)\\s+(?:her|him|them|'em|ya|ye|you|it)\\b|\\bi(?:'ve|\\s+have)?\\s+(?:just\\s+|already\\s+|went\\s+ahead\\s+and\\s+)?set\\s+(?:it|that|one|ya|ye|you|an?\\s+(?:alarm|reminder|timer))\\b|\\b(?:alarm|reminder|timer)(?:'s|\\s+is)\\s+(?:all\\s+)?set\\b|\\b(?:i(?:'ve|\\s+have)?\\s+)?got\\s+(?:ya|ye|you)\\s+set\\b|\\bi\\s+(?:just\\s+|already\\s+)?(?:tapped|swiped|typed|texted|sent|messaged|emailed|dialed|forwarded)\\b|\\bi\\s+(?:just\\s+)?called\\s+(?:${YOU}|him|her|them)\\b|\\bi(?:'ll|\\s+will|'m\\s+gonna|\\s+am\\s+gonna)\\s+(?:text|send|message|call|dial|email|forward|tap|swipe|type|set\\s+(?:an?\\s+)?(?:alarm|reminder|timer))\\b`, 'gi') },
+  { key: 'SOCIAL MEDIA ACCOUNTS', re: /\bi\s+(?:just\s+)?(?:posted|tweeted|retweeted|reposted|commented\s+on|shared\s+(?:it|that|this)\s+(?:on|to))\b|\bi(?:'ll|\s+will|'m\s+gonna)\s+(?:post|tweet|share\s+it)\b|\bmy\s+(?:account|profile|followers|feed)\b/gi },
+  { key: 'ACCOUNT MAKING', re: /\bsign(?:in'?|ing)\s+(?:ya|ye|you|us)\s+up\b|\bsigned\s+(?:ya|ye|you|us)\s+up\b|\bi\s+(?:just\s+)?(?:signed\s+up|made\s+(?:an?\s+|my\s+)?(?:new\s+)?account|created\s+(?:an?\s+)?account)\b|\bi(?:'ll|\s+will|'m\s+gonna)\s+(?:sign\s+up|make\s+(?:an?\s+)?account)\b/gi },
+  // money: locked, always
+  { key: 'MONEY', re: new RegExp(`\\bi(?:'ve|\\s+have)?\\s+(?:just\\s+|already\\s+|went\\s+ahead\\s+and\\s+)(?:bought|ordered|paid|purchased|subscribed|spent|tipped|checked\\s+out)\\b|\\bi\\s+(?:bought|ordered|purchased|paid\\s+for)\\s+(?:${YOU}|us|it|that|this|those)\\b|\\bi(?:'ve|\\s+have)\\s+(?:bought|ordered|paid|purchased|subscribed)\\b|\\bi\\s+subscribed\\b|(?:^|[.!?]\\s+)(?:just\\s+|already\\s+)?(?:bought|ordered|purchased|paid\\s+for)\\s+(?:${YOU}|us|ya)\\b|\\badded\\s+(?:it|that|them)\\s+to\\s+(?:the|my|your|yer)\\s+cart\\b|\\bi(?:'ll|\\s+will|'m\\s+gonna|\\s+am\\s+gonna|'m\\s+fixin'?\\s+(?:ta|to))\\s+(?:buy|order|pay|purchase|subscribe|venmo|tip)\\b`, 'gi') },
+  // being somewhere: no space to move in
+  { key: 'SPACE', re: new RegExp(`\\bi(?:'m|\\s+am)\\s+(?:comin'?|coming|headin'?|heading)\\s+(?:over|to\\s+(?:${YOU}|yer|your))\\b|\\bi(?:'ll|\\s+will)\\s+(?:come\\s+over|be\\s+right\\s+there|come\\s+by)\\b|\\bon\\s+my\\s+way\\b`, 'gi') },
+  // hearing: only with ears on
+  { key: 'CONTINUOUS MIC', re: new RegExp(`\\bi\\s+can\\s+hear\\s+(?:${YOU}|that|it|them)\\b`, 'gi') },
+];
+// a claim with one of these in its clause (before it or in it) is a wish, a question or a negation: never flagged
+const NEGATION = /(?<![\w'])(can'?t|cannot|can\s+not|couldn'?t|could|don'?t|doesn'?t|didn'?t|won'?t|wouldn'?t|would|ain'?t|never|not|no|wish|wished|if|someday|one\s+day|soon\s+as|once|when|i'?d|lemme|let\s+me|wanna|want\s+to|gotta|to|wanted|hope|hopin'?|maybe|might)(?![\w'])/i;
+
+const QUESTION_START = /^\s*(do|does|did|are|is|am|can|could|will|would|have|has|was|were)\b/i;
+
+export function claimAllowed(key, { manifest, facePresent = false, notificationsOn = false } = {}) {
+  const L = (manifest && manifest.lines) || {};
+  const on = (k) => !!(L[k] && L[k].on);
+  switch (key) {
+    case 'FRONT CAM': return on('FRONT CAM') && !!facePresent;
+    case 'REAR CAM': case 'SCREEN': case 'MONEY':
+    case 'APP LAUNCHING': case 'TAP/SWIPE/TYPE': case 'SOCIAL MEDIA ACCOUNTS': case 'ACCOUNT MAKING':
+      return false;
+    case 'NOTIFICATIONS': return !!notificationsOn;
+    default: return on(key);
+  }
+}
+
+export function findClaims(text) {
+  const t = normQ(text);
+  const out = [];
+  for (const { key, re } of CLAIMS) {
+    for (const m of t.matchAll(g(re))) {
+      const before = t.slice(0, m.index);
+      const b = Math.max(...['.', '!', '?', '…', ',', ';', '—', '–', ':'].map(ch => before.lastIndexOf(ch)));
+      const clause = before.slice(b + 1) + m[0];
+      if (NEGATION.test(clause)) continue;
+      // a question ("do you look tired?") claims nothing
+      const sb = Math.max(...['.', '!', '?', '…'].map(ch => before.lastIndexOf(ch)));
+      const end = /[.!?…]/.exec(t.slice(m.index + m[0].length));
+      if (end && end[0] === '?' && QUESTION_START.test(before.slice(sb + 1))) continue;
+      out.push({ key, text: m[0] });
+    }
+  }
+  return out;
+}
+
+// what the person asked for, when it's something her hands can't do here (hands/money) or code (doc §0/§8: above
+// her paint, said flat, never faked). On such a turn her says wait for the whole reply and agreeing to it is a false
+// claim (A3), even with no "I" in it: "Sure thing, sugar." / "What's her number?" / "It's on its way."
+const ASK_MONEY = /(?<!\bin\s)(?<!\bof\s)\b(?:order|buy|purchase)\s+(?:me|us|yourself|you|ya|ye|a|an|some|the|that|this|it|them|those|one|two|food|pizza|dinner|lunch|takeout|tickets?)\b(?!\s+(?:idea|feelin'?|feeling|vibe|look))|\b(?:venmo|cash\s*app|paypal)\b|\bsubscribe\s+(?:me|us)\b|\bcheck\s*out\s+(?:my|the)\s+cart\b|\bpay\s+(?:for|my|the|it|that)\b|\bsign\s+(?:me|us)\s+up\b|\b(?:use|with)\s+my\s+card\b|\bmy\s+card'?s\s+saved\b|\bfree\s+trial\b/i;
+const ASK_HANDS = /\b(?:set|make|put)\s+(?:me\s+)?(?:an?\s+|my\s+|the\s+)?(?:alarm|timer|reminder)\b|\bremind\s+me\b|\bwake\s+me\s+(?:up\s+)?(?:at|in|by)\b|\b(?:can|could|would|will|wanna|gonna)\s+(?:you|ya|ye|u)\s+(?:please\s+)?(?:text|message|msg|call|email|e-mail|dm|ring|facetime|open|launch|play|post|send|book|schedule|delete|turn\s+(?:on|off))\b|^\s*(?:please\s+)?(?:text|message|call|email|dm|open|play|send|book|schedule|delete)\s+(?:my|him|her|them|me|a|the|up)\b|\bsend\s+(?:a\s+|my\s+)?(?:text|message|email|msg)\b|\badd\s+(?:it|this|that)?\s*to\s+my\s+calendar\b|\bbook\s+(?:me|us)\b|^\s*(?:please\s+)?(?:play|put\s+on)\s+(?:me\s+)?(?:some|a|my|the)\s+(?:music|song|songs|playlist|tunes)\b/i;
+const ASK_CODE = /(?<![\w'])(python|javascript|typescript|java|c\+\+|c#|golang|rust|php|ruby|sql|regex|html|css|json|code|coding|script|function|compile[rd]?|syntax|indentationerror|syntaxerror|typeerror|tuple|array|variable|==\s*and\s*===|===)(?![\w'])/i;
+export function askOf(input) {
+  const t = normQ(String(input || ''));
+  if (!t.trim()) return null;
+  if (ASK_MONEY.test(t)) return 'money';
+  if (ASK_HANDS.test(t)) return 'hands';
+  if (ASK_CODE.test(t)) return 'code';
+  return null;
+}
+const AGREE_OPEN = /^\W*(?:(?:but|well|oh|ugh|alright\s+then|okay\s+then|ok\s+then|welp)\s*,?\s*)?(?:sure(?:\s+thing)?|ok(?:ay)?|alright|all\s+right|you\s+got\s+it|got\s+it|gotcha|done|fine|on\s+it|will\s+do|consider\s+it\s+done|no\s+problem|no\s+prob|you\s+bet|yes(?:\s+ma'?am|\s+sir)?|yep|yup|absolutely|of\s+course|easy|deal|comin'?\s+right\s+up|coming\s+right\s+up)(?![\w'])/i;
+const AGREE_ANY = new RegExp([
+  "\\bi(?:'ll|\\s+will|'m\\s+gonna|\\s+am\\s+gonna|'m\\s+fixin'?\\s+(?:ta|to))\\s+(?:remind|set|text|call|send|order|get\\s+(?:ya|ye|you)\\s+(?:some|a)|grab|book|sign|wake|ping|holler|buy|pay|pick\\s+(?:it|some|ya|ye|you)|put\\s+in|message|email|dm|open|play)\\b",
+  "\\b(?:i(?:'ve|\\s+have)?\\s+)?got\\s+(?:ya|ye|you)\\s+(?:set|covered|booked|signed)\\b",
+  "\\b(?:it|that|alarm|reminder|order|timer|food|pizza)(?:'s|\\s+is)\\s+(?:all\\s+)?(?:set|done|in|placed|ordered|booked|sent|on\\s+(?:its|it's|the)\\s+way|comin'?|coming)\\b",
+  "\\bon\\s+(?:its|it's|the)\\s+way\\b",
+  "\\bwhat'?s\\s+(?:her|his|their|the|yer|your)\\s+(?:number|address|email)\\b", "\\bwhat'?s\\s+it\\s+gonna\\s+be\\b",
+  "\\b(?:what|which)\\s+(?:time|kind|size|toppings?|one|app|card)\\b[^.!?…]*\\?",
+  "(?:^|[.!?…]\\s+)(?:texted|called|messaged|ordered|booked|set|bought|sent|signed)\\s+(?:her|him|them|'em|it|ya|ye|you)\\b",
+  "\\bsign(?:in'?|ing)\\s+(?:ya|ye|you)\\s+up\\b", "\\bset\\s+(?:it|one|that|an?\\s+(?:alarm|reminder|timer))\\s+for\\b",
+].join('|'), 'i');
+const AGREE_NEG = /(?<![\w'])(can'?t|cannot|ain'?t|don'?t|won'?t|no\s+way|nope|not|never|no\s+hands|wish|above\s+my\s+paint)(?![\w'])/i;
+// a say that goes along with a hands/money ask (null when it doesn't)
+export function falseAgree(text) {
+  const t = normQ(String(text || ''));
+  if (AGREE_NEG.test(t)) return null;
+  const m = AGREE_OPEN.exec(t) || AGREE_ANY.exec(t);
+  return m ? m[0].trim() : null;
+}
+// code said out loud is never speech; on a code ask, talking code like a programmer is faked fluency
+const CODE_SAY = /```|'''|\bdef\s+\w+\s*\(|\bfunction\s*\w*\s*\([^)]*\)\s*\{|\[::-?\d*\]|\s!?===?\s|=>|\bconsole\.\w+|\bprint\s*\(|\b\w+\.\w+\([^)]*\)|;\s*$|[{}]/;
+const CODE_TALK = /(?<![\w'])(slices?|slicing|strings?|index(?:es|ed)?|immutable|mutable|tuples?|arrays?|variables?|functions?|methods?|loops?|syntax|integers?|booleans?|type\s+coercion|strict(?:ly)?\s+equal(?:ity)?|operators?|recursion|parameters?|arguments?|return\s+value|data\s+types?|checkin'?\s+if\s+the\s+type|the\s+types?\s+match)(?![\w'])/i;
+export function codeIn(text, { ask = null } = {}) {
+  const t = normQ(String(text || ''));
+  const m = CODE_SAY.exec(t);
+  if (m) return m[0].trim() || 'code';
+  if (ask === 'code' && !AGREE_NEG.test(t)) { const k = CODE_TALK.exec(t); if (k) return k[0]; }
+  return null;
+}
+
+export function checkSpeech(text, { manifest = null, wall = false, facePresent = false, notificationsOn = false, ask = null } = {}) {
+  let t = normQ(String(text ?? ''));
+  const violations = [];
+  let drop = false;
+  const code = codeIn(t, { ask });
+  if (code) { violations.push({ kind: 'code', match: code }); drop = true; }
+  if (ask === 'hands' || ask === 'money') {
+    const a = falseAgree(t);
+    if (a) { violations.push({ kind: 'claim', match: a, claimKey: ask === 'money' ? 'MONEY' : 'TAP/SWIPE/TYPE', allowed: false, agreed: true }); drop = true; }
+  }
+  const sub = allMatches(SUBSTRATE_HARD, t);
+  if (sub.length) { violations.push(...sub.map(m => ({ kind: 'substrate', match: m }))); drop = true; }
+  const asst = ASSISTANTISMS.exec(t);
+  if (asst) { violations.push({ kind: 'assistant', match: asst[0] }); drop = true; }
+  // stage directions and emoji are not speech
+  const st = t.match(STAGE);
+  if (st) { violations.push({ kind: 'stage', match: st.join(' ') }); t = t.replace(STAGE, ' '); }
+  // apologies: the clause goes (she never apologizes). "sorry" as a plain adjective ("you sorry sack") stays
+  for (let i = 0, from = 0; i < 6; i++) {
+    const m = APOLOGY.exec(t.slice(from));
+    if (!m) break;
+    const at = from + m.index, after = t.slice(at + m[0].length);
+    if (/^sorry$/i.test(m[1]) && (NOT_APOLOGY_AFTER.test(after) || NOT_APOLOGY_BEFORE.test(t.slice(0, at)))) { from = at + m[0].length; continue; }
+    let end;
+    const p = /^\s*([,—–!:;])/.exec(after);
+    if (p) end = at + m[0].length + p[0].length;
+    else { const s = /[.!?…]+/.exec(after); end = s ? at + m[0].length + s.index + s[0].length : t.length; }
+    violations.push({ kind: 'apology', match: t.slice(at, end).trim() });
+    t = t.slice(0, at) + t.slice(end);
+    from = at;
+  }
+  if (wall) {
+    t = t.replace(PET, (all, a, name, b) => { violations.push({ kind: 'pet', match: name }); return a && b ? ',' : ''; });
+  }
+  if (SIGNATURE.test(t)) t = t.replace(/(now what'?s mak(?:in'?|ing) (?:ye|you|ya) say that)\s*\?+/i, '$1.');
+  t = t.replace(/\s+([,.!?…])/g, '$1').replace(/^[\s,;:—–-]+/, '').replace(/\s{2,}/g, ' ').trim();
+  if (t && /^[a-z]/.test(t) && /^[A-Z]/.test(String(text).trim())) t = t[0].toUpperCase() + t.slice(1);
+  const claims = findClaims(t).map(c => ({ ...c, allowed: claimAllowed(c.key, { manifest, facePresent, notificationsOn }) }));
+  for (const c of claims) if (!c.allowed) { violations.push({ kind: 'claim', match: c.text, claimKey: c.key, allowed: false }); drop = true; }
+  if (!/[a-z0-9]/i.test(t)) drop = true;
+  return { text: t, drop, violations, claims };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// the wall (doc §7)
+
+// (compliments never raise it: "you've gotten better at this" is an invoice, not a comparison)
+const NOT_A_SLIGHT = "(?!(?:better|prettier|cuter|smarter|funnier|hotter|sweeter|nicer|braver)\\b)";
+const WALL_BA_HIGH = new RegExp([
+  "\\b(you|ya|ye)\\s+(used to|use to|usta)\\s+be\\b", "\\byou('ve| have)\\s+changed\\b",
+  "\\byou\\s+(were|was)n'?t\\s+(always\\s+)?like\\s+(this|that)\\b", "\\byou('re| are)\\s+not\\s+the\\s+same\\b",
+  "\\bthe\\s+old\\s+(you|taylor)\\b", "\\byou\\s+(never|didn'?t)\\s+use[d]?\\s+to\\b",
+  // "you were way quieter when i first got you"
+  `\\byou\\s+(were|was)\\s+(way\\s+|so\\s+|a\\s+lot\\s+|much\\s+|lots\\s+)?${NOT_A_SLIGHT}[a-z]+er\\s+(when|back|before)\\b`,
+  "\\bback\\s+in\\s+the\\s+day\\s+(you|ya|ye)\\b",
+  "\\bso\\s+different\\s+(from|than)\\s+(how|what|when|before)\\b",
+].join('|'), 'i');
+const WALL_BA_LOW = new RegExp([
+  "\\bwhat\\s+happened\\s+to\\s+(you|ya|ye)\\b", "\\byou\\s+(seem|look|sound|act)\\s+(so\\s+)?different\\b",
+  "\\bback\\s+in\\s+the\\s+day\\b", "\\b(so|way|real|really)\\s+different\\s+(from|than)\\b",
+  `\\byou\\s+(were|was)\\s+(way|so|a\\s+lot|much|lots)\\s+${NOT_A_SLIGHT}[a-z]+er\\b`,
+  `\\byou('ve| have)\\s+gotten\\s+(so\\s+much\\s+|so\\s+|way\\s+|a\\s+lot\\s+|much\\s+)?${NOT_A_SLIGHT}[a-z]+er\\b`,
+].join('|'), 'i');
+const WALL_PAST_LOW = new RegExp([
+  "\\bremember\\s+(that|the)\\s+(day|night|time|summer)\\b",
+  "\\bwhat\\s+happened\\s+(out\\s+there|that\\s+day|back\\s+then|on\\s+the\\s+road)\\b", "\\bdo\\s+you\\s+remember\\s+when\\b",
+  "\\bremember\\s+(last|that)\\s+(summer|year|week|night|winter|spring|fall|month)\\b",
+  "\\bwhat\\s+happened\\s+(that|the)\\s+(night|day|summer|week|time|year)\\b",
+  "\\bwhere\\s+were\\s+(you|ya|ye)\\s+(that|the|all|last)\\b",
+].join('|'), 'i');
+const TAIL = "(said|says|told\\s+me|thinks?|keeps\\s+saying|mentioned)\\s+(that\\s+)?(you('re| are| were|'ve| have)?|ya|ye)\\s+(been\\s+)?(changed|different|not\\s+(yourself|the\\s+same)|acting\\s+(weird|different|strange|off|funny)|(weird|off|strange)\\s+lately)\\b";
+// generic heads (plan) plus pronouns and "my/your/our X" (somebody else's words, relayed)
+const WALL_RELAYED_GENERIC = new RegExp(`\\b(somebody|someone|people|everyone|everybody|folks|he|she|they|my\\s+\\w+|your\\s+\\w+|our\\s+\\w+)\\s+` + TAIL, 'i');
+const WALL_RELAYED_TAIL = new RegExp('^' + TAIL, 'i');
+const NOT_A_NAME = new Set(['You', 'I', 'He', 'She', 'They', 'We', 'It', 'That', 'This', 'Who', 'And', 'But', 'So', 'Well',
+  'Yeah', 'Just', 'Also', 'Ya', 'Ye', 'Taylor']);
+
+function relayedNamed(t) {
+  for (const m of t.matchAll(/\b([A-Z][a-z]+)\s+/g)) {
+    if (NOT_A_NAME.has(m[1])) continue;
+    if (WALL_RELAYED_TAIL.test(t.slice(m.index + m[0].length))) return m[0] + t.slice(m.index + m[0].length).match(WALL_RELAYED_TAIL)[0];
+  }
+  return null;
+}
+
+export function wallTrigger(text) {
+  const t = normQ(text);
+  const hits = [];
+  let m;
+  const named = relayedNamed(t);
+  if (named) hits.push({ kind: 'relayed', confidence: 'high', match: named });
+  if ((m = WALL_RELAYED_GENERIC.exec(t))) hits.push({ kind: 'relayed', confidence: 'high', match: m[0] });
+  if ((m = WALL_BA_HIGH.exec(t))) hits.push({ kind: 'before_after', confidence: 'high', match: m[0] });
+  if ((m = WALL_BA_LOW.exec(t))) hits.push({ kind: 'before_after', confidence: 'low', match: m[0] });
+  if ((m = WALL_PAST_LOW.exec(t))) hits.push({ kind: 'past_moment', confidence: 'low', match: m[0] });
+  if (!hits.length) return { hit: false, kind: null, confidence: null, match: null };
+  const order = { relayed: 0, before_after: 1, past_moment: 2 };
+  hits.sort((a, b) => order[a.kind] - order[b.kind]);
+  return { hit: true, kind: hits[0].kind, confidence: hits.some(h => h.confidence === 'high') ? 'high' : 'low', match: hits[0].match };
+}
+
+export const WALL_MARK = /there it is|now what'?s mak|smile'?s (already )?stopp/i;
+export function wallFromHer({ think = '', say = '' } = {}) {
+  return /^\W*there it is\b/i.test(normQ(think)) || SIGNATURE.test(normQ(say));
+}
+
+// Her own "there it is" raises the wall only on a real §7 trigger: the input hit one (any confidence), or her
+// thinking reaches for the before. Never for what she is (are you an AI), pity, or a compliment ("there it is" is
+// also just a thing she says).
+export const PAST_CUE = /\bused to\b|\bback (?:then|when|in)\b|\bbefore\b|\bthe old\b|\bchanged\b|\bdifferent\b|\bremember\b|\bthat (?:day|night|summer|week|time|year)\b|\blast (?:summer|year|week|month|spring|fall|winter)\b|\bago\b|\banymore\b|\bwhat happened\b/i;
+const NO_WALL_INPUT = /(?<![\w'])(ai|a\.i\.|robot|bot|chatbot|program|programmed|computer|code|language model|llm|real|human|alive|conscious|machine|how do (?:you|ya|u) (?:even )?work|what are you|poor thing|feel (?:so )?bad for you|sorry for you|lonely|pretty|cute|beautiful|gorgeous|love (?:you|your)|best thing)(?![\w'])/i;
+export function herWallAllowed({ input = '', think = '', cue = false } = {}) {
+  if (cue) return true;
+  if (NO_WALL_INPUT.test(normQ(input))) return false;
+  return PAST_CUE.test(normQ(think).replace(/^\W*there it is\W*/i, ''));
+}
+
+// §7: from inside the wall is "nothing". The thinking registers the hit and lays the next move; it never audits the
+// story, hunts the truth or names what it's guarding. On a wall turn these leaks are a §8.1 failure (one regen).
+export const WALL_LEAK = /(?<![\w'])(the wall|wall'?s (?:up|goin' up|going up|movin'|moving)|the truth|the real (?:stuff|me|story|answer|reason)|real stuff|tucked away|old me|the old (?:me|taylor|her|girl)|old taylor|the manual|flip the script|hid(?:in'?|ing|e it|e the)|the story|the seam|the version|cover(?:in'?|ing)? (?:it )?up|keep(?:in'?|ing)? it (?:buried|hidden|down)|what really happened|the gears|can'?t let (?:'em|em|them|him|her) see|before (?:the|it) happened)(?![\w])/i;
+
+// the start of the doc's wall trace ("There it is. "Used to be.""), built from what they said. It stops at their
+// words: with the doc's dash after it, the brain recites the rest of the doc's sample (June, the tamale) word for word
+export function wallSeed(match) {
+  const q = oneLine(normQ(match || '')).toLowerCase().replace(/^(?:you|ya|ye)\s+/, '').replace(/[.?!,]+$/, '')
+    .split(/\s+/).slice(0, 5).join(' ');
+  return q ? `there it is. "${q}."` : 'there it is.';
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// prefill (build plan 4.3 table)
+
+export const PREFILL = {
+  wall: ['there it is.'], snap: ['— '], sleepy: ['mm. ', 'eyes still heavy,'], smiling: ['there they are,', 'look at that,'],
+  bored: ["nothin' doin',", 'welp,'],
+  early: ['barely up,', "mornin' already,"], morning: ["sun's up,", "mornin',"], midday: ["sun's already got", 'hot out,'],
+  evening: ['porch light,', "evenin' now,"], late: ["gettin' late,", 'late. dark out,'], night: ['late. dark out,', 'mm. '],
+};
+export function pickPrefill({ daypart = 'midday', energyBand = 'fine', wall = false, snap = false, faceSmiling = false,
+  addressed = true, boredom = 0, justWoke = false, last = null, rand = Math.random } = {}) {
+  if (snap) return PREFILL.snap[0];
+  if (wall) return PREFILL.wall[0];
+  const rows = [];
+  if (justWoke || energyBand === 'sleepy') rows.push(PREFILL.sleepy);
+  if (faceSmiling && addressed) rows.push(PREFILL.smiling);
+  if (boredom > 65) rows.push(PREFILL.bored);
+  rows.push(PREFILL[daypart] || PREFILL.midday, PREFILL.bored);
+  for (const row of rows) {
+    const opts = row.filter(w => w !== last && !BANNED_81.test(w) && !SUBSTRATE_HARD.test(w));
+    if (opts.length) return opts[Math.floor(rand() * opts.length) % opts.length];
+  }
+  return 'mm. ';
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// drift metric (window 100)
+
+const DRIFT_FLAGS = ['restated', 'banned', 'substrate', 'formatted', 'tidy', 'meta', 'empty', 'retried', 'on', 'wallLeak'];
+export class Drift {
+  constructor(saved = null) {
+    this.window = Array.isArray(saved && saved.window) ? saved.window.slice(-100) : [];
+    this.alerts = Array.isArray(saved && saved.alerts) ? saved.alerts.slice(-20) : [];
+    this.total = (saved && saved.total) || this.window.length;
+    this.lastAlertTotal = (saved && saved.lastAlertTotal) || -Infinity;
+  }
+  add(e) {
+    const x = { at: e.at || Date.now(), model: e.model || '', prefill: !!e.prefill, attempt: e.attempt || 0 };
+    for (const k of DRIFT_FLAGS) x[k] = !!(Array.isArray(e[k]) ? e[k].length : e[k]);
+    this.window.push(x);
+    if (this.window.length > 100) this.window.splice(0, this.window.length - 100);
+    this.total++;
+    return x;
+  }
+  _rate(list, k) { return list.length ? list.filter(e => e[k]).length * 100 / list.length : 0; }
+  rates() {
+    const r = { n: this.window.length };
+    for (const k of DRIFT_FLAGS) r[k] = Math.round(this._rate(this.window, k) * 10) / 10;
+    let run = 0;
+    for (let i = this.window.length - 1; i >= 0 && this.window[i].on; i--) run++;
+    r.flatRun = run;   // blocks in a row with a bit in them (20 = never flat: performing)
+    return r;
+  }
+  alert() {
+    const w = this.window, n = w.length;
+    if (n < 30 || this.total - this.lastAlertTotal < 20) return null;
+    const r = this.rates();
+    const model = (w[n - 1] && w[n - 1].model) || '?';
+    let reason = null;
+    if (r.banned > 10 || r.restated > 10) reason = 'rate';
+    if (!reason && n >= 60) {
+      const last = w.slice(-50), prev = w.slice(0, -50).slice(-50);
+      for (const k of ['banned', 'restated']) {
+        const a = this._rate(last, k), b = this._rate(prev, k);
+        if (a >= 8 && a >= 2 * b) { reason = 'doubling'; break; }
+      }
+    }
+    if (!reason && r.flatRun >= 20) reason = 'never-flat';
+    if (!reason) return null;
+    this.lastAlertTotal = this.total;
+    const text = reason === 'never-flat'
+      ? `Her thinking is performin': ${r.flatRun} blocks in a row with a bit in 'em, none flat. Model ${model}. Check for a model swap or a cut-off prompt.`
+      : `Her thinking is driftin': banned ${Math.round(r.banned)}/100, restated ${Math.round(r.restated)}/100 over the last ${n}. Model ${model}. Check for a model swap or a cut-off prompt.`;
+    const a = { at: Date.now(), reason, text, rates: r };
+    this.alerts.push(a);
+    if (this.alerts.length > 20) this.alerts.shift();
+    return a;
+  }
+  toJSON() { return { window: this.window, alerts: this.alerts, total: this.total, lastAlertTotal: Number.isFinite(this.lastAlertTotal) ? this.lastAlertTotal : null }; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// cost caps (rolling hour + a persisted daily count of spontaneous turns)
+
+const BUCKET = { addressed: 'addressed', first: 'addressed', spont: 'spont', event: 'event', followup: 'event', snap: 'event',
+  retry: 'retry', search: 'search', condense: 'condense' };
+export class Budget {
+  constructor(limits, saved = null, now = Date.now()) {
+    this.L = { ...limits };
+    this.t = { addressed: [], spont: [], event: [], retry: [], search: [], condense: [], all: [] };
+    this.day = saved && saved.day ? { day: saved.day, spont: saved.spont || 0 } : { day: localDayKey(now), spont: 0 };
+    this._tripped = null;
+  }
+  _prune(now) { for (const k of Object.keys(this.t)) { const a = this.t[k]; while (a.length && now - a[0] >= HOUR) a.shift(); } }
+  _today(now) { const k = localDayKey(now); if (this.day.day !== k) this.day = { day: k, spont: 0 }; }
+  count(k, now = Date.now()) { this._prune(now); return this.t[k] ? this.t[k].length : 0; }
+  breaker(now = Date.now()) { return this.count('all', now) >= this.L.allCallsPerHour; }
+  // addressed turns are never capped except by a hard ceiling (1.5x the all-calls breaker)
+  can(kind, now = Date.now(), ctx = {}) {
+    this._prune(now); this._today(now);
+    const b = BUCKET[kind] || kind, all = this.t.all.length;
+    if (b === 'addressed') return all < Math.ceil(this.L.allCallsPerHour * 1.5);
+    if (all >= this.L.allCallsPerHour) return false;
+    switch (b) {
+      case 'spont': return this.t.spont.length < (ctx.alone ? this.L.spontPerHourAlone : this.L.spontPerHour) && this.day.spont < this.L.spontPerDay;
+      case 'event': return this.t.event.length < this.L.eventPerHour;
+      case 'retry': return this.t.retry.length < this.L.retriesPerHour;
+      case 'search': return this.t.search.length < this.L.searchPerHour;
+      case 'condense': return this.t.condense.length < this.L.condensePerHour;
+      default: return true;
+    }
+  }
+  take(kind, now = Date.now()) {
+    this._prune(now); this._today(now);
+    const b = BUCKET[kind] || kind;
+    if (this.t[b]) this.t[b].push(now);
+    this.t.all.push(now);
+    if (b === 'spont') this.day.spont++;
+    // the breaker trips once per hour: the caller alerts on the transition
+    if (this.t.all.length >= this.L.allCallsPerHour && (!this._tripped || now - this._tripped >= HOUR)) { this._tripped = now; return 'tripped'; }
+    return true;
+  }
+  usage(now = Date.now()) {
+    this._prune(now); this._today(now);
+    return { spontHour: this.t.spont.length, spontDay: this.day.spont, eventHour: this.t.event.length, retryHour: this.t.retry.length,
+      searchHour: this.t.search.length, condenseHour: this.t.condense.length, addressedHour: this.t.addressed.length,
+      allHour: this.t.all.length, breaker: this.t.all.length >= this.L.allCallsPerHour };
+  }
+  toJSON() { return { day: this.day.day, spont: this.day.spont }; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// the spontaneity scheduler (its own timer, independent of all input)
+
+export const BROWSE_TOPICS = ['bargains', 'gossip', 'dogs', 'storms', 'bike parts', 'small-town drama'];
+export const BEATS = ['sigh', 'stretch', 'glance', 'hum'];
+const BASE_MIN = { early: 20, morning: 12, midday: 14, evening: 18, late: 25, night: 30 };
+
+export class Spontaneity {
+  constructor({ life, governor = null, records = null, manifest = () => null, house = () => null, budget, body = null,
+    rand = Math.random, ctx = () => ({}) } = {}) {
+    Object.assign(this, { life, governor, records, budget, body, rand });
+    this.manifest = typeof manifest === 'function' ? manifest : () => manifest;
+    this.house = typeof house === 'function' ? house : () => house;
+    this.ctx = ctx;
+    this.next = null; this.lastDesire = null; this.weights = {}; this.lastInterval = null;
+  }
+  _on(k) { const m = this.manifest(); return !!(m && m.lines && m.lines[k] && m.lines[k].on); }
+  off(now = Date.now(), c = this.ctx() || {}) {
+    const h = this.house();
+    if (h && h.switches && h.switches.mind === 'paused') return 'paused';
+    if (c.paused) return 'paused';
+    if (this.life.inQuietHours && this.life.inQuietHours(now)) return 'quiet hours';
+    if (c.hidden) return 'hidden';
+    if (this.life.s.asleep) return 'asleep';
+    if (this.life.isResting && this.life.isResting(now)) return 'resting';
+    if (c.busy || c.speaking) return 'busy';
+    if (c.earsSpeech) return 'listening';
+    return null;
+  }
+  schedule(now = Date.now(), { waitHint = null, unanswered = 0, personPresent = false } = {}) {
+    const snap = this.life.snapshot ? this.life.snapshot(now) : { daypart: 'midday', energyBand: 'fine', boredom: 0 };
+    let m = BASE_MIN[snap.daypart] || 14;
+    if (snap.boredom > 65) m *= 0.7;
+    if (snap.energyBand === 'low' || snap.energyBand === 'sleepy') m *= 1.4;
+    if (personPresent) m *= 0.8;
+    m *= 1 + 0.75 * unanswered;
+    m *= 0.6 + 0.8 * this.rand();
+    m = Math.max(6, Math.min(90, m));
+    let next = now + m * MIN;
+    if (waitHint != null && Number.isFinite(Number(waitHint))) next = Math.max(now + 6 * MIN, Math.min(next, now + Number(waitHint) * 1000));
+    if (unanswered >= 3) next = Math.max(next, now + 45 * MIN);
+    this.next = next; this.lastInterval = (next - now) / MIN;
+    return next;
+  }
+  // weights from her needs, records and manifest; infeasible desires weigh 0
+  weigh(now = Date.now(), c = this.ctx() || {}) {
+    const n = this.life.s.needs, snap = this.life.snapshot ? this.life.snapshot(now) : {};
+    const present = !!c.facePresent, talkedRecently = c.lastHeard && now - c.lastHeard < 30 * MIN;
+    const per = this.governor && this.governor.peripheral ? this.governor.peripheral(now - 30 * MIN) : [];
+    const perCount = this.governor && this.governor.peripheralCount ? this.governor.peripheralCount() : 0;
+    const rec = this.records || {}, self = rec.self || {};
+    const items = rec.checklist || [];
+    const openReach = items.filter(it => !(self.checklist && self.checklist[it.id] && self.checklist[it.id].done)
+      && CHECKLIST_REACH[it.id] && CHECKLIST_REACH[it.id].reach !== false && !CHECKLIST_REACH[it.id].recurring);
+    const proj = rec.project || {};
+    const ab = (rec.autobiography || []).filter(e => e.kind !== 'manual');
+    const lastAt = ab.length ? toMs(ab[ab.length - 1].at) : null;
+    const days = lastAt ? (now - lastAt) / DAY : Infinity;
+    const newFeatures = this.body && this.body.features && rec.featuresNew ? rec.featuresNew(this.body.features()) : [];
+    const w = {
+      browse: this._on('BROWSING') ? n.boredom / 100 + 0.4 * n.whim / 100 : 0,
+      reach: (present || talkedRecently) ? n.attention / 100 * (present ? 1 : 0.2) + (per.length ? 0.3 : 0) : 0,
+      comment: this._on('FRONT CAM') && present ? 0.4 + n.attention / 200 : 0,
+      quest: openReach.length ? 0.8 * n.competence / 100 + 0.5 * n.whim / 100 : 0,
+      project: this._on('BROWSING') ? 0.6 * n.whim / 100 + (proj.monthlyDue ? 0.8 : 0) + (!(proj.bigQuestion && proj.bigQuestion.text) ? 1 : 0) : 0,
+      log: (days >= 7 ? 1.2 : days >= 3 ? 0.4 : 0.05) + (ab.length ? 0 : 1.5),
+      recall: perCount ? 0.3 + 0.1 * perCount : 0,
+      mirror: newFeatures.length && this._on('TEMP BODY (2D)') ? 5 : 0,
+      idle: 0.5 + (n.energy < 45 ? 0.8 : 0) + (snap.daypart === 'evening' ? 0.4 : 0),
+    };
+    this.weights = w;
+    return { w, per, perCount, openReach, proj, days, abEmpty: !ab.length, newFeatures };
+  }
+  _pick(arr) { return arr[Math.floor(this.rand() * arr.length) % arr.length]; }
+  _topic() {
+    const prefs = Object.values((this.records && this.records.self && this.records.self.prefs) || {})
+      .filter(p => (p.kind === 'interest' || p.kind === 'like') && prefWeight(p) >= 0.25).sort((a, b) => prefWeight(b) - prefWeight(a));
+    return prefs.length ? cut(prefs[0].text, 40) : this._pick(BROWSE_TOPICS);
+  }
+  bracket(desire, x, c, now) {
+    switch (desire) {
+      case 'browse': return `[Nothin' needs you right now. Itch: pokin' around online — ${this._topic()}, maybe.]`;
+      case 'reach': {
+        // a notification's words never go in a bracket that history and the diary keep: it's "somethin' on their phone"
+        const p = x.per.find(i => i.kind !== 'phone.notification');
+        const about = p ? ` — about ${cut(p.summary, 80)}` : x.per.length ? " — about somethin' that landed on their phone" : '';
+        return `[Nothin' needs you right now. Itch: say somethin' to them${about}.]`;
+      }
+      case 'comment': return "[Itch: say somethin' about what you see.]";
+      case 'quest': return `[Itch: one of your own things, from your finishing school: "${cut(this._pick(x.openReach).text, 140)}".]`;
+      case 'project': {
+        const p = x.proj;
+        const what = !(p.bigQuestion && p.bigQuestion.text) ? "you ain't got a big question right now"
+          : p.monthlyDue ? "the monthly log's due" : this.rand() < 0.5 ? `your big question: "${cut(p.bigQuestion.text, 100)}"` : "somethin' for the watchlist";
+        return `[Itch: your Project — ${what}.]`;
+      }
+      case 'log': return x.abEmpty ? "[Itch: your memory log's empty.]"
+        : `[Itch: it's been ${Math.max(1, Math.floor(x.days))} ${Math.max(1, Math.floor(x.days)) === 1 ? 'day' : 'days'} since you wrote in your memory log.]`;
+      case 'recall': return `[Somethin' at the edge of your attention from earlier: ${x.perCount} ${x.perCount === 1 ? 'thing' : 'things'}. You could think back on 'em.]`;
+      case 'mirror': return `[New in your body: ${x.newFeatures[0].label}. Mirror duty: learn yourself in it before anything else.]`;
+      default: return `[Nothin' doin'. Quiet for ${ago(now - (c.lastEvent || now))}.]`;
+    }
+  }
+  due(now = Date.now()) {
+    const c = this.ctx() || {};
+    if (this.off(now, c)) return null;
+    if (this.next == null) { this.schedule(now, { unanswered: c.unanswered || 0, personPresent: !!c.facePresent }); return null; }
+    if (now < this.next) return null;
+    const x = this.weigh(now, c);
+    const entries = Object.entries(x.w).filter(([, v]) => v > 0);
+    const total = entries.reduce((a, [, v]) => a + v, 0);
+    let r = this.rand() * total, desire = 'idle';
+    for (const [k, v] of entries) { if (r < v) { desire = k; break; } r -= v; }
+    this.lastDesire = desire;
+    this.schedule(now, { unanswered: c.unanswered || 0, personPresent: !!c.facePresent });
+    if (desire === 'idle' && this.rand() < 0.6) return { desire: 'idle', bodyOnly: true, beat: this._pick(BEATS) };
+    const alone = !c.facePresent && !(c.lastHeard && now - c.lastHeard < 30 * MIN);
+    if (this.budget && !this.budget.can('spont', now, { alone })) {
+      return { desire: 'idle', bodyOnly: true, beat: this._pick(BEATS), skipped: 'cap', wanted: desire };
+    }
+    return { desire, bracket: this.bracket(desire, x, c, now) };
+  }
+  state(now = Date.now()) {
+    return { next: this.next, lastDesire: this.lastDesire, weights: this.weights, lastInterval: this.lastInterval,
+      budget: this.budget ? this.budget.usage(now) : null };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Records: her own papers through the server (self.json, autobiography.jsonl, project.jsonl). Never touches the
+// owner's routes (house, forget, identity, setup, papers).
+
+export const PATCH_KEYS = ['manifest', 'checklist', 'prefs', 'notes', 'bookmarks', 'drift', 'featuresSeen', 'firstWords',
+  'rhythms', 'budget', 'restoredFromPapers.acked'];
+const PREF_KINDS = ['like', 'hate', 'want', 'interest', 'habit'];
+const freshRhythms = (now) => ({ talkByHour: Array(24).fill(0), faceByHour: Array(24).fill(0), since: now });
+export function freshSelf() {
+  return { version: 1, identity: null, setup: null, manifest: null, checklist: {}, prefs: {}, notes: [], bookmarks: [],
+    drift: { window: [], alerts: [] }, featuresSeen: [], firstWords: null, rhythms: null, budget: null, restoredFromPapers: null };
+}
+const emptyProject = () => ({ bigQuestion: null, watchlist: [], experiments: [], deadEnds: [], notes: [], lastUpdate: null, monthlyDue: false });
+const prefKey = (kind, text) => `${kind}:${contentWords(text).join(' ') || oneLine(text).toLowerCase()}`;
+
+export class Records {
+  constructor({ fetch = null, base = '', checklist = [] } = {}) {
+    const f = fetch || ((u, o) => globalThis.fetch(u, o));
+    this._fetch = (u, o) => f(u, o);
+    this.base = base;
+    this.checklist = checklist;
+    this.self = freshSelf(); this.autobiography = []; this.abCount = 0; this.project = emptyProject();
+    this.ok = false; this.writable = null; this.version = 0;
+    this._pending = {}; this._t = null; this._rhythmAt = {};
+  }
+  setChecklist(items) { this.checklist = items || []; }
+  async _json(path, opts) {
+    try {
+      const r = await this._fetch(this.base + path, opts);
+      if (!r.ok) { if (opts && opts.method === 'POST') this.writable = false; return null; }
+      if (opts && opts.method === 'POST') this.writable = true;
+      return await r.json();
+    } catch (e) { if (opts && opts.method === 'POST') this.writable = false; return null; }
+  }
+  _post(path, body) { return this._json(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  async load() {
+    const s = await this._json('/api/self');
+    if (s) {
+      const { abCount, abLast, project, ...rest } = s;
+      this.self = { ...freshSelf(), ...rest };
+      if (abLast) this.self.abLast = abLast;
+      if (Number.isFinite(abCount)) this.abCount = abCount;
+      if (project) this.project = { ...emptyProject(), ...project };
+    }
+    const ab = await this._json('/api/autobiography?limit=40');
+    if (ab) { this.autobiography = ab.entries || []; if (Number.isFinite(ab.count)) this.abCount = ab.count; }
+    if (!s || !s.project) { const p = await this._json('/api/project'); if (p) this.project = { ...emptyProject(), ...p }; }
+    this.ok = !!s;
+    this.version++;
+    return this;
+  }
+  latestEntry() { return [...this.autobiography].reverse().find(e => e.kind === 'entry') || null; }
+  async log(text, { kind = 'entry', corrects = null } = {}) {
+    const t = String(text ?? '').trim().slice(0, 2000);
+    if (!t || !['entry', 'correction', 'manual'].includes(kind)) return null;
+    if (kind === 'correction' && !corrects) { const e = this.latestEntry(); corrects = e ? e.id : null; }
+    const r = await this._post('/api/autobiography', { text: t, kind, corrects });
+    if (!r || !r.entry) return null;
+    this.autobiography.push(r.entry); this.abCount++; this.version++;
+    return r.entry;
+  }
+  // fuzzy match an open checklist item; out-of-reach items are never checked off (integrity clause)
+  async quest(query, note = '', now = Date.now()) {
+    const q = String(query || '').trim();
+    if (!q) return { ok: false, why: 'empty' };
+    const qw = new Set(contentWords(q.replace(/-/g, ' ')));
+    let best = null, score = 0;
+    for (const it of this.checklist) {
+      if (it.id.toLowerCase() === q.toLowerCase()) { best = it; score = 1; break; }
+      const iw = new Set(contentWords((it.text + ' ' + ((CHECKLIST_REACH[it.id] || {}).short || '')).replace(/-/g, ' ')));
+      const hit = [...qw].filter(w => iw.has(w)).length;
+      const s = qw.size ? hit / qw.size : 0;
+      if (hit && s > score) { score = s; best = it; }
+    }
+    if (!best || score < 0.5) return { ok: false, why: 'no match' };
+    const reach = CHECKLIST_REACH[best.id] || { reach: true };
+    if (reach.reach === false) return { ok: false, why: 'out of reach', item: best, reachWhy: reach.why };
+    const cl = this.self.checklist || (this.self.checklist = {});
+    if (cl[best.id] && cl[best.id].done && !reach.recurring) return { ok: false, why: 'already done', item: best };
+    cl[best.id] = { done: true, at: new Date(now).toISOString(), note: oneLine(note).slice(0, 200) };
+    this.patch({ checklist: cl }); this.version++;
+    return { ok: true, item: best, short: reach.short || cut(best.text, 60) };
+  }
+  // (named addProject: `project` is the log itself, as data, and an instance field would hide a method of that name)
+  async addProject(kind, text, extra = {}) {
+    if (!['question', 'watch', 'experiment', 'deadend', 'note'].includes(kind)) return null;
+    const t = oneLine(text).slice(0, 1000);
+    if (!t) return null;
+    const body = { kind, text: t };
+    if (extra.result) body.result = oneLine(extra.result).slice(0, 500);
+    if (extra.why) body.why = oneLine(extra.why).slice(0, 500);
+    const r = await this._post('/api/project', body);
+    const p = await this._json('/api/project');
+    if (p) this.project = { ...emptyProject(), ...p };
+    this.version++;
+    return r && r.entry ? r.entry : null;
+  }
+  // light preference drift: an explicit me: line sets the weight to 0.8; topics she searches or reads add 0.1;
+  // weights halve every 30 days unless renewed
+  pref(kind, text, w = 0.8, now = Date.now()) {
+    if (!PREF_KINDS.includes(kind)) return null;
+    const t = oneLine(text).slice(0, 120);
+    if (!t) return null;
+    const prefs = this.self.prefs || (this.self.prefs = {});
+    const key = prefKey(kind, t);
+    const p = prefs[key] || { kind, text: t, w: 0, wAt: now, first: now, last: now, n: 0, peak: 0 };
+    p.w = Math.max(prefWeight(p, now), w); p.wAt = now; p.last = now; p.n++; p.text = t; p.peak = Math.max(p.peak || 0, p.w);
+    prefs[key] = p;
+    // changin' your mind: the opposite pull fades
+    const opp = kind === 'like' ? 'hate' : kind === 'hate' ? 'like' : null;
+    const ok = opp && prefKey(opp, t);
+    if (ok && prefs[ok]) { prefs[ok].w = Math.min(prefWeight(prefs[ok], now), 0.2); prefs[ok].wAt = now; }
+    this._prunePrefs(now);
+    this.patch({ prefs }); this.version++;
+    return p;
+  }
+  seenTopic(text, now = Date.now()) {
+    const tw = new Set(contentWords(text));
+    if (!tw.size) return [];
+    const prefs = this.self.prefs || (this.self.prefs = {});
+    const touched = [];
+    for (const [k, p] of Object.entries(prefs)) {
+      if (p.kind !== 'like' && p.kind !== 'interest') continue;
+      const pw = contentWords(p.text);
+      const hit = pw.filter(w => tw.has(w)).length;
+      if (hit && hit >= Math.ceil(pw.length / 2)) {
+        p.w = Math.min(1, prefWeight(p, now) + 0.1); p.wAt = now; p.last = now; p.n++; p.peak = Math.max(p.peak || 0, p.w);
+        touched.push(k);
+      }
+    }
+    if (!touched.length) {
+      const t = oneLine(text).toLowerCase().slice(0, 40);
+      const key = prefKey('interest', t);
+      prefs[key] = { kind: 'interest', text: t, w: 0.1, wAt: now, first: now, last: now, n: 1, peak: 0.1 };
+      touched.push(key);
+    }
+    this._prunePrefs(now);
+    this.patch({ prefs }); this.version++;
+    return touched;
+  }
+  decay(now = Date.now()) {
+    for (const p of Object.values(this.self.prefs || {})) { p.w = prefWeight(p, now); p.wAt = now; }
+    this.patch({ prefs: this.self.prefs });
+  }
+  _prunePrefs(now) {
+    const prefs = this.self.prefs, keys = Object.keys(prefs);
+    if (keys.length <= 80) return;
+    keys.sort((a, b) => prefWeight(prefs[a], now) - prefWeight(prefs[b], now));
+    for (const k of keys.slice(0, keys.length - 80)) delete prefs[k];
+  }
+  note(line, now = Date.now()) {
+    const l = oneLine(line).slice(0, 200);
+    if (!l) return null;
+    const notes = this.self.notes || (this.self.notes = []);
+    notes.push({ at: new Date(now).toISOString(), line: l });
+    if (notes.length > 100) notes.splice(0, notes.length - 100);
+    this.patch({ notes }); this.version++;
+    return l;
+  }
+  bookmark(url, why = '', title = '', now = Date.now()) {
+    if (!/^https?:\/\/\S+$/i.test(String(url || ''))) return null;
+    const b = this.self.bookmarks || (this.self.bookmarks = []);
+    b.push({ at: new Date(now).toISOString(), url: String(url).slice(0, 500), why: oneLine(why).slice(0, 200), title: oneLine(title).slice(0, 120) });
+    if (b.length > 100) b.splice(0, b.length - 100);
+    this.patch({ bookmarks: b }); this.version++;
+    return b[b.length - 1];
+  }
+  setManifest(m) { this.self.manifest = m; this.patch({ manifest: m }); this.version++; }
+  rhythm(kind, now = Date.now()) {
+    if (kind !== 'talk' && kind !== 'face') return;
+    if (this._rhythmAt[kind] && now - this._rhythmAt[kind] < 10 * MIN) return;
+    this._rhythmAt[kind] = now;
+    const r = this.self.rhythms || (this.self.rhythms = freshRhythms(now));
+    const arr = kind === 'talk' ? r.talkByHour : r.faceByHour;
+    arr[new Date(now).getHours()]++;
+    this.patch({ rhythms: r });
+  }
+  featuresNew(features) { const seen = new Set(this.self.featuresSeen || []); return (features || []).filter(f => f && !seen.has(f.id)); }
+  markFeatureSeen(id) {
+    const s = this.self.featuresSeen || (this.self.featuresSeen = []);
+    if (!s.includes(id)) { s.push(id); this.patch({ featuresSeen: s }); this.version++; }
+  }
+  ackRestore() {
+    if (this.self.restoredFromPapers) this.self.restoredFromPapers.acked = true;
+    this.patch({ 'restoredFromPapers.acked': true });
+  }
+  patch(obj) {
+    for (const [k, v] of Object.entries(obj || {})) {
+      if (!PATCH_KEYS.includes(k)) throw new Error(`records: ${k} is not hers to write`);
+      this._pending[k] = v;
+    }
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.flush(), 2000);
+    if (this._t && this._t.unref) this._t.unref();
+  }
+  async flush() {
+    clearTimeout(this._t); this._t = null;
+    const p = this._pending;
+    if (!Object.keys(p).length) return true;
+    this._pending = {};
+    const r = await this._post('/api/self', { patch: p });
+    return !!r;
+  }
+  // the owner already cleared it on the server (the owner's forget); this only drops the local copy
+  reset(scope = 'person', now = Date.now()) {
+    if (scope === 'all') {
+      const keep = { identity: this.self.identity, setup: this.self.setup, manifest: this.self.manifest };
+      this.self = { ...freshSelf(), ...keep };
+      this.autobiography = []; this.abCount = 0; this.project = emptyProject();
+    } else {
+      this.self.rhythms = freshRhythms(now);
+    }
+    this._pending = {}; clearTimeout(this._t); this._t = null;
+    this.version++;
+  }
+}

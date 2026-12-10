@@ -1,0 +1,404 @@
+{
+ "n_gated": 10,
+ "n_fail": 0,
+ "note": "verify round 1: 3 checks that could not fail by construction (ratio replay, per-region replay error, port + tone field) were demoted to info; the A4 total is 9 real gated checks",
+ "checks": [
+  {
+   "check": "T5 x skin ratio reproduces the final over body skin (max level error)",
+   "value": 0.0,
+   "ok": true,
+   "gated": false,
+   "detail": "info only, hollow as a test (verify round 1): ratio = (F+1)/(T+1), so T x ratio = F by construction; this only confirms the float16 storage round-trips"
+  },
+  {
+   "check": "share of body-skin pixels exactly equal after replay",
+   "value": 1.0,
+   "ok": true,
+   "gated": false,
+   "detail": null
+  },
+  {
+   "check": "body-skin pixels the T8 paint changed (front)",
+   "value": 187087,
+   "ok": true,
+   "gated": false,
+   "detail": null
+  },
+  {
+   "check": "changed pixels outside the skin ratio map (metal / tattoo / line edges, kept as art)",
+   "value": 3456,
+   "ok": true,
+   "gated": false,
+   "detail": null
+  },
+  {
+   "check": "face freckle dots from seed 31012 (round 3 kept 47 after the bridge thin-out)",
+   "value": 47,
+   "ok": true,
+   "gated": true,
+   "detail": null
+  },
+  {
+   "check": "ported face dots that sit on a darker spot in the final (centre vs ring, dL <= -1.5)",
+   "value": 0.979,
+   "ok": true,
+   "gated": true,
+   "detail": {
+    "n": 47,
+    "median_dL": -8.22
+   }
+  },
+  {
+   "check": "control: same test at 300 random band points (should be much lower)",
+   "value": 0.29,
+   "ok": true,
+   "gated": true,
+   "detail": null
+  },
+  {
+   "check": "correlation of the ported freckle alpha with the final local darkening (freckle band)",
+   "value": 0.68,
+   "ok": true,
+   "gated": true,
+   "detail": null
+  },
+  {
+   "check": "body freckle generator on the front arm zone: dot count vs the extracted count (stats replay)",
+   "value": {
+    "generated": 37,
+    "extracted": 37
+   },
+   "ok": true,
+   "gated": false,
+   "detail": "info: the density comes from the same zone, so the count matches by construction; this only shows the generator runs and is seeded"
+  },
+  {
+   "check": "arm freckles found in the final (round 3 painted up to 21 a side)",
+   "value": {
+    "R": 20,
+    "L": 17
+   },
+   "ok": true,
+   "gated": true,
+   "detail": null
+  },
+  {
+   "check": "flush sites where the final is redder than T5 (a* up > 0.5)",
+   "value": 1.0,
+   "ok": true,
+   "gated": true,
+   "detail": {
+    "sites": 18
+   }
+  },
+  {
+   "check": "flush: per-site a* shift, port vs final (correlation)",
+   "value": 0.656,
+   "ok": true,
+   "gated": true,
+   "detail": [
+    {
+     "site": "elbow_R",
+     "kind": "elbow",
+     "n": 627,
+     "da_final": 10.08,
+     "da_port": 5.83
+    },
+    {
+     "site": "elbow_L",
+     "kind": "elbow",
+     "n": 53,
+     "da_final": 5.93,
+     "da_port": 5.91
+    },
+    {
+     "site": "crook_R",
+     "kind": "crook",
+     "n": 163,
+     "da_final": 4.74,
+     "da_port": 3.22
+    },
+    {
+     "site": "crook_L",
+     "kind": "crook",
+     "n": 163,
+     "da_final": 5.52,
+     "da_port": 3.2
+    },
+    {
+     "site": "knuckle_R1",
+     "kind": "knuckle",
+     "n": 51,
+     "da_final": 11.48,
+     "da_port": 6.31
+    },
+    {
+     "site": "knuckle_R2",
+     "kind": "knuckle",
+     "n": 43,
+     "da_final": 3.35,
+     "da_port": 2.34
+    },
+    {
+     "site": "knuckle_R3",
+     "kind": "knuckle",
+     "n": 51,
+     "da_final": 7.85,
+     "da_port": 4.82
+    },
+    {
+     "site": "knuckle_R4",
+     "n": 0
+    },
+    {
+     "site": "knuckle_L1",
+     "kind": "knuckle",
+     "n": 39,
+     "da_final": 5.65,
+     "da_port": 3.64
+    },
+    {
+     "site": "knuckle_L2",
+     "kind": "knuckle",
+     "n": 51,
+     "da_final": 4.06,
+     "da_port": 3.33
+    },
+    {
+     "site": "knuckle_L3",
+     "kind": "knuckle",
+     "n": 28,
+     "da_final": 5.97,
+     "da_port": 3.77
+    },
+    {
+     "site": "knuckle_L4",
+     "kind": "knuckle",
+     "n": 35,
+     "da_final": 5.68,
+     "da_port": 3.48
+    },
+    {
+     "site": "fingertip_R1",
+     "kind": "fingertip",
+     "n": 37,
+     "da_final": 5.22,
+     "da_port": 4.01
+    },
+    {
+     "site": "fingertip_R2",
+     "kind": "fingertip",
+     "n": 37,
+     "da_final": 6.27,
+     "da_port": 5.31
+    },
+    {
+     "site": "fingertip_R3",
+     "kind": "fingertip",
+     "n": 23,
+     "da_final": 6.9,
+     "da_port": 5.6
+    },
+    {
+     "site": "fingertip_R4",
+     "n": 0
+    },
+    {
+     "site": "fingertip_L1",
+     "kind": "fingertip",
+     "n": 5,
+     "da_final": 1.69,
+     "da_port": 4.76
+    },
+    {
+     "site": "fingertip_L2",
+     "kind": "fingertip",
+     "n": 30,
+     "da_final": 5.89,
+     "da_port": 5.05
+    },
+    {
+     "site": "fingertip_L3",
+     "kind": "fingertip",
+     "n": 37,
+     "da_final": 4.98,
+     "da_port": 3.87
+    },
+    {
+     "site": "fingertip_L4",
+     "kind": "fingertip",
+     "n": 37,
+     "da_final": 5.14,
+     "da_port": 3.72
+    }
+   ]
+  },
+  {
+   "check": "flush strength: mean port a* shift / mean final a* shift (uncalibrated port; info)",
+   "value": 0.735,
+   "ok": true,
+   "gated": false,
+   "detail": {
+    "weak_sites_below_0p7": [
+     {
+      "site": "elbow_R",
+      "ratio": 0.58
+     },
+     {
+      "site": "crook_R",
+      "ratio": 0.68
+     },
+     {
+      "site": "crook_L",
+      "ratio": 0.58
+     },
+     {
+      "site": "knuckle_R1",
+      "ratio": 0.55
+     },
+     {
+      "site": "knuckle_R2",
+      "ratio": 0.7
+     },
+     {
+      "site": "knuckle_R3",
+      "ratio": 0.61
+     },
+     {
+      "site": "knuckle_L1",
+      "ratio": 0.64
+     },
+     {
+      "site": "knuckle_L3",
+      "ratio": 0.63
+     },
+     {
+      "site": "knuckle_L4",
+      "ratio": 0.61
+     }
+    ],
+    "mean_of_site_ratios": 0.834,
+    "note": "the round-3 + round-4 discs as written reproduce about this share of the final's flush; the strength gate is on the calibrated port below, which is what other views use"
+   }
+  },
+  {
+   "check": "flush strength after the per-kind gain (for other views): port / final per kind",
+   "value": {
+    "crook": 0.976,
+    "elbow": 0.99,
+    "fingertip": 0.994,
+    "knuckle": 0.979
+   },
+   "ok": true,
+   "gated": true,
+   "detail": {
+    "gain": {
+     "crook": 1.598,
+     "elbow": 1.364,
+     "fingertip": 1.117,
+     "knuckle": 1.59
+    },
+    "bar": "0.85-1.15 per kind",
+    "note": "the gain is fitted on these same sites (a calibration, not an out-of-sample test); single sites still vary (worst listed)",
+    "worst_sites": [
+     {
+      "site": "elbow_R",
+      "kind": "elbow",
+      "da_final": 10.08,
+      "da_cal": 7.84
+     },
+     {
+      "site": "fingertip_L4",
+      "kind": "fingertip",
+      "da_final": 5.14,
+      "da_cal": 4.1
+     },
+     {
+      "site": "fingertip_R1",
+      "kind": "fingertip",
+      "da_final": 5.22,
+      "da_cal": 4.44
+     },
+     {
+      "site": "fingertip_L3",
+      "kind": "fingertip",
+      "da_final": 4.98,
+      "da_cal": 4.27
+     }
+    ]
+   }
+  },
+  {
+   "check": "belly: dE2000 of the parametric port on T5 vs the final (T5 vs final as baseline)",
+   "value": {
+    "port": 2.69,
+    "t5": 4.77,
+    "port_p95": 5.79,
+    "gate": 2.86,
+    "margin": 0.18
+   },
+   "ok": true,
+   "gated": true,
+   "detail": "the real belly test: the port alone, gate 0.6 x the T5 baseline; thin margin, p95 stays high (the pre-round-3 belly paint is not in any allowed input)"
+  },
+  {
+   "check": "belly: correlation of the port shade (dL) with the final shade (rest is the earlier belly paint, not readable)",
+   "value": 0.825,
+   "ok": true,
+   "gated": false,
+   "detail": null
+  },
+  {
+   "check": "belly depth strength: mean darkening, port alone / final (info: other views carry this)",
+   "value": 1.031,
+   "ok": true,
+   "gated": false,
+   "detail": "other views take the port plus a tone fitted there; with no such tone they show a shallower belly than the front by this factor"
+  },
+  {
+   "check": "belly: port + measured tone field vs the final (mean, p95 dE2000)",
+   "value": {
+    "mean": 1.2,
+    "p95": 2.82
+   },
+   "ok": true,
+   "gated": false,
+   "detail": "info only, hollow as a test (verify round 1): the tone field is gblur(final / port) taken from the final itself, so this measures only the blur loss; the real belly test is the parametric port alone (gated above)"
+  },
+  {
+   "check": "nude mode (no hem / belt): pixels changed outside belly skin",
+   "value": 0,
+   "ok": true,
+   "gated": true,
+   "detail": null
+  },
+  {
+   "check": "per-region dE (T8 paint strength, and the ratio replay error)",
+   "value": {
+    "arms": {
+     "px": 96257,
+     "dE_T5_vs_final_mean": 2.29,
+     "dE_replay_vs_final_max": 0.0
+    },
+    "hands": {
+     "px": 43268,
+     "dE_T5_vs_final_mean": 2.05,
+     "dE_replay_vs_final_max": 0.0
+    },
+    "belly": {
+     "px": 46640,
+     "dE_T5_vs_final_mean": 4.77,
+     "dE_replay_vs_final_max": 0.0
+    },
+    "neck": {
+     "px": 8299,
+     "dE_T5_vs_final_mean": 3.22,
+     "dE_replay_vs_final_max": 0.0
+    }
+   },
+   "ok": true,
+   "gated": false,
+   "detail": "info only, hollow as a test (verify round 1): the replay error is the same identity as the ratio check; the dE T5 vs final numbers are the paint strength, for reference"
+  }
+ ]
+}

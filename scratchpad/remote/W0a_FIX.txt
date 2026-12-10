@@ -1,0 +1,42 @@
+FIX W0a (lead, 10 Dec). The independent check of 5f98a74 passed most of it (70 Py + 4 JS tests, 62-case corpus parity, cut/mesh/atlas/registry numbers good) and found the items below. Fix them on work/canon-tools from 5f98a74, keep both languages in step, add a test for every item, run sh canon_tools/run_tests.sh twice, push, and reply "READY W0a <sha>" with what changed per item.
+
+MUST
+1. cut.py:153-160 split_labels keeps a full-frame float64 (H,W,3) colour_field per part in fields and another in lines (~0.54 GB each at master size, 2 per part). The real master 3872x5808 was OOM-killed at 13.55 GB peak RSS on a 15 GB box. Compute each field only over that part's band (part bbox grown by the largest window, 61, plus halo), store only the values at the band pixels, float32, free fields[i]/lines[i] after use. Test: split_labels at 3872x5806 under a 6 GB RSS cap (or an assertion that memory stays O(band + largest part bbox)). Report the measured peak RSS and time at master size.
+2. validate_rig2.py:550-555 and every json.load accept NaN/Infinity, which JS JSON.parse rejects. A NaN weight or an Infinity pivot gives 0 findings in Py. Load with parse_constant that raises (report E_SHAPE '' "not JSON"); in schema_check every non-finite number is E_SHAPE.
+3. validate_rig2.py:470-476: a non-PNG or unreadable page file crashes Py (UnidentifiedImageError). Wrap Image.open/np.asarray and emit E_FILE 'pages[i].file' 'not a PNG', as JS does.
+4. formula.py parse: 5000 nested parentheses raise RecursionError in Py; JS returns E_FORMULA. Cap expression length (512 chars) and nesting depth (32) in both languages with the same E_FORMULA.
+5. registry.py:132-143 check_rig ignores the piece's own md5 and base name although the docstring and NOTES say it checks them. Add 'piece md5 differs' and 'piece base differs' findings, with tests.
+
+SHOULD (do all of them)
+6. registry.py:81-99 add_piece bypasses refresh order: after the cycle check, mark the piece stale (why 'depends on a stale piece') if any dep is stale; refuse a re-add of a stale piece (use refresh).
+7. Paths: page file and bases[].file must match ^pages/[A-Za-z0-9_.-]+\.png$ (bases: the same under their own folder), and both validators refuse any path whose realpath is not under root (E_FILE). cut.py split: validate names from names.json against ^[a-z][A-Za-z0-9_]*$ so nothing writes outside --out.
+8. validate_rig2.mjs decodePng: check w==h==pageSize, depth 8, colour type 6 and interlace 0 right after IHDR and emit E_FILE before allocating or inflating. In Py require non-interlaced 8-bit RGBA the same way, so both refuse the same files.
+9. Add the rule and a corpus case for each miss:
+   (a) two pieces in one view whose zSwitch targets the same z: E_Z_SWITCH unless they are in different views;
+   (b) a view with no pieces: E_VIEW;
+   (c) a garment in its own offNeeds or wornWith, or a cycle through them: E_GARMENT;
+   (d) a variant whose replaces contains its own pieces: E_VARIANT;
+   (e) a map whose piece is not kind 'map': E_MAP;
+   (f) ids: unique across ALL collections (bones, pages, garments, pieces, variants, maps), as SCHEMA says; change the code, not the doc;
+   (g) reject duplicate triangles and cap array sizes (tri <= 3*200k, and matching caps on vertices and weights) so the phone validator can't be stalled;
+   (h) bound pivots and v to the frame +/- one frame.
+10. atlas2.py:156-166: coerce worn to a set and raise on a str. Count the always (front) pages in every budget, and add transition_from for a front<->view swap. Lead ruling on the caps: the defaults become 96 MB RGBA / 24 MB ETC2 (CANON_PLAN L4's 4-page front set is 67.1 MB / 16.8 MB); keep them as arguments.
+11. atlas2.pack: a 0x0 or fully transparent piece raises with a clear message instead of making a whole page.
+12. R5 fields, added now as OPTIONAL fields in rig2.json v1 with schema and validator checks in both languages and a corpus case each:
+   (a) zSwitch.when: a §7 expression with comparison and logic ops (fang/lower lip "funnel or pucker > 0.4, or chinRaise > 0.6 with lipPress"; tongue "p > 2 mm and tip over lower lip"; jaw thrust);
+   (b) piece clip {stencil: 'eye_L'|'eye_R'|'mouth', ...} and face stencils;
+   (c) pin {piece, vertex | u} (brow stud at 0.8 of the L brow strip; nose ring on a nostril vertex);
+   (d) spline: 'lidUpper_R' etc. binding lid and lip strips to lidSplines/lipColumns;
+   (e) rides: <pieceId> for maps that ride their region's lattice;
+   (f) deformer bones get drive (expression) and axis/scale;
+   (g) viewSwitch entries {channel, at, hysteresis, fadeMs}.
+   Strap slide limits, hair-to-shoulder-cap collision and tear/saliva paths stay out of v1; list them in SCHEMA as R5 items.
+NOTES (do these too, they are small)
+13. mesh.bone_weights: blend the top two children with a taper instead of only the strongest, so weights don't jump between neighbouring fingers.
+14. cut.unmix_over_known: force a >= 1 where mask & ~differs so a garment's own rim never solves to holes.
+15. Write x/0 -> 0 into SCHEMA §7.
+16. cut.solve_alpha: raise instead of assert.
+17. cut.py gate CLI: require one of --bg / --under.
+18. Corpus: give every case an exact expected (code, path) set so over-flagging is caught.
+
+Channel and bone names stay exactly as in _work/canon/rig2_core (snapshot 98398ed); R0's fix round may ADD names, never rename.

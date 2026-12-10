@@ -1,0 +1,483 @@
+{
+ "result": "PASS",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/back/bare_v14.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/tools/selftest/trace/render_v12back_composite.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 0,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 54,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": true,
+   "value": {
+    "new": 0.905,
+    "v14_matched": 1.166,
+    "bins": [
+     {
+      "bin": "0.0-1.4",
+      "n_new": 24,
+      "new_median": 0.806,
+      "ref": 0.901,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.4-1.9",
+      "n_new": 7,
+      "new_median": 1.163,
+      "ref": 1.105,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 10,
+      "new_median": 1.184,
+      "ref": 1.449,
+      "ref_src": "base"
+     },
+     {
+      "bin": "2.6-99.0",
+      "n_new": 13,
+      "new_median": 1.18,
+      "ref": 1.469,
+      "ref_src": "base"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": true,
+   "value": {
+    "new": 1.309,
+    "v14": 1.524
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": true,
+   "value": {
+    "new": 0.905,
+    "v14": 1.174,
+    "new_fwhm": 1.78,
+    "v14_fwhm": 2.04
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 1.78,
+    "cov": 1.34,
+    "v14_fwhm": 2.04,
+    "v14_cov": 1.59
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.0,
+    "strokes": [
+     {
+      "bbox": [
+       555,
+       830,
+       557,
+       835
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       1069,
+       841,
+       1082,
+       861
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       591,
+       842,
+       594,
+       845
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       585,
+       847,
+       590,
+       853
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       831,
+       899,
+       831,
+       904
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       832,
+       906,
+       832,
+       912
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       820,
+       1201,
+       828,
+       1206
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       704,
+       1233,
+       767,
+       1242
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       966,
+       1240,
+       970,
+       1240
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       693,
+       1241,
+       700,
+       1241
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       915,
+       1241,
+       938,
+       1244
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       959,
+       1241,
+       962,
+       1241
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       942,
+       1242,
+       954,
+       1242
+      ],
+      "rgb": [
+       20,
+       11,
+       14
+      ],
+      "nearest": "v14 dark ink (back_bare)",
+      "dE": 0.0
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     20,
+     11,
+     14
+    ],
+    "v14": [
+     20,
+     11,
+     14
+    ],
+    "dE": 0.0
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "selftest/trace/render_v12back_gate_sheet_01.png",
+  "selftest/trace/render_v12back_gate_sheet_02.png",
+  "selftest/trace/render_v12back_gate_sheet_03.png",
+  "selftest/trace/render_v12back_gate_sheet_04.png",
+  "selftest/trace/render_v12back_gate_sheet_05.png",
+  "selftest/trace/render_v12back_gate_sheet_06.png",
+  "selftest/trace/render_v12back_gate_sheet_07.png",
+  "selftest/trace/render_v12back_gate_sheet_08.png",
+  "selftest/trace/render_v12back_gate_sheet_09.png",
+  "selftest/trace/render_v12back_gate_sheet_10.png",
+  "selftest/trace/render_v12back_gate_sheet_11.png",
+  "selftest/trace/render_v12back_gate_sheet_12.png",
+  "selftest/trace/render_v12back_gate_sheet_13.png"
+ ],
+ "regions": [
+  [
+   524,
+   592,
+   681,
+   812
+  ],
+  [
+   524,
+   812,
+   681,
+   887
+  ],
+  [
+   1005,
+   592,
+   1173,
+   812
+  ],
+  [
+   1005,
+   812,
+   1173,
+   1032
+  ],
+  [
+   1005,
+   1032,
+   1173,
+   1056
+  ],
+  [
+   656,
+   804,
+   876,
+   993
+  ],
+  [
+   876,
+   804,
+   1006,
+   993
+  ],
+  [
+   603,
+   980,
+   660,
+   1079
+  ],
+  [
+   570,
+   1071,
+   790,
+   1291
+  ],
+  [
+   790,
+   1071,
+   1010,
+   1291
+  ],
+  [
+   1010,
+   1071,
+   1092,
+   1291
+  ],
+  [
+   570,
+   1291,
+   790,
+   1511
+  ],
+  [
+   790,
+   1291,
+   1010,
+   1511
+  ],
+  [
+   1010,
+   1291,
+   1092,
+   1511
+  ],
+  [
+   719,
+   1309,
+   812,
+   1522
+  ]
+ ]
+}

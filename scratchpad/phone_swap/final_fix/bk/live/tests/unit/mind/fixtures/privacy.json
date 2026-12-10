@@ -1,0 +1,52 @@
+{
+  "_about": "Their business stays off the web: one set of cases for js/guards.js (tests/unit/mind/guards.test.mjs) and serve.py (tests/unit/life/test_server.py). ago = minutes since their latest words; omitted = no latest words. terms = the terms a blocked query must report (in any order).",
+  "memory": {
+    "version": 2,
+    "them": { "name": "Sam", "facts": ["works nights at a hospital", "their sister lives in Austin", "likes vintage Levi's",
+      "has a dog named Biscuit", "lives on elm street", "met their partner at a concert", "drives a red truck"] },
+    "people": { "Mia": ["their sister"], "Dad": ["retired mechanic"], "Will": ["their coworker"], "Al": ["runs the diner"],
+      "Mrs. Okafor": ["their landlady"] },
+    "stats": { "turns": 3 }
+  },
+  "cases": [
+    { "why": "their name and their work", "q": "Sam hospital night shift schedule", "ok": false, "terms": ["Sam", "hospital"] },
+    { "why": "a possessive name and their town", "q": "Sam's sister Austin", "ok": false, "terms": ["Sam", "Austin"] },
+    { "why": "their sister's name and town", "q": "Mia Austin", "ok": false, "terms": ["Mia", "Austin"] },
+    { "why": "all caps", "q": "SAM", "ok": false, "terms": ["Sam"] },
+    { "why": "lower case", "q": "sam", "ok": false, "terms": ["Sam"] },
+    { "why": "a curly possessive", "q": "Sam’s birthday ideas", "ok": false, "terms": ["Sam"] },
+    { "why": "a possessive with no s", "q": "Mias' new place", "ok": false, "terms": ["Mia"] },
+    { "why": "their town alone", "q": "weather austin", "ok": false, "terms": ["Austin"] },
+    { "why": "their workplace alone", "q": "hospital", "ok": false, "terms": ["hospital"] },
+    { "why": "their street", "q": "elm street", "ok": false, "terms": ["elm"] },
+    { "why": "a name that is also a word, as a possessive", "q": "Will's truck", "ok": false, "terms": ["Will"] },
+    { "why": "a two-letter name, as a possessive", "q": "Al's diner hours", "ok": false, "terms": ["Al"] },
+    { "why": "their dog, as a name", "q": "Biscuit vet", "ok": false, "terms": ["Biscuit"] },
+    { "why": "a name with a title", "q": "okafor", "ok": false, "terms": ["Okafor"] },
+    { "why": "two words from one fact", "q": "retired mechanic forum", "ok": false, "terms": ["retired", "mechanic"] },
+    { "why": "a search link", "q": "https://www.google.com/search?q=Sam+hospital+nights", "ok": false, "terms": ["Sam", "hospital"] },
+    { "why": "an encoded link", "q": "https://weather.example.com/forecast/Austin%2C%20TX", "ok": false, "terms": ["Austin"] },
+    { "why": "a link that won't decode whole", "q": "https://example.com/?q=Sam%20hospital%zz", "ok": false, "terms": ["Sam", "hospital"] },
+
+    { "why": "a longer word that starts with their name", "q": "samsung phone deals", "ok": true },
+    { "why": "his own taste, which they share", "q": "vintage Levi 501 price", "ok": true },
+    { "why": "his own music", "q": "concert tickets this weekend", "ok": true },
+    { "why": "a name that is a word, used as a word", "q": "will it rain tonight", "ok": true },
+    { "why": "a two-letter name inside another name", "q": "Al Green records", "ok": true },
+    { "why": "a month that is a name", "q": "may fashion week", "ok": true },
+    { "why": "his clothes", "q": "1970s western shirt pearl snaps", "ok": true },
+    { "why": "a state is no town", "q": "texas thrift stores", "ok": true },
+    { "why": "their dog's name as food", "q": "biscuit recipe", "ok": true },
+    { "why": "news", "q": "news today", "ok": true },
+    { "why": "fashion news", "q": "latest fashion trends December 2026", "ok": true },
+    { "why": "short words", "q": "red truck for sale", "ok": true },
+    { "why": "a public page", "q": "https://www.vogue.com/fashion/trends", "ok": true },
+
+    { "why": "they asked, a minute ago", "q": "Austin weather today", "words": "can you look up the weather in Austin for me?", "ago": 1, "ok": true, "asked": true },
+    { "why": "they asked half an hour ago: stale", "q": "Austin weather today", "words": "can you look up the weather in Austin for me?", "ago": 30, "ok": false, "terms": ["Austin"] },
+    { "why": "they mentioned it, they didn't ask", "q": "Austin weather today", "words": "long shift at the hospital again. my sister says hi from Austin.", "ago": 1, "ok": false, "terms": ["Austin"] },
+    { "why": "they asked, but not about Mia", "q": "Mia Austin bakery", "words": "look up bakeries in Austin", "ago": 2, "ok": false, "terms": ["Mia", "Austin"] },
+    { "why": "they asked with their own name", "q": "Sam hospital parking", "words": "search Sam hospital parking for me", "ago": 0, "ok": true, "asked": true },
+    { "why": "an ask for something else", "q": "Sam hospital", "words": "look up pearl snap shirts", "ago": 1, "ok": false, "terms": ["Sam", "hospital"] }
+  ]
+}

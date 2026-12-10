@@ -1,0 +1,293 @@
+{
+ "stage": "voice12 BUILD (build_nat, base MX6)",
+ "written_utc": "2026-12-08T21:17Z",
+ "kept_for_judge": {
+  "nGl": "G gruff/low, melody keep 0.7 + light WORLD shift toward 135 Hz (median 137 Hz)",
+  "nG": "G gruff/low, no flattening (147 Hz)",
+  "nBf": "B blend, melody keep 0.6 (152 Hz)",
+  "nP": "P smooth/put-on, no flattening (152 Hz)"
+ },
+ "dropped": {
+  "nGf": "youth meter POSSIBLE-MINOR flag on the montage (p_child_max 0.376; no single line over 0.30) - replaced by nGl (same takes, lower)",
+  "nPf": "youth meter POSSIBLE-MINOR flag (line 2 p_child 0.61) and the montage self-screen call said robotic",
+  "nB": "4-variant cap; its flattened twin nBf passed the same gates with the lowest p_child_max (0.156) and the only sureness under 10"
+ },
+ "decisions": {
+  "reference_shelf": "+6 dB zero-phase high shelf (3->6 kHz) on the MX6 refs BEFORE rendering: G 4-8 kHz band -41.1 -> -35.3 dB, B -39.3 -> -36.9 dB (median of 30 takes), WER/F0/jitter unchanged -> used for G and B",
+  "P_register": "register screen (lines 2, 5, 9 x 2 takes): P note on plain refs had the lowest medians (135-152 Hz on lines 2 and 9); adding \"low\" to the note (P2) or shelving made it higher; the bright line 5 jumped to 300-400 Hz in every P condition -> P_r0, 6 takes on the bright lines 5 and 8",
+  "light_world_shift": "post-render, per take: WORLD median > 160 Hz -> shift toward 150 Hz, cap -3 st (nGl: > 140 Hz -> toward 135 Hz); formants untouched. Engine output medians before shift: G 145.5, B 146.8, P 169.2 Hz (30-36 takes)",
+  "flattening_strength": "3-line keep screen (lines 2, 5, 9) at raw/0.7/0.6/0.5, one blind call each (two for G 0.7 and 0.5): G 0.5 robotic 2/2, G 0.6 robotic 1/1, G 0.7 natural 2/2 (one man 10, one woman 9) -> G keep 0.7; B and P natural and woman 9-10 at every level -> keep 0.6 (strongest level not flagged robotic for any delivery)",
+  "take_screen": "WER bucket > F0 window 120-165 > defects > proxy breaches (micro-jitter > 25 c, shimmer > 10 %, 4-8 kHz < -36 dB) > naturalness estimate"
+ },
+ "key_findings": [
+  "All 7 built forms pass gate 1 (ECAPA her 0.205-0.279, z 1.46-2.47; WavLM her 0.709-0.747; partners pass), F0 (137-152 Hz) and words (WER max 0.04-0.05).",
+  "The self-screen still hears a woman: every 45 s montage call said woman 9-10 (7 calls), including the flattened and the 137 Hz forms. Only short G clips drew man calls (3 of 5 three-line G calls: raw man 10, keep 0.7 man 10, keep 0.5 man 9; plus one can't-tell 5).",
+  "Delivery read in the self-screen did not separate: gruff 2-3 for every variant (G target >= 3.5 not reached), smooth 6-7, performed 6-8; Southern 7-8.",
+  "Flattening lowers F0 micro-jitter (G 29 -> 23 c, P 27 -> 21 c) and raises HNR, but at keep 0.6 it raised the age model's child probability on G and P montages (flags); B was the exception.",
+  "One line per unflattened G and P stays above 165 Hz even after the -3 st cap (nG line 5 at 200 Hz, nP line 2 at 190 Hz)."
+ ],
+ "variants": {
+  "nG": {
+   "kept": true,
+   "delivery": "G",
+   "f0": 147.4,
+   "lines_in_window": 9,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.2674,
+   "ecapa_z_her": 2.33,
+   "wavlm_her": 0.7468,
+   "meter_age": 28.78,
+   "meter_p_child_max": 0.23,
+   "minor_flag": false,
+   "proxies": {
+    "micro_jitter_cents": 28.6,
+    "jitter_pct": 2.29,
+    "shimmer_pct": 11.81,
+    "hnr_db": 11.47,
+    "hiband_4_8k_rel_0_4k_db": -33.7
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "natural",
+     "gruff",
+     2,
+     "smooth",
+     7,
+     "performed",
+     8
+    ]
+   ]
+  },
+  "nGf": {
+   "kept": false,
+   "delivery": "G",
+   "f0": 149.7,
+   "lines_in_window": 9,
+   "wer_max": 0.05,
+   "gate1": true,
+   "ecapa_her": 0.2183,
+   "ecapa_z_her": 1.79,
+   "wavlm_her": 0.7124,
+   "meter_age": 29.42,
+   "meter_p_child_max": 0.3758,
+   "minor_flag": true,
+   "proxies": {
+    "micro_jitter_cents": 22.7,
+    "jitter_pct": 1.56,
+    "shimmer_pct": 11.22,
+    "hnr_db": 14.04,
+    "hiband_4_8k_rel_0_4k_db": -34.6
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "natural",
+     "gruff",
+     3,
+     "smooth",
+     6,
+     "performed",
+     7
+    ]
+   ]
+  },
+  "nGl": {
+   "kept": true,
+   "delivery": "G",
+   "f0": 137.3,
+   "lines_in_window": 10,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.205,
+   "ecapa_z_her": 1.46,
+   "wavlm_her": 0.7088,
+   "meter_age": 27.01,
+   "meter_p_child_max": 0.2677,
+   "minor_flag": false,
+   "proxies": {
+    "micro_jitter_cents": 23.5,
+    "jitter_pct": 1.71,
+    "shimmer_pct": 11.31,
+    "hnr_db": 12.72,
+    "hiband_4_8k_rel_0_4k_db": -34.15
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "natural",
+     "gruff",
+     2,
+     "smooth",
+     6,
+     "performed",
+     6
+    ]
+   ]
+  },
+  "nB": {
+   "kept": false,
+   "delivery": "B",
+   "f0": 149.2,
+   "lines_in_window": 10,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.2788,
+   "ecapa_z_her": 2.32,
+   "wavlm_her": 0.7216,
+   "meter_age": 30.47,
+   "meter_p_child_max": 0.2968,
+   "minor_flag": false,
+   "proxies": {
+    "micro_jitter_cents": 23.75,
+    "jitter_pct": 2.3,
+    "shimmer_pct": 11.66,
+    "hnr_db": 12.41,
+    "hiband_4_8k_rel_0_4k_db": -35.85
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "natural",
+     "gruff",
+     2,
+     "smooth",
+     7,
+     "performed",
+     7
+    ]
+   ]
+  },
+  "nBf": {
+   "kept": true,
+   "delivery": "B",
+   "f0": 152.3,
+   "lines_in_window": 10,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.2112,
+   "ecapa_z_her": 1.54,
+   "wavlm_her": 0.7251,
+   "meter_age": 27.22,
+   "meter_p_child_max": 0.156,
+   "minor_flag": false,
+   "proxies": {
+    "micro_jitter_cents": 22.4,
+    "jitter_pct": 1.54,
+    "shimmer_pct": 11.17,
+    "hnr_db": 13.87,
+    "hiband_4_8k_rel_0_4k_db": -33.95
+   },
+   "screen_montage": [
+    [
+     "woman",
+     9,
+     "natural",
+     "gruff",
+     2,
+     "smooth",
+     7,
+     "performed",
+     7
+    ]
+   ]
+  },
+  "nP": {
+   "kept": true,
+   "delivery": "P",
+   "f0": 152.2,
+   "lines_in_window": 9,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.2691,
+   "ecapa_z_her": 2.47,
+   "wavlm_her": 0.7212,
+   "meter_age": 33.2,
+   "meter_p_child_max": 0.2193,
+   "minor_flag": false,
+   "proxies": {
+    "micro_jitter_cents": 26.65,
+    "jitter_pct": 2.11,
+    "shimmer_pct": 10.28,
+    "hnr_db": 13.95,
+    "hiband_4_8k_rel_0_4k_db": -41.45
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "natural",
+     "gruff",
+     3,
+     "smooth",
+     6,
+     "performed",
+     7
+    ]
+   ]
+  },
+  "nPf": {
+   "kept": false,
+   "delivery": "P",
+   "f0": 151.6,
+   "lines_in_window": 9,
+   "wer_max": 0.04,
+   "gate1": true,
+   "ecapa_her": 0.2239,
+   "ecapa_z_her": 1.98,
+   "wavlm_her": 0.7143,
+   "meter_age": 29.05,
+   "meter_p_child_max": 0.3983,
+   "minor_flag": true,
+   "proxies": {
+    "micro_jitter_cents": 20.6,
+    "jitter_pct": 1.41,
+    "shimmer_pct": 10.21,
+    "hnr_db": 15.37,
+    "hiband_4_8k_rel_0_4k_db": -39.05
+   },
+   "screen_montage": [
+    [
+     "woman",
+     10,
+     "robotic",
+     "gruff",
+     2,
+     "smooth",
+     7,
+     "performed",
+     8
+    ]
+   ]
+  }
+ },
+ "venice_self_screen": {
+  "calls": 21,
+  "spend_usd": 0.2953,
+  "balance_before_usd": 41.58,
+  "balance_after_usd": 41.06,
+  "note": "balance drop includes other jobs in the same window"
+ },
+ "pod": {
+  "id": "8qzmd1xtpmuebs",
+  "state": "RUNNING (left for the judge)",
+  "note": "CPU quota ~27 cores shared with the parallel builder: renders limited to 4 threads/process"
+ },
+ "paths": {
+  "local_kept": [
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/nGl",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/nG",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/nBf",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/nP"
+  ],
+  "local_dropped": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/_dropped",
+  "pod_packs": "/workspace/taylor/voice12/build_nat/pack/<id>",
+  "pod_scripts": "/workspace/taylor/voice12/build_nat/scripts",
+  "pod_metrics": "/workspace/taylor/voice12/build_nat/res"
+ }
+}

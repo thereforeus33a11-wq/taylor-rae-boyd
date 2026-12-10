@@ -1,0 +1,18 @@
+qgate_chest  candidate: bare_v16chest.png
+             reference: ../../../fix14/front/bare_v14.png
+             mask:      /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/chest/tools/../measure/allowed_mask.png (region = mask dilated 3 px)
+  [PASS] a1   ink edge width, median 10-90 % (px)                     ref 1.516      cand 1.454      <= 1.666 (ref + 0.15)
+  [PASS] a2   ink edge width, 75th percentile (px)                    ref 1.601      cand 1.574      <= 1.751 (ref + 0.15)
+  [PASS] a3   ink blackness, median dark-end luma                     ref 12.9       cand 12.9       <= 20.9 (ref + 8)
+  [INFO] a.i  ink edges counted                                       ref 987        cand 1138       context
+  [PASS] b1   Laplacian variance, matched unchanged-style tiles       ref 1.0        cand 1.331      >= 0.95 of ref over 32 matched of 94 structured 12-px tiles (need >= 20)
+  [INFO] b.i  Laplacian var / grad energy, ink band                   ref 3.414      cand 3.795      context (cand 111.2 %; moves with line thickness)
+  [INFO] b.i  Laplacian variance, ink band (raw; falls with ink/skin contrast) ref 11913.1    cand 12411.5    context (cand 104.2 %)
+  [INFO] b.i  Laplacian var / gradient energy, whole region           ref 3.423      cand 3.745      context (cand 109.4 % of ref)
+  [INFO] b.i  Laplacian variance, whole region (raw)                  ref 686.4      cand 806.9      context (cand 117.5 %)
+  [PASS] c    skin saturation at matched luma (weighted rel. diff)    ref 0.0        cand 0.16       within +-3 % (cand +0.16 %)
+  [INFO] c.i  skin saturation, plain mean                             ref 0.3411     cand 0.3404     context (-0.2 %; moves with the tan/pale area mix)
+  [INFO] c.i  flat-skin grain (luma - median5, std)                   ref 1.04       cand 0.88       context (generated texture raises it)
+  [PASS] d    pixels changed outside the allowed mask                 ref 0          cand 0          == 0; changed inside: 24536
+  [PASS] e    seams along the mask edge (longest run / windows)       ref 0 / 0      cand 1 / 0      run < 6 px and 0 windows (flagged px 1 of 1088)
+VERDICT: PASS

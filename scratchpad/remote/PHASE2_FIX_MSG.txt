@@ -1,0 +1,63 @@
+FIX PHASE2 (fd9982a). 1 must, 11 shoulds, plus 14 more verified shoulds (S12-S25) from the Android and request lenses. Please do the shoulds in the same round. Paths: android/app/src/main/java/app/taylor.
+
+MUST
+M1 (safety-01) Stop does not quiet the page's mic or camera. The page has no __taylor.native hook yet. PageHost.onPermissionRequest (PageHost.kt:91-96) grants AUDIO/VIDEO without checking anything, and detach keeps the timers running (:57).
+  Fix:
+  - In onPermissionRequest, deny when Taylor.stopped is set, or when the gate has ears off (audio) or eyes off (video).
+  - Have PageBridge.stopped confirm through an evaluateJavascript callback (the hook returns 'ok').
+  - If there is no 'ok' within about 200 ms, and always for "lock", do a hard local stop: loadUrl("about:blank"), or PageHost.destroy(). Reload only when the owner opens him or calls him up.
+  - Test: Stop with no hook leaves no page holding media.
+
+SHOULD
+S1 (spec-01) A mic grant after the service starts never adds the microphone FGS type (TaylorService.kt:50-54; MainActivity.kt:108-111 only refreshes the setup screen).
+  Fix: call TaylorService.start(this) again after RECORD_AUDIO is granted. Note it in BUILD.md check 5.
+S2 (spec-02 + safety-10) Taylor.stopped is never cleared (Taylor.kt:16,26), and every screen-off sets it.
+  Fix:
+  - Set it before the stop handlers run.
+  - Keep it in RunState.
+  - Clear it when the owner calls him up or opens a session, or when a new owner-started drive begins.
+  - Add a test, and add the rule to the BUILD.md open points.
+S3 (spec-03) Closing the call-up window leaves His page blank (TaylorSession.kt:102, PageHost.kt:52-60).
+  Fix: in MainActivity, override onWindowFocusChanged(true) to call showPage(), or have PageHost hand the view back to the last container that is still attached. Add "call him up over His page, then close" to check 10.
+S4 (spec-04) RunState.handsWasOn and earsWasOn are copied once from a SAFE gate (TaylorService.kt:62-66), so decision 9 never starts him.
+  Fix: update them from a Taylor.gate.listen callback. Note "check 6 reads waiting for the owner until pairing" in check 6 and open point 2.
+S5 (spec-06) EARS_LATER is sent before the page exists (TaylorService.kt:59 runs before :61). roleKnown is set before ROLE_HELD is delivered (TaylorVoiceService.kt:17). ROLE_GONE and HANDS_GONE are dropped the same way.
+  Fix: queue the facts in Taylor, flush them from onPageFinished once the hook confirms, and set roleKnown only after delivery.
+S6 (spec-07) The keyboard part of check 7 cannot be seen: the setup screen has no EditText, and switchIn drops a false result (KeyboardSwitch.kt:18).
+  Fix: add a focused EditText to Device checks. Write a check7.keyboard DeviceChecks note with the switch result and the IME before, after the switch and after the switch back.
+S7 (safety-02) The web view trusts anything on 127.0.0.1:8765 (PageHost.kt:75-76) and grants it mic and camera, and it loads at boot before serve.py runs.
+  Fix: grant media only after the page has proved itself through the paired channel (a per-boot nonce). Until slice 2, refuse media while !Taylor.host.paired, or ask the owner once per process. Do not load at boot before serve.py answers. Note this in BUILD.md.
+S8 (safety-03) The only screen-off Stop is in TaylorService (:30-37). With the service closed, HandsService has no lock Stop.
+  Fix: register a SCREEN_OFF receiver in HandsService.onServiceConnected that calls Taylor.stop("lock"), unregister it in onUnbind and onDestroy, and add a test.
+S9 (safety-04) The notification Stop can be swiped away on API 34+ or never shown (TaylorService.kt:82-89). The service starts before notifications are granted, and the tile is never offered.
+  Fix:
+  - Re-post the notification through setDeleteIntent.
+  - Show an in-app warning when notifications are off.
+  - On API 33+, add a setup step that calls StatusBarManager.requestAddTileService for the Stop tile.
+  - Soften GrantFlow.kt:5.
+S10 (safety-06) The front app's label goes raw into a bracketed fact (Facts.kt:17-19, TaylorSession.kt:113-115), so an app named 'X.] [They type: "..."' can forge a fact.
+  Fix: add Facts.cleanLabel. Strip []"\ and control characters and newlines, collapse whitespace, cap at 40 characters, and use CALLED_UP if anything was removed or the result is blank. Add a hostile-label test.
+S11 (safety-07) hands.xml:7,9 grant canRetrieveWindowContent and canTakeScreenshot, but no rule test limits where they are used.
+  Fix: add a RulesTest that allows rootInActiveWindow, getWindows and takeScreenshot* only in WindowPictureTest.kt and one gated reader that calls HandsGate.mayRead or mayPicture first.
+
+ALSO SHOULD (verified, missing from PHASE2_REVIEW.md because its synthesis input was cut off; same round)
+Your local 0b3128d (stopped cleared on owner call-up) overlaps S2: keep it and make S2's rules hold on top of it. S5 and S3 cover android-10 and android-05; one fix each is enough.
+S12 (android-01) No onRenderProcessGone (PageHost.kt:85-89): if the renderer dies, the whole process dies with his service, hands, session window and Stop tile. Fix: override it, destroy and rebuild the WebView, return true, and log it. Test it with a fake.
+S13 (android-02) The page loads once (PageHost.kt:31-35). If serve.py isn't up yet, it stays on the error page. Fix: poll GET /api/status (serve.py answers it) with backoff before loading (this also covers S7's "not at boot"), and retry on onReceivedError for the main frame.
+S14 (android-03) "Restore papers" file inputs do nothing: WebChromeClient has no onShowFileChooser. Fix: implement it with ActivityResult GetContent through MainActivity, and cancel cleanly when no activity is showing.
+S15 (android-04) On a cold start, Taylor.page is null at MainActivity onCreate/onResume and nothing attaches it later. Fix: create or ensure the PageHost from MainActivity too (one owner, in Taylor), or have the service notify MainActivity to attach.
+S16 (android-06) The startForeground fallback catches only SecurityException. On API 31+ a refused background start throws ForegroundServiceStartNotAllowedException (an IllegalStateException), and it crashes on the sticky restart path. The catch-block start isn't guarded either. Fix: catch it, stopSelf with a fact queued, and add a test.
+S17 (android-07) HandsService adds a gate listener on every connect and never removes it (HandsService.kt:26). Fix: keep the handle, unlisten in onUnbind/onDestroy, and test that toggling hands 3 times leaves 1 listener.
+S18 (android-08) The owner's keyboard id lives only in memory (KeyboardSwitch.kt:10). If the process dies or hands unbind while his keyboard is in, the owner is left with a keyboard that cannot type. Fix: persist ownerIme in SharedPreferences; switch back on unbind, onDestroy and next start; give his keyboard a switch-keyboard key. Test it.
+S19 (requests-stop-not-to-app) There is no Stop path from the page, the Wrist or serve.py back to the app, so a page Stop doesn't stop a real-screen gesture. Fix: a JS bridge method stop() (the page's Stop calls it) plus the server's Stop reaching the app over the paired channel; both call Taylor.stop("page"). Add the page side to the app__js__main.js request.
+S20 (requests-target-list-no-home) The three FIXED 2 rows have no home and no package owner, so they'd depend on the Safety toggle. Fix: put them as a hard-coded list in HandsGate (native, not toggleable) and name its owner in the request. A test proves they hold with every Safety item off.
+S21 (requests-never-his-termux) The never-his list holds only app.taylor and app.taylor.screen. Fix: add com.termux and its plugins (com.termux.api, com.termux.boot, com.termux.widget), and the browser package that holds his paired page (resolve it at pairing), in the native list and the serve.py request. Add a test.
+S22 (requests-assist-png) /api/assist/look relies on an ages pass and shot ids nobody builds. Fix: mark the picture branch "after slice 2 E1" in the request and BUILD.md, and keep text-only assist for now.
+S23 (requests-mainjs-hisapps) The His apps list has no source or storage for app labels. Fix: the app sends package+label (PackageManager) over the paired channel; serve.py stores labels with the list. Update both requests.
+S24 (requests-selfjs-rightnow) Bracketed facts never reach RIGHT NOW. Fix: the self.js request says which facts become RIGHT NOW lines (assistant role held/gone, hands on/off, called up) and their wording, for the self.js owner (H21/H22; MIND1 owns self.js now, so address it to both).
+S25 (requests-safetyjs-incomplete) The safety.js request covers only four items. Fix: list every native item the owner toggles (assistant role, hands, keyboard, screen reading, screenshots) with its default and hint, per the plan's Safety table.
+Rule for every request file: target owners only; don't edit app/.
+
+NOTES (optional): spec-05 (BUILD.md:44,156: Pause/Wake contract-only), spec-08/09/10/11/12/13/14/15, safety-08/09/11/12/13/14/15. They are in the lead's review file. Ask for any you want the text of. safety-09 (debug APK opens WebView debugging) is covered by your 8f0af15 release build plus sign_on_phone: say so in BUILD.md.
+
+Do not touch app/ (hands slice 1 owns it). Push 0b3128d, 8f0af15 and this round to work/phase2-android, then reply "READY PHASE2 <sha>" with the test count and what BUILD.md now says. An independent build check is still running on fd9982a; anything it finds comes to you as an addendum.

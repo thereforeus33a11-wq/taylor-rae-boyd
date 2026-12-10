@@ -1,0 +1,2613 @@
+{
+ "method": "Per-clip low-register / vocal-fry / husky measures (Praat via parselmouth; numpy, soundfile). Run with python -I.\n  husky.py OUT.json WAV [WAV ...]        (a WAV arg may be a glob; ids = file stem)\nPer clip: F0 (Praat pitch ac, 10 ms, floor 50 Hz, ceiling 600 Hz) median / p5 / p10 / p90, low-register fraction\n(voiced frames < 150 Hz), fry-like fraction (voiced frames < 100 Hz or < 0.55 x the clip median: creak and octave-down\nperiods), jitter (local) and shimmer (local) on a cc PointProcess (Praat standard 0.0001-0.02 s, 1.3, 1.6), HNR (cc,\n75 Hz floor, mean over voiced frames) and CPPS (smoothed cepstral peak prominence; lower = breathier / huskier).\nMoments: 1.0 s windows, hop 0.25 s; a window is flagged \"low\" (median F0 < 150 Hz), \"fry\" (fry-like frac >= 0.15) or\n\"husky\" (HNR mean < 9 dB with >= 40 % voiced) and touching flagged windows are merged.\nScores are z-scores across the clips given: low = -z(f0 median) + z(low frac); fry = z(fry frac); husky = -z(HNR)\n- z(CPPS) + z(shimmer) + z(jitter) (each / its count); combined = mean of the three.",
+ "n_clips": 69,
+ "set_medians": {
+  "f0_median": {
+   "median": 200.2
+  },
+  "low_frac": {
+   "median": 0.071
+  },
+  "fry_frac": {
+   "median": 0.064
+  },
+  "jitter_local_pct": {
+   "median": 2.029
+  },
+  "shimmer_local_pct": {
+   "median": 7.79
+  },
+  "hnr_db": {
+   "median": 13.03
+  },
+  "cpps_db": {
+   "median": 10.62
+  }
+ },
+ "rank_combined": [
+  "v9s_039",
+  "v9s_069",
+  "v9s_012",
+  "v9s_054",
+  "v9s_068",
+  "v9s_056",
+  "v9s_042",
+  "v9s_057",
+  "v9s_024",
+  "v9s_066",
+  "v9s_001",
+  "v9s_053",
+  "v9s_063",
+  "v9s_022",
+  "v9s_067",
+  "v9s_070",
+  "v9s_048",
+  "v9s_071",
+  "v9s_031",
+  "v9s_046",
+  "v9s_038",
+  "v9s_058",
+  "v9s_030",
+  "v9s_003",
+  "v9s_018",
+  "v9s_002",
+  "v9s_052",
+  "v9s_011",
+  "v9s_014",
+  "v9s_034",
+  "v9s_060",
+  "v9s_026",
+  "v9s_008",
+  "v9s_033",
+  "v9s_040",
+  "v9s_005",
+  "v9s_015",
+  "v9s_051",
+  "v9s_037",
+  "v9s_047",
+  "v9s_044",
+  "v9s_064",
+  "v9s_065",
+  "v9s_036",
+  "v9s_020",
+  "v9s_021",
+  "v9s_004",
+  "v9s_019",
+  "v9s_041",
+  "v9s_010",
+  "v9s_055",
+  "v9s_061",
+  "v9s_013",
+  "v9s_025",
+  "v9s_032",
+  "v9s_009",
+  "v9s_017",
+  "v9s_028",
+  "v9s_035",
+  "v9s_059",
+  "v9s_023",
+  "v9s_027",
+  "v9s_049",
+  "v9s_029",
+  "v9s_062",
+  "v9s_045",
+  "v9s_016",
+  "v9s_050",
+  "v9s_043"
+ ],
+ "rank_low": [
+  "v9s_042",
+  "v9s_039",
+  "v9s_069",
+  "v9s_054",
+  "v9s_031",
+  "v9s_068",
+  "v9s_053",
+  "v9s_057",
+  "v9s_056",
+  "v9s_001",
+  "v9s_066",
+  "v9s_063",
+  "v9s_048",
+  "v9s_012",
+  "v9s_067",
+  "v9s_071",
+  "v9s_038",
+  "v9s_070",
+  "v9s_046",
+  "v9s_044",
+  "v9s_022",
+  "v9s_037",
+  "v9s_003",
+  "v9s_058",
+  "v9s_014",
+  "v9s_024",
+  "v9s_052",
+  "v9s_002",
+  "v9s_040",
+  "v9s_005",
+  "v9s_030",
+  "v9s_061",
+  "v9s_026",
+  "v9s_060",
+  "v9s_034",
+  "v9s_004",
+  "v9s_018",
+  "v9s_065",
+  "v9s_064",
+  "v9s_028",
+  "v9s_021",
+  "v9s_008",
+  "v9s_029",
+  "v9s_041",
+  "v9s_025",
+  "v9s_036",
+  "v9s_017",
+  "v9s_033",
+  "v9s_051",
+  "v9s_055",
+  "v9s_010",
+  "v9s_011",
+  "v9s_047",
+  "v9s_027",
+  "v9s_049",
+  "v9s_062",
+  "v9s_015",
+  "v9s_035",
+  "v9s_020",
+  "v9s_016",
+  "v9s_023",
+  "v9s_013",
+  "v9s_019",
+  "v9s_045",
+  "v9s_032",
+  "v9s_009",
+  "v9s_050",
+  "v9s_059",
+  "v9s_043"
+ ],
+ "rank_fry": [
+  "v9s_039",
+  "v9s_069",
+  "v9s_068",
+  "v9s_054",
+  "v9s_056",
+  "v9s_012",
+  "v9s_053",
+  "v9s_063",
+  "v9s_067",
+  "v9s_042",
+  "v9s_070",
+  "v9s_001",
+  "v9s_002",
+  "v9s_038",
+  "v9s_048",
+  "v9s_014",
+  "v9s_046",
+  "v9s_008",
+  "v9s_022",
+  "v9s_071",
+  "v9s_031",
+  "v9s_030",
+  "v9s_015",
+  "v9s_058",
+  "v9s_044",
+  "v9s_057",
+  "v9s_060",
+  "v9s_018",
+  "v9s_024",
+  "v9s_066",
+  "v9s_047",
+  "v9s_026",
+  "v9s_052",
+  "v9s_040",
+  "v9s_037",
+  "v9s_064",
+  "v9s_005",
+  "v9s_003",
+  "v9s_011",
+  "v9s_034",
+  "v9s_051",
+  "v9s_010",
+  "v9s_043",
+  "v9s_033",
+  "v9s_017",
+  "v9s_036",
+  "v9s_059",
+  "v9s_021",
+  "v9s_065",
+  "v9s_032",
+  "v9s_028",
+  "v9s_041",
+  "v9s_061",
+  "v9s_049",
+  "v9s_016",
+  "v9s_020",
+  "v9s_029",
+  "v9s_023",
+  "v9s_025",
+  "v9s_055",
+  "v9s_004",
+  "v9s_009",
+  "v9s_013",
+  "v9s_019",
+  "v9s_027",
+  "v9s_035",
+  "v9s_045",
+  "v9s_050",
+  "v9s_062"
+ ],
+ "rank_husky": [
+  "v9s_039",
+  "v9s_012",
+  "v9s_024",
+  "v9s_066",
+  "v9s_057",
+  "v9s_019",
+  "v9s_069",
+  "v9s_011",
+  "v9s_054",
+  "v9s_022",
+  "v9s_033",
+  "v9s_059",
+  "v9s_068",
+  "v9s_020",
+  "v9s_018",
+  "v9s_003",
+  "v9s_034",
+  "v9s_009",
+  "v9s_058",
+  "v9s_056",
+  "v9s_071",
+  "v9s_051",
+  "v9s_001",
+  "v9s_013",
+  "v9s_052",
+  "v9s_070",
+  "v9s_004",
+  "v9s_030",
+  "v9s_046",
+  "v9s_055",
+  "v9s_038",
+  "v9s_042",
+  "v9s_048",
+  "v9s_026",
+  "v9s_035",
+  "v9s_032",
+  "v9s_060",
+  "v9s_065",
+  "v9s_036",
+  "v9s_021",
+  "v9s_008",
+  "v9s_015",
+  "v9s_041",
+  "v9s_067",
+  "v9s_025",
+  "v9s_047",
+  "v9s_063",
+  "v9s_002",
+  "v9s_040",
+  "v9s_023",
+  "v9s_031",
+  "v9s_014",
+  "v9s_005",
+  "v9s_064",
+  "v9s_037",
+  "v9s_053",
+  "v9s_010",
+  "v9s_043",
+  "v9s_027",
+  "v9s_061",
+  "v9s_045",
+  "v9s_028",
+  "v9s_017",
+  "v9s_062",
+  "v9s_044",
+  "v9s_049",
+  "v9s_029",
+  "v9s_016",
+  "v9s_050"
+ ],
+ "clips": [
+  {
+   "id": "v9s_001",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_001.wav",
+   "dur_s": 13.71,
+   "voiced_frac": 0.523,
+   "f0_median": 191.8,
+   "f0_p5": 88.8,
+   "f0_p10": 99.3,
+   "f0_p90": 218.9,
+   "low_frac": 0.122,
+   "fry_frac": 0.104,
+   "jitter_local_pct": 2.141,
+   "shimmer_local_pct": 7.8,
+   "hnr_db": 12.87,
+   "cpps_db": 9.77,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 1.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 6.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.25,
+     "end_s": 8.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.75,
+     "end_s": 12.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.5,
+   "score_low": 0.76,
+   "score_fry": 0.8,
+   "score_husky": 0.33,
+   "score_combined": 0.63
+  },
+  {
+   "id": "v9s_002",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_002.wav",
+   "dur_s": 14.64,
+   "voiced_frac": 0.676,
+   "f0_median": 206.3,
+   "f0_p5": 98.3,
+   "f0_p10": 115.7,
+   "f0_p90": 278.4,
+   "low_frac": 0.104,
+   "fry_frac": 0.098,
+   "jitter_local_pct": 1.912,
+   "shimmer_local_pct": 7.92,
+   "hnr_db": 12.95,
+   "cpps_db": 11.66,
+   "moments": [
+    {
+     "start_s": 0.5,
+     "end_s": 1.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 4.75,
+     "end_s": 7.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 10.0,
+     "end_s": 12.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 7.0,
+   "score_low": 0.2,
+   "score_fry": 0.68,
+   "score_husky": -0.32,
+   "score_combined": 0.19
+  },
+  {
+   "id": "v9s_003",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_003.wav",
+   "dur_s": 12.68,
+   "voiced_frac": 0.623,
+   "f0_median": 198.0,
+   "f0_p5": 99.8,
+   "f0_p10": 165.3,
+   "f0_p90": 224.6,
+   "low_frac": 0.085,
+   "fry_frac": 0.06,
+   "jitter_local_pct": 2.447,
+   "shimmer_local_pct": 8.8,
+   "hnr_db": 12.54,
+   "cpps_db": 10.9,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 6.25,
+     "end_s": 10.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 5.5,
+   "score_low": 0.26,
+   "score_fry": -0.09,
+   "score_husky": 0.53,
+   "score_combined": 0.23
+  },
+  {
+   "id": "v9s_004",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_004.wav",
+   "dur_s": 3.88,
+   "voiced_frac": 0.491,
+   "f0_median": 194.5,
+   "f0_p5": 167.0,
+   "f0_p10": 171.3,
+   "f0_p90": 236.4,
+   "low_frac": 0.037,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.007,
+   "shimmer_local_pct": 7.45,
+   "hnr_db": 12.54,
+   "cpps_db": 9.52,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.06,
+   "score_fry": -1.31,
+   "score_husky": 0.26,
+   "score_combined": -0.37
+  },
+  {
+   "id": "v9s_005",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_005.wav",
+   "dur_s": 10.99,
+   "voiced_frac": 0.655,
+   "f0_median": 193.6,
+   "f0_p5": 93.4,
+   "f0_p10": 178.3,
+   "f0_p90": 220.8,
+   "low_frac": 0.061,
+   "fry_frac": 0.061,
+   "jitter_local_pct": 1.821,
+   "shimmer_local_pct": 7.33,
+   "hnr_db": 13.22,
+   "cpps_db": 11.35,
+   "moments": [
+    {
+     "start_s": 0.5,
+     "end_s": 3.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.75,
+   "score_low": 0.17,
+   "score_fry": -0.07,
+   "score_husky": -0.47,
+   "score_combined": -0.12
+  },
+  {
+   "id": "v9s_008",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_008.wav",
+   "dur_s": 2.75,
+   "voiced_frac": 0.7,
+   "f0_median": 218.5,
+   "f0_p5": 85.0,
+   "f0_p10": 184.7,
+   "f0_p90": 255.6,
+   "low_frac": 0.09,
+   "fry_frac": 0.09,
+   "jitter_local_pct": 1.999,
+   "shimmer_local_pct": 8.17,
+   "hnr_db": 14.05,
+   "cpps_db": 10.97,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 2.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.0,
+   "score_low": -0.26,
+   "score_fry": 0.52,
+   "score_husky": -0.17,
+   "score_combined": 0.03
+  },
+  {
+   "id": "v9s_009",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_009.wav",
+   "dur_s": 2.8,
+   "voiced_frac": 0.339,
+   "f0_median": 214.3,
+   "f0_p5": 198.5,
+   "f0_p10": 201.7,
+   "f0_p90": 246.2,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.532,
+   "shimmer_local_pct": 7.34,
+   "hnr_db": 10.84,
+   "cpps_db": 8.4,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.93,
+   "score_fry": -1.31,
+   "score_husky": 0.41,
+   "score_combined": -0.61
+  },
+  {
+   "id": "v9s_010",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_010.wav",
+   "dur_s": 10.05,
+   "voiced_frac": 0.695,
+   "f0_median": 208.7,
+   "f0_p5": 163.1,
+   "f0_p10": 180.3,
+   "f0_p90": 239.9,
+   "low_frac": 0.047,
+   "fry_frac": 0.043,
+   "jitter_local_pct": 1.827,
+   "shimmer_local_pct": 7.79,
+   "hnr_db": 14.45,
+   "cpps_db": 12.07,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 2.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.25,
+     "end_s": 10.0,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 2.75,
+   "score_low": -0.36,
+   "score_fry": -0.44,
+   "score_husky": -0.73,
+   "score_combined": -0.51
+  },
+  {
+   "id": "v9s_011",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_011.wav",
+   "dur_s": 9.6,
+   "voiced_frac": 0.488,
+   "f0_median": 212.8,
+   "f0_p5": 97.0,
+   "f0_p10": 174.1,
+   "f0_p90": 296.0,
+   "low_frac": 0.06,
+   "fry_frac": 0.06,
+   "jitter_local_pct": 2.263,
+   "shimmer_local_pct": 9.21,
+   "hnr_db": 12.59,
+   "cpps_db": 8.96,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.0,
+     "end_s": 8.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 3.5,
+   "score_low": -0.36,
+   "score_fry": -0.09,
+   "score_husky": 0.98,
+   "score_combined": 0.17
+  },
+  {
+   "id": "v9s_012",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_012.wav",
+   "dur_s": 2.6,
+   "voiced_frac": 0.553,
+   "f0_median": 200.2,
+   "f0_p5": 95.3,
+   "f0_p10": 96.9,
+   "f0_p90": 250.6,
+   "low_frac": 0.135,
+   "fry_frac": 0.135,
+   "jitter_local_pct": 2.383,
+   "shimmer_local_pct": 11.94,
+   "hnr_db": 8.79,
+   "cpps_db": 9.37,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.5,
+   "score_low": 0.64,
+   "score_fry": 1.43,
+   "score_husky": 2.07,
+   "score_combined": 1.38
+  },
+  {
+   "id": "v9s_013",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_013.wav",
+   "dur_s": 2.96,
+   "voiced_frac": 0.478,
+   "f0_median": 205.1,
+   "f0_p5": 178.2,
+   "f0_p10": 186.8,
+   "f0_p90": 229.8,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.21,
+   "shimmer_local_pct": 7.14,
+   "hnr_db": 12.49,
+   "cpps_db": 9.6,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.68,
+   "score_fry": -1.31,
+   "score_husky": 0.33,
+   "score_combined": -0.55
+  },
+  {
+   "id": "v9s_014",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_014.wav",
+   "dur_s": 4.96,
+   "voiced_frac": 0.642,
+   "f0_median": 211.8,
+   "f0_p5": 101.4,
+   "f0_p10": 119.3,
+   "f0_p90": 238.0,
+   "low_frac": 0.124,
+   "fry_frac": 0.095,
+   "jitter_local_pct": 1.853,
+   "shimmer_local_pct": 6.8,
+   "hnr_db": 12.1,
+   "cpps_db": 11.54,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 2.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 3.75,
+     "end_s": 4.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": 0.23,
+   "score_fry": 0.62,
+   "score_husky": -0.46,
+   "score_combined": 0.13
+  },
+  {
+   "id": "v9s_015",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_015.wav",
+   "dur_s": 4.11,
+   "voiced_frac": 0.719,
+   "f0_median": 234.1,
+   "f0_p5": 111.3,
+   "f0_p10": 145.7,
+   "f0_p90": 372.8,
+   "low_frac": 0.106,
+   "fry_frac": 0.082,
+   "jitter_local_pct": 2.024,
+   "shimmer_local_pct": 7.2,
+   "hnr_db": 12.5,
+   "cpps_db": 11.04,
+   "moments": [
+    {
+     "start_s": 1.0,
+     "end_s": 2.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": -0.54,
+   "score_fry": 0.35,
+   "score_husky": -0.17,
+   "score_combined": -0.12
+  },
+  {
+   "id": "v9s_016",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_016.wav",
+   "dur_s": 6.11,
+   "voiced_frac": 0.607,
+   "f0_median": 210.5,
+   "f0_p5": 189.5,
+   "f0_p10": 195.5,
+   "f0_p90": 225.4,
+   "low_frac": 0.019,
+   "fry_frac": 0.019,
+   "jitter_local_pct": 1.11,
+   "shimmer_local_pct": 5.53,
+   "hnr_db": 16.15,
+   "cpps_db": 12.29,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.66,
+   "score_fry": -0.92,
+   "score_husky": -2.05,
+   "score_combined": -1.21
+  },
+  {
+   "id": "v9s_017",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_017.wav",
+   "dur_s": 2.06,
+   "voiced_frac": 0.751,
+   "f0_median": 205.1,
+   "f0_p5": 187.2,
+   "f0_p10": 193.5,
+   "f0_p90": 218.4,
+   "low_frac": 0.04,
+   "fry_frac": 0.04,
+   "jitter_local_pct": 1.487,
+   "shimmer_local_pct": 7.64,
+   "hnr_db": 11.95,
+   "cpps_db": 13.66,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.33,
+   "score_fry": -0.5,
+   "score_husky": -1.09,
+   "score_combined": -0.64
+  },
+  {
+   "id": "v9s_018",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_018.wav",
+   "dur_s": 13.9,
+   "voiced_frac": 0.611,
+   "f0_median": 207.4,
+   "f0_p5": 99.3,
+   "f0_p10": 173.8,
+   "f0_p90": 251.4,
+   "low_frac": 0.078,
+   "fry_frac": 0.071,
+   "jitter_local_pct": 2.259,
+   "shimmer_local_pct": 8.84,
+   "hnr_db": 11.71,
+   "cpps_db": 10.61,
+   "moments": [
+    {
+     "start_s": 1.0,
+     "end_s": 2.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 4.0,
+     "end_s": 5.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 6.75,
+     "end_s": 8.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.25,
+     "end_s": 11.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 12.5,
+     "end_s": 13.5,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 7.5,
+   "score_low": -0.06,
+   "score_fry": 0.13,
+   "score_husky": 0.58,
+   "score_combined": 0.22
+  },
+  {
+   "id": "v9s_019",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_019.wav",
+   "dur_s": 3.04,
+   "voiced_frac": 0.452,
+   "f0_median": 213.5,
+   "f0_p5": 175.6,
+   "f0_p10": 183.0,
+   "f0_p90": 243.4,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.055,
+   "shimmer_local_pct": 9.82,
+   "hnr_db": 11.35,
+   "cpps_db": 9.4,
+   "moments": [
+    {
+     "start_s": 1.0,
+     "end_s": 2.25,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 1.25,
+   "score_low": -0.91,
+   "score_fry": -1.31,
+   "score_husky": 1.01,
+   "score_combined": -0.4
+  },
+  {
+   "id": "v9s_020",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_020.wav",
+   "dur_s": 2.98,
+   "voiced_frac": 0.57,
+   "f0_median": 209.1,
+   "f0_p5": 172.4,
+   "f0_p10": 182.9,
+   "f0_p90": 305.2,
+   "low_frac": 0.018,
+   "fry_frac": 0.018,
+   "jitter_local_pct": 2.546,
+   "shimmer_local_pct": 7.33,
+   "hnr_db": 11.36,
+   "cpps_db": 10.11,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.63,
+   "score_fry": -0.94,
+   "score_husky": 0.65,
+   "score_combined": -0.31
+  },
+  {
+   "id": "v9s_021",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_021.wav",
+   "dur_s": 10.01,
+   "voiced_frac": 0.656,
+   "f0_median": 197.7,
+   "f0_p5": 164.5,
+   "f0_p10": 172.2,
+   "f0_p90": 226.3,
+   "low_frac": 0.037,
+   "fry_frac": 0.032,
+   "jitter_local_pct": 2.15,
+   "shimmer_local_pct": 7.68,
+   "hnr_db": 13.22,
+   "cpps_db": 11.21,
+   "moments": [
+    {
+     "start_s": 3.5,
+     "end_s": 5.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": -0.15,
+   "score_fry": -0.66,
+   "score_husky": -0.11,
+   "score_combined": -0.31
+  },
+  {
+   "id": "v9s_022",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_022.wav",
+   "dur_s": 3.92,
+   "voiced_frac": 0.593,
+   "f0_median": 198.0,
+   "f0_p5": 90.0,
+   "f0_p10": 168.4,
+   "f0_p90": 253.7,
+   "low_frac": 0.087,
+   "fry_frac": 0.087,
+   "jitter_local_pct": 2.267,
+   "shimmer_local_pct": 8.95,
+   "hnr_db": 10.92,
+   "cpps_db": 10.24,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 2.75,
+     "end_s": 3.75,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 3.0,
+   "score_low": 0.28,
+   "score_fry": 0.46,
+   "score_husky": 0.82,
+   "score_combined": 0.52
+  },
+  {
+   "id": "v9s_023",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_023.wav",
+   "dur_s": 9.92,
+   "voiced_frac": 0.571,
+   "f0_median": 209.4,
+   "f0_p5": 171.8,
+   "f0_p10": 179.7,
+   "f0_p90": 278.6,
+   "low_frac": 0.014,
+   "fry_frac": 0.011,
+   "jitter_local_pct": 1.661,
+   "shimmer_local_pct": 7.19,
+   "hnr_db": 13.37,
+   "cpps_db": 10.45,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.67,
+   "score_fry": -1.08,
+   "score_husky": -0.41,
+   "score_combined": -0.72
+  },
+  {
+   "id": "v9s_024",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_024.wav",
+   "dur_s": 5.17,
+   "voiced_frac": 0.586,
+   "f0_median": 197.0,
+   "f0_p5": 93.3,
+   "f0_p10": 161.8,
+   "f0_p90": 270.1,
+   "low_frac": 0.077,
+   "fry_frac": 0.07,
+   "jitter_local_pct": 2.817,
+   "shimmer_local_pct": 10.59,
+   "hnr_db": 10.15,
+   "cpps_db": 9.84,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 4.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": 0.22,
+   "score_fry": 0.11,
+   "score_husky": 1.8,
+   "score_combined": 0.71
+  },
+  {
+   "id": "v9s_025",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_025.wav",
+   "dur_s": 13.38,
+   "voiced_frac": 0.597,
+   "f0_median": 197.0,
+   "f0_p5": 174.1,
+   "f0_p10": 179.2,
+   "f0_p90": 241.1,
+   "low_frac": 0.018,
+   "fry_frac": 0.009,
+   "jitter_local_pct": 1.76,
+   "shimmer_local_pct": 8.03,
+   "hnr_db": 12.99,
+   "cpps_db": 10.97,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 2.5,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 4.25,
+     "end_s": 5.5,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.25,
+   "score_low": -0.3,
+   "score_fry": -1.12,
+   "score_husky": -0.24,
+   "score_combined": -0.55
+  },
+  {
+   "id": "v9s_026",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_026.wav",
+   "dur_s": 11.14,
+   "voiced_frac": 0.642,
+   "f0_median": 199.3,
+   "f0_p5": 90.7,
+   "f0_p10": 175.4,
+   "f0_p90": 241.2,
+   "low_frac": 0.069,
+   "fry_frac": 0.067,
+   "jitter_local_pct": 2.168,
+   "shimmer_local_pct": 8.27,
+   "hnr_db": 13.29,
+   "cpps_db": 11.23,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 7.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.75,
+   "score_low": 0.09,
+   "score_fry": 0.05,
+   "score_husky": 0.01,
+   "score_combined": 0.05
+  },
+  {
+   "id": "v9s_027",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_027.wav",
+   "dur_s": 3.73,
+   "voiced_frac": 0.578,
+   "f0_median": 197.9,
+   "f0_p5": 178.7,
+   "f0_p10": 184.8,
+   "f0_p90": 230.8,
+   "low_frac": 0.009,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.884,
+   "shimmer_local_pct": 6.21,
+   "hnr_db": 15.69,
+   "cpps_db": 10.62,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.4,
+   "score_fry": -1.31,
+   "score_husky": -0.82,
+   "score_combined": -0.84
+  },
+  {
+   "id": "v9s_028",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_028.wav",
+   "dur_s": 13.97,
+   "voiced_frac": 0.623,
+   "f0_median": 197.6,
+   "f0_p5": 175.1,
+   "f0_p10": 181.0,
+   "f0_p90": 230.3,
+   "low_frac": 0.038,
+   "fry_frac": 0.027,
+   "jitter_local_pct": 1.664,
+   "shimmer_local_pct": 7.04,
+   "hnr_db": 15.52,
+   "cpps_db": 11.53,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.5,
+   "score_low": -0.14,
+   "score_fry": -0.76,
+   "score_husky": -1.02,
+   "score_combined": -0.64
+  },
+  {
+   "id": "v9s_029",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_029.wav",
+   "dur_s": 5.51,
+   "voiced_frac": 0.701,
+   "f0_median": 195.2,
+   "f0_p5": 179.0,
+   "f0_p10": 183.6,
+   "f0_p90": 206.8,
+   "low_frac": 0.016,
+   "fry_frac": 0.016,
+   "jitter_local_pct": 1.57,
+   "shimmer_local_pct": 7.13,
+   "hnr_db": 17.44,
+   "cpps_db": 12.07,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.26,
+   "score_fry": -0.98,
+   "score_husky": -1.47,
+   "score_combined": -0.91
+  },
+  {
+   "id": "v9s_030",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_030.wav",
+   "dur_s": 7.44,
+   "voiced_frac": 0.572,
+   "f0_median": 202.7,
+   "f0_p5": 84.2,
+   "f0_p10": 168.7,
+   "f0_p90": 238.0,
+   "low_frac": 0.083,
+   "fry_frac": 0.083,
+   "jitter_local_pct": 2.176,
+   "shimmer_local_pct": 8.32,
+   "hnr_db": 13.95,
+   "cpps_db": 10.04,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 6.0,
+     "end_s": 7.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 2.5,
+   "score_low": 0.12,
+   "score_fry": 0.38,
+   "score_husky": 0.25,
+   "score_combined": 0.25
+  },
+  {
+   "id": "v9s_031",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_031.wav",
+   "dur_s": 13.0,
+   "voiced_frac": 0.724,
+   "f0_median": 192.1,
+   "f0_p5": 95.7,
+   "f0_p10": 113.8,
+   "f0_p90": 235.0,
+   "low_frac": 0.175,
+   "fry_frac": 0.086,
+   "jitter_local_pct": 1.818,
+   "shimmer_local_pct": 8.53,
+   "hnr_db": 13.03,
+   "cpps_db": 12.24,
+   "moments": [
+    {
+     "start_s": 0.75,
+     "end_s": 2.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 7.25,
+     "end_s": 11.75,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 5.75,
+   "score_low": 1.22,
+   "score_fry": 0.44,
+   "score_husky": -0.42,
+   "score_combined": 0.41
+  },
+  {
+   "id": "v9s_032",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_032.wav",
+   "dur_s": 14.12,
+   "voiced_frac": 0.637,
+   "f0_median": 226.2,
+   "f0_p5": 170.6,
+   "f0_p10": 194.5,
+   "f0_p90": 274.1,
+   "low_frac": 0.038,
+   "fry_frac": 0.03,
+   "jitter_local_pct": 1.914,
+   "shimmer_local_pct": 8.17,
+   "hnr_db": 11.91,
+   "cpps_db": 11.44,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 1.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.5,
+     "end_s": 10.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 12.75,
+     "end_s": 14.0,
+     "kinds": [
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 4.5,
+   "score_low": -0.92,
+   "score_fry": -0.7,
+   "score_husky": -0.07,
+   "score_combined": -0.56
+  },
+  {
+   "id": "v9s_033",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_033.wav",
+   "dur_s": 12.19,
+   "voiced_frac": 0.519,
+   "f0_median": 216.6,
+   "f0_p5": 130.2,
+   "f0_p10": 164.7,
+   "f0_p90": 320.8,
+   "low_frac": 0.076,
+   "fry_frac": 0.041,
+   "jitter_local_pct": 2.103,
+   "shimmer_local_pct": 8.17,
+   "hnr_db": 10.38,
+   "cpps_db": 9.58,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 3.5,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.5,
+     "end_s": 6.5,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.0,
+     "end_s": 12.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 7.5,
+   "score_low": -0.33,
+   "score_fry": -0.48,
+   "score_husky": 0.77,
+   "score_combined": -0.01
+  },
+  {
+   "id": "v9s_034",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_034.wav",
+   "dur_s": 14.16,
+   "voiced_frac": 0.599,
+   "f0_median": 202.9,
+   "f0_p5": 100.5,
+   "f0_p10": 182.7,
+   "f0_p90": 250.4,
+   "low_frac": 0.066,
+   "fry_frac": 0.06,
+   "jitter_local_pct": 2.097,
+   "shimmer_local_pct": 8.96,
+   "hnr_db": 11.99,
+   "cpps_db": 10.56,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 3.25,
+     "end_s": 5.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 7.5,
+     "end_s": 9.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 5.25,
+   "score_low": -0.04,
+   "score_fry": -0.09,
+   "score_husky": 0.46,
+   "score_combined": 0.11
+  },
+  {
+   "id": "v9s_035",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_035.wav",
+   "dur_s": 3.67,
+   "voiced_frac": 0.547,
+   "f0_median": 201.3,
+   "f0_p5": 174.8,
+   "f0_p10": 177.7,
+   "f0_p90": 251.9,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 2.067,
+   "shimmer_local_pct": 7.46,
+   "hnr_db": 13.37,
+   "cpps_db": 10.44,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.57,
+   "score_fry": -1.31,
+   "score_husky": -0.04,
+   "score_combined": -0.64
+  },
+  {
+   "id": "v9s_036",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_036.wav",
+   "dur_s": 12.88,
+   "voiced_frac": 0.61,
+   "f0_median": 208.5,
+   "f0_p5": 138.5,
+   "f0_p10": 180.1,
+   "f0_p90": 248.4,
+   "low_frac": 0.051,
+   "fry_frac": 0.04,
+   "jitter_local_pct": 2.062,
+   "shimmer_local_pct": 7.73,
+   "hnr_db": 13.45,
+   "cpps_db": 10.75,
+   "moments": [
+    {
+     "start_s": 6.5,
+     "end_s": 8.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 10.75,
+     "end_s": 12.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": -0.32,
+   "score_fry": -0.5,
+   "score_husky": -0.08,
+   "score_combined": -0.3
+  },
+  {
+   "id": "v9s_037",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_037.wav",
+   "dur_s": 6.86,
+   "voiced_frac": 0.618,
+   "f0_median": 193.4,
+   "f0_p5": 92.2,
+   "f0_p10": 180.5,
+   "f0_p90": 209.6,
+   "low_frac": 0.071,
+   "fry_frac": 0.064,
+   "jitter_local_pct": 1.754,
+   "shimmer_local_pct": 7.43,
+   "hnr_db": 14.76,
+   "cpps_db": 11.35,
+   "moments": [
+    {
+     "start_s": 4.25,
+     "end_s": 6.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": 0.27,
+   "score_fry": -0.01,
+   "score_husky": -0.71,
+   "score_combined": -0.15
+  },
+  {
+   "id": "v9s_038",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_038.wav",
+   "dur_s": 14.65,
+   "voiced_frac": 0.618,
+   "f0_median": 199.0,
+   "f0_p5": 92.4,
+   "f0_p10": 129.8,
+   "f0_p90": 274.5,
+   "low_frac": 0.105,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.17,
+   "shimmer_local_pct": 7.47,
+   "hnr_db": 12.65,
+   "cpps_db": 10.76,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 2.5,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 6.25,
+     "end_s": 7.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 10.0,
+     "end_s": 12.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 13.0,
+     "end_s": 14.5,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.5,
+   "score_low": 0.41,
+   "score_fry": 0.64,
+   "score_husky": 0.05,
+   "score_combined": 0.37
+  },
+  {
+   "id": "v9s_039",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_039.wav",
+   "dur_s": 3.58,
+   "voiced_frac": 0.513,
+   "f0_median": 197.8,
+   "f0_p5": 98.8,
+   "f0_p10": 100.6,
+   "f0_p90": 295.6,
+   "low_frac": 0.227,
+   "fry_frac": 0.215,
+   "jitter_local_pct": 2.827,
+   "shimmer_local_pct": 11.35,
+   "hnr_db": 8.91,
+   "cpps_db": 8.66,
+   "moments": [
+    {
+     "start_s": 0.5,
+     "end_s": 3.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 3.0,
+   "score_low": 1.51,
+   "score_fry": 3.05,
+   "score_husky": 2.45,
+   "score_combined": 2.34
+  },
+  {
+   "id": "v9s_040",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_040.wav",
+   "dur_s": 14.78,
+   "voiced_frac": 0.574,
+   "f0_median": 194.7,
+   "f0_p5": 92.4,
+   "f0_p10": 177.2,
+   "f0_p90": 221.6,
+   "low_frac": 0.067,
+   "fry_frac": 0.065,
+   "jitter_local_pct": 1.921,
+   "shimmer_local_pct": 7.01,
+   "hnr_db": 13.56,
+   "cpps_db": 10.75,
+   "moments": [
+    {
+     "start_s": 12.25,
+     "end_s": 14.25,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": 0.2,
+   "score_fry": 0.01,
+   "score_husky": -0.36,
+   "score_combined": -0.05
+  },
+  {
+   "id": "v9s_041",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_041.wav",
+   "dur_s": 2.38,
+   "voiced_frac": 0.5,
+   "f0_median": 199.4,
+   "f0_p5": 183.6,
+   "f0_p10": 187.1,
+   "f0_p90": 208.8,
+   "low_frac": 0.026,
+   "fry_frac": 0.026,
+   "jitter_local_pct": 1.933,
+   "shimmer_local_pct": 7.07,
+   "hnr_db": 12.69,
+   "cpps_db": 10.55,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.29,
+   "score_fry": -0.78,
+   "score_husky": -0.17,
+   "score_combined": -0.41
+  },
+  {
+   "id": "v9s_042",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_042.wav",
+   "dur_s": 13.29,
+   "voiced_frac": 0.58,
+   "f0_median": 194.7,
+   "f0_p5": 96.6,
+   "f0_p10": 103.9,
+   "f0_p90": 237.9,
+   "low_frac": 0.218,
+   "fry_frac": 0.12,
+   "jitter_local_pct": 1.841,
+   "shimmer_local_pct": 8.33,
+   "hnr_db": 13.01,
+   "cpps_db": 10.43,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    },
+    {
+     "start_s": 2.75,
+     "end_s": 3.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.75,
+     "end_s": 9.75,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    },
+    {
+     "start_s": 10.25,
+     "end_s": 12.25,
+     "kinds": [
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 7.25,
+   "score_low": 1.52,
+   "score_fry": 1.13,
+   "score_husky": 0.03,
+   "score_combined": 0.89
+  },
+  {
+   "id": "v9s_043",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_043.wav",
+   "dur_s": 2.35,
+   "voiced_frac": 0.502,
+   "f0_median": 314.8,
+   "f0_p5": 233.3,
+   "f0_p10": 254.5,
+   "f0_p90": 438.1,
+   "low_frac": 0.043,
+   "fry_frac": 0.043,
+   "jitter_local_pct": 1.373,
+   "shimmer_local_pct": 5.8,
+   "hnr_db": 14.69,
+   "cpps_db": 9.05,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -3.31,
+   "score_fry": -0.44,
+   "score_husky": -0.74,
+   "score_combined": -1.5
+  },
+  {
+   "id": "v9s_044",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_044.wav",
+   "dur_s": 4.83,
+   "voiced_frac": 0.639,
+   "f0_median": 201.6,
+   "f0_p5": 95.8,
+   "f0_p10": 149.5,
+   "f0_p90": 252.9,
+   "low_frac": 0.102,
+   "fry_frac": 0.079,
+   "jitter_local_pct": 1.668,
+   "shimmer_local_pct": 6.42,
+   "hnr_db": 16.02,
+   "cpps_db": 11.37,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 3.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": 0.31,
+   "score_fry": 0.29,
+   "score_husky": -1.18,
+   "score_combined": -0.19
+  },
+  {
+   "id": "v9s_045",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_045.wav",
+   "dur_s": 4.77,
+   "voiced_frac": 0.568,
+   "f0_median": 213.8,
+   "f0_p5": 188.9,
+   "f0_p10": 195.6,
+   "f0_p90": 249.8,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.745,
+   "shimmer_local_pct": 6.41,
+   "hnr_db": 15.15,
+   "cpps_db": 11.22,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.91,
+   "score_fry": -1.31,
+   "score_husky": -0.96,
+   "score_combined": -1.06
+  },
+  {
+   "id": "v9s_046",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_046.wav",
+   "dur_s": 11.21,
+   "voiced_frac": 0.57,
+   "f0_median": 201.8,
+   "f0_p5": 98.7,
+   "f0_p10": 133.3,
+   "f0_p90": 234.3,
+   "low_frac": 0.104,
+   "fry_frac": 0.093,
+   "jitter_local_pct": 2.049,
+   "shimmer_local_pct": 8.21,
+   "hnr_db": 12.32,
+   "cpps_db": 10.43,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 2.5,
+     "end_s": 4.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.5,
+     "end_s": 6.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.25,
+     "end_s": 10.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 7.0,
+   "score_low": 0.33,
+   "score_fry": 0.58,
+   "score_husky": 0.25,
+   "score_combined": 0.39
+  },
+  {
+   "id": "v9s_047",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_047.wav",
+   "dur_s": 8.91,
+   "voiced_frac": 0.544,
+   "f0_median": 217.5,
+   "f0_p5": 105.2,
+   "f0_p10": 176.7,
+   "f0_p90": 256.9,
+   "low_frac": 0.075,
+   "fry_frac": 0.068,
+   "jitter_local_pct": 1.846,
+   "shimmer_local_pct": 7.47,
+   "hnr_db": 14.44,
+   "cpps_db": 10.04,
+   "moments": [
+    {
+     "start_s": 5.5,
+     "end_s": 7.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": -0.36,
+   "score_fry": 0.07,
+   "score_husky": -0.25,
+   "score_combined": -0.18
+  },
+  {
+   "id": "v9s_048",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_048.wav",
+   "dur_s": 6.46,
+   "voiced_frac": 0.6,
+   "f0_median": 191.5,
+   "f0_p5": 93.8,
+   "f0_p10": 109.1,
+   "f0_p90": 227.9,
+   "low_frac": 0.112,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.029,
+   "shimmer_local_pct": 8.27,
+   "hnr_db": 13.64,
+   "cpps_db": 10.63,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 6.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": 0.68,
+   "score_fry": 0.64,
+   "score_husky": 0.02,
+   "score_combined": 0.45
+  },
+  {
+   "id": "v9s_049",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_049.wav",
+   "dur_s": 9.93,
+   "voiced_frac": 0.633,
+   "f0_median": 204.1,
+   "f0_p5": 178.9,
+   "f0_p10": 184.6,
+   "f0_p90": 297.3,
+   "low_frac": 0.022,
+   "fry_frac": 0.021,
+   "jitter_local_pct": 1.707,
+   "shimmer_local_pct": 6.09,
+   "hnr_db": 15.91,
+   "cpps_db": 11.57,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.46,
+   "score_fry": -0.88,
+   "score_husky": -1.26,
+   "score_combined": -0.86
+  },
+  {
+   "id": "v9s_050",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_050.wav",
+   "dur_s": 2.43,
+   "voiced_frac": 0.743,
+   "f0_median": 217.6,
+   "f0_p5": 200.7,
+   "f0_p10": 203.7,
+   "f0_p90": 246.7,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.496,
+   "shimmer_local_pct": 6.2,
+   "hnr_db": 19.1,
+   "cpps_db": 12.61,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -1.02,
+   "score_fry": -1.31,
+   "score_husky": -2.1,
+   "score_combined": -1.47
+  },
+  {
+   "id": "v9s_051",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_051.wav",
+   "dur_s": 13.6,
+   "voiced_frac": 0.592,
+   "f0_median": 209.8,
+   "f0_p5": 130.1,
+   "f0_p10": 178.9,
+   "f0_p90": 243.6,
+   "low_frac": 0.054,
+   "fry_frac": 0.047,
+   "jitter_local_pct": 1.999,
+   "shimmer_local_pct": 8.78,
+   "hnr_db": 11.9,
+   "cpps_db": 10.66,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 11.0,
+     "end_s": 13.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 3.5,
+   "score_low": -0.33,
+   "score_fry": -0.35,
+   "score_husky": 0.34,
+   "score_combined": -0.12
+  },
+  {
+   "id": "v9s_052",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_052.wav",
+   "dur_s": 14.5,
+   "voiced_frac": 0.569,
+   "f0_median": 198.5,
+   "f0_p5": 96.8,
+   "f0_p10": 166.7,
+   "f0_p90": 239.6,
+   "low_frac": 0.082,
+   "fry_frac": 0.067,
+   "jitter_local_pct": 2.348,
+   "shimmer_local_pct": 8.21,
+   "hnr_db": 13.86,
+   "cpps_db": 10.4,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.25,
+     "end_s": 11.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": 0.22,
+   "score_fry": 0.05,
+   "score_husky": 0.27,
+   "score_combined": 0.18
+  },
+  {
+   "id": "v9s_053",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_053.wav",
+   "dur_s": 6.1,
+   "voiced_frac": 0.653,
+   "f0_median": 185.9,
+   "f0_p5": 91.1,
+   "f0_p10": 96.3,
+   "f0_p90": 199.3,
+   "low_frac": 0.134,
+   "fry_frac": 0.132,
+   "jitter_local_pct": 2.107,
+   "shimmer_local_pct": 6.69,
+   "hnr_db": 15.43,
+   "cpps_db": 11.39,
+   "moments": [
+    {
+     "start_s": 2.0,
+     "end_s": 6.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": 1.03,
+   "score_fry": 1.37,
+   "score_husky": -0.71,
+   "score_combined": 0.56
+  },
+  {
+   "id": "v9s_054",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_054.wav",
+   "dur_s": 8.62,
+   "voiced_frac": 0.531,
+   "f0_median": 190.4,
+   "f0_p5": 87.6,
+   "f0_p10": 93.6,
+   "f0_p90": 219.5,
+   "low_frac": 0.185,
+   "fry_frac": 0.16,
+   "jitter_local_pct": 2.262,
+   "shimmer_local_pct": 9.11,
+   "hnr_db": 11.39,
+   "cpps_db": 9.94,
+   "moments": [
+    {
+     "start_s": 3.25,
+     "end_s": 6.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 3.0,
+   "score_low": 1.35,
+   "score_fry": 1.94,
+   "score_husky": 0.86,
+   "score_combined": 1.38
+  },
+  {
+   "id": "v9s_055",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_055.wav",
+   "dur_s": 8.77,
+   "voiced_frac": 0.551,
+   "f0_median": 197.6,
+   "f0_p5": 172.7,
+   "f0_p10": 177.9,
+   "f0_p90": 223.2,
+   "low_frac": 0.015,
+   "fry_frac": 0.002,
+   "jitter_local_pct": 1.998,
+   "shimmer_local_pct": 7.8,
+   "hnr_db": 12.95,
+   "cpps_db": 10.29,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.34,
+   "score_fry": -1.27,
+   "score_husky": 0.07,
+   "score_combined": -0.51
+  },
+  {
+   "id": "v9s_056",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_056.wav",
+   "dur_s": 14.28,
+   "voiced_frac": 0.558,
+   "f0_median": 195.0,
+   "f0_p5": 90.6,
+   "f0_p10": 97.1,
+   "f0_p90": 228.3,
+   "low_frac": 0.16,
+   "fry_frac": 0.154,
+   "jitter_local_pct": 2.182,
+   "shimmer_local_pct": 8.24,
+   "hnr_db": 12.31,
+   "cpps_db": 10.3,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 7.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.75,
+     "end_s": 12.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 8.25,
+   "score_low": 1.0,
+   "score_fry": 1.81,
+   "score_husky": 0.39,
+   "score_combined": 1.07
+  },
+  {
+   "id": "v9s_057",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_057.wav",
+   "dur_s": 4.25,
+   "voiced_frac": 0.574,
+   "f0_median": 194.3,
+   "f0_p5": 104.7,
+   "f0_p10": 112.9,
+   "f0_p90": 246.5,
+   "low_frac": 0.158,
+   "fry_frac": 0.075,
+   "jitter_local_pct": 2.408,
+   "shimmer_local_pct": 8.83,
+   "hnr_db": 11.01,
+   "cpps_db": 9.68,
+   "moments": [
+    {
+     "start_s": 2.75,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 1.5,
+   "score_low": 1.01,
+   "score_fry": 0.21,
+   "score_husky": 1.03,
+   "score_combined": 0.75
+  },
+  {
+   "id": "v9s_058",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_058.wav",
+   "dur_s": 14.74,
+   "voiced_frac": 0.554,
+   "f0_median": 201.5,
+   "f0_p5": 99.8,
+   "f0_p10": 166.5,
+   "f0_p90": 240.9,
+   "low_frac": 0.096,
+   "fry_frac": 0.08,
+   "jitter_local_pct": 2.242,
+   "shimmer_local_pct": 8.22,
+   "hnr_db": 12.66,
+   "cpps_db": 10.25,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 1.75,
+     "end_s": 3.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 10.75,
+     "end_s": 13.0,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 5.0,
+   "score_low": 0.26,
+   "score_fry": 0.31,
+   "score_husky": 0.4,
+   "score_combined": 0.33
+  },
+  {
+   "id": "v9s_059",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_059.wav",
+   "dur_s": 3.69,
+   "voiced_frac": 0.614,
+   "f0_median": 273.9,
+   "f0_p5": 186.0,
+   "f0_p10": 203.0,
+   "f0_p90": 431.5,
+   "low_frac": 0.036,
+   "fry_frac": 0.036,
+   "jitter_local_pct": 2.38,
+   "shimmer_local_pct": 8.68,
+   "hnr_db": 13.29,
+   "cpps_db": 9.31,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -2.25,
+   "score_fry": -0.58,
+   "score_husky": 0.76,
+   "score_combined": -0.69
+  },
+  {
+   "id": "v9s_060",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_060.wav",
+   "dur_s": 4.13,
+   "voiced_frac": 0.623,
+   "f0_median": 217.5,
+   "f0_p5": 101.0,
+   "f0_p10": 135.2,
+   "f0_p90": 252.8,
+   "low_frac": 0.126,
+   "fry_frac": 0.075,
+   "jitter_local_pct": 2.145,
+   "shimmer_local_pct": 7.47,
+   "hnr_db": 13.28,
+   "cpps_db": 10.81,
+   "moments": [
+    {
+     "start_s": 2.5,
+     "end_s": 3.75,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 1.25,
+   "score_low": 0.09,
+   "score_fry": 0.21,
+   "score_husky": -0.07,
+   "score_combined": 0.08
+  },
+  {
+   "id": "v9s_061",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_061.wav",
+   "dur_s": 11.48,
+   "voiced_frac": 0.608,
+   "f0_median": 192.7,
+   "f0_p5": 149.0,
+   "f0_p10": 169.6,
+   "f0_p90": 220.0,
+   "low_frac": 0.05,
+   "fry_frac": 0.026,
+   "jitter_local_pct": 1.827,
+   "shimmer_local_pct": 6.35,
+   "hnr_db": 15.3,
+   "cpps_db": 11.16,
+   "moments": [
+    {
+     "start_s": 3.25,
+     "end_s": 5.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": 0.1,
+   "score_fry": -0.78,
+   "score_husky": -0.92,
+   "score_combined": -0.53
+  },
+  {
+   "id": "v9s_062",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_062.wav",
+   "dur_s": 2.64,
+   "voiced_frac": 0.622,
+   "f0_median": 197.2,
+   "f0_p5": 178.6,
+   "f0_p10": 182.8,
+   "f0_p90": 224.2,
+   "low_frac": 0.0,
+   "fry_frac": 0.0,
+   "jitter_local_pct": 1.672,
+   "shimmer_local_pct": 6.61,
+   "hnr_db": 15.92,
+   "cpps_db": 11.25,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.46,
+   "score_fry": -1.31,
+   "score_husky": -1.09,
+   "score_combined": -0.95
+  },
+  {
+   "id": "v9s_063",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_063.wav",
+   "dur_s": 6.65,
+   "voiced_frac": 0.639,
+   "f0_median": 202.6,
+   "f0_p5": 95.6,
+   "f0_p10": 103.8,
+   "f0_p90": 236.5,
+   "low_frac": 0.149,
+   "fry_frac": 0.126,
+   "jitter_local_pct": 1.975,
+   "shimmer_local_pct": 8.07,
+   "hnr_db": 14.2,
+   "cpps_db": 11.15,
+   "moments": [
+    {
+     "start_s": 3.0,
+     "end_s": 5.75,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 2.75,
+   "score_low": 0.7,
+   "score_fry": 1.25,
+   "score_husky": -0.28,
+   "score_combined": 0.56
+  },
+  {
+   "id": "v9s_064",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_064.wav",
+   "dur_s": 4.67,
+   "voiced_frac": 0.581,
+   "f0_median": 205.5,
+   "f0_p5": 98.9,
+   "f0_p10": 182.2,
+   "f0_p90": 238.0,
+   "low_frac": 0.063,
+   "fry_frac": 0.063,
+   "jitter_local_pct": 1.739,
+   "shimmer_local_pct": 7.25,
+   "hnr_db": 13.48,
+   "cpps_db": 11.47,
+   "moments": [
+    {
+     "start_s": 2.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 1.0,
+   "score_low": -0.13,
+   "score_fry": -0.03,
+   "score_husky": -0.62,
+   "score_combined": -0.26
+  },
+  {
+   "id": "v9s_065",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_065.wav",
+   "dur_s": 11.25,
+   "voiced_frac": 0.564,
+   "f0_median": 195.0,
+   "f0_p5": 169.1,
+   "f0_p10": 177.9,
+   "f0_p90": 215.7,
+   "low_frac": 0.032,
+   "fry_frac": 0.032,
+   "jitter_local_pct": 2.189,
+   "shimmer_local_pct": 7.34,
+   "hnr_db": 14.42,
+   "cpps_db": 10.25,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.12,
+   "score_fry": -0.66,
+   "score_husky": -0.07,
+   "score_combined": -0.28
+  },
+  {
+   "id": "v9s_066",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_066.wav",
+   "dur_s": 7.2,
+   "voiced_frac": 0.536,
+   "f0_median": 194.0,
+   "f0_p5": 92.0,
+   "f0_p10": 133.1,
+   "f0_p90": 369.6,
+   "low_frac": 0.123,
+   "fry_frac": 0.07,
+   "jitter_local_pct": 2.529,
+   "shimmer_local_pct": 8.93,
+   "hnr_db": 11.25,
+   "cpps_db": 8.94,
+   "moments": [
+    {
+     "start_s": 2.0,
+     "end_s": 4.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": 0.71,
+   "score_fry": 0.11,
+   "score_husky": 1.3,
+   "score_combined": 0.71
+  },
+  {
+   "id": "v9s_067",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_067.wav",
+   "dur_s": 13.47,
+   "voiced_frac": 0.606,
+   "f0_median": 205.6,
+   "f0_p5": 71.2,
+   "f0_p10": 100.1,
+   "f0_p90": 254.9,
+   "low_frac": 0.134,
+   "fry_frac": 0.124,
+   "jitter_local_pct": 1.93,
+   "shimmer_local_pct": 7.33,
+   "hnr_db": 13.2,
+   "cpps_db": 10.58,
+   "moments": [
+    {
+     "start_s": 2.5,
+     "end_s": 4.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 7.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.0,
+     "end_s": 12.0,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.5,
+   "score_low": 0.48,
+   "score_fry": 1.21,
+   "score_husky": -0.19,
+   "score_combined": 0.5
+  },
+  {
+   "id": "v9s_068",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_068.wav",
+   "dur_s": 8.54,
+   "voiced_frac": 0.571,
+   "f0_median": 194.7,
+   "f0_p5": 65.9,
+   "f0_p10": 92.1,
+   "f0_p90": 229.5,
+   "low_frac": 0.181,
+   "fry_frac": 0.165,
+   "jitter_local_pct": 2.443,
+   "shimmer_local_pct": 8.2,
+   "hnr_db": 12.49,
+   "cpps_db": 9.86,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 5.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 6.5,
+     "end_s": 8.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 5.5,
+   "score_low": 1.2,
+   "score_fry": 2.04,
+   "score_husky": 0.67,
+   "score_combined": 1.3
+  },
+  {
+   "id": "v9s_069",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_069.wav",
+   "dur_s": 2.52,
+   "voiced_frac": 0.518,
+   "f0_median": 194.2,
+   "f0_p5": 60.2,
+   "f0_p10": 61.6,
+   "f0_p90": 231.4,
+   "low_frac": 0.203,
+   "fry_frac": 0.203,
+   "jitter_local_pct": 2.965,
+   "shimmer_local_pct": 7.34,
+   "hnr_db": 9.99,
+   "cpps_db": 10.64,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 2.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.25,
+   "score_low": 1.4,
+   "score_fry": 2.81,
+   "score_husky": 1.01,
+   "score_combined": 1.74
+  },
+  {
+   "id": "v9s_070",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_070.wav",
+   "dur_s": 9.8,
+   "voiced_frac": 0.569,
+   "f0_median": 199.0,
+   "f0_p5": 91.5,
+   "f0_p10": 102.8,
+   "f0_p90": 221.0,
+   "low_frac": 0.105,
+   "fry_frac": 0.105,
+   "jitter_local_pct": 2.098,
+   "shimmer_local_pct": 8.1,
+   "hnr_db": 13.21,
+   "cpps_db": 9.95,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 1.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 2.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 7.5,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": 0.41,
+   "score_fry": 0.82,
+   "score_husky": 0.27,
+   "score_combined": 0.5
+  },
+  {
+   "id": "v9s_071",
+   "file": "/workspace/taylor/voice9/data/wavs/v9s_071.wav",
+   "dur_s": 9.62,
+   "voiced_frac": 0.647,
+   "f0_median": 195.7,
+   "f0_p5": 92.1,
+   "f0_p10": 154.9,
+   "f0_p90": 241.2,
+   "low_frac": 0.099,
+   "fry_frac": 0.087,
+   "jitter_local_pct": 2.353,
+   "shimmer_local_pct": 8.92,
+   "hnr_db": 13.62,
+   "cpps_db": 10.77,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 2.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "end_s": 6.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 8.0,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.5,
+   "score_low": 0.45,
+   "score_fry": 0.46,
+   "score_husky": 0.37,
+   "score_combined": 0.42
+  }
+ ]
+}

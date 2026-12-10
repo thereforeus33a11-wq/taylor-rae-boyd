@@ -1,0 +1,769 @@
+{
+ "name": "voxCscreen",
+ "method": "Measure takes (help venv, GPU). Writes res/eval_<NAME>.json.\nPer clip: faster-whisper large-v3 WER (dialect spellings normalised as in voice9 screen_light.py); F0 (Praat ac, 10 ms,\n60-500 Hz): mean, median, p5, p95, range; a modal mean without frames under 0.6 x median (fry / octave-down errors);\nwarble = |semitone step| between consecutive voiced 10 ms frames (median, p95, share of jumps > 3 st);\nHNR (Praat cc, mean over voiced frames); a no-reference quality estimate (torchaudio SQUIM objective: STOI, PESQ, SI-SDR);\nedge silence, longest inner pause, clipping.\nPer set (gate 1, voice7 method): ECAPA and WavLM-base-plus-SV 10-clip centroid of the set (one take per line drawn first)\nvs a random 10-clip centroid of each person, 200 draws, mean cosine per person. People = HER + the 57 round-10 strangers\n(people_v10.json). z is computed over STRANGERS ONLY (her own score is not in the mean or sd). Also vs the VCTK partner\n(not used in this recipe; reported only) and a gender read from ECAPA: cos to the male-voiced strangers' anchor minus cos\nto the female-voiced strangers' anchor (gender_check.json voice_reads; > 0 leans male).\nUsage: run10.sh help build_shift/pod/eval_shift.py NAME 'set=glob;set=glob'",
+ "bounds": {
+  "ecapa": 0.512,
+  "wavlm": 0.96
+ },
+ "k": 10,
+ "draws": 200,
+ "n_strangers": 57,
+ "n_male_voiced_strangers": 21,
+ "gender_read_reference": {
+  "n_male_voiced_strangers": 21,
+  "n_female_voiced_strangers": 26,
+  "her": -0.077,
+  "partner": 0.163,
+  "male_strangers_median": 0.262,
+  "female_strangers_median": -0.313
+ },
+ "sets": {
+  "voxC_p7f86": {
+   "glob": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l*_t*.wav",
+   "n_clips": 6,
+   "clips": [
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l0_t0.wav",
+     "line": 0,
+     "dur": 7.2,
+     "asr": "Well, look who finally showed up. I was about to send out a search party.  You eaten today, or am I fixing to hear about it later?",
+     "wer": 0.0,
+     "f0_mean": 164.7,
+     "f0_median": 167.1,
+     "f0_p5": 115.1,
+     "f0_p95": 218.1,
+     "f0_range_st": 11.06,
+     "f0_modal_mean": 164.7,
+     "low_frac": 0.0,
+     "warble_med": 0.205,
+     "warble_p95": 1.035,
+     "jump3_frac": 0.0,
+     "hnr_db": 11.05,
+     "sq_stoi": 0.989,
+     "sq_pesq": 3.319,
+     "sq_sisdr": 22.18,
+     "lead": 0.28,
+     "trail": 0.34,
+     "max_pause": 0.44,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l0_t1.wav",
+     "line": 0,
+     "dur": 7.52,
+     "asr": "Well, look who finally showed up. I was about to send out a search party.  You eaten today or am I fixing to hear about it later?",
+     "wer": 0.0,
+     "f0_mean": 152.2,
+     "f0_median": 137.6,
+     "f0_p5": 117.3,
+     "f0_p95": 219.1,
+     "f0_range_st": 10.81,
+     "f0_modal_mean": 152.2,
+     "low_frac": 0.0,
+     "warble_med": 0.217,
+     "warble_p95": 1.057,
+     "jump3_frac": 0.0023,
+     "hnr_db": 11.33,
+     "sq_stoi": 0.99,
+     "sq_pesq": 2.997,
+     "sq_sisdr": 17.04,
+     "lead": 0.34,
+     "trail": 0.32,
+     "max_pause": 0.5,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l4_t0.wav",
+     "line": 4,
+     "dur": 8.64,
+     "asr": "ah stop it he did not oh y'all that's the best thing i've heard all week now tell it again slower",
+     "wer": 0.0,
+     "f0_mean": 136.7,
+     "f0_median": 125.0,
+     "f0_p5": 91.1,
+     "f0_p95": 173.8,
+     "f0_range_st": 11.19,
+     "f0_modal_mean": 137.0,
+     "low_frac": 0.004,
+     "warble_med": 0.168,
+     "warble_p95": 1.484,
+     "jump3_frac": 0.0123,
+     "hnr_db": 6.48,
+     "sq_stoi": 0.955,
+     "sq_pesq": 2.564,
+     "sq_sisdr": 11.15,
+     "lead": 0.38,
+     "trail": 0.48,
+     "max_pause": 0.66,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l4_t1.wav",
+     "line": 4,
+     "dur": 6.4,
+     "asr": "Ha! Stop it. He did not.  Oh, y'all, that's the best thing I've heard all week. Now tell it again, slower.",
+     "wer": 0.0,
+     "f0_mean": 187.6,
+     "f0_median": 168.5,
+     "f0_p5": 111.1,
+     "f0_p95": 317.0,
+     "f0_range_st": 18.16,
+     "f0_modal_mean": 189.7,
+     "low_frac": 0.017,
+     "warble_med": 0.357,
+     "warble_p95": 1.601,
+     "jump3_frac": 0.0091,
+     "hnr_db": 6.4,
+     "sq_stoi": 0.982,
+     "sq_pesq": 3.096,
+     "sq_sisdr": 14.63,
+     "lead": 0.28,
+     "trail": 0.42,
+     "max_pause": 0.44,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l8_t0.wav",
+     "line": 8,
+     "dur": 7.04,
+     "asr": "No, I'm done. I've told you twice already and you keep asking like the answer is going to change. It ain't so quit it",
+     "wer": 0.087,
+     "f0_mean": 188.9,
+     "f0_median": 178.5,
+     "f0_p5": 110.1,
+     "f0_p95": 295.4,
+     "f0_range_st": 17.09,
+     "f0_modal_mean": 193.3,
+     "low_frac": 0.048,
+     "warble_med": 0.281,
+     "warble_p95": 1.623,
+     "jump3_frac": 0.0098,
+     "hnr_db": 7.52,
+     "sq_stoi": 0.971,
+     "sq_pesq": 2.666,
+     "sq_sisdr": 12.84,
+     "lead": 0.02,
+     "trail": 0.14,
+     "max_pause": 0.02,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p7f86/vox_screenC/l8_t1.wav",
+     "line": 8,
+     "dur": 6.24,
+     "asr": "No, I'm done, I've told you twice already and you keep asking like the answer's going  to change, it ain't, so quit it.",
+     "wer": 0.0,
+     "f0_mean": 164.3,
+     "f0_median": 164.5,
+     "f0_p5": 132.1,
+     "f0_p95": 199.6,
+     "f0_range_st": 7.15,
+     "f0_modal_mean": 164.3,
+     "low_frac": 0.0,
+     "warble_med": 0.197,
+     "warble_p95": 0.87,
+     "jump3_frac": 0.0,
+     "hnr_db": 11.8,
+     "sq_stoi": 0.984,
+     "sq_pesq": 3.057,
+     "sq_sisdr": 17.67,
+     "lead": 0.66,
+     "trail": 0.22,
+     "max_pause": 0.0,
+     "clip_runs": 0
+    }
+   ],
+   "summary": {
+    "wer": 0.014,
+    "f0_mean": 165.733,
+    "f0_median": 156.867,
+    "f0_modal_mean": 166.867,
+    "f0_range_st": 12.577,
+    "low_frac": 0.012,
+    "warble_med": 0.238,
+    "warble_p95": 1.278,
+    "jump3_frac": 0.006,
+    "hnr_db": 9.097,
+    "sq_stoi": 0.979,
+    "sq_pesq": 2.95,
+    "sq_sisdr": 15.918,
+    "max_pause": 0.343,
+    "wer_max": 0.087
+   },
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.2726,
+     "her_z_strangers_only": 2.09,
+     "her_frac_draws_ge_bound": 0.0,
+     "nearest_person": "globe:S_018839",
+     "nearest_stranger": "globe:S_018839",
+     "nearest_stranger_mean_k10": 0.2906,
+     "nearest_stranger_z": 2.3,
+     "strangers_mean": 0.0912,
+     "strangers_sd": 0.0868,
+     "partner_mean_k10": 0.109,
+     "top5": [
+      [
+       "globe:S_018839",
+       0.2906
+      ],
+      [
+       "HER",
+       0.2726
+      ],
+      [
+       "globe:S_008593",
+       0.2472
+      ],
+      [
+       "globe:S_004475",
+       0.2419
+      ],
+      [
+       "globe:S_006427",
+       0.2195
+      ]
+     ],
+     "pass_bound": true,
+     "pass_z": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.6578,
+     "her_z_strangers_only": -0.7,
+     "her_frac_draws_ge_bound": 0.0,
+     "nearest_person": "globe:S_018839",
+     "nearest_stranger": "globe:S_018839",
+     "nearest_stranger_mean_k10": 0.9423,
+     "nearest_stranger_z": 2.65,
+     "strangers_mean": 0.717,
+     "strangers_sd": 0.085,
+     "partner_mean_k10": 0.7289,
+     "top5": [
+      [
+       "globe:S_018839",
+       0.9423
+      ],
+      [
+       "globe:S_014806",
+       0.8903
+      ],
+      [
+       "globe:S_023315",
+       0.8795
+      ],
+      [
+       "globe:S_006427",
+       0.8635
+      ],
+      [
+       "globe:S_002205",
+       0.8427
+      ]
+     ],
+     "pass_bound": true,
+     "pass_z": true
+    }
+   },
+   "gender_read_ecapa": -0.109,
+   "gate1_pass": true
+  },
+  "voxC_p8f83": {
+   "glob": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l*_t*.wav",
+   "n_clips": 6,
+   "clips": [
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l0_t0.wav",
+     "line": 0,
+     "dur": 7.68,
+     "asr": "Well, look who finally showed up. I was about to send out a search party.  You eaten today, or am I fixing to hear about it later?",
+     "wer": 0.0,
+     "f0_mean": 148.7,
+     "f0_median": 133.0,
+     "f0_p5": 111.4,
+     "f0_p95": 220.5,
+     "f0_range_st": 11.82,
+     "f0_modal_mean": 148.7,
+     "low_frac": 0.0,
+     "warble_med": 0.277,
+     "warble_p95": 1.048,
+     "jump3_frac": 0.0024,
+     "hnr_db": 11.75,
+     "sq_stoi": 0.984,
+     "sq_pesq": 3.451,
+     "sq_sisdr": 12.46,
+     "lead": 0.4,
+     "trail": 0.14,
+     "max_pause": 0.72,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l0_t1.wav",
+     "line": 0,
+     "dur": 8.48,
+     "asr": "Well, look who finally showed up, I was about to send out a search party, you eaten today, or am I fixing to hear about it later?",
+     "wer": 0.0,
+     "f0_mean": 146.3,
+     "f0_median": 143.1,
+     "f0_p5": 113.4,
+     "f0_p95": 187.6,
+     "f0_range_st": 8.72,
+     "f0_modal_mean": 146.3,
+     "low_frac": 0.0,
+     "warble_med": 0.212,
+     "warble_p95": 0.94,
+     "jump3_frac": 0.0,
+     "hnr_db": 11.62,
+     "sq_stoi": 0.984,
+     "sq_pesq": 3.149,
+     "sq_sisdr": 16.85,
+     "lead": 0.24,
+     "trail": 0.38,
+     "max_pause": 0.44,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l4_t0.wav",
+     "line": 4,
+     "dur": 4.64,
+     "asr": "Ha, stop it.  He did not.  Oh, y'all, that's the best thing I've heard all week.  Now tell it again slower.",
+     "wer": 0.0,
+     "f0_mean": 162.2,
+     "f0_median": 146.1,
+     "f0_p5": 104.3,
+     "f0_p95": 312.5,
+     "f0_range_st": 19.0,
+     "f0_modal_mean": 163.6,
+     "low_frac": 0.017,
+     "warble_med": 0.252,
+     "warble_p95": 1.203,
+     "jump3_frac": 0.0093,
+     "hnr_db": 7.81,
+     "sq_stoi": 0.99,
+     "sq_pesq": 2.947,
+     "sq_sisdr": 12.19,
+     "lead": 0.34,
+     "trail": 0.46,
+     "max_pause": 0.18,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l4_t1.wav",
+     "line": 4,
+     "dur": 6.72,
+     "asr": "Ha! Stop it, he did not.  Oh, y'all, that's the best thing I've heard all week.  Now tell it again slower.",
+     "wer": 0.0,
+     "f0_mean": 158.9,
+     "f0_median": 147.2,
+     "f0_p5": 117.7,
+     "f0_p95": 190.4,
+     "f0_range_st": 8.32,
+     "f0_modal_mean": 158.9,
+     "low_frac": 0.0,
+     "warble_med": 0.216,
+     "warble_p95": 0.946,
+     "jump3_frac": 0.0,
+     "hnr_db": 11.06,
+     "sq_stoi": 0.99,
+     "sq_pesq": 3.161,
+     "sq_sisdr": 16.75,
+     "lead": 0.12,
+     "trail": 0.1,
+     "max_pause": 0.72,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l8_t0.wav",
+     "line": 8,
+     "dur": 7.04,
+     "asr": "No, I'm done. I've told you twice already, and you keep asking like the answer's gonna change. It ain't, so quit it.",
+     "wer": 0.0,
+     "f0_mean": 110.0,
+     "f0_median": 102.2,
+     "f0_p5": 82.0,
+     "f0_p95": 130.7,
+     "f0_range_st": 8.07,
+     "f0_modal_mean": 110.1,
+     "low_frac": 0.003,
+     "warble_med": 0.178,
+     "warble_p95": 1.216,
+     "jump3_frac": 0.0056,
+     "hnr_db": 7.1,
+     "sq_stoi": 0.982,
+     "sq_pesq": 3.005,
+     "sq_sisdr": 17.03,
+     "lead": 0.22,
+     "trail": 0.24,
+     "max_pause": 0.26,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/p8f83/vox_screenC/l8_t1.wav",
+     "line": 8,
+     "dur": 7.04,
+     "asr": "No, I'm done. I've told you twice already, and you keep asking like the answer's going to change.  It ain't, so quit it.",
+     "wer": 0.0,
+     "f0_mean": 139.9,
+     "f0_median": 124.0,
+     "f0_p5": 95.0,
+     "f0_p95": 196.3,
+     "f0_range_st": 12.57,
+     "f0_modal_mean": 140.4,
+     "low_frac": 0.008,
+     "warble_med": 0.215,
+     "warble_p95": 0.938,
+     "jump3_frac": 0.0,
+     "hnr_db": 10.6,
+     "sq_stoi": 0.981,
+     "sq_pesq": 2.496,
+     "sq_sisdr": 15.06,
+     "lead": 0.22,
+     "trail": 0.3,
+     "max_pause": 0.38,
+     "clip_runs": 0
+    }
+   ],
+   "summary": {
+    "wer": 0.0,
+    "f0_mean": 144.333,
+    "f0_median": 132.6,
+    "f0_modal_mean": 144.667,
+    "f0_range_st": 11.417,
+    "low_frac": 0.005,
+    "warble_med": 0.225,
+    "warble_p95": 1.048,
+    "jump3_frac": 0.003,
+    "hnr_db": 9.99,
+    "sq_stoi": 0.985,
+    "sq_pesq": 3.035,
+    "sq_sisdr": 15.057,
+    "max_pause": 0.45,
+    "wer_max": 0.0
+   },
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.176,
+     "her_z_strangers_only": 1.13,
+     "her_frac_draws_ge_bound": 0.0,
+     "nearest_person": "globe:S_004475",
+     "nearest_stranger": "globe:S_004475",
+     "nearest_stranger_mean_k10": 0.3203,
+     "nearest_stranger_z": 2.93,
+     "strangers_mean": 0.0859,
+     "strangers_sd": 0.08,
+     "partner_mean_k10": 0.1137,
+     "top5": [
+      [
+       "globe:S_004475",
+       0.3203
+      ],
+      [
+       "globe:S_008593",
+       0.2367
+      ],
+      [
+       "globe:S_018839",
+       0.1862
+      ],
+      [
+       "globe:S_001238",
+       0.1834
+      ],
+      [
+       "globe:S_006427",
+       0.1771
+      ]
+     ],
+     "pass_bound": true,
+     "pass_z": true
+    },
+    "wavlm": {
+     "her_mean_k10": 0.5795,
+     "her_z_strangers_only": -1.31,
+     "her_frac_draws_ge_bound": 0.0,
+     "nearest_person": "globe:S_018839",
+     "nearest_stranger": "globe:S_018839",
+     "nearest_stranger_mean_k10": 0.9106,
+     "nearest_stranger_z": 2.14,
+     "strangers_mean": 0.7051,
+     "strangers_sd": 0.0959,
+     "partner_mean_k10": 0.8214,
+     "top5": [
+      [
+       "globe:S_018839",
+       0.9106
+      ],
+      [
+       "globe:S_004475",
+       0.8741
+      ],
+      [
+       "globe:S_006427",
+       0.8439
+      ],
+      [
+       "globe:S_021204",
+       0.8409
+      ],
+      [
+       "globe:S_014806",
+       0.8399
+      ]
+     ],
+     "pass_bound": true,
+     "pass_z": true
+    }
+   },
+   "gender_read_ecapa": -0.067,
+   "gate1_pass": true
+  },
+  "voxC_raw": {
+   "glob": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l*_t*.wav",
+   "n_clips": 6,
+   "clips": [
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l0_t0.wav",
+     "line": 0,
+     "dur": 6.08,
+     "asr": "well look who finally showed up I was about to send out a search party  you eaten today or am I fixing to hear about it later",
+     "wer": 0.0,
+     "f0_mean": 196.4,
+     "f0_median": 193.2,
+     "f0_p5": 90.8,
+     "f0_p95": 269.6,
+     "f0_range_st": 18.83,
+     "f0_modal_mean": 202.9,
+     "low_frac": 0.055,
+     "warble_med": 0.194,
+     "warble_p95": 1.157,
+     "jump3_frac": 0.0065,
+     "hnr_db": 9.91,
+     "sq_stoi": 0.997,
+     "sq_pesq": 3.467,
+     "sq_sisdr": 26.38,
+     "lead": 0.0,
+     "trail": 0.06,
+     "max_pause": 0.2,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l0_t1.wav",
+     "line": 0,
+     "dur": 7.04,
+     "asr": "Well, look who finally showed up.  I was about to send out a search party.  You eaten today or am I fixing to hear about it later?",
+     "wer": 0.0,
+     "f0_mean": 230.7,
+     "f0_median": 231.5,
+     "f0_p5": 95.1,
+     "f0_p95": 351.8,
+     "f0_range_st": 22.64,
+     "f0_modal_mean": 242.1,
+     "low_frac": 0.074,
+     "warble_med": 0.229,
+     "warble_p95": 1.896,
+     "jump3_frac": 0.0287,
+     "hnr_db": 11.15,
+     "sq_stoi": 0.99,
+     "sq_pesq": 3.246,
+     "sq_sisdr": 22.81,
+     "lead": 0.0,
+     "trail": 0.1,
+     "max_pause": 0.58,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l4_t0.wav",
+     "line": 4,
+     "dur": 7.04,
+     "asr": "Ha! Stop it! He did not.  Oh, y'all, that's the best thing I've heard all week.  Now tell it again slower.",
+     "wer": 0.0,
+     "f0_mean": 329.1,
+     "f0_median": 336.1,
+     "f0_p5": 195.7,
+     "f0_p95": 445.4,
+     "f0_range_st": 14.24,
+     "f0_modal_mean": 340.0,
+     "low_frac": 0.056,
+     "warble_med": 0.19,
+     "warble_p95": 1.058,
+     "jump3_frac": 0.0119,
+     "hnr_db": 9.9,
+     "sq_stoi": 0.96,
+     "sq_pesq": 2.532,
+     "sq_sisdr": 15.99,
+     "lead": 0.08,
+     "trail": 0.22,
+     "max_pause": 0.56,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l4_t1.wav",
+     "line": 4,
+     "dur": 5.92,
+     "asr": "Ha! Stop it. He did not. Oh, y'all, that's the best thing I've heard all week. Now tell it again slower.",
+     "wer": 0.0,
+     "f0_mean": 273.7,
+     "f0_median": 263.9,
+     "f0_p5": 177.1,
+     "f0_p95": 412.9,
+     "f0_range_st": 14.66,
+     "f0_modal_mean": 278.1,
+     "low_frac": 0.023,
+     "warble_med": 0.263,
+     "warble_p95": 1.107,
+     "jump3_frac": 0.0036,
+     "hnr_db": 12.33,
+     "sq_stoi": 0.971,
+     "sq_pesq": 2.114,
+     "sq_sisdr": 20.98,
+     "lead": 0.0,
+     "trail": 0.24,
+     "max_pause": 0.18,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l8_t0.wav",
+     "line": 8,
+     "dur": 7.04,
+     "asr": "No, I'm done. I've told you twice already and you keep asking like the answer is going to change. It ain't so quit it",
+     "wer": 0.087,
+     "f0_mean": 226.8,
+     "f0_median": 227.3,
+     "f0_p5": 159.4,
+     "f0_p95": 310.6,
+     "f0_range_st": 11.55,
+     "f0_modal_mean": 233.3,
+     "low_frac": 0.043,
+     "warble_med": 0.138,
+     "warble_p95": 1.056,
+     "jump3_frac": 0.0086,
+     "hnr_db": 8.92,
+     "sq_stoi": 0.984,
+     "sq_pesq": 2.895,
+     "sq_sisdr": 18.95,
+     "lead": 0.0,
+     "trail": 0.12,
+     "max_pause": 0.3,
+     "clip_runs": 0
+    },
+    {
+     "file": "/workspace/taylor/voice10/build_shift/takes/raw/vox_screenC/l8_t1.wav",
+     "line": 8,
+     "dur": 5.92,
+     "asr": "No, I'm done. I've told you twice already, and you keep asking like the answer's gonna change.  It ain't. So quit it.",
+     "wer": 0.0,
+     "f0_mean": 206.1,
+     "f0_median": 203.5,
+     "f0_p5": 174.6,
+     "f0_p95": 250.3,
+     "f0_range_st": 6.24,
+     "f0_modal_mean": 210.8,
+     "low_frac": 0.036,
+     "warble_med": 0.175,
+     "warble_p95": 1.225,
+     "jump3_frac": 0.0,
+     "hnr_db": 8.86,
+     "sq_stoi": 0.995,
+     "sq_pesq": 3.837,
+     "sq_sisdr": 21.89,
+     "lead": 0.02,
+     "trail": 0.18,
+     "max_pause": 0.2,
+     "clip_runs": 0
+    }
+   ],
+   "summary": {
+    "wer": 0.014,
+    "f0_mean": 243.8,
+    "f0_median": 242.583,
+    "f0_modal_mean": 251.2,
+    "f0_range_st": 14.693,
+    "low_frac": 0.048,
+    "warble_med": 0.198,
+    "warble_p95": 1.25,
+    "jump3_frac": 0.01,
+    "hnr_db": 10.178,
+    "sq_stoi": 0.983,
+    "sq_pesq": 3.015,
+    "sq_sisdr": 21.167,
+    "max_pause": 0.337,
+    "wer_max": 0.087
+   },
+   "models": {
+    "ecapa": {
+     "her_mean_k10": 0.8555,
+     "her_z_strangers_only": 7.89,
+     "her_frac_draws_ge_bound": 1.0,
+     "nearest_person": "HER",
+     "nearest_stranger": "globe:S_008593",
+     "nearest_stranger_mean_k10": 0.3983,
+     "nearest_stranger_z": 2.91,
+     "strangers_mean": 0.1311,
+     "strangers_sd": 0.0919,
+     "partner_mean_k10": 0.0566,
+     "top5": [
+      [
+       "HER",
+       0.8555
+      ],
+      [
+       "globe:S_008593",
+       0.3983
+      ],
+      [
+       "globe:S_022348",
+       0.3737
+      ],
+      [
+       "globe:S_017692",
+       0.3313
+      ],
+      [
+       "globe:S_016208",
+       0.3082
+      ]
+     ],
+     "pass_bound": false,
+     "pass_z": false
+    },
+    "wavlm": {
+     "her_mean_k10": 0.9887,
+     "her_z_strangers_only": 1.86,
+     "her_frac_draws_ge_bound": 1.0,
+     "nearest_person": "HER",
+     "nearest_stranger": "globe:S_017692",
+     "nearest_stranger_mean_k10": 0.9368,
+     "nearest_stranger_z": 1.62,
+     "strangers_mean": 0.584,
+     "strangers_sd": 0.2172,
+     "partner_mean_k10": 0.3601,
+     "top5": [
+      [
+       "HER",
+       0.9887
+      ],
+      [
+       "globe:S_017692",
+       0.9368
+      ],
+      [
+       "globe:S_022348",
+       0.9338
+      ],
+      [
+       "globe:S_018680",
+       0.9334
+      ],
+      [
+       "globe:S_016208",
+       0.9323
+      ]
+     ],
+     "pass_bound": false,
+     "pass_z": true
+    }
+   },
+   "gender_read_ecapa": -0.142,
+   "gate1_pass": false
+  }
+ }
+}

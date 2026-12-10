@@ -1,0 +1,198 @@
+{
+ "_note": "TEST-ONLY stand-in layers (tests/unit/body/testonly_layers.py): plain masks of body.jpg, flat under fills. Not his art.",
+ "bg": [
+  201,
+  201,
+  203
+ ],
+ "order": [
+  "bg",
+  "skin_body",
+  "skin_neck_under",
+  "skin_hands_under_R",
+  "skin_hands_under_L",
+  "skin_torso_under",
+  "skin_lower_full",
+  "underwear",
+  "jeans",
+  "jeans_fly_open",
+  "tee",
+  "boots_R",
+  "boots_L",
+  "gloves_R",
+  "gloves_L",
+  "choker"
+ ],
+ "parts": {
+  "bg": {
+   "z": 0
+  },
+  "skin_body": {
+   "z": 1
+  },
+  "skin_neck_under": {
+   "z": 2
+  },
+  "skin_hands_under_R": {
+   "z": 3
+  },
+  "skin_hands_under_L": {
+   "z": 4
+  },
+  "skin_torso_under": {
+   "z": 5,
+   "slot": true
+  },
+  "skin_lower_full": {
+   "z": 6,
+   "slot": true,
+   "needs": [
+    "underwear"
+   ]
+  },
+  "underwear": {
+   "z": 7,
+   "slot": true
+  },
+  "jeans": {
+   "z": 8
+  },
+  "jeans_fly_open": {
+   "z": 9,
+   "slot": true
+  },
+  "tee": {
+   "z": 10
+  },
+  "boots_R": {
+   "z": 11
+  },
+  "boots_L": {
+   "z": 12
+  },
+  "gloves_R": {
+   "z": 13
+  },
+  "gloves_L": {
+   "z": 14
+  },
+  "choker": {
+   "z": 15
+  }
+ },
+ "items": {
+  "choker_plain": {
+   "zone": "neck",
+   "parts": [
+    "choker"
+   ],
+   "reveals": [
+    "neck_under"
+   ]
+  },
+  "tee_erase": {
+   "zone": "torso",
+   "parts": [
+    "tee"
+   ],
+   "reveals": [
+    "torso_under"
+   ]
+  },
+  "jeans_ripped": {
+   "zone": "legs",
+   "parts": [
+    "jeans"
+   ],
+   "reveals": [
+    "lower_full"
+   ],
+   "opts": {
+    "fly": {
+     "shut": [],
+     "open": [
+      "jeans_fly_open"
+     ]
+    }
+   }
+  },
+  "boots_combat": {
+   "zone": "feet",
+   "sides": {
+    "R": [
+     "boots_R"
+    ],
+    "L": [
+     "boots_L"
+    ]
+   },
+   "reveals": [
+    "feet_R",
+    "feet_L"
+   ]
+  },
+  "gloves_fingerless": {
+   "zone": "hands",
+   "sides": {
+    "R": [
+     "gloves_R"
+    ],
+    "L": [
+     "gloves_L"
+    ]
+   },
+   "reveals": [
+    "hands_R",
+    "hands_L"
+   ]
+  }
+ },
+ "under": {
+  "neck_under": {
+   "parts": [
+    "skin_neck_under"
+   ],
+   "status": "passed",
+   "gate": null
+  },
+  "hands_R": {
+   "parts": [
+    "skin_hands_under_R"
+   ],
+   "status": "passed",
+   "gate": null
+  },
+  "hands_L": {
+   "parts": [
+    "skin_hands_under_L"
+   ],
+   "status": "built",
+   "gate": null
+  },
+  "feet_R": {
+   "parts": [],
+   "status": "slot",
+   "gate": null
+  },
+  "feet_L": {
+   "parts": [],
+   "status": "slot",
+   "gate": null
+  },
+  "torso_under": {
+   "parts": [
+    "skin_torso_under"
+   ],
+   "status": "slot",
+   "gate": null
+  },
+  "lower_full": {
+   "parts": [
+    "skin_lower_full",
+    "underwear"
+   ],
+   "status": "slot",
+   "gate": null
+  }
+ }
+}

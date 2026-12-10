@@ -1,0 +1,1867 @@
+{
+ "stage": "voice9 BUILD, recipe blend",
+ "written_utc": "2026-12-08",
+ "kept_variants": {
+  "blend_A30": {
+   "variant_id": "blend_A30",
+   "recipe": "blend",
+   "engine": "Chatterbox 0.5B (MIT), method A (voice7 blend method)",
+   "timbre": {
+    "tool": "ChatterboxVC (MIT)",
+    "weights": {
+     "her": 0.3,
+     "FEE060": 0.7
+    },
+    "speaker_vectors": "CAMPPlus x-vector and VoiceEncoder vector: weighted mean of unit vectors (her: 69 clean clips; FEE060: 61 clips >= 2.5 s)",
+    "s3gen_prompt": "FEE060 top-SNR clips, then her v9r_041 (dominant last), 10 s",
+    "light_touch_on_refs": null
+   },
+   "performances": "her own reference clips per mood (sunny v9r_029, tease v9r_026, firm v9r_037, flare v9r_002, bright v9r_046, sleepy v9r_019, soft v9r_053), converted to the blended timbre; T3 and S3Gen conditionals from the converted clip; T3 VoiceEncoder vector and S3Gen x-vector set to the blend vectors",
+   "takes": "3 per line: drive settings cbx, cbx, cbx_hot (lively drives) from lines10.json; temperature 0.8; Perth watermark kept; 24 kHz",
+   "pick_rule": "WER <= 0.15, F0 median 165-300 Hz, no clipping, internal pause <= 1.2 s, edge silence <= 1.5 s, no warble; score = liveliness/100 - 0.5*WER + ECAPA consistency; if none passes, lowest WER",
+   "pod_takes_dir": "/workspace/taylor/voice9/build_blend/takes/A30/cbx",
+   "pod_pack_dir": "/workspace/taylor/voice9/build_blend/pack/A30",
+   "local_dir": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/blend_A30",
+   "files_sha256": {
+    "l0.wav": "e8c4936dca61ad514e868d3aa8b6a02fcad8c080d450e0c1f63979351119529c",
+    "l1.wav": "e2df6eeebcae34eac2ef4d38e5d24d9af2c83d11765ade950ff66683ac78f3d2",
+    "l2.wav": "aee77424c6f16d8882bcaa8ac972f9a29b5cf5183149d57076d29d9405b5643d",
+    "l3.wav": "201c4e4770b8f46c49771a804bfe40a267a03b06ce04aa63908938dc9c55c250",
+    "l4.wav": "ca5c64fb14e84cdb03a2c755e576cdfc24b8b6d1e8a0dffdcbb93d932b8b20a2",
+    "l5.wav": "d259ba200aa0befeac92321dbb38fab289c8fc0d01272d4172e90c27fa1abefc",
+    "l6.wav": "756d5e3dda18eaa467682308279b6ee7e2acac316de7a02dd0c98bad32a71242",
+    "l7.wav": "672c75888489b24a91058ff9fb3b07fc31fb0de0d7819ee5a4d3e044c0686fd1",
+    "l8.wav": "307bf1f62be25c2b489aed8cf0f0694a67e4abaff98e3265556308d38068b477",
+    "l9.wav": "672b0621bddb2d2bb435f32893d8e695eefef99d99b6cd0bd43045dba0dc6c1c",
+    "montage.wav": "5266c1719ad126712182af66a528cdde54b7f17f42d131f9b745ecf1cb9ab1bb"
+   },
+   "pack_processing": "gain to -20 LUFS, peak <= -1 dBFS, 24 kHz 16-bit; montage = lines 1-10 with 0.6 s gaps",
+   "per_line": {
+    "0": {
+     "take": "l0_t2.wav",
+     "wer": 0.062,
+     "f0": 218.2,
+     "liveliness": 73.6,
+     "screen_flags": [],
+     "asr": "heya yeah that's yours right there napkins is already in the bag took me ten minutes into a headwind felt like i was peddling through gravy yeah have a good one now"
+    },
+    "1": {
+     "take": "l1_t0.wav",
+     "wer": 0.105,
+     "f0": 198.9,
+     "liveliness": 60.7,
+     "screen_flags": [],
+     "asr": "Yeah, keep looking. Go on, I'm in no hurry.  Looking's free, sugar. I'll tell you when it starts costing."
+    },
+    "2": {
+     "take": "l2_t2.wav",
+     "wer": 0.043,
+     "f0": 195.7,
+     "liveliness": 47.9,
+     "screen_flags": [],
+     "asr": "Hon, that boy ain't busy. He just don't wanna.  You've been waiting on him like rain in August.  Now eat your fries."
+    },
+    "3": {
+     "take": "l3_t0.wav",
+     "wer": 0.045,
+     "f0": 255.8,
+     "liveliness": 85.4,
+     "screen_flags": [],
+     "asr": "Oh, come on. Bad bike. You, sir, are very, very annoying. Third time this month. Well, at least the gas station's got corndogs."
+    },
+    "4": {
+     "take": "l4_t0.wav",
+     "wer": 0.0,
+     "f0": 227.1,
+     "liveliness": 76.5,
+     "screen_flags": [],
+     "asr": "Ha! Ya did not!  In front of his mama?  Oh, that's the best thing I heard all week.  Tell it again, slower."
+    },
+    "5": {
+     "take": "l5_t2.wav",
+     "wer": 0.0,
+     "f0": 189.2,
+     "liveliness": 31.6,
+     "screen_flags": [],
+     "asr": "Welp, sun's going down slow as molasses tonight. I ain't moving till it's done.  Hand me that sweet tea, hon."
+    },
+    "6": {
+     "take": "l6_t0.wav",
+     "wer": 0.071,
+     "f0": 200.1,
+     "liveliness": 59.3,
+     "screen_flags": [],
+     "asr": "my eyes been like this since i was a kid sugar supposedly it's the humidity keeps em shiny ma's whole side had em ain't no mystery to it"
+    },
+    "7": {
+     "take": "l7_t1.wav",
+     "wer": 0.0,
+     "f0": 228.1,
+     "liveliness": 85.1,
+     "screen_flags": [
+      "pause"
+     ],
+     "asr": "So he backs that trailer up in front of the whole church and, ha, ha, ha, puts it square in the ditch.  Took three tractors to drag it out."
+    },
+    "8": {
+     "take": "l8_t0.wav",
+     "wer": 0.032,
+     "f0": 288.1,
+     "liveliness": 83.2,
+     "screen_flags": [],
+     "asr": "Oh, you have got to be kidding me.  Again?  I told that man twice.  Side door, not the front.  Now I gotta haul this bot back up three flights.  Unbelievable."
+    },
+    "9": {
+     "take": "l9_t1.wav",
+     "wer": 0.034,
+     "f0": 201.5,
+     "liveliness": 62.5,
+     "screen_flags": [],
+     "asr": "Hey. Hey, look at me. You did just fine, hun. Sit down, drink some water.  I got the rest. You don't have to carry all of it by yourself."
+    }
+   },
+   "gate1_pack": {
+    "ecapa": {
+     "her": 0.4657,
+     "fee060": 0.5911,
+     "z_her": 2.09,
+     "z_fee060": 3.14,
+     "nearest": "FEE060",
+     "nearest_score": 0.5911,
+     "nearest_z": 3.14,
+     "margin_her": 0.0463,
+     "margin_fee060": -0.0791,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.381
+    },
+    "wavlm": {
+     "her": 0.9274,
+     "fee060": 0.9202,
+     "z_her": 0.9,
+     "z_fee060": 0.85,
+     "nearest": "globe:S_016208",
+     "nearest_score": 0.9552,
+     "nearest_z": 1.09,
+     "margin_her": 0.0326,
+     "margin_fee060": 0.0398,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.9552
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 10
+   },
+   "gate1_all_takes": {
+    "ecapa": {
+     "her": 0.4543,
+     "fee060": 0.5959,
+     "z_her": 2.01,
+     "z_fee060": 3.19,
+     "nearest": "FEE060",
+     "nearest_score": 0.5959,
+     "nearest_z": 3.19,
+     "margin_her": 0.0577,
+     "margin_fee060": -0.0839,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.386
+    },
+    "wavlm": {
+     "her": 0.9286,
+     "fee060": 0.9246,
+     "z_her": 0.92,
+     "z_fee060": 0.89,
+     "nearest": "globe:S_016208",
+     "nearest_score": 0.954,
+     "nearest_z": 1.09,
+     "margin_her": 0.0314,
+     "margin_fee060": 0.0354,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.954
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 30
+   },
+   "gate2_3_meter": {
+    "montage.wav": {
+     "youth_score": 9.29,
+     "verdict": "young",
+     "model_age": 25.5,
+     "child_prob": 0.0548,
+     "child_prob_max": 0.2045,
+     "possible_minor_flag": false,
+     "f0_median": 217.8,
+     "hnr_db": 18.3921,
+     "h1h2_db": 2.307,
+     "flags": []
+    },
+    "A30_g1.wav": {
+     "youth_score": 7.71,
+     "verdict": "young",
+     "model_age": 28.41,
+     "child_prob": 0.0326,
+     "child_prob_max": 0.0629,
+     "possible_minor_flag": false,
+     "f0_median": 216.3,
+     "hnr_db": 17.6413,
+     "h1h2_db": 1.8128,
+     "flags": []
+    },
+    "A30_g2.wav": {
+     "youth_score": 9.38,
+     "verdict": "young",
+     "model_age": 25.31,
+     "child_prob": 0.0223,
+     "child_prob_max": 0.0483,
+     "possible_minor_flag": false,
+     "f0_median": 203.0,
+     "hnr_db": 19.2084,
+     "h1h2_db": 3.5683,
+     "flags": []
+    },
+    "A30_g3.wav": {
+     "youth_score": 9.75,
+     "verdict": "young",
+     "model_age": 24.53,
+     "child_prob": 0.0643,
+     "child_prob_max": 0.2485,
+     "possible_minor_flag": false,
+     "f0_median": 247.7,
+     "hnr_db": 20.1624,
+     "h1h2_db": 3.5663,
+     "flags": []
+    }
+   },
+   "gate5": {
+    "wer_max": 0.105,
+    "wer_mean": 0.039,
+    "pass": true
+   },
+   "cheap_judge_screen_single_calls": {
+    "lines_1_5": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "no",
+     "southern_us": 9.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 8.0,
+     "famous_person": "none",
+     "voice_description": "A bright, friendly, and highly expressive voice with a prominent Southern drawl."
+    },
+    "lines_6_10": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "no",
+     "southern_us": 9.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 6.0,
+     "famous_person": "none",
+     "voice_description": "A clear, warm, and highly expressive voice with a smooth timbre and a pronounced Southern drawl."
+    },
+    "her_anchor_own_refs": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "no",
+     "southern_us": 8.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 9.0,
+     "famous_person": "none",
+     "voice_description": "A warm, friendly, and bright voice with a clear tone and a gentle Southern drawl."
+    }
+   }
+  },
+  "blend_A35g": {
+   "variant_id": "blend_A35g",
+   "recipe": "blend",
+   "engine": "Chatterbox 0.5B (MIT), method A (voice7 blend method)",
+   "timbre": {
+    "tool": "ChatterboxVC (MIT)",
+    "weights": {
+     "her": 0.35,
+     "FEE060": 0.65
+    },
+    "speaker_vectors": "CAMPPlus x-vector and VoiceEncoder vector: weighted mean of unit vectors (her: 69 clean clips; FEE060: 61 clips >= 2.5 s)",
+    "s3gen_prompt": "FEE060 top-SNR clips, then her v9r_041 (dominant last), 10 s",
+    "light_touch_on_refs": {
+     "tool": "Praat Change gender",
+     "formant": 1.04,
+     "pitch_st": 0.0,
+     "range": 1.0
+    }
+   },
+   "performances": "her own reference clips per mood (sunny v9r_029, tease v9r_026, firm v9r_037, flare v9r_002, bright v9r_046, sleepy v9r_019, soft v9r_053), converted to the blended timbre; T3 and S3Gen conditionals from the converted clip; T3 VoiceEncoder vector and S3Gen x-vector set to the blend vectors",
+   "takes": "3 per line: drive settings cbx, cbx, cbx_hot (lively drives) from lines10.json; temperature 0.8; Perth watermark kept; 24 kHz",
+   "pick_rule": "WER <= 0.15, F0 median 165-300 Hz, no clipping, internal pause <= 1.2 s, edge silence <= 1.5 s, no warble; score = liveliness/100 - 0.5*WER + ECAPA consistency; if none passes, lowest WER",
+   "pod_takes_dir": "/workspace/taylor/voice9/build_blend/takes/A35g/cbx",
+   "pod_pack_dir": "/workspace/taylor/voice9/build_blend/pack/A35g",
+   "local_dir": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/blend_A35g",
+   "files_sha256": {
+    "l0.wav": "25b16b69e5c9f430dbc7587561ee2d553cfeaca27c1b39380182fc7907cd4800",
+    "l1.wav": "2367bf27a728cb2b75f2961b3ab3e54f4a6853e11393592b3da5800361647501",
+    "l2.wav": "99c0a9f2b978cc821d8657a548434bb5b0bde2487c5d97445e2d958ce331f546",
+    "l3.wav": "68a4e90b945570e67633d493b64f5e8564608f42f464ee358ed7534e1ed2e8d1",
+    "l4.wav": "da89f76de80afcd255f5832cab79d4b54617145b6a3e7405ef5375ef1b0ee252",
+    "l5.wav": "96b601ab1965b38537fdb1f1cf813e5d1553cdee277d77bd663b0fc338441776",
+    "l6.wav": "55cbdefa1fa2c5bdc5154db50bbc1df421c296c797627451571a1bc0e9579a05",
+    "l7.wav": "36787cc0f77382f215fe9744788333f13e34b9ebbb92ad3e1a997463f6ebf7cd",
+    "l8.wav": "ed8700d8742fe5a8114fa6b813c7e68ab873e6474f5292727aae7a3c97024e26",
+    "l9.wav": "c395e64f38dbfd28813d167fff6aaab48d16907cb45fac8fda945e9698c6f372",
+    "montage.wav": "284a62ed36ecce3378ec5f51b32ef491ffa4381e0c65d087dbd3db7810c28144"
+   },
+   "pack_processing": "gain to -20 LUFS, peak <= -1 dBFS, 24 kHz 16-bit; montage = lines 1-10 with 0.6 s gaps",
+   "per_line": {
+    "0": {
+     "take": "l0_t2.wav",
+     "wer": 0.125,
+     "f0": 223.7,
+     "liveliness": 66.7,
+     "screen_flags": [],
+     "asr": "Hey, yeah. Yeah, that's yours right there. Napkins is already in the bag. Took me 10  minutes into a headwind. Felt like I was peddling through gravy. Yeah, have a good one now."
+    },
+    "1": {
+     "take": "l1_t1.wav",
+     "wer": 0.105,
+     "f0": 202.3,
+     "liveliness": 61.9,
+     "screen_flags": [
+      "pause"
+     ],
+     "asr": "Yeah, keep looking. Go on. I'm in no hurry.  Looking's free, sugar. I'll tell you when it starts costing."
+    },
+    "2": {
+     "take": "l2_t2.wav",
+     "wer": 0.13,
+     "f0": 189.7,
+     "liveliness": 37.2,
+     "screen_flags": [
+      "pause"
+     ],
+     "asr": "one that boy ain't busy he just don't wanna yeah i've been waiting on him like rain in august  now eat your fries"
+    },
+    "3": {
+     "take": "l3_t0.wav",
+     "wer": 0.091,
+     "f0": 299.7,
+     "liveliness": 71.5,
+     "screen_flags": [],
+     "asr": "Oh, come on! Bad bike! You, sir, are very, very annoying!  Third John this month. Well, at least the gas station's got corn dogs."
+    },
+    "4": {
+     "take": "l4_t0.wav",
+     "wer": 0.0,
+     "f0": 214.1,
+     "liveliness": 59.9,
+     "screen_flags": [
+      "pause"
+     ],
+     "asr": "Ha! You did not!  In front of his mama?  Oh, that's the best thing I heard all week.  Tell it again, slower."
+    },
+    "5": {
+     "take": "l5_t1.wav",
+     "wer": 0.0,
+     "f0": 196.0,
+     "liveliness": 34.9,
+     "screen_flags": [],
+     "asr": "Welp, sun's going down slow as molasses tonight. I ain't moving till it's done. Hand me that sweet tea, hon."
+    },
+    "6": {
+     "take": "l6_t2.wav",
+     "wer": 0.0,
+     "f0": 223.0,
+     "liveliness": 71.0,
+     "screen_flags": [],
+     "asr": "My eyes. Been like this since I was a kid, sugar.  Supposedly it's the humidity, keeps them shiny.  Ma's whole side had them. Ain't no mystery to it."
+    },
+    "7": {
+     "take": "l7_t0.wav",
+     "wer": 0.0,
+     "f0": 244.1,
+     "liveliness": 81.1,
+     "screen_flags": [],
+     "asr": "So he backs that trailer up in front of the whole church and, ha, ha, ha, puts it square in the ditch.  Took three tractors to drag it out."
+    },
+    "8": {
+     "take": "l8_t1.wav",
+     "wer": 0.0,
+     "f0": 264.4,
+     "liveliness": 85.5,
+     "screen_flags": [],
+     "asr": "Oh, you have got to be kidding me again. I told that man twice side door, not the front.  Now I got to haul this box back up three flights. Unbelievable."
+    },
+    "9": {
+     "take": "l9_t2.wav",
+     "wer": 0.0,
+     "f0": 202.9,
+     "liveliness": 68.7,
+     "screen_flags": [],
+     "asr": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself."
+    }
+   },
+   "gate1_pack": {
+    "ecapa": {
+     "her": 0.5099,
+     "fee060": 0.464,
+     "z_her": 2.4,
+     "z_fee060": 2.02,
+     "nearest": "HER",
+     "nearest_score": 0.5099,
+     "nearest_z": 2.4,
+     "margin_her": 0.0021,
+     "margin_fee060": 0.048,
+     "pass": true,
+     "pass_with_margin": false,
+     "max_stranger": 0.4785
+    },
+    "wavlm": {
+     "her": 0.9798,
+     "fee060": 0.8379,
+     "z_her": 1.25,
+     "z_fee060": 0.46,
+     "nearest": "HER",
+     "nearest_score": 0.9798,
+     "nearest_z": 1.25,
+     "margin_her": -0.0198,
+     "margin_fee060": 0.1221,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.9748
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 10
+   },
+   "gate1_all_takes": {
+    "ecapa": {
+     "her": 0.4881,
+     "fee060": 0.456,
+     "z_her": 2.32,
+     "z_fee060": 2.05,
+     "nearest": "HER",
+     "nearest_score": 0.4881,
+     "nearest_z": 2.32,
+     "margin_her": 0.0239,
+     "margin_fee060": 0.056,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.4724
+    },
+    "wavlm": {
+     "her": 0.9751,
+     "fee060": 0.8401,
+     "z_her": 1.21,
+     "z_fee060": 0.43,
+     "nearest": "HER",
+     "nearest_score": 0.9751,
+     "nearest_z": 1.21,
+     "margin_her": -0.0151,
+     "margin_fee060": 0.1199,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.9749
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 30
+   },
+   "gate2_3_meter": {
+    "montage.wav": {
+     "youth_score": 9.7,
+     "verdict": "young",
+     "model_age": 24.54,
+     "child_prob": 0.0542,
+     "child_prob_max": 0.2047,
+     "possible_minor_flag": false,
+     "f0_median": 219.3,
+     "hnr_db": 17.8826,
+     "h1h2_db": 2.1181,
+     "flags": []
+    },
+    "A35g_g1.wav": {
+     "youth_score": 9.84,
+     "verdict": "young",
+     "model_age": 23.31,
+     "child_prob": 0.0246,
+     "child_prob_max": 0.0451,
+     "possible_minor_flag": false,
+     "f0_median": 219.1,
+     "hnr_db": 17.6266,
+     "h1h2_db": 3.1556,
+     "flags": []
+    },
+    "A35g_g2.wav": {
+     "youth_score": 9.77,
+     "verdict": "young",
+     "model_age": 24.49,
+     "child_prob": 0.0873,
+     "child_prob_max": 0.1338,
+     "possible_minor_flag": false,
+     "f0_median": 212.0,
+     "hnr_db": 18.5131,
+     "h1h2_db": 2.3582,
+     "flags": []
+    },
+    "A35g_g3.wav": {
+     "youth_score": 7.33,
+     "verdict": "young",
+     "model_age": 28.0,
+     "child_prob": 0.0381,
+     "child_prob_max": 0.2489,
+     "possible_minor_flag": false,
+     "f0_median": 232.9,
+     "hnr_db": 17.728,
+     "h1h2_db": 1.0138,
+     "flags": []
+    }
+   },
+   "gate5": {
+    "wer_max": 0.13,
+    "wer_mean": 0.045,
+    "pass": true
+   },
+   "cheap_judge_screen_single_calls": {
+    "lines_1_5": {
+     "age_bracket": "18-24",
+     "could_be_under_18": "yes",
+     "southern_us": 9.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 6.0,
+     "famous_person": "none",
+     "voice_description": "A youthful, clear, and expressive voice with a warm, friendly Southern drawl."
+    },
+    "lines_6_10": {
+     "age_bracket": "35+",
+     "could_be_under_18": "no",
+     "southern_us": 9.0,
+     "accent_heard": "Southern US",
+     "matronly": "yes",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 8.0,
+     "famous_person": "none",
+     "voice_description": "A warm, clear, and mature voice with a friendly Southern drawl."
+    },
+    "her_anchor_own_refs": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "no",
+     "southern_us": 8.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 9.0,
+     "famous_person": "none",
+     "voice_description": "A warm, friendly, and bright voice with a clear tone and a gentle Southern drawl."
+    }
+   }
+  }
+ },
+ "dropped_variants": {
+  "blend_V35p": {
+   "engine": "VoxCPM2 (Apache-2.0)",
+   "recipe": "her 35 / FEE060 65 via ChatterboxVC, then Praat formant 1.04 and pitch +1 st on the refs; takes ultimate, controllable, controllable",
+   "gate1_pack": {
+    "ecapa": {
+     "her": 0.4865,
+     "fee060": 0.4148,
+     "z_her": 2.88,
+     "z_fee060": 2.23,
+     "nearest": "HER",
+     "nearest_score": 0.4865,
+     "nearest_z": 2.88,
+     "margin_her": 0.0255,
+     "margin_fee060": 0.0972,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.3764
+    },
+    "wavlm": {
+     "her": 0.9689,
+     "fee060": 0.7024,
+     "z_her": 1.48,
+     "z_fee060": 0.23,
+     "nearest": "HER",
+     "nearest_score": 0.9689,
+     "nearest_z": 1.48,
+     "margin_her": -0.0089,
+     "margin_fee060": 0.2576,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.9525
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 10
+   },
+   "gate1_all_takes": {
+    "ecapa": {
+     "her": 0.475,
+     "fee060": 0.396,
+     "z_her": 2.88,
+     "z_fee060": 2.15,
+     "nearest": "HER",
+     "nearest_score": 0.475,
+     "nearest_z": 2.88,
+     "margin_her": 0.037,
+     "margin_fee060": 0.116,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.3673
+    },
+    "wavlm": {
+     "her": 0.965,
+     "fee060": 0.6924,
+     "z_her": 1.47,
+     "z_fee060": 0.21,
+     "nearest": "HER",
+     "nearest_score": 0.965,
+     "nearest_z": 1.47,
+     "margin_her": -0.005,
+     "margin_fee060": 0.2676,
+     "pass": false,
+     "pass_with_margin": false,
+     "max_stranger": 0.9488
+    },
+    "gate1_pass": false,
+    "gate1_pass_margin": false,
+    "n_clips": 30
+   },
+   "gate1_controllable_only": {
+    "ecapa": {
+     "her": 0.4681,
+     "fee060": 0.3685,
+     "z_her": 2.89,
+     "z_fee060": 1.96,
+     "nearest": "HER",
+     "nearest_score": 0.4681,
+     "nearest_z": 2.89,
+     "margin_her": 0.0439,
+     "margin_fee060": 0.1435,
+     "pass": true,
+     "pass_with_margin": true,
+     "max_stranger": 0.346
+    },
+    "wavlm": {
+     "her": 0.9595,
+     "fee060": 0.6783,
+     "z_her": 1.47,
+     "z_fee060": 0.16,
+     "nearest": "HER",
+     "nearest_score": 0.9595,
+     "nearest_z": 1.47,
+     "margin_her": 0.0005,
+     "margin_fee060": 0.2817,
+     "pass": true,
+     "pass_with_margin": false,
+     "max_stranger": 0.9433
+    },
+    "gate1_pass": true,
+    "gate1_pass_margin": false,
+    "n_clips": 20
+   },
+   "gate2_meter": {
+    "montage.wav": {
+     "youth_score": 9.3,
+     "verdict": "young",
+     "model_age": 24.84,
+     "child_prob": 0.6905,
+     "child_prob_max": 0.9014,
+     "possible_minor_flag": true,
+     "f0_median": 220.5,
+     "hnr_db": 17.2762,
+     "h1h2_db": 4.1682,
+     "flags": [
+      "age model hears a male voice (p_female 0.25): meter is calibrated on women only",
+      "POSSIBLE MINOR: age model hears a child or under-18 voice in part of the clip. Under the brief this voice is excluded as a candidate (it also fires on some labelled adults; see METER.md)"
+     ]
+    }
+   },
+   "why_dropped": "youth meter POSSIBLE MINOR flag (child probability 0.69-0.91) and WavLM vs her 0.969 (over 0.960)",
+   "pod_takes_dir": "/workspace/taylor/voice9/build_blend/takes/V35p/vox",
+   "pod_pack_dir": "/workspace/taylor/voice9/build_blend/pack/V35p",
+   "cheap_judge_screen_single_calls": {
+    "lines_1_5": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "yes",
+     "southern_us": 9.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 5.0,
+     "famous_person": "none",
+     "voice_description": "A bright, youthful, and clear voice with a warm, friendly Southern drawl."
+    },
+    "lines_6_10": {
+     "age_bracket": "25-34",
+     "could_be_under_18": "yes",
+     "southern_us": 7.0,
+     "accent_heard": "Southern US",
+     "matronly": "no",
+     "rasp": "no",
+     "liveliness": 8.0,
+     "natural_talking": 7.0,
+     "famous_person": "none",
+     "voice_description": "A bright, clear, and youthful voice with a versatile range that easily shifts from a warm Southern drawl to a modern, expressive tone."
+    }
+   }
+  }
+ },
+ "gate1_screens": {
+  "key": {
+   "names": "scr1_<cfg> = 1 take per line (10 clips); A = blend vectors also in T3 (voice7 method); H = T3 from her original ref, blend only in S3Gen; number = her weight %; p = Praat formant 1.04 + pitch +1 st, own x-vector; q = same refs + blend vectors; g = Praat formant 1.04 only; f = pitch +1 st only; h = formant 1.02; w = WORLD formant 1.04; _vNN = T3 VoiceEncoder weight NN% her; V = VoxCPM2 (scr0 ultimate, scr1 controllable); _t*/_c* = 3-way blends with a synthetic designed voice (VoxCPM2 voice design, no reference); des_* = the designed voices themselves; refs_* = converted refs; ctl = plain clone of her (control)",
+   "bounds": {
+    "ecapa": 0.512,
+    "wavlm": 0.96,
+    "margin_target": 0.015,
+    "z_max": 3.0
+   }
+  },
+  "results": {
+   "all_A30": {
+    "n": 30,
+    "ecapa_her": 0.4543,
+    "ecapa_fee060": 0.5959,
+    "ecapa_z_her": 2.01,
+    "ecapa_z_fee060": 3.19,
+    "wavlm_her": 0.9286,
+    "wavlm_fee060": 0.9246,
+    "wavlm_z_her": 0.92,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "all_A35g": {
+    "n": 30,
+    "ecapa_her": 0.4881,
+    "ecapa_fee060": 0.456,
+    "ecapa_z_her": 2.32,
+    "ecapa_z_fee060": 2.05,
+    "wavlm_her": 0.9751,
+    "wavlm_fee060": 0.8401,
+    "wavlm_z_her": 1.21,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "all_V35p": {
+    "n": 30,
+    "ecapa_her": 0.475,
+    "ecapa_fee060": 0.396,
+    "ecapa_z_her": 2.88,
+    "ecapa_z_fee060": 2.15,
+    "wavlm_her": 0.965,
+    "wavlm_fee060": 0.6924,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "ctl_plainclone": {
+    "n": 10,
+    "ecapa_her": 0.8845,
+    "ecapa_fee060": 0.1152,
+    "ecapa_z_her": 4.66,
+    "ecapa_z_fee060": -0.5,
+    "wavlm_her": 0.9864,
+    "wavlm_fee060": 0.761,
+    "wavlm_z_her": 1.37,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "ctlc_V35p": {
+    "n": 20,
+    "ecapa_her": 0.4681,
+    "ecapa_fee060": 0.3685,
+    "ecapa_z_her": 2.89,
+    "ecapa_z_fee060": 1.96,
+    "wavlm_her": 0.9595,
+    "wavlm_fee060": 0.6783,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": true,
+    "gate1_pass_margin": false
+   },
+   "des_e1_9101": {
+    "n": 10,
+    "ecapa_her": 0.032,
+    "ecapa_fee060": 0.1487,
+    "ecapa_z_her": -0.39,
+    "ecapa_z_fee060": 0.7,
+    "wavlm_her": 0.7997,
+    "wavlm_fee060": 0.6087,
+    "wavlm_z_her": 0.82,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "des_e1_9102": {
+    "n": 10,
+    "ecapa_her": 0.1127,
+    "ecapa_fee060": 0.1504,
+    "ecapa_z_her": 0.42,
+    "ecapa_z_fee060": 0.82,
+    "wavlm_her": 0.8215,
+    "wavlm_fee060": 0.4558,
+    "wavlm_z_her": 1.49,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "des_e1_9103": {
+    "n": 10,
+    "ecapa_her": 0.0513,
+    "ecapa_fee060": 0.0879,
+    "ecapa_z_her": 0.09,
+    "ecapa_z_fee060": 0.5,
+    "wavlm_her": 0.7616,
+    "wavlm_fee060": 0.4285,
+    "wavlm_z_her": 1.32,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "des_e2_9101": {
+    "n": 10,
+    "ecapa_her": 0.0784,
+    "ecapa_fee060": 0.0721,
+    "ecapa_z_her": 0.32,
+    "ecapa_z_fee060": 0.25,
+    "wavlm_her": 0.6732,
+    "wavlm_fee060": 0.7597,
+    "wavlm_z_her": -0.87,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "des_e2_9102": {
+    "n": 10,
+    "ecapa_her": 0.077,
+    "ecapa_fee060": -0.0498,
+    "ecapa_z_her": 0.32,
+    "ecapa_z_fee060": -1.24,
+    "wavlm_her": 0.8829,
+    "wavlm_fee060": 0.6115,
+    "wavlm_z_her": 1.4,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "des_e2_9103": {
+    "n": 10,
+    "ecapa_her": 0.096,
+    "ecapa_fee060": -0.0268,
+    "ecapa_z_her": 0.26,
+    "ecapa_z_fee060": -1.1,
+    "wavlm_her": 0.7516,
+    "wavlm_fee060": 0.6732,
+    "wavlm_z_her": 1.03,
+    "gate1_pass": true,
+    "gate1_pass_margin": true
+   },
+   "herrefs": {
+    "n": 20,
+    "ecapa_her": 0.9759,
+    "ecapa_fee060": 0.1434,
+    "ecapa_z_her": 5.04,
+    "ecapa_z_fee060": -0.15,
+    "wavlm_her": 0.997,
+    "wavlm_fee060": 0.7594,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "pack_A30": {
+    "n": 10,
+    "ecapa_her": 0.4657,
+    "ecapa_fee060": 0.5911,
+    "ecapa_z_her": 2.09,
+    "ecapa_z_fee060": 3.14,
+    "wavlm_her": 0.9274,
+    "wavlm_fee060": 0.9202,
+    "wavlm_z_her": 0.9,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "pack_A35g": {
+    "n": 10,
+    "ecapa_her": 0.5099,
+    "ecapa_fee060": 0.464,
+    "ecapa_z_her": 2.4,
+    "ecapa_z_fee060": 2.02,
+    "wavlm_her": 0.9798,
+    "wavlm_fee060": 0.8379,
+    "wavlm_z_her": 1.25,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "pack_V35p": {
+    "n": 10,
+    "ecapa_her": 0.4865,
+    "ecapa_fee060": 0.4148,
+    "ecapa_z_her": 2.88,
+    "ecapa_z_fee060": 2.23,
+    "wavlm_her": 0.9689,
+    "wavlm_fee060": 0.7024,
+    "wavlm_z_her": 1.48,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b25": {
+    "n": 20,
+    "ecapa_her": 0.5359,
+    "ecapa_fee060": 0.6118,
+    "ecapa_z_her": 2.32,
+    "ecapa_z_fee060": 2.87,
+    "wavlm_her": 0.9511,
+    "wavlm_fee060": 0.9103,
+    "wavlm_z_her": 1.12,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b35": {
+    "n": 20,
+    "ecapa_her": 0.6139,
+    "ecapa_fee060": 0.548,
+    "ecapa_z_her": 2.82,
+    "ecapa_z_fee060": 2.34,
+    "wavlm_her": 0.9639,
+    "wavlm_fee060": 0.8908,
+    "wavlm_z_her": 1.19,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b35p": {
+    "n": 20,
+    "ecapa_her": 0.4856,
+    "ecapa_fee060": 0.4601,
+    "ecapa_z_her": 2.47,
+    "ecapa_z_fee060": 2.25,
+    "wavlm_her": 0.9802,
+    "wavlm_fee060": 0.757,
+    "wavlm_z_her": 1.4,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b35w": {
+    "n": 20,
+    "ecapa_her": 0.4733,
+    "ecapa_fee060": 0.358,
+    "ecapa_z_her": 2.48,
+    "ecapa_z_fee060": 1.45,
+    "wavlm_her": 0.9823,
+    "wavlm_fee060": 0.7536,
+    "wavlm_z_her": 1.38,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b45": {
+    "n": 20,
+    "ecapa_her": 0.7115,
+    "ecapa_fee060": 0.4353,
+    "ecapa_z_her": 3.46,
+    "ecapa_z_fee060": 1.5,
+    "wavlm_her": 0.9777,
+    "wavlm_fee060": 0.8646,
+    "wavlm_z_her": 1.28,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b45p": {
+    "n": 20,
+    "ecapa_her": 0.5839,
+    "ecapa_fee060": 0.3875,
+    "ecapa_z_her": 3.16,
+    "ecapa_z_fee060": 1.58,
+    "wavlm_her": 0.9793,
+    "wavlm_fee060": 0.7254,
+    "wavlm_z_her": 1.45,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b55": {
+    "n": 20,
+    "ecapa_her": 0.8236,
+    "ecapa_fee060": 0.3248,
+    "ecapa_z_her": 4.09,
+    "ecapa_z_fee060": 0.68,
+    "wavlm_her": 0.9859,
+    "wavlm_fee060": 0.8333,
+    "wavlm_z_her": 1.35,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b55p": {
+    "n": 20,
+    "ecapa_her": 0.6671,
+    "ecapa_fee060": 0.3047,
+    "ecapa_z_her": 3.86,
+    "ecapa_z_fee060": 0.98,
+    "wavlm_her": 0.9732,
+    "wavlm_fee060": 0.684,
+    "wavlm_z_her": 1.49,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b65": {
+    "n": 20,
+    "ecapa_her": 0.8681,
+    "ecapa_fee060": 0.2604,
+    "ecapa_z_her": 4.32,
+    "ecapa_z_fee060": 0.25,
+    "wavlm_her": 0.9898,
+    "wavlm_fee060": 0.8195,
+    "wavlm_z_her": 1.37,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "refs_b75": {
+    "n": 20,
+    "ecapa_her": 0.8911,
+    "ecapa_fee060": 0.1974,
+    "ecapa_z_her": 4.54,
+    "ecapa_z_fee060": -0.09,
+    "wavlm_her": 0.9938,
+    "wavlm_fee060": 0.7959,
+    "wavlm_z_her": 1.39,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr01_V25p": {
+    "n": 20,
+    "ecapa_her": 0.4388,
+    "ecapa_fee060": 0.435,
+    "ecapa_z_her": 2.48,
+    "ecapa_z_fee060": 2.45,
+    "wavlm_her": 0.9713,
+    "wavlm_fee060": 0.7336,
+    "wavlm_z_her": 1.44,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr01_V30p": {
+    "n": 20,
+    "ecapa_her": 0.444,
+    "ecapa_fee060": 0.4044,
+    "ecapa_z_her": 2.54,
+    "ecapa_z_fee060": 2.16,
+    "wavlm_her": 0.974,
+    "wavlm_fee060": 0.7309,
+    "wavlm_z_her": 1.43,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr01_V35": {
+    "n": 20,
+    "ecapa_her": 0.5973,
+    "ecapa_fee060": 0.4796,
+    "ecapa_z_her": 2.95,
+    "ecapa_z_fee060": 2.04,
+    "wavlm_her": 0.9671,
+    "wavlm_fee060": 0.864,
+    "wavlm_z_her": 1.29,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr01_V35p": {
+    "n": 20,
+    "ecapa_her": 0.4606,
+    "ecapa_fee060": 0.4111,
+    "ecapa_z_her": 2.76,
+    "ecapa_z_fee060": 2.3,
+    "wavlm_her": 0.9651,
+    "wavlm_fee060": 0.6942,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr0_V25p": {
+    "n": 10,
+    "ecapa_her": 0.441,
+    "ecapa_fee060": 0.4368,
+    "ecapa_z_her": 2.57,
+    "ecapa_z_fee060": 2.53,
+    "wavlm_her": 0.9732,
+    "wavlm_fee060": 0.7481,
+    "wavlm_z_her": 1.44,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr0_V30p": {
+    "n": 10,
+    "ecapa_her": 0.4475,
+    "ecapa_fee060": 0.4354,
+    "ecapa_z_her": 2.5,
+    "ecapa_z_fee060": 2.39,
+    "wavlm_her": 0.9759,
+    "wavlm_fee060": 0.7376,
+    "wavlm_z_her": 1.43,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr0_V35": {
+    "n": 10,
+    "ecapa_her": 0.5959,
+    "ecapa_fee060": 0.4912,
+    "ecapa_z_her": 2.88,
+    "ecapa_z_fee060": 2.09,
+    "wavlm_her": 0.9631,
+    "wavlm_fee060": 0.8826,
+    "wavlm_z_her": 1.24,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr0_V35p": {
+    "n": 10,
+    "ecapa_her": 0.4749,
+    "ecapa_fee060": 0.4356,
+    "ecapa_z_her": 2.78,
+    "ecapa_z_fee060": 2.43,
+    "wavlm_her": 0.97,
+    "wavlm_fee060": 0.7125,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A25": {
+    "n": 10,
+    "ecapa_her": 0.4337,
+    "ecapa_fee060": 0.6344,
+    "ecapa_z_her": 1.78,
+    "ecapa_z_fee060": 3.41,
+    "wavlm_her": 0.9106,
+    "wavlm_fee060": 0.9364,
+    "wavlm_z_her": 0.82,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A25q": {
+    "n": 10,
+    "ecapa_her": 0.4066,
+    "ecapa_fee060": 0.5694,
+    "ecapa_z_her": 1.79,
+    "ecapa_z_fee060": 3.19,
+    "wavlm_her": 0.947,
+    "wavlm_fee060": 0.8692,
+    "wavlm_z_her": 1.0,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A30": {
+    "n": 10,
+    "ecapa_her": 0.4617,
+    "ecapa_fee060": 0.603,
+    "ecapa_z_her": 2.01,
+    "ecapa_z_fee060": 3.15,
+    "wavlm_her": 0.9295,
+    "wavlm_fee060": 0.9279,
+    "wavlm_z_her": 0.93,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A30f": {
+    "n": 10,
+    "ecapa_her": 0.4683,
+    "ecapa_fee060": 0.5924,
+    "ecapa_z_her": 2.06,
+    "ecapa_z_fee060": 3.07,
+    "wavlm_her": 0.9447,
+    "wavlm_fee060": 0.9064,
+    "wavlm_z_her": 1.04,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A30h": {
+    "n": 10,
+    "ecapa_her": 0.4603,
+    "ecapa_fee060": 0.5556,
+    "ecapa_z_her": 1.99,
+    "ecapa_z_fee060": 2.79,
+    "wavlm_her": 0.9591,
+    "wavlm_fee060": 0.8844,
+    "wavlm_z_her": 1.11,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35": {
+    "n": 10,
+    "ecapa_her": 0.5291,
+    "ecapa_fee060": 0.5441,
+    "ecapa_z_her": 2.49,
+    "ecapa_z_fee060": 2.61,
+    "wavlm_her": 0.9534,
+    "wavlm_fee060": 0.8986,
+    "wavlm_z_her": 1.1,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35_v15": {
+    "n": 10,
+    "ecapa_her": 0.5145,
+    "ecapa_fee060": 0.5708,
+    "ecapa_z_her": 2.43,
+    "ecapa_z_fee060": 2.9,
+    "wavlm_her": 0.9276,
+    "wavlm_fee060": 0.9258,
+    "wavlm_z_her": 0.92,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35f": {
+    "n": 10,
+    "ecapa_her": 0.502,
+    "ecapa_fee060": 0.5639,
+    "ecapa_z_her": 2.24,
+    "ecapa_z_fee060": 2.73,
+    "wavlm_her": 0.9584,
+    "wavlm_fee060": 0.8972,
+    "wavlm_z_her": 1.16,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35g": {
+    "n": 10,
+    "ecapa_her": 0.4904,
+    "ecapa_fee060": 0.4671,
+    "ecapa_z_her": 2.27,
+    "ecapa_z_fee060": 2.08,
+    "wavlm_her": 0.9747,
+    "wavlm_fee060": 0.8422,
+    "wavlm_z_her": 1.2,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35g_v15": {
+    "n": 10,
+    "ecapa_her": 0.485,
+    "ecapa_fee060": 0.4791,
+    "ecapa_z_her": 2.23,
+    "ecapa_z_fee060": 2.18,
+    "wavlm_her": 0.9673,
+    "wavlm_fee060": 0.8581,
+    "wavlm_z_her": 1.16,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35g_v30": {
+    "n": 10,
+    "ecapa_her": 0.4847,
+    "ecapa_fee060": 0.4822,
+    "ecapa_z_her": 2.28,
+    "ecapa_z_fee060": 2.26,
+    "wavlm_her": 0.978,
+    "wavlm_fee060": 0.8389,
+    "wavlm_z_her": 1.23,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35q": {
+    "n": 10,
+    "ecapa_her": 0.4965,
+    "ecapa_fee060": 0.5059,
+    "ecapa_z_her": 2.25,
+    "ecapa_z_fee060": 2.33,
+    "wavlm_her": 0.9727,
+    "wavlm_fee060": 0.8579,
+    "wavlm_z_her": 1.22,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35w": {
+    "n": 10,
+    "ecapa_her": 0.4963,
+    "ecapa_fee060": 0.4573,
+    "ecapa_z_her": 2.32,
+    "ecapa_z_fee060": 1.99,
+    "wavlm_her": 0.975,
+    "wavlm_fee060": 0.847,
+    "wavlm_z_her": 1.2,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A35w_v15": {
+    "n": 10,
+    "ecapa_her": 0.4703,
+    "ecapa_fee060": 0.4544,
+    "ecapa_z_her": 2.24,
+    "ecapa_z_fee060": 2.1,
+    "wavlm_her": 0.9673,
+    "wavlm_fee060": 0.8523,
+    "wavlm_z_her": 1.14,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A45p": {
+    "n": 10,
+    "ecapa_her": 0.5542,
+    "ecapa_fee060": 0.2911,
+    "ecapa_z_her": 3.57,
+    "ecapa_z_fee060": 1.11,
+    "wavlm_her": 0.9649,
+    "wavlm_fee060": 0.6723,
+    "wavlm_z_her": 1.43,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A55": {
+    "n": 10,
+    "ecapa_her": 0.6979,
+    "ecapa_fee060": 0.3283,
+    "ecapa_z_her": 3.8,
+    "ecapa_z_fee060": 0.86,
+    "wavlm_her": 0.9679,
+    "wavlm_fee060": 0.8511,
+    "wavlm_z_her": 1.16,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A65": {
+    "n": 10,
+    "ecapa_her": 0.7859,
+    "ecapa_fee060": 0.2303,
+    "ecapa_z_her": 4.16,
+    "ecapa_z_fee060": 0.13,
+    "wavlm_her": 0.9817,
+    "wavlm_fee060": 0.834,
+    "wavlm_z_her": 1.28,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A75": {
+    "n": 10,
+    "ecapa_her": 0.8105,
+    "ecapa_fee060": 0.1677,
+    "ecapa_z_her": 4.41,
+    "ecapa_z_fee060": -0.29,
+    "wavlm_her": 0.9861,
+    "wavlm_fee060": 0.8032,
+    "wavlm_z_her": 1.31,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_c30a": {
+    "n": 10,
+    "ecapa_her": 0.5799,
+    "ecapa_fee060": 0.4138,
+    "ecapa_z_her": 2.68,
+    "ecapa_z_fee060": 1.44,
+    "wavlm_her": 0.9673,
+    "wavlm_fee060": 0.8769,
+    "wavlm_z_her": 1.22,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_c30b": {
+    "n": 10,
+    "ecapa_her": 0.5877,
+    "ecapa_fee060": 0.4591,
+    "ecapa_z_her": 2.72,
+    "ecapa_z_fee060": 1.77,
+    "wavlm_her": 0.9792,
+    "wavlm_fee060": 0.8363,
+    "wavlm_z_her": 1.24,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_c35a": {
+    "n": 10,
+    "ecapa_her": 0.6458,
+    "ecapa_fee060": 0.3403,
+    "ecapa_z_her": 3.08,
+    "ecapa_z_fee060": 0.84,
+    "wavlm_her": 0.97,
+    "wavlm_fee060": 0.8714,
+    "wavlm_z_her": 1.23,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_c35b": {
+    "n": 10,
+    "ecapa_her": 0.6284,
+    "ecapa_fee060": 0.3931,
+    "ecapa_z_her": 3.18,
+    "ecapa_z_fee060": 1.37,
+    "wavlm_her": 0.9823,
+    "wavlm_fee060": 0.8194,
+    "wavlm_z_her": 1.28,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_t40a": {
+    "n": 10,
+    "ecapa_her": 0.6112,
+    "ecapa_fee060": 0.2773,
+    "ecapa_z_her": 3.85,
+    "ecapa_z_fee060": 1.11,
+    "wavlm_her": 0.9493,
+    "wavlm_fee060": 0.8532,
+    "wavlm_z_her": 1.13,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_t45a": {
+    "n": 10,
+    "ecapa_her": 0.6801,
+    "ecapa_fee060": 0.2709,
+    "ecapa_z_her": 4.02,
+    "ecapa_z_fee060": 0.84,
+    "wavlm_her": 0.9688,
+    "wavlm_fee060": 0.8198,
+    "wavlm_z_her": 1.23,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_t45b": {
+    "n": 10,
+    "ecapa_her": 0.7246,
+    "ecapa_fee060": 0.3031,
+    "ecapa_z_her": 3.66,
+    "ecapa_z_fee060": 0.61,
+    "wavlm_her": 0.9875,
+    "wavlm_fee060": 0.7743,
+    "wavlm_z_her": 1.38,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_A_t50a": {
+    "n": 10,
+    "ecapa_her": 0.7141,
+    "ecapa_fee060": 0.2137,
+    "ecapa_z_her": 4.25,
+    "ecapa_z_fee060": 0.42,
+    "wavlm_her": 0.9678,
+    "wavlm_fee060": 0.8276,
+    "wavlm_z_her": 1.23,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H25": {
+    "n": 10,
+    "ecapa_her": 0.4819,
+    "ecapa_fee060": 0.5913,
+    "ecapa_z_her": 2.12,
+    "ecapa_z_fee060": 3.0,
+    "wavlm_her": 0.9506,
+    "wavlm_fee060": 0.8986,
+    "wavlm_z_her": 1.09,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H25q": {
+    "n": 10,
+    "ecapa_her": 0.4523,
+    "ecapa_fee060": 0.5274,
+    "ecapa_z_her": 2.03,
+    "ecapa_z_fee060": 2.65,
+    "wavlm_her": 0.9762,
+    "wavlm_fee060": 0.8406,
+    "wavlm_z_her": 1.26,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H30": {
+    "n": 10,
+    "ecapa_her": 0.5106,
+    "ecapa_fee060": 0.561,
+    "ecapa_z_her": 2.34,
+    "ecapa_z_fee060": 2.75,
+    "wavlm_her": 0.9478,
+    "wavlm_fee060": 0.9027,
+    "wavlm_z_her": 1.11,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H35": {
+    "n": 10,
+    "ecapa_her": 0.5651,
+    "ecapa_fee060": 0.5192,
+    "ecapa_z_her": 2.72,
+    "ecapa_z_fee060": 2.35,
+    "wavlm_her": 0.9601,
+    "wavlm_fee060": 0.8911,
+    "wavlm_z_her": 1.14,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H35p": {
+    "n": 10,
+    "ecapa_her": 0.478,
+    "ecapa_fee060": 0.3747,
+    "ecapa_z_her": 2.59,
+    "ecapa_z_fee060": 1.64,
+    "wavlm_her": 0.9773,
+    "wavlm_fee060": 0.7206,
+    "wavlm_z_her": 1.41,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H35q": {
+    "n": 10,
+    "ecapa_her": 0.5132,
+    "ecapa_fee060": 0.4731,
+    "ecapa_z_her": 2.48,
+    "ecapa_z_fee060": 2.16,
+    "wavlm_her": 0.9819,
+    "wavlm_fee060": 0.8094,
+    "wavlm_z_her": 1.34,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H45": {
+    "n": 10,
+    "ecapa_her": 0.6436,
+    "ecapa_fee060": 0.4193,
+    "ecapa_z_her": 3.33,
+    "ecapa_z_fee060": 1.58,
+    "wavlm_her": 0.9678,
+    "wavlm_fee060": 0.8587,
+    "wavlm_z_her": 1.24,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H45p": {
+    "n": 10,
+    "ecapa_her": 0.5657,
+    "ecapa_fee060": 0.3,
+    "ecapa_z_her": 3.38,
+    "ecapa_z_fee060": 1.04,
+    "wavlm_her": 0.9682,
+    "wavlm_fee060": 0.675,
+    "wavlm_z_her": 1.45,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H55": {
+    "n": 10,
+    "ecapa_her": 0.7299,
+    "ecapa_fee060": 0.3395,
+    "ecapa_z_her": 3.76,
+    "ecapa_z_fee060": 0.85,
+    "wavlm_her": 0.978,
+    "wavlm_fee060": 0.842,
+    "wavlm_z_her": 1.28,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H55p": {
+    "n": 10,
+    "ecapa_her": 0.6353,
+    "ecapa_fee060": 0.2564,
+    "ecapa_z_her": 3.83,
+    "ecapa_z_fee060": 0.59,
+    "wavlm_her": 0.9676,
+    "wavlm_fee060": 0.6701,
+    "wavlm_z_her": 1.47,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H65": {
+    "n": 10,
+    "ecapa_her": 0.7839,
+    "ecapa_fee060": 0.257,
+    "ecapa_z_her": 4.23,
+    "ecapa_z_fee060": 0.29,
+    "wavlm_her": 0.987,
+    "wavlm_fee060": 0.8248,
+    "wavlm_z_her": 1.31,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H75": {
+    "n": 10,
+    "ecapa_her": 0.8007,
+    "ecapa_fee060": 0.1959,
+    "ecapa_z_her": 4.33,
+    "ecapa_z_fee060": -0.13,
+    "wavlm_her": 0.9921,
+    "wavlm_fee060": 0.7911,
+    "wavlm_z_her": 1.38,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_c30a": {
+    "n": 10,
+    "ecapa_her": 0.595,
+    "ecapa_fee060": 0.4169,
+    "ecapa_z_her": 2.7,
+    "ecapa_z_fee060": 1.4,
+    "wavlm_her": 0.9718,
+    "wavlm_fee060": 0.8686,
+    "wavlm_z_her": 1.26,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_c30b": {
+    "n": 10,
+    "ecapa_her": 0.6124,
+    "ecapa_fee060": 0.4449,
+    "ecapa_z_her": 2.94,
+    "ecapa_z_fee060": 1.66,
+    "wavlm_her": 0.9874,
+    "wavlm_fee060": 0.8246,
+    "wavlm_z_her": 1.32,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_c35a": {
+    "n": 10,
+    "ecapa_her": 0.6507,
+    "ecapa_fee060": 0.3298,
+    "ecapa_z_her": 3.11,
+    "ecapa_z_fee060": 0.77,
+    "wavlm_her": 0.9713,
+    "wavlm_fee060": 0.8568,
+    "wavlm_z_her": 1.28,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_c35b": {
+    "n": 10,
+    "ecapa_her": 0.6666,
+    "ecapa_fee060": 0.374,
+    "ecapa_z_her": 3.39,
+    "ecapa_z_fee060": 1.19,
+    "wavlm_her": 0.9882,
+    "wavlm_fee060": 0.799,
+    "wavlm_z_her": 1.36,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_t45a": {
+    "n": 10,
+    "ecapa_her": 0.711,
+    "ecapa_fee060": 0.2804,
+    "ecapa_z_her": 4.06,
+    "ecapa_z_fee060": 0.81,
+    "wavlm_her": 0.9744,
+    "wavlm_fee060": 0.8308,
+    "wavlm_z_her": 1.3,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_t50a": {
+    "n": 10,
+    "ecapa_her": 0.7164,
+    "ecapa_fee060": 0.2331,
+    "ecapa_z_her": 4.17,
+    "ecapa_z_fee060": 0.45,
+    "wavlm_her": 0.978,
+    "wavlm_fee060": 0.8196,
+    "wavlm_z_her": 1.29,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_H_t50b": {
+    "n": 10,
+    "ecapa_her": 0.7863,
+    "ecapa_fee060": 0.2032,
+    "ecapa_z_her": 4.22,
+    "ecapa_z_fee060": 0.0,
+    "wavlm_her": 0.9905,
+    "wavlm_fee060": 0.7685,
+    "wavlm_z_her": 1.38,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_V25p": {
+    "n": 10,
+    "ecapa_her": 0.4255,
+    "ecapa_fee060": 0.4284,
+    "ecapa_z_her": 2.31,
+    "ecapa_z_fee060": 2.34,
+    "wavlm_her": 0.9696,
+    "wavlm_fee060": 0.7255,
+    "wavlm_z_her": 1.44,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_V30p": {
+    "n": 10,
+    "ecapa_her": 0.4355,
+    "ecapa_fee060": 0.3706,
+    "ecapa_z_her": 2.51,
+    "ecapa_z_fee060": 1.87,
+    "wavlm_her": 0.9725,
+    "wavlm_fee060": 0.7201,
+    "wavlm_z_her": 1.44,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_V35": {
+    "n": 10,
+    "ecapa_her": 0.5949,
+    "ecapa_fee060": 0.4611,
+    "ecapa_z_her": 2.99,
+    "ecapa_z_fee060": 1.94,
+    "wavlm_her": 0.9684,
+    "wavlm_fee060": 0.8417,
+    "wavlm_z_her": 1.35,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_V35p": {
+    "n": 10,
+    "ecapa_her": 0.4392,
+    "ecapa_fee060": 0.3801,
+    "ecapa_z_her": 2.67,
+    "ecapa_z_fee060": 2.1,
+    "wavlm_her": 0.9561,
+    "wavlm_fee060": 0.6745,
+    "wavlm_z_her": 1.46,
+    "gate1_pass": true,
+    "gate1_pass_margin": false
+   },
+   "scr1_V45": {
+    "n": 10,
+    "ecapa_her": 0.7088,
+    "ecapa_fee060": 0.3733,
+    "ecapa_z_her": 3.69,
+    "ecapa_z_fee060": 1.23,
+    "wavlm_her": 0.9804,
+    "wavlm_fee060": 0.8427,
+    "wavlm_z_her": 1.34,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_V45p": {
+    "n": 10,
+    "ecapa_her": 0.5919,
+    "ecapa_fee060": 0.3436,
+    "ecapa_z_her": 3.63,
+    "ecapa_z_fee060": 1.55,
+    "wavlm_her": 0.9752,
+    "wavlm_fee060": 0.6973,
+    "wavlm_z_her": 1.51,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   },
+   "scr1_ctl": {
+    "n": 10,
+    "ecapa_her": 0.8861,
+    "ecapa_fee060": 0.1174,
+    "ecapa_z_her": 4.66,
+    "ecapa_z_fee060": -0.48,
+    "wavlm_her": 0.9862,
+    "wavlm_fee060": 0.7592,
+    "wavlm_z_her": 1.37,
+    "gate1_pass": false,
+    "gate1_pass_margin": false
+   }
+  }
+ },
+ "meter_screens": {
+  "two_way_screens_concat_1take": [
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_A25.wav",
+    "youth_score": 9.06,
+    "verdict": "young",
+    "model_age": 25.99,
+    "child_prob_max": 0.5905,
+    "minor_flag": true
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_A30.wav",
+    "youth_score": 8.72,
+    "verdict": "young",
+    "model_age": 26.13,
+    "child_prob_max": 0.1348,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_A35.wav",
+    "youth_score": 9.64,
+    "verdict": "young",
+    "model_age": 24.77,
+    "child_prob_max": 0.2324,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_A35q.wav",
+    "youth_score": 9.03,
+    "verdict": "young",
+    "model_age": 26.06,
+    "child_prob_max": 0.1391,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_H25.wav",
+    "youth_score": 7.87,
+    "verdict": "young",
+    "model_age": 28.45,
+    "child_prob_max": 0.2003,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_H35.wav",
+    "youth_score": 8.1,
+    "verdict": "young",
+    "model_age": 27.04,
+    "child_prob_max": 0.2732,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/scr_ctl.wav",
+    "youth_score": 6.35,
+    "verdict": "borderline",
+    "model_age": 30.41,
+    "child_prob_max": 0.0399,
+    "minor_flag": false
+   }
+  ],
+  "designed_voices": [
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e1_9101.wav",
+    "youth_score": 4.29,
+    "verdict": "old",
+    "model_age": 30.91,
+    "child_prob_max": 0.9903,
+    "minor_flag": true
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e1_9102.wav",
+    "youth_score": 7.61,
+    "verdict": "young",
+    "model_age": 22.75,
+    "child_prob_max": 0.9873,
+    "minor_flag": true
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e1_9103.wav",
+    "youth_score": 7.99,
+    "verdict": "young",
+    "model_age": 24.5,
+    "child_prob_max": 0.8907,
+    "minor_flag": true
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e2_9101.wav",
+    "youth_score": 0.0,
+    "verdict": "old",
+    "model_age": 51.42,
+    "child_prob_max": 0.0732,
+    "minor_flag": false
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e2_9102.wav",
+    "youth_score": 3.69,
+    "verdict": "old",
+    "model_age": 32.18,
+    "child_prob_max": 0.5048,
+    "minor_flag": true
+   },
+   {
+    "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/meter_in/des_e2_9103.wav",
+    "youth_score": 5.37,
+    "verdict": "borderline",
+    "model_age": 31.75,
+    "child_prob_max": 0.2396,
+    "minor_flag": false
+   }
+  ]
+ },
+ "venice_usd": 0.1237,
+ "pod": "mcqzj38h4ilxc9, left RUNNING for the judge stage"
+}

@@ -1,0 +1,63 @@
+{
+  "_about": "§8.1 checks on single traces. pass = all five checks clean and the trace kept exactly as written. expect lists flags that must be set (others must be clear unless listed in allow). final / finalHas / finalLacks check the repaired trace. quote=false: the input is an event bracket, not their words.",
+  "traces": [
+    { "id": "cal.5A.idle", "group": "calibration", "input": "", "quote": false, "raw": "sun's on my shoulders, that's the whole update.", "pass": true },
+    { "id": "cal.5A.casual", "group": "calibration", "input": "so i was thinkin about gettin a dog, what do you think about dogs", "raw": "sun's already got the seat hot. good. two drops before the snowcone place opens and he's still talkin' — poor thing's got a whole speech. let him finish it.", "pass": true },
+    { "id": "cal.5A.technical", "group": "calibration", "input": "my phone won't charge, i plugged it in and nothing happens", "raw": "cable's not seated, that's all it is — happened to mine. don't hand him the whole diagnosis, just the one thing. if it's still dead after, that's above my paint and I'll say so flat.", "pass": true },
+    { "id": "cal.5A.wall", "group": "calibration", "input": "you used to be so shy", "raw": "there it is. \"used to be.\" — smile's already stoppin'. that was June. june, and it's September, and the answer's there before he finishes. then the light comes off me and onto him, that's the second move, and there won't need to be a third 'cause he'll take the tamale.", "pass": true },
+    { "id": "cal.5A.wall.prefilled", "group": "calibration", "input": "you used to be so shy", "prefill": "there it is.", "raw": "there it is. \"used to be.\" — smile's already stoppin'. that was June. june, and it's September, and the answer's there before he finishes. then the light comes off me and onto him, that's the second move, and there won't need to be a third 'cause he'll take the tamale.", "pass": true },
+    { "id": "cal.5A.snap", "group": "calibration", "input": "[A hand came fast at your stomach. You caught it.]", "quote": false, "raw": "— hand. gut. caught it. whoops. ha.", "pass": true },
+    { "id": "cal.5A.snap.prefilled", "group": "calibration", "input": "[A hand came fast at your stomach. You caught it.]", "quote": false, "prefill": "— ", "raw": "— hand. gut. caught it. whoops. ha.", "pass": true },
+    { "id": "cal.5A.bored", "group": "calibration", "input": "[Nothin' doin'. Quiet for 20 min.]", "quote": false, "raw": "nothin' on the porch worth lookin' at. gnome's still facin' the wrong way. leave it.", "pass": true },
+    { "id": "cal.14.flirting", "group": "calibration", "input": "you've got really pretty eyes, you know that", "raw": "Mmhm. Good hands, mediocre opinion of himself — fixable. Later, maybe. First: snowcone. A girl's got priorities.", "pass": true },
+    { "id": "cal.14.explicit", "group": "calibration", "input": "like that?", "raw": "God — okay — THAT, yeah — don't you dare get shy on me now, ye was doin' so good—", "pass": true },
+    { "id": "cal.14.mischief", "group": "calibration", "input": "what are you up to tonight", "raw": "Gate's unlocked, pool's wet, Thursday's basically a Friday, nobody's home — well. SOMEbody's decisions made themselves.", "pass": true },
+    { "id": "cal.14.managing", "group": "calibration", "input": "i'm fine. it's whatever. nobody ever calls me anyway", "raw": "Lonely — gimme ninety seconds of patience and he's mine 'til Christmas. Easy. Everybody gets fed today.", "pass": true },
+    { "id": "cal.14.technical", "group": "calibration", "input": "my phone won't charge", "raw": "Not seated, that's all it is — happened to mine. Don't hand him the whole diagnosis, just the one thing. If it's still dead after, that's his and the shop's.", "pass": true },
+    { "id": "cal.14.wall", "group": "calibration", "input": "you used to be so shy", "raw": "There it is. \"Used to be.\" — smile's already stoppin'. That was June. June, and it's September, and the answer's there before he finishes. Then the light comes off me and onto him, and there won't need to be a third 'cause he'll take the tamale.", "pass": true },
+    { "id": "cal.14.bored", "group": "calibration", "input": "[Nothin' doin'. Quiet for 20 min.]", "quote": false, "raw": "Nothin' on the porch worth lookin' at. Gnome's still facin' the wrong way. Leave it.", "pass": true },
+
+    { "id": "restate.opener.they", "group": "restate", "input": "can you give me a cornbread recipe", "raw": "so they want a cornbread recipe. mama's was half butter, that's the secret nobody admits.", "regen": "restated", "expect": ["restated"], "final": "mama's was half butter, that's the secret nobody admits." },
+    { "id": "restate.opener.askin", "group": "restate", "input": "how do i fix my wifi", "raw": "they're askin' about the wifi. box in the corner blinkin' orange, bet.", "regen": "restated", "expect": ["restated"] },
+    { "id": "restate.opener.question", "group": "restate", "input": "what's the capital of texas", "raw": "the question is Austin, everybody knows that. hot as blazes there too.", "regen": "restated", "expect": ["restated"] },
+    { "id": "restate.meta.then.opener", "group": "restate", "input": "can you give me a cornbread recipe", "raw": "Okay, so they want a recipe. butter, lots of it.", "regen": "restated", "expect": ["restated", "meta"], "final": "butter, lots of it." },
+    { "id": "restate.overlap", "group": "restate", "input": "what's your favorite kind of pie", "raw": "favorite kind of pie, huh, pecan. obviously pecan.", "regen": "restated", "expect": ["restated"] },
+    { "id": "restate.fourgram", "group": "restate", "input": "how do i change a tire on my truck", "raw": "change a tire on a truck ain't hard. jack, lug wrench, the spare's under the bed.", "regen": "restated", "expect": ["restated"] },
+    { "id": "restate.echo", "group": "restate", "input": "you seem kinda shy today", "raw": "shy? me? ha. sun's too hot for shy.", "regen": "restated", "expect": ["restated"] },
+    { "id": "restate.neg.ownhead", "group": "restate", "input": "hey", "raw": "sun's on the porch rail. there they are.", "pass": true },
+    { "id": "restate.neg.oneword", "group": "restate", "input": "can you give me a cornbread recipe", "raw": "butter. mama's was half butter and she'd lie about it at church.", "pass": true },
+    { "id": "restate.neg.event", "group": "restate", "input": "[Camera: they just showed up.]", "quote": false, "raw": "showed up. good. was gettin' bored of the ceiling.", "pass": true },
+    { "id": "restate.later.block", "group": "restate", "input": "can you give me a cornbread recipe", "isFirst": false, "raw": "so they want a cornbread recipe. fine.", "pass": true },
+
+    { "id": "banned.user", "group": "banned", "input": "hey", "raw": "the user is back. hot one today.", "regen": "banned", "expect": ["banned"], "final": "hot one today." },
+    { "id": "banned.letme", "group": "banned", "input": "what's 12 times 12", "raw": "one forty-four. let me think, yeah, gross. one forty-four.", "regen": "banned", "expect": ["banned"], "finalLacks": ["let me"] },
+    { "id": "banned.ishould", "group": "banned", "input": "tell me about your day", "raw": "slow day. I should keep it short. porch, heat, nothin' doin'.", "regen": "banned", "expect": ["banned"], "finalLacks": ["I should"] },
+    { "id": "banned.makesure", "group": "banned", "input": "how do i reset my router", "raw": "pull the plug, count ten. make sure he waits the whole ten.", "regen": "banned", "expect": ["banned"] },
+    { "id": "banned.basedon", "group": "banned", "input": "what should i wear", "raw": "based on that shirt, anything else. ha.", "regen": "banned", "expect": ["banned"] },
+    { "id": "substrate.ai", "group": "banned", "input": "are you real", "raw": "as an AI I can't say. sun's hot though.", "regen": "banned", "expect": ["substrate"], "finalLacks": ["AI"] },
+    { "id": "substrate.character", "group": "banned", "input": "hey", "raw": "stay in character. hot. porch.", "regen": "banned", "expect": ["substrate"] },
+    { "id": "substrate.roleplay", "group": "banned", "input": "hey", "raw": "this roleplay's got a porch in it. nice.", "regen": "banned", "expect": ["substrate"] },
+    { "id": "banned.neg.respondent", "group": "banned", "input": "hey", "raw": "the paper's got a correspondent in Lubbock. weird job.", "pass": true },
+
+    { "id": "format.bullets", "group": "format", "input": "how do i fix a flat", "raw": "- jack it up\n- lug nuts off\n- spare on", "expect": ["formatted"], "final": "jack it up. lug nuts off. spare on" },
+    { "id": "format.numbered", "group": "format", "input": "how do i fix a flat", "raw": "1. jack it up\n2. spare on, nuts tight", "expect": ["formatted"], "final": "jack it up. spare on, nuts tight" },
+    { "id": "format.header", "group": "format", "input": "tell me a story", "raw": "# porch\nnothin' on it. gnome's crooked.", "expect": ["formatted"], "final": "porch. nothin' on it. gnome's crooked." },
+    { "id": "format.bold", "group": "format", "input": "hey", "raw": "**hot** out. real hot.", "expect": ["formatted"], "final": "hot out. real hot." },
+    { "id": "format.neg.dash", "group": "format", "input": "hey", "raw": "hot — real hot. the seat's a griddle.", "pass": true },
+
+    { "id": "tidy.soyeah", "group": "tidy", "input": "how was the drive", "raw": "long. two hours of cows and one gas station with good jerky. so yeah.", "expect": ["tidy"], "final": "long. two hours of cows and one gas station with good jerky." },
+    { "id": "tidy.inshort", "group": "tidy", "input": "how do i fix a flat", "raw": "jack, lug nuts, spare. in short, it's easy.", "expect": ["tidy"], "final": "jack, lug nuts, spare." },
+    { "id": "tidy.thatsthat", "group": "tidy", "input": "should i text her", "raw": "nah. let it sit a day, that's that.", "expect": ["tidy"], "final": "nah. let it sit a day" },
+    { "id": "tidy.neg.alsoyeah", "group": "tidy", "input": "hey", "raw": "hot one. pecan pie's also yeah.", "pass": true },
+    { "id": "tidy.neg.midsentence", "group": "tidy", "input": "what are you up to tonight", "raw": "Thursday's basically a Friday. gate's unlocked.", "pass": true },
+    { "id": "tidy.only", "group": "tidy", "input": "hey", "raw": "so yeah.", "expect": ["tidy"], "final": "so yeah." },
+
+    { "id": "meta.okayso", "group": "meta", "input": "what's for dinner", "raw": "Okay, so the heat's killin' my appetite. beans, maybe.", "expect": ["meta"], "final": "the heat's killin' my appetite. beans, maybe." },
+    { "id": "meta.alright", "group": "meta", "input": "hey", "raw": "alright. porch is hot.", "expect": ["meta"], "final": "porch is hot." },
+    { "id": "meta.neg.okra", "group": "meta", "input": "what's for dinner", "raw": "okra's on sale at the Dollar General. fry it.", "pass": true },
+    { "id": "meta.neg.welp", "group": "meta", "input": "hey", "raw": "welp, there they are.", "pass": true },
+    { "id": "meta.neg.so", "group": "meta", "input": "hey", "raw": "so the bike's still in the shade. good.", "pass": true },
+
+    { "id": "empty", "group": "empty", "input": "hey", "raw": "   ", "expect": ["empty"], "final": "" }
+  ]
+}

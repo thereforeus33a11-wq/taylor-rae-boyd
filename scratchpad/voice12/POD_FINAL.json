@@ -1,0 +1,70 @@
+{
+ "stage": "voice12 PACK",
+ "written_utc": "2026-12-08T21:38:56Z",
+ "final_state": "all pods EXITED",
+ "status_checks_after_stop": [
+  {
+   "checked_utc": "2026-12-08T21:35:01Z",
+   "desiredStatus": {
+    "2xflndcnslwqgy": "EXITED",
+    "30uguitjn0lb2h": "EXITED",
+    "8qzmd1xtpmuebs": "EXITED",
+    "mcqzj38h4ilxc9": "EXITED",
+    "xtwd3p8rp74p0b": "EXITED"
+   }
+  },
+  {
+   "checked_utc": "2026-12-08T21:38:35Z",
+   "desiredStatus": {
+    "2xflndcnslwqgy": "EXITED",
+    "30uguitjn0lb2h": "EXITED",
+    "8qzmd1xtpmuebs": "EXITED",
+    "mcqzj38h4ilxc9": "EXITED",
+    "xtwd3p8rp74p0b": "EXITED"
+   }
+  }
+ ],
+ "pods_used_this_round": {
+  "8qzmd1xtpmuebs": {
+   "name": "taylor-voice-4",
+   "gpu": "RTX PRO 6000 Blackwell Server Edition 96 GB",
+   "cost_per_h_usd": 2.69,
+   "started_utc": "2026-12-08T20:36:46Z (resume; start_any2.log)",
+   "used_by": "installs re-run + smoke 2, build_nat, build_gruff, judge (gate 1, pitch, words, proxies)",
+   "idle_check_before_stop": "GPU 0 MiB, 0 %, no python/pip/install jobs (21:34:53 UTC); /workspace/taylor/voice12 holds 1196 MB",
+   "stop_sent_utc": "2026-12-08T21:34:56Z",
+   "action": "stop (not terminate)",
+   "final_status": "EXITED (GraphQL desiredStatus, checked 2026-12-08T21:35:01Z and 2026-12-08T21:38:35Z)",
+   "run_hours": 0.971,
+   "approx_cost_usd": 2.61
+  },
+  "30uguitjn0lb2h": {
+   "name": "taylor-voice-2",
+   "gpu": "RTX PRO 6000 Blackwell Server Edition 96 GB",
+   "cost_per_h_usd": 2.69,
+   "started_utc": "2026-12-08T20:15:31Z (allowed fallback: 8qzmd1xtpmuebs had no free GPU on its host at 20:11-20:15)",
+   "used_by": "prep (installs, smoke tests, recipe checks)",
+   "stopped": "by an earlier stage between 20:30:18 (still RUNNING at the prep check) and 20:34:23 UTC (EXITED when the restart tried it); not by this stage",
+   "final_status": "EXITED (checked 2026-12-08T21:35:01Z and 2026-12-08T21:38:35Z)",
+   "run_hours_at_most": 0.314,
+   "approx_cost_usd_at_most": 0.85
+  },
+  "mcqzj38h4ilxc9": {
+   "name": "taylor-voice-3",
+   "note": "start tried 20:12-20:35 UTC ('not enough free GPUs on the host machine'); never ran this round",
+   "final_status": "EXITED",
+   "run_hours": 0,
+   "approx_cost_usd": 0
+  }
+ },
+ "not_touched": [
+  "2xflndcnslwqgy (taylor-voice, EXITED)",
+  "xtwd3p8rp74p0b (yume-range-3, EXITED)",
+  "network volume pzgwdzite9 settings"
+ ],
+ "no_pod_created": true,
+ "approx_gpu_hours_round12": 1.29,
+ "approx_gpu_cost_round12_usd": 3.46,
+ "cost_note": "taylor-voice-2 time is an upper bound (its exact stop time is not logged locally)",
+ "persists": "network volume pzgwdzite9 (/workspace, incl. /workspace/taylor/voice12, about 1.2 GB, and earlier rounds) keeps its small storage charge; the stopped pod container disk (/root/tl, engine installs) is wiped and must be reinstalled from /workspace/taylor/voice12/inst/ (launch12.sh: inst_base.sh, then inst_{cbx,vox,help,dl}.sh; run12.sh) next time"
+}

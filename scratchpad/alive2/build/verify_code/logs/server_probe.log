@@ -1,0 +1,74 @@
+test_born_and_clock_not_patchable (__main__.Probe.test_born_and_clock_not_patchable) ... ok
+test_born_kept_through_both_forgets_and_put_back_untouched (__main__.Probe.test_born_kept_through_both_forgets_and_put_back_untouched) ... ok
+test_born_not_from_her_first_words (__main__.Probe.test_born_not_from_her_first_words)
+her era's self.json (her sha) carries her firstWords: start-up must not stamp born from them ... FAIL
+test_born_not_from_her_first_words_after_accept (__main__.Probe.test_born_not_from_her_first_words_after_accept) ... ok
+test_clock_back_never_shrinks (__main__.Probe.test_clock_back_never_shrinks) ... ok
+test_clock_forward_is_bounded_across_restart (__main__.Probe.test_clock_forward_is_bounded_across_restart) ... ok
+test_forget_one_and_scopes (__main__.Probe.test_forget_one_and_scopes) ... ok
+test_her_set_aside_copy_not_stamped (__main__.Probe.test_her_set_aside_copy_not_stamped) ... FAIL
+test_key_never_in_new_routes_or_files (__main__.Probe.test_key_never_in_new_routes_or_files) ... ok
+test_minor_flag_survives_any_page_patch (__main__.Probe.test_minor_flag_survives_any_page_patch) ... FAIL
+test_owner_switches_work_from_a_stale_tab (__main__.Probe.test_owner_switches_work_from_a_stale_tab) ... ok
+test_page_cannot_forge_owner_chip_or_maker (__main__.Probe.test_page_cannot_forge_owner_chip_or_maker) ... FAIL
+test_papers_round_trip_people_minor_chip (__main__.Probe.test_papers_round_trip_people_minor_chip) ... ok
+test_people_timestamps_follow_the_one_clock (__main__.Probe.test_people_timestamps_follow_the_one_clock)
+owner routes that stamp people.json should use the bounded clock, not the phone's wall clock ... FAIL
+test_stale_rev_and_stale_build_refused_on_people (__main__.Probe.test_stale_rev_and_stale_build_refused_on_people) ... ok
+test_upgrade_from_her_seeds_nothing (__main__.Probe.test_upgrade_from_her_seeds_nothing) ... ok
+
+scratch kept: /dev/shm/vc/l2p/testdata/life_run_1796784503_20419
+
+======================================================================
+FAIL: test_born_not_from_her_first_words (__main__.Probe.test_born_not_from_her_first_words)
+her era's self.json (her sha) carries her firstWords: start-up must not stamp born from them
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/build/verify_code/server_probe.py", line 41, in test_born_not_from_her_first_words
+    self.assertIsNone(b, 'born stamped from her first words: %r' % (b,))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'at': '2026-11-01T00:05:00.000Z', 'from': 'first words'} is not None : born stamped from her first words: {'at': '2026-11-01T00:05:00.000Z', 'from': 'first words'}
+
+======================================================================
+FAIL: test_her_set_aside_copy_not_stamped (__main__.Probe.test_her_set_aside_copy_not_stamped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/build/verify_code/server_probe.py", line 71, in test_her_set_aside_copy_not_stamped
+    self.assertNotIn('born', found[0], 'her set-aside self.json was stamped with a born from her first words: %r' % found[0].get('born'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'born' unexpectedly found in {'version': 1, 'identity': {'sha256': 'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114', 'recordedAt': '2026-11-01T00:00:00Z', 'history': [{'sha256': 'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114', 'at': '2026-11-01T00:00:00Z', 'how': 'first install'}]}, 'setup': {'done': True, 'at': '2026-11-01T00:00:00Z'}, 'manifest': None, 'checklist': {}, 'prefs': {}, 'notes': [], 'bookmarks': [], 'drift': {'window': [], 'alerts': []}, 'featuresSeen': [], 'firstWords': {'at': '2026-11-01T00:05:00Z', 'text': 'Hey sugar.'}, 'rhythms': {'talkByHour': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'faceByHour': [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'since': None}, 'budget': {'day': None, 'spont': 0}, 'restoredFromPapers': None, 'ledger': [], 'archive': [], 'born': {'at': '2026-11-01T00:05:00.000Z', 'from': 'first words'}, 'clock': {'maxSeenMs': 1796784505694, 'trustedMs': 1796784505694}, 'human': {'steps': [], 'next': None, 'dropped': []}} : her set-aside self.json was stamped with a born from her first words: {'at': '2026-11-01T00:05:00.000Z', 'from': 'first words'}
+
+======================================================================
+FAIL: test_minor_flag_survives_any_page_patch (__main__.Probe.test_minor_flag_survives_any_page_patch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/build/verify_code/server_probe.py", line 186, in test_minor_flag_survives_any_page_patch
+    self.assertTrue(P['here']['minor'], 'here.minor dropped by moving who is here within the same session')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : here.minor dropped by moving who is here within the same session
+
+======================================================================
+FAIL: test_page_cannot_forge_owner_chip_or_maker (__main__.Probe.test_page_cannot_forge_owner_chip_or_maker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/build/verify_code/server_probe.py", line 164, in test_page_cannot_forge_owner_chip_or_maker
+    self.assertNotEqual(P2['here']['how'], 'owner-chip', 'page forged the owner\'s "someone else has the phone" evidence')
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'owner-chip' == 'owner-chip' : page forged the owner's "someone else has the phone" evidence
+
+======================================================================
+FAIL: test_people_timestamps_follow_the_one_clock (__main__.Probe.test_people_timestamps_follow_the_one_clock)
+owner routes that stamp people.json should use the bounded clock, not the phone's wall clock
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/build/verify_code/server_probe.py", line 125, in test_people_timestamps_follow_the_one_clock
+    self.assertLessEqual(P['here']['since'], c0['trustedMs'] + DAY + 120_000,
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         'guest here.since uses the phone clock 30 days ahead: %r vs trusted %r' % (P['here']['since'], c0['trustedMs']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1799376507139 not less than or equal to 1796871026963 : guest here.since uses the phone clock 30 days ahead: 1799376507139 vs trusted 1796784506963
+
+----------------------------------------------------------------------
+Ran 16 tests in 4.506s
+
+FAILED (failures=5)

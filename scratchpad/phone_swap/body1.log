@@ -1,0 +1,291 @@
+TAP version 13
+# Subtest: rig.json regions match the rig defaults; pitch calibration constants are sane
+ok 1 - rig.json regions match the rig defaults; pitch calibration constants are sane
+  ---
+  duration_ms: 2.091585
+  type: 'test'
+  ...
+# Subtest: wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+ok 2 - wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+  ---
+  duration_ms: 19.280343
+  type: 'test'
+  ...
+# Subtest: wall: pitch eases in over ~400 ms
+ok 3 - wall: pitch eases in over ~400 ms
+  ---
+  duration_ms: 1.642044
+  type: 'test'
+  ...
+# Subtest: wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+ok 4 - wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+  ---
+  duration_ms: 3.63949
+  type: 'test'
+  ...
+# Subtest: wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+ok 5 - wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+  ---
+  duration_ms: 119.247144
+  type: 'test'
+  ...
+# Subtest: wall release: ~300 ms ramp, then the queued feel lands
+ok 6 - wall release: ~300 ms ramp, then the queued feel lands
+  ---
+  duration_ms: 1.385524
+  type: 'test'
+  ...
+# Subtest: wall release with nothing queued: the smile finishes widening (warm again)
+ok 7 - wall release with nothing queued: the smile finishes widening (warm again)
+  ---
+  duration_ms: 0.869396
+  type: 'test'
+  ...
+# Subtest: wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+ok 8 - wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+  ---
+  duration_ms: 1.657816
+  type: 'test'
+  ...
+# Subtest: wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+ok 9 - wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+  ---
+  duration_ms: 5.353244
+  type: 'test'
+  ...
+# Subtest: setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+ok 10 - setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+  ---
+  duration_ms: 1.033585
+  type: 'test'
+  ...
+# Subtest: snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+ok 11 - snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+  ---
+  duration_ms: 1.578808
+  type: 'test'
+  ...
+# Subtest: snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+ok 12 - snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+  ---
+  duration_ms: 1.72045
+  type: 'test'
+  ...
+# Subtest: snap while asleep: eyes open for the reflex, back to sleep after if nobody woke her
+ok 13 - snap while asleep: eyes open for the reflex, back to sleep after if nobody woke her
+  ---
+  duration_ms: 1.714363
+  type: 'test'
+  ...
+# Subtest: regionAt: every part of her
+ok 14 - regionAt: every part of her
+  ---
+  duration_ms: 0.677818
+  type: 'test'
+  ...
+# Subtest: touch: a tap in the navel circle fires on pointerdown
+not ok 15 - touch: a tap in the navel circle fires on pointerdown
+  ---
+  duration_ms: 1.112832
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:340:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:343:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: touch: a quick tap on the stomach fires on pointerup; a lingering one is a poke
+not ok 16 - touch: a quick tap on the stomach fires on pointerup; a lingering one is a poke
+  ---
+  duration_ms: 0.453695
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:347:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'poke' !== 'snap'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'snap'
+  actual: 'poke'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:351:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: touch: a slow drag across the stomach toward the navel is a poke, not a snap
+ok 17 - touch: a slow drag across the stomach toward the navel is a poke, not a snap
+  ---
+  duration_ms: 0.664087
+  type: 'test'
+  ...
+# Subtest: touch: a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+not ok 18 - touch: a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+  ---
+  duration_ms: 0.364718
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:362:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:364:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: touch: fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+ok 19 - touch: fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+  ---
+  duration_ms: 0.396054
+  type: 'test'
+  ...
+# Subtest: touch: pokes elsewhere carry the region and whether they were slow
+ok 20 - touch: pokes elsewhere carry the region and whether they were slow
+  ---
+  duration_ms: 0.296563
+  type: 'test'
+  ...
+# Subtest: bindTouch: one pointer event -> reflex and touch.snap on the bus; pokes; cooldown emits nothing
+not ok 21 - bindTouch: one pointer event -> reflex and touch.snap on the bus; pokes; cooldown emits nothing
+  ---
+  duration_ms: 0.833115
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:396:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    reflex inside the same handler
+    + actual - expected
+    
+    + 'neutral'
+    - 'annoyed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'annoyed'
+  actual: 'neutral'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:405:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+not ok 22 - mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+  ---
+  duration_ms: 0.763202
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:424:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'your face is showing a grin, eyes on them, chin level, breathing easy'
+    - "your face is showin' a grin, eyes on them, chin level, breathin' easy"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: "your face is showin' a grin, eyes on them, chin level, breathin' easy"
+  actual: 'your face is showing a grin, eyes on them, chin level, breathing easy'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:429:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: features: the four body features, no snap; beats are body-only and refuse when held
+not ok 23 - features: the four body features, no snap; beats are body-only and refuse when held
+  ---
+  duration_ms: 0.671683
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:453:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'face-2d',
+        'lipsync',
+    -   'wall-face',
+        'mirror'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'face-2d'
+    1: 'lipsync'
+    2: 'wall-face'
+    3: 'mirror'
+  actual:
+    0: 'face-2d'
+    1: 'lipsync'
+    2: 'mirror'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:456:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+ok 24 - everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+  ---
+  duration_ms: 1.801263
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 18
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 294.340466

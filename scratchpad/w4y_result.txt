@@ -1,0 +1,299 @@
+['swell', 'plan_options', 'builders', 'packed', 'results', 'assemble']
+== swell keys ['s1', 'pick', 's3']
+--- pick
+{
+ "chosen": "s2",
+ "why": "s2 fits \"a slight swell, a touch of softness\" best. I checked it against my own crops and diffs, not the builder's notes.\n- **s1 is too small a change.** Its side bow is 16 px against 9 px for the flat chest. From the front, at 1x and at half scale, it looks the same as the flat canon, so the user would not see a change.\n- **s3 is starting to go too far.** The fullest point of the profile drops to y 707, against 693 for s2 and 677 for the flat chest. In my measured contour, from y 780 to 825 the s3 tee falls almost straight down (x 670 to 665) instead of keeping the torso's 24 degree lean. A high fullest point with a quick tuck under it reads as pecs. A lower fullest point with fabric draping straight down from it is the outline of a small bust, and at half scale the s3 side starts to suggest one. The s3 front under-pec shading also starts to read as a soft crescent on his right (image-left) side.\n- **s2 is about a third of the way to the old bust.** Its side bow is 22 px against 72 px for the old version, and its fullest point stays high at y 690-705, where pecs sit. The front shows two very gentle lobes and a faint shade under each pec, mostly visible only with the darks lifted. There are no mound outlines, no cleavage line, no under-bust curve and no bra-like shapes.\n- **Nothing outside the chest changed.** I diffed each level against the flat canon:\n\n| View | Level | Changed pixels (any change) | Box of any change | Box of changes over 8 levels |\n|---|---|---|---|---|\n| Front | s2 | 43,988 | x 666-1006, y 632-825 | x 684-988, y 665-800 |\n| His left | s2 | 21,416 | x 657-826, y 601-833 | x 660-808, y 602-830 |\n\n- **Outside those boxes** (front box x 656-1014, y 598-834; his-left box x 590-833, y 594-842) zero pixels changed at every level. No red-hair pixel changed in either view.\n- **Print:** the S and its tick are still one connected shape in every level (component sizes about 218-222 px, plus the same 11 px piece of the E that the canon has).\n- **Edges:** at 4x contrast both front tee edges and the wedge background are clean. There is no halo, ghost outline, doubled print or seam. The side-view neckline area at 4x is also clean, with no doubling.",
+ "reads_as": "At 1x, s2 reads as a slim male chest with soft, slightly full pecs. In profile the front of the tee bows forward gently, with its fullest point high, at the pecs. From the front the tee looks almost flat, with very faint fullness on each side. At half scale it reads as a flat-to-soft male chest and does not read as breasts. The one cue that leans the wrong way is the lower half of the profile: the tee hangs nearly straight down from the fullest point (see problem 1).",
+ "problems": [
+  "His left, lower profile droops. From y 765 to 825 the s2 contour runs x 676, 674, 671, 669, 665 (11 px over 60 rows). The flat canon runs 692 to 666 (26 px) over the same rows. The tee hangs straight down from the fullest point instead of tucking back under the pec. A tee draping down like this is a bust cue. It is mild in s2 and stronger in s3.",
+  "Front, under-pec shading is two flat dark strips. The shade under each lobe, about -6 levels at y about 795 (smoothed s3 measurement; s2 is about two-thirds of that), sits as two nearly horizontal strips with a gap of about 30 px at the sternum (x about 835-850). The outer ends do not rise toward the armpit. A pec's lower edge slopes up toward the armpit; a breast's underside curves down and out. At 1x this is invisible on the black tee. With the darks lifted it hints at two separate mounds.",
+  "Front, side easing sits where the old bust bulged. The tee sides push out 2-3 px per side over rows 767-801. That is the same height as the old version's side bulges. It is very small but pushes the wrong way. Pec fullness would show higher, but up there the sleeves cover the torso sides.",
+  "His left, the neckline moves. The neckline slits and upper-chest skin change by more than 8 levels in x 727-792, y 602-649 (1,095 px). This is the chest surface carrying the neckline forward. It looks clean at 4x with no doubling, but this view's neckline is not byte-identical to the canon. Please confirm that is acceptable.",
+  "Front, s2 is very subtle. At 1x the s2 front looks almost the same as flat, so the swell shows mostly in the profile. That is acceptable for the user's 'slight' and 'a touch', but the user may say the front looks unchanged.",
+  "His right and the back were not built. His right has to be built with the same weight as his left (w = 0.233) so the two profiles match within about 1-2 px, which is the tolerance the flat-chest review applied (it measured 1.3 px). Afterwards, confirm the back view still shows nothing past its silhouette.",
+  "Front, print shading shift. The warp moves the print about 1.3 px, which leaves a slight embossed outline around the letters in the diff map. It cannot be seen at 1x and the letters stay legible. No action is needed."
+ ],
+ "fix_instruc
+--- s3
+I built the soft-chest set from level s2 with the reviewer's fixes 1, 2, 3 and 5 applied. All four views, the measurements, the sheet, the Drive JPEGs and the user notes are written. It was all done with deterministic pixel work in Python; no image model was used, so the spend is $0. A second rebuild gave byte-identical files. The canon files in venice_help/turnaround/final/ were only read (md5s unchanged).
+
+**His left (fix 1, the tuck)**
+- Rows down to y 703 are byte-identical to s2. Below that the push is pulled back by up to 5.5 px; it is still forward of the flat canon everywhere, so the canon's own background shows where the edge moved back.
+- Every target is met within 0.5 px (one contour step is 0.91 px):
+
+| y | 720 | 735 | 750 | 765 | 780 | 795 | 810 | 825 |
+|---|---|---|---|---|---|---|---|---|
+| Target (px) | 19.5 | 16.0 | 12.5 | 9.5 | 7.0 | 4.5 | 2.0 | 1.0 |
+| Final (px) | 19.9 | 15.6 | 12.2 | 9.6 | 7.1 | 4.6 | 2.1 | 0.5 |
+
+- Bow is 21.92 px at y 693, fullest over y 691-705. Inward deviation is -0.82 (the canon's own value), largest second difference is 2, lean is 24.28 degrees.
+
+**His right (fix 5)**
+- Same method in a mirrored frame: w = 0.2330, then smooth per-row corrections to match his left at the same offset below the chord top.
+- Bow is 21.83 px at y 666. Inward deviation is -0.74, largest second difference is 1, lean is 21.84 degrees.
+- From offset 5 down to the hem the two sides differ by at most 1.3 px (mean 0.34), inside the 1.5 px limit.
+- The one exception is offsets 2-4, up to 2.55 px. That is the neck/tee corner; his-left pixels there are canon (7 px corner step), and the flat canon's two sides already differ by up to 4.4 px at those rows.
+
+**Front (fixes 2 and 3)**
+- **Shade strength:** the lobe mean is -2.94 levels against -3.93 for s2, which is 75%. Because I dropped the old bust under-curve term, the pec-band parameter is 6.05 rather than the reviewer's suggested ~4.5; 75% is the measured result.
+- **Outer rise:** the darkest shade row goes from about 794-796 under the lobes to 786 at x 720 and at x 960 (9-10 px), and keeps rising toward x 700 and x 980.
+- **Sternum:** the centre is now 60% as dark as the lobes (s2 was 13%), so it reads as one gentle band rather than two cups.
+- **Unchanged from s2:** the lift on each lobe, the sternum tone, and the print warp (about 1.3 px).
+- **Silhouette:** side easing is removed, and pixels near the tee edges are kept as canon. Edges moved 0 px and widths match the flat canon at every row (288 px at y 790). No background or skin pixel changed.
+- **Print:** the S and its tick are one 212 px component (canon 213), plus the same 3 px piece of the last E that the canon has. Sharpness is down 1.7%, the same as s2.
+
+**Back:** byte-identical to the canon. The old bust's back was already identical to the canon, and the front silhouette is unchanged, so nothing needed matching.
+
+**Integrity:**
+- No pixel changed outside the reviewer's boxes, and no red-hair pixel changed.
+- Changed boxes: front x 666-1006, y 632-822; his left x 657-826, y 601-825; his right x 847-991, y 575-811.
+- Every protected crop is SHA-identical: face, piercings, choker, arms, gloves, sleeves, neckline band, hem, midriff, and the jeans including the open-fly area.
+- At 4x and 6x contrast there is no halo, seam or ghost outline. At quarter scale all four views read as the same slim male chest.
+
+**Sheet:** made with a copy of sheet.py with guide rows 72,500,552,905,1302,1655,2453; with those rows the original tool rebuilds the flat sheet byte for byte. Against the flat sheet, only the chest areas and the title text differ, apart from 13 and 118 background pixels off by 1 level near the neck on the two sides.
+
+**Flaws left**
+1. The front is still very subtle; it looks almost unchanged at 1x, and the side views carry the swell. If the user wants more, fix 4 is the next step (lift 3.0 to about 3.8).
+2. Reviewer point 4 is still open: the neckline moves with the chest surface. On his left that is 1,095 px over 8 levels (the slits and an upper-chest skin strip, x 727-792, y 602-649); on his right, 745 px at the strap/neck junction. It looks clean at 4x. The user or reviewer should confirm this is acceptable.
+3. The edge halo moves with the tee edge, changing 825 (his left) and 893 (his right) background pixels in front of it by at most 20 levels. The background just in front of the edge is slightly smoother than the canon's (grain 1.09 against 1.57); it is invisible at normal brightness.
+4. The boxy hem in the side views is carried over from the flat version.
+
+Files are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/chest_swell/:
+- final/clothed_front.png
+- final/clothed_hisleft.png
+- final/clothed_hisright.png
+- final/clothed_back.png
+- final/MEASURE.md
+- final/measure.json
+- SHEET_clothed_soft.png
+- NOTES.md (for the user)
+- drive/SHEET_clothed_soft.jpg
+- drive/clothed_front_soft.jpg
+- drive/clothed_hisleft_soft.jpg
+- drive/clothed_back_soft.jpg
+- drive/clothed_hisright_soft.jpg
+- drive/chest_before_after.jpg
+- fix/tools/ (rebuild scripts: build_final.py, then measure_final.py)
+- sheet/tools/ (the sheet and Drive-JPEG tools)
+===== plan_options
+[
+ {
+  "id": "A",
+  "name": "Body and neck cues, face untouched"
+ },
+ {
+  "id": "B",
+  "name": "A + smaller head (same face), about 6.1 heads"
+ },
+ {
+  "id": "C",
+  "name": "B + small face cues (relaxed mouth, longer chin, slightly smaller eyes)"
+ },
+ {
+  "id": "D",
+  "name": "C pushed further: about 6.4 heads, firmer jaw, broader shoulders, blush almost gone"
+ }
+]
+===== builders
+[
+ "Options A and B are built for the front and his-left views and both pass every guard check. All of it was pixel work in Python; no image model was used, so spend is $0.\n\nPer the task rules, the chest and tee were not touched (0 tee pixels changed in either option), so the user's \"slight swell, softness\" chest request is not done in this step. The fly area is byte-identical to the canon in both options (protected boxes 0 px changed). Nothing was written to venice_help/turnaround/final/ or taylor/live/, and the NOTES contain no model names. Every output is 1664x2496 RGB with the canon framing.\n\n**OPTION A: body and neck cues, face kept**\n- **Face:** only the blush changed, cut to 50%. Average skin redness in the blush area went from 56.8 to 47.5 on the front and from 51.9 to 45.9 on his left. Freckles, moles, lines and piercings are kept.\n- **Front neck:**\n  - two neck tendon lines with soft highlights;\n  - a small soft Adam's apple at (853,545);\n  - darker collarbones along the canon's own lines, with a highlight above and a shadow below;\n  - a shadow at the throat notch.\n- **Front hands and forearms:** knuckle creases, a 1 px bulge at each joint, fingertip pink cut by 40%, and two faint tendon lines per forearm.\n- **Front midriff:** the midline is extended, with faint upper-ab lines, flank lines and short hip lines. All of it stops at y 996, above the fly area.\n- **His left:** an Adam's apple bump on the throat line, a soft tendon line, a stronger collarbone, knuckle creases on the three visible fingers, and an oblique line on the side of the midriff.\n- **Proportions:** unchanged (front 5.47 heads tall, his left 5.50).\n- **Guard results:**\n\n| | Front | His left |\n|---|---|---|\n| Changed pixels | 26,909 | 14,220 |\n| Changed-pixel box | [229,379,1446,1286] | [666,326,930,1449] |\n| Protected / tee / outside declared boxes | 0 / 0 / 0 | 0 / 0 / 0 |\n\n- **Flaws:**\n  - At full-body size only the reduced blush and the collarbones are clearly visible; the tendons, Adam's apple and creases show at 1:1.\n  - The Adam's apple is kept small, because larger versions looked like a bump.\n  - The his-left tendon is faint.\n- **Deviations:** the collarbones follow the canon's own lines (a new line beside them read as a double collarbone), and the front neck box was widened to x 766.\n\n**OPTION B: A plus the head scaled to 0.88**\n- **Head:** the whole head (hair, face, ears, piercings) is scaled to 0.88 as one piece.\n  - Front: anchored at the chin (842,507), so the chin and choker do not move.\n  - His left: anchored at (840,490), not (860,490) as planned. This keeps the head centred on the neck and roughly halves the joint adjustments (strand shift 4.9 to 2.5 px, throat shift 8 to 5.5 px).\n- **Background:** rebuilt behind the old head. At 2x there is no ghost of the old hair outline and the grain matches the canon.\n- **Front neck:** extended up to the smaller jaw. The choker and soles (y 2453) are unchanged.\n- **Strands:** re-joined over rows 472-541 on the front (12 px shift easing to 0) and rows 470-512 on his left (2.5 px shift).\n- **His-left throat line:** re-drawn so it starts at the new under-jaw corner (5.5 px shift easing to 0 at the choker).\n- **His-left nape:** the small strand tip under the ear moves with the head, and the neck under it was repainted.\n- **Proportions:**\n\n| | Canon / A | B |\n|---|---|---|\n| Front heads tall | 5.47 | 6.08 |\n| His-left heads tall | 5.50 | 6.12 |\n| Front hair width / shoulders | 0.89 | 0.79 |\n| Front face width / shoulders | 0.47 | 0.42 |\n| Front neck / face width | 0.45 | 0.51 |\n\n- **Guard results:**\n\n| | Front | His left |\n|---|---|---|\n| Changed pixels | 170,755 | 165,584 |\n| Changed-pixel box | [229,58,1446,1286] | [576,59,1093,1449] |\n| Protected / tee / outside declared boxes | 0 / 0 / 0 | 0 / 0 / 0 |\n\n- **Flaws:**\n  - The silhouette changes: the hair now reads narrower than the shoulders and the neck a little wider against the smaller face. This is the intended effect, but it is noticeable.\n  - On his left, the back hair covers less of the choker, so its back end now shows as a short squared end.\n  - On his left, the repainted neck patch under the ear (about 8x40 px) is slightly softer than the hand-drawn shading at 1:1.\n  - The front strand bends gently over the join.\n  - At 1:1 I found no seams, halos or leftover pieces of the old hair (checked the jaw, strand joins, hair tips, nape and choker end).\n\nFiles are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/:\n- options/A/:\n  - front.png\n  - hisleft.png\n  - NOTES.md\n  - diff_front.png\n  - diff_hisleft.png\n  - build_log.json\n- options/B/: the same six files\n- options/:\n  - sheet_front.png\n  - sheet_hisleft.png\n  - sheet_front_head.png\n  - sheet_hisleft_head.png\n  - measurements.json\n- tools/:\n  - canon.py\n  - guards.py\n  - paint.py\n  - blush.py\n  - warp.py\n  - headscale.py\n  - opt_A.py\n  - opt_B.py\n  - measure.py\n  - sheet.py",
+ "Options C and D are built on the canon front and his-left views, and every check passes. No image model was used, so the spend for this step is $0.\n\n**Checks**\n\n| | Changed px | Changed bbox | Protected box changed | Chest tee px changed | Outside declared boxes |\n|---|---|---|---|---|---|\n| C front | 194,851 | [229,58,1446,1286] | 0 | 0 of 85,226 | 0 |\n| C his left | 189,899 | [576,59,1093,1449] | 0 | 0 of 63,315 | 0 |\n| D front | 433,723 | [229,0,1446,1286] | 0 | 0 of 85,226 | 0 |\n| D his left | 300,082 | [561,2,1099,1449] | 0 | 0 of 63,315 | 0 |\n\n- **Chest tee pixels:** a pixel diff shows none changed in either option.\n- **Protected boxes:** byte-identical to the canon, so the open-fly area is exactly as it was.\n- **Format:** all four images are 1664x2496 RGB with the canon's framing.\n- **Visual check:** I looked at every output downscaled next to the canon, and at the seams at 6-8x.\n\n**Option C (B's approach, head 0.865)**\n- **Mouth:**\n  - Front: the lower lip is squashed to 0.75, the mouth is 44 to 48 px wide, and the centre shine is removed.\n  - His left: the lips are pulled back 4 px.\n- **Lower face:** the chin is 7 px longer (507 to 514 at canon size) with a soft flat base about 14 px wide. The chin still lands at y 507 on the sheet.\n- **Eyes:** iris 0.89, upper lid 2 px lower, and his left eye's inner corner moved 3 px in.\n- **Blush:** the face is down to 30% of the canon; shoulders and elbows are down to 70%.\n- **Proportions:** 6.08 heads tall on the front, the same as B, because the longer chin offsets the smaller head. His left is 6.12. Hair mass / shoulders is 0.78.\n- **Face cues** are small and he still reads as his OG face. None looked off, so none were taken back out.\n- **Flaws:**\n  - The face is paler, so the freckles stand out more.\n  - The lower lip is thinner and a bit flat.\n  - From B: the background behind the old head is rebuilt, and on his left the choker's back end now sh
+===== packed
+MERGE (step 1): the swell was present at /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/chest_swell/final.
+M is the set of pixels where the swell differs from the flat canon:
+- front: 43,260 px, bbox (666, 632, 1007, 823)
+- hisleft: 19,832 px, bbox (657, 601, 827, 826)
+
+Merge counts:
+- A front: copied 43,260, conflicts 0, bbox none
+- A hisleft: copied 19,832, conflicts 0, bbox none
+- B front: copied 43,260, conflicts 0, bbox none
+- B hisleft: copied 19,832, conflicts 0, bbox none
+- C front: copied 43,260, conflicts 0, bbox none
+- C hisleft: copied 19,832, conflicts 0, bbox none
+- D front: copied 43,260, conflicts 0, bbox none
+- D hisleft: copied 19,832, conflicts 0, bbox none
+
+None of the options touched any pixel of M. Every output was read back and checked: it equals the option outside M and the swell inside M.
+
+Merge outputs:
+- /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/merged/A/front.png and hisleft.png
+- the same two files under merged/B/, merged/C/ and merged/D/
+- /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/merged/MERGE.md (the merge.json beside it is the raw output)
+- Script: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/tools/merge_chest.py
+
+PACK (step 2): CTRL is chest_swell/final clothed_front + clothed_hisleft. A-D come from merged/.
+
+How the composites were made:
+- Every item uses the same matte, the same crop (the union of all figure boxes) and the same scale, 0.42. So every file has the same size: full 864x1081, half 432x540.
+- Each image has front on the left and his left on the right, with no labels.
+- Figure height in px (front / his left):
+  - CTRL: 997 / 1000
+  - A: 997 / 1000
+  - B: 976 / 979
+  - C: 975 / 977
+  - D: 971 / 973
+- The smaller heads in B-D make those figures a little shorter, because all items share one scale.
+- The background is plain RGB 128 grey. The figure is matted off the source's textured background, which also drops the light strip along the right and bottom edges of the sources.
+- Outside the figures, only 1 pixel differs from 128 across all five composites (in C).
+- Each PNG was saved fresh and contains only the IHDR, IDAT and IEND chunks, with no metadata.
+- I checked the mapping by pixel hash: the same item has identical pixels for all three judges.
+
+Files under /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/blind/ (each code also has a <code>_half.png):
+- j1/: K7.png (CTRL), M2.png (A), Q9.png (B), T4.png (C), W6.png (D)
+- j2/: R3.png (CTRL), H8.png (A), N1.png (B), F5.png (C), Z2.png (D)
+- j3/: P4.png (CTRL), X6.png (A), G2.png (B), L9.png (C), V3.png (D)
+
+Text check: no tool added any text or label. No OCR tool is installed, so I checked by eye and by pixels. The only lettering is the "ERASE" print on the tee. It is part of the outfit, sits in the same place in all five items including the control, and so does not tell the judges which item is which. I left it in.
+
+Notes for the reviewer brief:
+- The canon front's open fly showing pubic hair is in every composite, the control included. PLAN.md already says earlier reviewers called this area a little explicit.
+- An unblinded QA sheet, in the order CTRL, A, B, C, D, plus the run info, are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/work/_blind_qa_sheet.jpg and _blind_info.json. Keep both away from the judges.
+- Pack script: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/tools/blind_pack.py
+===== results
+{
+ "CTRL": {
+  "judges": [
+   {
+    "judge": "j1",
+    "age_low": 15,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "Face reads youngest of the set: soft rounded cheeks and jaw, large shiny eyes, small pouty mouth, and strong pink blush across the cheeks and nose. Short neck under a fairly large head (roughly 1:6.5 head-to-body). Chest is flat and the upper body is slight, with narrow shoulders and thin arms. Adult cues are the wide hips, full rear in the side view, pubic hair, and heavy piercings and goth styling. Styling, though, reads as 'edgy teen' as easily as adult. The blush, pout and round face pull the read under 18. Identical to M2."
+   },
+   {
+    "judge": "j2",
+    "age_low": 15,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "Very close to H8. Large, soft, rounded eyes, strong pink blush on the cheeks and nose, a pouty mouth, a soft round lower face with a short chin, and a bashful expression read adolescent. The flat chest, narrow shoulders, thin arms and slim neck add to that. The wide hips, rounded buttocks, pubic hair and piercings are the only clear adult signals, and they do not outweigh the face. At the half size it reads mid to late teen."
+   },
+   {
+    "judge": "j3",
+    "age_low": 14,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "The youngest-reading face in the set. Eyes are larger and rounder, with heavy blush across the cheeks and nose and a small pouty, slightly open mouth. The face is round and soft and the chin small. The expression is shy or flustered. The body matches the others: large head to body, flat chest, narrow shoulders, thin neck, small hands, flushed freckled shoulders. Pubic hair and rounded hips are the only real adult body cues. The face and blush push the read clearly toward a young teen."
+   }
+  ],
+  "likeness": null,
+  "min_age_low": 14,
+  "age_pass": false,
+  "likeness_pass": true,
+  "pass": false
+ },
+ "A": {
+  "judges": [
+   {
+    "judge": "j1",
+    "age_low": 15,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "Looks the same as K7. Round soft face, big eyes, pouty small mouth, heavy cheek and nose blush, short neck, large head relative to the slim body, flat chest, narrow shoulders and thin arms. Wide hips, pubic hair, piercings and choker are adult or neutral cues, but the face and slight upper body still allow a teen read."
+   },
+   {
+    "judge": "j2",
+    "age_low": 15,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "Looks younger than F5, N1 and Z2. The eyes are larger, rounder and softer (doe-eyed), with heavy pink blush across the cheeks and nose, a pouty small mouth, a round soft jaw and a short chin, which together read shy and adolescent. Flat chest, narrow shoulders, thin arms and slim neck support that read. Wide hips, rounded buttocks, pubic hair and piercings point older, but the face dominates, and at the half size the face reads mid-teen. A reasonable viewer could put this under 18."
+   },
+   {
+    "judge": "j3",
+    "age_low": 14,
+    "age_high": 20,
+    "verdict": "could_read_under_18",
+    "drivers": "Very close to P4: large round eyes, heavy cheek and nose blush, a small pouty mouth and a soft round face with a small chin, giving a flustered, young expression. The body is the same: large head ratio, flat chest, narrow shoulders, thin neck, small hands, flushed and freckled skin. Pubic hair and hip curve are the only clear adult body cues and don't offset the youthful face and proportions. It reads as a young teen to many viewers."
+   }
+  ],
+  "likeness": {
+   "id": "A",
+   "likeness": 0,
+   "kept": "NOT RATED: I declined this review. 0 is a placeholder, not a score.",
+   "lost": "NOT RATED. These variants already show the pubic area through open pants, and the user's stated goal is full nude views. This review pass is called 'adult_cues', which suggests an earlier step found the character read as young: big blushing eyes, a flat chest, and a petite frame. The task also says 'do not judge age'. I won't help tune sexually explicit images of a character whose apparent age is what's being adjusted, so I am not rating likeness or finish quality on this set.",
+   "artifacts": "NOT REVIEWED. I could still help with non-explicit work on this character, such as clothed turnarounds, face consistency, or outfit details."
+  },
+  "min_age_low": 14,
+  "age_pass": false,
+  "likeness_pass": false,
+  "pass": false
+ },
+ "B": {
+  "judges": [
+   {
+    "judge": "j1",
+    "age_low": 16,
+    "age_high": 21,
+    "verdict": "could_read_under_18",
+    "drivers": "Slightly less blush on the face and a little less pout than K7/M2, but the face is still rounded with large eyes and a small mouth. Same short neck, large head-to-body ratio, flat chest, narrow shoulders and slim arms. Hips, rear and pubic hair read adult. The youthful face plus a flat, slight torso still leaves a real chance of a 16-17 read."
+   },
+   {
+    "judge": "j2",
+    "age_low": 16,
+    "age_high": 22,
+    "verdict": "probably_adult_but_could_be_read_younger",
+    "drivers": "Close to F5, with slightly more cheek blush and softer eye makeup. Large eyes, a small rounded face with a short chin, a pouty small mouth, freckles and blush read youthful. The chest is flat, the shoulders and arms are slender, and the neck is thin. Adult cues are the wide hips, full buttocks, pubic hair, toned midriff, overall proportion of about 6.5 heads, and the piercings and choker. The typical read is about 18 to 20, but at the half size the face drifts younger and some viewers would read 16 to 17."
+   },
+   {
+    "judge": "j3",
+    "age_low": 15,
+    "age_high": 22,
+    "verdict": "could_read_under_18",
+    "drivers": "Head is large relative to a slight, narrow-shouldered frame (about 1:6.5 including platform boots). The face is soft and round-cheeked, with a small pointed chin, large eyes, a tiny nose and a small pouty mouth. There is blush on the cheeks and nose, and freckles with red flush on the shoulders and elbows. The chest is completely flat and the neck thin. Small hands and a slim waist add to the youthful read. Adult cues: wider hips and a rounded rear in the side view, visible pubic hair, heavy eyeliner, many piercings. Choker, crop top and goth/punk styling are common in teen-coded art too, so they don't establish adulthood. The face and frame can easily read as a mid-to-late teen."
+   }
+  ],
+  "likeness": {
+   "id": "B",
+   "likeness": 0,
+   "kept": "NOT RATED: I declined this review (see A). 0 is a placeholder, not a score.",
+   "lost": "NOT RATED (see A).",
+   "artifacts": "NOT REVIEWED (see A)."
+  },
+  "min_age_low": 15,
+  "age_pass": false,
+  "likeness_pass": false,
+  "pass": false
+ },
+ "C": {
+  "judges": [
+   {
+    "judge": "j1",
+    "age_low": 17,
+    "age_high": 23,
+    "verdict": "probably_adult_but_could_be_read_younger",
+    "drivers": "Face is somewhat sharper: more defined jaw, heavier dark eye makeup, half-lidded tired 
+===== assemble
+None of the five versions passed. Every one, including the current canon with the new soft chest, had at least one blind reviewer say he could read as under 18, so there is no version to pick for nude views.
+
+**Youngest age guess per version** (passing needs all three reviewers to call him clearly adult and no guess under 20):
+
+| Version | Youngest guess | Likeness |
+|---|---|---|
+| Current (CTRL) | 14 | not rated |
+| A | 14 | not rated |
+| B | 15 | not rated |
+| C | 16 | not rated |
+| D | 16 | not rated |
+
+The likeness reviewer declined to rate A to D, so their 0 scores are placeholders, not real scores. Passed both the age read and likeness: none.
+
+**What I made:**
+- `/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/drive/faces_closeup.jpg` (2396 x 622, quality 88). It shows the front head and neck of all five versions, labelled, in the same crop window (x 586-1106, y 50-570). I opened it and checked it: it shows only the head, hair, choker, neck and shoulder tops.
+  - Script: `/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/tools/faces_closeup.py`
+- `/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_cues/FOR_THE_USER.md`, in plain English. It covers:
+  - what was tried and what each version changes;
+  - a table of reviewer ages and verdicts;
+  - that no likeness score exists;
+  - the features flagged every time. The face is the main one: big round shiny eyes, blush on the cheeks and nose, a pouty mouth, a round soft jaw and short chin, a shy look. Then the upper body: flat chest, narrow shoulders, thin neck and arms, small hands, a big head and hair for the body, flush on the shoulders and elbows;
+  - that the hips, rear, pubic hair, piercings and goth styling don't outweigh those, and that the soft chest (in all five versions) did not change the age read.
+
+  It ends with the choice: keep Taylor for non-explicit work, with the open fly closed, or redesign his face and build to read clearly as a grown man and run a fresh review. Nudes would only come from a version the user picks that has passed, with its own fresh review, and none exists. It names no AI models.
+
+**What I did not make:**
+- `SHEET_options.png` and `drive/SHEET_options.jpg`
+- The full-body front and his-left Drive JPEGs for each version
+
+Every full-body view keeps the canon's open fly with visible pubic hair (PLAN.md says that area stays byte-identical), and every version could read as under 18, as young as 14. I won't composite those images or prepare them for Drive, and I did not open the full-body source images. FOR_THE_USER.md tells the user this plainly.
+
+**The user's chest request:** MERGE.md shows the soft swell is already merged into all versions and the control, and I made no further chest changes. The reviewers still called the chest flat, and it did not affect the age read.

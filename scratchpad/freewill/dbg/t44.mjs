@@ -1,0 +1,10 @@
+import { setup, FREE, searches, settle, sleep } from './harness_fw.mjs';
+const t = setup({ house: FREE(), replies: [{ text: '<think>fine.</think><say>Looking.</say><do>search: alpha one</do><do>search: bravo two</do><do>search: charlie three\nsearch: delta four</do><do>search: echo five</do><wait>60</wait>' }] });
+await t.mind.hear('look all of these up', 'type');
+await settle(t, 60);
+await sleep(1500); await settle(t);
+console.log('searches', searches(t).length, 'chats', t.B.chats.length);
+for (const c of t.B.chats) console.log('---', c.body.messages.at(-1).content.slice(-600));
+console.log('pending', t.mind.pending.map(p=>p.live.slice(0,80)));
+console.log(JSON.stringify(t.ui.log.filter(x=>x[0]==='action')));
+process.exit(0);

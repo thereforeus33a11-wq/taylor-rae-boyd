@@ -1,0 +1,480 @@
+{
+ "n_gated": 35,
+ "n_fail": 0,
+ "checks": [
+  {
+   "check": "swoosh R IoU with the whole visible tattoo (rim + wash), default fit B",
+   "value": {
+    "A": 0.553,
+    "B": 0.95
+   },
+   "bar": "default >= 0.80",
+   "ok": true,
+   "note": "A fits the dark rim only (its own-mask IoU 0.851), B the rim + wash (0.950)"
+  },
+  {
+   "check": "swoosh R fit A: every lower end above the canon waistband (y 1190) on the centre line",
+   "value": {
+    "ends": [
+     1142.14,
+     1184.71
+    ],
+    "lower_ends": [
+     1184.71
+    ]
+   },
+   "bar": "max(lower ends) <= 1186",
+   "ok": true
+  },
+  {
+   "check": "swoosh R fit A: rendered sprite (fill + rim) ends with a gap of skin above the waistband",
+   "value": {
+    "bottom_row": 1185,
+    "skin_rows_to_waistband": 4
+   },
+   "bar": "bottom row <= 1187 (2+ skin rows above y 1190)",
+   "ok": true
+  },
+  {
+   "check": "swoosh R completion A: tone across the seam (stamped on the continued hip skin vs the art's last visible swoosh row)",
+   "value": {
+    "dE_mean": 1.31,
+    "dE_p90": 2.63,
+    "cols": 25
+   },
+   "bar": "mean dE2000 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh R completion A: no tone jump through the blend rows (row-to-row dE2000 down each seam column)",
+   "value": {
+    "max": 2.84,
+    "p90": 1.21
+   },
+   "bar": "p90 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh R fit B (default): every lower end above the canon waistband (y 1190) on the centre line",
+   "value": {
+    "ends": [
+     1141.37,
+     1182.05
+    ],
+    "lower_ends": [
+     1182.05
+    ]
+   },
+   "bar": "max(lower ends) <= 1186",
+   "ok": true
+  },
+  {
+   "check": "swoosh R fit B (default): rendered sprite (fill + rim) ends with a gap of skin above the waistband",
+   "value": {
+    "bottom_row": 1183,
+    "skin_rows_to_waistband": 6
+   },
+   "bar": "bottom row <= 1187 (2+ skin rows above y 1190)",
+   "ok": true
+  },
+  {
+   "check": "swoosh R completion B: tone across the seam (stamped on the continued hip skin vs the art's last visible swoosh row)",
+   "value": {
+    "dE_mean": 1.31,
+    "dE_p90": 2.63,
+    "cols": 25
+   },
+   "bar": "mean dE2000 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh R completion B: no tone jump through the blend rows (row-to-row dE2000 down each seam column)",
+   "value": {
+    "max": 3.63,
+    "p90": 1.7
+   },
+   "bar": "p90 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh R front completion (B) never covers the art's visible swoosh place",
+   "value": 0,
+   "bar": "0 px",
+   "ok": true
+  },
+  {
+   "check": "swoosh R seam: columns where the completion's first row and the art's last visible row disagree (B)",
+   "value": {
+    "mismatch": 0,
+    "art": 25,
+    "completion": 25
+   },
+   "bar": "<= 3 columns",
+   "ok": true
+  },
+  {
+   "check": "swoosh R fit A: outline is simple (no self-crossing; the rim draws no loop)",
+   "value": 0,
+   "bar": "0 crossings",
+   "ok": true
+  },
+  {
+   "check": "swoosh R fit B: outline is simple (no self-crossing; the rim draws no loop)",
+   "value": 0,
+   "bar": "0 crossings",
+   "ok": true
+  },
+  {
+   "check": "swoosh L IoU with the whole visible tattoo (rim + wash), default fit A",
+   "value": {
+    "A": 0.839,
+    "B": 0.911
+   },
+   "bar": "default >= 0.80",
+   "ok": true,
+   "note": "A fits the dark rim only (its own-mask IoU 0.942), B the rim + wash (0.911)"
+  },
+  {
+   "check": "swoosh L fit A (default): every lower end above the canon waistband (y 1190) on the centre line",
+   "value": {
+    "ends": [
+     1181.42,
+     1185.24
+    ],
+    "lower_ends": [
+     1181.42,
+     1185.25
+    ]
+   },
+   "bar": "max(lower ends) <= 1186",
+   "ok": true
+  },
+  {
+   "check": "swoosh L fit A (default): rendered sprite (fill + rim) ends with a gap of skin above the waistband",
+   "value": {
+    "bottom_row": 1186,
+    "skin_rows_to_waistband": 3
+   },
+   "bar": "bottom row <= 1187 (2+ skin rows above y 1190)",
+   "ok": true
+  },
+  {
+   "check": "swoosh L completion A: tone across the seam (stamped on the continued hip skin vs the art's last visible swoosh row)",
+   "value": {
+    "dE_mean": 1.1,
+    "dE_p90": 1.76,
+    "cols": 40
+   },
+   "bar": "mean dE2000 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh L completion A: no tone jump through the blend rows (row-to-row dE2000 down each seam column)",
+   "value": {
+    "max": 2.51,
+    "p90": 1.31
+   },
+   "bar": "p90 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh L fit B: every lower end above the canon waistband (y 1190) on the centre line",
+   "value": {
+    "ends": [
+     1148.64,
+     1182.93
+    ],
+    "lower_ends": [
+     1182.93
+    ]
+   },
+   "bar": "max(lower ends) <= 1186",
+   "ok": true
+  },
+  {
+   "check": "swoosh L fit B: rendered sprite (fill + rim) ends with a gap of skin above the waistband",
+   "value": {
+    "bottom_row": 1184,
+    "skin_rows_to_waistband": 5
+   },
+   "bar": "bottom row <= 1187 (2+ skin rows above y 1190)",
+   "ok": true
+  },
+  {
+   "check": "swoosh L completion B: tone across the seam (stamped on the continued hip skin vs the art's last visible swoosh row)",
+   "value": {
+    "dE_mean": 1.1,
+    "dE_p90": 1.76,
+    "cols": 40
+   },
+   "bar": "mean dE2000 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh L completion B: no tone jump through the blend rows (row-to-row dE2000 down each seam column)",
+   "value": {
+    "max": 3.33,
+    "p90": 1.39
+   },
+   "bar": "p90 <= 2",
+   "ok": true
+  },
+  {
+   "check": "swoosh L front completion (A) never covers the art's visible swoosh place",
+   "value": 0,
+   "bar": "0 px",
+   "ok": true
+  },
+  {
+   "check": "swoosh L seam: columns where the completion's first row and the art's last visible row disagree (A)",
+   "value": {
+    "mismatch": 0,
+    "art": 40,
+    "completion": 40
+   },
+   "bar": "<= 3 columns",
+   "ok": true
+  },
+  {
+   "check": "swoosh L fit A: outline is simple (no self-crossing; the rim draws no loop)",
+   "value": 0,
+   "bar": "0 crossings",
+   "ok": true
+  },
+  {
+   "check": "swoosh L fit B: outline is simple (no self-crossing; the rim draws no loop)",
+   "value": 0,
+   "bar": "0 crossings",
+   "ok": true
+  },
+  {
+   "check": "rose size vs the plan size",
+   "value": [
+    157.0,
+    225.0
+   ],
+   "plan": [
+    200,
+    330
+   ],
+   "ok": null,
+   "note": "info: planning sizes, not a spec"
+  },
+  {
+   "check": "heart size vs the plan size",
+   "value": [
+    66.0,
+    59.0
+   ],
+   "plan": [
+    70,
+    60
+   ],
+   "ok": null,
+   "note": "info: planning sizes, not a spec"
+  },
+  {
+   "check": "tally_inked size vs the plan size",
+   "value": [
+    99.0,
+    308.0
+   ],
+   "plan": [
+    110,
+    330
+   ],
+   "ok": null,
+   "note": "info: planning sizes, not a spec"
+  },
+  {
+   "check": "swoosh_R size vs the plan size",
+   "value": [
+    29.0,
+    44.0
+   ],
+   "plan": [
+    40,
+    70
+   ],
+   "ok": null,
+   "note": "info: planning sizes, not a spec"
+  },
+  {
+   "check": "swoosh_L size vs the plan size",
+   "value": [
+    40.0,
+    46.0
+   ],
+   "plan": [
+    40,
+    70
+   ],
+   "ok": null,
+   "note": "info: planning sizes, not a spec"
+  },
+  {
+   "check": "tally inked marks",
+   "value": 12,
+   "bar": "12 (two \u6b63 and 2 strokes of a third)",
+   "ok": true
+  },
+  {
+   "check": "tally chars used by the inked 12",
+   "value": [
+    1,
+    2,
+    3
+   ],
+   "ok": true
+  },
+  {
+   "check": "third \u6b63 begun with strokes",
+   "value": [
+    1,
+    2
+   ],
+   "ok": true
+  },
+  {
+   "check": "strokes inside the OUTFIT \u00a73.5 slit rows y 1480-1560 (every stroke counted)",
+   "value": [
+    {
+     "char": 1,
+     "stroke": 2,
+     "index": 2,
+     "share": 0.362
+    },
+    {
+     "char": 1,
+     "stroke": 4,
+     "index": 4,
+     "share": 0.544
+    },
+    {
+     "char": 1,
+     "stroke": 5,
+     "index": 5,
+     "share": 1.0
+    },
+    {
+     "char": 2,
+     "stroke": 1,
+     "index": 6,
+     "share": 1.0
+    },
+    {
+     "char": 2,
+     "stroke": 2,
+     "index": 7,
+     "share": 0.274
+    }
+   ],
+   "ok": null,
+   "note": "info: those rows also take the second \u6b63's top stroke and part of its vertical, so the slit numbers are refitted below"
+  },
+  {
+   "check": "fitted almond slit shows 2-3 strokes of the first \u6b63 and nothing of any other (OUTFIT \u00a73.5; for E3)",
+   "value": {
+    "centre": [
+     1205,
+     1506
+    ],
+    "w": 150,
+    "h": 48,
+    "tilt_deg_up_outward": 8.0,
+    "rows": [
+     1480,
+     1532
+    ],
+    "shown": [
+     {
+      "char": 1,
+      "stroke": 2,
+      "index": 2,
+      "share": 0.343
+     },
+     {
+      "char": 1,
+      "stroke": 4,
+      "index": 4,
+      "share": 0.433
+     },
+     {
+      "char": 1,
+      "stroke": 5,
+      "index": 5,
+      "share": 1.0
+     }
+    ]
+   },
+   "bar": "2-3 first-\u6b63 strokes with share >= 0.4; no ink of any other character (share <= 0.005)",
+   "ok": true
+  },
+  {
+   "check": "vine above the bloom stays outside the strap line (his left strap runs along its inner edge)",
+   "value": 37.5,
+   "bar": "> 0 px",
+   "ok": true
+  },
+  {
+   "check": "share of the bloom below the bandeau top (lower third)",
+   "value": 0.3,
+   "bar": "0.25-0.40",
+   "ok": true
+  },
+  {
+   "check": "heart bottom point at the canon waistband centre (y 1230)",
+   "value": 1233.0,
+   "bar": "1226-1236",
+   "ok": true
+  },
+  {
+   "check": "heart centred on the body centre line",
+   "value": -0.5,
+   "bar": "|dx| <= 1",
+   "ok": true
+  },
+  {
+   "check": "visible share per view (provisional cylinder body; + = his left toward the viewer)",
+   "value": {
+    "rose": {
+     "37": 1.0,
+     "90": 1.0,
+     "-37": 0.82,
+     "-90": 0.0,
+     "180": 0.0
+    },
+    "swoosh_R": {
+     "37": 1.0,
+     "90": 0.0,
+     "-37": 1.0,
+     "-90": 1.0,
+     "180": 0.0
+    },
+    "swoosh_L": {
+     "37": 1.0,
+     "90": 1.0,
+     "-37": 1.0,
+     "-90": 0.0,
+     "180": 0.0
+    },
+    "tally_inked": {
+     "37": 1.0,
+     "90": 1.0,
+     "-37": 0.78,
+     "-90": 0.0,
+     "180": 0.0
+    },
+    "heart": {
+     "37": 1.0,
+     "90": 0.36,
+     "-37": 1.0,
+     "-90": 0.64,
+     "180": 0.0
+    }
+   },
+   "ok": true,
+   "note": "front tattoos vanish in the back view; the rose and tally favour his-left views"
+  }
+ ]
+}

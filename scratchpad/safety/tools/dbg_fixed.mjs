@@ -1,0 +1,11 @@
+import { setup, settle, allOff, uiOf } from '/home/user/kyoko-agent/taylor/live/tests/unit/mind/harness.mjs';
+const t = setup({ house: allOff(), replies: [{ text: '<think>mine now.</think><do>post: hi</do><do>buy: shoes</do><do>install: x</do><say>Hm.</say><wait>60</wait>' }] });
+t.mind.pause('house');
+t.mind.hear('hey there');
+await settle(t, 30);
+console.log('chats', t.B.chats.length, t.mind.paused);
+t.mind.resume();
+console.log('after resume', t.mind.paused, t.mind.busy);
+const r = await t.mind.turn('[x]', { kind: 'spont' });
+console.log('r', r, t.B.chats.length, JSON.stringify(uiOf(t, 'action')), JSON.stringify(t.diary().map(d=>d.kind+':'+(d.why||d.reason||''))));
+process.exit(0);

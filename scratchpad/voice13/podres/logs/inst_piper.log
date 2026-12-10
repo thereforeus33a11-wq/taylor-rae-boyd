@@ -1,0 +1,92 @@
++ . /workspace/taylor/voice13/inst/env13.sh
++ [ -f /workspace/taylor/env.sh ]
++ . /workspace/taylor/env.sh
++ export HF_HOME=/root/tl/hf HF_HUB_ENABLE_HF_TRANSFER=0
++ mkdir -p /root/tl/hf /workspace/taylor/voice13/logs
++ export HF_HOME=/root/tl/hf HF_HUB_ENABLE_HF_TRANSFER=0 UV_LINK_MODE=copy PYTHONUNBUFFERED=1 V13=/workspace/taylor/voice13 V12=/workspace/taylor/voice12 V11=/workspace/taylor/voice11 V10=/workspace/taylor/voice10 V9=/workspace/taylor/voice9
++ export PATH=/root/.local/bin:/usr/local/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ export UV_CACHE_DIR=/root/tl/uvcache UV_LINK_MODE=copy
++ L=/root/tl
++ rm -rf /root/tl/piper1-gpl
++ cp -a /workspace/taylor/piper1-gpl /root/tl/piper1-gpl
++ cd /root/tl/piper1-gpl
++ git log --oneline -1
+46c3c71 Merge pull request #365 from OHF-Voice/claude/commercial-use-nov17
++ [ -x /root/tl/piper-env/bin/python ]
++ uv venv -q -p 3.11 /root/tl/piper-env
++ PP=/root/tl/piper-env/bin/python
++ uv pip install -q --python /root/tl/piper-env/bin/python torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
++ uv pip install -q --python /root/tl/piper-env/bin/python scikit-build<1 cmake>=3.18,<4 cython
++ printf scikit-build<1\ncmake>=3.18,<4\n
++ uv pip install -q --python /root/tl/piper-env/bin/python --build-constraints /root/tl/build-constraints.txt -e .[train] torch==2.7.1 onnx onnxruntime soundfile scikit-build<1 cmake>=3.18,<4
++ . /root/tl/piper-env/bin/activate
++ [ -n  ]
++ [ false = true ]
++ deactivate nondestructive
++ unset -f pydoc
++ [ -z  ]
++ [ -z  ]
++ hash -r
++ [ -z  ]
++ unset VIRTUAL_ENV
++ unset VIRTUAL_ENV_PROMPT
++ [ ! nondestructive = nondestructive ]
++ VIRTUAL_ENV=/root/tl/piper-env
+inst/inst_piper.sh: 85: /root/tl/piper-env/bin/activate: OSTYPE: parameter not set
++ export VIRTUAL_ENV
++ [ false = true ]
++ _OLD_VIRTUAL_PATH=/root/.local/bin:/usr/local/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/root/tl/piper-env/bin:/root/.local/bin:/usr/local/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ export PATH
++ [ x != x ]
++ basename /root/tl/piper-env
++ VIRTUAL_ENV_PROMPT=piper-env
++ export VIRTUAL_ENV_PROMPT
++ [ -z  ]
++ [ -z  ]
++ _OLD_VIRTUAL_PS1=# 
++ PS1=(piper-env) # 
++ export PS1
++ alias pydoc
++ true
++ hash -r
++ ./build_monotonic_align.sh
+Compiling /root/tl/piper1-gpl/src/piper/train/vits/monotonic_align/core.pyx because it changed.
+[1/1] Cythonizing /root/tl/piper1-gpl/src/piper/train/vits/monotonic_align/core.pyx
+performance hint: core.pyx:5:0: Exception check on 'maximum_path_each' will always require the GIL to be acquired.
+Possible solutions:
+	1. Declare 'maximum_path_each' as 'noexcept' if you control the definition and you're sure you don't want the function to raise exceptions.
+	2. Use an 'int' return type on 'maximum_path_each' to allow an error code to be returned.
+performance hint: core.pyx:41:0: Exception check on 'maximum_path_c' will always require the GIL to be acquired.
+Possible solutions:
+	1. Declare 'maximum_path_c' as 'noexcept' if you control the definition and you're sure you don't want the function to raise exceptions.
+	2. Use an 'int' return type on 'maximum_path_c' to allow an error code to be returned.
+performance hint: core.pyx:47:21: Exception check after calling 'maximum_path_each' will always require the GIL to be acquired.
+Possible solutions:
+	1. Declare 'maximum_path_each' as 'noexcept' if you control the definition and you're sure you don't want the function to raise exceptions.
+	2. Use an 'int' return type on 'maximum_path_each' to allow an error code to be returned.
++ python setup.py build_ext --inplace
+CMake Error: The current CMakeCache.txt directory /root/tl/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-build/CMakeCache.txt is different than the directory /workspace/taylor/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-build where CMakeCache.txt was created. This may result in binaries being created in the wrong place. If you are not sure, reedit the CMakeCache.txt
+-- Configuring done (0.3s)
+-- Generating done (0.4s)
+-- Build files have been written to: /workspace/taylor/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-build
+[ 72%] Built target espeak_ng_external
+[ 90%] Built target espeakbridge
+[100%] Copying espeak-ng-data after espeak-ng external project builds
+[100%] Built target copy_espeak_ng_data
+Install the project...
+-- Install configuration: "Release"
+-- Up-to-date: /workspace/taylor/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-install/src/piper/./espeakbridge.so
+Traceback (most recent call last):
+  File "/root/tl/piper1-gpl/setup.py", line 54, in <module>
+    setup(
+  File "/root/tl/piper-env/lib/python3.11/site-packages/skbuild/setuptools_wrap.py", line 701, in setup
+    _classify_installed_files(
+  File "/root/tl/piper-env/lib/python3.11/site-packages/skbuild/setuptools_wrap.py", line 845, in _classify_installed_files
+    raise SKBuildInvalidFileInstallationError(msg)
+skbuild.exceptions.SKBuildInvalidFileInstallationError: 
+  CMake-installed files must be within the project root.
+    Project Root  : /root/tl/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-install
+    Violating File: /workspace/taylor/piper1-gpl/_skbuild/linux-x86_64-3.11/cmake-install/src/piper/./espeakbridge.so
+
+INSTALL-DONE (build_ext step failed on the copied cmake cache; espeakbridge.so from the copied tree works; see BUILD13)

@@ -1,0 +1,33 @@
+FIX W0a round 2: 261e251 is VERIFIED PASS. A short hardening round follows.
+
+The independent check ran the suite twice (88 Py and 6 JS tests, both times), plus master-size memory runs, its own 61-case corpus with new ids (59 identical, and the 2 misses are notes) and 13 new file attacks (all caught, the same in Py and JS). It also ran NaN/Inf, formula caps, the check_rig md5/base checks, cut CLI safety, atlas and 22 R5 bad forms, all the same in Py and JS. Good work. W0b merges 261e251 now.
+
+Do the items below on work/canon-W0a, on top of 261e251.
+
+1. Cut time and memory (check S1).
+   - (a) split_labels / solve_alpha get a fail-fast guard. When band_px is over a settable fraction of the figure's pixels (`max_band_frac`, default 0.10), raise CutError with band_px, the figure's pixel count and the fraction in the message. A 30% random-label case must fail in seconds, not run 40+ min.
+   - (b) pipeline.cut_stack (pipeline.py:33) uses crop=True, and merge_hidden and cover_above work on the crops. Add a test: the pipeline path at 17 parts on a 3872x5808 frame stays under 2 GB peak (ru_maxrss in a child process). Report the measured peak, and an estimate at 150 parts.
+
+2. Four validator misses (check S2). Same codes in Py and JS, plus corpus cases:
+   - (a) a pin cycle (browStud_L → brow_L and brow_L → browStud_L, or longer): E_PIN;
+   - (b) `rides` naming the piece itself: E_MAP;
+   - (c) a `when` with no channel (a constant such as '1' or '0'): E_FORMULA "needs a channel";
+   - (d) a zSwitch with `when` AND any of channel, at or hysteresis: refused, E_SHAPE "when and channel/at/hysteresis are exclusive". Write this in SCHEMA §4.
+
+3. Landmark forms (check S3, W0b item 13). `face.landmarks` values may be:
+   - xy (one point);
+   - xy[] (2 or more points: a short set or a path, in order);
+   - an {L, R} object, whose values are each xy or xy[]. The keys are exactly L and/or R, at least one.
+   Write it in SCHEMA (spec §2.2 rows such as "L brow", 3 points, and "Nasolabial fold path"). Which row takes which form is W0b's readiness check (landmarks_required.json), not the schema's. NaN/Inf rules apply inside every form.
+
+4. Atlas transitions (note N5). Steady-state caps stay 96 MB RGBA / 24 MB ETC2. Add a separate transition cap, `transition_cap_mb`, default 128 RGBA / 32 ETC2. budget(transition_from=…) reports against it, and ok means within it. Write the rule for R5 in the atlas docs: the incoming view's pages load while the outgoing view's are still resident, and the outgoing pages are freed as soon as the incoming view's first frame is drawn. A steady view never exceeds 96/24. Add a test: front → side_r at 100.7 MB is ok under the transition cap, and not ok under the steady cap.
+
+5. Note N4 (halo_dist 16 vs wide blur edges): make sure halo_dist is a setting carried in the cut's report. I'm adding the rule to the canon cut work order: set halo_dist from the measured edge width of the figure being cut.
+
+Notes N1–N3 need nothing.
+
+Coming next, not in this round: W0c, the wardrobe v2 combination-test harness. The v2 closet (21 items, sided items, options with tokens such as `jeans_baggy.fly=open`, a band and z table, and a `layers` block) will need SCHEMA §6 garments aligned to it: v2 ids, `sided`, `opts`, and pieces keyed by option tokens. I'll brief that with the spec text. Don't start it now.
+
+DONE MEANS: the suite passes twice; corpus cases for 2(a)–(d) and the three landmark forms (with bad forms: an empty list, keys other than L/R, NaN in a path); the memory test; the transition test; and READY with the commit and numbers.
+
+Same rules as before: no images of a person, no keys, docs and code only, nothing outside work/canon-W0a.

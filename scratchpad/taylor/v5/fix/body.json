@@ -1,0 +1,69 @@
+{
+ "note": "ALREADY FIXED in Q13 (shading redo): items 'arm tone' and 'abs/thigh lit planes'. Re-measure; only touch them if still clearly wrong.",
+ "items": [
+  {
+   "lens": "tan",
+   "region": "Directly under HER RIGHT sleeve trim (image-left): x 650-682, y 583-625",
+   "problem": "The pale tan band under the red sleeve trim is effectively missing. All that is left is a muddy patch (#A97B5D-#AA7E64) at x 660-676, a dark stroke (#452B20) at x 675-677, y 596-606, and a pale sliver at x 676-678, y 607-622. Her left sleeve (image-right) has a correct #F3CEAF band, so at 1x the two sleeves visibly do not match.",
+   "severity": "major",
+   "fix": "Do this after the arm-tone fix. The bottom ink of the trim runs diagonally from about (652,581) to (678,598). For each x from 652 to 679, find the first non-ink pixel below that ink and paint the next 13-14 px: #EAC2A2 for x 662-679, #DDB08E for the outer part x 652-661. Give it a crisp lower edge with no ink and no tan gap above. Repaint the dark stroke (x 675-677, y 596-606) and the sliver (x 676-678, y 607-622) with the corrected arm tone sampled 4 px further in. Leave the arm's ink contours untouched.",
+   "verdict_reason": "Seen at 5x and at 1x. The USER image, aligned, has a clear #F0C898 band right under its trim. Spec section 4 requires a #F3D0B0 band touching each sleeve trim. Tan lines were one of the user's explicit complaints."
+  },
+  {
+   "lens": "outfit",
+   "region": "Navel piercing: ball x 775-786, y 816-827; navel x 770-792, y 833-868",
+   "problem": "The whole navel teardrop (x 776-788, y 838-866) is filled with flat white/pale blue (#EEF5F9), and the gem is a round red dot. At 1x the navel reads as a white almond 'eye' with a red pupil. There is no tan cavity and no silver ring bezel, and the ball above it is flat white (#E8F1F8) rather than silver. This is a step back from the USER image.",
+   "severity": "major",
+   "fix": "1) Ball interior x 777-783, y 818-825: fill #AAA8AF, add a 2x2 #F2F4F8 highlight at (778,820), keep the black outline. 2) Inside x 774-790, y 836-866, recolour every pixel with R>200 and B>200 to navel tan: #9C5A48 for y 836-846 (the pointed top), #B36F59 along the sides. 3) Draw an oval bezel ring centred at (781,856): outer semi-axes 6x8 px, 2 px wide, #A3A1A8, with #DCDDE3 on the left arc and #6E6C74 on the lower right, plus a 1 px #2A1A18 edge outside it. 4) Inside the ring, an oval gem 7 px wide by 11 px tall (x 778-784, y 851-861): #C4201D, lower third #8C1313, 2x2 highlight #F3A0A0 at (779,852). Keep the existing navel outline ink.",
+   "verdict_reason": "At 8x the white fill and round gem are clear, and the white 'eye' is obvious at normal size. 12798f63 (x 520-610, y 370-500) shows a grey ball with a highlight, a tan upper navel cavity, and an oval gem in a thin grey-white ring. Spec section 4 asks for an oval 1.5:1 gem in a thin silver bezel."
+  },
+  {
+   "lens": "tan (merged)",
+   "region": "Over-dark brown strips next to ink: inner thighs x 760-778 and x 836-852, y 1190-1420; crotch slivers, image-left x 718-782, y 1169-1200 and image-right x 818-852, y 1165-1200; image-left knee shadow x 650-705, y 1690-1765; small flank and arm strips at x 656-660 and 684-688 (y\u2248900) and x 1023-1026 (y 650-760)",
+   "problem": "An extra, darker brown tone (#91533E-#99573E, and #654235-#6F4B3C right under the crotch slivers) sits directly next to the ink lines. Next to the black outline it reads as a doubled, heavy outline. On the image-left inner thigh, the blue-grey rim is missing from y 1200 to 1305. The image-left knee shadow is #924B36 where USER has #AE6449.",
+   "severity": "minor",
+   "fix": "(a) In those boxes, recolour skin pixels within \u00b114 of #97543F to #B47357, keeping \u00b16 of their local variation. (b) Crotch boxes: pixels with R<0x90 and R+G+B\u2265150 (which leaves out the ink) become #BB7056 on the image-left leg and #B76A4C on the image-right, feathered 1 px into the tan below. Keep the pale sliver pixels above unchanged. (c) Image-left knee box: add (+30,+25,+20) to pixels within \u00b114 of #924B36. (d) Paint a 5-6 px #9AA8B8 rim just inside the ink on the image-left inner thigh for y 1200-1305, x\u2248772-779.",
+   "verdict_reason": "Confirmed by pixel samples. Inner thigh, y 1250: candidate 766-772 #99573E-#965C4C, USER #B07260. Crotch columns: 3-6 px of #654235 under the sliver. Knee, y 1740: candidate #924B36, USER #AE6449. Minor, because at 1x it only thickens the edges. Two tan reports (warm band and crotch strip) merged."
+  },
+  {
+   "lens": "tan (merged)",
+   "region": "Outer hips below the cuff ends: image-right x 1010-1047, y 1110-1210; image-left rim x 560-580, y 1145-1215",
+   "problem": "Image-right: the small pale wedge beside the cuff's outer end is gone, painted over with a flat lit-tan block (#E3A288). The block ends in a hard horizontal seam at y 1148/1151 across x 1012-1033 (#E3A288 above #CA866E). Below both cuffs the rim band turns into a dark slate block (#707F97 / #717A91) with hard ends and scattered dark speckles, and on the image-left side it also has a dotted pale edge.",
+   "severity": "minor",
+   "fix": "Image-right: paint #E0AF8C in the triangle between the cuff-end ink (x 1018-1026), the rim (x\u22481033) and y 1116-1136, with a crisp lower edge. For y 1137-1150, x 1012-1033, replace the flat block with a horizontal ramp from #DD9A83 at x 1012 to #C9846B at x 1032 to remove the seam. Rims on both sides: inside the rim mask (bluish pixels with B\u2265R-5, luminance 110-230, between the outer ink and the skin), replace the slate block with a vertical ramp from #8E9CB0 at the cuff ink to the normal rim tone (#ACAFBA / #AFB3BE) over 15 px. Then run a 3x3 median filter on the rim mask over y 1110-1215.",
+   "verdict_reason": "Columns x 1022/1028 show the step at y 1148\u21921151 from #E3A288 to #CA866E. USER (aligned) has a pale #DAAC8B wedge at x 1015-1025, y 1121-1136. The speckles are visible at 5x. Minor: small and only faintly visible at 1x. Two tan reports merged."
+  },
+  {
+   "lens": "outfit (merged)",
+   "region": "JIM'S / DELIVERY logo: bbox x 904-986, y 526-580",
+   "problem": "The logo sits too far toward the armpit and too high. Its left edge is ~90 px right of the V-point (\u2248815,541) and its top (y\u2248527) is above the V. The originals put it about 40-50 px right of the V, level with it or slightly below. DELIVERY slopes ~11\u00b0 against ~6\u00b0 for JIM'S, so the two lines splay apart, and the first E's bottom bar is broken (white gap at x 921-925, y 563-566).",
+   "severity": "minor",
+   "fix": "1) Paint #B83631 at x 921-926, y 563-566 to close the E's bottom bar. 2) Select the DELIVERY pixels (y 553-580) and rotate them ~5\u00b0 counter-clockwise about (906,560) so the baseline runs parallel to JIM'S. Fill the vacated pixels with shirt white #EFEBEC. 3) Copy the whole logo (red letters plus anti-aliasing), fill its old box with #EFEBEC (leave the grey side-shadow plane at x>985), and paste it shifted by (-40,+12). Check it keeps \u22655 px above the hem's top ink (y\u2248596 at x 865-945) and \u22658 px below the collar's lower edge (y\u2248526 at x 865).",
+   "verdict_reason": "Seen at 3x and visible at 1x. 7570699c: V at about (785,625), logo top-left at about (826,640). p1: bbox x 1985-2084 with the V at about (1955,705). The spec says the top-left sits just right of the V, level with it or slightly below."
+  },
+  {
+   "lens": "outfit",
+   "region": "Fly button, x 766-786, y 1044-1064",
+   "problem": "The button is a flat near-white disc (median #DEDEEA) with a black outline and a small dark fleck at its top-left, so at 1x it reads as a white dot. The shaded metal dome is gone.",
+   "severity": "minor",
+   "fix": "Keep the outer black outline and a 2 px #E4E4EA rim just inside it (radius \u22488 around (776,1054)). Paint a 1 px #3A3A44 ring at radius \u22485.5 and fill inside it with #A8A6AA. Add a #D6D6DC crescent on the left third of the dome (x 771-774). Remove the fleck at (768-772, 1047-1052) by painting it #E4E4EA.",
+   "verdict_reason": "Seen at 4x. 12798f63 and 7570699c show a white rim, a dark ring and a grey dome with a pale crescent. Spec: silver shank button #B3ADB0. Minor."
+  },
+  {
+   "lens": "outfit",
+   "region": "Front pocket lines: image-left x 575-642, y 1040-1082; image-right x 900-1002, y 1035-1082",
+   "problem": "Both front pockets are drawn as full double-line J-scoops ~35-40 px deep that curve around toward the side seams. The spec lists this as a fix to make on the USER base.",
+   "severity": "minor",
+   "fix": "Keep only the top 12-14 px of each pocket line as a short curved notch: image-left (637,1042)\u2192(632,1055), image-right (905,1040)\u2192(910,1054). Paint over the rest of each J with the local denim sampled 4 px away (#5F6E92 in shadow, #6A7AA0 on lit planes), keeping the cel-plane boundaries straight.",
+   "verdict_reason": "Visible at 1x. Spec section 6 and USER fix #10: only a short curved notch near each hip, no full J-scoop (6df88b20, x 760-775, y 870-890). Low priority."
+  },
+  {
+   "lens": "tan",
+   "region": "Pubic tuft x 727-828, y 988-1033 (keep it; polish only)",
+   "problem": "Position, size (4.6 button-widths) and colour are correct, but the strands are a little too regular and parallel: mostly a constant 2-3 px wide with blunt tips, ~16% coverage against 9-14% in the spec. Compared with the fine, wavy, forked strands in 12798f63, it reads slightly like a sunburst.",
+   "severity": "minor",
+   "fix": "Do NOT erase, shrink or recolour the tuft. Thin the top ~40% of each strand to 1 px by repainting its outer edge pixels with the local skin (#C27E64, or #D9957E in lit areas). Trim the upper halves of 2-3 interior strands (around x 758, 772 and 800) back to tan. Add 2-3 one-pixel S-kinks to the tallest central strands. Keep the #E3CDA6 cores and #C4A886 edges.",
+   "verdict_reason": "Seen at 4x next to 12798f63 (x 330-600, y 700-900). The difference is small, so this is the lowest priority. The user explicitly wants the tuft kept."
+  }
+ ]
+}

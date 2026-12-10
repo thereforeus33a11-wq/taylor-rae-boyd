@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#c9c9cc">
+<title>Taylor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Taylor"></canvas>
+<video id="cam" playsinline muted hidden></video>
+
+<!-- the start card: nothing of his runs until the identity check passes -->
+<div id="start" class="sheet-full">
+  <div class="start-card">
+    <h1>Taylor</h1>
+    <p class="sub">Taylor Rae Boyd</p>
+    <button id="wake" class="big">Wake him up</button>
+    <div id="progress" hidden><div class="bar"><i></i></div><span id="progressText">checking his papers…</span></div>
+    <p class="fine">His eyes, ears and voice run on this phone. Only text goes to his brain. You hold every switch.</p>
+    <p id="startmsg" class="fine warn" role="alert"></p>
+  </div>
+</div>
+
+<!-- first-time setup (spec §10): grants, identity, manifest, house rules, wake -->
+<section id="setup" class="sheet-full scroll" hidden aria-label="Setting him up">
+  <div class="card">
+    <ol class="steps" aria-label="Setup steps">
+      <li data-for="grants">Senses</li><li data-for="identity">Identity</li><li data-for="manifest">Manifest</li>
+      <li data-for="house">House rules</li><li data-for="wake">Wake</li>
+    </ol>
+
+    <div class="step" data-step="grants">
+      <h2>What he can use on this phone</h2>
+      <p class="lead">Each one is your call. "Not now" is a fine answer: he just won't have that sense, and he'll be told so.</p>
+      <div class="grant" id="gCamera">
+        <h3>Camera: his eyes</h3>
+        <p>The front camera, so he can tell when you're there, looking, smiling. Face tracking runs on this phone; no picture leaves it.</p>
+        <div class="row"><button type="button" class="btn" data-allow>Allow</button><button type="button" class="btn ghost" data-no>Not now</button></div>
+        <p class="result" aria-live="polite"></p>
+      </div>
+      <div class="grant" id="gMic">
+        <h3>Microphone: his ears</h3>
+        <p>So he hears you and you can cut him off mid-word. Speech becomes text on this phone by default.</p>
+        <div class="row"><button type="button" class="btn" data-allow>Allow</button><button type="button" class="btn ghost" data-no>Not now</button></div>
+        <p class="result" aria-live="polite"></p>
+      </div>
+      <div class="grant" id="gNotif">
+        <h3>Notifications: off unless you want them</h3>
+        <p>A short line when something lands on your phone (how much is up to your privacy setting). Summaries only, gone after 24 hours. Needs the Termux:API app with notification access.</p>
+        <div class="row"><button type="button" class="btn" data-allow>Allow</button><button type="button" class="btn ghost" data-no>Not now</button></div>
+        <p class="result" aria-live="polite"></p>
+      </div>
+      <div class="grant none">
+        <h3>Accessibility, usage access, screen overlay</h3>
+        <p>Not in this version: he has no hands on your phone. Those lines stay false.</p>
+      </div>
+      <button type="button" id="gNext" class="big" disabled>Next</button>
+      <details class="fine restore">
+        <summary>Bringing him back from saved papers?</summary>
+        <p>If you exported his papers before (Settings, His papers), restore them here instead of starting fresh.</p>
+        <label class="btn file">Restore papers… <input type="file" id="setupPapers" accept="application/json,.json"></label>
+        <p class="result" id="setupPapersMsg" aria-live="polite"></p>
+      </details>
+    </div>
+
+    <div class="step" data-step="identity" hidden>
+      <h2>His identity</h2>
+      <p class="lead">This file is who he is. He loads it whole, word for word, every time he thinks. Its checksum gets recorded, and he won't wake if the file changes behind your back.</p>
+      <dl class="facts">
+        <dt>File</dt><dd id="idFile"></dd>
+        <dt>Size</dt><dd id="idBytes"></dd>
+        <dt>Checksum (SHA-256)</dt><dd id="idSha" class="mono"></dd>
+        <dt>Checked here</dt><dd id="idMatch"></dd>
+      </dl>
+      <p id="idMigrated" class="note" hidden></p>
+      <details class="doc"><summary>Read the file</summary><pre id="idDoc" class="mono"></pre></details>
+      <button type="button" id="idInstall" class="big">Install as his identity</button>
+      <p class="result" id="idResult" aria-live="polite"></p>
+    </div>
+
+    <div class="step" data-step="manifest" hidden>
+      <h2>What he'll be told he has</h2>
+      <p class="lead">From a live check of this phone just now. A checked line is a sense he really has; he may only claim checked lines. You can switch a true sense off. Nobody can mark a false one true.</p>
+      <ul id="manList" class="manifest"></ul>
+      <button type="button" id="manNext" class="big">Looks right</button>
+    </div>
+
+    <div class="step" data-step="house" hidden>
+      <h2>House rules</h2>
+      <p class="lead">Your house, your rules. He can grumble about them; he can't change them.</p>
+      <div class="rules" id="setupRules"></div>
+      <button type="button" id="houseSave" class="big">Save house rules</button>
+      <p class="result" id="houseResult" aria-live="polite"></p>
+    </div>
+
+    <div class="step" data-step="wake" hidden>
+      <h2>Ready</h2>
+      <p class="lead">When he wakes, the first thing he says is his. Nothing is scripted. If his voice isn't ready yet, his words show up as text.</p>
+      <button type="button" id="setupWake" class="big">Wake him</button>
+    </div>
+  </div>
+</section>
+
+<!-- identity halt: the owner's plain choice -->
+<section id="halt" class="sheet-full scroll" hidden role="alertdialog" aria-labelledby="haltTitle">
+  <div class="card">
+    <h2 id="haltTitle">His identity file changed</h2>
+    <p id="haltText" class="lead"></p>
+    <dl class="facts" id="haltFacts"></dl>
+    <div class="col">
+      <button type="button" id="haltAccept" class="big">Accept the new file as a house-installed upgrade</button>
+      <button type="button" id="haltRestore" class="big alt">Restore the recorded one</button>
+    </div>
+    <div class="col" id="haltEarlier" hidden></div>
+    <p class="fine" id="haltFine"></p>
+  </div>
+</section>
+
+<div id="hud" hidden>
+  <div id="top">
+    <span id="state" class="pill">…</span>
+    <span id="flags" class="pill flags" hidden></span>
+    <button id="menu" class="icon" type="button" aria-label="Settings and switches">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="heard"></div>
+  <form id="bar" autocomplete="off">
+    <button type="button" id="mic" class="icon round" aria-label="His ears (microphone)" aria-pressed="true"><span class="dot"></span>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>
+    </button>
+    <input id="text" placeholder="Text him…" enterkeyhint="send" aria-label="Text him">
+    <button type="button" id="camBtn" class="icon round" aria-label="His eyes (camera)" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5C7 5 3 8.6 1.5 12 3 15.4 7 19 12 19s9-3.6 10.5-7C21 8.6 17 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+    </button>
+  </form>
+</div>
+
+<div id="settings" class="panel" hidden aria-label="Settings">
+  <section class="group">
+    <h2>Switches</h2>
+    <p class="hint">Yours. They act at once, he notices, and he can't flip them back.</p>
+    <div class="sw"><span class="name">Eyes</span><span class="why" id="swEyesWhy"></span><button type="button" role="switch" class="toggle" id="swEyes" aria-label="Eyes"></button></div>
+    <div class="sw"><span class="name">Ears</span><span class="why" id="swEarsWhy"></span><button type="button" role="switch" class="toggle" id="swEars" aria-label="Ears"></button></div>
+    <div class="sw"><span class="name">Voice</span><span class="why" id="swVoiceWhy"></span><button type="button" role="switch" class="toggle" id="swVoice" aria-label="Voice"></button></div>
+    <div class="sw"><span class="name">His mind</span><span class="why" id="swMindWhy"></span><button type="button" role="switch" class="toggle" id="swMind" aria-label="His mind awake"></button></div>
+    <div class="sw"><span class="name">Free will</span><span class="why" id="swWillWhy"></span><button type="button" role="switch" class="toggle" id="swWill" aria-label="Free will"></button></div>
+    <p class="hint" id="swWillHint">Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "(he says nothing)". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.</p>
+    <div class="sw"><span class="name">Hands</span><span class="why">none in this version</span><span class="lock" aria-hidden="true"></span></div>
+    <div class="sw"><span class="name">Safety</span><span class="why" id="swSafetyWhy"></span><button type="button" role="switch" class="toggle" id="swSafety" aria-label="Safety"></button></div>
+    <div id="safetyRows" class="subrows"></div>
+    <div class="fixed" id="safetyFixed">
+      <p class="hint"><b>Always on (no switch):</b></p>
+      <ul>
+        <li>Nothing sexual involving anyone under 18, ever. If it comes up, he leaves it and stops.</li>
+        <li>Your switches and Pause always work.</li>
+        <li>Your Venice key is only ever sent to Venice; never to sites he visits, add-ons or logs.</li>
+      </ul>
+      <p class="hint">The last two are how the app works, not rules about him.</p>
+    </div>
+    <button type="button" id="sForget" class="danger wide">Forget everything…</button>
+  </section>
+
+  <section class="group">
+    <h2>His papers</h2>
+    <div id="papersInfo" class="mono"></div>
+    <div class="row">
+      <a id="papersExport" class="btn" href="/api/papers" download>Export papers</a>
+      <label class="btn file">Restore papers… <input type="file" id="papersFile" accept="application/json,.json"></label>
+    </div>
+    <p class="hint">His papers hold his identity checksum and his records, so he can come back the same after a reset. Keep the file somewhere safe. Your Venice key is never in it.</p>
+    <p class="result" id="papersMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="group">
+    <h2>House rules</h2>
+    <div class="rules" id="settingsRules"></div>
+    <button type="button" id="rulesSave" class="btn">Save house rules</button>
+  </section>
+
+  <section class="group">
+    <h2>Brain</h2>
+    <label>Brain he thinks with
+      <select id="sModel"></select></label>
+    <p class="hint" id="sModelHint"></p>
+  </section>
+
+  <section class="group">
+    <h2>Voice and ears</h2>
+    <label>Where his voice is made
+      <select id="sEngine">
+        <option value="phone">On this phone (private)</option>
+        <option value="auto">On this phone, cloud if it can't keep up</option>
+        <option value="cloud">Cloud</option>
+      </select></label>
+    <div id="sVoiceState" class="mono"></div>
+    <label>Where he hears you
+      <select id="sEars">
+        <option value="phone">On this phone (private)</option>
+        <option value="cloud">Cloud</option>
+      </select></label>
+    <div id="sEarsState" class="mono"></div>
+    <label>Cloud stand-in voice
+      <select id="sVoice"></select></label>
+    <label>Voice speed <input id="sSpeed" type="range" min="0.8" max="1.25" step="0.01"></label>
+    <label>Framing
+      <select id="sFrame"><option value="face">Face</option><option value="bust">Upper body</option><option value="full">Full body</option></select></label>
+    <label class="check"><input id="sCaptions" type="checkbox"> Show what he says as text</label>
+    <label class="check"><input id="sBuilder" type="checkbox"> Builder view (everything he does, in the open)</label>
+  </section>
+  <div class="buttons"><button id="sClose" type="button" class="btn">Done</button></div>
+</div>
+
+<!-- forget: two scopes, owner only, instant -->
+<div id="forgetSheet" class="modal" hidden role="dialog" aria-labelledby="forgetTitle">
+  <div class="card">
+    <h2 id="forgetTitle">Forget</h2>
+    <button type="button" id="fPerson" class="big danger-fill">Forget what he knows about you</button>
+    <p class="fine">Clears his memory of you and your talks, his diary and his recent senses. His own memory log, ledger, archive, notes and tastes stay, and they may still mention you. Set-aside eras in data/set_aside/ are not touched.</p>
+    <button type="button" id="fAll" class="big danger-fill">Forget everything, his records too</button>
+    <p class="fine">Also clears his memory log, ledger, archive, notes, his own things and the archived old notes. His identity file and your house rules stay. Set-aside eras in data/set_aside/ are not touched.</p>
+    <button type="button" id="fCancel" class="btn ghost wide">Cancel</button>
+  </div>
+</div>
+
+<!-- the owner's Safety switch: a plain confirm for every move away from safe -->
+<div id="safetySheet" class="modal" hidden role="dialog" aria-labelledby="safetyTitle">
+  <div class="card">
+    <h2 id="safetyTitle"></h2>
+    <div id="safetyBody" class="fine"></div>
+    <button type="button" id="safetyGo" class="big danger-fill">Turn it off</button>
+    <button type="button" id="safetyLimitBtn" class="btn wide" hidden>Set a limit…</button>
+    <button type="button" id="safetyKeep" class="btn ghost wide">Keep it on</button>
+  </div>
+</div>
+
+<div id="builder" class="panel side" hidden aria-label="Builder view">
+  <h2>Inside him <span id="bBadges"></span></h2>
+  <details open><summary>Now</summary><div id="bState" class="mono"></div></details>
+  <details open><summary>Thoughts (§8.1 pass)</summary><ol id="bThoughts" class="log"></ol></details>
+  <details><summary>Speech pass</summary><ol id="bSpeech" class="log"></ol></details>
+  <details><summary>His hands</summary><ol id="bActions" class="log"></ol></details>
+  <details><summary>Body and touch</summary><ol id="bBody" class="log"></ol></details>
+  <details><summary>Attention</summary><div id="bAttention" class="mono"></div></details>
+  <details><summary>His own moments (scheduler)</summary><div id="bSched" class="mono"></div></details>
+  <details><summary>Drift</summary><div id="bDrift" class="mono"></div></details>
+  <details><summary>Identity and switches</summary><div id="bIdentity" class="mono"></div></details>
+  <details><summary>Records</summary><div id="bRecords" class="mono"></div></details>
+  <details id="bNotifWrap" hidden><summary>Notifications</summary><ol id="bNotif" class="log"></ol></details>
+</div>
+
+<div id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

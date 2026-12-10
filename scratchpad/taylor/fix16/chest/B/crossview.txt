@@ -1,0 +1,43 @@
+Crossview note - fix16 chest, artist B (side-derived 3D proxy)
+
+All values are front px. The side is mapped with the chest transform from align.json:
+y_front = y_side + 5.187. Data: crossview.json (python tools/measure_levels.py).
+Sub-pixel values are taken at half-level crossings, with pixel j spanning [j, j+1].
+The mirror axis is the pixel-edge line x = 800.5, so pixel i maps to pixel 1600 - i.
+Left and right measure the same to 0.01 px, because the right half is the mirror.
+
+level                 side px  side->front  target  new L    new R    v14
+breast top (soft)     530      535.2        535     537.5*   537.5*   ~545
+nipple centre         576      581.2        579     579.7    579.7    579.3
+hem top at apex       600      605.2        605     604.7    604.7    599.1
+hem bottom at apex    613      618.2        618     617.7    617.7    613.9
+bare tan line, apex   629      634.2        627**   626.8    626.8    622.8
+lowest fold (ink)     646      651.2        651     651.0    651.0    646.1
+mound width           -        -            132     131.7    131.7    133 (MEASURE.md)
+ink span              -        -            -       127.3    127.3    119.4
+
+* The breast top has no ink. It is read from the proxy height along the nipple column.
+  The steepest point is at 537.4 and the inflection at 537.6. The side gives a steepest
+  point at 526 and an inflection at 534 (front 531 and 539), so 537.5 sits inside that span.
+  The bump starts (B > 2 %) at 517. That is within the target tolerance of 4 px.
+** The front tan line follows the v15 rule of a 9 px strip under the hem (618 + 9 = 627).
+  It is not the side's 634, which is the same choice target.json makes.
+
+Width:
+- Mound width runs from the lateral outer ink edge (654.2) to the medial edge of the
+  proxy footprint (785.9, soft, no ink). Target: 654 to 786.
+- Ink span runs from the lateral ink centre (655.7) to the medial ink end (783.0).
+  The target ink ends at 782.5.
+
+Shape vs the side:
+- Projection: the proxy height is the side's own profile, H = 42.3 px (side 43.0).
+- Base: top to fold is 113.5 px (537.5 to 651; side 116). Nipple to fold is 71.3 px
+  (side 70).
+- Lower pole: the down profile is the side's lower curve, which is full and near vertical,
+  then tucks in at the fold.
+- Fold: the lowest ink point is at x 717.5 (left). The bottom is flat over about 10 px.
+  Target lowest point: (720, 651).
+- Hem: 605/618 at the apex. The arch peaks at x 712, falls to the seam (v14 kept at
+  x <= 682) and falls into a soft V at the centre (613.6/626.6).
+- Strip: 9 px on each breast. It thins in one smooth line to 4 px at the centre.
+- Clothed and bare agree below the band: the clothed underside is the bare pixels.

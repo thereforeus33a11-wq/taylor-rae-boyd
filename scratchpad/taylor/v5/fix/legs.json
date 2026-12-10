@@ -1,0 +1,37 @@
+{
+ "note": "ALREADY FIXED in Q13 (shading redo): items 'arm tone' and 'abs/thigh lit planes'. Re-measure; only touch them if still clearly wrong.",
+ "items": [
+  {
+   "lens": "build + outfit (merged)",
+   "region": "Her left flip-flop (image-right foot), outer side: x 1095-1130, y 2262-2440. Also her right flip-flop (image-left foot), outer edge: x 596-607, y 2352-2378 and x 588-599, y 2450-2480",
+   "problem": "Image-right foot: a 20-25 px plum wall with a black contour runs up the outer side of the foot from the sole to y\u22482272, level with the ankle bone and ~70 px above the strap. It reads as the heel cup of a clog or slide, not a flip-flop, and the other foot has nothing like it. Image-left foot: two blue-grey rim patches (#95979F / #3B4C59) are painted on the plum strap end and on the sole, and look like glitches. The image-left sole edge itself is fine: it only appears below the strap, from y\u22482415.",
+   "severity": "major",
+   "fix": "Do this before the leg shear and the foot compression. Image-right foot: (a) paint x 1100-1130, y 2266-2337 with the background #CACACA. (b) Continue the ankle contour as a 3-4 px #140B0E line from (1096,2262) to (1102,2338), with a 3-4 px blue-grey rim #9AA8B8 just inside it, matching the leg rims above. (c) For y 2338-2372, end the strap at x\u22481110 with a 2 px rounded ink cap and paint #CACACA beyond it. (d) For y 2372-2438, draw the foot contour from (1104,2372) to (1108,2438) and paint #CACACA from the contour out to x 1130. (e) Keep the sole slab below y\u22482440, but pull its outer end in so it sits within 8-10 px of the foot outline (x\u22641118), tapering into the existing front edge. Image-left foot: in the two boxes, recolour pixels with B>R to #6E3A55 fading to #57252E toward the inside. Leave all ink lines alone.",
+   "verdict_reason": "Seen at 3-4x and at 1x: the wall is obvious, and the two feet do not match. e0ecdde0 shows a flat sole with only a thong strap and nothing rising up the side of the foot. Two lenses reported this independently; merged."
+  },
+  {
+   "lens": "build",
+   "region": "Image-right leg (her left), from the hip line to the sole: right of the inter-leg gap line (798,1210)-(850,2240), x < 1140; above y 1295, stop at x < 1100 to leave out the glove",
+   "problem": "The stance is asymmetric, carried over from USER's floating pose. At y 1250 the thigh centres sit symmetrically about the midline x\u2248803: 670 and 934 (133 and 131 px). The ankle centres do not: 655 and 1055, which is 148 px against 252 px from the midline (0.45 against 0.77 HH). The image-right foot's outer edge (x\u22481122) is ~67 px outside the hip edge (x 1055), so one leg hangs plumb while the other splays ~6-7\u00b0. At 1x it reads as an off-balance, non-neutral stance.",
+   "severity": "major",
+   "fix": "Do this after the flip-flop sidewall fix and before the foot compression. Cut the masked leg onto its own layer, including its ink, rim and flip-flop. Apply a smooth horizontal shear dx(y) = -100*(y-1210)/1030 for y 1210-2240, and dx = -100 below that, with an affine/bicubic transform (not per-row integer shifts). Fill the vacated pixels with #CACACA. Targets: knee centre \u2248926 and ankle centre \u2248955, which is ~0.47 HH from the midline and mirrors the image-left leg. Above y 1210 nothing moves, so the hip joins without a seam. Note that the band-aid moves about 41 px left with the knee.",
+   "verdict_reason": "Row scans confirm it. Segments at y 1680: 615-752 and 895-1045. At y 2240: 607-703 and 1012-1097. Spec pose: square-on, ankle centres about 0.47 HH from the midline, feet under the hips. The image-left leg already meets this."
+  },
+  {
+   "lens": "build",
+   "region": "Both feet and flip-flops: x 540-1160, y 2250-2506",
+   "problem": "The feet are far too tall. The ankle kinks are at y\u22482240, the toe tips at 2457-2468 and the sole bottoms at 2497-2506, so ankle to ground is ~260 px (0.80 HH, HH = 326). USER's dangling, pointed feet were kept and flip-flops drawn over them, so the feet read as seen from steeply above while the legs are at eye level. Crown to ground becomes 7.44 HH against the spec's 7.16, which will break the shared ground line with the side and back views.",
+   "severity": "major",
+   "fix": "Do this after the leg shear. Resample the band y 2250-2506 across x 540-1160 vertically by 0.65, anchored at y 2250, with LANCZOS. Toe tips land at \u22482390 and sole bottoms at \u22482415. Fill y 2416-2527 in those columns with #CACACA. Change nothing above y 2250, so thigh and shin lengths are kept. The result: ground at \u22482415, (2415-79)/326 = 7.17 HH, matching the spec's 7.16. The toenails become flatter ellipses, which is correct for an eye-level view.",
+   "verdict_reason": "Confirmed by measurement: segment rows end at y 2500, and the crops show the full top of the foot. Spec section 1: ankle bone 6.74 HH, ground 7.16 HH, so about 0.42 HH from ankle to ground. The upper landmarks already match USER (crotch 3.45 HH, knee 4.85 HH), so only the feet add height."
+  },
+  {
+   "lens": "outfit",
+   "region": "Band-aid on her left knee, x 905-1005, y 1585-1690 (about 41 px further left after the leg shear)",
+   "problem": "The band-aid is stubby: about 115x32 px, a ~3.5:1 ratio, against 4.4:1 in USER and 4.5-5:1 in the spec/original. It has a heavy black outline instead of a thin brown one. Its side, position on the kneecap and ~45\u00b0 angle are correct.",
+   "severity": "minor",
+   "fix": "Do this after the leg shear, which moves the centre to \u2248(917,1636). Redraw it on the same axis at 42-46\u00b0: a rounded strip 125 px long and 27 px wide. Outline 2 px #564A3F (replacing the black), fill #C9A88F, upper half lighter #D3B8A2, lower edge #AE8972. Add a pad of \u224830x17 px with a #564A3F outline, offset 8 px toward the upper-right end. Wherever the old, wider shape sticks out beyond the new one, repaint with knee skin sampled 3-4 px outside it (lit #E1A085, shaded #C98068).",
+   "verdict_reason": "Measured at 4x against USER aligned (from about (910,1690) to (995,1600), ~28 px wide). 6df88b20 band-aid: 82x17 px, \u22484.8:1, thin brown outline. Minor polish."
+  }
+ ]
+}

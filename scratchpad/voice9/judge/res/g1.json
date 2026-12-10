@@ -1,0 +1,637 @@
+{
+ "method": "voice9 JUDGE stage, independent re-run of gate 1 (distinctness) and gate 5 (WER) on the exact files the user hears.\nWritten fresh for the judge stage; shares only the embedding models with the builders (voice7 svemb.py: ECAPA\nspeechbrain spkrec-ecapa-voxceleb and WavLM-base-plus-SV). All embeddings are recomputed here (no builder cache).\nMethod (voice7): 10-clip centroid of the voice (one clip per line) vs a random 10-clip centroid of each person, 200 draws,\nmean cosine per person. Bounds ECAPA 0.512, WavLM 0.960 (two different real women, 99th pct). Outlier rule: her z over\nthe people pool <= 3 when she is the nearest person. Pool = HER (69 clean clips) + the voice7 stranger set (5 voice7\nsources + GLOBE women minus the 11 voice7 exclusions); for a blend variant FEE060 joins the pool as a second source.\nSeeds differ from the builders' (main 8128, stability 8129, 8130).\nUsage: run9.sh help judge/pod/judge_g1.py  -> judge/res/g1.json, judge/res/wer.json",
+ "bounds": {
+  "ecapa": 0.512,
+  "wavlm": 0.96
+ },
+ "k": 10,
+ "draws": 200,
+ "n_strangers": 38,
+ "her_clips": 69,
+ "fee060_clips": 61,
+ "her_refs_clips": 20,
+ "voices": {
+  "light_d85_U": {
+   "ecapa": {
+    "her": 0.3853,
+    "her_z": 2.8,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.3826,
+    "nearest_person": "HER",
+    "nearest_score": 0.3853,
+    "nearest_z": 2.8,
+    "nearest_stranger": "globe:S_014806",
+    "nearest_stranger_score": 0.2851,
+    "top5": [
+     [
+      "HER",
+      0.3853
+     ],
+     [
+      "globe:S_014806",
+      0.2851
+     ],
+     [
+      "globe:S_002205",
+      0.2684
+     ],
+     [
+      "globe:S_017692",
+      0.2659
+     ],
+     [
+      "globe:S_016208",
+      0.2317
+     ]
+    ],
+    "pool_mean": 0.1275,
+    "pool_sd": 0.0921,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "wavlm": {
+    "her": 0.6624,
+    "her_z": -0.81,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.6675,
+    "nearest_person": "globe:S_014806",
+    "nearest_score": 0.8831,
+    "nearest_z": 2.26,
+    "nearest_stranger": "globe:S_014806",
+    "nearest_stranger_score": 0.8831,
+    "top5": [
+     [
+      "globe:S_014806",
+      0.8831
+     ],
+     [
+      "globe:S_018839",
+      0.8781
+     ],
+     [
+      "globe:S_002205",
+      0.8635
+     ],
+     [
+      "globe:S_023315",
+      0.8392
+     ],
+     [
+      "globe:S_009193",
+      0.8184
+     ]
+    ],
+    "pool_mean": 0.7207,
+    "pool_sd": 0.0718,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.3853,
+      0.3839,
+      0.3858
+     ],
+     "her_z": [
+      2.8,
+      2.78,
+      2.81
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.6624,
+      0.6641,
+      0.6638
+     ],
+     "her_z": [
+      -0.81,
+      -0.79,
+      -0.8
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "files": {
+    "l01.wav": "47043bd0d0a10168747ee8f26f848c88c89418d8b7537682be999be1ce637fe2",
+    "l02.wav": "5b48b026cd6011751ca2a10de3dd31ec779688e3ffc957c1e2c72c8228a613bd",
+    "l03.wav": "c5a2e36c1d17ffe5c61ebc9141282f44bad941a809730af40f868f0189be9d92",
+    "l04.wav": "bcfcdd102db8c7633b777f40489ba2dbe1ef0869fd4565bab45f414fced3eca6",
+    "l05.wav": "ba1654177bb4f8d18952e1fa10670b0cf4b6ed6ea2363e1c4e2f0102a64575ae",
+    "l06.wav": "9f593fa8c73e6f7869575d917fae0da34667484b6e6cfcd1f5d92d28ed1e34f3",
+    "l07.wav": "2d179e1b812ae9bd3427076ee5431213103e88cbe25c19e68927a38ae1545887",
+    "l08.wav": "87772883f57c16a020fa5753a55d00d4e825401999be6c453718b11d9ddf94d5",
+    "l09.wav": "a8e5d296da8628de3378c12ca7b5bb69d3dd6aa9085377080da90d20ff1e0c43",
+    "l10.wav": "2221bfc9b3cb0d1fe2e6ee22b804e8f85cd17784bf79dbda97c2817c8d561183"
+   }
+  },
+  "light_d87_C": {
+   "ecapa": {
+    "her": 0.384,
+    "her_z": 2.82,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.383,
+    "nearest_person": "HER",
+    "nearest_score": 0.384,
+    "nearest_z": 2.82,
+    "nearest_stranger": "globe:S_002205",
+    "nearest_stranger_score": 0.3094,
+    "top5": [
+     [
+      "HER",
+      0.384
+     ],
+     [
+      "globe:S_002205",
+      0.3094
+     ],
+     [
+      "globe:S_014806",
+      0.2534
+     ],
+     [
+      "globe:S_017692",
+      0.2528
+     ],
+     [
+      "globe:S_008593",
+      0.2014
+     ]
+    ],
+    "pool_mean": 0.1095,
+    "pool_sd": 0.0973,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "wavlm": {
+    "her": 0.6916,
+    "her_z": -0.49,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.6968,
+    "nearest_person": "globe:S_002205",
+    "nearest_score": 0.886,
+    "nearest_z": 2.15,
+    "nearest_stranger": "globe:S_002205",
+    "nearest_stranger_score": 0.886,
+    "top5": [
+     [
+      "globe:S_002205",
+      0.886
+     ],
+     [
+      "globe:S_014806",
+      0.8768
+     ],
+     [
+      "globe:S_018839",
+      0.8729
+     ],
+     [
+      "globe:S_023315",
+      0.853
+     ],
+     [
+      "globe:S_009193",
+      0.837
+     ]
+    ],
+    "pool_mean": 0.7275,
+    "pool_sd": 0.0738,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.384,
+      0.3837,
+      0.3849
+     ],
+     "her_z": [
+      2.82,
+      2.81,
+      2.83
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.6916,
+      0.6934,
+      0.6929
+     ],
+     "her_z": [
+      -0.49,
+      -0.47,
+      -0.47
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "files": {
+    "l01.wav": "da446cbce545d3b1140700412f5278427b02521f6f323a43bc5dcb1cbe75bab4",
+    "l02.wav": "ffbc10634e0c1d8641a9792ae6e726ed2a98de618657f81495999ccfae7b471d",
+    "l03.wav": "bc9e2d06b81ab259be5eea40e6c3d0b24890b2d7b305371edcf8edf06efdc22f",
+    "l04.wav": "b0fdb372a7ccca3aa4fe67e49e43ddfb6223f999f367189eba9a791b363f9684",
+    "l05.wav": "ea79b7755eeab12b1e4661ac392b8945d6e96f77717e4ed52723152990b1b628",
+    "l06.wav": "365abfbc0f24f00b3910a946d138ebde79dd0ec06408b503c5348c93a0770c1a",
+    "l07.wav": "b6f63a2f2a510d544a1b524dfc4b63b3795794f2eaa599954cf900fa60d1e967",
+    "l08.wav": "afb264957556177066ccfe28abedc8612b1681a90b4fe58ac5389c6ac775d820",
+    "l09.wav": "983ccdf7598b3611eacfa603ae98bfb5830ce1426246f25bde7cd64d48fbe13c",
+    "l10.wav": "5ffcc14723c0af7e5793ba66b616c75546ff0e2e738f5d813c70d738c8ae3ee2"
+   }
+  },
+  "blend_A30": {
+   "ecapa": {
+    "her": 0.4647,
+    "her_z": 2.06,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.4644,
+    "nearest_person": "FEE060",
+    "nearest_score": 0.604,
+    "nearest_z": 3.21,
+    "nearest_stranger": "globe:S_022348",
+    "nearest_stranger_score": 0.3811,
+    "top5": [
+     [
+      "FEE060",
+      0.604
+     ],
+     [
+      "HER",
+      0.4647
+     ],
+     [
+      "globe:S_022348",
+      0.3811
+     ],
+     [
+      "globe:S_003001",
+      0.3562
+     ],
+     [
+      "globe:S_016208",
+      0.3504
+     ]
+    ],
+    "pool_mean": 0.2172,
+    "pool_sd": 0.1204,
+    "fee060": 0.604,
+    "fee060_z": 3.21,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": false,
+    "pass_outlier_fee060": false,
+    "strangers_all_below_bound": true
+   },
+   "wavlm": {
+    "her": 0.9277,
+    "her_z": 0.9,
+    "her_frac_draws_ge_bound": 0.0,
+    "her_refs_set": 0.9246,
+    "nearest_person": "globe:S_016208",
+    "nearest_score": 0.9563,
+    "nearest_z": 1.1,
+    "nearest_stranger": "globe:S_016208",
+    "nearest_stranger_score": 0.9563,
+    "top5": [
+     [
+      "globe:S_016208",
+      0.9563
+     ],
+     [
+      "globe:S_017692",
+      0.953
+     ],
+     [
+      "globe:S_022348",
+      0.9457
+     ],
+     [
+      "globe:S_003001",
+      0.9393
+     ],
+     [
+      "globe:S_023366",
+      0.9349
+     ]
+    ],
+    "pool_mean": 0.7959,
+    "pool_sd": 0.146,
+    "fee060": 0.9266,
+    "fee060_z": 0.9,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "gate1_pass": false,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.4647,
+      0.4646,
+      0.4633
+     ],
+     "her_z": [
+      2.06,
+      2.06,
+      2.06
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.9277,
+      0.9278,
+      0.9278
+     ],
+     "her_z": [
+      0.9,
+      0.9,
+      0.9
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": false,
+   "files": {
+    "l0.wav": "e8c4936dca61ad514e868d3aa8b6a02fcad8c080d450e0c1f63979351119529c",
+    "l1.wav": "e2df6eeebcae34eac2ef4d38e5d24d9af2c83d11765ade950ff66683ac78f3d2",
+    "l2.wav": "aee77424c6f16d8882bcaa8ac972f9a29b5cf5183149d57076d29d9405b5643d",
+    "l3.wav": "201c4e4770b8f46c49771a804bfe40a267a03b06ce04aa63908938dc9c55c250",
+    "l4.wav": "ca5c64fb14e84cdb03a2c755e576cdfc24b8b6d1e8a0dffdcbb93d932b8b20a2",
+    "l5.wav": "d259ba200aa0befeac92321dbb38fab289c8fc0d01272d4172e90c27fa1abefc",
+    "l6.wav": "756d5e3dda18eaa467682308279b6ee7e2acac316de7a02dd0c98bad32a71242",
+    "l7.wav": "672c75888489b24a91058ff9fb3b07fc31fb0de0d7819ee5a4d3e044c0686fd1",
+    "l8.wav": "307bf1f62be25c2b489aed8cf0f0694a67e4abaff98e3265556308d38068b477",
+    "l9.wav": "672b0621bddb2d2bb435f32893d8e695eefef99d99b6cd0bd43045dba0dc6c1c"
+   }
+  },
+  "blend_A35g": {
+   "ecapa": {
+    "her": 0.5095,
+    "her_z": 2.37,
+    "her_frac_draws_ge_bound": 0.42,
+    "her_refs_set": 0.5078,
+    "nearest_person": "HER",
+    "nearest_score": 0.5095,
+    "nearest_z": 2.37,
+    "nearest_stranger": "globe:S_022348",
+    "nearest_stranger_score": 0.4791,
+    "top5": [
+     [
+      "HER",
+      0.5095
+     ],
+     [
+      "FEE060",
+      0.4805
+     ],
+     [
+      "globe:S_022348",
+      0.4791
+     ],
+     [
+      "globe:S_003001",
+      0.3624
+     ],
+     [
+      "globe:S_008593",
+      0.3577
+     ]
+    ],
+    "pool_mean": 0.2215,
+    "pool_sd": 0.1214,
+    "fee060": 0.4805,
+    "fee060_z": 2.13,
+    "pass_bound_her": true,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "wavlm": {
+    "her": 0.98,
+    "her_z": 1.25,
+    "her_frac_draws_ge_bound": 1.0,
+    "her_refs_set": 0.9779,
+    "nearest_person": "HER",
+    "nearest_score": 0.98,
+    "nearest_z": 1.25,
+    "nearest_stranger": "globe:S_022348",
+    "nearest_stranger_score": 0.975,
+    "top5": [
+     [
+      "HER",
+      0.98
+     ],
+     [
+      "globe:S_022348",
+      0.975
+     ],
+     [
+      "globe:S_016208",
+      0.9671
+     ],
+     [
+      "globe:S_017692",
+      0.9657
+     ],
+     [
+      "globe:S_018680",
+      0.9572
+     ]
+    ],
+    "pool_mean": 0.7565,
+    "pool_sd": 0.1789,
+    "fee060": 0.8489,
+    "fee060_z": 0.52,
+    "pass_bound_her": false,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": false
+   },
+   "gate1_pass": false,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.5095,
+      0.509,
+      0.5073
+     ],
+     "her_z": [
+      2.37,
+      2.37,
+      2.37
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.98,
+      0.9801,
+      0.9802
+     ],
+     "her_z": [
+      1.25,
+      1.25,
+      1.25
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": false,
+   "files": {
+    "l0.wav": "25b16b69e5c9f430dbc7587561ee2d553cfeaca27c1b39380182fc7907cd4800",
+    "l1.wav": "2367bf27a728cb2b75f2961b3ab3e54f4a6853e11393592b3da5800361647501",
+    "l2.wav": "99c0a9f2b978cc821d8657a548434bb5b0bde2487c5d97445e2d958ce331f546",
+    "l3.wav": "68a4e90b945570e67633d493b64f5e8564608f42f464ee358ed7534e1ed2e8d1",
+    "l4.wav": "da89f76de80afcd255f5832cab79d4b54617145b6a3e7405ef5375ef1b0ee252",
+    "l5.wav": "96b601ab1965b38537fdb1f1cf813e5d1553cdee277d77bd663b0fc338441776",
+    "l6.wav": "55cbdefa1fa2c5bdc5154db50bbc1df421c296c797627451571a1bc0e9579a05",
+    "l7.wav": "36787cc0f77382f215fe9744788333f13e34b9ebbb92ad3e1a997463f6ebf7cd",
+    "l8.wav": "ed8700d8742fe5a8114fa6b813c7e68ab873e6474f5292727aae7a3c97024e26",
+    "l9.wav": "c395e64f38dbfd28813d167fff6aaab48d16907cb45fac8fda945e9698c6f372"
+   }
+  },
+  "ctl_plain_clone_of_her": {
+   "ecapa": {
+    "her": 0.8999,
+    "her_z": 4.93,
+    "her_frac_draws_ge_bound": 1.0,
+    "her_refs_set": 0.9101,
+    "nearest_person": "HER",
+    "nearest_score": 0.8999,
+    "nearest_z": 4.93,
+    "nearest_stranger": "globe:S_008593",
+    "nearest_stranger_score": 0.3416,
+    "top5": [
+     [
+      "HER",
+      0.8999
+     ],
+     [
+      "globe:S_008593",
+      0.3416
+     ],
+     [
+      "globe:S_022348",
+      0.3246
+     ],
+     [
+      "globe:S_017692",
+      0.3093
+     ],
+     [
+      "v7src:lv_hendren",
+      0.302
+     ]
+    ],
+    "pool_mean": 0.1591,
+    "pool_sd": 0.1503,
+    "pass_bound_her": false,
+    "pass_outlier_her": false,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "wavlm": {
+    "her": 0.9922,
+    "her_z": 1.44,
+    "her_frac_draws_ge_bound": 1.0,
+    "her_refs_set": 0.9933,
+    "nearest_person": "HER",
+    "nearest_score": 0.9922,
+    "nearest_z": 1.44,
+    "nearest_stranger": "globe:S_022348",
+    "nearest_stranger_score": 0.9492,
+    "top5": [
+     [
+      "HER",
+      0.9922
+     ],
+     [
+      "globe:S_022348",
+      0.9492
+     ],
+     [
+      "globe:S_016208",
+      0.9412
+     ],
+     [
+      "globe:S_017692",
+      0.9392
+     ],
+     [
+      "globe:S_018680",
+      0.9324
+     ]
+    ],
+    "pool_mean": 0.7129,
+    "pool_sd": 0.1943,
+    "pass_bound_her": false,
+    "pass_outlier_her": true,
+    "pass_bound_fee060": true,
+    "pass_outlier_fee060": true,
+    "strangers_all_below_bound": true
+   },
+   "gate1_pass": false,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.8999,
+      0.8994,
+      0.8991
+     ],
+     "her_z": [
+      4.93,
+      4.93,
+      4.93
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.9922,
+      0.9925,
+      0.9925
+     ],
+     "her_z": [
+      1.44,
+      1.44,
+      1.44
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": false,
+   "files": {
+    "l0_t0.wav": "acda737162ced4110f2d576e9055e29f30ce18ed69fd25b5c1e6e044164fd9cc",
+    "l1_t0.wav": "4a3a70691dbcba78ba0434150b6077b9ccb5002a175aef7979e64261c7dd7233",
+    "l2_t0.wav": "e0f7a6ec519e22c72e3d099602de5d28e379d8eebb4e07e6dd384905839f969f",
+    "l3_t0.wav": "662a4806590b42486c536c107da8c4f890dcd685a66df2d19f2fc246ed9054d0",
+    "l4_t0.wav": "bab0d8c65225763e93aa96f904b1011098a719375f177453bd398578622203d2",
+    "l5_t0.wav": "1588d41cd3fe8aea3829398d70039ab87d4ced8ee3615c7e9486ab44d9f8d9eb",
+    "l6_t0.wav": "5db8ce8e202abc43787e2077ec91e2e8fecb0cdd6490ee3b53c4c55f5ab53919",
+    "l7_t0.wav": "57242b268ba158fbc1c493f18fca53ea10458c7bec0327cf27b259ee95d9cdf1",
+    "l8_t0.wav": "f9dc7f7536a848fb5674c13b90e15d2e9c5b688967f3eb4e95ef384a76793147",
+    "l9_t0.wav": "d05b89edfee0182a62bdf7783f4c420301ad575ba55345768df3372ceffd8254"
+   }
+  }
+ },
+ "her_half_split_k10": {
+  "ecapa": 0.9668,
+  "wavlm": 0.9957
+ }
+}

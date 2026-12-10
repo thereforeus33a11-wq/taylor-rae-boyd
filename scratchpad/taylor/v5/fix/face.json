@@ -1,0 +1,45 @@
+{
+ "note": "ALREADY FIXED in Q13 (shading redo): items 'arm tone' and 'abs/thigh lit planes'. Re-measure; only touch them if still clearly wrong.",
+ "items": [
+  {
+   "lens": "face",
+   "region": "Freckle field x 735-905, y 282-318; nose bridge x 800-835, y 283-312",
+   "problem": "The bridge carries about 15 dots, as densely as the cheeks, so the image-right cheek cluster and the bridge merge into one continuous band. The whole field is only ~27 px tall (\u22480.15 face widths), with even spacing. At 1x the freckles read as a thin horizontal dotted stripe across the face rather than two clumped clusters under the eyes. The dot colour and size are correct.",
+   "severity": "major",
+   "fix": "Make these edits on the bridge and in the gaps between dots only: do not move, recolour or resize existing cheek dots except where clumping is asked below. 1) In x 801-834, y 283-312, delete dots until 6-8 small, irregularly spaced ones remain. Replace each deleted dot with the median of the non-dark skin in a 9x9 window (\u2248#DA937C-#DF967E). 2) Image-right cheek: add 10-15 dots of 1-3 px (cores #664034-#73513F, a few faint #8F6655) at x 845-900, y 312-326, getting sparser downward. 3) Image-left cheek: add 4-6 such dots at x 738-768, y 312-324. 4) On each cheek, pull 2-3 existing groups into tight clumps of 3-5 dots.",
+   "verdict_reason": "Seen at 4x and at 1x, and counted \u224815+ dots on the bridge. p1 (x 1950-2010 and 2050-2145, y 470-535) and 7570699c show two taller cheek clusters with a much sparser area by the nose. The spec asks for 6-8 dots across the bridge, in clumps, not an even block. Kept at major because the user explicitly rejected the previous freckles."
+  },
+  {
+   "lens": "face",
+   "region": "Mouth and fang, x 792-853, y 346-366",
+   "problem": "The mouth line is ~55 px, about 0.29 face widths against ~0.2 in the originals. Its left end is a separate drooping dash (x 795-806) and the main stroke rises to the right, so it reads as a slight pout or smirk. The fang is ~10x10 px with a heavy black outline all round, so it looks larger than the originals' tiny fang.",
+   "severity": "minor",
+   "fix": "Paint lit skin over x 792-853, y 346-366, sampling #E3A187 per column from y 343-345, without touching the chin's V-shadow or other ink. Redraw one tapered line from (807,357) to (846,353) in #300A02: 1 px at the ends, 2 px in the middle. Draw the fang as a #F7F4F2 triangle with vertices (839,354), (846,353), (843,360), joined to the line's image-right end, with a 1 px #300A02 edge on its left side only.",
+   "verdict_reason": "Seen at 4x and visible at 1x. p2 33a7fbe2 calm panel: one thin straight line (x 393-423) with a tiny fang at its image-right end. 7570699c is similar. The fang stays on the correct side (her left)."
+  },
+  {
+   "lens": "face",
+   "region": "Nose, x 794-808, y 270-335",
+   "problem": "The right ink edge of the face lock runs straight into the nose line, so one black stroke goes from under the visor down to the nose hook. That makes the nose read as a long, heavy line (\u224845 px, \u22480.24 face widths), not the small side-plane wedge the style uses.",
+   "severity": "minor",
+   "fix": "Break the stroke at x 796-806, y 283-291: paint the lock side #EBD8B8 and the skin side #D9917B (sample locally). Recolour the remaining nose line at y 291-315 to #3D1C13 and thin it to 1 px. Keep the bottom hook (y 315-335) black at about 2 px. Keep the under-nose dash (810-819, 320-323) and the tip highlight at about (803,313).",
+   "verdict_reason": "Seen in the 3x lock crop as one continuous stroke. Spec: at body scale the nose is a tiny tip highlight plus at most a small side wedge. 682ff3a1 has a short side line that does not connect to the hair, and the p2 calm panel has no nose line."
+  },
+  {
+   "lens": "face (merged)",
+   "region": "Crown hair above the visor, x 700-940, y 78-130; face lock, path (803,210)\u2192(786,290)\u2192(752,365)",
+   "problem": "The hair has lost its white streak highlights. The crown is a flat cream dome with no white band and no strand lines; USER had strand lines and a white streak there. The face lock has no white highlight stripe. Near-white hair pixels in the head region: ~557 (mostly eye whites) against ~3,500 in USER. This is the most vector-flat part of the figure.",
+   "severity": "minor",
+   "fix": "Crown: paint 2 tapered streaks of #FAF8F1, 3-4 px thick and pointed at both ends, following the crown arc 8-12 px inside the outline: (738,112)\u2192(790,92) and (835,88)\u2192(905,104). Add 4-5 thin (1-2 px) tapered strand lines in #755A41, running from near the ahoge root (~790,90) down to the visor's top edge and ending around x 745, 770, 855 and 885. Add a hard-edged khaki (#B1916F) lobe, 6-10 px tall, just above the visor's top edge from x 722 to 772. Face lock: paint a 2 px #FAF8F1 stripe down its middle along the path given. At y 262-286 keep the stripe at x\u2265785 so it stays clear of the image-left iris (x 750-781). Do not widen the lock.",
+   "verdict_reason": "Confirmed by the side-by-side crown crops (candidate vs USER x 660-960, y 40-140) and the pixel count. p1 crown (x 1990-2130, y 170-235) and the 682ff3a1 face lock both have white highlights. Minor: small areas, but they address the style complaint. The face report's lock-widening part is rejected (see rejected)."
+  },
+  {
+   "lens": "build",
+   "region": "Hair tips: x 935-1070, y 860-1020 (behind the image-right waist); x 1095-1195, y 860-950 (outside the image-right arm); x 440-560, y 840-920 and x 593-662, y 880-1005 (image-left)",
+   "problem": "The hair is about 0.5 HH too long. The navel is at y 838-866, but the hair mass behind the image-right waist runs to y\u22481015 (the waistband top), the image-right outer strands end at y\u2248945, and the image-left arm-torso gap holds hair to y\u22481000. At 1x the hair hangs to the shorts, and the back view needs the lower back visible above the waistband.",
+   "severity": "major",
+   "fix": "In the listed boxes, paint every hair pixel below y\u2248860 with #CACACA. Hair pixels are cream or khaki with G/R>0.75 and luminance >150, plus the hair's own ink and icy rim. Keep the torso contour ink at x\u2248930-966 with its inner blue-grey rim, the arm contours (\u22481057-1070 on the image-right arm, and the image-left arm's inner contour), and the gloves. Close each cut mass with 3-5 tapered pointed tips ending between y 800 and 860. Draw them as 2-3 px #140B0E outlines narrowing to points, filled with #BA997A for hair behind the body and #ECD6B2 for lit outer strands, with the icy rim #CFDCE3 inside the outline on the outer locks.",
+   "verdict_reason": "Confirmed on the crops: tips at y 945-1015 against the navel at ~850. p1 9a2d88df: tips at y\u22481100 with the navel at \u22481095. c59e6b45: tips at y 600-630 with the navel at \u2248715. The spec says the tips reach the waist, between the lower ribs and the navel, and no lower."
+  }
+ ]
+}

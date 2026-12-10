@@ -1,0 +1,25 @@
+import sys
+P = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/canon/WARDROBE_V2.md'
+s = open(P, encoding='utf-8').read()
+def rep(old, new):
+    global s
+    n = s.count(old)
+    if n != 1:
+        print('COUNT', n, 'for:', old[:90]); sys.exit(1)
+    s = s.replace(old, new)
+rep("whichever builds it (a page's `mind.js` or the runner)",
+    "whichever builds it (a page's `mind.js`, or the runner, which runs the same `Mind` headless, `runner/runner.mjs`)")
+
+# §6.2 rows
+rep("`onYouText`'s hold line from `lookKey` (§3.6); the \"old drawing\" line. The exports `mind.js` imports keep their names and signatures: `blockedLine`, `changeable`, `dressCan`, `plan`, `kitOf`, `endLine`, `HOLD_LINE` | **WD0** | now |",
+    "`onYouText`'s hold line from `lookKey` over effective options, its text from `onList(shownState(…))` (§3.6); the \"old drawing\" line; `holdStops` shared by `plan` and `tick` (§2.3); option steps in `doing` and `changeKey` (§2.3); `mem`; `movedLine` (§6.1); the `habit` argument (§5.2); the table taken as an argument from the one `rig2` reader (below). **Exports that keep their names, signatures and, for v1 art, their v1 return shapes**: for `mind.js`: `blockedLine`, `changeable`, `dressCan`, `plan`, `kitOf` (and `look.js`'s `endLine`, `HOLD_LINE`); for `body.js`: `drawState` (v1 return shape for v1 art; the banded shape only for v2 art), `mirrorClause`, `changeable`, `shownState`, `offFeatures`; for `self.js`: `dressLine`, `onYouText`, `logLine`, `initial`, `lookKey`; for `main.js`: `onList`, `offList`, `logLine`, `shownState`. New arguments are optional and trailing | **WD0** | now |")
+rep("| `js/look.js` | `migrate` in place of `upgrade`, only with `rig2` on; option steps pass through `dress` and `persist`; `endLine` reads options; on a **400** from `/api/appearance`, reset to `_base` as the 409 branch already does, never retry; `HOLD_LINE` unchanged | **WD0** | now |",
+    "| `js/look.js` | `migrate` in place of `upgrade`, only with `rig2` on; option steps pass through `dress` and `persist`; `persist`'s hold check uses the effective-options `holdBreak`; `tick`'s `held()` before every step (§2.3); `endLine` reads options; `dress()` passes `habit` to `plan`; on a **400** from `/api/appearance`, reset to `_base` as the 409 branch already does, never retry; `HOLD_LINE` unchanged | **WD0** | now |")
+rep("`look_valid` refuses (400) a rider without its host, a slot tie, and options that break `optNeeds`. `look_post` answers 409 `art` when the posted state isn't drawable. The hold checks stay exactly as now, plus the opts-object rule (§2.3) |",
+    "`look_valid` refuses (400) a rider without its host, a slot tie, options that break `optNeeds`, a stored default value, and accepts `opt` steps in `doing` (§2.3). `look_post` answers 409 `art` when the posted state isn't drawable. The hold checks stay exactly as now, plus the effective-options rule (§2.3), through the port of `holdStops`. **Both tables at once:** `serve.py`'s one global `WARDROBE` becomes `WARDROBE_V1` and `WARDROBE_V2`, and every look function takes its table from the state's `v` (`look_table(st)`), so a v2 state is checked against v2 whatever the switch says; only a state with no `v` (a new one) takes its table from the switch. **The `rig2` switch is read in one place**, `serve.py` `rig2_on()` (reading wherever R6 stores the switch, `=== 'on'`, missing = off), and served to the page in `GET /api/self` and the stream's first event as `rig2`; `appearance.js` and `look.js` take it from there as an argument and never keep their own copy. Papers restore calls `look_normalize(…, hold=False)` (§3.6). `appearanceV1` and the one-time `appearanceMoved` write (§6.1) |")
+rep("| `js/self.js` | the `KIT` fallback words (no gloves, stockings, shorts or bracelets; add bandeau, straps, belt, cuffs, socks, boots); the LOOK claim words take \"bandeau\", \"belt\", \"tube top\" | request file to its owner; **WD1** | after H22 and H29 |",
+    "| `js/self.js` | the `KIT` fallback words (no gloves, stockings, shorts or bracelets; add bandeau, straps, belt, cuffs, socks, boots); the LOOK claim words take \"bandeau\", \"belt\", \"tube top\"; ON YOU (498–500) passes `habit` to `onYouText` | request file to its owner; **WD1** | after H22 and H29 |")
+rep("| `js/mind.js` | none for `_dress`. `mind.js` gates `dress`, `mirror` and the LOOK key on the manifest line `TEMP BODY (2D)` (mind.js 548, 2186–2189; self.js 494, 753, 1763, 1801).",
+    "| `js/mind.js` | none for `_dress` itself. Three small additions: **pend the \"came without\" line** at the start of his next turn and write the flag only once that turn has gone out (§6.1); **log finished acts** to habit.js beside `store.log('look')` in `_lookTick` (§5.2); pass `habit` in `_canDress`. `mind.js` gates `dress`, `mirror` and the LOOK key on the manifest line `TEMP BODY (2D)` (mind.js 548, 2186–2189; self.js 494, 753, 1763, 1801, and self.js 2147, where `setManifest` sets `bodyOn` from it).")
+open(P, 'w', encoding='utf-8').write(s)
+print('ok')

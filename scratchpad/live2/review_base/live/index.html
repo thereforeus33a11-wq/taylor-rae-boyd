@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#c9c9cc">
+<title>Taylor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Taylor"></canvas>
+<video id="cam" playsinline muted hidden></video>
+
+<div id="start" class="sheet-full">
+  <div class="start-card">
+    <h1>Taylor</h1>
+    <p class="sub">Taylor Clementine · Jim's Delivery</p>
+    <button id="wake" class="big">Wake her up</button>
+    <div id="progress" hidden><div class="bar"><i></i></div><span>loading her…</span></div>
+    <p class="fine">She'll ask for the mic (to hear you) and the camera (to see you). Your face is tracked on this phone; no picture leaves it.</p>
+    <p id="startmsg" class="fine warn"></p>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <span id="state" class="pill">…</span>
+    <button id="menu" class="icon" aria-label="Settings">⋯</button>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+  <div id="heard"></div>
+  <form id="bar" autocomplete="off">
+    <button type="button" id="mic" class="icon round" aria-label="Listening on/off" aria-pressed="true"><span class="dot"></span>🎙</button>
+    <input id="text" placeholder="Text her…" enterkeyhint="send">
+    <button type="button" id="camBtn" class="icon round" aria-label="Camera on/off" aria-pressed="true">◉</button>
+  </form>
+</div>
+
+<div id="settings" class="panel" hidden>
+  <h2>Settings</h2>
+  <label>Where her voice is made
+    <select id="sEngine">
+      <option value="phone">On this phone (private)</option>
+      <option value="auto">On this phone, cloud if it can't keep up</option>
+      <option value="cloud">Cloud</option>
+    </select></label>
+  <div id="sVoiceState" class="mono"></div>
+  <label>Where she hears you
+    <select id="sEars">
+      <option value="phone">On this phone (private)</option>
+      <option value="cloud">Cloud</option>
+    </select></label>
+  <div id="sEarsState" class="mono"></div>
+  <label>Cloud stand-in voice
+    <select id="sVoice"></select></label>
+  <label>Voice speed <input id="sSpeed" type="range" min="0.8" max="1.25" step="0.01"></label>
+  <label>Brain
+    <select id="sModel">
+      <option value="venice-uncensored-role-play">Venice Uncensored Role-Play</option>
+      <option value="venice-uncensored-1-2">Venice Uncensored 1.2</option>
+      <option value="olafangensan-glm-4.7-flash-heretic">GLM 4.7 Flash Heretic</option>
+    </select></label>
+  <label>Framing
+    <select id="sFrame"><option value="face">Face</option><option value="bust">Upper body</option><option value="full">Full body</option></select></label>
+  <label class="row"><input id="sCaptions" type="checkbox"> Show what she says as text</label>
+  <label class="row"><input id="sBuilder" type="checkbox"> Builder view (her private side)</label>
+  <div class="buttons">
+    <button id="sForget" class="danger" type="button">Forget everything…</button>
+    <button id="sClose" type="button">Done</button>
+  </div>
+</div>
+
+<div id="builder" class="panel side" hidden>
+  <h2>Inside her</h2>
+  <div id="bState" class="mono"></div>
+  <h3>Thoughts</h3><ol id="bThoughts" class="log"></ol>
+  <h3>Actions</h3><ol id="bActions" class="log"></ol>
+  <h3>Memory</h3><div id="bMemory" class="mono"></div>
+</div>
+
+<div id="toast" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

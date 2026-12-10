@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import { rng } from '../aging_build/tests/unit/aging/lib/rng.mjs';
+import { genSeq, runSeq } from '../aging_build/tests/unit/aging/lib/sim.mjs';
+import { readAge } from '../aging_build/js/aging/ledger.js';
+const curves = JSON.parse(fs.readFileSync('../aging_build/js/aging/curves.json', 'utf8'));
+const r = rng(Number(process.argv[2]));
+const want = Number(process.argv[3]);
+let seq;
+for (let i = 0; i <= want; i++) seq = genSeq(r);
+let k = 0;
+const read = (files, ctx) => { const res = readAge(files, ctx); if (ctx.net !== null || true) { if (k < 400) console.log('READ', ctx.net ? 'net' : 'off', JSON.stringify(ctx.net), ctx.wallMs, ctx.datePending ? 'pend' : '', '->', res.Pvis, res.wrote, res.why || '', res.diary.map(d => d.kind + ':' + (d.what || '') + ':' + (d.why || '')).join('|'), 'applied', res.dateApplied); } k++; return res; };
+const res = runSeq(seq, { curves, curvesSha: 'x', read });
+let t = seq.t0;
+console.log('born', seq.born, 't0', seq.t0);
+for (const op of seq.ops) console.log(JSON.stringify(op));
+console.log(JSON.stringify(res.violations));

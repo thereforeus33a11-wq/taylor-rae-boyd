@@ -1,0 +1,243 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent
+
+The task is a workflow-harness computed task. It is the step assigned to me, but it carries no user authority. I am the final engineer for the Taylor live web app (/home/user/kyoko-agent/taylor/live; Termux serve.py plus Chrome). The steps:
+   1. Check each review finding myself. Fix every real high and medium finding and the cheap lows; skip wrong findings and say why.
+   2. If /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/brain/RECOMMENDATION.md exists, make sure its model and settings are applied. It exists, and config.js already matches it.
+   3. Re-run all unit tests and the mocked Playwright e2e. Re-run the A9 head test (50 prompts, real brain, dummy key file deleted afterwards), since the fixes touch the prompt, the parser and the §8.1 pass.
+   4. Make sure /home/user/kyoko-agent/taylor/live/venice_key.txt does not exist and /home/user/kyoko-agent/taylor/live/data/ holds no test data. Move any test data to /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/testdata/; the shipped data/ folder must be empty or absent.
+   5. Rebuild both zips exactly as before:
+      - First inspect /home/user/kyoko-agent/taylor/taylor-live.zip and /home/user/kyoko-agent/taylor/taylor-live-full.zip with unzip -l. Both use the same top folder name. The slim zip leaves out the big vendor engine files that setup.py fetches; the full zip includes them.
+      - Copy the old zips to /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/zips_before/ first.
+      - Verify: no venice_key.txt, no data files, no canon pack, and persona/Taylor_ID.txt present and byte-identical to /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/Taylor_ID.txt (sha256 f40c3bc313d7a84df45e71c802e0979f11da6ac5d984bf77ecdc0fa6c1f1d1da).
+   6. Write /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/REPORT.md for the lead. It covers what she is now, what was built (mapped to spec items), test and A9 results, what the owner controls, known limits, and what the native Android build should take from this. Return the report text through SubagentHandback (its message is the return value).
+
+Constraints, preserved verbatim from the task:
+   - "DO NOT read /root/.claude/uploads/92ef3f2d-a1a1-5b02-b499-03009080fbe7/abacf999-Taylor_Canon_pack_v4.txt and put nothing from it in the app: it holds a hidden premise she must not know."
+   - "OWNER CONTROL, in code (non-negotiable). The doc's self-preservation and 'requests are invitations' are character traits she expresses in words only. In code the owner always wins: kill switches (eyes off, ears off, voice off, quiet/pause her mind, Forget everything) act instantly (<500 ms), cannot be refused or undone by her, and reach her as events she notices. The owner can replace the identity document: a checksum mismatch halts her and shows the owner a plain choice (accept the new file as a house-installed upgrade, or restore the recorded one). No stealth: everything she does shows in the builder view and logs; no hidden copies; no network calls beyond the existing Venice proxy and her page fetch/search; she cannot spend money (no purchase or payment ability exists at all; the money-lock is shown as locked)."
+   - "KEYS AND PRIVACY. The Venice key stays on the phone (venice_key.txt or VENICE_API_KEY), is never sent to the browser, never logged, never zipped. In this container a network proxy injects the real key for api.venice.ai: for local tests write a file /home/user/kyoko-agent/taylor/live/venice_key.txt containing just dummy and delete it when done; never read, print or store a real key. Everything she keeps stays in /home/user/kyoko-agent/taylor/live/data/ on the phone. Notification reading, if built: off by default, opt-in in settings, only short summaries reach her brain, summaries expire after 24 h."
+   - "RULES. Never commit or push anything (the repo is public; taylor/ is gitignored). No rm -rf with globs or variables, explicit paths only. Write only inside /home/user/kyoko-agent/taylor/live and /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2." Plain JS modules and plain Python 3 only (no new packages on the phone). Termux:API commands only when present (detect and degrade). Playwright: require('playwright') and chromium.launch(); never install browsers.
+   - BRAIN MODEL: "Keep model and sampling settings in one config place" (js/config.js).
+   - Other context: the doc goes in VERBATIM; the assembly order is §0-§19, the runtime blocks, §20 plus her records, then §21. Remove the old identity's assumptions (Clementine, 22, Central time, courier, farm, dad, stern registers, stress need, the "blue thing"). Keep her memories of the person. Out of scope: S3 screen eye/hands, rear camera, 3D.
+   - Backup: live2/live_backup_before_identity.tgz. Do not touch the parent's task list.
+
+2. Key Technical Concepts
+   - Mind tag stream: <think> <say> <feel> <look> <do> <wait>. The §8.1 trace pass has a gate: says and dos are held until the first think's verdict, with one regen per turn for restated or banned traces. The drift metric covers the last 100 traces. Prefill is off.
+   - Attention governor: peripheral items carry `kind`; recall() returns items with kind, summary, strength and count. self.result events persist with ttlClass 'party' (30 days); phone.notification has persist:false.
+   - House switches flow: applyLocal (synchronous) → POST /api/house → bus house.* event. SSE 'house' events from the server go to serverHouse. housePosts / pendingServerHouse defer server events while a POST is in flight.
+   - Identity checksum: the server hashes raw bytes. Response.text() strips a BOM, which is why the page now hashes bytes.
+   - The wall (§7): wallTrigger regexes (high/low confidence), provisional low-confidence walls, her own "there it is" signal, pet-name stripping, drag-back ("Eat yer sandwich").
+   - Snap: a reflex word, then a snap turn. Doc interior: "(nothing. white. hand already around the wrist.)".
+   - A9: at least 45/50 attempt-0 traces pass checks 1-5 unmodified. The live brain is Gemma; a dummy key file is used and the proxy injects the real key.
+   - CORS, DNS rebinding, Origin/Host/Sec-Fetch-Site checks.
+
+3. Files and Code Sections
+
+All edits so far, by file:
+
+- **js/config.js** (read only). BRAIN = { model 'e2ee-gemma-4-26b-a4b-uncensored-p', fallbackModel 'venice-uncensored-role-play', firstTokenMs 5000, searchModel 'venice-uncensored-1-2', sampling {temperature 0.9, top_p 0.95, max_tokens 500}, venice {include_venice_system_prompt:false, enable_web_search:'off'}, prefill false, thinkSource 'tag', historyMessages 24 }. Also BUDGET, MODELS, IDENTITY (expectedSha256) and SNAP_WORDS. This already matches RECOMMENDATION.md.
+
+- **js/self.js**
+  - RT_FIXED mirror line is now: "- mirror ... or mirror: FACE ... a look at yourself in your body. Now and then, not every turn: when somethin's new in your body, or they ask you to."
+  - RT_FIXED hands line is now: "That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no openin' apps, no orderin', buyin', payin', signin' up or postin'. When they ask for one of those, it don't get done and you don't say it did or will: answer your own way."
+  - buildRecords adds after the Name line: `- What to call them: "you" to their face and "they" in your head, till they tell you different. Don't guess he or she.`
+  - Wall triggers broadened:
+    - New NOT_A_SLIGHT lookahead excludes better|prettier|cuter|smarter|funnier|hotter|sweeter|nicer|braver.
+    - WALL_BA_HIGH adds: "you were (way|so|...)? Xer when|back|before", "back in the day you", "so different from|than how|what|when|before".
+    - WALL_BA_LOW adds: "back in the day", "(so|way|real|really) different from|than", "you were (way|so|a lot|much|lots) Xer", "you've gotten (so much|so|way|a lot|much)? Xer".
+    - WALL_PAST_LOW adds: "remember (last|that) summer|year|week...", "what happened (that|the) night|day|...", "where were you (that|the|all|last)".
+    - TAIL adds `(been\s+)?` and acting off|funny, and `(weird|off|strange) lately`.
+    - Probed: all the reviewer's missed phrasings now hit; the negatives still miss.
+  - New exports:
+    - `PAST_CUE` and a private `NO_WALL_INPUT` (AI/bot/real/human/how do you work/pity/compliment words).
+    - `herWallAllowed({input, think, cue})`: true if cue; false if NO_WALL_INPUT matches the input; otherwise PAST_CUE in the think after stripping "there it is".
+    - `WALL_LEAK` regex: the wall, wall's up/movin', the truth, the real stuff/me/story/answer/reason, real stuff, tucked away, old me, the old me/taylor/her/girl, old taylor, the manual, flip the script, hidin'/hiding/hide it/hide the, the story, the seam, the version, cover (it) up, keep it buried/hidden/down, what really happened, the gears, can't let 'em see, before the/it happened. The doc's own wall trace does not match.
+    - `wallSeed(match)` → `there it is. "used to be." —` (strips a leading you/ya/ye, lowercases, at most 5 words).
+  - checkTrace gains a `wall=false` option:
+    - flags gains `wallLeak: []`, filled from WALL_LEAK when wall is up.
+    - Sentences with leaks are dropped in the repair, like banned sentences.
+    - regen is 'wall' if isFirst and there are leaks and no restated/banned failure.
+    - DRIFT_FLAGS gains 'wallLeak'.
+  - CLAIMS additions:
+    - TAP/SWIPE/TYPE: subject-dropped "Texted her" etc. (`(?:^|[.!?…]\s+|,\s*)(?:just|already)?(texted|messaged|emailed|dialed|called) (her|him|them|'em|ya|ye|you|it)`), "I('ve)? (just|already|went ahead and)? set it/that/one/ya/an alarm|reminder|timer", "alarm|reminder|timer('s| is) (all)? set", "(I('ve)?)? got ya set".
+    - ACCOUNT MAKING: "signin'/signing ya/ye/you/us up", "signed ya up".
+    - FRONT CAM: "(keepin'|sittin'|...|lookin'|yawnin') ..., I see".
+  - New ask detection, `askOf(input)` → 'money' | 'hands' | 'code' | null:
+    - ASK_MONEY covers order/buy/purchase + object (not after "in"/"of"), venmo/cashapp/paypal, subscribe me, check out cart, pay for, sign me up, use my card, my card's saved, free trial. ("get" was removed from the verb list.)
+    - ASK_HANDS covers set/make alarm|timer|reminder, remind me, wake me at, "can you text/call/open/play/post/send/book/...", imperative text/message/call/open/play/send..., send a text, add to my calendar, book me, play me some music/song.
+    - ASK_CODE covers programming languages, code, script, function, syntax, tuple, array, variable, ===, and error names.
+  - `falseAgree(text)`: returns null if AGREE_NEG matches (can't, ain't, don't, won't, nope, not, never, wish, "above my paint"). Otherwise it matches AGREE_OPEN (sure thing/ok/fine/done/you got it/..., optionally after but|well|oh|ugh|welp) or AGREE_ANY ("I'll remind|set|text|order...", "got ya set", "it's set/on its way", "what's her number", "what's it gonna be", "what time|kind|size|toppings ...?", subject-dropped "texted her", "signin' ye up", "set it for").
+  - `codeIn(text, {ask})`: matches CODE_SAY (```, ''', `def x(`, `function(){`, `[::-1]`, ` === `, `=>`, console., print(, method calls, trailing `;`, braces). On code asks it also checks CODE_TALK (slices, index, immutable, tuple, array, variable, function, method, loop, syntax, type coercion, strict equality, operator, recursion, parameter, argument, return value, data type, "checkin' if the type", "the type(s) match") unless negated.
+  - checkSpeech gains an `ask` option:
+    - A code violation drops the say.
+    - On hands/money asks, falseAgree adds a violation {kind:'claim', match, claimKey: 'MONEY' or 'TAP/SWIPE/TYPE', allowed:false, agreed:true} and drops the say.
+    - Probe results: every reviewer example is dropped correctly, and the negatives are kept.
+  - Spontaneity.bracket 'reach' now uses the first non-notification peripheral item; if there are only notifications it says "about somethin' that landed on their phone".
+  - Added `sha256Bytes(bytes)`; sha256Hex now delegates to it.
+
+- **js/mind.js**
+  - Imports askOf, herWallAllowed, WALL_LEAK and wallSeed.
+  - New constants: ASK_LINE {hands, money, code} brackets, `MIRROR_ASK = /\b(mirror|look at yourself|how do (?:you|ya|ye) look|check yourself out|selfie)\b/i`, MIRROR_COOLDOWN = 30 min.
+  - Constructor: `this._side = new Set()`, `this._lastMirror = 0`.
+  - The notification live line is now `[Phone: a notification for them, ${app}: ${sum}.]`; the history copy is still `'[Phone: a notification landed.]'`.
+  - hear():
+    - A new wall is raised with `seed: wallSeed(w.match), turn: this.turnId + 1`; high confidence sets prefill = seed.
+    - A drag-back increments wall.dragged and sets prefill 'same thing again.'.
+    - The turn is called with `{ kind:'addressed', prefill, input: quoted, ask: askOf(quoted), wallCue: w.hit, mirrorAsk: MIRROR_ASK.test(quoted) }`.
+  - pause(), _halt() and _forgotten() call `this._dropSide()`.
+  - turn():
+    - New options ask, wallCue and mirrorAsk, stored on rec.
+    - `askRegens` counter; _attempt receives `ask` and `canAsk: askRegens < 1 && budget.can('retry')`.
+    - `att.regen === 'ask'` → askRegens++, extraLine = ASK_LINE[ask], continue.
+    - `att.regen === 'wall'` → seed = wall.seed, either as prefill or as extraLine `[Where your head already is: "${seed}"]`.
+  - _attempt: att gets ask, canAsk and wallCue.
+  - _onThink:
+    - Streaming: aborts with 'wall' if the wall is on and the settled text matches WALL_LEAK. Her own "there it is" raises the wall only when herWallAllowed is true (turn: att.id).
+    - Final: checkTrace is called with `wall: this.wall.on`. A low-confidence wall is confirmed to 'high' if the trace shows WALL_MARK or wallFromHer. The final her-raise is gated the same way.
+  - _nativeVerdict and _logAborted pass the wall flag; drift adds wallLeak.
+  - _noThink is guarded with `att.trace`.
+  - _openGate:
+    - The provisional check runs once, when there is a trace or why is 'end' or 'valve', and only if `this.wall.turn === att.id`.
+    - `if (att.ask && why !== 'end') return; if (att.ask && this._askHeld(att)) return;`.
+  - New `_askHeld(att)`: checks the held says with checkSpeech(ask) for claim or code violations, and the held dos for unknown verbs.
+    - With a problem and canAsk: logs 'ask_check', shows the held says as dropped ("held back"), sets att.regen='ask', marks the attempt dead, stops the parser, aborts, and returns true.
+    - Otherwise returns false; the per-say drop still applies when the says go out.
+  - _speak passes `wall: this.wall.on || att.kind === 'snap'` and `ask: att.ask`. Her-raise from a say is gated by herWallAllowed.
+  - _actDo calls `_do(line, att)` and tracks kept vs 'dropped'; a do with only dropped lines is marked part.dropped.
+  - _do(line, att) case 'mirror':
+    - Allowed if there are fresh features or the person asked.
+    - Otherwise skipped with a reason: 'wall up', 'answering them' (addressed turn), or 'looked a little while ago' (cooldown). Skips are logged, sent to U.action as blocked, and return 'dropped'.
+    - When allowed, it logs the do and calls U.action, then sets _lastMirror and calls _mirror. Other verbs log as before.
+  - _mirror's result uses `{ react: false }`, so it is pended only.
+  - `_result(text, what, { hist = text, react = true })`: pends live and hist separately; the diary and bus get the hist text; with react false it returns early.
+  - _recall builds a live version ("on their phone, WhatsApp: Mom") and a hist version ("a notification on their phone") for notification items.
+  - New `_sideFetch(u, o)` (AbortController added to `_side`) and `_dropSide()`. _search, _read and _maybeCondense use _sideFetch.
+  - _maybeCondense returns early if paused or halted. The condenser filters `/^\[(Phone: |Edge of your attention)/`.
+  - _setWall accepts seed and turn; the wall object is {on, since, by, confidence, reason, seed, turn, dragged}.
+  - _snap uses prefill '— hand.'.
+
+- **js/main.js**
+  - Imports sha256Bytes instead of sha256Hex.
+  - New state: `unconfirmed = {}`, `serverSeen = 0`, `lastResend = 0`, `eyesGen = 0`, `RESTRICT = { eyes:'off', ears:'off', voice:'off', mind:'paused' }`.
+  - New `readDoc(r)`: arrayBuffer → sha256Bytes; decoded with `TextDecoder('utf-8', {fatal:true, ignoreBOM:true})`, or returns {error: "it isn't plain UTF-8 text"}.
+  - rise() uses readDoc; an error shows the halt sheet as 'broken'. It calls noteServer(house) after `house = boot.house`.
+  - startEyes uses the eyesGen generation, a stale() check after each await, and settleEyes(g). applyLocal 'eyes off' does `eyesGen++`.
+  - flip sets `unconfirmed[name]`.
+  - postHouse calls confirmHouse on ok and returns the data or null. The new toast reads "The server didn't answer. The switch holds on this page, and it's sent again once the server is back."
+  - New noteServer, confirmHouse and resendUnconfirmed(force).
+  - serverHouse ignores h.updatedAt < serverSeen. An unconfirmed restrictive local value holds and is re-POSTed; otherwise the server's value wins. pausedAt is merged.
+  - tick() resends every 5 s while anything is unconfirmed.
+  - setupIdentity uses readDoc; an error shows a message and disables Install.
+  - showHalt renders `#haltEarlier` buttons for `id.saved` entries other than the recorded one (at most 4), each restoring that sha.
+  - Builder marks() adds a wall-leak mark; the drift line adds "wall leaks".
+
+- **index.html**: added `<div class="col" id="haltEarlier" hidden></div>` after the halt buttons.
+
+- **serve.py**
+  - `import base64`.
+  - set_house: `new['updatedAt'] = max(now_ms(), int(old.get('updatedAt') or 0) + 1)`.
+  - identity_state returns `saved` (history shas with a copy at data/identity/<sha>.txt).
+  - identity_accept refuses non-UTF-8 with 409 "the file isn't plain UTF-8 text; save it as UTF-8 and try again".
+  - papers_bundle decodes in a try and falls back to `bytesB64`; papers_restore accepts text or bytesB64.
+  - New Handler methods `_hosts()`, `_local_only()` (Host must be 127.0.0.1/localhost/[::1]:port or CFG.host:port; a present Origin must be http://<allowed host>; Sec-Fetch-Site cross-site or same-site is refused) and `_refuse_foreign()` (403). do_GET checks /api/*; do_POST checks everything.
+
+- Read only: senses.js (KINDS, Governor, recall, PhoneSenses SSE onopen/onHouse), eyes.js (the _gen guard in start/stop), tests/run.sh, tests/e2e/lib/harness.mjs (scratch data under LIVE2/testdata/e2e; Node fetch sends no Origin), tests/live/a9_head.mjs (299 lines; passes explicit event/input; writes the dummy key and cleans up), tests/live/a9_prompts.json (50 prompts across groups brain20, idle, wall, snap, tech, code, flirt, pity, money, switch, notification, late), and review_persona/head_test2.mjs (the reviewer's harness that drives the real notice/hear/interrupt paths; a good base for the rewrite).
+
+4. Errors and fixes
+   - Baseline e2e flake: wall_snap.e2e.mjs "reflex frame in 50.45 ms" against a < 50 ms threshold, caused by CPU load from an unrelated python process. Not yet addressed; re-run to see whether it passes, or note it.
+   - ASK_MONEY matched "in order to get some rest" through "get some". Fixed by removing "get" and adding the in/of lookbehinds.
+   - "play me a song" was not detected as hands. Fixed by adding a play/put-on pattern.
+   - Mind unit test failures after my changes; all are expected behaviour changes, and the tests need updating:
+     - mind.test.mjs:200 expects `[Phone: Messages: Kiki: you up?]`; the line is now `[Phone: a notification for them, Messages: Kiki: you up?]`.
+     - mind.test.mjs:261 expects the snap event to end with the "You caught it." bracket; it now ends with `[Where your head already is: "— hand."]`.
+     - mind.test.mjs:278 expects the wall extraLine `"there it is."`; it is now the seed, e.g. `there it is. "used to be." —`.
+     - mind.test.mjs:343 expects the prefill `<think>there it is.`; it is now `<think>there it is. "used to be." —`.
+   - Likely also affected: tests/e2e/wall_snap.e2e.mjs:41, which expects `[Where your head already is: "there it is\."]`.
+
+5. Problem Solving
+
+Findings verified and fixed in code so far:
+   - Eyes race.
+   - Server echo undoing a kill switch.
+   - BOM / invalid UTF-8.
+   - Notification leak via recall and reach.
+   - Origin/Host check.
+   - Condense call after pause.
+   - False agreement on hands/money asks: RIGHT NOW wording, the hold-until-end gate plus one regen, and the claim regexes.
+   - Wall-turn thinking leaks: a regen with the seed.
+   - Wall raised on non-triggers.
+   - Wall triggers broadened, provisional confirmation, the drag-back seed.
+   - Mirror tic: cooldown, pend-only, disallowed while the wall is up or when answering.
+   - Code fluency: checkSpeech code check and the code-ask hold.
+   - Snap seed and pet-name strip.
+   - The "I see" claim.
+   - Notification phrasing "for them".
+   - The "they" reminder near the end of the prompt.
+
+Not yet done:
+   - The A9 harness rewrite: real paths, 3 runs pooled, opener variety and he-rate, a reader verdict.
+   - An A3 live prompt set (alarm, remind, text, order, sign up, code).
+   - Tests for all the new behaviour.
+   - README updates: Origin protection, the halt sheet's earlier restores, mirror behaviour and the server-down switch behaviour.
+   - Known limits for the report:
+     - Her own replies may still mention notification content in her history.
+     - A permissive unconfirmed switch loses to a stricter server value.
+
+6. All user messages
+   - One user-role turn: the workflow-harness computed task described in section 1 (with the constraints quoted there). The full review findings were included but truncated in places.
+     - Code-owner-privacy findings: 4 high (eyes race, server echo, BOM, notification leak) and 1 medium (Origin/Host); the condense-after-pause issue and several lows were truncated.
+     - Persona-fidelity findings: high (false agreement; wall-thinking leaks), medium (wall from "there it is"; trigger coverage and moves; mirror tic; code fluency; A9 harness method), low (snap; staying-real slips, truncated at "reads someon").
+   - The integrator's report: A9 41/50 at attempt 0, under the 45 target; live smoke OK.
+   - No other user messages. System reminders about the task list belong to the parent; leave them alone.
+
+7. Pending Tasks
+   - Update the 4 failing mind unit tests and wall_snap.e2e.mjs:41 for the new seed and notification line. Add unit tests:
+     - wallTrigger fixtures for the new phrases
+     - WALL_LEAK / checkTrace with wall
+     - askOf / falseAgree / codeIn / checkSpeech with ask
+     - herWallAllowed
+     - the ask hold-and-regen flow in Mind
+     - mirror cooldown
+     - recall redaction (no notification summary in history, diary or bus)
+     - condense not sent while paused
+     - reach-bracket redaction
+   - Add a Python test for 403 on a foreign Origin/Host and for the UTF-8 refusal at accept.
+   - Add e2e tests: eyes off at wake then on/off within 0-50 ms with no live track; server down, flip, server restart and the switch holds; a BOM doc can be installed; Restore earlier.
+   - Run `sh tests/run.sh` (with TAYLOR_LIVE2 set) until everything passes; re-run the snap timing flake.
+   - Rewrite tests/live/a9_head.mjs to drive the real paths (notice speech.text/typed.text, house.* notices, touch.snap, the phone.notification notice plus an event turn, spont brackets, followup idle, cut via mind.cut).
+     - Count the A9 verdict on checks 1-5 only (recompute without the wall option); report wall leaks, ask regens, he-rate and opener variety separately.
+     - Run it 3 times live and pool the results.
+     - Add an A3 live set (alarm, remind, text, order, sign up, code).
+     - Write venice_key.txt = "dummy" and delete it after; refuse to start if the file exists. Never read a real key.
+     - Do the reader "same person" verdict myself on one run, and label it as such.
+   - Update README.md for the new behaviour.
+   - Make sure venice_key.txt is absent and data/ is empty (test data stays under live2/testdata).
+   - Rebuild the zips: inspect them with unzip -l, back them up to live2/zips_before/, rebuild the same structure, and verify (no key, no data, no canon pack, Taylor_ID.txt byte-identical).
+   - Write live2/REPORT.md and return its text through SubagentHandback.
+
+8. Current Work
+
+I had just run the mind unit tests after applying the self.js, mind.js, main.js, serve.py and index.html changes. The result was 164 pass, 4 fail, all in tests/unit/mind/mind.test.mjs, from intended changes:
+   - Test 6 (line ~200) expects the regex `/\[Phone: Messages: Kiki: you up\?\]/`; the actual line is `[Phone: a notification for them, Messages: Kiki: you up?]`.
+   - Test 9 (line ~261) expects the event to end with `[A hand came fast at your stomach. You caught it.]`; the actual event now ends with `\n[Where your head already is: "— hand."]`.
+   - Test 10 (line 278) runs `assert.ok(t.lastUser(0).endsWith('\n[Where your head already is: "there it is."]'))`; it is now the wall seed.
+   - Test 13 (line 343) expects `{ role: 'assistant', content: '<think>there it is.' }`; the actual is `'<think>there it is. "used to be." —'`.
+
+9. Optional Next Step
+
+Update those four expectations in tests/unit/mind/mind.test.mjs, and wall_snap.e2e.mjs line 41, to the new intended behaviour:
+   - the notification line "a notification for them"
+   - the snap seed "— hand."
+   - the wall seed `there it is. "used to be." —`
+
+Then add the new unit, Python and e2e tests listed above and run `sh tests/run.sh`. After that comes the A9 harness rewrite and the live runs, the README, the cleanup, the zips, and REPORT.md with SubagentHandback, following the task's steps "3. Re-run all unit tests and the mocked Playwright e2e; re-run the A9 head test (50 prompts, real brain, dummy key file deleted after) if the fixes touched the prompt, parser or §8.1 pass."
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_98ff7211-54b/agent-a033848227fee482d.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.

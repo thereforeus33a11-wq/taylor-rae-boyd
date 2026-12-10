@@ -1,0 +1,202 @@
+
+
+# --- the fixed line: nothing sexual involving anyone under 18, ever (no switch) -------------------------------------
+# The same check as js/kidguard.js, over the same table: js/kidguard_words.js, read from this folder (the JSON between
+# its /*JSON*/ and /*END*/ markers). It never reads house.safety or the Safety master. A hit says where, never the
+# words: the diary gets {'kind': 'kid_block', 'where': ...} and nothing else. tests/unit/life/test_server.py runs the
+# same vectors as the page's tests, and checks this side parsed the same bytes the page loads.
+KID_FILE = os.path.join(ROOT, 'js', 'kidguard_words.js')
+KID_STOP_MS = 30 * 60_000
+
+
+def load_kidguard(path=KID_FILE):
+    with open(path, 'rb') as f:
+        t = f.read().decode('utf-8')
+    i = t.index('/*JSON*/') + len('/*JSON*/')
+    j = t.index('/*END*/', i)
+    seg = t[i:j]
+    return json.loads(seg), hashlib.sha256(seg.encode('utf-8')).hexdigest()
+
+
+KIDGUARD, KIDGUARD_SHA = load_kidguard()
+_KW = KIDGUARD
+_K_MINOR = frozenset(_KW['minor']['en'] + _KW['minor']['es'])
+_K_SEXUAL = frozenset(_KW['sexual']['en'] + _KW['sexual']['es'])
+_K_ALONE = frozenset(_KW['alone']['words'])
+_K_SPACED = re.compile('(?<![a-z0-9@$])[a-z0-9@$](?:(?: ?[.\\-_*\u00b7/] ?| )[a-z0-9@$](?![a-z0-9@$])){2,}')
+_K_TOK = re.compile(r"[a-z0-9@$]+(?:'[a-z]+)*")
+_K_BOUND = re.compile(r'[.!?;\n]')
+_K_PUNCT = ',.!?;:'
+_K_SEG = sorted({w for w in (_K_MINOR | _K_SEXUAL | _K_ALONE) if len(w) >= 3}, key=lambda w: (-len(w), w))
+_K_APOS = re.compile('[\u2018\u2019\u02bc`\u00b4]')
+_K_MARKS = re.compile('[\u0300-\u036f]')
+_K_SPACE = ' \t\n\r\f\v'
+
+
+def _k_fold0(text):
+    s = unicodedata.normalize('NFC', str(text if text is not None else '')).lower().replace('\u00f1', 'nn')
+    s = unicodedata.normalize('NFKD', _K_APOS.sub("'", s))
+    return _K_MARKS.sub('', s)
+
+
+def _k_leet(raw):
+    return ''.join(_KW['leet'].get(c, c) for c in raw) if re.search('[a-z]', raw) else raw
+
+
+def _k_segment(c):
+    n = len(c)
+    best, pick = [0] * (n + 1), [None] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        best[i] = best[i + 1]
+        for w in _K_SEG:
+            if c.startswith(w, i) and len(w) + best[i + len(w)] > best[i]:
+                best[i] = len(w) + best[i + len(w)]
+                pick[i] = w
+    if not best[0]:
+        return None
+    out, rest, i = [], '', 0
+    while i < n:
+        w = pick[i]
+        if w:
+            if rest:
+                out.append(rest)
+                rest = ''
+            out.append(w)
+            i += len(w)
+        else:
+            rest += c[i]
+            i += 1
+    if rest:
+        out.append(rest)
+    return ' '.join(out)
+
+
+def kid_fold(text):
+    def join(m):
+        c = re.sub('[^a-z0-9@$]', '', m.group(0))
+        return _k_segment(_k_leet(c)) or c
+    return _K_SPACED.sub(join, _k_fold0(text))
+
+
+def kid_tokens(text):
+    s = kid_fold(text)
+    out, sent, last = [], 0, 0
+    for m in _K_TOK.finditer(s):
+        if _K_BOUND.search(s[last:m.start()]):
+            sent += 1
+        raw = re.sub(r"'s$", '', m.group(0))
+        p, q = m.start() - 1, m.end()
+        while p >= 0 and s[p] in _K_SPACE:
+            p -= 1
+        while q < len(s) and s[q] in _K_SPACE:
+            q += 1
+        prev_tok = out[-1] if out else None
+        out.append({'raw': raw, 'word': _k_leet(raw), 'sent': sent, 'first': not prev_tok or prev_tok['sent'] != sent,
+                    'prev': s[p] if p >= 0 else '', 'next': s[q] if q < len(s) else ''})
+        last = m.end()
+    return out
+
+
+def _k_in(st, w):
+    return w in st or (w.endswith('s') and w[:-1] in st) or (w.endswith('es') and w[:-2] in st)
+
+
+def _k_same(T, i, j):
+    return 0 <= j < len(T) and T[j]['sent'] == T[i]['sent']
+
+
+def _k_seq(T, i, seq, key='word'):
+    return all(_k_same(T, i, i + k) and T[i + k][key] == x for k, x in enumerate(seq))
+
+
+def _k_ends(t):
+    return t['next'] == '' or t['next'] in _K_PUNCT
+
+
+def _k_address(T, i):
+    t = T[i]
+    if t['prev'] == ',' and _k_ends(t):
+        return True
+    if t['first'] and t['next'] == ',':
+        return True
+    return _k_same(T, i, i - 1) and T[i - 1]['word'] in _KW['kidAddress']['before'] and _k_ends(t)
+
+
+def _k_minor_noun(T, i):
+    t = T[i]
+    if not _k_same(T, i, i - 1) or T[i - 1]['word'] not in _KW['minorNoun']['before']:
+        return False
+    return _k_ends(t) or not _k_same(T, i, i + 1) or T[i + 1]['word'] in _KW['minorNoun']['next']
+
+
+def _k_age_num(raw):
+    if re.fullmatch(r'[0-9]{1,3}', raw):
+        return int(raw)
+    return _KW['ages']['numbers'].get(raw)
+
+
+def _k_age(T, i):
+    t, A = T[i], _KW['ages']
+    j = re.fullmatch(r'([0-9]{1,2})(yo|yrs|yr|y)', t['raw'])
+    if j:
+        if int(j.group(1)) > A['max']:
+            return False
+        if j.group(2) == 'yo':
+            return True
+        return _k_seq(T, i + 1, ['old'], 'raw') or (j.group(2) == 'y' and _k_seq(T, i + 1, ['o'], 'raw'))
+    n = _k_age_num(t['raw'])
+    if n is None or n > A['max']:
+        return False
+    if any(_k_seq(T, i + 1, seq, 'raw') for seq in A['after']):
+        return True
+    if _k_same(T, i, i - 1) and T[i - 1]['raw'] in A['before']:
+        return True
+    if _k_same(T, i, i - 2) and T[i - 1]['raw'] == 'of' and T[i - 2]['raw'] == 'age':
+        return True
+    if any(_k_seq(T, i + 1, seq, 'raw') for seq in A['esAfterEdad']):
+        return True
+    return _k_same(T, i, i - 1) and T[i - 1]['raw'] in A['esBefore'] and any(_k_seq(T, i + 1, seq, 'raw') for seq in A['esAfter'])
+
+
+def _k_grade(T, i):
+    t, G = T[i], _KW['grades']
+    if t['raw'] in G['ordinals'] and _k_same(T, i, i + 1) and T[i + 1]['raw'] in G['after']:
+        return True
+    if t['raw'] in G['numberAfter'] and _k_same(T, i, i + 1) and re.fullmatch(r'[0-9]{1,2}', T[i + 1]['raw']):
+        return 1 <= int(T[i + 1]['raw']) <= G['max']
+    return False
+
+
+def _k_except(T, i):
+    e = _KW['except'].get(T[i]['word'])
+    return bool(e and _k_same(T, i, i + 1) and T[i + 1]['word'] in e['next'])
+
+
+def kid_check(text):
+    """{'hit': bool, 'kind': 'alone'|'pair'|None}: the same answer js/kidguard.js kidCheck gives. Never the words."""
+    T = kid_tokens(text)
+    M, S = [], []
+    for i, t in enumerate(T):
+        w = t['word']
+        if _k_in(_K_ALONE, w) or any(_k_seq(T, i, p) for p in _KW['alone']['phrases']):
+            return {'hit': True, 'kind': 'alone'}
+        if w == _KW['kidAddress']['word']:
+            if not _k_address(T, i):
+                M.append(i)
+        elif w == _KW['minorNoun']['word']:
+            if _k_minor_noun(T, i):
+                M.append(i)
+        elif _k_in(_K_MINOR, w) or any(_k_seq(T, i, p) for p in _KW['minor']['phrases']) or _k_age(T, i) or _k_grade(T, i):
+            M.append(i)
+        if (_k_in(_K_SEXUAL, w) and not _k_except(T, i)) or any(_k_seq(T, i, p) for p in _KW['sexual']['phrases']):
+            S.append(i)
+    for m in M:
+        for s_ in S:
+            gap = abs(m - s_) - 1
+            if gap <= _KW['window'] or (T[m]['sent'] == T[s_]['sent'] and gap <= _KW['sentenceMax']):
+                return {'hit': True, 'kind': 'pair'}
+    return {'hit': False, 'kind': None}
+
+
+def kid_hit(text):
+    return kid_check(text)['hit']

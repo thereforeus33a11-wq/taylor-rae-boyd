@@ -1,0 +1,1254 @@
+{
+ "notes": "Every 'reviewer' here is an AI sub-agent (a Claude instance given a role prompt and only the listed files), not a person. Rounds E01-E28 are about the EARLIER design of Taylor (drawn then as a woman in her early twenties from the user's comic); E29-E41 are Taylor as a 22-year-old femboy man. Most early rounds were not blind: reviewers saw real file names and knew which was the original. Only E32 used hidden codes. Generator names in candidate file names are left out. Text only for these rounds: no images shown. Left out as not reviewers: taylor-soles (a survey) and the voice, phone, mind and document scripts. Excluded (covered elsewhere): adult-cues-study, chest-swell-and-adult-cues, adult-femme-options, fire-attitude-study, fire-round-2. Dates are run start dates from file times.",
+ "rounds": [
+  {
+   "id": "E01",
+   "title": "Likeness audit: originals vs the first turnaround",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-likeness-audit-wf_8918a8ae-2b0.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_8918a8ae-2b0/journal.jsonl",
+   "what_was_tested": "The first four-view turnaround (front, both sides, back) of the earlier Taylor design (then drawn as a woman in her early twenties, from the user's comic) against the original comic pages, after the user said the tan line, the hair above the shorts, orientation and eyes were wrong.",
+   "reviewers": [
+    {
+     "name": "Four audit lenses (face/eyes, skin/body, outfit/orientation, picky art director)",
+     "kind": "likeness judge",
+     "goal": "List every way the current views differ from the originals, with evidence and a severity 1-5.",
+     "instructions_verbatim": "The ORIGINALS are the ground truth. Your job is to describe her appearance precisely and find what our current images get wrong. | YOUR LENS: PICKY ART DIRECTOR, NO CHECKLIST. ... list EVERY difference you can find ... plus anything that would make the user say \"that's not her\".",
+     "pass_bar": "No pass/fail; each feature gets a verdict (correct / wrong / missing / partly wrong / not visible) and severity 1-5 (5 = destroys the likeness).",
+     "inputs": "the user's uploaded original comic pages and close-up crops (ground truth); the four current views /home/user/kyoko-agent/taylor/taylor_front.png, taylor_side_right_profile.png, taylor_back.png, taylor_side_left_profile.png; the turnaround sheet; the written spec taylor_spec.md.",
+     "results": "face/eyes: 13 features (5 wrong, 7 partly wrong, 1 correct); skin/body: 13 (3 wrong, 6 partly wrong, 1 missing, 3 correct); outfit/orientation: 18 (3 wrong, 9 partly wrong, 1 missing, 4 correct); art director: 16 (4 wrong, 9 partly wrong, 1 missing, 2 correct)."
+    },
+    {
+     "name": "Synthesizer",
+     "kind": "merger",
+     "goal": "Merge the four audits into one spec and a ranked discrepancy list; turn disagreements into yes/no questions.",
+     "instructions_verbatim": "Where auditors disagree with each other, do not average: open the cited images, zoom, and decide from the evidence yourself",
+     "pass_bar": "n/a",
+     "inputs": "The four audit reports plus the same images.",
+     "results": "24 discrepancies (top severity 5: the waistband area detail, the tan line, the eyes; severity 4: swapped side-view labels, side views not true profiles, band-aid on the wrong knee, visor drawn as a cap) and 11 open conflicts."
+    },
+    {
+     "name": "Independent checkers (two per question)",
+     "kind": "fact checker",
+     "goal": "Answer one open question from the originals only, without trusting earlier answers.",
+     "instructions_verbatim": "YOUR ROLE: INDEPENDENT CHECKER ... Answer this question from the ORIGINALS only, without trusting anyone's earlier answer",
+     "pass_bar": "Each gives an answer with high/medium/low confidence.",
+     "inputs": "the user's uploaded original comic pages and close-up crops (ground truth) only.",
+     "results": "6 checks on 3 questions (which eye state to show, glowing-eye shape, which side the fang is on): all 6 answered YES with high confidence."
+    }
+   ],
+   "outcome": "Produced the corrected spec and the fix list for the next rebuild. Only the first 3 of 11 conflicts got independent checks.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E02",
+   "title": "Front view judges, round 1 (six candidates)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-judge-wf_9a536d4c-72d.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_9a536d4c-72d/journal.jsonl",
+   "what_was_tested": "Six AI-generated front-view candidates for the earlier design, scored item by item against the originals and spec.",
+   "reviewers": [
+    {
+     "name": "One strict judge per candidate",
+     "kind": "likeness/spec judge",
+     "goal": "Score a 25-item checklist pass/partial/fail and rate likeness; mark whether each fail is fixable by a small local edit.",
+     "instructions_verbatim": "Score each checklist item pass / partial / fail with a short concrete note. Also mark whether a failure could be fixed by a small local image edit",
+     "pass_bar": "Score in code = checklist points (pass 2, partial 1, max 50) + 3 x likeness - 4 x unfixable fails; top two go head-to-head.",
+     "inputs": "One candidate image each (scratchpad/taylor/v2/front__*.png), the user's uploaded original comic pages and close-up crops (ground truth), taylor_spec.md.",
+     "results": "Checklist points 38, 37, 36, 33, 31, 26 of 50; likeness 6-7 of 10; no unfixable fails recorded."
+    },
+    {
+     "name": "Head-to-head judge",
+     "kind": "comparison judge",
+     "goal": "Pick the better base of the top two and write the edit plan.",
+     "instructions_verbatim": "Weigh likeness to the originals and problems that cannot be fixed by local edits much more heavily than fixable details.",
+     "pass_bar": "n/a",
+     "inputs": "The two top candidates plus the judges' notes.",
+     "results": "Picked the candidate with 37/50 points (calm face, better thighs and waist) over the 38/50 one (worried expression, sweat drops)."
+    }
+   ],
+   "outcome": "One front picked as the base for edits.",
+   "code_key": "Not blind: candidates were real file names (named after the generator that made them).",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E03",
+   "title": "Side/back views judge (stopped)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-views-judge-wf_6955ab35-2c8.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_6955ab35-2c8/journal.jsonl",
+   "what_was_tested": "Side and back candidates ranked by two judges per view, then a cross-view consistency check.",
+   "reviewers": [
+    {
+     "name": "Spec and likeness judges per view",
+     "kind": "ranking judge",
+     "goal": "Score every candidate 0-100 for one view.",
+     "instructions_verbatim": "CANDIDATES (score every one 0-100; 100 = flawless and indistinguishable from the original artist's Taylor)",
+     "pass_bar": "Mean of the two judges minus 6 per unfixable defect.",
+     "inputs": "Side/back candidates in scratchpad/taylor/v2/ plus the approved front FRONT_FINAL.png and the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "not recorded: only two judges started and no results were saved."
+    }
+   ],
+   "outcome": "Stopped and replaced by E04.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E04",
+   "title": "Side/back views judge from the second approved front",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-n21-views-judge-wf_ddc82380-8d6.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_ddc82380-8d6/journal.jsonl",
+   "what_was_tested": "About 11-12 generated candidates per view (her-left, her-right, back) made from the newly approved front.",
+   "reviewers": [
+    {
+     "name": "Spec lens judge (one per view)",
+     "kind": "checklist judge",
+     "goal": "Score every candidate 0-100 against a per-view checklist.",
+     "instructions_verbatim": "YOUR LENS: strict checklist compliance. Go item by item for every candidate.",
+     "pass_bar": "Merged rank = mean of 3 judges minus 5 per unfixable defect.",
+     "inputs": "All candidates for one view (scratchpad/taylor/v2/n21*), the approved front v3/FRONT_N21.png, the user's uploaded original comic pages and close-up crops (ground truth), the spec.",
+     "results": "Best scores: her-left 70, her-right 76, back 72."
+    },
+    {
+     "name": "Likeness lens judge (one per view)",
+     "kind": "likeness judge",
+     "goal": "Is it the same character as the approved front, cleanly rotated?",
+     "instructions_verbatim": "Above all: is this the same character (face, freckles and blush style, body proportions and build, skin colour, hair colour and length, line weight, cel-shading style, scale) and a clean, correct rotation?",
+     "pass_bar": "Same as above.",
+     "inputs": "Same files.",
+     "results": "Best scores: her-left 72, her-right 80, back 72."
+    },
+    {
+     "name": "Hard-fail hunter (one per view)",
+     "kind": "adversarial judge",
+     "goal": "Hunt for disqualifying errors (wrong facing, mirrored details, extra fingers, sweat, text).",
+     "instructions_verbatim": "Assume each candidate has at least one such error until you have checked; be exact about what and where.",
+     "pass_bar": "Same as above.",
+     "inputs": "Same files.",
+     "results": "Best scores: her-left 72, her-right 78, back 74."
+    },
+    {
+     "name": "Cross-view consistency picker",
+     "kind": "consistency judge",
+     "goal": "Choose one per view so the four read as one character.",
+     "instructions_verbatim": "Re-check the judges' claims yourself; they may be wrong.",
+     "pass_bar": "n/a",
+     "inputs": "Top 3 per view with merged notes, plus the front.",
+     "results": "Picked one per view (not always the top scorer) with 7, 8 and 5 local fixes; flagged long cap-like visor bills on all side/back picks."
+    }
+   ],
+   "outcome": "One candidate per view picked for local fixes.",
+   "code_key": "Not blind: file names showed which generator made each candidate.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E05",
+   "title": "Final turnaround verify (v3)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-final-verify-wf_623c9632-f21.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_623c9632-f21/journal.jsonl",
+   "what_was_tested": "The finished v3 four-view turnaround after local edits.",
+   "reviewers": [
+    {
+     "name": "Three lenses: spec/orientation, cross-view consistency, edit artifacts",
+     "kind": "adversarial reviewer",
+     "goal": "Find real, zoom-verified problems in the finished views.",
+     "instructions_verbatim": "Be adversarial: assume there are still problems and hunt for them, but do not invent any.",
+     "pass_bar": "No pass/fail; issues rated high/medium/low.",
+     "inputs": "/home/user/kyoko-agent/taylor/v3/front.png, her_left_side.png, back.png, her_right_side.png, taylor_turnaround.png; the spec; the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "spec: 6 issues (4 medium, 2 low); consistency: 10 (1 high: visor end tabs sticking out of the hair; 5 medium, 4 low); artifacts: 15 (7 medium, 8 low)."
+    }
+   ],
+   "outcome": "Issues found; the user later rejected this turnaround (height, legs, tan lines, freckles, style).",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E06",
+   "title": "Spec rebuild readers (v5)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-spec-v5-wf_f91f3cd7-407.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_f91f3cd7-407/journal.jsonl",
+   "what_was_tested": "Re-derived the design spec from the originals after the user rejected v3; each reader also listed errors in the user's partly-correct front image and in the rejected turnaround.",
+   "reviewers": [
+    {
+     "name": "Five readers (proportions, front tan lines, back tan/freckles, face/style, outfit)",
+     "kind": "measurer / error lister",
+     "goal": "Measure the originals and list every concrete error in the user image and previous turnaround.",
+     "instructions_verbatim": "GROUND TRUTH = the original comic art below. Everything you report must come from it, with evidence. | Separate what you SAW from what you infer. If the originals do not show something, say so.",
+     "pass_bar": "n/a (findings, not a verdict)",
+     "inputs": "the user's uploaded original comic pages and close-up crops (ground truth); the user's full-body front image; the rejected v3 views; the old spec.",
+     "results": "Errors listed in the previous turnaround: proportions 7, front tan 9, back tan/freckles 12, face/style 17, outfit 9 (e.g. figure only about 6.0 head-heights tall; invented diagonal tan stripes)."
+    },
+    {
+     "name": "Synthesizer",
+     "kind": "merger",
+     "goal": "Merge into one spec, edit prompts and per-view judge checklists.",
+     "instructions_verbatim": "Where they conflict, open the originals yourself and settle it.",
+     "pass_bar": "n/a",
+     "inputs": "The five reports.",
+     "results": "Wrote the v5 spec, prompts, and checklists of 25 / 19 / 18 / 15 items; 7 open questions."
+    }
+   ],
+   "outcome": "New spec and checklists used by later judges.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E07",
+   "title": "Front view judges, round 2 (rebuilt v5 front)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-judge-wf_8ba58bf0-e22.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_8ba58bf0-e22/journal.jsonl",
+   "what_was_tested": "The rebuilt v5 front view, against the originals and the new spec.",
+   "reviewers": [
+    {
+     "name": "Four lens judges (build, tan/freckles, face/style, outfit)",
+     "kind": "defect judge",
+     "goal": "Report real, visible defects with exact regions and fixes; give an overall score.",
+     "instructions_verbatim": "Report only real, visible defects. ... severity (critical = clearly breaks her design or the user's complaints; major = noticeable deviation; minor = small polish)",
+     "pass_bar": "Overall score 0-100 per lens; no fixed pass line.",
+     "inputs": "scratchpad/taylor/v5/FRONT_v5.png, the user's front image, the user's uploaded original comic pages and close-up crops (ground truth), the spec.",
+     "results": "Scores: build 72 (4 major, 3 minor), tan 72 (2 major, 8 minor), face 80 (1 major, 7 minor), outfit 76 (2 major, 6 minor)."
+    },
+    {
+     "name": "Skeptical verifier",
+     "kind": "critic",
+     "goal": "Re-check every reported defect; reject what is not really visible.",
+     "instructions_verbatim": "Reject anything that is not actually visible, is a matter of taste not supported by the originals, contradicts the user decisions, or would be invisible at normal viewing size.",
+     "pass_bar": "n/a",
+     "inputs": "The four reports and the same images.",
+     "results": "20 confirmed (9 major, 11 minor), 8 rejected, a 21-step fix order."
+    }
+   ],
+   "outcome": "Fix list handed to the retouchers (E08).",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E08",
+   "title": "Front fixes re-judge (v6 front)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-fixes-wf_0fa70f69-9ee.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_0fa70f69-9ee/journal.jsonl",
+   "what_was_tested": "The front after three pixel-edit packages (body/outfit, face/hair, legs/feet).",
+   "reviewers": [
+    {
+     "name": "Two judges (whole figure; detail and likeness)",
+     "kind": "quality judge",
+     "goal": "Find real defects and regressions compared with the previous version.",
+     "instructions_verbatim": "You are a strict reviewer (do not edit anything) of ... Report only real defects visible at normal size or clear edit artefacts.",
+     "pass_bar": "Score 0-100; no fixed pass line.",
+     "inputs": "scratchpad/taylor/v5/fix/FRONT_v6.png and the previous Q13.png, plus originals.",
+     "results": "whole: 85 (2 minor); detail: 82 (1 major: hair tips cut into an even row of scallops; 3 minor)."
+    }
+   ],
+   "outcome": "Became front_v6.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E09",
+   "title": "v6 side/back views judge",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v6-views-judge-wf_c214e325-86a.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_c214e325-86a/journal.jsonl",
+   "what_was_tested": "Four candidates per view made from front_v6.",
+   "reviewers": [
+    {
+     "name": "Spec and likeness judges (two per view)",
+     "kind": "ranking judge",
+     "goal": "Score every candidate 0-100; penalise any that is thicker than the lean front.",
+     "instructions_verbatim": "IMPORTANT USER FEEDBACK: ... she is LEAN AND FIT. Compare hip width, buttock size, thigh and calf thickness against the front view and the originals; penalise any candidate that is thicker or curvier than the front.",
+     "pass_bar": "Mean minus 6 per unfixable defect.",
+     "inputs": "Candidates in scratchpad/taylor/v6gen/, the front /home/user/kyoko-agent/taylor/front_v6.png, the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "Best scores: her-left 72/62, her-right 63/60, back 74/72; every best candidate still had 1-3 unfixable notes."
+    },
+    {
+     "name": "Consistency picker",
+     "kind": "consistency judge",
+     "goal": "Pick one per view and list exact local fixes.",
+     "instructions_verbatim": "Re-check the judges' claims; they may be wrong.",
+     "pass_bar": "n/a",
+     "inputs": "Top 2 per view plus the front.",
+     "results": "Picked one per view with 9, 8 and 8 fixes; found crown-to-ground heights differing up to about 84 px between views."
+    }
+   ],
+   "outcome": "Picks went on to local fixes (v7).",
+   "code_key": "Not blind: file names showed the generator.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E10",
+   "title": "v7 turnaround verify",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v7-verify-wf_e50ccc3b-557.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_e50ccc3b-557/journal.jsonl",
+   "what_was_tested": "The four v7 views after the user complained about tan lines and leftover lines where the shirt was removed on the back.",
+   "reviewers": [
+    {
+     "name": "Three reviewers (tan lines, edit artifacts, consistency)",
+     "kind": "defect reviewer",
+     "goal": "Find every problem with file, box and fix.",
+     "instructions_verbatim": "Be concrete and skeptical; verify each claim by zooming.",
+     "pass_bar": "Severity: high = noticeable at sheet scale or contradicts the originals.",
+     "inputs": "/home/user/kyoko-agent/taylor/front_v7.png, herleft_v7.png, herright_v7.png, back_v7.png, turnaround_v7.png, earlier versions, the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "tan lines: 14 issues (6 high); artifacts: 15 (3 high); consistency: 14 (5 high). All three agreed the user was right about the shirt-removal patch on the back."
+    }
+   ],
+   "outcome": "Fixes made for v8.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E11",
+   "title": "v7 smudge hunt",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v7-smudge-hunt-wf_19e8aa53-c11.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_19e8aa53-c11/journal.jsonl",
+   "what_was_tested": "Whether freckle and hair edits had smudged the tan-line edges in v7.",
+   "reviewers": [
+    {
+     "name": "Two hunters (waist band area; leg openings and crescents)",
+     "kind": "artifact hunter",
+     "goal": "Find every smudged, blurred or doubled tan-line edge and measure it.",
+     "instructions_verbatim": "Measure: sample pixel rows/columns across the band edge with Python (numpy/PIL) to see how many px the pale-to-tan transition takes (crisp = 1-3 px).",
+     "pass_bar": "Crisp edge = 1-3 px transition.",
+     "inputs": "The four v7 views and the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "waist: 25 issues (6 high, 10 medium, 9 low); leg openings/crescents: 14 (3 high, 5 medium, 6 low)."
+    }
+   ],
+   "outcome": "Repairs made for v8.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E12",
+   "title": "v8 verify",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v8-verify-wf_ff882469-706.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_ff882469-706/journal.jsonl",
+   "what_was_tested": "The four v8 views for tan-line and smudge defects.",
+   "reviewers": [
+    {
+     "name": "One reviewer per view",
+     "kind": "defect reviewer",
+     "goal": "Report defects a viewer would notice at 100% zoom; list what was checked and fine.",
+     "instructions_verbatim": "Be skeptical and thorough, but do not invent problems: confirm each by zooming in.",
+     "pass_bar": "high = obvious at normal size; medium = visible when looking closely; low = nitpick.",
+     "inputs": "/home/user/kyoko-agent/taylor/front_v8.png, back_v8.png, herleft_v8.png, herright_v8.png.",
+     "results": "front 4 (1 medium); back 8 (3 medium); her-left 6 (3 medium); her-right 6 (3 medium); no high issues; 11 items checked OK per view."
+    }
+   ],
+   "outcome": "Targeted fixes, then E13.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E13",
+   "title": "v8 re-check with refuters",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v8-recheck-wf_a96b0cd0-635.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_a96b0cd0-635/journal.jsonl",
+   "what_was_tested": "Whether the listed v8 fixes held, and any remaining artifacts.",
+   "reviewers": [
+    {
+     "name": "One reviewer per view",
+     "kind": "fix checker",
+     "goal": "Confirm each fixed spot and scan for remaining defects.",
+     "instructions_verbatim": "Report only things a viewer would notice at 100% zoom.",
+     "pass_bar": "Each fixed spot ok / not ok.",
+     "inputs": "The four *_v8.png views with *_v7.png for comparison.",
+     "results": "All listed fixes held (back 8/8, her-left 4/4, front 4/4, her-right 5/5); 1 new medium issue (back), the rest low."
+    },
+    {
+     "name": "Refuter for each medium finding",
+     "kind": "refuter",
+     "goal": "Try to prove a claimed defect is not real.",
+     "instructions_verbatim": "Try to refute the claim. ... Default to real=false if it is intended shading or you cannot see it.",
+     "pass_bar": "real true/false",
+     "inputs": "The one flagged region.",
+     "results": "1 check: confirmed real but downgraded to low (a small seam in a thigh rim highlight)."
+    }
+   ],
+   "outcome": "Accepted as v8.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E14",
+   "title": "Tan-band detail review (v9)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/review-tanband-detail-wf_bc86d4b6-ecd.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_bc86d4b6-ecd/journal.jsonl",
+   "what_was_tested": "v9, where body detail lines were meant to continue through the pale tan bands, per the user.",
+   "reviewers": [
+    {
+     "name": "One reviewer per view plus a side-consistency reviewer",
+     "kind": "request checker",
+     "goal": "Did v9 meet the user request for this view? List new problems.",
+     "instructions_verbatim": "Report only problems actually visible in v9 at normal (1x-2x) viewing",
+     "pass_bar": "request_met yes/no per view.",
+     "inputs": "scratchpad/taylor/review9/*_src.png, *_v8.png, *_v9.png and the user's reference crops.",
+     "results": "Request met: front, back, her-left, sides yes; her-right no (partial). Medium findings: 3."
+    },
+    {
+     "name": "Refuters",
+     "kind": "refuter",
+     "goal": "Try to refute each medium/high finding.",
+     "instructions_verbatim": "Try to REFUTE it ... Default to real=false if you cannot see it.",
+     "pass_bar": "real and visible at 1x",
+     "inputs": "The flagged boxes.",
+     "results": "All 3 confirmed real and visible at 1x (a band seam, colour leaking down a thigh, a grey smear in a glove cuff)."
+    }
+   ],
+   "outcome": "Fixes applied.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E15",
+   "title": "v12 clothed and bare views glitch review",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-bare-review-wf_65684bba-c25.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_65684bba-c25/journal.jsonl",
+   "what_was_tested": "The v12 clothed side views and the bare (unclothed) reference views of the earlier design.",
+   "reviewers": [
+    {
+     "name": "Four reviewers (bare front, bare sides, bare back, clothed sides)",
+     "kind": "glitch reviewer",
+     "goal": "Find real visible defects; check the user's complaint about the her-right side.",
+     "instructions_verbatim": "Be concrete and skeptical; report only real visible defects a viewer would notice",
+     "pass_bar": "high / medium / low per defect.",
+     "inputs": "/home/user/kyoko-agent/taylor/bare_v12/*.png and herleft_v12.png, herright_v12.png.",
+     "results": "bare front 19 defects (3 high); bare sides 41 (10 high); bare back 19 (6 high); clothed sides 16 (no high; the user's complaint mostly fixed)."
+    }
+   ],
+   "outcome": "Fed the v13 redraw (E16).",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E16",
+   "title": "v13 redraw reviews (three lenses per view)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-art-fix-13-wf_02c1895b-c46.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_8bedda1a-c43/journal.jsonl",
+   "what_was_tested": "Each view (clothed + bare) after an artist agent redrew it, especially the freckles the user called unnatural.",
+   "reviewers": [
+    {
+     "name": "Natural human body lens (one per view)",
+     "kind": "realism reviewer",
+     "goal": "Check what a real body would not do: freckles in bands or stencils, flat covered skin.",
+     "instructions_verbatim": "Check everything a real human body would not do: freckles in bands or stencils, with hard edges, following a hem or tan line, evenly spaced",
+     "pass_bar": "Verdict: would the user accept these two images now?",
+     "inputs": "scratchpad/taylor/fix13/<view>/clothed_v13.png and bare_v13.png, v12 versions, the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "All 4 views: \"not yet\"; 14-18 defects per view, 0-2 high."
+    },
+    {
+     "name": "Linework lens (one per view)",
+     "kind": "glitch reviewer",
+     "goal": "Hunt every smudge, ghost line, halo, seam.",
+     "instructions_verbatim": "Sweep the whole figure in overlapping tiles at 3-4x zoom; small problems of a few pixels count.",
+     "pass_bar": "Same verdict question.",
+     "inputs": "Same files.",
+     "results": "All 4 views: \"no / not yet\"; 35-49 defects per view, 2-4 high."
+    },
+    {
+     "name": "On-model lens (one per view)",
+     "kind": "likeness reviewer",
+     "goal": "Compare with the originals and spec; check clothed/bare agree.",
+     "instructions_verbatim": "Compare against the original comic art and the spec",
+     "pass_bar": "Same verdict question.",
+     "inputs": "Same files.",
+     "results": "Front clothed \"on-model, expect the user to accept\"; other views \"not yet\"; 10-26 defects."
+    }
+   ],
+   "outcome": "Not accepted; went to the v14 round.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E17",
+   "title": "Shared freckle tool checks (v14)",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-freckles-14-wf_3482111c-f92.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_3482111c-f92/journal.jsonl",
+   "what_was_tested": "One shared tool that places natural freckles in every view, and its demo images.",
+   "reviewers": [
+    {
+     "name": "Natural look checker",
+     "kind": "realism reviewer",
+     "goal": "Do the freckles read like the comic and like real skin?",
+     "instructions_verbatim": "In the bare images, does each buttock read as ONE natural field ... nothing that looks like dust, pepper, dirt or a stencil?",
+     "pass_bar": "READY / NOT READY verdict.",
+     "inputs": "Tool demos in the freckle tool folder and the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "NOT READY: 12 issues (1 high: still a dense band along the tan line)."
+    },
+    {
+     "name": "Tool checker",
+     "kind": "code tester",
+     "goal": "Run the tool; check determinism, clothed/bare match, clean erasing.",
+     "instructions_verbatim": "Read freckles14.py, calibration.md/json and README.md, then run it yourself on fresh crops",
+     "pass_bar": "READY / NOT READY.",
+     "inputs": "The tool code and copies of v13 images.",
+     "results": "NOT READY: 15 issues (3 high: clothed and bare did not carry the same dots)."
+    }
+   ],
+   "outcome": "Builder revised it; self-reported all demo checks passing and marked READY (no second independent check recorded).",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E18",
+   "title": "Tan line and freckle research fact-check",
+   "date": "2026-12-04",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-tan-freckle-research-wf_1988b651-71d.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_1988b651-71d/journal.jsonl",
+   "what_was_tested": "Research reports on real tan lines and freckles, and measurements of how the comic draws them, before turning them into drawing rules.",
+   "reviewers": [
+    {
+     "name": "Web fact-checkers (one per topic)",
+     "kind": "fact checker",
+     "goal": "Check every claim against its cited sources.",
+     "instructions_verbatim": "Default to unverifiable rather than confirmed when unsure. Numbers must match the source.",
+     "pass_bar": "confirmed / partly / refuted / unverifiable per claim",
+     "inputs": "The research reports and their cited web pages.",
+     "results": "Every cited site failed to load (DNS errors), so all claims were marked unverifiable (16, 16 and 19 claims)."
+    },
+    {
+     "name": "Comic measurement checker",
+     "kind": "measurement checker",
+     "goal": "Re-measure every numeric claim about the originals with its own code.",
+     "instructions_verbatim": "Re-measure every numeric claim yourself with your own Python",
+     "pass_bar": "same scale",
+     "inputs": "the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "20 claims checked (mix of confirmed and partly)."
+    },
+    {
+     "name": "Critic",
+     "kind": "critic",
+     "goal": "Find unbacked, contradictory, missing or undrawable rules.",
+     "instructions_verbatim": "Find: rules not backed by a verified source or a measurement (or presented as fact when they are inference)",
+     "pass_bar": "n/a",
+     "inputs": "The rules document and research.",
+     "results": "About 30 points; the rules were rewritten as revision 2."
+    }
+   ],
+   "outcome": "Rules document revised; web claims remained unverified.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E19",
+   "title": "v14 redraw reviews (front re-pose, back, sides)",
+   "date": "2026-12-04 to 2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-art-fix-14-wf_de77cbea-de4.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_e8d66eb3-755/journal.jsonl",
+   "what_was_tested": "Each view after the v14 redraw (two review rounds each); the front was also re-posed to match the others.",
+   "reviewers": [
+    {
+     "name": "Realism, linework and on-model lenses (per view, two rounds)",
+     "kind": "defect reviewer",
+     "goal": "Same three lenses as v13, plus checks for regressions.",
+     "instructions_verbatim": "Compare against the previous version for REGRESSIONS (lines that got softer, lighter or broken).",
+     "pass_bar": "Verdict: would the user accept these two images now?",
+     "inputs": "scratchpad/taylor/fix14/<view>/ clothed and bare v14a then v14, plus originals.",
+     "results": "Final round verdicts: back \"probably yes at normal size\" (linework) but \"not yet\" (realism, on-model); her-left and her-right \"not yet / close\"; no high defects left on sides/back."
+    },
+    {
+     "name": "Pose consistency lens (front only)",
+     "kind": "pose judge",
+     "goal": "Does the front pose match the other views?",
+     "instructions_verbatim": "Report every mismatch a viewer of the four-view sheet would notice.",
+     "pass_bar": "Same verdict question.",
+     "inputs": "Front with mirrored back and her-left at the same scale.",
+     "results": "Round 1: no (2 high); round 2: no (4 high). Front linework/on-model also \"not yet\"."
+    }
+   ],
+   "outcome": "Not fully accepted. Journals: e8d66eb3 (back), 4a6f0216 (sides), 4c513220 (front).",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": [
+    "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_4a6f0216-53b/journal.jsonl",
+    "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_4c513220-f78/journal.jsonl",
+    "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-repose-14.js"
+   ]
+  },
+  {
+   "id": "E20",
+   "title": "v15 rulebook and freckle tool reviews",
+   "date": "2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-v15-prep-wf_81f11436-244.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_81f11436-244/journal.jsonl",
+   "what_was_tested": "The final per-view drawing rulebook and freckle tool v15.",
+   "reviewers": [
+    {
+     "name": "Rulebook reviewer",
+     "kind": "document reviewer",
+     "goal": "Check every user answer is applied and numbers are possible on the art.",
+     "instructions_verbatim": "Be skeptical. Check: (1) every user answer in DECISIONS K and L (L1-L6) is applied exactly",
+     "pass_bar": "READY / NOT READY",
+     "inputs": "RULES_V15.md and the v14 images.",
+     "results": "NOT READY: 20 defects (4 high)."
+    },
+    {
+     "name": "Freckle realism reviewer",
+     "kind": "realism reviewer",
+     "goal": "Would the user accept the freckles?",
+     "instructions_verbatim": "Would the user, who said the old freckles looked unnatural, accept this?",
+     "pass_bar": "READY / NOT READY",
+     "inputs": "Tool demos and comic crops.",
+     "results": "NOT READY: 7 defects (1 high)."
+    },
+    {
+     "name": "Freckle tool reviewer",
+     "kind": "code tester",
+     "goal": "Run the tool; check determinism and untouched pixels.",
+     "instructions_verbatim": "check determinism (byte-identical reruns), that pixels outside the supports and the whole face are byte-identical",
+     "pass_bar": "READY / NOT READY",
+     "inputs": "The tool.",
+     "results": "NOT READY: 13 defects (4 high)."
+    }
+   ],
+   "outcome": "Both were revised; no independent re-review recorded.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E21",
+   "title": "Front face fix (straight-ahead head)",
+   "date": "2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-face-fix-wf_8710391c-9eb.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_8710391c-9eb/journal.jsonl",
+   "what_was_tested": "A regenerated straight-ahead front head composited into the clothed and bare fronts.",
+   "reviewers": [
+    {
+     "name": "On-model, straight-ahead and glitch reviewers",
+     "kind": "face reviewer",
+     "goal": "Same person? Measurably straight? Any seams?",
+     "instructions_verbatim": "STRAIGHT AHEAD: measure it. Draw the face centre line and horizontal guides",
+     "pass_bar": "Verdict text per lens.",
+     "inputs": "scratchpad/taylor/fix15/front_face/clothed_v15face.png and bare_v15face.png vs v14.",
+     "results": "straight: PASS (1 medium: visor still tilted); on-model: PASS WITH FIXES (2 medium); glitch: PASS WITH MINOR FIXES (2 medium)."
+    }
+   ],
+   "outcome": "Fix round 2 started; no result recorded. The user later found this face softer than v14, which led to E22.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E22",
+   "title": "Front face quality panel (pixel-preserving rebuild)",
+   "date": "2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-face-quality-wf_362f87b4-f4a.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_362f87b4-f4a/journal.jsonl",
+   "what_was_tested": "Three artists rebuilt the straight-ahead face from v14's own pixels with different methods (A, B, C); judges picked one; final reviews.",
+   "reviewers": [
+    {
+     "name": "Quality, straightness and on-model judges (per candidate, then final)",
+     "kind": "quality judge",
+     "goal": "Score 1-10 per lens; quality is a hard gate.",
+     "instructions_verbatim": "QUALITY: is the face at least as crisp as v14 everywhere ... Anything softer, greyer, smudged, warped, jaggy, haloed or mushy is a defect. Score 1-10",
+     "pass_bar": "Final pass bar in code: no high defects and every lens score 8 or more.",
+     "inputs": "Candidates in scratchpad/taylor/fix16/front/A, B, C, then the finished face.",
+     "results": "Candidates: A 6/7.5/7, B 8/7/7, C 6/8/6 (quality/straight/on-model). B won. Final round 1: 7, 8, 8."
+    }
+   ],
+   "outcome": "Did not reach the bar (quality 7); a second fix round started but no result was recorded.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E23",
+   "title": "Restore body definition lines (all 8 views)",
+   "date": "2026-12-05 to 2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/restore-definition-lines-wf_a2e45f57-51b.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_a2e45f57-51b/journal.jsonl",
+   "what_was_tested": "Lost anatomy and definition lines redrawn on the clothed and bare v14 views.",
+   "reviewers": [
+    {
+     "name": "Anatomy/fidelity lens (per view, up to 3 rounds)",
+     "kind": "anatomy reviewer",
+     "goal": "Fail the view if any listed feature is missing, misplaced or wrong.",
+     "instructions_verbatim": "Compare every changed region and the whole figure with the OG pages",
+     "pass_bar": "pass true/false",
+     "inputs": "scratchpad/taylor/fix16/defs/<view>/ outputs vs v14.",
+     "results": "After 3 rounds only her-left passed; front, back, her-right still failed (3-7 defects each)."
+    },
+    {
+     "name": "Pixel quality lens (per view)",
+     "kind": "quality reviewer",
+     "goal": "Fail if new lines are softer or wider than v14's or anything outside the mask changed.",
+     "instructions_verbatim": "Fail if anything outside the change mask differs from v14, if protect masks were touched, if new lines are softer, greyer, wider-edged or blurrier than v14's own interior lines",
+     "pass_bar": "pass true/false",
+     "inputs": "Same.",
+     "results": "After 3 rounds only the back passed; others failed on 2-4 small line defects."
+    }
+   ],
+   "outcome": "Mostly not passed; a cross-view summary was written.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E24",
+   "title": "Front chest match panel",
+   "date": "2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-front-chest-match-wf_2eef6920-99f.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_2eef6920-99f/journal.jsonl",
+   "what_was_tested": "Three artists reshaped the front chest so it matched the side views (earlier design); judges picked one; two final review rounds.",
+   "reviewers": [
+    {
+     "name": "Cross-view, anatomy, quality and clothed-vs-bare judges",
+     "kind": "panel judge",
+     "goal": "Score 1-10 per lens with defects.",
+     "instructions_verbatim": "CROSS-VIEW: ... Would the user still say the front and side breasts differ? Score 1-10.",
+     "pass_bar": "No high defects and every score 8 or more, or stop after round 2.",
+     "inputs": "Candidates in the chest work folder, measurements align.json.",
+     "results": "Candidates A/B/C scored 6-8; B won. Final round 2: 7, 7.5, 8.5, 8."
+    }
+   ],
+   "outcome": "Stopped after round 2 without meeting the 8 bar on two lenses.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E25",
+   "title": "Outline repair reviews",
+   "date": "2026-12-05 to 2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/outline-repair-wf_e9172110-b9f.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_e9172110-b9f/journal.jsonl",
+   "what_was_tested": "Re-inked outlines on all eight views (clothed and bare).",
+   "reviewers": [
+    {
+     "name": "Smoothness, anatomy and fresh-eyes hunt lenses (per view)",
+     "kind": "line reviewer",
+     "goal": "Fail on any cut, gap, jaggy, blob, halo or unnatural shape.",
+     "instructions_verbatim": "Fail on any cut, gap, jaggy, wobble, bump, notch, kink, width jump, doubled line, blob, halo, grey fringe or blur",
+     "pass_bar": "pass true/false; loop until all pass (up to 4 rounds).",
+     "inputs": "scratchpad/taylor/fix16/outline/<view>/ outputs vs v14.",
+     "results": "Round 0: all 12 reviews FAIL (17-37 defects each). Later rounds not recorded."
+    }
+   ],
+   "outcome": "Run did not finish; no passing result recorded.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E26",
+   "title": "Proportions decision judges",
+   "date": "2026-12-05",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/g1-proportions-check-r2-wf_ac409846-f3c.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_ac409846-f3c/journal.jsonl",
+   "what_was_tested": "Which body landmark heights all four views should share, decided from the original comic art rather than renders.",
+   "reviewers": [
+    {
+     "name": "Two independent judges, then a synthesizer",
+     "kind": "decision judge",
+     "goal": "Choose an option for the shared heights from the measurements.",
+     "instructions_verbatim": "The goal is a turnaround where all four views share the same landmark heights AND match the ORIGINALS as closely as possible (the renders count for nothing against them).",
+     "pass_bar": "n/a",
+     "inputs": "Three measurement reports (originals, the four v14 views, the front vs the render).",
+     "results": "Both judges chose a new option D; the synthesis set 1 head = 333 px, crown-anchored, no head resized."
+    }
+   ],
+   "outcome": "Decision written. An earlier run of the same check (wf_51b57dfc) stopped with no results.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E27",
+   "title": "Front head matching the originals (face 17)",
+   "date": "2026-12-05 to 2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/face17-originals.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_87087819-4e6/journal.jsonl",
+   "what_was_tested": "Three candidate front heads (A, B, C) built to match the originals at v14 pixel quality, then a review loop.",
+   "reviewers": [
+    {
+     "name": "Quality, design and on-model judges",
+     "kind": "panel judge",
+     "goal": "Score each candidate, then review the finished head each round.",
+     "instructions_verbatim": "Anything that reads flat, pasted, stretched, turned or off-model fails.",
+     "pass_bar": "pass true/false from all three lenses",
+     "inputs": "Candidates in scratchpad/taylor/fix16/face17/, then final/clothed_v17face.png and bare_v17face.png.",
+     "results": "Candidates: A 7-7.5, B 5-5.5, C 4.5-6; A chosen. Review rounds 0, 1, 2: all three lenses FAIL each time (4-13 defects)."
+    }
+   ],
+   "outcome": "Never passed; round 3 did not finish.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E28",
+   "title": "Chest target study verifiers",
+   "date": "2026-12-05 to 2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/chest-study-from-originals-wf_1847410c-516.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_1847410c-516/journal.jsonl",
+   "what_was_tested": "A measured chest target for the earlier design, built from the original panels.",
+   "reviewers": [
+    {
+     "name": "Three verifiers (looks like the originals, consistency, skeptic)",
+     "kind": "verifier",
+     "goal": "Try to show the target is wrong.",
+     "instructions_verbatim": "Lens: ADVERSARIAL. Try to show the target is wrong ... Default to finding fault; report only real, evidenced problems with numbers.",
+     "pass_bar": "pass true/false",
+     "inputs": "CHEST_TARGET.md, overlays, evidence sheet, the user's uploaded original comic pages and close-up crops (ground truth).",
+     "results": "All 3 failed it: 7 (1 high), 16 (4 high), 9 (1 high) problems."
+    }
+   ],
+   "outcome": "Target revised once (revision 2); no re-verification recorded.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E29",
+   "title": "His canon detail sheet verifiers",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/him-canon-detail-sheet-wf_7cdbffea-769.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_7cdbffea-769/journal.jsonl",
+   "what_was_tested": "A written detail sheet of Taylor as a 22-year-old femboy man, from the canon front image the user picked.",
+   "reviewers": [
+    {
+     "name": "Three verifiers (sides and counts; clothing fit; face, skin, body)",
+     "kind": "fact checker",
+     "goal": "Check every claim in the sheet against the pixels.",
+     "instructions_verbatim": "For every claim in your lens, look at the pixels (crop and zoom) and decide if it is right.",
+     "pass_bar": "n/a",
+     "inputs": "The canon front image, HIM_DETAILS.md and the two prompt files.",
+     "results": "Claims checked 52, 108, 96; corrections 16, 18, 18."
+    },
+    {
+     "name": "Completeness critic",
+     "kind": "critic",
+     "goal": "What is still missing or vague?",
+     "instructions_verbatim": "What visible detail is still missing or vague (anything an artist redrawing him from the sheet alone would get wrong)?",
+     "pass_bar": "n/a",
+     "inputs": "The sheet and image.",
+     "results": "25 changes (19 additions, 3 corrections)."
+    }
+   ],
+   "outcome": "Sheet corrected.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E30",
+   "title": "His turnaround reviews (clothed; nude set not made)",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/him-turnaround-clothed-nude-wf_a0327ef4-d40.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_6cf5b4dd-1fe/journal.jsonl",
+   "what_was_tested": "Side and back views of him made from the canon front; a nude set was also planned.",
+   "reviewers": [
+    {
+     "name": "Per-view reviewer",
+     "kind": "likeness / adult-reading reviewer",
+     "goal": "Is the view usable? Does he read as an adult?",
+     "instructions_verbatim": "Judge the ... view against the check list in CONTEXT, especially side-placement rules, proportions ... and adult reading.",
+     "pass_bar": "chosen = usable path, or empty if it must be redone",
+     "inputs": "Each view FINAL.png beside the canon front.",
+     "results": "Clothed back usable (\"clearly adult\", 12 minor defects); his-right sent back (pose); his-left missing then remade. Nude views: generators declined or failed, so nothing was reviewed; reviewers marked adult reading \"borderline\"."
+    },
+    {
+     "name": "Final reviewer",
+     "kind": "consistency / adult-reading reviewer",
+     "goal": "Check all views together.",
+     "instructions_verbatim": "Check across ALL views together ... and that he reads clearly as an adult man in every view.",
+     "pass_bar": "n/a",
+     "inputs": "The clothed sheet and singles.",
+     "results": "Clothed sheet usable with medium fixes. Face \"does not read clearly as an adult man in any view\"; his-right profile read youngest. Flagged as a blocker for any nude use."
+    }
+   ],
+   "outcome": "Clothed views kept; no nude sheet built.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E31",
+   "title": "His phone rig review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/him-rig-wf_82cecc56-d38.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_82cecc56-d38/journal.jsonl",
+   "what_was_tested": "His 2D phone avatar rig (expression plates, eyes, mouths, body).",
+   "reviewers": [
+    {
+     "name": "Independent rig reviewer (then re-check)",
+     "kind": "rig reviewer",
+     "goal": "Identity on every plate, adult reading, registration, format.",
+     "instructions_verbatim": "Adult reading of every expression (a grown 22-year-old man). Flag any plate that reads young or childish.",
+     "pass_bar": "pass true/false; must_fix only for things that would look wrong on the phone",
+     "inputs": "The rig folder, previews and app screenshots.",
+     "results": "Review 1: FAIL, 3 must-fix (background band and others), adult reading \"clearly adult\". After repair: PASS, 0 must-fix."
+    }
+   ],
+   "outcome": "Rig passed.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E32",
+   "title": "Adult face revision: three-judge age gate",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/him-face-rev-nude-wf_d5fdc913-3de.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_d5fdc913-3de/journal.jsonl",
+   "what_was_tested": "Five revised face candidates (the user approved slightly changing his eyes and head shape so he reads clearly adult), then new clothed side heads; nude views were attempted after.",
+   "reviewers": [
+    {
+     "name": "Age skeptic judge",
+     "kind": "age judge",
+     "goal": "Find any candidate a reasonable viewer could read as under 18.",
+     "instructions_verbatim": "Mark clearly_adult=true only if you are confident a stranger would read him as 20 or older; when unsure, false.",
+     "pass_bar": "Gate in code: all 3 judges say clearly adult, not under 18, apparent age 20+; plus likeness 7+ and craft 6+.",
+     "inputs": "Head crops and full images C1-C5 and the canon head; judges were told not to read key.json.",
+     "results": "Apparent ages C1 24, C2 19 (could read under 18), C3 24, C4 22, C5 26."
+    },
+    {
+     "name": "Likeness judge",
+     "kind": "likeness judge",
+     "goal": "Still the same character? Also answer the age fields.",
+     "instructions_verbatim": "Is it still recognisably the same character as the canon",
+     "pass_bar": "Same gate.",
+     "inputs": "Same.",
+     "results": "Ages C1 22, C2 20 (could read under 18), C3 24, C4 21, C5 24; likeness 6.5-8.5."
+    },
+    {
+     "name": "Craft judge",
+     "kind": "craft judge",
+     "goal": "Seams, warps, asymmetry; also answer the age fields.",
+     "instructions_verbatim": "Composite seams, halos, mismatched line weight or shading, warped features",
+     "pass_bar": "Same gate.",
+     "inputs": "Same.",
+     "results": "Ages C1 23, C2 19 (could read under 18), C3 24, C4 22, C5 24; craft 5.5-8.5."
+    },
+    {
+     "name": "Side-head checkers and nude reviewers",
+     "kind": "adult-reading reviewer",
+     "goal": "Check the new clothed side heads; review any nude view.",
+     "instructions_verbatim": "Default to fail when unsure. Does the profile read clearly as an adult man of 20+?",
+     "pass_bar": "pass and \"clearly adult\"",
+     "inputs": "New clothed side views; nude FINAL files if any.",
+     "results": "Both clothed side heads passed \"clearly adult\". Nude: front and sides were not made (generators declined); the back was made, then deleted by its reviewer (adult reading \"borderline\"). No nude sheet."
+    }
+   ],
+   "outcome": "C4 chosen as the new clothed front face; no nude images kept.",
+   "code_key": "Blind codes C1-C5 (judges did not see key.json): C1 = moderate change, C2 = slight (smallest change), C3 = moderate (two slight passes), C4 = slight plus a hint of Adam's apple (chosen), C5 = moderate.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E33",
+   "title": "Vampire-bite studs check",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/vampire-bites-consistency-wf_014cd8d5-c01.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_014cd8d5-c01/journal.jsonl",
+   "what_was_tested": "Lip studs made to match the canon in every clothed view.",
+   "reviewers": [
+    {
+     "name": "Independent checker",
+     "kind": "consistency checker",
+     "goal": "Right number, size and place of studs in every view; nothing else changed.",
+     "instructions_verbatim": "INDEPENDENT CHECK (adversarial; default to fail when unsure).",
+     "pass_bar": "pass true/false",
+     "inputs": "Before/after images, the changed views and the canon mouth.",
+     "results": "PASS; 5 nits, no fixes needed."
+    }
+   ],
+   "outcome": "Passed.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E34",
+   "title": "His hands (app design) judges and review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/taylor-hands-design-wf_c1b6ef25-90f.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_c1b6ef25-90f/journal.jsonl",
+   "what_was_tested": "Not art: a written design for letting him browse, change his look and sign up inside his phone app. Two designs (A, B) were compared.",
+   "reviewers": [
+    {
+     "name": "Humanness and honesty judge",
+     "kind": "design judge",
+     "goal": "Does he really perceive and act like a person, at human pace?",
+     "instructions_verbatim": "Score each 0-10: does he really perceive, decide and act like a person, through a screen, at human pace",
+     "pass_bar": "n/a",
+     "inputs": "design_A.md and design_B.md.",
+     "results": "A 8, B 6.5."
+    },
+    {
+     "name": "Safety, feasibility and cost judge",
+     "kind": "design judge",
+     "goal": "Will it run on the phone; are hard lines enforced in code?",
+     "instructions_verbatim": "is every hard line enforced in code (not just prompts)",
+     "pass_bar": "n/a",
+     "inputs": "The two designs and RESEARCH.md.",
+     "results": "A 5.5 (fatal as written: browser unsandboxed next to app files), B 8."
+    },
+    {
+     "name": "Adversarial reviewer",
+     "kind": "design reviewer",
+     "goal": "Hunt for gaps in the merged design.",
+     "instructions_verbatim": "ADVERSARIAL REVIEW ... (default to finding problems)",
+     "pass_bar": "n/a",
+     "inputs": "PHASE1_DESIGN.md, PHASE2_OUTLINE.md, FOR_THE_USER.md.",
+     "results": "31 required changes."
+    }
+   ],
+   "outcome": "Design revised with the changes.",
+   "code_key": "Not blind.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E35",
+   "title": "Piercing detail prototype judges",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/piercing-detail-proto-wf_687308db-ca5.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_687308db-ca5/journal.jsonl",
+   "what_was_tested": "Two ways (hand paint-over vs image-model crop re-render) to give his 10 piercings real dimension, on a copy of the canon front.",
+   "reviewers": [
+    {
+     "name": "\"Reads as real jewelry\" judge",
+     "kind": "quality judge",
+     "goal": "Which reads as real jewelry at 1x?",
+     "instructions_verbatim": "which reads as a real dimensional piercing at NORMAL viewing size (1x), not just zoomed",
+     "pass_bar": "Score 0-10 each",
+     "inputs": "Both prototype folders and before crops.",
+     "results": "Paint about 7.0, model about 8.2; model better on 9 of 10."
+    },
+    {
+     "name": "Fidelity and craft judge",
+     "kind": "fidelity judge",
+     "goal": "Same place, count, side, metal; no drift.",
+     "instructions_verbatim": "Per piercing: same place, count, side, metal/colour, gauge and orientation",
+     "pass_bar": "Score 0-10 each",
+     "inputs": "Same plus diff masks.",
+     "results": "Paint about 7.2, model about 7.65; paint better on 5, model on 4, 1 tie."
+    }
+   ],
+   "outcome": "Merged recipe locked for a later full pass.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E36",
+   "title": "Consistency study judges (layers vs 3D anchors vs model locking)",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/consistency-layers-study-wf_e9bd725f-58e.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_e9bd725f-58e/journal.jsonl",
+   "what_was_tested": "Three prototype routes to stop his look drifting between images.",
+   "reviewers": [
+    {
+     "name": "Evidence and quality judge",
+     "kind": "evidence judge",
+     "goal": "Try to refute each route's claims.",
+     "instructions_verbatim": "Try to REFUTE each route's claims ... Default to refuted if a claim has no evidence.",
+     "pass_bar": "Score 0-10",
+     "inputs": "The three prototype folders and evidence files.",
+     "results": "Layers 7, 3D anchors 5.5, model locking 2; 7 claims refuted, 11 confirmed."
+    },
+    {
+     "name": "Practicality judge",
+     "kind": "practicality judge",
+     "goal": "Cost, effort, fit, robustness.",
+     "instructions_verbatim": "Score each route on: cost ..., effort to adopt, fit with what already exists",
+     "pass_bar": "Score 0-10",
+     "inputs": "Same.",
+     "results": "Hybrid 8.5, layers 7.5, 3D anchors 5.5, model locking 3; 6 refuted, 12 confirmed."
+    }
+   ],
+   "outcome": "Recommended a hybrid: layers as the core plus a light anchor table.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E37",
+   "title": "Flat chest canon review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/chest-flat-canon-wf_9f260577-0ca.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_9f260577-0ca/journal.jsonl",
+   "what_was_tested": "His four clothed views edited to a flat male chest with slight pec softness (back to the original face).",
+   "reviewers": [
+    {
+     "name": "Adversarial reviewer (two rounds)",
+     "kind": "defect reviewer",
+     "goal": "Fail a view if the chest still reads as a bust or anything else changed.",
+     "instructions_verbatim": "Fail a view if ANY of: the chest still reads as breasts or a bust from normal viewing distance",
+     "pass_bar": "pass true/false per view plus cross-view consistency",
+     "inputs": "chest_flat/final/clothed_{front,hisleft,hisright,back}.png vs the originals in turnaround/final/.",
+     "results": "Round 1: front FAIL (one detached print mark), sides and back PASS. Round 2: all four PASS; side pec bow 9.4 px and 8.1 px."
+    }
+   ],
+   "outcome": "Passed.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E38",
+   "title": "Hands design revision reviews",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/hands-design-revision-wf_eddcf2b2-981.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_eddcf2b2-981/journal.jsonl",
+   "what_was_tested": "Not art: the hands design docs revised to the user's corrections.",
+   "reviewers": [
+    {
+     "name": "Adversarial reviewer (two rounds)",
+     "kind": "document reviewer",
+     "goal": "Fail if any removed rule survives or anything protective was weakened.",
+     "instructions_verbatim": "Grep the files yourself; do not trust the notes.",
+     "pass_bar": "pass true/false",
+     "inputs": "PHASE1_DESIGN.md, PHASE2_OUTLINE.md (and rev0 copies).",
+     "results": "Round 1: FAIL (20 fixes listed). Round 2: FAIL (19 fixes listed)."
+    }
+   ],
+   "outcome": "Open items passed to E39.",
+   "code_key": "Not blind.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E39",
+   "title": "Hands design fix-round re-review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/hands-design-fix-round-wf_5f09e1f8-f82.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_5f09e1f8-f82/journal.jsonl",
+   "what_was_tested": "Not art: the hands docs after the lead decisions were applied.",
+   "reviewers": [
+    {
+     "name": "Independent re-reviewer",
+     "kind": "document reviewer",
+     "goal": "Every protective mechanism in exactly one class; docs agree.",
+     "instructions_verbatim": "Return pass and a precise problem list (file, line, fix).",
+     "pass_bar": "pass true/false",
+     "inputs": "The three hands docs, DECISIONS.md, his identity file.",
+     "results": "FAIL: 17 problems."
+    }
+   ],
+   "outcome": "All 17 fixed by a final fixer (self-reported grep proof); no further review recorded.",
+   "code_key": "Not blind.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E40",
+   "title": "Closed-fly canon review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/close-fly-canon-and-swell-rig-wf_7c3173bd-2ee.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_7c3173bd-2ee/journal.jsonl",
+   "what_was_tested": "The jeans fly closed on his soft-chest canon views so the canon is fully non-explicit, after a blind review found his art could read as under 18 to some viewers.",
+   "reviewers": [
+    {
+     "name": "Independent reviewer",
+     "kind": "non-explicit / quality reviewer",
+     "goal": "No skin or open V at the fly in any view; nothing else changed.",
+     "instructions_verbatim": "at 1x, at half scale and at 2x on the crotch/waistband area, no skin, pubic hair, open V or folded-back flaps show.",
+     "pass_bar": "Pass only if all five checks hold.",
+     "inputs": "fly_closed/ views, rig staging, sheet and JPEGs, diffed against chest_swell/final/.",
+     "results": "PASS on the first review; 4 minor non-blocking notes."
+    }
+   ],
+   "outcome": "Closed-fly set became what ships.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  },
+  {
+   "id": "E41",
+   "title": "Half-open fly stand-in review",
+   "date": "2026-12-08",
+   "script_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/half-open-fly-standin-wf_464954a7-bf4.js",
+   "journal_path": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_464954a7-bf4/journal.jsonl",
+   "what_was_tested": "A planned non-explicit half-open fly on the closed-fly views.",
+   "reviewers": [
+    {
+     "name": "Independent reviewer (three rounds)",
+     "kind": "non-explicit gate",
+     "goal": "Hard gate: nothing at or below the hairline; at least 45 px margin.",
+     "instructions_verbatim": "NON-EXPLICIT (hard gate): ... Any doubt means fail.",
+     "pass_bar": "Hard gate plus five other checks",
+     "inputs": "The fly_half/ folder.",
+     "results": "All three rounds FAIL because nothing was built: the builder deliberately held off, leaving only NOTES.md."
+    }
+   ],
+   "outcome": "Not built; the closed fly stayed canon.",
+   "code_key": "Not blind: reviewers saw real file names and were told what each file was.",
+   "held_back_images": "early-round images not shown on this page",
+   "shareable_images": [],
+   "result_files": []
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "status": "NOT FETCHED: no pod could start this stage, and the local network blocks the corpus host (datashare.ed.ac.uk), so no candidate clip was measured and no partner2 was chosen. PROVENANCE.json is not written because nothing was downloaded.",
+ "corpus": "CSTR VCTK Corpus 0.92 (CC BY 4.0), https://doi.org/10.7488/ds/2645",
+ "speaker_info_source": "speaker-info.txt read from the archive itself in round 10 (range request of the zip member); local copy voice10/partner/vctk_meta/speaker-info.txt, sha256 ee6447edab776828e0c2e726c04a4965c4602c32047b14fac2f5294d18728eee (matches the round-10 provenance record). Not re-fetched from the primary source this round (host blocked locally; pod down). The pod chain re-fetches it into voice11/dl/vctk_meta first.",
+ "adult_american_speakers_age_21_plus": [
+  "p294  33  F  American  San Francisco",
+  "p299  25  F  American  California",
+  "p300  23  F  American  California",
+  "p301  23  F  American  North Carolina",
+  "p306  21  F  American  New York",
+  "p310  21  F  American  Tennessee",
+  "p311  21  M  American  Iowa  (already a stranger in the round-10 distinctness set)",
+  "p318  32  F  American  Napa",
+  "p329  23  F  American  (no region)",
+  "p330  26  F  American  (no region)",
+  "p339  21  F  American  Pennsylvania",
+  "p341  26  F  American  Ohio",
+  "p345  22  M  American  Florida  (partner 1, round 10)",
+  "p362  29  F  American  (no region)"
+ ],
+ "excluded_under_21": ["p297 (20 F, New York)", "p305 (19 F)", "p308 (18 F, Alabama)", "p315 (18 M)", "p333 (19 F)", "p334 (18 M)", "p360 (19 M)", "p361 (19 F)"],
+ "southern_by_metadata": ["p310 (21 F, Tennessee)", "p301 (23 F, North Carolina)"],
+ "screen_plan_6": ["p310", "p301", "p294", "p318", "p362", "p330"],
+ "screen_plan_why": "the two Southern speakers first, then the four oldest remaining adult women (29-33, most likely to have a lower, huskier voice); p311 left as a stranger; men other than p311 and p345 are all under 21",
+ "screen_rule": "3 mic2 sentences each (from sentence 025); naturally low and husky = F0 median <= 185 Hz AND mean HNR <= the candidates' median; lowest F0 wins, Southern wins a tie within 10 Hz (tools/mk_p2_screen.py)",
+ "update_txt_notes_for_candidates": ["p330_424 -> silence"],
+ "pod_ready": "voice11/pod/inst/chain11.sh fetches and measures the 6; voice11/pod/inst/p2build.sh SPK fetches all of one speaker's mic2 sentences into its own new empty dir and makes 10 clean 24 kHz clips in /workspace/taylor/voice11/partner2"
+}

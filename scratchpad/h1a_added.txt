@@ -1,0 +1,3198 @@
+>     python serve.py --pair       six words for Settings, His hands, Pair this page (in the Termux window; 30 minutes)
+>     python serve.py --unpair     forgets every paired page
+> venice_key.txt (the e2e harness: a missing file for no key, a scratch dummy for a key); TAYLOR_PAIR_CODE (six words)
+> is written as the live pairing code at start and by --pair, with nothing printed; the alive/ modules read a
+> if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+>     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+> from hands import caps as hands_caps  # noqa: E402  (plain numbers and checks; the hands never import serve)
+> from hands import pair as hands_pair  # noqa: E402
+> 
+> WRIST_SCREEN_ID = 'taylor-screen'          # the second notification, while he's on his own phone
+> WRIST_GROUP = 'taylor'
+> PHONESET_TICKS = ('wallpaper', 'lockScreen', 'brightness', 'volume')        # the phone's settings in his reach (hands)
+> PHONE_TICKS = HAND_MOVES + PHONESET_TICKS
+> # Hands is the master for everything his hands do (their phone and his own); the other three each also need it on
+> HANDS_SWITCHES = ('hands', 'screen', 'style', 'addons')
+> HANDS_KEYS = ('phoneAllowed', 'sight', 'caps', 'spendPerHourCents', 'spendPerDayCents', 'balanceFloorCents',
+>               'addonsGoLive', 'putBackOnEnd', 'topTint')
+> HANDS_CENTS = {'spendPerHourCents': 1000, 'spendPerDayCents': 5000, 'balanceFloorCents': 10000}
+>     """house.hands: the owner's ticks for what his hands may do on their phone (all off), and his own phone's
+>     numbers (caps null = the house default; spend ceilings and the balance floor in cents)."""
+>     return {'phoneAllowed': {k: False for k in PHONE_TICKS}, 'sight': 'words', 'caps': hands_caps.fresh(),
+>             'spendPerHourCents': 60, 'spendPerDayCents': 300, 'balanceFloorCents': 200, 'addonsGoLive': 'now',
+>             'putBackOnEnd': False, 'topTint': 'on'}
+>                          **{k: 'off' for k in HANDS_SWITCHES}},
+>             'safety': {**{k: 'on' for k in SAFETY_ITEMS}, 'breakerLimit': None},
+> # the checks that exist; quiet hours is a mirror row. handsLimits: his moves on their phone (alive3); the five after it
+> # are his own phone's (hands slice 1): refused moves, battery and heat, the phone-setting limits, readable captions,
+> # add-ons off the internet
+> SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits', 'refusalStop', 'batteryStop', 'phoneLimits',
+>                 'captionFloor', 'addons')
+> SAFETY_RESERVED = ('approval', 'money', 'moneyCap', 'apps')   # refused until their feature exists
+> # --- the direction rule: toward safe is open to all, away from safe needs the owner's paired page ----------------------
+> # Every way into the house goes through it: set_house (/api/house, the Wrist), setup (/api/setup), papers_restore (forces
+> # every hands switch off and every Safety item on) and load_house (the file the server wrote). Not covered, so the first
+> # setup works before anything is paired: notifications, closed.life and closed.texts, awake, privacy, quiet hours, and
+> # the eyes, ears, voice, mind and will switches.
+> SENSES_AWAY = ('place', 'camClosed', 'micClosed', 'clipboard', 'fit')
+> 
+> 
+> def _num(d, key, default):
+>     v = d.get(key) if isinstance(d, dict) else None
+>     return v if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+> 
+> 
+> def house_loosens(old, new):
+>     """What a change moves away from safe: safety_loosens, and his hands (any of the four switches on, a phoneAllowed
+>     tick on, a cap or spend ceiling raised, the balance floor lowered, add-ons going live without the owner's OK, the
+>     put-back-on-end tick off), his closed life's numbers (the day's cap or texts up, the gap between texts down) and the
+>     senses that reach past the open app (place, the camera and mic while closed, the clipboard, the fit check)."""
+>     out = list(safety_loosens(old, new))
+>     osw, nsw = old.get('switches') or {}, new.get('switches') or {}
+>     for k in HANDS_SWITCHES:
+>         if osw.get(k) != 'on' and nsw.get(k) == 'on':
+>             out.append('switches.' + k)
+>     oh = old.get('hands') if isinstance(old.get('hands'), dict) else {}
+>     nh = new.get('hands') if isinstance(new.get('hands'), dict) else {}
+>     opa, npa = oh.get('phoneAllowed') or {}, nh.get('phoneAllowed') or {}
+>     for k in PHONE_TICKS:
+>         if opa.get(k) is not True and npa.get(k) is True:
+>             out.append('hands.phoneAllowed.' + k)
+>     oc, nc = hands_caps.base(old), hands_caps.base(new)
+>     for k in hands_caps.KEYS:
+>         if nc[k] > oc[k]:
+>             out.append('hands.caps.' + k)
+>     dh = default_hands()
+>     for k in ('spendPerHourCents', 'spendPerDayCents'):
+>         if _num(nh, k, dh[k]) > _num(oh, k, dh[k]):
+>             out.append('hands.' + k)
+>     if _num(nh, 'balanceFloorCents', dh['balanceFloorCents']) < _num(oh, 'balanceFloorCents', dh['balanceFloorCents']):
+>         out.append('hands.balanceFloorCents')
+>     if oh.get('addonsGoLive', dh['addonsGoLive']) == 'ask' and nh.get('addonsGoLive', dh['addonsGoLive']) == 'now':
+>         out.append('hands.addonsGoLive')
+>     if oh.get('putBackOnEnd') is True and nh.get('putBackOnEnd') is not True:
+>         out.append('hands.putBackOnEnd')
+>     dc = default_closed()
+>     ocl = old.get('closed') if isinstance(old.get('closed'), dict) else {}
+>     ncl = new.get('closed') if isinstance(new.get('closed'), dict) else {}
+>     for k, up in (('capUsd', True), ('closedTextsPerDay', True), ('closedTextGapMin', False)):
+>         a, b = _num(ocl, k, dc[k]), _num(ncl, k, dc[k])
+>         if (b > a) if up else (b < a):
+>             out.append('closed.' + k)
+>     ose = old.get('senses') if isinstance(old.get('senses'), dict) else {}
+>     nse = new.get('senses') if isinstance(new.get('senses'), dict) else {}
+>     for k in SENSES_AWAY:
+>         if ose.get(k) != 'on' and nse.get(k) == 'on':
+>             out.append('senses.' + k)
+>     return out
+> 
+> 
+> class PairNeeded(ValueError):
+>     """A move away from safe from a page that isn't the owner's paired page (403 {error: 'pair', loosens})."""
+> 
+>     def __init__(self, loosens):
+>         super().__init__('pair')
+>         self.loosens = loosens
+> 
+> 
+>                            *((k, ('on', 'off')) for k in HANDS_SWITCHES)):
+>     """house.hands (A4, and hands slice 1 in the same object): phoneAllowed (a bool per move on their phone and per
+>     phone setting), sight ('words' only), caps (each a whole number in its range or null = the house default), the
+>     spend ceilings and the balance floor in whole cents, addonsGoLive 'now' | 'ask', putBackOnEnd a bool, topTint
+>     'on' | 'off'. Unknown keys are refused."""
+>     cur = default_hands()
+>     for k, v in json.loads(json.dumps(h.get('hands') or {})).items():
+>         if k in HANDS_KEYS:
+>             cur[k] = v
+>         if k == 'phoneAllowed':
+>             if not isinstance(v, dict):
+>                 if strict:
+>                     raise ValueError('hands.phoneAllowed must be an object')
+>                 continue
+>             for kk, vv in v.items():
+>                 if kk in PHONE_TICKS and isinstance(vv, bool):
+>                     cur.setdefault('phoneAllowed', {})[kk] = vv
+>                 elif strict:
+>                     raise ValueError('hands.phoneAllowed.%s must be true or false' % kk if kk in PHONE_TICKS
+>                                      else 'hands.phoneAllowed.%s: not in this version' % kk)
+>         elif k == 'caps':
+>             if not isinstance(v, dict):
+>                 if strict:
+>                     raise ValueError('hands.caps must be an object')
+>                 continue
+>             caps = dict(cur.get('caps') if isinstance(cur.get('caps'), dict) else hands_caps.fresh())
+>             for kk, vv in v.items():
+>                 if kk in hands_caps.KEYS and (vv is None or hands_caps.valid(kk, vv)):
+>                     caps[kk] = vv
+>                 elif strict:
+>                     if kk in hands_caps.KEYS:
+>                         lo, hi = hands_caps.RANGES[kk]
+>                         raise ValueError('hands.caps.%s is a whole number from %d to %d, or null' % (kk, lo, hi))
+>                     raise ValueError('hands.caps.%s: not in this version' % kk)
+>             cur['caps'] = caps
+>         elif k in HANDS_CENTS:
+>             if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= HANDS_CENTS[k]:
+>                 cur[k] = v
+>                 raise ValueError('hands.%s is a whole number of cents from 0 to %d' % (k, HANDS_CENTS[k]))
+>         elif k in ('sight', 'addonsGoLive', 'topTint'):
+>             allowed = {'sight': ('words',), 'addonsGoLive': ('now', 'ask'), 'topTint': ('on', 'off')}[k]
+>             if v in allowed:
+>                 cur[k] = v
+>             elif strict:
+>                 raise ValueError('hands.%s must be %s' % (k, ' or '.join(allowed)))
+>         elif k == 'putBackOnEnd':
+>             if isinstance(v, bool):
+>                 cur[k] = v
+>             elif strict:
+>                 raise ValueError('hands.putBackOnEnd must be true or false')
+>         elif strict:
+>             raise ValueError('hands.%s: not in this version' % k)
+>     ha = a.get('hands') if isinstance(a.get('hands'), dict) else {}
+>     hb = b.get('hands') if isinstance(b.get('hands'), dict) else {}
+>     pa, pb = ha.get('phoneAllowed') or {}, hb.get('phoneAllowed') or {}
+>     # his own phone's numbers: one line per key (caps as one), so each change reaches him and the diary
+>     for kk in HANDS_KEYS:
+>         if kk != 'phoneAllowed' and ha.get(kk) != hb.get(kk):
+>             out.append('hands.%s' % kk)
+> def set_house(patch, by='owner', confirm=None, owner=False):
+>     """The owner's change. Away from safe (house_loosens) needs the owner's paired page (owner=True), else PairNeeded;
+>     a paired Safety change away from safe also needs the plain confirm (confirm='safety'), else ConfirmNeeded."""
+>         away = house_loosens(old, new)
+>         if away and not owner:
+>             raise PairNeeded(away)
+>         diary({'kind': 'house', 'by': by, 'changed': changed, 'owner': bool(owner)})
+>                    'limit': 'off' if cap == float('inf') else (cap or BREAKER_DEFAULT), 'confirmed': confirm == 'safety',
+>                    'owner': bool(owner)})
+> def setup(body, owner=False):
+>     """First-time setup (and any later run of it). Its house part goes through the same direction rule as set_house:
+>     from a page that isn't the owner's paired page, nothing away from safe (403 pair); Safety is never set here."""
+>                 patched = apply_house_patch(house, body['house'])
+>             away = house_loosens(house, patched)
+>             if away and not owner:
+>                 return 403, {'error': 'pair', 'loosens': away}
+>             house = patched
+>     diary({'kind': 'house', 'by': 'owner', 'changed': ['setup'], 'grants': grants, 'owner': bool(owner)})
+>         for k in HANDS_SWITCHES:
+>             house['switches'][k] = 'off'
+>         house['hands'] = default_hands()
+>     and curl exist. Updated on every house change, removed on exit. While he's on his own phone (session(s), called
+>     when a session opens and when it closes for any reason) the line says so and a second, low notification holds one
+>     button, Stop his screen: a fixed patch toward safe, so it needs no pairing."""
+>         self.screen_shown = False
+>         self.on_phone = None
+>         if self.on_phone:
+>             content += ' · on his phone'
+>         return ['termux-notification', '--id', WRIST_ID, '--group', WRIST_GROUP, '--ongoing', '--alert-once',
+>                 '--priority', 'low', '--title', 'Taylor', '--content', content,
+>     def screen_args(self):
+>         return ['termux-notification', '--id', WRIST_SCREEN_ID, '--group', WRIST_GROUP, '--ongoing', '--alert-once',
+>                 '--priority', 'low', '--title', 'Taylor', '--content', "Taylor's on his phone",
+>                 '--button1', 'Stop his screen', '--button1-action', self._act({'switches': {'screen': 'off'}})]
+> 
+>     def session(self, s, wait=False):
+>         """His own phone's session opened (s, its id) or ended (None): the line and the second notification follow."""
+>         self.on_phone = s or None
+>         if not self.available():
+>             return
+> 
+>         def go():
+>             with self.lock:
+>                 if self.on_phone:
+>                     if TERMUX.run(self.screen_args()) is not None:
+>                         self.screen_shown = True
+>                 elif self.screen_shown:
+>                     if TERMUX.ok('termux-notification-remove'):
+>                         TERMUX.run(['termux-notification-remove', WRIST_SCREEN_ID])
+>                     self.screen_shown = False
+>                 if TERMUX.run(self.args(load_house())) is not None:
+>                     self.shown = True
+>         if wait:
+>             go()
+>         else:
+>             threading.Thread(target=go, daemon=True).start()
+> 
+>         if (self.shown or self.screen_shown) and TERMUX.ok('termux-notification-remove'):
+>             if self.screen_shown:
+>                 TERMUX.run(['termux-notification-remove', WRIST_SCREEN_ID])
+>             if self.shown:
+>                 TERMUX.run(['termux-notification-remove', WRIST_ID])
+>         self.shown = self.screen_shown = False
+>         self.on_phone = None
+>     if parts and parts[0] in ('data', 'persona', 'runner', 'boot', 'tools', 'hands'):
+>         res = fn(self, arg)
+>         code, out = res[0], res[1]
+>         extra = res[2] if len(res) > 2 else None
+>         return self._json(code, out, extra)
+>         if path == '/api/pair':
+>             return self._alive((PAIR.get, {}), q)
+>         if path == '/api/pair':
+>             return self._alive((PAIR.post, {}), obj)
+>             return self._json(*setup(obj, owner=owner_ok(self)))
+>                 return self._json(200, set_house(obj['patch'] if env else obj, confirm=obj.get('confirm') if env else None,
+>                                                  owner=owner_ok(self)))
+>             except PairNeeded as e:
+>                 return self._json(403, {'error': 'pair', 'loosens': e.loosens})
+>                           BUILD_ID=BUILD_ID, termux_path=lambda: termux_env().get('PATH'), termux_env=lambda: termux_env(),
+>                           owner_ok=lambda h: owner_ok(h))
+> def _pair_init():
+>     """The owner's pairing (hands/pair.py), here until the hands mount (H1b) serves /api/pair with the rest of hands.
+>     broadcast and diary are late-bound, so a test that stands in for them is heard."""
+>     return hands_pair.init(SimpleNamespace(dp=dp, now_ms=now_ms, diary=lambda o: diary(o),
+>                                            broadcast=lambda e, d: broadcast(e, d)))
+> 
+> 
+> PAIR = _pair_init()
+> 
+> 
+> def owner_ok(handler):
+>     """This phone's own page, paired by the owner (hands/pair.py): what a move away from safe needs."""
+>     return PAIR.owner_ok(handler)
+> 
+> 
+>     ap.add_argument('--pair', action='store_true',
+>                     help='print six words for Settings, His hands, Pair this page (good for 30 minutes), then exit')
+>     ap.add_argument('--unpair', action='store_true', help='forget every paired page, then exit')
+>     # 1z. the owner's pairing from the Termux window: it runs beside a running server (which holds the data lock) and
+>     # touches only data/owner/, under its own lock
+>     if a.pair or a.unpair:
+>         if a.unpair:
+>             return hands_pair.cli_unpair(dp('owner'), sys.stdout)
+>         return hands_pair.cli_pair(dp('owner'), now_ms(), sys.stdout, sys.stdout.isatty(),
+>                                    os.environ.get('TAYLOR_PAIR_CODE'))
+>     # 4b. the owner's pairing: with nothing paired, six words on the terminal (never into a file: boot and the watchdog
+>     # send this output to data/boot.log, so then nothing is printed and `python serve.py --pair` gives a code)
+>     knob = os.environ.get('TAYLOR_PAIR_CODE')
+>     if knob is not None:
+>         with open(os.devnull, 'w') as null:
+>             hands_pair.cli_pair(dp('owner'), now_ms(), null, False, knob)
+>     elif not PAIR.paired_any() and sys.stdout.isatty():
+>         hands_pair.cli_pair(dp('owner'), now_ms(), sys.stdout, True)
+> """His screen caps: DEFAULTS (the same numbers as js/config.js BUDGET), WILL (the same numbers with Free will on, as
+> js/config.js budgetFor gives them), RANGES (what the owner may set in house.hands.caps) and effective(house, will_on).
+> 
+> One rule, the Hourly cost breaker's: an owner's number in house.hands.caps is used as written (Free will doesn't
+> multiply it); null is the house default, which Free will raises. The two add-on fetch numbers are build choices the
+> owner can change like any other; Free will leaves them as they are.
+> 
+> serve.py imports the plain functions below for its house checks (valid, base); the hands modules read effective()."""
+> KEYS = ('looksPerHour', 'looksPerDay', 'sessionLooks', 'sessionMinutes', 'fetchesPerHour', 'fetchKB')
+> DEFAULTS = {'looksPerHour': 40, 'looksPerDay': 240, 'sessionLooks': 40, 'sessionMinutes': 15, 'fetchesPerHour': 30,
+>             'fetchKB': 64}
+> WILL = {'looksPerHour': 60, 'looksPerDay': 400, 'sessionLooks': 60, 'sessionMinutes': 25, 'fetchesPerHour': 30,
+>         'fetchKB': 64}
+> RANGES = {'looksPerHour': (1, 200), 'looksPerDay': (1, 2000), 'sessionLooks': (5, 200), 'sessionMinutes': (5, 120),
+>           'fetchesPerHour': (1, 600), 'fetchKB': (16, 512)}
+> # the names js/config.js BUDGET gives the same numbers (the parity test reads them there)
+> JS_NAMES = {'looksPerHour': 'screenLooksPerHour', 'looksPerDay': 'screenLooksPerDay', 'sessionLooks': 'sessionLooks',
+>             'sessionMinutes': 'sessionMinutes', 'fetchesPerHour': 'addonFetchesPerHour', 'fetchKB': 'addonFetchKB'}
+> 
+> 
+> def fresh():
+>     """house.hands.caps as it starts: every number the house default."""
+>     return {k: None for k in KEYS}
+> 
+> 
+> def valid(key, v):
+>     """A number the owner may set for this cap: a whole number in its range (null is always fine: the default)."""
+>     if key not in RANGES or not isinstance(v, int) or isinstance(v, bool):
+>         return False
+>     lo, hi = RANGES[key]
+>     return lo <= v <= hi
+> 
+> 
+> def _owner(house, key):
+>     hp = house.get('hands') if isinstance(house, dict) else None
+>     c = hp.get('caps') if isinstance(hp, dict) else None
+>     v = c.get(key) if isinstance(c, dict) else None
+>     return v if valid(key, v) else None
+> 
+> 
+> def effective(house, will_on):
+>     """The caps in force: the owner's number as written, else the house default (Free will's when it is on)."""
+>     d = WILL if will_on else DEFAULTS
+>     out = {}
+>     for k in KEYS:
+>         v = _owner(house, k)
+>         out[k] = d[k] if v is None else v
+>     return out
+> 
+> 
+> def base(house):
+>     """The caps with Free will left out: what the direction rule compares (Free will is not the owner's pairing's
+>     business, so turning it on never counts as raising a cap)."""
+>     return effective(house, False)
+> 
+> 
+>     def now(self, house=None):
+>         """The caps in force for this house now (Free will as the house has it)."""
+>         h = self.ctx.load_house() if house is None else house
+>         sw = h.get('switches') if isinstance(h, dict) else None
+>         return effective(h, isinstance(sw, dict) and sw.get('will') == 'on')
+> """The owner's pairing: the page they use becomes the owner's page by typing six words once.
+> How it goes:
+> - In the Termux window, `python serve.py --pair` writes a new code to data/owner/pair_code.json (only its sha256, when
+>   it runs out (30 minutes) and how many wrong tries it had) and prints the six words on that terminal. The server does
+>   the same at start when nothing is paired yet, and only when its output is a terminal: boot and the watchdog send it
+>   to data/boot.log, and a code never goes into a file, a response, a log or the papers.
+> - The page posts the words to /api/pair. The right words set the owner's cookie (taylor_owner, 256 random bits,
+>   HttpOnly, SameSite=Strict, a year) and use the code up; only the cookie's sha256 is kept, in data/owner/pair.json
+>   (0600; several pairings allowed). A wrong code counts a try; the fifth throws the code away.
+> - owner_ok(handler) is this phone's own page (serve.py's local check) carrying a cookie on that list.
+> - `python serve.py --unpair` forgets every pairing.
+> The files are read fresh on every call (pair.json through a cache keyed on its mtime), so the server and a --pair or
+> --unpair run beside it never disagree. --pair and --unpair hold data/owner/.lock while they write.
+> 
+> Test knob: TAYLOR_PAIR_CODE (six words) is written as the live code at the server's start and by --pair, and nothing
+> is printed."""
+> import contextlib
+> import fcntl
+> import hashlib
+> import hmac
+> import json
+> import os
+> import re
+> import secrets
+> from http.cookies import CookieError, SimpleCookie
+> 
+> ROUTES = (('GET', '/api/pair', 'get', {}), ('POST', '/api/pair', 'post', {}))
+> 
+> WORDS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pairwords.txt')
+> N_WORDS = 6
+> CODE_TTL_MS = 30 * 60_000
+> MAX_TRIES = 5
+> COOKIE = 'taylor_owner'
+> COOKIE_MAX_AGE = 31536000
+> HOW = 'run python serve.py --pair in Termux'
+> CODE_FILE = 'pair_code.json'
+> PAIRS_FILE = 'pair.json'
+> MAX_PAIRS = 50
+> 
+> 
+> # --- the words and the code ----------------------------------------------------------------------------------------
+> 
+> def load_words(path=WORDS_FILE):
+>     with open(path, encoding='utf-8') as f:
+>         return [w.strip() for w in f if w.strip()]
+> 
+> 
+> def new_code(words=None):
+>     words = words or load_words()
+>     return ' '.join(secrets.choice(words) for _ in range(N_WORDS))
+> 
+> 
+> def norm(text):
+>     """The words as typed, folded: lower case, any spaces or punctuation between them."""
+>     return ' '.join(re.findall(r'[a-z]+', str(text or '').lower()))
+> 
+> 
+> def code_ok(text):
+>     return len(norm(text).split()) == N_WORDS
+> 
+> 
+> def sha(text):
+>     return hashlib.sha256(text.encode('utf-8')).hexdigest()
+> 
+> 
+> def cookie_header(value):
+>     return '%s=%s; HttpOnly; SameSite=Strict; Path=/; Max-Age=%d' % (COOKIE, value, COOKIE_MAX_AGE)
+> 
+> 
+> def cookie_from(header):
+>     """The owner cookie's value from a Cookie header, or None."""
+>     if not header:
+>         return None
+>     try:
+>         c = SimpleCookie()
+>         c.load(header)
+>     except CookieError:
+>         return None
+>     m = c.get(COOKIE)
+>     v = m.value if m is not None else ''
+>     return v if re.fullmatch(r'[0-9a-f]{64}', v or '') else None
+> 
+> 
+> # --- the files (data/owner/) ---------------------------------------------------------------------------------------
+> 
+> def _write_private(path, obj):
+>     d = os.path.dirname(path)
+>     os.makedirs(d, mode=0o700, exist_ok=True)
+>     tmp = '%s.%d.tmp' % (path, os.getpid())
+>     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+>     with os.fdopen(fd, 'w', encoding='utf-8') as f:
+>         json.dump(obj, f)
+>     os.chmod(tmp, 0o600)
+>     os.replace(tmp, path)
+> 
+> 
+> def _read(path):
+>     try:
+>         with open(path, encoding='utf-8') as f:
+>             v = json.load(f)
+>         return v if isinstance(v, dict) else None
+>     except (OSError, ValueError):
+>         return None
+> 
+> 
+> def _remove(path):
+>     try:
+>         os.remove(path)
+>     except FileNotFoundError:
+>         pass
+> 
+> 
+> @contextlib.contextmanager
+> def locked(owner_dir):
+>     """data/owner/.lock, held while --pair, --unpair or a post to /api/pair reads and writes these files."""
+>     os.makedirs(owner_dir, mode=0o700, exist_ok=True)
+>     fd = os.open(os.path.join(owner_dir, '.lock'), os.O_RDWR | os.O_CREAT, 0o600)
+>     try:
+>         fcntl.flock(fd, fcntl.LOCK_EX)
+>         yield
+>     finally:
+>         try:
+>             fcntl.flock(fd, fcntl.LOCK_UN)
+>         finally:
+>             os.close(fd)
+> 
+> 
+> def write_code(owner_dir, code, now_ms):
+>     """A new live code (the old one, if any, is gone)."""
+>     with locked(owner_dir):
+>         _write_private(os.path.join(owner_dir, CODE_FILE),
+>                        {'sha256': sha(norm(code)), 'expires': int(now_ms) + CODE_TTL_MS, 'tries': 0})
+> 
+> 
+> def pairings(owner_dir):
+>     """The kept cookie hashes."""
+>     p = _read(os.path.join(owner_dir, PAIRS_FILE)) or {}
+>     out = []
+>     for e in p.get('pairs') or []:
+>         if isinstance(e, dict) and isinstance(e.get('sha256'), str) and re.fullmatch(r'[0-9a-f]{64}', e['sha256']):
+>             out.append(e)
+>     return out
+> 
+> 
+> def unpair(owner_dir):
+>     """Forget every pairing (and any live code)."""
+>     with locked(owner_dir):
+>         _remove(os.path.join(owner_dir, PAIRS_FILE))
+>         _remove(os.path.join(owner_dir, CODE_FILE))
+> 
+> 
+> def try_code(owner_dir, text, now_ms):
+>     """A code typed on a page. Returns ('ok', cookie value), ('wrong', tries left) or ('none', 0) when there is no
+>     live code (none written, run out, or thrown away after the fifth wrong try)."""
+>     path = os.path.join(owner_dir, CODE_FILE)
+>     with locked(owner_dir):
+>         c = _read(path)
+>         if (not c or not isinstance(c.get('sha256'), str) or not isinstance(c.get('expires'), (int, float))
+>                 or c['expires'] <= now_ms or not isinstance(c.get('tries'), int) or c['tries'] >= MAX_TRIES):
+>             _remove(path)
+>             return 'none', 0
+>         if not hmac.compare_digest(sha(norm(text)), c['sha256']):
+>             c['tries'] += 1
+>             if c['tries'] >= MAX_TRIES:
+>                 _remove(path)
+>                 return 'none', 0
+>             _write_private(path, c)
+>             return 'wrong', MAX_TRIES - c['tries']
+>         _remove(path)               # one code, one pairing
+>         value = secrets.token_hex(32)
+>         pairs = pairings(owner_dir)
+>         pairs.append({'sha256': sha(value), 'at': int(now_ms)})
+>         _write_private(os.path.join(owner_dir, PAIRS_FILE), {'pairs': pairs[-MAX_PAIRS:]})
+>         return 'ok', value
+> 
+> 
+> def cli_pair(owner_dir, now_ms, out, tty, code=None):
+>     """python serve.py --pair. code: the test knob's words (nothing is printed then). Returns the exit status."""
+>     if code is not None:
+>         if not code_ok(code):
+>             out.write('TAYLOR_PAIR_CODE must be six words.\n')
+>             return 1
+>         write_code(owner_dir, code, now_ms)
+>         out.write('A pairing code is ready.\n')
+>         return 0
+>     if not tty:
+>         out.write('The code shows only in the Termux window: run python serve.py --pair there.\n')
+>         return 1
+>     code = new_code()
+>     write_code(owner_dir, code, now_ms)
+>     out.write('\nPair this page: in the app, Settings, His hands, Pair this page, type these six words '
+>               '(good for 30 minutes, once):\n\n    %s\n\n' % code)
+>     out.flush()
+>     return 0
+> 
+> 
+> def cli_unpair(owner_dir, out):
+>     unpair(owner_dir)
+>     out.write('Every paired page is forgotten. Run python serve.py --pair to pair one again.\n')
+>     return 0
+> 
+> 
+> # --- the house object ----------------------------------------------------------------------------------------------
+>     """ctx: dp(*parts) (the data folder), now_ms(), diary(obj), broadcast(event, data). Read lazily."""
+> 
+>         self._cache = (None, frozenset())
+> 
+>     def owner_dir(self):
+>         return self.ctx.dp('owner')
+> 
+>     def _hashes(self):
+>         p = os.path.join(self.owner_dir(), PAIRS_FILE)
+>         try:
+>             st = os.stat(p)
+>             key = (st.st_mtime_ns, st.st_size, st.st_ino)
+>         except OSError:
+>             return frozenset()
+>         if self._cache[0] != key:
+>             self._cache = (key, frozenset(e['sha256'] for e in pairings(self.owner_dir())))
+>         return self._cache[1]
+> 
+>     def paired_any(self):
+>         return bool(self._hashes())
+> 
+>     def cookie_ok(self, handler):
+>         v = cookie_from(handler.headers.get('Cookie'))
+>         return bool(v) and sha(v) in self._hashes()
+> 
+>     def owner_ok(self, handler):
+>         """This phone's own page, paired: serve.py's local check and a kept cookie."""
+>         return bool(handler._local_only()) and self.cookie_ok(handler)
+> 
+>     # routes: fn(handler, arg) -> (code, obj[, headers])
+>     def get(self, h, q):
+>         return 200, {'paired': self.owner_ok(h)}
+> 
+>     def post(self, h, obj):
+>         text = obj.get('code') if isinstance(obj, dict) else None
+>         if not isinstance(text, str) or len(text) > 400:
+>             return 400, {'error': 'code: six words'}
+>         res, n = try_code(self.owner_dir(), text, self.ctx.now_ms())
+>         if res == 'ok':
+>             self._cache = (None, frozenset())
+>             self.ctx.diary({'kind': 'pair', 'paired': True, 'at': self.ctx.now_ms()})
+>             self.ctx.broadcast('pair', {'paired': True})
+>             return 200, {'paired': True}, {'Set-Cookie': cookie_header(n)}
+>         if res == 'wrong':
+>             self.ctx.diary({'kind': 'pair', 'paired': False, 'wrong': True, 'at': self.ctx.now_ms()})
+>             return 403, {'error': 'pair', 'wrong': True, 'left': n}
+>         self.ctx.diary({'kind': 'pair', 'paired': False, 'at': self.ctx.now_ms()})
+>         return 403, {'error': 'pair', 'how': HOW}
+> safety_master, safety_on and breaker_cap on the house as it stands (or the house passed in). A missing item reads ON:
+> only the owner's exact 'off' turns one off, and the master off suspends every item.
+> 
+> The items his hands read: refusalStop (three refused moves close his phone), batteryStop (battery and heat),
+> phoneLimits (the phone-setting limits), captionFloor (readable captions on his style), addons (add-ons off the
+> internet), and alive3's handsLimits (his moves on their phone)."""
+> HANDS_ITEMS = ('handsLimits', 'refusalStop', 'batteryStop', 'phoneLimits', 'captionFloor', 'addons')
+> 
+> 
+>     def _house(self, house):
+>         return self.ctx.load_house() if house is None else house
+> 
+>     def on(self, key, house=None):
+>         """One item's effective value: True unless the owner turned it (or the master) off."""
+>         return bool(self.ctx.safety_on(self._house(house), key))
+> 
+>     def master(self, house=None):
+>         return bool(self.ctx.safety_master(self._house(house)))
+> 
+>     def cap(self, house=None):
+>         """The Hourly cost breaker's cap: None (the house default), the owner's number, or inf with the breaker off."""
+>         return self.ctx.breaker_cap(self._house(house))
+> import { spawn, spawnSync } from 'node:child_process';
+> export const FENCED = ['/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary', '/api/events', '/api/people', '/api/appearance', '/api/glance'];
+> // his hands' routes are fenced by prefix (serve.py and js/store.js carry the same three lists), matched by path segment
+> // (/api/stylex is not under /api/style); a prefixed path is stale-fenced and lease-fenced. Stop his screen and the
+> // owner's own routes work from any tab
+> export const FENCED_PREFIXES = ['/api/screen', '/api/style', '/api/addons', '/api/phoneset', '/api/meter'];
+> export const FENCE_EXEMPT = ['/api/screen/close', '/api/style/owner', '/api/addons/owner', '/api/phoneset/owner'];
+> const underPrefix = (p) => !FENCE_EXEMPT.includes(p) && FENCED_PREFIXES.some(x => p === x || p.startsWith(x + '/'));
+> export const isFenced = (p) => FENCED.includes(p) || underPrefix(p);
+> export const isLeaseFenced = (p) => LEASE_FENCED.includes(p) || underPrefix(p);
+> // the owner's pairing (hands/pair.py): six words from hands/pairwords.txt. A code is used up by one pairing, so each
+> // pairing gets its own: the server's start takes TAYLOR_PAIR_CODE as the live code, and `serve.py --pair` with the
+> // knob writes the next one beside the running server (the way the owner runs it in Termux, with nothing printed)
+> const PAIR_WORDS = readFileSync(path.join(LIVE, 'hands', 'pairwords.txt'), 'utf8').split('\n').map(w => w.trim()).filter(Boolean);
+> export const pairCode = () => Array.from({ length: 6 }, () => PAIR_WORDS[crypto.randomInt(PAIR_WORDS.length)]).join(' ');
+> 
+> // pair: true (default) pairs srv.api with the owner before setup (srv.cookie rides on every srv.api call; extra
+> // { Cookie: null } sends a call without it), and open() pairs each page; false leaves both unpaired
+> export async function startServer(name, { setup = true, grants = GRANTS, house = HOUSE, switches = null, before = null, seed = null, args = [], env: more = null, pair = true } = {}) {
+>   let liveCode = pairCode();
+>   env.TAYLOR_PAIR_CODE = liveCode;
+>     if (srv && srv.cookie) headers.Cookie = srv.cookie;
+>     if (m === 'POST' && isLeaseFenced(p.split('?')[0])) {
+>     if (m === 'POST' && isFenced(p.split('?')[0])) {
+>     const r = await fetch(url + p, m === 'GET' ? { headers: headers.Cookie ? { Cookie: headers.Cookie } : {} } : { method: m, headers, body: JSON.stringify(body) });
+>   // the next live code: the one the server started with, then one `serve.py --pair` writes for each further pairing
+>   const nextCode = () => {
+>     if (liveCode) { const c = liveCode; liveCode = null; return c; }
+>     const c = pairCode();
+>     const r = spawnSync('python3', ['-B', path.join(LIVE, 'serve.py'), '--pair', '--data', sc.data],
+>       { env: { ...env, TAYLOR_PAIR_CODE: c }, encoding: 'utf8', timeout: 20000 });
+>     if (r.status !== 0) throw new Error('serve.py --pair failed: ' + (r.stdout || '') + (r.stderr || ''));
+>     return c;
+>   };
+>   srv = { ...sc, port, url, proc, api, stderr: () => err, sha: null, cookie: null, pairs: pair, nextCode,
+>   // the owner's pairing for srv.api (node's fetch keeps no cookies: srv.cookie is sent by hand)
+>   srv.pairApi = async () => {
+>     const r = await fetch(url + '/api/pair', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: nextCode() }) });
+>     const set = r.headers.get('set-cookie') || '';
+>     const m = /taylor_owner=([0-9a-f]{64})/.exec(set);
+>     if (r.status !== 200 || !m) throw new Error('pairing failed: ' + r.status + ' ' + (await r.text()));
+>     srv.cookie = 'taylor_owner=' + m[1];
+>     return srv.cookie;
+>   };
+>   // the owner's pairing for a page: the page posts the six words itself (the cookie lands in its own context)
+>   srv.pair = async (page) => {
+>     const code = nextCode();
+>     const st = await page.evaluate(async (c) => (await fetch('/api/pair', { method: 'POST', credentials: 'same-origin',
+>       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c }) })).status, code);
+>     if (st !== 200) throw new Error('page pairing failed: ' + st);
+>   };
+>   if (pair) await srv.pairApi();
+> // pair: the page is the owner's paired page (the default when the server was started paired), so the owner's moves away
+> // from safe from Settings go through
+>   clock = null, speechPerChar = 0.055, routeSpeech = true, pair = srv.pairs !== false } = {}) {
+>   if (pair) await srv.pair(page);
+>   // (hands slice 1) a move away from safe needs the owner's paired page: open() paired this one; if it isn't, pair it
+>   if (!(await page.evaluate(async () => (await (await fetch('/api/pair')).json()).paired))) await srv.pair(page);
+>   // (hands slice 1) a move away from safe needs the owner's paired page: open() paired this one; if it isn't, pair it
+>   if (!(await page.evaluate(async () => (await (await fetch('/api/pair')).json()).paired))) await srv.pair(page);
+>         hands = getattr(self.mod, 'HANDS', None)      # (hands slice 1) its ctx is late-bound too, once it is mounted
+>         if hands is not None and getattr(hands, 'ctx', None) is not None:
+>             hands.ctx.broadcast = bc
+>     def house(self, patch, confirm='safety', owner=True):
+>         """The owner's change, as from their paired page with the plain confirm (owner=False: an unpaired page)."""
+>         return self.mod.set_house(patch, confirm=confirm, owner=owner)
+>         s.pair()            # the fit check on is a move away from safe: the owner's paired page
+>     def test_the_ten_ticks_and_the_owners_pairing(self):
+>         # (hands slice 1) one phoneAllowed: his six moves on their phone and the four phone settings, all off; the moves
+>         # are the same six; only the owner's paired page turns the master or a tick on, any page turns them off
+>         self.start()
+>         h = self.mod.load_house()
+>         self.assertEqual(self.mod.HAND_MOVES, ('buzz', 'torch', 'show', 'share', 'speak', 'ttsFallback'))
+>         self.assertEqual(h['hands']['phoneAllowed'], {k: False for k in self.mod.HAND_MOVES + (
+>             'wallpaper', 'lockScreen', 'brightness', 'volume')})
+>         self.assertEqual(h['switches']['hands'], 'off')
+>         for patch in ({'switches': {'hands': 'on'}}, {'hands': {'phoneAllowed': {'buzz': True}}},
+>                       {'hands': {'phoneAllowed': {'volume': True}}}):
+>             with self.assertRaises(self.mod.PairNeeded):
+>                 self.house(patch, owner=False)
+>         self.assertEqual(self.mod.load_house()['hands']['phoneAllowed'], h['hands']['phoneAllowed'])
+>         self.house({'switches': {'hands': 'on'}, 'hands': {'phoneAllowed': {'buzz': True, 'volume': True}}})
+>         h = self.house({'switches': {'hands': 'off'}, 'hands': {'phoneAllowed': {'buzz': False, 'volume': False}}},
+>                        owner=False)
+>         self.assertEqual((h['switches']['hands'], h['hands']['phoneAllowed']['buzz'], h['hands']['phoneAllowed']['volume']),
+>                          ('off', False, False))
+> 
+> # the owner's Safety checks (serve.py SAFETY_ITEMS): alive3's four and his own phone's five (hands slice 1)
+> SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits', 'refusalStop', 'batteryStop', 'phoneLimits',
+>                 'captionFloor', 'addons')
+> 
+> 
+> def safety_all_on(limit=None):
+>     return dict({k: 'on' for k in SAFETY_ITEMS}, breakerLimit=limit)
+> if LIVE not in sys.path:
+>     sys.path.insert(0, LIVE)
+> from hands import pair as PAIR  # noqa: E402  (the owner's pairing: a code written as `serve.py --pair` writes it)
+>         self.cookie = None          # the owner's cookie once pair() ran: sent on every request (owner=False: not)
+>         self.offset_ms = 0
+> 
+>     def now_ms(self):
+>         return int(time.time() * 1000) + self.offset_ms
+> 
+>     def pair(self):
+>         """Pair this client as the owner's page: a live code written as `serve.py --pair` writes it, then the six words
+>         posted to /api/pair; the cookie rides on every request from here on."""
+>         code = PAIR.new_code()
+>         PAIR.write_code(os.path.join(self.data, 'owner'), code, self.now_ms())
+>         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=15)
+>         c.request('POST', '/api/pair', body=json.dumps({'code': code}), headers={'Content-Type': 'application/json'})
+>         r = c.getresponse()
+>         r.read()
+>         m = re.search(r'taylor_owner=([0-9a-f]{64})', r.getheader('Set-Cookie') or '')
+>         c.close()
+>         assert r.status == 200 and m, r.status
+>         self.cookie = 'taylor_owner=' + m.group(1)
+>         return self.cookie
+>         self.offset_ms = offset_ms
+>     def req(self, method, path, body=None, headers=None, timeout=15, ident=True, build=True, owner=True):
+>         a string sends that; False none (a tab from before an update). owner=True sends the owner's cookie once pair()
+>         ran; False sends none (an unpaired page)."""
+>         if owner and self.cookie and 'Cookie' not in h:
+>             h['Cookie'] = self.cookie
+>     def post(self, path, body=None, ident=True, build=True, owner=True):
+>         return self.req('POST', path, body if body is not None else {}, ident=ident, build=build, owner=owner)
+>         # (alive3 A4) and his hands on their phone: off until the owner switches them on; (hands slice 1) his screen, his
+>         # style and his add-ons too
+>                                                   'hands': 'off', 'screen': 'off', 'style': 'off', 'addons': 'off'})
+>     """Away from safe: from the owner's paired page (paired here if it isn't yet), the plain confirm on the envelope."""
+>     if not s.cookie:
+>         s.pair()
+>         self.assertEqual(h['safety'], safety_all_on())   # (alive3 A4, hands slice 1)
+>         for k in ('approval', 'money', 'moneyCap', 'apps', 'quiet', 'master'):     # (hands slice 1: addons is an item now)
+>         # (hands slice 1) from a page that isn't the owner's paired page, nothing away from safe, with or without the confirm
+>         for patch, what in loosen:
+>             for env in ({'patch': patch}, {'patch': patch, 'confirm': 'safety'}):
+>                 st, _, b, _ = s.post('/api/house', env)
+>                 self.assertEqual((st, b['error'], b['loosens']), (403, 'pair', what), patch)
+>         s.pair()
+>         self.assertEqual(d[1], dict(d[1], master='off', off=list(SAFETY_ITEMS), limit='off', quiet='off'))
+>         self.assertEqual(h['safety'], safety_all_on(60))   # (alive3 A4, hands slice 1)
+>             self.assertEqual(h['safety'], safety_all_on(want), lim)   # (alive3 A4, hands slice 1)
+> 
+>     def now_ms(self):
+>         return self.mod.now_ms()
+able
+ace
+acorn
+acre
+actor
+adobe
+agent
+agile
+airy
+aisle
+alarm
+album
+alley
+almond
+alpha
+amber
+ample
+anchor
+angle
+apple
+april
+apron
+arch
+arena
+arrow
+ashes
+aspen
+atlas
+atom
+attic
+audio
+august
+autumn
+avenue
+awning
+axle
+azure
+bacon
+badge
+bagel
+bake
+baker
+bakery
+bamboo
+banjo
+banner
+barber
+barn
+barrel
+basil
+basin
+basket
+batch
+bay
+beach
+beacon
+beads
+beagle
+beam
+bean
+beaver
+bed
+beech
+beet
+beige
+bell
+belt
+bench
+berry
+bike
+bingo
+birch
+bishop
+bison
+black
+blanket
+blaze
+blend
+blimp
+block
+bloom
+blouse
+blue
+bluff
+board
+boat
+bobcat
+bold
+bolt
+bonnet
+book
+boot
+border
+bottle
+boulder
+bounce
+bowl
+box
+branch
+brass
+brave
+bravo
+bread
+brick
+bridge
+brisk
+broad
+bronze
+brook
+broom
+brown
+brush
+bucket
+buckle
+budget
+buffalo
+bugle
+build
+bulb
+bundle
+burner
+butler
+butte
+butter
+button
+byte
+cabin
+cable
+cactus
+cake
+calm
+camel
+camera
+camp
+canal
+candid
+candle
+candy
+canoe
+canvas
+canyon
+cape
+captain
+card
+cargo
+carpet
+carrot
+carry
+cart
+castle
+cedar
+cell
+cellar
+chain
+chair
+chalk
+channel
+chapel
+chase
+cheery
+cheese
+chef
+cherry
+chess
+chest
+chili
+chilly
+chimney
+chip
+chisel
+cider
+cinema
+circle
+citrus
+city
+clam
+clay
+clean
+clear
+clerk
+clever
+cliff
+climb
+clock
+cloth
+cloud
+clover
+coach
+coast
+coat
+cobalt
+cocoa
+code
+coffee
+coin
+collar
+comet
+compass
+cone
+cook
+cool
+copper
+coral
+cord
+corn
+cotton
+couch
+cougar
+county
+cove
+cowboy
+cozy
+crag
+crane
+crate
+crayon
+cream
+creek
+crest
+cricket
+crimson
+crisp
+crop
+crow
+crown
+crumb
+cube
+cup
+curly
+curtain
+cushion
+cyan
+dairy
+daisy
+dam
+dance
+dancer
+dapper
+dash
+data
+dawn
+deck
+deep
+deer
+dell
+delta
+denim
+desert
+desk
+dial
+diamond
+dice
+dig
+diner
+dish
+disk
+dive
+dock
+doctor
+dollar
+dolphin
+domino
+donkey
+door
+dot
+dove
+draw
+drawer
+dress
+drift
+drill
+drive
+driver
+drum
+duck
+dune
+dusk
+dust
+dusty
+eager
+eagle
+early
+easel
+ebony
+echo
+eel
+egg
+elk
+elm
+ember
+emerald
+empire
+engine
+even
+evening
+fabric
+fair
+falcon
+fancy
+farm
+farmer
+fast
+faucet
+feather
+fence
+fern
+ferry
+fetch
+fiddle
+field
+fig
+film
+finch
+fine
+fire
+firm
+fisher
+flag
+flame
+flannel
+flask
+fleet
+flint
+float
+florist
+fluffy
+flute
+flux
+fly
+foam
+fog
+fold
+folder
+forest
+fork
+fort
+fossil
+fountain
+fox
+frame
+fresh
+friday
+fridge
+frost
+frosty
+fruit
+fudge
+funnel
+fuzzy
+gable
+garden
+garlic
+gate
+gather
+gauge
+gazebo
+gear
+gecko
+gem
+gentle
+giant
+ginger
+glacier
+glad
+glass
+glen
+glide
+globe
+glossy
+glove
+goat
+gold
+golden
+golfer
+goose
+gorge
+grain
+grand
+granite
+grape
+grass
+gravel
+gravy
+gray
+great
+green
+grid
+griddle
+grill
+grove
+grow
+guitar
+gulch
+gull
+gumbo
+hammer
+hammock
+handy
+happy
+harbor
+hardy
+harp
+harvest
+hat
+hawk
+hazel
+hazy
+hearty
+heron
+hertz
+hike
+hill
+hinge
+hive
+hockey
+hollow
+honest
+honey
+hood
+hook
+hop
+horn
+horse
+hotel
+house
+hum
+humble
+husky
+hut
+igloo
+index
+india
+indigo
+inlet
+iris
+iron
+island
+ivory
+ivy
+jacket
+jacks
+jade
+jar
+jasmine
+jeans
+jelly
+jersey
+jet
+jewel
+jigsaw
+jockey
+jog
+jolly
+joule
+juggle
+jump
+jungle
+kayak
+keen
+kettle
+key
+khaki
+kilo
+kind
+kite
+kiwi
+knit
+knob
+knoll
+knot
+ladder
+ladle
+lagoon
+lake
+lamp
+lantern
+laptop
+larch
+large
+laser
+latch
+laugh
+lava
+lawn
+leaf
+lean
+ledge
+lemon
+lens
+level
+lever
+lift
+light
+lilac
+lily
+lima
+lime
+linen
+lion
+lively
+lizard
+llama
+lobster
+locket
+lodge
+loft
+log
+logic
+lotus
+loud
+lucky
+lumber
+lunch
+lush
+magenta
+magnet
+mango
+mantle
+maple
+marble
+march
+market
+maroon
+marsh
+mason
+mass
+mauve
+mayor
+meadow
+medal
+mellow
+melon
+mend
+menu
+merry
+mesa
+metal
+meter
+midday
+mild
+miner
+mint
+mirror
+misty
+mitten
+mix
+moat
+model
+modern
+molasses
+monday
+monk
+moon
+moor
+moose
+moss
+motel
+motor
+mound
+mug
+mule
+museum
+mustard
+nail
+nap
+napkin
+navy
+neat
+nectar
+needle
+nest
+net
+nickel
+nimble
+noble
+node
+noodle
+noon
+north
+nugget
+nurse
+nut
+oak
+oar
+oasis
+oat
+ocean
+ochre
+odd
+ohm
+olive
+onion
+orange
+orbit
+orchard
+orchid
+organ
+oscar
+otter
+oven
+owl
+oyster
+paddle
+page
+pail
+paint
+painter
+palace
+palm
+pan
+panda
+panel
+pantry
+paper
+parade
+parcel
+park
+parrot
+pass
+pasta
+pastry
+path
+patio
+peach
+peak
+peanut
+pear
+pearl
+pebble
+pecan
+pedal
+pelican
+pen
+pencil
+pepper
+pianist
+piano
+pickle
+pie
+pier
+pigeon
+pillow
+pilot
+pine
+pink
+pipe
+pitch
+pixel
+pizza
+plain
+planet
+plank
+plant
+plate
+plateau
+play
+player
+plaza
+plum
+plush
+pocket
+poet
+polite
+pond
+pony
+poplar
+porch
+possum
+pot
+potato
+potter
+pottery
+pour
+prairie
+pretzel
+prism
+proud
+puddle
+pulley
+pulse
+pump
+pumpkin
+purple
+puzzle
+quail
+quark
+quarry
+quartz
+quebec
+quick
+quiet
+quill
+quilt
+quiz
+rabbit
+raccoon
+race
+radar
+radio
+raft
+rail
+rain
+raisin
+rake
+ranch
+rancher
+ranger
+rapid
+rapids
+rare
+raven
+ravine
+read
+ready
+red
+reef
+rein
+relay
+ribbon
+rice
+rich
+riddle
+ride
+rider
+ridge
+ring
+river
+road
+roam
+robin
+rock
+rocket
+rodeo
+romeo
+roof
+rope
+rose
+rosy
+round
+row
+royal
+ruby
+rudder
+rug
+rugged
+ruler
+rummy
+run
+rust
+rustic
+saddle
+safe
+sage
+sail
+sailor
+salad
+salmon
+salt
+salty
+sand
+sandal
+sandy
+satin
+sauce
+saucer
+scale
+scan
+scarf
+scarlet
+scooter
+screw
+seal
+season
+seed
+sepia
+sew
+shack
+shade
+sharp
+shed
+shelf
+shell
+shine
+shiny
+ship
+shirt
+shoal
+shoe
+shore
+shovel
+shrimp
+shrub
+sierra
+sign
+silk
+silky
+silver
+simple
+sing
+singer
+sink
+skate
+skater
+sketch
+ski
+skillet
+skip
+sky
+slate
+sled
+sleek
+slide
+slipper
+slope
+slow
+smart
+smile
+smoke
+smooth
+snail
+snow
+snug
+soap
+sock
+sofa
+soft
+soil
+solid
+sonic
+sound
+soup
+spade
+spark
+sparrow
+spice
+spider
+spinach
+spire
+sponge
+spool
+spoon
+spring
+sprint
+spruce
+spry
+square
+squash
+stable
+stack
+stair
+stamp
+star
+steady
+steam
+steel
+stem
+stew
+stick
+stir
+stone
+stool
+storm
+stove
+strait
+straw
+stream
+street
+string
+stroll
+stump
+sturdy
+sugar
+suit
+sum
+summer
+summit
+sun
+sunday
+sunny
+super
+surfer
+swamp
+swan
+sweater
+sweet
+swift
+swim
+swing
+syrup
+table
+tack
+taco
+tailor
+talk
+tall
+tame
+tan
+tango
+tank
+tape
+tea
+teal
+teapot
+tennis
+tent
+thicket
+thistle
+thread
+thunder
+ticket
+tide
+tidy
+tiger
+tile
+timber
+tin
+tiny
+toast
+token
+tomato
+tongs
+tool
+topaz
+torch
+torque
+toss
+tough
+tower
+town
+tractor
+trail
+train
+travel
+tray
+tree
+trout
+truck
+true
+trumpet
+tuesday
+tulip
+tumble
+tuna
+tundra
+tunnel
+turkey
+turnip
+turtle
+tweed
+twig
+twirl
+umbrella
+umpire
+uniform
+unit
+usher
+valley
+van
+vase
+vast
+vector
+velvet
+vendor
+vest
+victor
+village
+vine
+violet
+violin
+visor
+vivid
+volt
+waffle
+wagon
+waiter
+walnut
+walrus
+wand
+wander
+warm
+wash
+water
+watt
+wave
+wavy
+wax
+welder
+well
+whale
+wheat
+wheel
+whistle
+white
+wide
+wild
+willow
+window
+windy
+wing
+wink
+winter
+wire
+wise
+witty
+wok
+wolf
+wood
+wool
+woolly
+wren
+write
+writer
+yankee
+yard
+yarn
+yawn
+yellow
+yogurt
+yoyo
+zebra
+zesty
+zinc
+zipper
+zulu
+#!/usr/bin/env python3
+"""His screen caps (hands/caps.py, H1a): the house defaults and Free will's, an owner's number used as written (Free
+will doesn't multiply it), a bad number read as the default, the direction rule's base (Free will left out), and parity
+with js/config.js BUDGET and budgetFor once H2 has written the screen numbers there (skipped with a note until then).
+
+    python3 -B tests/unit/hands/test_caps.py
+"""
+import json
+import os
+import subprocess
+import sys
+import types
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, ROOT)
+from hands import caps as C  # noqa: E402
+
+
+def house(caps=None, will='off'):
+    return {'switches': {'will': will}, 'hands': {'caps': dict(C.fresh(), **(caps or {}))}}
+
+
+class Caps(unittest.TestCase):
+    def test_the_numbers(self):
+        self.assertEqual(C.KEYS, ('looksPerHour', 'looksPerDay', 'sessionLooks', 'sessionMinutes', 'fetchesPerHour', 'fetchKB'))
+        self.assertEqual(C.DEFAULTS, {'looksPerHour': 40, 'looksPerDay': 240, 'sessionLooks': 40, 'sessionMinutes': 15,
+                                      'fetchesPerHour': 30, 'fetchKB': 64})
+        self.assertEqual(C.WILL, {'looksPerHour': 60, 'looksPerDay': 400, 'sessionLooks': 60, 'sessionMinutes': 25,
+                                  'fetchesPerHour': 30, 'fetchKB': 64})
+        self.assertEqual(C.RANGES, {'looksPerHour': (1, 200), 'looksPerDay': (1, 2000), 'sessionLooks': (5, 200),
+                                    'sessionMinutes': (5, 120), 'fetchesPerHour': (1, 600), 'fetchKB': (16, 512)})
+        self.assertEqual(C.fresh(), {k: None for k in C.KEYS})
+        for k in C.KEYS:
+            lo, hi = C.RANGES[k]
+            self.assertTrue(lo <= C.DEFAULTS[k] <= hi and lo <= C.WILL[k] <= hi, k)
+            self.assertTrue(C.valid(k, lo) and C.valid(k, hi))
+            for bad in (lo - 1, hi + 1, float(lo), str(lo), True, None):
+                self.assertFalse(C.valid(k, bad), (k, bad))
+        self.assertFalse(C.valid('looks', 10))
+
+    def test_effective_with_and_without_free_will(self):
+        self.assertEqual(C.effective(house(), False), C.DEFAULTS)
+        self.assertEqual(C.effective(house(), True), C.WILL)
+        self.assertEqual(C.effective({}, False), C.DEFAULTS, 'no hands block: the house defaults')
+        self.assertEqual(C.effective({'hands': None}, True), C.WILL)
+        # the owner's number is used as written, Free will on or off
+        mine = house({'looksPerHour': 10, 'sessionMinutes': 90, 'fetchKB': 16})
+        for will in (False, True):
+            e = C.effective(mine, will)
+            self.assertEqual((e['looksPerHour'], e['sessionMinutes'], e['fetchKB']), (10, 90, 16))
+        self.assertEqual(C.effective(mine, True)['looksPerDay'], 400)
+        self.assertEqual(C.effective(mine, False)['looksPerDay'], 240)
+        # a number out of range (a hand-edited file) reads as the default
+        self.assertEqual(C.effective(house({'looksPerHour': 999, 'sessionLooks': '50'}), False), C.DEFAULTS)
+        # the direction rule's base leaves Free will out
+        self.assertEqual(C.base(house(will='on')), C.DEFAULTS)
+        self.assertEqual(C.base(mine)['looksPerHour'], 10)
+
+    def test_the_house_object_reads_free_will_from_the_house(self):
+        h = house({'looksPerDay': 100}, will='on')
+        obj = C.init(types.SimpleNamespace(load_house=lambda: h))
+        self.assertEqual(obj.now(), dict(C.WILL, looksPerDay=100))
+        self.assertEqual(obj.now(house(will='off')), C.DEFAULTS)
+        self.assertEqual(C.ROUTES, ())
+
+    def test_parity_with_js_config_budget(self):
+        src = os.path.join(ROOT, 'js', 'config.js')
+        with open(src, encoding='utf-8') as f:
+            text = f.read()
+        if 'screenLooksPerHour' not in text:
+            self.skipTest('js/config.js BUDGET has no screen numbers yet (H2 writes them); the parity check waits for it')
+        code = ("const c = await import(process.argv[1]);"
+                "process.stdout.write(JSON.stringify({b: c.BUDGET, f: c.budgetFor(true)}));")
+        out = subprocess.run(['node', '--input-type=module', '-e', code, src], capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        for k, js in C.JS_NAMES.items():
+            self.assertEqual(got['b'].get(js), C.DEFAULTS[k], 'BUDGET.%s is caps.DEFAULTS[%s]' % (js, k))
+            self.assertEqual(got['f'].get(js), C.WILL[k], 'budgetFor(true).%s is caps.WILL[%s]' % (js, k))
+
+
+if __name__ == '__main__':
+    unittest.main()
+#!/usr/bin/env python3
+"""The house for his hands (H1a): the switches and house.hands (shape, defaults, ranges), the direction rule (toward
+safe open to every page, away from safe only from the owner's paired page) on /api/house and /api/setup, the four ways
+into the house, papers restore and forget, the new Safety items, house_changes, the Wrist while he's on his phone, and
+hands/safety.py. Each server case runs serve.py on its own port with scratch data under LIVE2/testdata.
+
+    python3 -B tests/unit/hands/test_house_hands.py
+"""
+import ast
+import os
+import sys
+import types
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tests', 'unit', 'life'))
+sys.path.insert(0, ROOT)
+import test_server as TS  # noqa: E402
+from hands import safety as HSAFETY  # noqa: E402
+
+setUpModule, tearDownModule = TS.setUpModule, TS.tearDownModule
+
+SW = ('hands', 'screen', 'style', 'addons')
+TICKS = ('buzz', 'torch', 'show', 'share', 'speak', 'ttsFallback', 'wallpaper', 'lockScreen', 'brightness', 'volume')
+NEW_SAFETY = ('refusalStop', 'batteryStop', 'phoneLimits', 'captionFloor', 'addons')
+HANDS_DEFAULT = {'phoneAllowed': {k: False for k in TICKS}, 'sight': 'words',
+                 'caps': {'looksPerHour': None, 'looksPerDay': None, 'sessionLooks': None, 'sessionMinutes': None,
+                          'fetchesPerHour': None, 'fetchKB': None},
+                 'spendPerHourCents': 60, 'spendPerDayCents': 300, 'balanceFloorCents': 200, 'addonsGoLive': 'now',
+                 'putBackOnEnd': False, 'topTint': 'on'}
+
+# away from safe: (patch, what house_loosens names). Each is refused from an unpaired page and taken from a paired one.
+AWAY = [({'switches': {'hands': 'on'}}, ['switches.hands']),
+        ({'switches': {'screen': 'on'}}, ['switches.screen']),
+        ({'switches': {'style': 'on'}}, ['switches.style']),
+        ({'switches': {'addons': 'on'}}, ['switches.addons'])] + \
+       [({'hands': {'phoneAllowed': {k: True}}}, ['hands.phoneAllowed.' + k]) for k in TICKS] + \
+       [({'hands': {'caps': {'looksPerHour': 41}}}, ['hands.caps.looksPerHour']),
+        ({'hands': {'caps': {'looksPerDay': 2000}}}, ['hands.caps.looksPerDay']),
+        ({'hands': {'caps': {'sessionLooks': 41}}}, ['hands.caps.sessionLooks']),
+        ({'hands': {'caps': {'sessionMinutes': 16}}}, ['hands.caps.sessionMinutes']),
+        ({'hands': {'caps': {'fetchesPerHour': 31}}}, ['hands.caps.fetchesPerHour']),
+        ({'hands': {'caps': {'fetchKB': 65}}}, ['hands.caps.fetchKB']),
+        ({'hands': {'spendPerHourCents': 61}}, ['hands.spendPerHourCents']),
+        ({'hands': {'spendPerDayCents': 301}}, ['hands.spendPerDayCents']),
+        ({'hands': {'balanceFloorCents': 199}}, ['hands.balanceFloorCents']),
+        ({'closed': {'capUsd': 0.51}}, ['closed.capUsd']),
+        ({'closed': {'closedTextsPerDay': 5}}, ['closed.closedTextsPerDay']),
+        ({'closed': {'closedTextGapMin': 89}}, ['closed.closedTextGapMin']),
+        ({'senses': {'place': 'on'}}, ['senses.place']),
+        ({'senses': {'camClosed': 'on'}}, ['senses.camClosed']),
+        ({'senses': {'micClosed': 'on'}}, ['senses.micClosed']),
+        ({'senses': {'clipboard': 'on'}}, ['senses.clipboard']),
+        ({'senses': {'fit': 'on'}}, ['senses.fit']),
+        ({'switches': {'safety': 'off'}}, ['master'])] + \
+       [({'safety': {k: 'off'}}, [k]) for k in NEW_SAFETY]
+
+# toward safe, or not the pairing's business: taken from any page
+OPEN = [{'switches': {'hands': 'off', 'screen': 'off', 'style': 'off', 'addons': 'off'}},
+        {'hands': {'caps': {'looksPerHour': 39, 'sessionMinutes': 5}}},
+        {'hands': {'spendPerHourCents': 0, 'spendPerDayCents': 10, 'balanceFloorCents': 500}},
+        {'hands': {'addonsGoLive': 'ask', 'putBackOnEnd': True, 'topTint': 'off', 'sight': 'words'}},
+        {'closed': {'capUsd': 0.1, 'closedTextsPerDay': 1, 'closedTextGapMin': 120, 'life': 'off', 'texts': 'off'}},
+        {'closed': {'life': 'on', 'texts': 'on'}},
+        {'senses': {'motion': 'off', 'light': 'on', 'place': 'off'}},
+        {'switches': {'eyes': 'off', 'ears': 'off', 'voice': 'off', 'mind': 'paused'}},
+        {'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'on'}},
+        {'quietHours': {'on': False}}, {'privacy': 'standard'}, {'awake': {'wakeLock': 'off'}},
+        {'notifications': {'enabled': False}},
+        {'safety': {k: 'on' for k in NEW_SAFETY}}]
+
+
+class Pure(unittest.TestCase):
+    """The rules as functions (serve.py loaded in this process; no server)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = TS.load_serve('taylor_serve_house_hands')
+
+    def test_shape_and_defaults(self):
+        m = self.m
+        h = m.default_house()
+        self.assertEqual(m.HANDS_SWITCHES, SW)
+        self.assertEqual(m.PHONE_TICKS, TICKS)
+        self.assertEqual(m.HAND_MOVES, TICKS[:6])
+        self.assertEqual(m.PHONESET_TICKS, TICKS[6:])
+        for k in SW:
+            self.assertEqual(h['switches'][k], 'off', k)
+        self.assertNotIn('phone', h['switches'])
+        self.assertEqual(h['hands'], HANDS_DEFAULT)
+        self.assertEqual(m.SAFETY_ITEMS, ('privacy', 'honesty', 'breaker', 'handsLimits') + NEW_SAFETY)
+        self.assertEqual(m.SAFETY_RESERVED, ('approval', 'money', 'moneyCap', 'apps'))
+        self.assertEqual(h['safety'], dict({k: 'on' for k in m.SAFETY_ITEMS}, breakerLimit=None))
+        # an old house (alive3's hands block, no new keys) reads with every new key at its default
+        old = {'switches': {'hands': 'on'}, 'hands': {'phoneAllowed': {'buzz': True}}, 'safety': {'privacy': 'on'}}
+        h2 = m.apply_house_patch(m.default_house(), old, strict=False)
+        self.assertEqual(h2['hands'], dict(HANDS_DEFAULT, phoneAllowed=dict(HANDS_DEFAULT['phoneAllowed'], buzz=True)))
+        for k in SW[1:]:
+            self.assertEqual(h2['switches'][k], 'off')
+        for k in NEW_SAFETY:
+            self.assertTrue(m.safety_on(h2, k), 'a missing item reads on: ' + k)
+
+    def test_ranges(self):
+        m, base = self.m, self.m.default_house()
+        good = [{'caps': {'looksPerHour': 1}}, {'caps': {'looksPerHour': 200}}, {'caps': {'looksPerDay': 2000}},
+                {'caps': {'sessionLooks': 5}}, {'caps': {'sessionMinutes': 120}}, {'caps': {'fetchesPerHour': 600}},
+                {'caps': {'fetchKB': 16}}, {'caps': {'fetchKB': 512, 'looksPerHour': None}},
+                {'spendPerHourCents': 0}, {'spendPerHourCents': 1000}, {'spendPerDayCents': 5000},
+                {'balanceFloorCents': 10000}, {'addonsGoLive': 'ask'}, {'putBackOnEnd': True}, {'topTint': 'off'},
+                {'sight': 'words'}, {'phoneAllowed': {'wallpaper': True, 'buzz': False}}]
+        for hp in good:
+            h = m.apply_house_patch(base, {'hands': hp})
+            for k, v in hp.items():
+                if isinstance(v, dict):
+                    for kk, vv in v.items():
+                        self.assertEqual(h['hands'][k][kk], vv, hp)
+                else:
+                    self.assertEqual(h['hands'][k], v, hp)
+        bad = [({'caps': {'looksPerHour': 0}}, 'hands.caps.looksPerHour is a whole number from 1 to 200, or null'),
+               ({'caps': {'looksPerHour': 201}}, 'hands.caps.looksPerHour is a whole number from 1 to 200, or null'),
+               ({'caps': {'looksPerDay': 2001}}, 'hands.caps.looksPerDay is a whole number from 1 to 2000, or null'),
+               ({'caps': {'sessionLooks': 4}}, 'hands.caps.sessionLooks is a whole number from 5 to 200, or null'),
+               ({'caps': {'sessionMinutes': 121}}, 'hands.caps.sessionMinutes is a whole number from 5 to 120, or null'),
+               ({'caps': {'fetchesPerHour': 601}}, 'hands.caps.fetchesPerHour is a whole number from 1 to 600, or null'),
+               ({'caps': {'fetchKB': 15}}, 'hands.caps.fetchKB is a whole number from 16 to 512, or null'),
+               ({'caps': {'fetchKB': 64.5}}, 'hands.caps.fetchKB is a whole number from 16 to 512, or null'),
+               ({'caps': {'fetchKB': True}}, 'hands.caps.fetchKB is a whole number from 16 to 512, or null'),
+               ({'caps': {'looks': 3}}, 'hands.caps.looks: not in this version'),
+               ({'caps': 5}, 'hands.caps must be an object'),
+               ({'spendPerHourCents': 1001}, 'hands.spendPerHourCents is a whole number of cents from 0 to 1000'),
+               ({'spendPerDayCents': -1}, 'hands.spendPerDayCents is a whole number of cents from 0 to 5000'),
+               ({'balanceFloorCents': 10001}, 'hands.balanceFloorCents is a whole number of cents from 0 to 10000'),
+               ({'balanceFloorCents': '200'}, 'hands.balanceFloorCents is a whole number of cents from 0 to 10000'),
+               ({'sight': 'pictures'}, 'hands.sight must be words'),
+               ({'addonsGoLive': 'later'}, 'hands.addonsGoLive must be now or ask'),
+               ({'topTint': True}, 'hands.topTint must be on or off'),
+               ({'putBackOnEnd': 'yes'}, 'hands.putBackOnEnd must be true or false'),
+               ({'phoneAllowed': {'wallpaper': 'yes'}}, 'hands.phoneAllowed.wallpaper must be true or false'),
+               ({'phoneAllowed': {'camera': True}}, 'hands.phoneAllowed.camera: not in this version'),
+               ({'styleHeld': True}, 'hands.styleHeld: not in this version'),
+               ({'phone': 'on'}, 'hands.phone: not in this version')]
+        for hp, err in bad:
+            with self.assertRaises(ValueError) as c:
+                m.apply_house_patch(base, {'hands': hp})
+            self.assertEqual(str(c.exception), err, hp)
+        for sw in ({'phone': 'on'}, {'screen': 'yes'}, {'style': True}, {'addons': 'maybe'}):
+            k = next(iter(sw))
+            if k == 'phone':
+                h = m.apply_house_patch(base, {'switches': sw})
+                self.assertNotIn('phone', h['switches'], 'there is no Phone settings switch')
+                continue
+            with self.assertRaises(ValueError) as c:
+                m.apply_house_patch(base, {'switches': sw})
+            self.assertEqual(str(c.exception), 'switches.%s must be on or off' % k)
+        # a junk value in a stored house is dropped (strict off), the rest kept
+        h = m.apply_house_patch(base, {'hands': {'caps': {'looksPerHour': 999, 'fetchKB': 32}, 'topTint': 7}}, strict=False)
+        self.assertEqual((h['hands']['caps']['looksPerHour'], h['hands']['caps']['fetchKB'], h['hands']['topTint']),
+                         (None, 32, 'on'))
+
+    def test_the_direction_rule(self):
+        m, base = self.m, self.m.default_house()
+        for patch, what in AWAY:
+            self.assertEqual(m.house_loosens(base, m.apply_house_patch(base, patch)), what, patch)
+        for patch in OPEN:
+            self.assertEqual(m.house_loosens(base, m.apply_house_patch(base, patch)), [], patch)
+        # a cap is raised by its effective number: null over an owner number below the house default raises it, null
+        # over one above lowers it; Free will on (which raises the defaults) is never a raise here
+        low = m.apply_house_patch(base, {'hands': {'caps': {'looksPerHour': 10}}})
+        high = m.apply_house_patch(base, {'hands': {'caps': {'looksPerHour': 150}}})
+        cleared = {'hands': {'caps': {'looksPerHour': None}}}
+        self.assertEqual(m.house_loosens(low, m.apply_house_patch(low, cleared)), ['hands.caps.looksPerHour'])
+        self.assertEqual(m.house_loosens(high, m.apply_house_patch(high, cleared)), [])
+        self.assertEqual(m.house_loosens(base, m.apply_house_patch(base, {'switches': {'will': 'on'}})), [])
+        # add-ons going live without the owner's OK; the put-back tick off
+        ask = m.apply_house_patch(base, {'hands': {'addonsGoLive': 'ask', 'putBackOnEnd': True}})
+        self.assertEqual(m.house_loosens(ask, m.apply_house_patch(ask, {'hands': {'addonsGoLive': 'now'}})),
+                         ['hands.addonsGoLive'])
+        self.assertEqual(m.house_loosens(ask, m.apply_house_patch(ask, {'hands': {'putBackOnEnd': False}})),
+                         ['hands.putBackOnEnd'])
+        # several at once are all named; the old Safety rule is still part of it
+        many = m.apply_house_patch(base, {'switches': {'hands': 'on', 'screen': 'on'}, 'safety': {'privacy': 'off'}})
+        self.assertEqual(sorted(m.house_loosens(base, many)), ['privacy', 'switches.hands', 'switches.screen'])
+        # house_changes names each new key, so each reaches him and the diary
+        ch = m.house_changes(base, m.apply_house_patch(base, {'switches': {'style': 'on'}, 'hands': {
+            'caps': {'fetchKB': 32}, 'topTint': 'off', 'phoneAllowed': {'volume': True}}, 'safety': {'phoneLimits': 'off'}}))
+        self.assertEqual(sorted(ch), ['hands.caps', 'hands.phoneAllowed.volume', 'hands.topTint', 'safety.phoneLimits',
+                                      'switches.style'])
+
+    def test_apply_house_patch_has_exactly_four_callers(self):
+        with open(os.path.join(ROOT, 'serve.py'), encoding='utf-8') as f:
+            tree = ast.parse(f.read())
+        callers = set()
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call) and getattr(sub.func, 'id', getattr(sub.func, 'attr', None)) == 'apply_house_patch':
+                        callers.add(node.name)
+            elif isinstance(node, ast.Name) and node.id == 'apply_house_patch' and isinstance(node.ctx, ast.Load):
+                pass
+        self.assertEqual(callers, {'set_house', 'setup', 'papers_restore', 'load_house'})
+        # and no other way to reach it: never passed around by name outside a call
+        names = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == 'apply_house_patch']
+        calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, 'id', None) == 'apply_house_patch']
+        self.assertEqual(len(names), len(calls), 'apply_house_patch is only ever called, never handed on')
+        for d in ('alive', 'hands', 'runner'):
+            for name in os.listdir(os.path.join(ROOT, d)):
+                if name.endswith(('.py', '.mjs', '.js')):
+                    with open(os.path.join(ROOT, d, name), encoding='utf-8') as f:
+                        self.assertNotIn('apply_house_patch', f.read(), name)
+
+    def test_hands_safety_reads_through_serve(self):
+        m = self.m
+        h = m.default_house()
+        ctx = types.SimpleNamespace(safety_on=m.safety_on, safety_master=m.safety_master, breaker_cap=m.breaker_cap,
+                                    load_house=lambda: h)
+        S = HSAFETY.init(ctx)
+        for k in HSAFETY.HANDS_ITEMS:
+            self.assertTrue(S.on(k), k)
+            self.assertTrue(S.on(k, {}), 'missing reads on: ' + k)
+        self.assertTrue(S.master())
+        self.assertIsNone(S.cap())
+        off = m.apply_house_patch(h, {'safety': {'batteryStop': 'off', 'breakerLimit': 60}})
+        self.assertFalse(S.on('batteryStop', off))
+        self.assertTrue(S.on('refusalStop', off))
+        self.assertEqual(S.cap(off), 60)
+        master = m.apply_house_patch(h, {'switches': {'safety': 'off'}})
+        self.assertFalse(S.master(master))
+        for k in HSAFETY.HANDS_ITEMS:
+            self.assertFalse(S.on(k, master), 'the master off covers ' + k)
+        self.assertEqual(S.cap(master), float('inf'))
+        self.assertEqual(set(HSAFETY.HANDS_ITEMS) - set(m.SAFETY_ITEMS), set())
+        # alive/ gets the same owner check as the house (late-bound: owner_ok is defined after ALIVE is built)
+        seen = []
+        real, m.PAIR = m.PAIR, types.SimpleNamespace(owner_ok=lambda h: seen.append(h) or h == 'paired')
+        try:
+            self.assertTrue(m.ALIVE.api.owner_ok('paired'))
+            self.assertFalse(m.ALIVE.api.owner_ok('stranger'))
+        finally:
+            m.PAIR = real
+        self.assertEqual(seen, ['paired', 'stranger'])
+
+    def test_the_wrist_while_he_is_on_his_phone(self):
+        m = TS.load_serve('taylor_serve_house_hands_wrist')      # its own copy: Termux and the house stood in for
+        runs = []
+        m.TERMUX = types.SimpleNamespace(ok=lambda cmd: True, run=lambda args, **kw: runs.append(list(args)) or '')
+        m.shutil = types.SimpleNamespace(which=lambda c: '/bin/' + c)
+        m.CFG.port = 8765
+        m.load_house = lambda: m.default_house()
+        W = m.Wrist()
+        h = m.default_house()
+        content = lambda a: a[a.index('--content') + 1]
+        self.assertEqual(content(W.args(h)), "Taylor's awake · eyes on · ears on")
+        W.session('s1', wait=True)
+        shot = [a for a in runs if a[a.index('--id') + 1] == 'taylor-screen']
+        self.assertEqual(len(shot), 1)
+        a = shot[0]
+        self.assertEqual((a[a.index('--group') + 1], a[a.index('--priority') + 1], content(a)),
+                         ('taylor', 'low', "Taylor's on his phone"))
+        self.assertEqual(a[a.index('--button1') + 1], 'Stop his screen')
+        self.assertIn('{"patch":{"switches":{"screen":"off"}}}', a[a.index('--button1-action') + 1])
+        self.assertNotIn('--button2', a)
+        main = [x for x in runs if x[x.index('--id') + 1] == 'taylor-wrist'][-1]
+        self.assertEqual(content(main), "Taylor's awake · eyes on · ears on · on his phone")
+        self.assertEqual(main[main.index('--group') + 1], 'taylor')
+        runs.clear()
+        W.session(None, wait=True)
+        self.assertEqual(runs[0], ['termux-notification-remove', 'taylor-screen'])
+        self.assertEqual(content(runs[1]), "Taylor's awake · eyes on · ears on")
+        runs.clear()
+        W.session('s2', wait=True)
+        runs.clear()
+        W.remove()
+        self.assertEqual(runs, [['termux-notification-remove', 'taylor-screen'], ['termux-notification-remove', 'taylor-wrist']])
+
+
+class OnServer(TS.Base):
+    def test_away_from_safe_needs_the_paired_page_and_toward_safe_never_does(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        for patch, what in AWAY:
+            st, _, b, _ = s.post('/api/house', {'patch': patch, 'confirm': 'safety'})
+            self.assertEqual((st, b.get('error'), b.get('loosens')), (403, 'pair', what), patch)
+        h0 = s.get('/api/house')[2]
+        for patch in OPEN:
+            st, _, b, _ = s.post('/api/house', {'patch': patch})
+            self.assertEqual(st, 200, (patch, b))
+        # the Wrist's buttons (fixed JSON, no cookie, a bare patch) still work: Stop his screen, Pause, Eyes
+        for patch in ({'switches': {'screen': 'off'}}, {'switches': {'mind': 'paused'}}, {'switches': {'eyes': 'off'}}):
+            self.assertEqual(s.post('/api/house', {'patch': patch})[0], 200, patch)
+        s.post('/api/house', {'patch': {'switches': {'mind': 'awake'}, 'senses': {'motion': 'on'}}})
+        # from the owner's paired page: each is taken (Safety items with the plain confirm, as before)
+        s.pair()
+        for patch, what in AWAY:
+            if 'safety' in patch or (patch.get('switches') or {}).get('safety'):
+                st, _, b, _ = s.post('/api/house', {'patch': patch})
+                self.assertEqual((st, b.get('error')), (400, 'confirm needed'), patch)
+            st, _, b, _ = s.post('/api/house', {'patch': patch, 'confirm': 'safety'})
+            self.assertEqual(st, 200, (patch, b))
+        h = s.get('/api/house')[2]
+        for k in SW:
+            self.assertEqual(h['switches'][k], 'on', k)
+        self.assertTrue(all(h['hands']['phoneAllowed'][k] for k in TICKS))
+        self.assertEqual(h['hands']['caps']['fetchKB'], 65)
+        # the diary says which page did it, never the cookie
+        d = [x for x in self.jsonl('diary.jsonl') if x.get('kind') in ('house', 'safety')]
+        self.assertEqual([x['owner'] for x in d if x.get('changed') == ['setup']], [False])
+        self.assertTrue(d and all('owner' in x for x in d))
+        self.assertTrue(any(x['owner'] for x in d) and any(not x['owner'] for x in d))
+        with open(self.dpath('diary.jsonl'), encoding='utf-8') as f:
+            self.assertNotIn(s.cookie.split('=')[1], f.read())
+        # back toward safe from an unpaired page: everything off at once
+        st, _, h2, _ = s.req('POST', '/api/house', {'patch': {'switches': {k: 'off' for k in SW + ('safety',)} | {'safety': 'on'},
+                                                               'safety': {k: 'on' for k in NEW_SAFETY},
+                                                               'hands': {'phoneAllowed': {k: False for k in TICKS}}}},
+                             owner=False)
+        self.assertEqual(st, 200, h2)
+        self.assertTrue(all(h2['switches'][k] == 'off' for k in SW))
+        self.assertTrue(all(h2['safety'][k] == 'on' for k in NEW_SAFETY))
+        self.assertEqual(h0['switches']['hands'], 'off')
+
+    def test_setup_cant_loosen_without_the_pairing(self):
+        s = self.srv.start()
+        self.accept(s)
+        for house, what in (({'switches': {'hands': 'on'}}, ['switches.hands']),
+                            ({'switches': {'screen': 'on', 'eyes': 'on'}}, ['switches.screen']),
+                            ({'hands': {'caps': {'looksPerDay': 300}}}, ['hands.caps.looksPerDay']),
+                            ({'hands': {'phoneAllowed': {'wallpaper': True}}}, ['hands.phoneAllowed.wallpaper']),
+                            ({'senses': {'camClosed': 'on'}}, ['senses.camClosed']),
+                            ({'closed': {'capUsd': 5}}, ['closed.capUsd'])):
+            st, _, b, _ = s.post('/api/setup', {'grants': {'camera': True}, 'house': house, 'manifest': {'at': 1, 'lines': {}}})
+            self.assertEqual((st, b.get('error'), b.get('loosens')), (403, 'pair', what), house)
+        self.assertFalse(s.get('/api/boot')[2]['setupDone'], 'nothing was set up')
+        self.assertEqual(s.get('/api/house')[2]['switches']['hands'], 'off')
+        # what first setup sends with nothing paired still goes through
+        first = {'quietHours': {'on': True, 'start': '22:00', 'end': '06:00'}, 'privacy': 'standard',
+                 'notifications': {'enabled': False},
+                 'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off'}}
+        st, _, b, _ = s.post('/api/setup', {'grants': {'camera': True}, 'house': first, 'manifest': {'at': 1, 'lines': {}}})
+        self.assertEqual(st, 200, b)
+        # Safety is still never set in setup, paired or not
+        s.pair()
+        st, _, b, _ = s.post('/api/setup', {'grants': {}, 'house': {'safety': {'addons': 'off'}}, 'manifest': {'at': 1, 'lines': {}}})
+        self.assertEqual(st, 400)
+        # a paired setup page can switch his hands on and tick a row
+        st, _, b, _ = s.post('/api/setup', {'grants': {}, 'house': {'switches': {'hands': 'on'}, 'hands': {
+            'phoneAllowed': {'wallpaper': True}, 'caps': {'looksPerDay': 300}}}, 'manifest': {'at': 1, 'lines': {}}})
+        self.assertEqual(st, 200, b)
+        h = s.get('/api/house')[2]
+        self.assertEqual((h['switches']['hands'], h['hands']['phoneAllowed']['wallpaper'], h['hands']['caps']['looksPerDay']),
+                         ('on', True, 300))
+
+    def test_papers_restore_forces_hands_off_and_every_safety_item_on(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        s.pair()
+        on = {'switches': {k: 'on' for k in SW}, 'hands': {'phoneAllowed': {k: True for k in TICKS},
+                                                            'caps': {'looksPerHour': 200}, 'spendPerDayCents': 5000},
+              'safety': {k: 'off' for k in NEW_SAFETY}}
+        self.assertEqual(s.post('/api/house', {'patch': on, 'confirm': 'safety'})[0], 200)
+        st, _, bundle, _ = s.get('/api/papers')
+        self.assertEqual(bundle['house']['switches']['screen'], 'on')
+        self.assertEqual(bundle['house']['safety']['captionFloor'], 'off')
+        for leak in ('pair_code', 'taylor_owner', s.cookie.split('=')[1]):
+            self.assertNotIn(leak, json_text(bundle))
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': bundle})
+        self.assertEqual((st, b['safety']), (200, 'on'))
+        h = s.get('/api/house')[2]
+        for k in SW:
+            self.assertEqual(h['switches'][k], 'off', k)
+        self.assertEqual(h['hands'], HANDS_DEFAULT)
+        for k in TS.SAFETY_ITEMS:
+            self.assertEqual(h['safety'][k], 'on', k)
+
+    def test_forget_everything_leaves_the_house_as_the_owner_set_it(self):
+        s = self.srv.start()
+        self.setup_done(s)
+        s.pair()
+        patch = {'switches': {'hands': 'on', 'style': 'on'}, 'hands': {'phoneAllowed': {'brightness': True},
+                                                                       'caps': {'sessionMinutes': 30}, 'topTint': 'off'},
+                 'safety': {'refusalStop': 'off', 'captionFloor': 'off'}}
+        h0 = s.post('/api/house', {'patch': patch, 'confirm': 'safety'})[2]
+        self.assertEqual(s.post('/api/forget', {'scope': 'all'})[0], 200)
+        h = s.get('/api/house')[2]
+        self.assertEqual((h['switches'], h['hands'], h['safety']), (h0['switches'], h0['hands'], h0['safety']))
+        self.assertTrue(s.get('/api/pair')[2]['paired'], 'forget keeps the pairing (data/owner/)')
+
+
+def json_text(v):
+    import json
+    return json.dumps(v)
+
+
+if __name__ == '__main__':
+    unittest.main()
+"""python3 -B tests/unit/hands/test_motor.py -- the motor (H4): every number in its range over 2,000 seeded plans;
+latency grows with distance; misses only on small targets and never on another or a locked control; strokes curved,
+minimum-jerk and never the same twice; typing rate, slip rate and what is left in (none in names); the same seed gives
+the same plan; pace and mood multipliers; take-in times by way of looking and word count; the standard library only."""
+import ast
+import json
+import math
+import os
+import random
+import statistics
+import sys
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+sys.path.insert(0, ROOT)
+
+from hands import motor as M  # noqa: E402
+
+N = 2000
+VP = {'w': 412, 'h': 915}
+SMALL = {'x': 180, 'y': 400, 'w': 36, 'h': 30, 'id': 'small'}
+BIG = {'x': 30, 'y': 300, 'w': 200, 'h': 60, 'id': 'big'}
+PLAN_KEYS = {'kind', 'target', 'latencyMs', 'hesitateMs', 'points', 'keys', 'missed'}
+CASUAL = ('ok so the wall is that grey again and honestly it looks like a waiting room. going with oxblood this time, '
+          'maybe bone for the glass. the font can stay where it is for now and the corner gets the little clock.')
+CODE = 'let n = 0; function tick() { n = n + 1; draw({text: "count " + n}); } every(1000, tick);'
+NAMES = ['Moon clock', 'Gulf teal room', 'hem calculator', 'TaylorRaeB', 'pines and pins', 'the porch', 'Nightshift']
+
+
+def plans(fn, n=N, seed0=0):
+    return [fn(random.Random(seed0 + i)) for i in range(n)]
+
+
+def downs(plan):
+    return [p for p in plan['points'] if p['phase'] == 'down']
+
+
+def inside(x, y, b, pad=0.0):
+    return b['x'] - pad <= x <= b['x'] + b['w'] + pad and b['y'] - pad <= y <= b['y'] + b['h'] + pad
+
+
+def strokes(plan):
+    """The plan's points split into strokes, each down ... up."""
+    out, cur = [], []
+    for p in plan['points']:
+        cur.append(p)
+        if p['phase'] == 'up':
+            out.append(cur)
+            cur = []
+    return out
+
+
+def bow(pts):
+    """The largest distance of any point from the straight line between the first and the last."""
+    (x0, y0), (x1, y1) = (pts[0]['x'], pts[0]['y']), (pts[-1]['x'], pts[-1]['y'])
+    c = math.hypot(x1 - x0, y1 - y0) or 1.0
+    return max(abs((x1 - x0) * (y0 - p['y']) - (x0 - p['x']) * (y1 - y0)) / c for p in pts)
+
+
+class Shape(unittest.TestCase):
+    def test_plans_have_the_contract_shape_and_are_json(self):
+        r = random.Random(3)
+        for plan in (M.plan_tap(BIG, None, None, r), M.plan_hold(BIG, None, None, r), M.plan_scroll('down', None, None, VP, None, r),
+                     M.plan_swipe(BIG, 'left', None, r), M.plan_slider(BIG, 0.2, 0.8, None, r), M.plan_back(None, r),
+                     M.plan_type('hey', 'casual', None, r), M.plan_none()):
+            self.assertLessEqual(PLAN_KEYS, set(plan), plan)
+            self.assertIn(plan['kind'], ('tap', 'hold', 'stroke', 'keys', 'back', 'none'))
+            json.loads(json.dumps(plan))
+            for p in plan['points']:
+                self.assertIn(p['phase'], ('down', 'move', 'up'))
+                self.assertIsInstance(p['t'], int)
+            ts = [p['t'] for p in plan['points']] or [k['t'] for k in plan['keys']]
+            self.assertEqual(ts, sorted(ts), plan['kind'])
+            if ts:
+                self.assertEqual(ts[0], 0, plan['kind'])
+        self.assertEqual(M.plan_tap(BIG, None, None, r)['target'], 'big')
+
+    def test_stdlib_only_and_no_routes(self):
+        with open(os.path.join(ROOT, 'hands', 'motor.py')) as fh:
+            tree = ast.parse(fh.read())
+        mods = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                mods.update(a.name.split('.')[0] for a in node.names)
+            elif isinstance(node, ast.ImportFrom):
+                self.assertEqual(node.level, 0, 'no relative import')
+                mods.add(node.module.split('.')[0])
+        self.assertTrue(mods)
+        for m in mods:
+            self.assertIn(m, sys.stdlib_module_names, m)
+        self.assertEqual(M.ROUTES, ())
+        self.assertIsInstance(M.init(object()), M.Motor)
+
+
+class Taps(unittest.TestCase):
+    def test_tap_numbers_in_range(self):
+        for plan in plans(lambda r: M.plan_tap(BIG, {'x': 300, 'y': 800}, None, r)):
+            self.assertEqual(plan['kind'], 'tap')
+            self.assertTrue(250 <= plan['latencyMs'] <= 1400, plan['latencyMs'])
+            down, up = plan['points']
+            self.assertTrue(60 <= up['t'] - down['t'] <= 150, up['t'])
+            self.assertEqual((down['x'], down['y']), (up['x'], up['y']))
+            self.assertFalse(plan['missed'])            # a big target is never missed
+            self.assertTrue(inside(down['x'], down['y'], BIG))
+            self.assertEqual(plan['hesitateMs'], 0)
+
+    def test_landing_off_centre_and_low(self):
+        box = {'x': 100, 'y': 300, 'w': 200, 'h': 200, 'id': 'b'}
+        pts = [downs(p)[0] for p in plans(lambda r: M.plan_tap(box, None, None, r))]
+        dx = [p['x'] - 200 for p in pts]
+        dy = [p['y'] - 400 for p in pts]
+        self.assertAlmostEqual(statistics.mean(dy), 9.5, delta=1.0)    # 1.5 mm low
+        self.assertAlmostEqual(statistics.mean(dx), 0, delta=1.0)
+        self.assertAlmostEqual(statistics.pstdev(dx), 7.6, delta=0.8)  # 1.2 mm spread
+        self.assertAlmostEqual(statistics.pstdev(dy), 7.6, delta=0.8)
+        self.assertGreater(len({(p['x'], p['y']) for p in pts}), N * 0.9)
+
+    def test_hold_numbers_in_range(self):
+        for plan in plans(lambda r: M.plan_hold(BIG, None, None, r)):
+            self.assertEqual(plan['kind'], 'hold')
+            down, up = plan['points']
+            self.assertTrue(600 <= up['t'] - down['t'] <= 900)
+            self.assertTrue(250 <= plan['latencyMs'] <= 1400)
+
+    def test_latency_grows_with_distance(self):
+        size = 44
+        base = [M.tap_latency(d, size) for d in (0, 20, 60, 150, 300, 600, 900)]
+        self.assertEqual(base, sorted(base))
+        self.assertLess(base[0], base[-1])
+        self.assertEqual(M.tap_latency(0, 44), 300)
+        self.assertEqual(M.tap_latency(44, 44), 450)       # 300 + 150 x log2(2)
+        self.assertEqual(M.tap_latency(10 ** 6, 1), 1400)  # kept within 1,400
+        near = [M.plan_tap(BIG, {'x': 130, 'y': 335}, None, random.Random(i))['latencyMs'] for i in range(N)]
+        far = [M.plan_tap(BIG, {'x': 400, 'y': 900}, None, random.Random(i))['latencyMs'] for i in range(N)]
+        self.assertLess(statistics.mean(near) + 50, statistics.mean(far))
+        for v in near + far:
+            self.assertTrue(250 <= v <= 1400)
+        # plus or minus 20%
+        r = [M.tap_latency(300, 44, None, random.Random(i)) / M.tap_latency(300, 44) for i in range(N)]
+        self.assertTrue(0.79 <= min(r) and max(r) <= 1.21)
+        self.assertLess(min(r), 0.85)
+        self.assertGreater(max(r), 1.15)
+
+    def test_misses_only_on_small_targets_never_on_another_or_locked(self):
+        crowd = [{'x': 180, 'y': 436, 'w': 36, 'h': 30, 'id': 'below'},              # right under it
+                 {'x': 130, 'y': 400, 'w': 44, 'h': 30, 'id': 'left', 'locked': 'money'},
+                 {'x': 222, 'y': 395, 'w': 60, 'h': 40, 'id': 'right'}]
+        missed = 0
+        for plan in plans(lambda r: M.plan_tap(SMALL, None, None, r, others=crowd + [SMALL])):
+            d = downs(plan)[0]
+            for o in crowd:
+                self.assertFalse(inside(d['x'], d['y'], o), (plan, o['id']))
+            self.assertTrue(0 <= d['x'] <= 412 and 0 <= d['y'] <= 915)
+            if plan['missed']:
+                missed += 1
+                self.assertFalse(inside(d['x'], d['y'], SMALL), plan)
+                self.assertLess(min(abs(d['x'] - SMALL['x']), abs(d['x'] - SMALL['x'] - SMALL['w']),
+                                    abs(d['y'] - SMALL['y']), abs(d['y'] - SMALL['y'] - SMALL['h'])), 14)
+            else:
+                self.assertTrue(inside(d['x'], d['y'], SMALL), plan)
+        self.assertTrue(0.025 * N <= missed <= 0.055 * N, missed)    # about 4%
+        free = sum(M.plan_tap(SMALL, None, None, random.Random(i))['missed'] for i in range(N))
+        self.assertTrue(0.025 * N <= free <= 0.055 * N, free)
+        # 44 px and over is never missed, at any pace
+        edge = {'x': 100, 'y': 100, 'w': 44, 'h': 44, 'id': 'e'}
+        slow = M.pace('slow', {'face': 'angry', 'ageMs': 0}, 120)
+        self.assertFalse(any(M.plan_tap(edge, None, slow, random.Random(i))['missed'] for i in range(N)))
+        # boxed in on every side: no dead space, so no miss, and the press stays on the target
+        walls = [{'x': 160, 'y': 380, 'w': 76, 'h': 20}, {'x': 160, 'y': 430, 'w': 76, 'h': 20},
+                 {'x': 160, 'y': 380, 'w': 20, 'h': 70}, {'x': 216, 'y': 380, 'w': 20, 'h': 70}]
+        for plan in plans(lambda r: M.plan_tap(SMALL, None, None, r, others=walls), n=500):
+            self.assertFalse(plan['missed'])
+            d = downs(plan)[0]
+            self.assertTrue(inside(d['x'], d['y'], SMALL))
+
+    def test_a_tap_never_lands_on_an_overlapping_control(self):
+        over = {'x': 180, 'y': 418, 'w': 36, 'h': 12, 'id': 'over', 'locked': 'style held'}   # covers its lower part
+        for plan in plans(lambda r: M.plan_tap(SMALL, None, None, r, others=[over])):
+            d = downs(plan)[0]
+            self.assertFalse(inside(d['x'], d['y'], over), plan)
+
+    def test_hover_and_hesitation(self):
+        hov = sum('hover' in M.plan_tap(BIG, None, None, random.Random(i)) for i in range(N))
+        self.assertTrue(N / 40 * 0.5 <= hov <= N / 40 * 1.6, hov)    # 1 in 40
+        for i in range(N):
+            h = M.hesitation(True, None, random.Random(i))
+            self.assertTrue(500 <= h <= 2000)
+        self.assertEqual(M.hesitation(False, None, random.Random(1)), 0)
+        p = M.plan_tap(BIG, None, None, random.Random(5), weighty=True)
+        self.assertTrue(500 <= p['hesitateMs'] <= 2000)
+        for w in ('Apply', 'Set as wallpaper', 'Run', 'Save', 'Put up', 'save  ', 'Put up in your corner'):
+            self.assertTrue(M.is_weighty(w), w)
+        for w in ('Walls', 'oxblood', 'Saved', 'Running man', '', None):
+            self.assertFalse(M.is_weighty(w), w)
+
+
+class Strokes(unittest.TestCase):
+    def test_flick_numbers_in_range(self):
+        for plan in plans(lambda r: M.plan_scroll('down', 'a lot', 'quick', VP, None, r)):
+            self.assertEqual(plan['gesture'], 'flick')
+            (s,) = strokes(plan)[:1] if not plan['overshoot'] else strokes(plan)[:1]
+            self.assertTrue(100 <= plan['durationMs'] <= 250, plan['durationMs'])
+            self.assertEqual(s[-1]['t'] - s[0]['t'], plan['durationMs'])
+            self.assertTrue(450 <= plan['settleMs'] <= 900)
+            self.assertEqual(plan['restMs'], 0)
+            travel = s[0]['y'] - s[-1]['y']
+            self.assertGreater(travel, 0)        # scrolling down: the thumb moves up
+            if not plan['overshoot'] and not plan['short']:
+                self.assertTrue(0.55 * 915 - 1 <= travel <= 0.9 * 915 + 1, travel)
+            # let go while moving
+            self.assertLess(plan['releaseV'][1], -0.5)
+            for p in plan['points']:
+                self.assertTrue(0 <= p['x'] <= 412 and 0 <= p['y'] <= 915)
+
+    def test_drag_numbers_in_range(self):
+        for plan in plans(lambda r: M.plan_scroll('up', 'a bit', 'slow', VP, None, r)):
+            self.assertEqual(plan['gesture'], 'drag')
+            s = strokes(plan)[0]
+            self.assertTrue(300 <= plan['durationMs'] <= 600)
+            self.assertTrue(80 <= plan['restMs'] <= 200)
+            self.assertEqual(plan['settleMs'], 0)
+            # the rest: still before the lift
+            self.assertEqual((s[-1]['x'], s[-1]['y']), (s[-2]['x'], s[-2]['y']))
+            self.assertAlmostEqual(s[-1]['t'] - s[-2]['t'], plan['restMs'], delta=1)
+            self.assertGreater(s[-1]['y'] - s[0]['y'], 0)   # scrolling up: the thumb moves down
+            self.assertEqual(plan['releaseV'], [0.0, 0.0])
+
+    def test_strokes_curved_minimum_jerk_and_never_identical(self):
+        seen = set()
+        for plan in plans(lambda r: M.plan_scroll('down', 'a bit', 'slow', VP, None, r)):
+            s = strokes(plan)[0]
+            moving = s[:-1]   # without the rest
+            self.assertGreater(bow(moving), 1.5, 'a thumb arc, never a ruler line')
+            seen.add(tuple((p['t'], p['x'], p['y']) for p in plan['points']))
+            # minimum-jerk: slow at both ends, fastest in the middle
+            sp = [math.hypot(b['x'] - a['x'], b['y'] - a['y']) / max(1, b['t'] - a['t']) for a, b in zip(moving, moving[1:])]
+            mid = max(sp)
+            self.assertLess(sp[0], mid * 0.35)
+            self.assertLess(sp[-1], mid * 0.35)
+            k = sp.index(mid)
+            self.assertTrue(len(sp) * 0.25 <= k <= len(sp) * 0.75, (k, len(sp)))
+        self.assertEqual(len(seen), N)
+        flicks = {tuple((p['x'], p['y']) for p in M.plan_scroll('down', 'a lot', 'quick', VP, None, random.Random(i))['points'])
+                  for i in range(N)}
+        self.assertEqual(len(flicks), N)
+        self.assertAlmostEqual(M.min_jerk(0.5), 0.5)
+        self.assertEqual(M.min_jerk(0), 0)
+        self.assertEqual(M.min_jerk(1), 1)
+
+    def test_overshoot_and_short_rates(self):
+        ps = [M.plan_scroll('down', None, None, VP, None, random.Random(i)) for i in range(4 * N)]
+        over = [p for p in ps if p['overshoot']]
+        short = [p for p in ps if p['short']]
+        self.assertTrue(4 * N / 25 * 0.7 <= len(over) <= 4 * N / 25 * 1.3, len(over))    # 1 in 25
+        self.assertTrue(4 * N / 30 * 0.7 <= len(short) <= 4 * N / 30 * 1.3, len(short))  # 1 in 30
+        self.assertFalse(any(p['overshoot'] and p['short'] for p in ps))
+        for p in over:
+            a, b = strokes(p)
+            self.assertGreater(b[0]['t'], a[-1]['t'])
+            self.assertGreater(b[-1]['y'] - b[0]['y'], 0)    # comes back a bit: the other way
+            self.assertLess(b[-1]['y'] - b[0]['y'], p['distancePx'] * 0.3)
+        for p in ps:
+            if not p['overshoot']:
+                self.assertEqual(len(strokes(p)), 1)
+
+    def test_swipe_slider_back(self):
+        car = {'x': 20, 'y': 200, 'w': 372, 'h': 220, 'id': 'car'}
+        for plan in plans(lambda r: M.plan_swipe(car, 'left', None, r)):
+            s = plan['points']
+            self.assertTrue(150 <= plan['durationMs'] <= 300)
+            self.assertLess(s[-1]['x'], s[0]['x'])
+            self.assertGreater(s[0]['x'] - s[-1]['x'], car['w'] * 0.35)
+            for p in s:
+                self.assertTrue(car['y'] - 10 <= p['y'] <= car['y'] + car['h'] + 10)
+            self.assertNotEqual(plan['releaseV'][0], 0)
+        right = M.plan_swipe(car, 'right', None, random.Random(1))['points']
+        self.assertGreater(right[-1]['x'], right[0]['x'])
+        track = {'x': 40, 'y': 500, 'w': 300, 'h': 32, 'id': 'bright'}
+        vals = []
+        for plan in plans(lambda r: M.plan_slider(track, 0.2, 0.7, None, r)):
+            self.assertTrue(300 <= plan['durationMs'] <= 600)
+            self.assertTrue(80 <= plan['restMs'] <= 200)
+            self.assertAlmostEqual(plan['points'][0]['x'], 40 + 0.2 * 300, delta=10)
+            self.assertAlmostEqual(plan['points'][-1]['x'], 40 + 0.7 * 300, delta=10)
+            vals.append(plan['value'])
+        self.assertAlmostEqual(statistics.mean(vals), 0.7, delta=0.01)
+        self.assertGreater(len(set(vals)), 100)
+        for plan in plans(lambda r: M.plan_back(None, r)):
+            s = plan['points']
+            self.assertEqual(plan['kind'], 'back')
+            self.assertTrue(150 <= plan['durationMs'] <= 250)
+            self.assertLessEqual(s[0]['x'], 6.5)               # from the left edge
+            self.assertGreater(s[-1]['x'] - s[0]['x'], 100)
+            self.assertGreater(plan['releaseV'][0], 0)
+
+
+class Typing(unittest.TestCase):
+    def test_rate_and_timings(self):
+        rates, gaps_in, bs = [], [], []
+        for i in range(400):
+            plan = M.plan_type(CASUAL, 'casual', None, random.Random(i))
+            keys = plan['keys']
+            self.assertEqual(plan['kind'], 'keys')
+            self.assertEqual(keys[0]['t'], 0)
+            self.assertTrue(500 <= plan['latencyMs'] <= 2000)     # before a sentence
+            ts = [k['t'] for k in keys]
+            self.assertEqual(ts, sorted(ts))
+            rates.append(len(CASUAL) / ((ts[-1] + plan['latencyMs']) / 1000))
+            for a, b in zip(keys, keys[1:]):
+                if b['key'] == 'Backspace':
+                    bs.append(b['t'] - a['t'])
+        self.assertAlmostEqual(statistics.mean(rates), 3.0, delta=0.6)   # about three letters a second
+        self.assertTrue(bs)
+        for g in bs:
+            self.assertTrue(119 <= g <= 181, g)
+        # in a word 180-260; a word start 150-400 more; a sentence start 0.5-2 s; a digit about 250 more
+        plain = 'abc defg hij. klm'
+        lo = {'in': 10 ** 9, 'word': 10 ** 9, 'sent': 10 ** 9}
+        hi = {'in': 0, 'word': 0, 'sent': 0}
+        for i in range(N):
+            plan = M.plan_type(plain, 'name', None, random.Random(i))
+            ks = plan['keys']
+            if any(k.get('slip') for k in ks):
+                continue
+            t = [k['t'] for k in ks]
+            for idx, kind in ((1, 'in'), (4, 'word'), (14, 'sent')):
+                g = t[idx] - t[idx - 1]
+                lo[kind], hi[kind] = min(lo[kind], g), max(hi[kind], g)
+        self.assertTrue(179 <= lo['in'] and hi['in'] <= 261, (lo, hi))
+        self.assertTrue(329 <= lo['word'] and hi['word'] <= 661, (lo, hi))
+        self.assertTrue(499 <= lo['sent'] and hi['sent'] <= 2001, (lo, hi))
+        d = [M.plan_type('a1', 'name', None, random.Random(i))['keys'] for i in range(N)]
+        d = [k[1]['t'] - k[0]['t'] for k in d if len(k) == 2]
+        self.assertTrue(180 + 200 <= min(d) and max(d) <= 260 + 300, (min(d), max(d)))
+
+    def test_slip_rate_quick_fixes_and_left_in(self):
+        letters = sum(1 for c in CASUAL if c.lower() in M.NEIGHBOURS)
+        words = len(CASUAL.split())
+        slips = left = 0
+        fixes = {'quick': 0, 'late': 0, 'left': 0}
+        for i in range(N):
+            plan = M.plan_type(CASUAL, 'casual', None, random.Random(i))
+            slips += plan['slips']
+            left += plan['leftIn']
+            ks = plan['keys']
+            for j, k in enumerate(ks):
+                if not k.get('slip'):
+                    continue
+                fixes[k['fix']] += 1
+                self.assertNotEqual(k['key'], ' ')
+                after = [x['key'] for x in ks[j + 1:]]
+                if k['fix'] == 'quick':      # seen within one to three letters: a backspace among the next three keys
+                    self.assertIn('Backspace', after[:3])
+                elif k['fix'] == 'left':
+                    self.assertNotIn('Backspace', after[:1])
+        self.assertEqual(sum(fixes.values()), slips)
+        quick = fixes['quick']
+        rate = slips / (letters * N)
+        self.assertAlmostEqual(rate, 1 / 35, delta=0.006)             # about once in 35 letters
+        self.assertAlmostEqual(quick / slips, 0.7, delta=0.05)         # 70% seen within one to three letters
+        self.assertAlmostEqual(left / (words * N), 0.02, delta=0.006)  # about 2% of words in casual text
+        # code and addresses: at most 1% of words; names: none, ever, at any pace
+        cl = sum(M.plan_type(CODE, 'code', None, random.Random(i))['leftIn'] for i in range(N))
+        self.assertLessEqual(cl / (len(CODE.split()) * N), 0.01)
+        slow = M.pace('slow', {'face': 'annoyed', 'ageMs': 5}, 60)
+        cl = sum(M.plan_type(CODE, 'address', slow, random.Random(i))['leftIn'] for i in range(N))
+        self.assertLessEqual(cl / (len(CODE.split()) * N), 0.01)
+        for name in NAMES:
+            for i in range(N // 4):
+                for p in (None, slow):
+                    plan = M.plan_type(name, 'name', p, random.Random(i))
+                    self.assertEqual(plan['typed'], name)
+                    self.assertEqual(plan['leftIn'], 0)
+        named = sum(M.plan_type(n, 'handle', slow, random.Random(i))['slips'] for n in NAMES for i in range(200))
+        self.assertGreater(named, 0)   # he still slips on names; he just always fixes them
+
+    def test_typed_is_the_text_but_for_the_slips_left_in(self):
+        for i in range(N):
+            plan = M.plan_type(CASUAL, 'casual', None, random.Random(i))
+            typed = plan['typed']
+            self.assertEqual(len(typed), len(CASUAL))
+            diffs = [j for j, (a, b) in enumerate(zip(typed, CASUAL)) if a != b]
+            if plan['leftIn'] == 0:
+                self.assertEqual(typed, CASUAL)
+            for j in diffs:
+                self.assertIn(typed[j].lower(), M.NEIGHBOURS[CASUAL[j].lower()])
+        multi = 'line one\nline two\tend'
+        plan = M.plan_type(multi, 'code', None, random.Random(2))
+        self.assertIn('Enter', [k['key'] for k in plan['keys']])
+        self.assertIn('Tab', [k['key'] for k in plan['keys']])
+        self.assertEqual(M.plan_type('', 'casual', None, random.Random(1))['keys'], [])
+        self.assertEqual(M.field_kind('Handle'), 'name')
+        self.assertEqual(M.field_kind('url'), 'code')
+        self.assertEqual(M.field_kind('whatever'), 'casual')
+
+    def test_neighbours_are_qwerty(self):
+        self.assertEqual(set(M.NEIGHBOURS['s']), set('adwezx'))
+        self.assertEqual(set(M.NEIGHBOURS['q']), set('w12a'))
+        self.assertIsNone(M.neighbour('!', random.Random(1)))
+        self.assertTrue(M.neighbour('G', random.Random(1)).isupper())
+
+
+class Seeds(unittest.TestCase):
+    def test_same_seed_same_plan_other_seed_other_plan(self):
+        calls = [
+            lambda r: M.plan_tap(SMALL, {'x': 10, 'y': 10}, None, r, others=[BIG]),
+            lambda r: M.plan_hold(BIG, None, None, r),
+            lambda r: M.plan_scroll('down', 'a lot', 'quick', VP, None, r),
+            lambda r: M.plan_swipe(BIG, 'right', None, r),
+            lambda r: M.plan_slider(BIG, 0, 1, None, r),
+            lambda r: M.plan_back(None, r),
+            lambda r: M.plan_type(CASUAL, 'casual', None, r),
+            lambda r: M.take_in_ms('glance', 0, True, None, r),
+        ]
+        for fn in calls:
+            self.assertEqual(fn(random.Random(42)), fn(random.Random(42)))
+            self.assertNotEqual(fn(random.Random(42)), fn(random.Random(43)))
+        a, b = M.Motor.rng('s4', 6), M.Motor.rng('s4', 6)
+        self.assertEqual(M.plan_tap(BIG, None, None, a), M.plan_tap(BIG, None, None, b))
+        self.assertNotEqual(M.Motor.rng('s4', 6).random(), M.Motor.rng('s4', 7).random())
+        m = M.init(None)
+        self.assertEqual(m.plan_back(None, M.Motor.rng(1)), M.plan_back(None, M.Motor.rng(1)))
+
+
+class Pace(unittest.TestCase):
+    def test_bands(self):
+        for band, (dur, slip) in {'sharp': (0.85, 0.7), 'fine': (1.0, 1.0), 'low': (1.2, 1.3), 'slow': (1.45, 1.6)}.items():
+            p = M.pace(band)
+            self.assertAlmostEqual(p['dur'], dur)
+            self.assertAlmostEqual(p['read'], dur)
+            self.assertAlmostEqual(p['slip'], slip)
+            self.assertAlmostEqual(p['over'], slip)
+            self.assertEqual(p['band'], band)
+        self.assertEqual(M.pace('wide awake')['band'], 'sharp')    # life.js's own names
+        self.assertEqual(M.pace('sleepy')['band'], 'slow')
+        self.assertEqual(M.pace('nonsense')['band'], 'fine')
+        self.assertEqual(M.pace(None), M.FINE)
+
+    def test_mood_while_fresh(self):
+        f = lambda face, age=1000: M.pace('fine', {'face': face, 'ageMs': age})  # noqa: E731
+        for face in ('annoyed', 'angry'):
+            self.assertAlmostEqual(f(face)['dur'], 0.85)
+            self.assertAlmostEqual(f(face)['over'], 1.5)
+            self.assertAlmostEqual(f(face)['slip'], 1.0)
+        for face in ('grin', 'smile', 'surprised', 'think'):
+            self.assertAlmostEqual(f(face)['dur'], 1.0)
+            self.assertAlmostEqual(f(face)['read'], 1.15)
+        for face in ('sad', 'worried'):
+            self.assertAlmostEqual(f(face)['dur'], 1.2)
+        self.assertEqual(f('annoyed', 60000), M.FINE)        # stale at 60 s
+        self.assertEqual(f('annoyed', 59999)['face'], 'annoyed')
+        self.assertEqual(M.pace('fine', {'face': 'annoyed'}), M.FINE)   # no age: not fresh
+        self.assertEqual(f('neutral'), M.FINE)
+        self.assertAlmostEqual(M.pace('fine', 'angry')['dur'], 0.85)
+        self.assertAlmostEqual(M.pace('low', {'name': 'annoyed', 'ageMs': 0})['dur'], 1.2 * 0.85)
+        self.assertAlmostEqual(M.pace('slow', {'face': 'annoyed', 'ageMs': 0})['over'], 1.6 * 1.5)
+
+    def test_fatigue_ten_phone_minutes_count_as_twenty_of_talk(self):
+        # life.js: fatigue +2 per 10 minutes of talk, capped at 20: ten minutes on his phone take 4 off his energy
+        self.assertAlmostEqual(M.pace('fine', None, 10)['energy'], 65 - 4)
+        self.assertAlmostEqual(M.pace('fine', None, 50)['energy'], 65 - 20)
+        self.assertAlmostEqual(M.pace('fine', None, 500)['energy'], 65 - 20)
+        durs = [M.pace('sharp', None, m)['dur'] for m in range(0, 80, 5)]
+        self.assertEqual(durs, sorted(durs))
+        self.assertGreater(durs[-1], 0.85)
+        self.assertLessEqual(max(M.pace(b, None, 600)['dur'] for b in M.BANDS), 1.45)
+        self.assertAlmostEqual(M.pace('slow', None, 60)['dur'], 1.45)
+        self.assertGreater(M.pace('fine', None, 30)['slip'], 1.0)
+        self.assertEqual(M.pace('fine', None, -5), M.FINE)
+        self.assertEqual(M.pace('fine', None, 'x'), M.FINE)
+
+    def test_pace_multiplies_the_numbers(self):
+        slow, sharp = M.pace('slow'), M.pace('sharp')
+        for i in range(N):
+            r = random.Random(i)
+            self.assertTrue(60 * 1.45 - 1 <= M.plan_tap(BIG, None, slow, r)['points'][1]['t'] <= 150 * 1.45 + 1)
+            self.assertTrue(100 * 0.85 - 1 <= M.plan_scroll('down', 'a lot', 'quick', VP, sharp, r)['durationMs'] <= 250 * 0.85 + 1)
+            self.assertTrue(500 * 1.45 - 1 <= M.hesitation(True, slow, r) <= 2000 * 1.45 + 1)
+        ts = statistics.mean(M.plan_type(CASUAL, 'casual', slow, random.Random(i))['keys'][-1]['t'] for i in range(200))
+        tf = statistics.mean(M.plan_type(CASUAL, 'casual', None, random.Random(i))['keys'][-1]['t'] for i in range(200))
+        self.assertGreater(ts, tf * 1.3)
+        miss_slow = sum(M.plan_tap(SMALL, None, slow, random.Random(i))['missed'] for i in range(4 * N))
+        miss_sharp = sum(M.plan_tap(SMALL, None, sharp, random.Random(i))['missed'] for i in range(4 * N))
+        self.assertGreater(miss_slow, miss_sharp * 1.6)
+        over_mad = sum(M.plan_scroll('down', None, None, VP, M.pace('fine', 'annoyed'), random.Random(i))['overshoot']
+                       for i in range(4 * N))
+        self.assertAlmostEqual(over_mad / (4 * N), 1.5 / 25, delta=0.015)
+
+
+class TakeIn(unittest.TestCase):
+    def test_by_mode_and_word_count(self):
+        for i in range(N):
+            r = random.Random(i)
+            self.assertTrue(1200 <= M.take_in_ms('glance', 40, False, None, r) <= 2500)
+            self.assertTrue(2000 <= M.take_in_ms('glance', 40, True, None, r) <= 4000)
+            self.assertTrue(2000 <= M.take_in_ms('closer', 40, False, None, r) <= 6000)
+            self.assertTrue(2000 <= M.take_in_ms('look closer', 0, False, None, r) <= 6000)
+            self.assertTrue(800 <= M.take_in_ms('glance', 0, False, M.pace('sharp', 'annoyed'), r))
+        # skim: words x 0.3 at 220 a minute, at least 2 s
+        self.assertEqual(M.take_in_ms('skim', 10), 2000)
+        self.assertEqual(M.take_in_ms('skim', 1000), round(1000 * 0.3 / 220 * 60000))
+        # read: words at 220 a minute, 3 to 90 s
+        self.assertEqual(M.take_in_ms('read', 5), 3000)
+        self.assertEqual(M.take_in_ms('read', 220), 60000)
+        self.assertEqual(M.take_in_ms('read', 110), 30000)
+        self.assertEqual(M.take_in_ms('read', 5000), 90000)
+        reads = [M.take_in_ms('read', n) for n in range(0, 400, 10)]
+        self.assertEqual(reads, sorted(reads))
+        self.assertLess(M.take_in_ms('skim', 250), M.take_in_ms('read', 250))
+        # his pace multiplies every take-in time, reading moods included
+        self.assertEqual(M.take_in_ms('read', 220, False, M.pace('slow')), round(60000 * 1.45))
+        self.assertEqual(M.take_in_ms('read', 220, False, M.pace('fine', {'face': 'grin', 'ageMs': 10})), round(60000 * 1.15))
+        self.assertEqual(M.take_in_ms('glance', 0, False), round(1850))
+        with self.assertRaises(ValueError):
+            M.take_in_ms('stare', 10)
+
+    def test_at_most_90_s_a_screenful_after_his_pace(self):
+        # design 3.2: a long page read at his slowest, saddest, most tired pace still holds a screenful 90 s at most
+        slowest = M.pace('slow', {'face': 'sad', 'ageMs': 0}, 600)
+        self.assertGreater(slowest['read'], 1.6)
+        self.assertEqual(M.take_in_ms('read', 5000, False, slowest), 90000)
+        self.assertEqual(M.take_in_ms('read', 300, False, slowest), 90000)      # 81.8 s of words, past 90 s at this pace
+        self.assertEqual(M.take_in_ms('skim', 20000, False, None), 90000)       # a skim of a huge screenful too
+        for i in range(N):
+            r = random.Random(i)
+            for mode, words in (('glance', 0), ('skim', 9000), ('read', 9000), ('closer', 0)):
+                self.assertLessEqual(M.take_in_ms(mode, words, True, slowest, r), 90000, mode)
+        # under the ceiling his pace still multiplies
+        self.assertEqual(M.take_in_ms('read', 110, False, M.pace('slow')), round(30000 * 1.45))
+        self.assertEqual(M.take_in_ms('read', 5000, False, M.pace('sharp')), round(90000 * 0.85))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=1)
+#!/usr/bin/env python3
+"""The owner's pairing (hands/pair.py, H1a): six words from the shipped list, printed only on a terminal and never put
+in a file, a response, the diary or the papers; one code, one pairing, gone after 30 minutes or the fifth wrong try;
+the cookie's flags and only its hash kept (0600); --pair beside a running server, --unpair forgetting every pairing;
+and every pair route refused to a forged Host, Origin or Sec-Fetch-Site. Each server case runs serve.py on its own
+port with scratch data under LIVE2/testdata.
+
+    python3 -B tests/unit/hands/test_pair.py
+"""
+import http.client
+import json
+import os
+import pty
+import re
+import select
+import socket
+import stat
+import subprocess
+import sys
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'tests', 'unit', 'life'))
+sys.path.insert(0, ROOT)
+import test_server as TS  # noqa: E402
+from hands import pair as P  # noqa: E402
+
+setUpModule, tearDownModule = TS.setUpModule, TS.tearDownModule
+WORDS = P.load_words()
+SERVE = os.path.join(ROOT, 'serve.py')
+
+
+def files_text(root):
+    out = []
+    for d, _, names in os.walk(root):
+        for n in names:
+            with open(os.path.join(d, n), 'rb') as f:
+                out.append(f.read().decode('utf-8', 'replace'))
+    return '\n'.join(out)
+
+
+def post(port, path, body, headers=None):
+    c = http.client.HTTPConnection('127.0.0.1', port, timeout=15)
+    h = {'Content-Type': 'application/json'}
+    h.update(headers or {})
+    c.request('POST', path, body=json.dumps(body), headers=h)
+    r = c.getresponse()
+    raw = r.read()
+    c.close()
+    try:
+        data = json.loads(raw.decode('utf-8'))
+    except ValueError:
+        data = raw
+    return r.status, r.getheader('Set-Cookie'), data, raw
+
+
+def get(port, path, cookie=None):
+    c = http.client.HTTPConnection('127.0.0.1', port, timeout=15)
+    c.request('GET', path, headers={'Cookie': cookie} if cookie else {})
+    r = c.getresponse()
+    raw = r.read()
+    c.close()
+    return r.status, json.loads(raw.decode('utf-8')) if raw[:1] in (b'{', b'[') else raw, raw
+
+
+def raw_http(port, lines):
+    s = socket.create_connection(('127.0.0.1', port), timeout=10)
+    s.sendall(('\r\n'.join(lines) + '\r\n\r\n').encode())
+    buf = b''
+    while True:
+        b = s.recv(65536)
+        if not b:
+            break
+        buf += b
+    s.close()
+    return int(buf.split(b' ', 2)[1]), buf
+
+
+def cli(data, *args, env=None, tty=False):
+    """serve.py --pair / --unpair as the owner runs it: on a terminal (tty=True: a pty), or into a pipe."""
+    e = dict(os.environ)
+    e.pop('TAYLOR_PAIR_CODE', None)
+    e.update(env or {})
+    cmd = [sys.executable, '-B', SERVE, '--data', data] + list(args)
+    if not tty:
+        r = subprocess.run(cmd, capture_output=True, text=True, env=e, timeout=30)
+        return r.returncode, r.stdout + r.stderr
+    master, slave = pty.openpty()
+    p = subprocess.Popen(cmd, stdin=slave, stdout=slave, stderr=slave, env=e)
+    os.close(slave)
+    out = b''
+    t0 = time.time()
+    while time.time() - t0 < 30:
+        r, _, _ = select.select([master], [], [], 0.2)
+        if r:
+            try:
+                b = os.read(master, 65536)
+            except OSError:
+                break
+            if not b:
+                break
+            out += b
+        elif p.poll() is not None:
+            break
+    p.wait(10)
+    os.close(master)
+    return p.returncode, out.decode('utf-8', 'replace')
+
+
+class Words(unittest.TestCase):
+    def test_the_list(self):
+        self.assertEqual(len(WORDS), 1024)
+        self.assertEqual(len(set(WORDS)), 1024)
+        for w in WORDS:
+            self.assertRegex(w, r'^[a-z]{3,8}$')
+        code = P.new_code()
+        self.assertEqual(len(code.split()), 6)
+        self.assertTrue(all(w in WORDS for w in code.split()))
+        self.assertNotEqual(P.new_code(), P.new_code())
+        # typed loosely, the same code
+        self.assertEqual(P.norm('  Oak, MAPLE-river\tstone  owl  fox '), 'oak maple river stone owl fox')
+        self.assertTrue(P.code_ok('a b c d e f'))
+        self.assertFalse(P.code_ok('a b c d e'))
+        # the cookie parser takes only a 256-bit hex value under its own name
+        v = 'ab' * 32
+        self.assertEqual(P.cookie_from('x=1; taylor_owner=%s; y=2' % v), v)
+        for bad in (None, '', 'taylor_owner=zz', 'taylor_owner=%s0' % v, 'other=%s' % v, 'taylor_owner="\\x"; ;;'):
+            self.assertIsNone(P.cookie_from(bad), bad)
+
+
+class Pairing(TS.Base):
+    def start(self, code=None):
+        env = {'TAYLOR_PAIR_CODE': code} if code else {}
+        self.srv.env_extra.update(env)
+        return self.srv.start()
+
+    def test_a_right_code_pairs_once_and_only_its_hash_is_kept(self):
+        code = P.new_code()
+        s = self.start(code)
+        self.assertEqual(get(s.port, '/api/pair')[1], {'paired': False})
+        owner = self.dpath('owner')
+        self.assertEqual(stat.S_IMODE(os.stat(owner).st_mode), 0o700)
+        with open(os.path.join(owner, 'pair_code.json')) as f:
+            c = json.load(f)
+        self.assertEqual(set(c), {'sha256', 'expires', 'tries'})
+        self.assertEqual(c['sha256'], P.sha(code))
+        self.assertAlmostEqual(c['expires'], time.time() * 1000 + 30 * 60_000, delta=60_000)
+        # typed with capitals and commas, the same code
+        st, set_cookie, b, _ = post(s.port, '/api/pair', {'code': code.upper().replace(' ', ', ')})
+        self.assertEqual((st, b), (200, {'paired': True}))
+        m = re.fullmatch(r'taylor_owner=([0-9a-f]{64}); HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000', set_cookie)
+        self.assertTrue(m, set_cookie)
+        value = m.group(1)
+        pj = os.path.join(owner, 'pair.json')
+        self.assertEqual(stat.S_IMODE(os.stat(pj).st_mode), 0o600)
+        with open(pj) as f:
+            kept = json.load(f)
+        self.assertEqual([e['sha256'] for e in kept['pairs']], [P.sha(value)])
+        self.assertNotIn(value, json.dumps(kept))
+        self.assertFalse(os.path.exists(os.path.join(owner, 'pair_code.json')), 'the code is used up')
+        self.assertEqual(get(s.port, '/api/pair', 'taylor_owner=' + value)[1], {'paired': True})
+        self.assertEqual(get(s.port, '/api/pair', 'taylor_owner=' + 'cd' * 32)[1], {'paired': False})
+        # the same code again: no live code
+        st, sc, b, _ = post(s.port, '/api/pair', {'code': code})
+        self.assertEqual((st, sc, b), (403, None, {'error': 'pair', 'how': 'run python serve.py --pair in Termux'}))
+        # a second pairing (another code from --pair beside the running server) is kept beside the first
+        code2 = P.new_code()
+        self.assertEqual(cli(s.data, '--pair', env={'TAYLOR_PAIR_CODE': code2})[0], 0)
+        st, sc2, _, _ = post(s.port, '/api/pair', {'code': code2})
+        self.assertEqual(st, 200)
+        v2 = re.search(r'taylor_owner=([0-9a-f]{64})', sc2).group(1)
+        for v in (value, v2):
+            self.assertEqual(get(s.port, '/api/pair', 'taylor_owner=' + v)[1], {'paired': True})
+        # a paired cookie lets a move away from safe through; the same request without it doesn't
+        st, _, b, _ = s.req('POST', '/api/house', {'patch': {'switches': {'hands': 'on'}}}, headers={'Cookie': 'taylor_owner=' + v2})
+        self.assertEqual(st, 200, b)
+        st, _, b, _ = s.req('POST', '/api/house', {'patch': {'switches': {'screen': 'on'}}})
+        self.assertEqual((st, b['error']), (403, 'pair'))
+        # nothing of either code or cookie anywhere: the data folder, the diary, the server's own output, the papers
+        st, _, papers, _ = s.get('/api/papers')
+        self.assertEqual(st, 200)
+        blob = files_text(s.data) + s.output() + json.dumps(papers) + json.dumps(s.get('/api/boot')[2])
+        for secret in (code, code2, value, v2):
+            self.assertNotIn(secret, blob)
+        d = [x for x in self.jsonl('diary.jsonl') if x.get('kind') == 'pair']
+        self.assertEqual([x['paired'] for x in d], [True, False, True])
+
+    def test_five_wrong_codes_throw_it_away(self):
+        code = P.new_code()
+        s = self.start(code)
+        wrong = ' '.join(reversed(code.split())) if len(set(code.split())) > 1 else 'oak oak oak oak oak oak'
+        if P.norm(wrong) == P.norm(code):
+            wrong = 'zzz ' * 6
+        for left in (4, 3, 2, 1):
+            st, sc, b, _ = post(s.port, '/api/pair', {'code': wrong})
+            self.assertEqual((st, sc, b), (403, None, {'error': 'pair', 'wrong': True, 'left': left}))
+        st, sc, b, _ = post(s.port, '/api/pair', {'code': wrong})
+        self.assertEqual((st, b), (403, {'error': 'pair', 'how': 'run python serve.py --pair in Termux'}))
+        self.assertFalse(os.path.exists(self.dpath('owner', 'pair_code.json')))
+        # the right words now do nothing: a new code is needed
+        st, sc, b, _ = post(s.port, '/api/pair', {'code': code})
+        self.assertEqual((st, sc, b.get('how')), (403, None, 'run python serve.py --pair in Termux'))
+        for bad in ({}, {'code': 5}, {'code': 'x' * 401}):
+            self.assertEqual(post(s.port, '/api/pair', bad)[0], 400, bad)
+        self.assertFalse(os.path.exists(self.dpath('owner', 'pair.json')))
+
+    def test_a_code_runs_out_after_thirty_minutes(self):
+        s = self.start()
+        code = P.new_code()
+        P.write_code(self.dpath('owner'), code, int(time.time() * 1000) - 31 * 60_000)
+        st, sc, b, _ = post(s.port, '/api/pair', {'code': code})
+        self.assertEqual((st, b.get('how')), (403, 'run python serve.py --pair in Termux'))
+        self.assertFalse(os.path.exists(self.dpath('owner', 'pair_code.json')))
+
+    def test_unpair_forgets_every_pairing(self):
+        s = self.start()
+        cookie = s.pair()
+        self.assertTrue(get(s.port, '/api/pair', cookie)[1]['paired'])
+        rc, out = cli(s.data, '--unpair')
+        self.assertEqual(rc, 0, out)
+        self.assertIn('Every paired page is forgotten', out)
+        self.assertEqual(get(s.port, '/api/pair', cookie)[1], {'paired': False})
+        st, _, b, _ = s.post('/api/house', {'patch': {'switches': {'hands': 'on'}}})
+        self.assertEqual((st, b['error']), (403, 'pair'))
+        self.assertFalse(os.path.exists(self.dpath('owner', 'pair.json')))
+
+    def test_every_pair_route_refuses_a_foreign_request(self):
+        s = self.start()
+        cookie = s.pair()
+        body = json.dumps({'code': P.new_code()})
+        for extra in (['Host: evil.example'], ['Host: 127.0.0.1:%d' % s.port, 'Origin: http://evil.example'],
+                      ['Host: 127.0.0.1:%d' % s.port, 'Origin: null'],
+                      ['Host: 127.0.0.1:%d' % s.port, 'Sec-Fetch-Site: cross-site'],
+                      ['Host: 127.0.0.1:%d' % s.port, 'Sec-Fetch-Site: same-site']):
+            st, raw = raw_http(s.port, ['GET /api/pair HTTP/1.0'] + extra + ['Cookie: ' + cookie])
+            self.assertEqual(st, 403, extra)
+            self.assertNotIn(b'paired', raw)
+            st, raw = raw_http(s.port, ['POST /api/pair HTTP/1.0'] + extra + ['Content-Type: application/json',
+                                                                              'Content-Length: %d' % len(body)])
+            self.assertEqual(st, 403, extra)
+            self.assertNotIn(b'Set-Cookie', raw)
+            # the owner's cookie from a foreign page loosens nothing
+            hb = json.dumps({'patch': {'switches': {'hands': 'on'}}})
+            st, raw = raw_http(s.port, ['POST /api/house HTTP/1.0'] + extra + ['Cookie: ' + cookie, 'Content-Type: application/json',
+                                                                               'Content-Length: %d' % len(hb)])
+            self.assertEqual(st, 403, extra)
+        self.assertEqual(s.get('/api/house')[2]['switches']['hands'], 'off')
+        # the pairing's files are never served
+        for p in ('/data/owner/pair.json', '/data/owner/pair_code.json', '/hands/pairwords.txt', '/hands/pair.py'):
+            self.assertEqual(s.get(p)[0], 404, p)
+
+    def test_the_code_is_printed_only_on_a_terminal(self):
+        data = self.dpath()
+        # into a pipe (boot.log): no code at all, and a line saying where to run it
+        rc, out = cli(data, '--pair')
+        self.assertEqual(rc, 1)
+        self.assertIn('Termux window', out)
+        self.assertFalse(os.path.exists(os.path.join(data, 'owner', 'pair_code.json')))
+        # on a terminal: six words, and they are the live code
+        rc, out = cli(data, '--pair', tty=True)
+        self.assertEqual(rc, 0, out)
+        found = re.search(r'\n {4}([a-z]+(?: [a-z]+){5})\s', out)
+        self.assertTrue(found, out)
+        code = found.group(1)
+        self.assertTrue(all(w in WORDS for w in code.split()))
+        with open(os.path.join(data, 'owner', 'pair_code.json')) as f:
+            self.assertEqual(json.load(f)['sha256'], P.sha(code))
+        # the server's start with nothing paired and its output going to boot.log: nothing printed, no code written
+        os.remove(os.path.join(data, 'owner', 'pair_code.json'))
+        boot = os.path.join(data, 'boot.log')
+        e = dict(os.environ, VENICE_API_KEY=TS.FAKE_KEY)
+        e.pop('TAYLOR_PAIR_CODE', None)
+        with open(boot, 'ab') as log:
+            p = subprocess.Popen([sys.executable, '-B', SERVE, '--port', str(TS.free_port()), '--data', data,
+                                  '--persona', self.ppath('Taylor_ID.txt')], stdout=log, stderr=subprocess.STDOUT, env=e)
+        try:
+            t0 = time.time()
+            while time.time() - t0 < 15:
+                with open(boot, encoding='utf-8', errors='replace') as f:
+                    if 'Taylor is at' in f.read():
+                        break
+                time.sleep(0.1)
+        finally:
+            p.terminate()
+            p.wait(10)
+        with open(boot, encoding='utf-8', errors='replace') as f:
+            text = f.read()
+        self.assertIn('Taylor is at', text)
+        self.assertFalse(os.path.exists(os.path.join(data, 'owner', 'pair_code.json')))
+        self.assertNotIn(code, text)
+        self.assertFalse(re.search(r'\n {4}[a-z]+(?: [a-z]+){5}\n', text), 'no six words in boot.log')
+        # on a terminal with nothing paired, the server's start prints a code (and it works)
+        port = TS.free_port()
+        master, slave = pty.openpty()
+        p = subprocess.Popen([sys.executable, '-B', SERVE, '--port', str(port), '--data', data,
+                              '--persona', self.ppath('Taylor_ID.txt')], stdin=slave, stdout=slave, stderr=slave, env=e)
+        os.close(slave)
+        out = b''
+        try:
+            t0 = time.time()
+            while time.time() - t0 < 20 and b'Taylor is at' not in out:
+                r, _, _ = select.select([master], [], [], 0.2)
+                if r:
+                    out += os.read(master, 65536)
+            text = out.decode('utf-8', 'replace')
+            found = re.search(r'\n {4}([a-z]+(?: [a-z]+){5})\s', text)
+            self.assertTrue(found, text)
+            st, sc, b, _ = post(port, '/api/pair', {'code': found.group(1)})
+            self.assertEqual((st, b), (200, {'paired': True}))
+        finally:
+            p.terminate()
+            p.wait(10)
+            os.close(master)
+        # the test knob: six words or nothing
+        rc, out = cli(data, '--pair', env={'TAYLOR_PAIR_CODE': 'only three words'})
+        self.assertEqual(rc, 1)
+        self.assertNotIn('only three words', out)
+
+
+if __name__ == '__main__':
+    unittest.main()
+"""python3 -B tests/unit/hands/test_skeleton.py -- the hands package's shape (H0, kept through every package): alive's
+shape (MODULES, init(ctx) giving one object per serve.py, ROUTES of (method, path, method name, opts) with one option
+set, route, fenced, start, stop) and no dispatch of its own; a route under no other name; no meter module (the meter is
+alive/spend.py). Nothing here starts serve.py."""
+import importlib
+import os
+import sys
+import types
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+sys.path.insert(0, ROOT)
+
+import hands  # noqa: E402
+
+FILES = sorted(n[:-3] for n in os.listdir(os.path.join(ROOT, 'hands')) if n.endswith('.py') and n != '__init__.py')
+
+
+class Skeleton(unittest.TestCase):
+    def test_modules_are_the_files(self):
+        self.assertEqual(sorted(hands.MODULES), FILES)
+        self.assertEqual(len(set(hands.MODULES)), len(hands.MODULES))
+        for name in ('safety', 'pair', 'caps', 'screen', 'record', 'motor', 'style', 'addons', 'addonfetch', 'phoneset',
+                     'patterns', 'kidguard'):
+            self.assertIn(name, hands.MODULES)
+        self.assertNotIn('meter', hands.MODULES)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, 'hands', 'meter.py')))
+        self.assertFalse(os.path.exists(os.path.join(ROOT, 'hands', 'prices.json')))
+
+    def test_alive_shape_and_no_dispatch(self):
+        self.assertFalse(hasattr(hands, 'dispatch'))
+        self.assertEqual(hands.OPTS, ('fenced', 'raw', 'pair', 'switches', 'awake', 'pageMind', 'safetyOff', 'max',
+                                      'writeToken'))
+        for name in hands.MODULES:
+            mod = importlib.import_module('hands.' + name)
+            self.assertTrue(callable(getattr(mod, 'init', None)), name)
+            self.assertIsInstance(mod.ROUTES, tuple, name)
+            for r in mod.ROUTES:
+                self.assertEqual(len(r), 4, (name, r))
+                method, path, fn, opts = r
+                self.assertIn(method, ('GET', 'POST'), (name, r))
+                self.assertTrue(path.startswith('/api/'), (name, r))
+                self.assertIsInstance(fn, str, (name, r))
+                self.assertLessEqual(set(opts or {}), set(hands.OPTS), (name, r))
+
+    def test_one_object_per_serve(self):
+        a, b = types.SimpleNamespace(), types.SimpleNamespace()
+        ha, hb = hands.init(a), hands.init(b)
+        self.assertIs(a.hands, ha)
+        self.assertIs(b.hands, hb)
+        for name in hands.MODULES:
+            self.assertIsNot(getattr(ha, name), getattr(hb, name), name)
+        for (method, path), (fn, opts) in ha.routes.items():
+            self.assertTrue(callable(fn), path)
+            self.assertIn(fn.__self__, [getattr(ha, n) for n in hands.MODULES], path)
+            self.assertIs(ha.route(method, path)[0], fn)
+        self.assertIsNone(ha.route('GET', '/api/nothing-here'))
+        self.assertIsInstance(ha.fenced(), tuple)
+        ha.house_changed({}, {})
+        ha.start()
+        ha.stop()
+
+    def test_a_bad_route_is_refused(self):
+        mod = types.ModuleType('hands.zz_test')
+        mod.ROUTES = (('POST', '/api/zz', 'go', {'token': True}),)
+        mod.init = lambda ctx: types.SimpleNamespace(go=lambda h, arg: (200, {}))
+        sys.modules['hands.zz_test'] = mod
+        keep = hands.MODULES
+        try:
+            hands.MODULES = keep + ('zz_test',)
+            with self.assertRaises(ValueError):
+                hands.init(types.SimpleNamespace())
+        finally:
+            hands.MODULES = keep
+            del sys.modules['hands.zz_test']
+
+    def test_no_route_shared_with_alive(self):
+        alive_routes = set()
+        import alive
+        for name in alive.MODULES:
+            mod = importlib.import_module('alive.' + name)
+            alive_routes |= {(m, p) for m, p, _, _ in getattr(mod, 'ROUTES', ())}
+        self.assertTrue(alive_routes)
+        h = hands.init(types.SimpleNamespace())
+        self.assertEqual(set(h.routes) & alive_routes, set())
+
+
+if __name__ == '__main__':
+    unittest.main()

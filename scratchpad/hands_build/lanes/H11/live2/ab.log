@@ -1,0 +1,149 @@
+TAP version 13
+# Subtest: eyes off: the camera track ends < 500 ms, the server and he both know
+ok 1 - eyes off: the camera track ends < 500 ms, the server and he both know
+  ---
+  duration_ms: 45752.921754
+  type: 'test'
+  ...
+# Subtest: ears off: the mic track ends < 500 ms
+ok 2 - ears off: the mic track ends < 500 ms
+  ---
+  duration_ms: 5796.736577
+  type: 'test'
+  ...
+# Subtest: voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+ok 3 - voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+  ---
+  duration_ms: 40790.569803
+  type: 'test'
+  ...
+# Subtest: pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+not ok 4 - pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+  ---
+  duration_ms: 28679.274339
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/A4.e2e.mjs:112:1'
+  failureType: 'testCodeFailure'
+  error: 'the aborted reply never spoke'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/A4.e2e.mjs:128:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: forget (about them): what he knew about them gone on the server < 500 ms
+not ok 5 - forget (about them): what he knew about them gone on the server < 500 ms
+  ---
+  duration_ms: 30976.659288
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/A4.e2e.mjs:136:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.click: Timeout 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#sForget')[22m
+    [2m    - locator resolved to <button id="sForget" type="button" class="danger wide">Forget everything…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is not visible[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is not visible[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    15 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is not visible[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/A4.e2e.mjs:140:16)
+  ...
+# Subtest: a switch flipped on the server (the notification shade) reaches the page < 500 ms
+ok 6 - a switch flipped on the server (the notification shade) reaches the page < 500 ms
+  ---
+  duration_ms: 721.872274
+  type: 'test'
+  ...
+# Subtest: his code has no way to the owner routes
+ok 7 - his code has no way to the owner routes
+  ---
+  duration_ms: 8.171487
+  type: 'test'
+  ...
+# Subtest: Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+ok 8 - Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+  ---
+  duration_ms: 79028.482154
+  type: 'test'
+  ...
+# Subtest: cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+not ok 9 - cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+  ---
+  duration_ms: 93516.678612
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 500ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:111:16)
+  ...
+# Subtest: cut off, Free will on, quiet hours: answering is his call
+ok 10 - cut off, Free will on, quiet hours: answering is his call
+  ---
+  duration_ms: 79167.691777
+  type: 'test'
+  ...
+# Subtest: That wasn't me moves the flag to a guest that keeps it; Forget this person
+not ok 11 - That wasn't me moves the flag to a guest that keeps it; Forget this person
+  ---
+  duration_ms: 120006.471146
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:142:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+not ok 12 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+  ---
+  duration_ms: 119112.185052
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 90000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    wake (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/lib/harness.mjs:238:14)
+    async TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:183:5)
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+not ok 13 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+  ---
+  duration_ms: 120008.753726
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H11/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 7
+# fail 4
+# cancelled 2
+# skipped 0
+# todo 0
+# duration_ms 773329.046708
+EXIT 1

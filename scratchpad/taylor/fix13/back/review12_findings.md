@@ -1,0 +1,29 @@
+# Independent review findings on the v12 back images (a starting point, NOT a complete list)
+
+## back_v12.png: 0 findings
+
+(this image was not reviewed in that round: do your own full sweep)
+
+
+## back_bare.png: 19 findings
+
+- [high] box [590, 1075, 800, 1235]: Her-left cheek and upper thigh: below the pale shorts area there is a third skin tone band (between pale and tan) filled with brown speckle dots that look like leftover denim/fray texture. The dots also spill into the tan skin below. The band's edges are polygonal and notched, not smooth. The band lies outside the shorts' coverage: with back_clothes_layer.png overlaid it still shows below the hem.
+- [high] box [860, 1075, 1075, 1235]: Her-right cheek and upper thigh: the same speckled mid-tone band as on the other side. The brown dots spill into the tan, the tan-line edge is jagged and stepped, and the band extends beyond the shorts hem.
+- [high] box [583, 965, 645, 1090]: Her-left outer hip: leftover shorts outline. The body outline has two small angular bumps (belt-loop/hem bumps at about y 975-997 and y 1055-1078) with blue-white denim/pocket-lining pixels (about RGB 140,155,172) caught in them. The outline here is broken and doubled.
+- [high] box [1008, 960, 1075, 1085]: Her-right outer hip: the same leftover shorts-outline bumps (at about y 973-1000 and y 1057-1078) with bluish-white leftover pixels. The outline is doubled and notched instead of one smooth hip curve.
+- [high] box [535, 580, 700, 1100]: Doubled outline along her-left side (upper arm outer edge, flank, waist and hip). A strip of bluish-grey (about RGB 183,181,188), 6-10 px wide, sits between the black outline and the skin fill, so the edge reads as a double line or halo instead of one clean outline.
+- [high] box [560, 1100, 890, 1720]: The same bluish-grey gap strip between the outline and the skin runs down the outer edge of her-left thigh (x≈567-610) and along both inner-thigh edges (x≈775-810 and x≈845-890) to the knees. It looks like a doubled outline over the whole thigh length.
+- [medium] box [480, 820, 530, 1060]: Her-left forearm outer edge: a lavender-grey strip between the black outline and the skin (doubled outline).
+- [medium] box [620, 1700, 940, 2400]: Calves and ankles: a light grey strip continues inside the outline on her-left calf outer edge and her-right calf/foot inner edge (x≈923-935, y 2250-2390), so the doubled-line look carries on down to the feet.
+- [medium] box [800, 1195, 856, 1262]: Crotch/top of the thigh gap: the gap is filled with a shield-shaped light patch with an angular top and a dark-blue outline, which is a leftover of the shorts crotch. Smudgy brown ghost lines sit just above it. It reads as a glitch, not anatomy.
+- [medium] box [680, 895, 1000, 960]: Waist tan line. There are faint ghost diagonal strokes (belt-loop/dimple remnants) at about (755-787, 915-940) and (870-897, 920-940). A blocky, stair-stepped mid-tan band sits between the dark tan and the pale area at about (675-780, 900-942). The spine line crosses into the pale area. The pale area starts about 15-20 px above the shorts waistband (pale top ≈ y 930, waistband ≈ y 947), so a pale strip shows above the shorts when the clothes are on.
+- [medium] box [400, 1058, 510, 1240]: Her-left hand: ghost finger divider lines and dashes show inside the pale glove area near the knuckles (about 430-450, 1200-1236). The outer hand edge has a light strip between the outline and the skin (doubled outline, about 404-446, 1060-1192). The wrist tan line at the top of the pale area is stair-stepped (about 462-506, 1060-1072).
+- [medium] box [1160, 1100, 1255, 1236]: Her-right hand: dotted ghost finger lines inside the pale glove area at the knuckles (about 1210-1252, 1205-1234). A lavender strip runs between the outline and the skin on the inner edge (about 1162-1176, 1105-1142).
+- [medium] box [595, 2315, 775, 2428]: Her-left foot: the heel and forefoot sides have hard-edged pale patches stacked as 2-3 tone bands that follow the flip-flop sole shape. There is a small brown speck cluster on the heel (about 675-700, 2400-2412), a pinkish-white smear on the inner ankle and forefoot (about 613-660, 2320-2400), and a stray black dash at the toes (about 602-609, 2346-2358).
+- [medium] box [895, 2315, 1065, 2428]: Her-right foot: the same stacked multi-tone pale heel and forefoot bands with hard steps, plus stray black tick marks beside the toes at about (1041-1048, 2345-2358) and (900-906, 2344-2351).
+- [low] box [600, 588, 1075, 640]: Sleeve tan lines on both upper arms are two-step: a paler stripe sits between the pale shoulder and the tan. The tan line is roughly horizontal and does not follow the slanted sleeve hem: pale runs about 15 px past the hem on the outer arm, and tan sits about 13 px under the sleeve on the inner arm. A faint vertical sleeve-seam ghost line runs on her-right shoulder and into the hair at about (985-1005, 605-680).
+- [low] box [668, 175, 700, 452]: Her-left outer hair edge: the outline is doubled, with two parallel black lines and a white/blue strip between them. This is most visible from y≈350 down to the shoulder.
+- [low] box [995, 630, 1070, 815]: Between her-right hair tips and the arm: stray reddish-tan and white-blue specks in the grey gap (about 997-1025, 700-785). The upper-arm shading next to it has aliased, stair-stepped vertical stripe edges.
+- [low] box [618, 645, 654, 655]: Her-left upper arm: a stray short horizontal tick mark inside the highlight stripe.
+- [low] box [560, 600, 1110, 2400]: Tone asymmetry: her whole left side (image-left arm, flank and leg) is a much darker flat tan (about RGB 175,108,86) than her right side (about RGB 225,160,134). As a flat whole-limb value it reads as two different skin tones rather than cel shading, which can confuse a modelling or texture reference.
+

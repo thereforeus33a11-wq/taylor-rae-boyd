@@ -1,0 +1,55 @@
+{
+  "id": "globe:S_007685",
+  "vetted": "2026-12-05",
+  "verdict": "clean",
+  "summary": "I tried to refute it and could not. CC0 all the way to the speaker's own Common Voice donation. Adult: her original Common Voice label says thirties. One real human speaker. Anonymous, no famous link. Two fixes to the record and one advice point are listed below.",
+  "checks": {
+    "licence": "Confirmed CC0-1.0. Live GLOBE_V2 card (fetched today, byte-identical to the finder's copy, sha256 c95b8fd7..., repo sha ff1d667d02492b92f6c019c2c35b2db04e61a077, last modified 2024-11-24, not gated) says 'license: cc0-1.0' and 'source_datasets: - mozilla-foundation/common_voice_14_0'. The Hub API tag says 'license:cc0-1.0'. The GLOBE_V3 card (sha 0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72) also says 'license: cc0-1.0'. The upstream Common Voice card (legacy-datasets/common_voice) says 'Licensing Information: Public Domain, CC-0' and 'You agree to not attempt to determine the identity of speakers in the Common Voice dataset.' The CC0 1.0 legal code allows use 'for any purposes, including without limitation commercial purposes', and the rights it waives include moral rights and 'publicity and privacy rights pertaining to a person's image or likeness'. No NC, ND or SA. The GLOBE and Common Voice cards have no clause against voice cloning, TTS, AI training or commercial use. GLOBE was built for zero-shot TTS.",
+    "uploader": "The chain is clean. The speaker donated the recordings to Mozilla Common Voice under CC0 (card: 'The dataset consists of people who have donated their voice online'). GLOBE_V2 is the GLOBE authors' filtered and enhanced CC0 redistribution. That makes it a re-upload, but of public-domain data, which CC0 allows. It is not from TV, film, games or YouTube. I read five rows of data/train-00083-of-00164.parquet at the pinned revision (rows 893, 894, 911, 948, 955). All are speaker_id S_007685 with labels twenties / female / United States English, and they byte-match the local FLACs. All 63 per-file sha256 values in SOURCES.json match the local files.",
+    "adult": "Confirmed adult. GLOBE_V2's 'twenties' label is a model prediction. The GLOBE paper says missing metadata was filled in by prediction models, and the V3 card says only V3 has 'the original Common Voice metadata'. I scanned the text columns of all 187 GLOBE_V3 shards (723,532 rows) for her 67 sentences. 62 of them sit in one block, data/train-00018-of-00181.parquet rows 2133 to 2202. Of those 62 rows, 16 carry an original Common Voice label, and all 16 say common_voice_age 'thirties' and common_voice_gender 'female_feminine'. The other 46 have no label. The single hit outside the block (train-00101, row 2685) is a different reader of the same sentence, labelled male. Audio check: TitaNet scores nine V3 clips from the block, six of them labelled thirties, at 0.63 to 0.87 against the S_007685 centroid. Impostor women score at most 0.504. So the self-reported 'thirties' label belongs to this voice. The judges' voice estimates (28 to 42) agree. V3's own predicted ages for the same block range from twenties to fifties, which shows the predictions are unreliable. No identification was attempted. Only the dataset's own published labels were read.",
+    "not_famous": "Anonymous Common Voice contributor. No published name or handle exists to search, and per the Common Voice terms I made no attempt to identify her. The finder's 6 judge calls (two clip sets) all answered famous: none.",
+    "one_human_speaker": "Yes. TitaNet-large (sherpa-onnx), all 63 clips: leave-one-out cosine to the speaker centroid has median 0.861 and minimum 0.668 (the minimum is a 1.2 s clip, 'well, probably not.'). Seven other GLOBE women (611 clips) score median 0.12 and at most 0.504 against it. A 2-way split gives two near-identical halves (centroid cosine 0.950, CAM++ 0.916), so there is no second voice. CAM++ separates poorly on this enhanced audio (impostor median 0.65), so it only supports the result (subject median 0.899). Duplicate id S_020205: I fetched 12 of its rows from train-00056. Same transcripts, same durations, same labels. Spectrogram correlation with the S_007685 copies is 0.94 (a different-sentence control gives 0.27), and TitaNet scores them at median 0.849 against the S_007685 centroid. So these are the same recordings stored twice, not a second person. Clip-to-clip variation is at the normal human level for GLOBE speakers. Common Voice 14 dates from 2023, and unenhanced copies of the same utterances exist in V3 with original Common Voice metadata. No sign of TTS."
+  },
+  "caveats": [
+    "GLOBE_V2 audio is machine re-rendered. The two stored copies of the same recordings (S_007685 and S_020205) have matching spectrograms (0.94) but only 0.5 to 0.7 waveform correlation, even below 1 kHz. That points to a neural enhancement or 'Supersampling' step that rebuilds the waveform. The voice and the performance are the real speaker's, but the timbre may carry enhancer colouring. ADVICE: use the unenhanced GLOBE_V3 copies instead (also CC0, 24 kHz, original Common Voice metadata), data/train-00018-of-00181.parquet rows 2133 to 2202 at revision 0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72. Nine of those rows are saved in v3_S_007685/. The 8 unmatched rows inside that block may be more of her clips (V3 is built from Common Voice 21), but I did not check them.",
+    "Since October 2025 Mozilla offers Common Voice only through Mozilla Data Collective, under its own terms. Those terms bind people who download from Mozilla. They cannot undo the CC0 dedication of copies already released, such as this one from Hugging Face. I could not read the Mozilla Data Collective terms, the Common Voice terms page, or a 2023 Mozilla forum thread titled 'Explicitly forbidding/limiting TTS usage?' (this session's network blocks those hosts). Search snippets show the thread is community discussion that notes CC0 makes such limits hard. I found no sign that a restriction was adopted.",
+    "The CC0 legal-code copy (CC0-1.0.txt, sha256 a2010f34...) was reused from the sibling vet. creativecommons.org is blocked here, so I did not re-fetch it.",
+    "Not a licence issue: the accent is weak for Taylor. One of three judges heard Southern US, and the others heard General American or General American with a light AAVE touch."
+  ],
+  "corrections": [
+    "speaker_label: 'twenties' is GLOBE_V2's predicted age. Her self-reported Common Voice age is 'thirties' (GLOBE_V3 common_voice_age, 16 of 16 labelled clips). Suggested label: 'S_007685 (GLOBE_V2 id; same recordings also under S_020205; GLOBE_V2 labels United States English / female / twenties (predicted); original Common Voice labels: age thirties, gender female_feminine, via GLOBE_V3 data/train-00018-of-00181.parquet rows 2133-2202)'.",
+    "Duration: the 63 original FLACs measure 236.84 s (3.95 min). 'minutes_available: 3.83' is the sum of the published duration labels (230.0 s). S_020205 adds only about 4 sentences that are not already in S_007685, so count the speaker once."
+  ],
+  "provenance": {
+    "url": "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "revision": "ff1d667d02492b92f6c019c2c35b2db04e61a077",
+    "shard": "data/train-00083-of-00164.parquet rows 893-955",
+    "duplicate_id": "S_020205 (data/train-00056-of-00164.parquet rows 345-405)",
+    "unenhanced_copy": "https://huggingface.co/datasets/MushanW/GLOBE_V3 revision 0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72, data/train-00018-of-00181.parquet rows 2133-2202 (62 matched sentences)",
+    "licence": "CC0-1.0",
+    "retrieved": "2026-12-05",
+    "original_files": 63,
+    "original_duration_s": 236.84,
+    "original_sample_rate": 44100,
+    "original_sha256": "per-file list already in SOURCES.json (all 63 verified; sha256 of the sorted sha256sum listing: d4667755e63eb122537de9256b2a03820f9180d4d16df92e0c5c78c0c906bb7a)",
+    "sample": "find_globe/samples/S_007685.wav",
+    "sample_sha256": "abd9916a0c19dd81b48d661d0652ef2f33fabfa8eb5c455bcc6c14dd0c2c29cc",
+    "sample_duration_s": 42.38,
+    "sample_format": "16 kHz mono, 9 clips from the 63 originals",
+    "evidence_files_sha256": {
+      "globe_v2_README.md": "c95b8fd7e8eaa197c0add25cbc511d174bb0362c123cbc2d9c95cb3cba6007af",
+      "globe_v2_api.json": "26e838ef9d9d0dac6c2ee4708f5648856f63e4bce1584af82ea9398df7a1d182",
+      "globe_v3_README.md": "e18488757aff5b033f38c1f0dc868058d4ef454c2cf54def5f4447b6192b43f0",
+      "globe_v3_api.json": "24af6b0fd2f01e9f12e4fad26de9746d0d4c96261021a8ba8a958f91e5511f11",
+      "cv_legacy_README.md": "c824794eff1be525cbdc432714f898cdd641d6ae27605ce6a768f5d9346abc73",
+      "CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "v3_hits.json": "1bc6c3cfc8009ad1cd6a5b614bd7068dffea321bbeeafba1580efc6ba27b3caf",
+      "spk_check.json": "2244b898b84739771410dbd3d6f5fddf78b6764e8e5c6f23edd348fff8fcbeb3",
+      "spk_check_v3.json": "c13176337251d0907f9697a7937af5d27f56689d5f63d2a237a60b18755c8cdd",
+      "v3_clip_scores_titanet.txt": "d193f741895238b90063a2120e79261c2474be36b8a45d0e3b406afaef3966c6"
+    },
+    "tools": "tools/rows.py (V2 row reader), tools/v3scan.py (V3 text-column scan), tools/v3rows.py (V3 row reader), tools/spk_check.py, tools/clipscore.py, tools/wavcmp.py, tools/bandcmp.py"
+  },
+  "spend": "No judge calls. No pod use.",
+  "attribution": "Not required (CC0-1.0). Optional courtesy line: Speech from the GLOBE corpus (Wenbin Wang, Yang Song, Sanjay Jha), derived from Mozilla Common Voice English, CC0-1.0, https://huggingface.co/datasets/MushanW/GLOBE_V2"
+}

@@ -1,0 +1,667 @@
+{
+ "status": "INTERIM: measured locally on her 20 reference clips only (voice9/data/refs, the clips the engines are prompted with). Her full 69-clip set is on the pod volume and was NOT measured: no pod could start this stage. Re-run on the pod with: sh inst/run11.sh help -I tools/husky.py prep/her69_husky.json \"/workspace/taylor/voice9/data/wavs/*.wav\", then tools/mk_husky_list.py.",
+ "what": "Her clips ranked for low register, natural vocal fry and husky (breathy/rough) moments: the best references for a gruff read. Her real speech (CC BY source); use only as engine references, and every output must still pass the distinctness gate.",
+ "method": "Per-clip low-register / vocal-fry / husky measures (Praat via parselmouth; numpy, soundfile). Run with python -I.\n  husky.py OUT.json WAV [WAV ...]        (a WAV arg may be a glob; ids = file stem)\nPer clip: F0 (Praat pitch ac, 10 ms, floor 50 Hz, ceiling 600 Hz) median / p5 / p10 / p90, low-register fraction\n(voiced frames < 150 Hz), fry-like fraction (voiced frames < 100 Hz or < 0.55 x the clip median: creak and octave-down\nperiods), jitter (local) and shimmer (local) on a cc PointProcess (Praat standard 0.0001-0.02 s, 1.3, 1.6), HNR (cc,\n75 Hz floor, mean over voiced frames) and CPPS (smoothed cepstral peak prominence; lower = breathier / huskier).\nMoments: 1.0 s windows, hop 0.25 s; a window is flagged \"low\" (median F0 < 150 Hz), \"fry\" (fry-like frac >= 0.15) or\n\"husky\" (HNR mean < 9 dB with >= 40 % voiced) and touching flagged windows are merged.\nScores are z-scores across the clips given: low = -z(f0 median) + z(low frac); fry = z(fry frac); husky = -z(HNR)\n- z(CPPS) + z(shimmer) + z(jitter) (each / its count); combined = mean of the three.",
+ "source_set": "husky_refs20_local.json",
+ "n_clips": 20,
+ "set_medians": {
+  "f0_median": {
+   "median": 199.35
+  },
+  "low_frac": {
+   "median": 0.088
+  },
+  "fry_frac": {
+   "median": 0.08
+  },
+  "jitter_local_pct": {
+   "median": 2.14
+  },
+  "shimmer_local_pct": {
+   "median": 8.18
+  },
+  "hnr_db": {
+   "median": 13.075
+  },
+  "cpps_db": {
+   "median": 10.44
+  }
+ },
+ "how_to_read": {
+  "low": "F0 median lower and more frames < 150 Hz",
+  "fry": "share of voiced frames < 100 Hz or < 0.55 x her median (creak / octave-down periods)",
+  "husky": "lower HNR and CPPS, higher shimmer and jitter (breathier / rougher)",
+  "moments": "time ranges (s) inside the clip with low / fry / husky windows"
+ },
+ "top_gruff_refs_combined": [
+  {
+   "id": "v9r_044",
+   "set": "refs",
+   "text": "And so that's how our schedule has developed. Our, um, our classes have come about because we want people to be able to come here for the rest of their lives without.",
+   "mood": "thoughtful",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_044.wav",
+   "overlaps_dataset_clips": [
+    "v9s_056"
+   ],
+   "dur_s": 11.68,
+   "voiced_frac": 0.58,
+   "f0_median": 192.8,
+   "f0_p5": 90.2,
+   "f0_p10": 95.0,
+   "f0_p90": 228.5,
+   "low_frac": 0.191,
+   "fry_frac": 0.188,
+   "jitter_local_pct": 2.22,
+   "shimmer_local_pct": 8.16,
+   "hnr_db": 12.15,
+   "cpps_db": 10.42,
+   "score_low": 1.27,
+   "score_fry": 2.35,
+   "score_husky": 0.41,
+   "score_combined": 1.34,
+   "moment_seconds": 7.5,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 7.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.75,
+     "end_s": 11.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_052",
+   "set": "refs",
+   "text": "To know what you're okay with and what you're good at to be able to work together with someone because you don't want to be.",
+   "mood": "thoughtful",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_052.wav",
+   "overlaps_dataset_clips": [
+    "v9s_068"
+   ],
+   "dur_s": 8.54,
+   "voiced_frac": 0.571,
+   "f0_median": 194.7,
+   "f0_p5": 65.9,
+   "f0_p10": 92.1,
+   "f0_p90": 229.5,
+   "low_frac": 0.181,
+   "fry_frac": 0.165,
+   "jitter_local_pct": 2.443,
+   "shimmer_local_pct": 8.2,
+   "hnr_db": 12.49,
+   "cpps_db": 9.86,
+   "score_low": 1.1,
+   "score_fry": 1.84,
+   "score_husky": 0.78,
+   "score_combined": 1.24,
+   "moment_seconds": 5.5,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 5.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 6.5,
+     "end_s": 8.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_033",
+   "set": "refs",
+   "text": "Um, yeah. Or other CX works, which is a class that use resistance bands. It's a 30 minute killer class that, uh, really works your core. Um,",
+   "mood": "amused/playful",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_033.wav",
+   "overlaps_dataset_clips": [
+    "v9s_042"
+   ],
+   "dur_s": 11.32,
+   "voiced_frac": 0.558,
+   "f0_median": 190.9,
+   "f0_p5": 94.1,
+   "f0_p10": 101.4,
+   "f0_p90": 237.5,
+   "low_frac": 0.264,
+   "fry_frac": 0.129,
+   "jitter_local_pct": 1.91,
+   "shimmer_local_pct": 8.4,
+   "hnr_db": 12.94,
+   "cpps_db": 10.14,
+   "score_low": 1.96,
+   "score_fry": 1.05,
+   "score_husky": 0.11,
+   "score_combined": 1.04,
+   "moment_seconds": 6.25,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    },
+    {
+     "start_s": 2.75,
+     "end_s": 3.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.75,
+     "end_s": 9.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 10.25,
+     "end_s": 11.25,
+     "kinds": [
+      "low"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_053",
+   "set": "refs",
+   "text": "Be that support for somebody else when they need you, um, and the balance truly comes for me with the people that are in my life.",
+   "mood": "calm/warm",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_053.wav",
+   "overlaps_dataset_clips": [
+    "v9s_070"
+   ],
+   "dur_s": 9.8,
+   "voiced_frac": 0.569,
+   "f0_median": 199.0,
+   "f0_p5": 91.5,
+   "f0_p10": 102.8,
+   "f0_p90": 221.0,
+   "low_frac": 0.105,
+   "fry_frac": 0.105,
+   "jitter_local_pct": 2.098,
+   "shimmer_local_pct": 8.1,
+   "hnr_db": 13.21,
+   "cpps_db": 9.95,
+   "score_low": 0.27,
+   "score_fry": 0.53,
+   "score_husky": 0.2,
+   "score_combined": 0.33,
+   "moment_seconds": 4.0,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 1.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 2.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 7.5,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_054",
+   "set": "refs",
+   "text": "And I mean, just in daily life, um, the people that I work with, they are my best friends. You know, if something happens, they're there to help out or just.",
+   "mood": "calm/warm",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_054.wav",
+   "overlaps_dataset_clips": [
+    "v9s_071"
+   ],
+   "dur_s": 9.62,
+   "voiced_frac": 0.647,
+   "f0_median": 195.7,
+   "f0_p5": 92.1,
+   "f0_p10": 154.9,
+   "f0_p90": 241.2,
+   "low_frac": 0.099,
+   "fry_frac": 0.087,
+   "jitter_local_pct": 2.353,
+   "shimmer_local_pct": 8.92,
+   "hnr_db": 13.62,
+   "cpps_db": 10.77,
+   "score_low": 0.37,
+   "score_fry": 0.13,
+   "score_husky": 0.44,
+   "score_combined": 0.32,
+   "moment_seconds": 4.5,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 2.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "end_s": 6.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 8.0,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_041",
+   "set": "refs",
+   "text": "But, like I said, you do it because you love it, and we have just a great, great group of instructors who all have wonderful personalities, and...",
+   "mood": "calm/warm",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_041.wav",
+   "overlaps_dataset_clips": [
+    "v9s_052",
+    "v9s_053"
+   ],
+   "dur_s": 10.77,
+   "voiced_frac": 0.617,
+   "f0_median": 187.5,
+   "f0_p5": 94.1,
+   "f0_p10": 99.8,
+   "f0_p90": 213.1,
+   "low_frac": 0.11,
+   "fry_frac": 0.103,
+   "jitter_local_pct": 2.266,
+   "shimmer_local_pct": 7.44,
+   "hnr_db": 14.33,
+   "cpps_db": 10.92,
+   "score_low": 0.85,
+   "score_fry": 0.49,
+   "score_husky": -0.41,
+   "score_combined": 0.31,
+   "moment_seconds": 4.25,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 8.5,
+     "end_s": 10.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_037",
+   "set": "refs",
+   "text": "Some places won't allow you to just go in and do one class or one day.",
+   "mood": "emphatic/annoyed",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_037.wav",
+   "overlaps_dataset_clips": [
+    "v9s_048"
+   ],
+   "dur_s": 6.46,
+   "voiced_frac": 0.6,
+   "f0_median": 191.5,
+   "f0_p5": 93.8,
+   "f0_p10": 109.1,
+   "f0_p90": 227.9,
+   "low_frac": 0.112,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.029,
+   "shimmer_local_pct": 8.27,
+   "hnr_db": 13.64,
+   "cpps_db": 10.63,
+   "score_low": 0.68,
+   "score_fry": 0.33,
+   "score_husky": -0.11,
+   "score_combined": 0.3,
+   "moment_seconds": 2.0,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 6.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_015",
+   "set": "refs",
+   "text": "The friendship we had, you know, friendship's more important than this business to us, and, um, so we did certain things that sort of ensured that.",
+   "mood": "calm/warm",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_015.wav",
+   "overlaps_dataset_clips": [
+    "v9s_024",
+    "v9s_025"
+   ],
+   "dur_s": 8.71,
+   "voiced_frac": 0.538,
+   "f0_median": 199.4,
+   "f0_p5": 144.8,
+   "f0_p10": 170.6,
+   "f0_p90": 245.7,
+   "low_frac": 0.054,
+   "fry_frac": 0.049,
+   "jitter_local_pct": 2.398,
+   "shimmer_local_pct": 9.3,
+   "hnr_db": 10.66,
+   "cpps_db": 9.68,
+   "score_low": -0.17,
+   "score_fry": -0.7,
+   "score_husky": 1.58,
+   "score_combined": 0.24,
+   "moment_seconds": 4.0,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 4.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_035",
+   "set": "refs",
+   "text": "Tied into, um, so we don't have registration fees that you can't figure out why you're paying, um, or cancellation fees if you're moving away.",
+   "mood": "emphatic/annoyed",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_035.wav",
+   "overlaps_dataset_clips": [
+    "v9s_046"
+   ],
+   "dur_s": 11.21,
+   "voiced_frac": 0.57,
+   "f0_median": 201.8,
+   "f0_p5": 98.7,
+   "f0_p10": 133.3,
+   "f0_p90": 234.3,
+   "low_frac": 0.104,
+   "fry_frac": 0.093,
+   "jitter_local_pct": 2.049,
+   "shimmer_local_pct": 8.21,
+   "hnr_db": 12.32,
+   "cpps_db": 10.43,
+   "score_low": 0.13,
+   "score_fry": 0.27,
+   "score_husky": 0.22,
+   "score_combined": 0.2,
+   "moment_seconds": 7.0,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 2.5,
+     "end_s": 4.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.5,
+     "end_s": 6.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.25,
+     "end_s": 10.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_029",
+   "set": "refs",
+   "text": "It's really pretty easy once you get into it and once you just get a few stretches and exercises and it feels so good and literally it might take you two or three minutes.",
+   "mood": "lively/excited",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_029.wav",
+   "overlaps_dataset_clips": [
+    "v9s_038"
+   ],
+   "dur_s": 11.07,
+   "voiced_frac": 0.649,
+   "f0_median": 202.5,
+   "f0_p5": 90.9,
+   "f0_p10": 96.4,
+   "f0_p90": 279.8,
+   "low_frac": 0.115,
+   "fry_frac": 0.112,
+   "jitter_local_pct": 2.13,
+   "shimmer_local_pct": 7.2,
+   "hnr_db": 12.67,
+   "cpps_db": 11.28,
+   "score_low": 0.19,
+   "score_fry": 0.68,
+   "score_husky": -0.43,
+   "score_combined": 0.15,
+   "moment_seconds": 5.0,
+   "moments": [
+    {
+     "start_s": 2.75,
+     "end_s": 4.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.25,
+     "end_s": 9.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 9.5,
+     "end_s": 11.0,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_008",
+   "set": "refs",
+   "text": "And we just said, hey, why don't we do this? We can do this. And really from that moment, it may have been a six month.",
+   "mood": "lively/excited",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_008.wav",
+   "overlaps_dataset_clips": [
+    "v9s_011"
+   ],
+   "dur_s": 9.6,
+   "voiced_frac": 0.488,
+   "f0_median": 212.8,
+   "f0_p5": 97.0,
+   "f0_p10": 174.1,
+   "f0_p90": 296.0,
+   "low_frac": 0.06,
+   "fry_frac": 0.06,
+   "jitter_local_pct": 2.263,
+   "shimmer_local_pct": 9.21,
+   "hnr_db": 12.59,
+   "cpps_db": 8.96,
+   "score_low": -0.75,
+   "score_fry": -0.46,
+   "score_husky": 1.24,
+   "score_combined": 0.01,
+   "moment_seconds": 3.5,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.0,
+     "end_s": 8.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "v9r_046",
+   "set": "refs",
+   "text": "We need to see commitment from somebody, but also someone that is definitely a people person and maybe even a bit of it.",
+   "mood": "lively/excited",
+   "pod_file": "/workspace/taylor/voice9/data/refs/v9r_046.wav",
+   "overlaps_dataset_clips": [
+    "v9s_058",
+    "v9s_059"
+   ],
+   "dur_s": 9.15,
+   "voiced_frac": 0.516,
+   "f0_median": 232.7,
+   "f0_p5": 96.8,
+   "f0_p10": 134.8,
+   "f0_p90": 367.4,
+   "low_frac": 0.104,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.427,
+   "shimmer_local_pct": 8.32,
+   "hnr_db": 12.78,
+   "cpps_db": 9.16,
+   "score_low": -1.32,
+   "score_fry": 0.33,
+   "score_husky": 0.97,
+   "score_combined": -0.01,
+   "moment_seconds": 1.75,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 3.0,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ]
+  }
+ ],
+ "top_low": [
+  "v9r_033",
+  "v9r_044",
+  "v9r_052",
+  "v9r_041",
+  "v9r_037",
+  "v9r_054",
+  "v9r_053",
+  "v9r_029"
+ ],
+ "top_fry": [
+  "v9r_044",
+  "v9r_052",
+  "v9r_033",
+  "v9r_029",
+  "v9r_053",
+  "v9r_041",
+  "v9r_037",
+  "v9r_046"
+ ],
+ "top_husky": [
+  "v9r_015",
+  "v9r_008",
+  "v9r_046",
+  "v9r_052",
+  "v9r_054",
+  "v9r_044",
+  "v9r_035",
+  "v9r_053"
+ ],
+ "skipped": [],
+ "all_ranked_combined": [
+  "v9r_044",
+  "v9r_052",
+  "v9r_033",
+  "v9r_053",
+  "v9r_054",
+  "v9r_041",
+  "v9r_037",
+  "v9r_015",
+  "v9r_035",
+  "v9r_029",
+  "v9r_008",
+  "v9r_046",
+  "v9r_002",
+  "v9r_017",
+  "v9r_013",
+  "v9r_036",
+  "v9r_026",
+  "v9r_007",
+  "v9r_014",
+  "v9r_019"
+ ],
+ "summary": {
+  "her_refs_f0_median_hz": 199.35,
+  "her_refs_hnr_db_median": 13.075,
+  "her_refs_cpps_db_median": 10.44,
+  "best_gruff_refs": "v9r_044 (thoughtful; most fry 19 %, fry+husky 1.5-7.25 s and 9.75-11.5 s), v9r_052 (thoughtful; fry 17 %), v9r_033 (amused/playful; lowest median 191 Hz, 26 % of frames under 150 Hz, low+fry+husky in 0-2.25 s), then calm/warm v9r_053, v9r_054, v9r_041",
+  "most_husky_by_hnr_cpps": "v9r_015 (HNR 10.7 dB, CPPS 9.7), v9r_008 (CPPS 9.0), v9r_046 (CPPS 9.2)",
+  "least_husky": "v9r_019 (sleepy; HNR 17.1 dB, almost no fry), v9r_007 and v9r_014 (bottom of both the husky and combined ranks)",
+  "caveat": "She is a fairly clear, modal speaker: HNR 10.7-17.1 dB and CPPS 9.0-12.1 dB across the 20 refs; her gruff moments are mostly short creaky phrase ends (fry), not a hoarse voice."
+ }
+}

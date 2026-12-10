@@ -1,0 +1,99 @@
+{
+ "name": "z3",
+ "tests": {
+  "ref_plain": {
+   "ok": true,
+   "load_s": 10.3,
+   "gen_s": 37.39,
+   "audio_s": 6.47,
+   "rtf": 5.779,
+   "sr": 44100,
+   "seed": 7,
+   "peak_alloc_gb": 7.28,
+   "nvsmi_mb": 18664,
+   "out": "/workspace/taylor/voice7/smoke/out/z3_ref_plain.wav",
+   "call": "lm = Zonos3LM.load(release.RELEASE_LM, device, torch.bfloat16); assets = ReferenceAssets.load(steer_bundle='assets/steering/studio_bundle_mect60k_x10.json', accent_adapters=None, laci_heads={}); assets.grow(lm); lm.append_text_rows(TextExtraRows.load(release.RELEASE_TEXT_ROWS)); res = synthesize(lm, request, assets=assets, device=device, dtype=torch.bfloat16)  # res.pcm float 44.1 kHz",
+   "request": {
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week.",
+    "language": "en_us",
+    "speaker_audio_base64": "<REF wav b64>",
+    "seed": 7
+   }
+  },
+  "ref_plain_warm": {
+   "ok": true,
+   "load_s": 10.3,
+   "gen_s": 1.94,
+   "audio_s": 6.07,
+   "rtf": 0.32,
+   "sr": 44100,
+   "seed": 8,
+   "peak_alloc_gb": 7.28,
+   "nvsmi_mb": 18688,
+   "out": "/workspace/taylor/voice7/smoke/out/z3_ref_plain_warm.wav",
+   "call": "lm = Zonos3LM.load(release.RELEASE_LM, device, torch.bfloat16); assets = ReferenceAssets.load(steer_bundle='assets/steering/studio_bundle_mect60k_x10.json', accent_adapters=None, laci_heads={}); assets.grow(lm); lm.append_text_rows(TextExtraRows.load(release.RELEASE_TEXT_ROWS)); res = synthesize(lm, request, assets=assets, device=device, dtype=torch.bfloat16)  # res.pcm float 44.1 kHz",
+   "request": {
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week.",
+    "language": "en_us",
+    "speaker_audio_base64": "<REF wav b64>",
+    "seed": 8
+   }
+  },
+  "ref_controls": {
+   "ok": true,
+   "load_s": 10.3,
+   "gen_s": 2.1,
+   "audio_s": 7.0,
+   "rtf": 0.3,
+   "sr": 44100,
+   "seed": 7,
+   "peak_alloc_gb": 7.28,
+   "nvsmi_mb": 18710,
+   "out": "/workspace/taylor/voice7/smoke/out/z3_ref_controls.wav",
+   "call": "lm = Zonos3LM.load(release.RELEASE_LM, device, torch.bfloat16); assets = ReferenceAssets.load(steer_bundle='assets/steering/studio_bundle_mect60k_x10.json', accent_adapters=None, laci_heads={}); assets.grow(lm); lm.append_text_rows(TextExtraRows.load(release.RELEASE_TEXT_ROWS)); res = synthesize(lm, request, assets=assets, device=device, dtype=torch.bfloat16)  # res.pcm float 44.1 kHz",
+   "request": {
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week.",
+    "language": "en_us",
+    "speaker_audio_base64": "<REF wav b64>",
+    "seed": 7,
+    "controls": {
+     "emotions.happy": 2.5,
+     "mood.arousal": 2.0,
+     "expressive.expressive": 4.0,
+     "delivery.conversational": 2.0
+    }
+   }
+  },
+  "emb_controls": {
+   "ok": true,
+   "load_s": 10.3,
+   "gen_s": 3.8,
+   "audio_s": 5.4,
+   "rtf": 0.704,
+   "sr": 44100,
+   "seed": 7,
+   "peak_alloc_gb": 7.28,
+   "nvsmi_mb": 18738,
+   "out": "/workspace/taylor/voice7/smoke/out/z3_emb_controls.wav",
+   "call": "lm = Zonos3LM.load(release.RELEASE_LM, device, torch.bfloat16); assets = ReferenceAssets.load(steer_bundle='assets/steering/studio_bundle_mect60k_x10.json', accent_adapters=None, laci_heads={}); assets.grow(lm); lm.append_text_rows(TextExtraRows.load(release.RELEASE_TEXT_ROWS)); res = synthesize(lm, request, assets=assets, device=device, dtype=torch.bfloat16)  # res.pcm float 44.1 kHz",
+   "request": {
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week.",
+    "language": "en_us",
+    "speaker_audio_base64": "<REF wav b64>",
+    "speaker_mode": "embedding",
+    "seed": 7,
+    "controls_cfg_scale": 1.5,
+    "controls": {
+     "emotions.happy": 2.5,
+     "mood.arousal": 2.0,
+     "pitch.pitch_range": 1.0
+    }
+   }
+  }
+ },
+ "notes": [
+  "loaded hf://Zyphra/ZONOS3-Mini/lm/zonos3_mini in 10.3 s (bf16)",
+  "synth helpers: _resolve_speaker, _speaker_embedding, load_embedding_vector, slerp",
+  "lm attrs with speaker/embed: condition_embeddings, multi_embedder, speaker_projection"
+ ]
+}

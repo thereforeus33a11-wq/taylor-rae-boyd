@@ -1,0 +1,87 @@
+FIX W0b round 2 (lead rulings on the independent check of 72b6ed3)
+
+The check is done. It ran your suite twice (61 OK), merged W0a 261e251 locally, ran full readiness on the good figure, ran a scaled master-size sweep, and injected 8 faults of its own. 6 were caught, 1 was hidden by the hooks and 1 was missed. Below are 6 MUST and 8 SHOULD items, and one item moved to a new package. Do them all on work/canon-W0b, on top of 72b6ed3.
+
+FIRST: merge W0a 261e251 now. It is verified PASS (88 Py and 6 JS tests twice; parity corpus clean). Merge origin/work/canon-W0a at 261e2513142479d3d38e492aa666f8b3e1723ca3 into work/canon-W0b. W0a has its own small fix round next (band guard, crop in pipeline, 4 validator misses, landmark forms, transition cap). Merge that only when I say.
+
+MUST
+
+1. Synthetic rigs must be schema-true under 261e251.
+   - synth.py writes pages to `pages/…png` and the base to `bases/…png`.
+   - Rename pieces to W0a's scheme: `skin.<part>` and `<garment>.<part>`. Ids are unique across bones, pages, garments, pieces, variants, maps and viewSwitches, so no piece may share a bone's or garment's id.
+   - Audit every ck_* module so nothing assumes piece id == bone id. Read the bone from the piece's `bone` and `skin.bones`.
+   - test_every_synthetic_rig_is_schema_true and test_good_passes_every_item must pass on the merged tree.
+
+2. The good figure fails readiness item 3 at default settings ("thigh_L (−21 mm, z 210) over thigh_R, 868 px" at hipFlex_L −5; mirror at hipFlex_R +5).
+   - (a) Fix the figure: thigh_L's 'below' switch at −1 with h 1, the same for pantsThigh_L, and the mirrors.
+   - (b) ck_sweep.sweep_values always adds every switch's firing points on that channel's path (at ± h ± 0.5, both directions of travel), so no step size can skip a switch window.
+   - (c) Add at least one test at the default step (not FAST). Readiness tests keep one full (non-reduced) run on the small synthetic figure.
+
+3. Check hooks must not hide the joint range.
+   - Run the joint, z-order and poke sweeps with `--hooks none`. They test paint, not balance. Hooks stay for reachability only, with their own finding kind as now.
+   - New finding `sweep/unreached`, a failure: a channel's applied range falls short of its 2D range by more than step_deg, unless a coupled sweep covers it.
+   - Constrained channels are swept again with the partner at its relieving value, taken from the constraint's own derived terms (shoulderOut +30 → shoulderAbd reaches 175).
+   - run_poses (ck_sweep.py ~158): ANY clamp of a library value fails, whatever its reason (check or governor). Library poses must therefore be legal under the governor. armsUp carries the shoulderOut it needs.
+
+4. The flicker check must not be tautological.
+   - New setting `min_hysteresis_deg`, default 2.0: a switch with a smaller h fails `switch/hysteresis_small`.
+   - New setting `dither_deg`, default 1.0 (idle sway and tremor at the joints, ART §5.13): dither every switch's channel by ± dither_deg about its firing point (not inside its own band), for at least 20 cycles. Any toggle under that dither fails `switch/flicker`.
+   - Your h = 0.01 fault must fail.
+
+5. readiness.py:97,99 (item 4) keeps every non-info finding from the dressed sweeps and poses (draw order, joint, switch, hidden, poke), not only check == 'poke'. The pantsThigh_L over thigh_R / pantsThigh_R case at hipFlex_L −5 must show.
+
+6. Stencils follow W0a 261e251.
+   - A piece clips with `clip {stencil: eye_L|eye_R|mouth, invert}`. `face.stencils[name] = {upper, lower}` names two splines.
+   - Build the mask as the region between the posed upper and lower splines (posed by their bones, lidSplines and lipColumns as W0a defines them). Honour `invert`.
+   - Pieces carry no `stencil` key. Drop the `{bone, points}` polygon path.
+   - A clipped piece whose stencil is undefined is a failure, never "treated as closed".
+   - mouthInside at rest with lips closed: 0 px (the earlier ruling stands).
+
+SHOULD
+
+7. Drive and carry disagreement:
+   - (a) compare gain and the pos/neg split, not only (bone, mode, sign);
+   - (b) a drive with a junk axis fails closed: report it and do not sweep that channel on an inferred drive;
+   - (c) carry text: compare only the sides the text states. No invented ±60 default; "about 45–50°" is one side at 45 (low end stays). A correct carry2dRange must not be flagged;
+   - (d) see 8: one summary finding, not one per channel.
+
+8. The hard-coded drive table (_R0_BONE, _ROT_SIGN_R, _FORE_SIGN): until R0b's drives land, one finding `drive/missing` lists every draw R/F body channel with no declared or inferred drive, or no explicit sign (fingerSpread_L/R, thumbCMCAbd, …). It fails at stage final and warns at stage test. When R0b's drives and carry2dRange land (R0b is in build now), delete _R0_BONE, the sign tables and the carry-text parser, and fail on any body channel that lacks them.
+
+9. Readiness never fails open at stage final. These are failures there:
+   - item 1 with the base file missing;
+   - items 0 and 6 with their modules missing;
+   - `--reduced` or `--skip-file`;
+   - governor 'auto' falling back to lite (node or limits.js missing).
+   Print the mode (stage, reduced, step, hooks, governor, limits.js path + md5) on the items header.
+
+10. Tolerances in mm, × the rig's `scales.bodyPxPerMm` (1.5 on the front master). Today's 0.4 px/mm values become: joint_rmax 100 mm, min_hole 5 mm, poke_edge 2.5 mm, min_overlap 15 mm. Same physical size; all stay settings. The report prints both mm and px.
+
+11. Atlas caps: drop W0b's own 64/16 MB defaults in readiness.py:195-196. Pass nothing, so atlas2.budget's 96/24 defaults apply.
+
+12. Library poses:
+    - contrapposto gets its pelvis drop and weight shift back: pelvisDrop, hipAbd_R 4, pelvisShift toward the standing leg;
+    - shrugPalms gets clavElev_R/L.
+    Library poses run with hooks none. Every library pose must be legal under the governor (item 3).
+
+13. Landmarks: keep your forms (a point, a point list or path, or an {L, R} object) and the verbatim-rows test. W0a's next round changes its schema to accept xy | xy[] | {L: xy|xy[], R: xy|xy[]}. Until you merge that, a merged-tree schema run may refuse multi-point landmarks on the synthetic face. Keep the synthetic face's landmarks single-point where that is enough, and mark the test that needs multi-point as expected-to-pass after the W0a merge.
+
+14. gov_r0.mjs:
+    - add `notSettled` when the settle loop ends unsettled, and fail it at stage final;
+    - find_limits_js prefers the app's copy (app/js/…) over one beside the table;
+    - record the path and md5 used in the report.
+
+MOVED: item 15 (combos: sided items, layer order, opts mapping) becomes its own package, W0c: the wardrobe v2 combination-test harness. The new closet design (WARDROBE_V2: 21 items, sided feet, toenails, wrists, nails and straps; fly, hem and buckle options; a band table; an ownership check; an explicit-zone check) replaces the v1 rules combos.py reads today. It has never been in the repo. I will brief W0c separately with the spec text. In this round, leave combos.py on v1 rules, and add one line to its report: "v1 wardrobe rules only; the v2 combination test is W0c".
+
+NOTES
+- 16: agreed, keep governor/check_stop as its own kind (the severity is fixed by item 3).
+- 17: no revealOk flag now. The explicit-zone and ownership checks come with W0c.
+- 18: readiness resolves `reference` paths inside --in, or inside a --refs dir if given. It refuses anything else, absolute paths included. run_tests.sh may pip-install; that is fine for dev.
+
+DONE MEANS
+- the suite passes twice on the merged tree (W0b + 261e251), at default settings;
+- full readiness (not reduced) on the good figure passes;
+- every one of the checker's 8 faults is caught at default settings, as a test each: the missing z-switch, wrong angle, double variant, hidden-at-rest, pants sinking, library-only, late gap with hooks default, flicker h 0.01;
+- also a test for a library clamp, an unreached channel and an undefined stencil;
+- READY with the commit, test counts, and the full-readiness time on the good figure.
+
+Same rules as before: no images of a person, no keys, docs and code only, nothing outside work/canon-W0b.

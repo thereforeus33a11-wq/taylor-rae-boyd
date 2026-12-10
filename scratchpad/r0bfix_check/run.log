@@ -1,0 +1,416 @@
+TAP version 13
+# Subtest: the table: a forwardOnly row (group aging, vDown 0, vUp > 0) loads; a plain row with vDown 0 still has no speed cap
+ok 1 - the table: a forwardOnly row (group aging, vDown 0, vUp > 0) loads; a plain row with vDown 0 still has no speed cap
+  ---
+  duration_ms: 464.494036
+  type: 'test'
+  ...
+# Subtest: the governor refuses any decrease of a forward-only channel, logs it, and lets it grow at its speed cap
+ok 2 - the governor refuses any decrease of a forward-only channel, logs it, and lets it grow at its speed cap
+  ---
+  duration_ms: 2196.508511
+  type: 'test'
+  ...
+# Subtest: the projection never pushes a forward-only channel down: the other channels in the limit yield instead
+ok 3 - the projection never pushes a forward-only channel down: the other channels in the limit yield instead
+  ---
+  duration_ms: 460.742823
+  type: 'test'
+  ...
+# Subtest: a reset or a narrowed range never takes a forward-only channel down; the refusal is logged
+ok 4 - a reset or a narrowed range never takes a forward-only channel down; the refusal is logged
+  ---
+  duration_ms: 816.016021
+  type: 'test'
+  ...
+# Subtest: step 5: a group move that needs the shared fraction is paced by the face, not by a forward-only member catching up
+ok 5 - step 5: a group move that needs the shared fraction is paced by the face, not by a forward-only member catching up
+  ---
+  duration_ms: 332.999965
+  type: 'test'
+  ...
+# Subtest: step 5: a forward-only member never freezes or slows its group, whether a decrease is asked or it is catching up
+ok 6 - step 5: a forward-only member never freezes or slows its group, whether a decrease is asked or it is catching up
+  ---
+  duration_ms: 2247.76553
+  type: 'test'
+  ...
+# Subtest: property: random frames with forward-only members: never down, never faster than vUp, everything else still legal
+ok 7 - property: random frames with forward-only members: never down, never faster than vUp, everything else still legal
+  ---
+  duration_ms: 16126.040559
+  type: 'test'
+  ...
+# Subtest: the verifier's frozen face at seed 99991: held on the lid limit with the aging rows, the face reaches its target
+ok 8 - the verifier's frozen face at seed 99991: held on the lid limit with the aging rows, the face reaches its target
+  ---
+  duration_ms: 84.794693
+  type: 'test'
+  ...
+# Subtest: B1-B4: 100,000 random frames: range, speed, combined limits and checks hold in every frame
+ok 9 - B1-B4: 100,000 random frames: range, speed, combined limits and checks hold in every frame
+  ---
+  duration_ms: 40817.353392
+  type: 'test'
+  ...
+# Subtest: B4: random arm and pelvis targets: hands never pass the hips, the centre of mass stays in the base, planted feet stay put
+ok 10 - B4: random arm and pelvis targets: hands never pass the hips, the centre of mass stays in the base, planted feet stay put
+  ---
+  duration_ms: 3589.996395
+  type: 'test'
+  ...
+# Subtest: B5: liveness: a legal target held still is reached within (range ÷ cap) of its slowest group member + 50 ms
+ok 11 - B5: liveness: a legal target held still is reached within (range ÷ cap) of its slowest group member + 50 ms
+  ---
+  duration_ms: 734.494042
+  type: 'test'
+  ...
+# Subtest: B6: determinism: the same seed and inputs give bit-identical outputs
+ok 12 - B6: determinism: the same seed and inputs give bit-identical outputs
+  ---
+  duration_ms: 2423.814759
+  type: 'test'
+  ...
+# Subtest: B7: no bypass: no file but js/rig2/limits.js writes the applied buffer, and a renderer reads only it
+ok 13 - B7: no bypass: no file but js/rig2/limits.js writes the applied buffer, and a renderer reads only it
+  ---
+  duration_ms: 17.082949
+  type: 'test'
+  ...
+# Subtest: B7 at run time: a write into the handed-out buffer (NaN, a huge value) never reaches the next frame, and is logged
+ok 14 - B7 at run time: a write into the handed-out buffer (NaN, a huge value) never reaches the next frame, and is logged
+  ---
+  duration_ms: 581.728596
+  type: 'test'
+  ...
+# Subtest: the gate: Comfort without EFFORT, the human cap with it, the active cap unless PASSIVE
+ok 15 - the gate: Comfort without EFFORT, the human cap with it, the active cap unless PASSIVE
+  ---
+  duration_ms: 360.041157
+  type: 'test'
+  ...
+# Subtest: the drawing caps: head turn ±25° and pitch ±20° in 2D, logged as drawing limits; the human 75° in 3D
+ok 16 - the drawing caps: head turn ±25° and pitch ±20° in 2D, logged as drawing limits; the human 75° in 3D
+  ---
+  duration_ms: 101.244072
+  type: 'test'
+  ...
+# Subtest: narrowing a range never makes a jump: clothes and a narrowed cap catch up inward at the full speed cap, body busy
+ok 17 - narrowing a range never makes a jump: clothes and a narrowed cap catch up inward at the full speed cap, body busy
+  ---
+  duration_ms: 413.151458
+  type: 'test'
+  ...
+# Subtest: the verifier's catch-up case: hip 118 and knee 130 at EFFORT, then skin-tight jeans with the arms and pelvis busy (seed 2)
+ok 18 - the verifier's catch-up case: hip 118 and knee 130 at EFFORT, then skin-tight jeans with the arms and pelvis busy (seed 2)
+  ---
+  duration_ms: 129.461117
+  type: 'test'
+  ...
+# Subtest: sanitise: NaN, infinity and missing values hold the channel still, logged once a minute per channel
+ok 19 - sanitise: NaN, infinity and missing values hold the channel still, logged once a minute per channel
+  ---
+  duration_ms: 137.611729
+  type: 'test'
+  ...
+# Subtest: the start is legal whatever is asked: NaN, huge values, bad picks, garbage vectors, resets
+ok 20 - the start is legal whatever is asked: NaN, huge values, bad picks, garbage vectors, resets
+  ---
+  duration_ms: 2347.914352
+  type: 'test'
+  ...
+# Subtest: an unsolvable limit holds only its own channels: contradictory narrowing never freezes speech or the lids
+ok 21 - an unsolvable limit holds only its own channels: contradictory narrowing never freezes speech or the lids
+  ---
+  duration_ms: 311.342756
+  type: 'test'
+  ...
+# Subtest: the verifier's frozen face: a laughing squint with the gaze far down, then a blink or a full droop, reaches its target
+ok 22 - the verifier's frozen face: a laughing squint with the gaze far down, then a blink or a full droop, reaches its target
+  ---
+  duration_ms: 486.782698
+  type: 'test'
+  ...
+# Subtest: the lids give way only as far as they must: the squint in downgaze keeps part of its squint and the lid settles shut
+ok 23 - the lids give way only as far as they must: the squint in downgaze keeps part of its squint and the lid settles shut
+  ---
+  duration_ms: 285.997566
+  type: 'test'
+  ...
+# Subtest: no face limit ever gives way through his gaze or his blink, and with his own ranges every limit is solved
+ok 24 - no face limit ever gives way through his gaze or his blink, and with his own ranges every limit is solved
+  ---
+  duration_ms: 14975.097313
+  type: 'test'
+  ...
+# Subtest: B5 on the lid limit: from a face resting on the curved lid limit, a new legal target is reached in time, never standing still
+ok 25 - B5 on the lid limit: from a face resting on the curved lid limit, a new legal target is reached in time, never standing still
+  ---
+  duration_ms: 4451.692214
+  type: 'test'
+  ...
+# Subtest: the verifier's frozen faces: held on the lid limit at seeds 2 and 3, the face reaches its target within a few frames
+ok 26 - the verifier's frozen faces: held on the lid limit at seeds 2 and 3, the face reaches its target within a few frames
+  ---
+  duration_ms: 66.337422
+  type: 'test'
+  ...
+# Subtest: a corner scaled down by its 26 px limit never leaves a narrowed range (the scale once ignored the gate)
+ok 27 - a corner scaled down by its 26 px limit never leaves a narrowed range (the scale once ignored the gate)
+  ---
+  duration_ms: 195.127474
+  type: 'test'
+  ...
+# Subtest: the per-level split: every bone stays inside its own cap in every frame, and meets it exactly at the whole cap
+ok 28 - the per-level split: every bone stays inside its own cap in every frame, and meets it exactly at the whole cap
+  ---
+  duration_ms: 10063.45164
+  type: 'test'
+  ...
+# Subtest: the spec’s clamps: x11 width, x02 tongue at the fold, speech jaw, the brow off the lid, the overhead arm, the straight leg
+ok 29 - the spec’s clamps: x11 width, x02 tongue at the fold, speech jaw, the brow off the lid, the overhead arm, the straight leg
+  ---
+  duration_ms: 686.588475
+  type: 'test'
+  ...
+# Subtest: asymmetry: Hard and No AUs within 10% unless DELIBERATE (then 30%), AU4 within 40% always; Yes AUs free
+ok 30 - asymmetry: Hard and No AUs within 10% unless DELIBERATE (then 30%), AU4 within 40% always; Yes AUs free
+  ---
+  duration_ms: 213.735618
+  type: 'test'
+  ...
+# Subtest: the log ring is fixed-size and every clamp in it says why
+ok 31 - the log ring is fixed-size and every clamp in it says why
+  ---
+  duration_ms: 373.532486
+  type: 'test'
+  ...
+# Subtest: debug builds re-check every frame and stay quiet on a legal run
+ok 32 - debug builds re-check every frame and stay quiet on a legal run
+  ---
+  duration_ms: 812.433776
+  type: 'test'
+  ...
+# Subtest: property (seed 20262211): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+ok 33 - property (seed 20262211): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+  ---
+  duration_ms: 24243.270785
+  type: 'test'
+  ...
+# Subtest: property (seed 20263212): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+ok 34 - property (seed 20263212): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+  ---
+  duration_ms: 11840.028505
+  type: 'test'
+  ...
+# Subtest: property (seed 20264213): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+ok 35 - property (seed 20264213): 30,000 random frames with body life on: every channel in range and inside its caps, MINOR never lets a held row rise, checks hold
+  ---
+  duration_ms: 12257.230151
+  type: 'test'
+  ...
+# Subtest: rate caps: the condition rows keep their per-day caps over 30,000 frames, both ways, whatever is asked
+ok 36 - rate caps: the condition rows keep their per-day caps over 30,000 frames, both ways, whatever is asked
+  ---
+  duration_ms: 7867.034106
+  type: 'test'
+  ...
+# Subtest: MINOR: nipples and his genital state never rise and come down at their own pace; other body states go on
+ok 37 - MINOR: nipples and his genital state never rise and come down at their own pace; other body states go on
+  ---
+  duration_ms: 1125.393439
+  type: 'test'
+  ...
+# Subtest: MINOR: a reset while MINOR holds never lifts a held row (BODY_LIFE §1.5); the first start takes the record
+ok 38 - MINOR: a reset while MINOR holds never lifts a held row (BODY_LIFE §1.5); the first start takes the record
+  ---
+  duration_ms: 499.697794
+  type: 'test'
+  ...
+# Subtest: softDepth: a hand sinks into his hip by what the flesh gives, never past the dent cap, and only into its own regions
+ok 39 - softDepth: a hand sinks into his hip by what the flesh gives, never past the dent cap, and only into its own regions
+  ---
+  duration_ms: 1407.821339
+  type: 'test'
+  ...
+# Subtest: softDepth default leaves every R0 result unchanged: bit for bit against R0’s own governor and table
+ok 40 - softDepth default leaves every R0 result unchanged: bit for bit against R0’s own governor and table
+  ---
+  duration_ms: 23172.218761
+  type: 'test'
+  ...
+# Subtest: determinism and the debug re-check with body life on: same seed, same bits; the debug frame check stays quiet
+ok 41 - determinism and the debug re-check with body life on: same seed, same bits; the debug frame check stays quiet
+  ---
+  duration_ms: 3586.147487
+  type: 'test'
+  ...
+# Subtest: additions only: every R0 name and value is unchanged, and every name of canon snapshot 98398ed is still here
+ok 42 - additions only: every R0 name and value is unchanged, and every name of canon snapshot 98398ed is still here
+  ---
+  duration_ms: 36.170001
+  type: 'test'
+  ...
+# Subtest: every added name is listed in notes/R0b.md
+ok 43 - every added name is listed in notes/R0b.md
+  ---
+  duration_ms: 12.804594
+  type: 'test'
+  ...
+# Subtest: the body-life rows are well formed: range, rest inside, Comfort the whole range, two speed caps, a source
+ok 44 - the body-life rows are well formed: range, rest inside, Comfort the whole range, two speed caps, a source
+  ---
+  duration_ms: 11.611268
+  type: 'test'
+  ...
+# Subtest: each body-life speed cap is its spec row’s time, number by number
+ok 45 - each body-life speed cap is its spec row’s time, number by number
+  ---
+  duration_ms: 352.926975
+  type: 'test'
+  ...
+# Subtest: body condition: two-way, per-day rate caps that never cut the health lane’s rates nor pass the interim caps by more than the unit allows
+ok 46 - body condition: two-way, per-day rate caps that never cut the health lane’s rates nor pass the interim caps by more than the unit allows
+  ---
+  duration_ms: 18.580587
+  type: 'test'
+  ...
+# Subtest: drives: every body channel names the bone it turns (one of the 53), the axis, and which way + goes in the front view
+ok 47 - drives: every body channel names the bone it turns (one of the 53), the axis, and which way + goes in the front view
+  ---
+  duration_ms: 10.001508
+  type: 'test'
+  ...
+# Subtest: carry2dRange: every carry2d text has a range in degrees beside it, and the two agree
+ok 48 - carry2dRange: every carry2d text has a range in degrees beside it, and the two agree
+  ---
+  duration_ms: 19.724045
+  type: 'test'
+  ...
+# Subtest: dent caps: every region’s cap is at most 0.6 × its thinnest tissue (BODY_LIFE §2.4 hard cap)
+ok 49 - dent caps: every region’s cap is at most 0.6 × its thinnest tissue (BODY_LIFE §2.4 hard cap)
+  ---
+  duration_ms: 5.710607
+  type: 'test'
+  ...
+# Subtest: soft regions: §2.2’s tissue depths, a dent cap that never reaches bone, and each collision check’s own list
+ok 50 - soft regions: §2.2’s tissue depths, a dent cap that never reaches bone, and each collision check’s own list
+  ---
+  duration_ms: 25.752769
+  type: 'test'
+  ...
+# Subtest: compiling: R0’s table as it was unless body life is asked for; body-life rows after R0’s, R0 indices unmoved
+ok 51 - compiling: R0’s table as it was unless body life is asked for; body-life rows after R0’s, R0 indices unmoved
+  ---
+  duration_ms: 449.140704
+  type: 'test'
+  ...
+# Subtest: capability vs habit and the house defaults are untouched: dominantHand unset, not hypermobile, no habit field
+ok 52 - capability vs habit and the house defaults are untouched: dominantHand unset, not hypermobile, no habit field
+  ---
+  duration_ms: 13.921421
+  type: 'test'
+  ...
+# Subtest: the table is what its maker writes, byte for byte (the JSON never drifts from tools/rig2/make_limits.mjs)
+ok 53 - the table is what its maker writes, byte for byte (the JSON never drifts from tools/rig2/make_limits.mjs)
+  ---
+  duration_ms: 66.194142
+  type: 'test'
+  ...
+# Subtest: A1: every channel has min < max, rest and art inside the range and inside Comfort, both speed caps, a draw label, a source
+ok 54 - A1: every channel has min < max, rest and art inside the range and inside Comfort, both speed caps, a draw label, a source
+  ---
+  duration_ms: 135.999537
+  type: 'test'
+  ...
+# Subtest: A1: the art pose (each eye and mouth pick) and the anatomical rest pass every constraint
+ok 55 - A1: the art pose (each eye and mouth pick) and the anatomical rest pass every constraint
+  ---
+  duration_ms: 801.326108
+  type: 'test'
+  ...
+# Subtest: A1: every pose of §5.7 is inside the human cap, and Comfort holds every non-effort pose
+ok 56 - A1: every pose of §5.7 is inside the human cap, and Comfort holds every non-effort pose
+  ---
+  duration_ms: 68.736926
+  type: 'test'
+  ...
+# Subtest: A2: the per-level split of the neck and trunk: the two caps add up to the whole cap, and match §2.15
+ok 57 - A2: the per-level split of the neck and trunk: the two caps add up to the whole cap, and match §2.15
+  ---
+  duration_ms: 70.90158
+  type: 'test'
+  ...
+# Subtest: A2: every row agrees with the spec, number by number
+ok 58 - A2: every row agrees with the spec, number by number
+  ---
+  duration_ms: 1083.208043
+  type: 'test'
+  ...
+# Subtest: A2: face speed caps are 1.9 × range / T_min (lid down passive at 1.3× slower), physiology caps 1 / its time
+ok 59 - A2: face speed caps are 1.9 × range / T_min (lid down passive at 1.3× slower), physiology caps 1 / its time
+  ---
+  duration_ms: 16.014762
+  type: 'test'
+  ...
+# Subtest: A3: paired channels have the same range, comfort and caps on both sides
+ok 60 - A3: paired channels have the same range, comfort and caps on both sides
+  ---
+  duration_ms: 8.681114
+  type: 'test'
+  ...
+# Subtest: A4: face millimetres × 1.6 and eye values × D match their pixels within 1 px
+ok 61 - A4: face millimetres × 1.6 and eye values × D match their pixels within 1 px
+  ---
+  duration_ms: 100.669702
+  type: 'test'
+  ...
+# Subtest: §12: drawing caps labelled, Fishman recorded, mouth caps, his hip and straight leg, no hypermobility
+ok 62 - §12: drawing caps labelled, Fishman recorded, mouth caps, his hip and straight leg, no hypermobility
+  ---
+  duration_ms: 2.608356
+  type: 'test'
+  ...
+# Subtest: worked examples from the spec come out of the derived quantities
+ok 63 - worked examples from the spec come out of the derived quantities
+  ---
+  duration_ms: 85.774162
+  type: 'test'
+  ...
+# Subtest: house rules: gaze and pose names, no HTML writes, no model names, no goals for him, no clock or randomness in the logic
+ok 64 - house rules: gaze and pose names, no HTML writes, no model names, no goals for him, no clock or randomness in the logic
+  ---
+  duration_ms: 84.955311
+  type: 'test'
+  ...
+1..64
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86948.90856
+TAP version 13
+# Subtest: the governor imports and runs in Chromium and gives the same bits as in node
+ok 1 - the governor imports and runs in Chromium and gives the same bits as in node
+  ---
+  duration_ms: 2707.30252
+  type: 'test'
+  ...
+# Subtest: body life, MINOR and softDepth run in Chromium and give the same bits as in node
+ok 2 - body life, MINOR and softDepth run in Chromium and give the same bits as in node
+  ---
+  duration_ms: 3178.357654
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7557.678619

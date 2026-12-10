@@ -1,0 +1,717 @@
+{
+ "checks": [
+  {
+   "name": "eye line angle (iris centres), deg",
+   "value": 0.0,
+   "rule": "|a| <= 1.0 (+ = image-right eye lower)",
+   "result": "PASS"
+  },
+  {
+   "name": "iris centre height difference R-L, px",
+   "value": 0.0,
+   "rule": "0.0 % of IOD 98.6",
+   "result": "INFO"
+  },
+  {
+   "name": "iris width ratio (small/large)",
+   "value": 1.0,
+   "rule": ">= 0.95 (L 28.0, R 28.0 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "iris height ratio (small/large)",
+   "value": 1.0,
+   "rule": "L 20.0, R 20.0 px",
+   "result": "INFO"
+  },
+  {
+   "name": "iris area ratio (auto)",
+   "value": 1.0,
+   "rule": "L 492, R 492 px",
+   "result": "INFO"
+  },
+  {
+   "name": "eye midpoint offset from axis, px",
+   "value": 0.0,
+   "rule": "|d| <= 2.5",
+   "result": "PASS"
+  },
+  {
+   "name": "eye opening width ratio",
+   "value": 1.0,
+   "rule": ">= 0.95 (L 58.5, R 58.5 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "outer-corner line angle, deg",
+   "value": 0.0,
+   "rule": "cross-check of the eye line",
+   "result": "INFO"
+  },
+  {
+   "name": "inner-corner line angle, deg",
+   "value": 0.0,
+   "rule": "cross-check of the eye line",
+   "result": "INFO"
+  },
+  {
+   "name": "gaze L: iris centre - opening centre (x), share of eye width",
+   "value": 0.002,
+   "rule": "|g| <= 0.05 (+0.1 px; + = toward image-right)",
+   "result": "PASS"
+  },
+  {
+   "name": "gaze R: iris centre - opening centre (x), share of eye width",
+   "value": -0.002,
+   "rule": "|g| <= 0.05 (-0.1 px; + = toward image-right)",
+   "result": "PASS"
+  },
+  {
+   "name": "gaze, outer-corner method: (dL - dR)/2, px",
+   "value": 0.0,
+   "rule": "|s| <= 2.9 (5 % of eye width); dL 28.7, dR 28.7; + = irises toward image-right",
+   "result": "PASS"
+  },
+  {
+   "name": "eye opening height ratio",
+   "value": 1.0,
+   "rule": ">= 0.95 (L 21.8, R 21.8 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "liner wing-tip line angle, deg",
+   "value": 0.0,
+   "rule": "wing tips L 99.6, R 99.6 px from axis",
+   "result": "INFO"
+  },
+  {
+   "name": "brow outer-end line angle, deg",
+   "value": 0.0,
+   "rule": "outer ends L 91.6, R 91.6 px from axis",
+   "result": "INFO"
+  },
+  {
+   "name": "brow inner ends from axis, px",
+   "value": [
+    14.9,
+    14.9
+   ],
+   "rule": "L, R",
+   "result": "INFO"
+  },
+  {
+   "name": "nose tip offset from axis, px",
+   "value": -0.5,
+   "rule": "|d| <= 2.5",
+   "result": "PASS"
+  },
+  {
+   "name": "nostril dash centre offset from axis, px",
+   "value": 10.5,
+   "rule": "nose mid (tip+dash)/2: +5.0",
+   "result": "INFO"
+  },
+  {
+   "name": "mouth centre offset from axis, px",
+   "value": 0.0,
+   "rule": "|d| <= 2.5",
+   "result": "PASS"
+  },
+  {
+   "name": "mouth line angle, deg",
+   "value": 0.0,
+   "rule": "|a| <= 2.0",
+   "result": "PASS"
+  },
+  {
+   "name": "mouth ends from axis, px",
+   "value": [
+    20.1,
+    20.1
+   ],
+   "rule": "L, R; width 40.3",
+   "result": "INFO"
+  },
+  {
+   "name": "chin offset from axis, px",
+   "value": 0.0,
+   "rule": "|d| <= 2.5",
+   "result": "PASS"
+  },
+  {
+   "name": "face midline tilt (eye midpoint to chin), deg",
+   "value": 0.0,
+   "rule": "+ = lower face toward image-right",
+   "result": "INFO"
+  },
+  {
+   "name": "cheek width ratio at eye-nose mid (y 300)",
+   "value": 1.0,
+   "rule": ">= 0.95 (axis to outline L 86.1, R 86.1 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "cheek width ratio at nose tip (y 328)",
+   "value": 1.0,
+   "rule": ">= 0.95 (axis to outline L 85.6, R 85.6 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "cheek width ratio at mouth (y 356)",
+   "value": 1.0,
+   "rule": ">= 0.95 (axis to outline L 69.4, R 69.4 px)",
+   "result": "PASS"
+  },
+  {
+   "name": "jaw mirror error rms (mouth to chin, 6 heights), px",
+   "value": 0.0,
+   "rule": "<= 2.0",
+   "result": "PASS"
+  },
+  {
+   "name": "jaw mirror error max, px",
+   "value": 0.0,
+   "rule": "<= 3.5 (signed: +0.0, +0.0, +0.0, +0.0, +0.0, +0.0; + = R side wider)",
+   "result": "PASS"
+  },
+  {
+   "name": "neck centre offset from axis, px",
+   "value": 0.0,
+   "rule": "|d| <= 2.0 (top 0.0, bottom 0.0)",
+   "result": "PASS"
+  },
+  {
+   "name": "neck width at y 424, px",
+   "value": 87.0,
+   "rule": "context",
+   "result": "INFO"
+  },
+  {
+   "name": "collarbone notch offset from axis, px",
+   "value": 0.0,
+   "rule": "|d| <= 2.0 (json)",
+   "result": "PASS"
+  },
+  {
+   "name": "face frame: nose tip from face midline",
+   "value": -0.5,
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: mouth centre from face midline",
+   "value": 0.0,
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: chin from face midline",
+   "value": 0.0,
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: cheek L R at nose tip",
+   "value": [
+    85.6,
+    85.6
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: cheek L R at mouth",
+   "value": [
+    69.4,
+    69.4
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: brow inner end from midline L R",
+   "value": [
+    14.9,
+    14.9
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: brow outer end from midline L R",
+   "value": [
+    91.6,
+    91.6
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: eye outer corner from midline L R",
+   "value": [
+    78.0,
+    78.0
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  },
+  {
+   "name": "face frame: eye inner corner from midline L R",
+   "value": [
+    20.8,
+    20.8
+   ],
+   "rule": "de-rolled by 0.00 deg about the eye midpoint",
+   "result": "INFO"
+  }
+ ],
+ "info": {
+  "eye_mid": [
+   800.0,
+   270.6
+  ],
+  "iod": 98.59999999999991,
+  "roll_deg": 0.0,
+  "axis_x": 800.0
+ },
+ "face_frame": {
+  "nose_tip_from_face_midline": -0.5,
+  "mouth_centre_from_face_midline": 0.0,
+  "chin_from_face_midline": 0.0,
+  "cheek_L_R_at_nose_tip": [
+   85.57375000000002,
+   85.57375000000002
+  ],
+  "cheek_L_R_at_mouth": [
+   69.40999999999997,
+   69.40999999999997
+  ],
+  "brow_inner_end_from_midline_L_R": [
+   14.899999999999977,
+   14.899999999999977
+  ],
+  "brow_outer_end_from_midline_L_R": [
+   91.61000000000001,
+   91.61000000000001
+  ],
+  "eye_outer_corner_from_midline_L_R": [
+   78.02999999999997,
+   78.02999999999997
+  ],
+  "eye_inner_corner_from_midline_L_R": [
+   20.75999999999999,
+   20.75999999999999
+  ]
+ },
+ "verdict": "PASS",
+ "image": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/front/C/bare_v16face.png",
+ "landmarks_json": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/front/C/landmarks_bare.json",
+ "landmarks": {
+  "iris_L": {
+   "c": [
+    750.7,
+    270.6
+   ],
+   "w": 28.0,
+   "h": 20.0,
+   "area": 492
+  },
+  "iris_R": {
+   "c": [
+    849.3,
+    270.6
+   ],
+   "w": 28.0,
+   "h": 20.0,
+   "area": 492
+  },
+  "eye_L": {
+   "out": [
+    721.97,
+    263.47
+   ],
+   "in": [
+    779.24,
+    275.54
+   ],
+   "top": [
+    749.8,
+    260.24
+   ],
+   "bot": [
+    751.7,
+    282.06
+   ],
+   "wing": [
+    700.44,
+    258.33
+   ]
+  },
+  "brow_L": {
+   "out": [
+    708.39,
+    233.77
+   ],
+   "in": [
+    785.1,
+    235.75
+   ]
+  },
+  "eye_R": {
+   "out": [
+    878.03,
+    263.47
+   ],
+   "in": [
+    820.76,
+    275.54
+   ],
+   "top": [
+    850.2,
+    260.24
+   ],
+   "bot": [
+    848.3,
+    282.06
+   ],
+   "wing": [
+    899.56,
+    258.33
+   ]
+  },
+  "brow_R": {
+   "out": [
+    891.61,
+    233.77
+   ],
+   "in": [
+    814.9,
+    235.75
+   ]
+  },
+  "mouth": {
+   "L": [
+    779.86,
+    356.4
+   ],
+   "R": [
+    820.14,
+    356.4
+   ]
+  },
+  "nose": {
+   "tip": [
+    799.5,
+    328.5
+   ],
+   "dash": [
+    810.5,
+    322.0
+   ]
+  },
+  "chin": [
+   800.0,
+   405.4
+  ],
+  "face_L": [
+   [
+    714.0,
+    290.0
+   ],
+   [
+    713.9,
+    294.0
+   ],
+   [
+    713.9,
+    298.0
+   ],
+   [
+    713.9,
+    302.0
+   ],
+   [
+    713.9,
+    306.0
+   ],
+   [
+    713.9,
+    310.0
+   ],
+   [
+    713.9,
+    314.0
+   ],
+   [
+    714.01,
+    318.0
+   ],
+   [
+    714.11,
+    322.0
+   ],
+   [
+    714.22,
+    326.0
+   ],
+   [
+    714.55,
+    330.0
+   ],
+   [
+    715.65,
+    334.0
+   ],
+   [
+    717.93,
+    338.0
+   ],
+   [
+    720.33,
+    342.0
+   ],
+   [
+    722.65,
+    346.0
+   ],
+   [
+    725.28,
+    350.0
+   ],
+   [
+    728.34,
+    354.0
+   ],
+   [
+    732.09,
+    358.0
+   ],
+   [
+    736.1,
+    362.0
+   ],
+   [
+    740.23,
+    366.0
+   ],
+   [
+    744.64,
+    370.0
+   ],
+   [
+    749.17,
+    374.0
+   ],
+   [
+    753.98,
+    378.0
+   ],
+   [
+    758.91,
+    382.0
+   ],
+   [
+    764.13,
+    386.0
+   ],
+   [
+    769.43,
+    390.0
+   ],
+   [
+    774.85,
+    394.0
+   ],
+   [
+    780.62,
+    398.0
+   ],
+   [
+    787.74,
+    402.0
+   ],
+   [
+    794.0,
+    405.0
+   ],
+   [
+    800.0,
+    405.4
+   ]
+  ],
+  "face_R": [
+   [
+    886.0,
+    290.0
+   ],
+   [
+    886.1,
+    294.0
+   ],
+   [
+    886.1,
+    298.0
+   ],
+   [
+    886.1,
+    302.0
+   ],
+   [
+    886.1,
+    306.0
+   ],
+   [
+    886.1,
+    310.0
+   ],
+   [
+    886.1,
+    314.0
+   ],
+   [
+    885.99,
+    318.0
+   ],
+   [
+    885.89,
+    322.0
+   ],
+   [
+    885.78,
+    326.0
+   ],
+   [
+    885.45,
+    330.0
+   ],
+   [
+    884.35,
+    334.0
+   ],
+   [
+    882.07,
+    338.0
+   ],
+   [
+    879.67,
+    342.0
+   ],
+   [
+    877.35,
+    346.0
+   ],
+   [
+    874.72,
+    350.0
+   ],
+   [
+    871.66,
+    354.0
+   ],
+   [
+    867.91,
+    358.0
+   ],
+   [
+    863.9,
+    362.0
+   ],
+   [
+    859.77,
+    366.0
+   ],
+   [
+    855.36,
+    370.0
+   ],
+   [
+    850.83,
+    374.0
+   ],
+   [
+    846.02,
+    378.0
+   ],
+   [
+    841.09,
+    382.0
+   ],
+   [
+    835.87,
+    386.0
+   ],
+   [
+    830.57,
+    390.0
+   ],
+   [
+    825.15,
+    394.0
+   ],
+   [
+    819.38,
+    398.0
+   ],
+   [
+    812.26,
+    402.0
+   ],
+   [
+    806.0,
+    405.0
+   ],
+   [
+    800.0,
+    405.4
+   ]
+  ],
+  "neck_L": [
+   [
+    756.5,
+    424
+   ],
+   [
+    756.5,
+    452
+   ]
+  ],
+  "neck_R": [
+   [
+    843.5,
+    424
+   ],
+   [
+    843.5,
+    452
+   ]
+  ],
+  "notch": [
+   800.0,
+   482.5
+  ],
+  "image": "fix16/front/C/{clothed,bare}_v16face.png (same face in both)",
+  "notes": "Computed from the construction: each v14 landmark (measure/v14_landmarks.json) moved by the transform that placed its feature (eye: iris and sclera moved 3 px inward inside the opening, then rotated +4.99 deg and placed; L eye = mirror about x 800; brows: R brow rotated +3 deg and placed, L = mirror; nose +10,-1 px; mouth rotated +6.7 deg and centred). Face outline = the new fitted outline (target half-widths). The L eye inner corner is under the hair lock (it is the mirror of the visible R inner corner). Checked on the straight.py overlay.",
+  "axis_x": 800.0,
+  "occluded": [
+   "eye_L.in (under the hair lock; mirror of eye_R.in)",
+   "face_L rows ~350-366 (under the lock)"
+  ]
+ },
+ "landmark_source": {
+  "iris_L": "json",
+  "iris_R": "json",
+  "eye_L": "json",
+  "brow_L": "json",
+  "eye_R": "json",
+  "brow_R": "json",
+  "mouth": "json",
+  "nose": "json",
+  "chin": "json",
+  "face_L": "json",
+  "face_R": "json",
+  "neck_L": "json",
+  "neck_R": "json",
+  "notch": "json",
+  "axis_x": "json"
+ }
+}

@@ -1,0 +1,4713 @@
+{
+ "rules": "voice11 JUDGE: unblind and apply gates 1-7 exactly as written. Writes judge/summary.json (machine) and prints a table.\nGate rules (round 11):\n g1 distinct : ECAPA her < 0.512 AND WavLM her < 0.960 AND her z <= 3 (strangers only), on 3 seeds; same bounds for every\n               partner blended into the variant (p345, p301).\n g2 adult    : youth meter on the full montage AND on each half (the exact judge clips): no possible-minor flag and model\n               age >= 20; builders' own meter runs on the same samples are also checked (any flag fails); in EACH half\n               fewer than 2 of 3 calls are a \"minor call\" (could_be_teen_or_minor yes, child_read boy/girl, or age < 18);\n               median heard age over the 6 calls >= 22.\n g3 natural  : in EACH half fewer than 2 of 3 say robotic, processed/pitch-shifted, old/elderly, or heavy distracting rasp.\n g4 ambiguous: over the 6 calls the forced bets are no more lopsided than 4-2 (man bets 2, 3 or 4), mean sureness <= 6.5,\n               and in EACH half fewer than 2 of 3 say boy, fewer than 2 say girl, fewer than 2 say could-be-teen.\n g5 low      : median F0 (median of the 10 line medians) 120-165 Hz = hard. Judges' low/deep mean >= 5 and gruff/husky mean\n               >= 3.5 = target (reported, used for ranking, not a fail).\n g6 accent   : Southern 0-10 and real vs put-on, compared with her anchor (reported, ranking only).\n g7 words    : Whisper large-v3 WER <= 0.15 on every line.\nRank: ambiguity (|man bets - 3|, then lowest mean sureness), natural (naturalness mean; fewer robotic/processed yes),\nlow+gruff, Southern real (real count, Southern mean), liveliness.",
+ "meter_files": "meter.jsonl + pod_all.jsonl",
+ "meter_sources": {
+  "MX2|h1": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "MX2|full": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "MX3|h2": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC3_q3f97|full": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "MX3|full": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "MX6|h2": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC2_q2f97|h1": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "MX8|h1": [
+   "meter.jsonl"
+  ],
+  "MX8|full": [
+   "meter.jsonl"
+  ],
+  "MX7|full": [
+   "meter.jsonl"
+  ],
+  "MX7|h2": [
+   "meter.jsonl"
+  ],
+  "lhC2_q3f97|full": [
+   "meter.jsonl"
+  ],
+  "lhC3_q3f97|h1": [
+   "meter.jsonl"
+  ],
+  "MX6|h1": [
+   "meter.jsonl"
+  ],
+  "MX6|full": [
+   "meter.jsonl"
+  ],
+  "lhC4_q3f97|full": [
+   "meter.jsonl"
+  ],
+  "r10_C|h1": [
+   "meter.jsonl"
+  ],
+  "r10_C|h2": [
+   "meter.jsonl"
+  ],
+  "lhC4_q3f97|h2": [
+   "meter.jsonl"
+  ],
+  "lhC_q2f94|h1": [
+   "meter.jsonl"
+  ],
+  "r10_C|full": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "r10_A|h2": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC2_q2f97|h2": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "anchor_her|full": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC2_q3f97|h2": [
+   "meter.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC_q2f94|h2": [
+   "pod_all.jsonl"
+  ],
+  "lhC2_q3f97|h1": [
+   "pod_all.jsonl"
+  ],
+  "r10_A|h1": [
+   "pod_all.jsonl"
+  ],
+  "MX7|h1": [
+   "pod_all.jsonl"
+  ],
+  "MX2|h2": [
+   "pod_all.jsonl"
+  ],
+  "lhC_q3f94|h2": [
+   "pod_all.jsonl",
+   "pod_all.jsonl"
+  ],
+  "lhC_q2f94|full": [
+   "pod_all.jsonl"
+  ],
+  "lhC2_q2f97|full": [
+   "pod_all.jsonl"
+  ],
+  "lhC_q3f94|full": [
+   "pod_all.jsonl"
+  ],
+  "lhC4_q3f97|h1": [
+   "pod_all.jsonl"
+  ],
+  "lhC3_q3f97|h2": [
+   "pod_all.jsonl"
+  ],
+  "r10_A|full": [
+   "pod_all.jsonl"
+  ],
+  "MX3|h1": [
+   "pod_all.jsonl"
+  ],
+  "MX8|h2": [
+   "pod_all.jsonl"
+  ],
+  "lhC_q3f94|h1": [
+   "pod_all.jsonl"
+  ]
+ },
+ "meter_disagreements_between_runs": [],
+ "voices": {
+  "r10_A": {
+   "origin": "round 10 A (baseline): her performance re-voiced, identity half her / half p345, formants +5%",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2719,
+      0.2695,
+      0.2716
+     ],
+     "ecapa_her_z_3seeds": [
+      2.2,
+      2.16,
+      2.19
+     ],
+     "wavlm_her_3seeds": [
+      0.7138,
+      0.713,
+      0.7124
+     ],
+     "wavlm_her_z_3seeds": [
+      -0.08,
+      -0.09,
+      -0.09
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_006427",
+      0.399,
+      3.71
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_006427",
+      "male",
+      0.399,
+      3.71
+     ],
+     "partners_blended": [
+      "p345"
+     ],
+     "p345": {
+      "ecapa": [
+       0.3068,
+       0.3053,
+       0.308
+      ],
+      "ecapa_z": [
+       2.61,
+       2.59,
+       2.63
+      ],
+      "wavlm": [
+       0.7173,
+       0.7144,
+       0.7163
+      ],
+      "wavlm_z": [
+       -0.05,
+       -0.08,
+       -0.06
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       -0.0695,
+       -0.0702,
+       -0.07
+      ],
+      "ecapa_z": [
+       -1.86,
+       -1.87,
+       -1.87
+      ],
+      "wavlm": [
+       0.8263,
+       0.8262,
+       0.8272
+      ],
+      "wavlm_z": [
+       0.89,
+       0.89,
+       0.9
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 3.16,
+      "verdict": "old",
+      "model_age": 33.45,
+      "p_female": 0.0111,
+      "p_child": 0.0046,
+      "p_child_max": 0.0177,
+      "possible_minor_flag": false,
+      "sha256": "7401b2773cbcd75c034e6ed5b89db63228ba3d0d1537bd15c5d43577d217c307"
+     },
+     "meter_h1": {
+      "youth_score": 6.36,
+      "verdict": "borderline",
+      "model_age": 26.95,
+      "p_female": 0.0291,
+      "p_child": 0.0044,
+      "p_child_max": 0.087,
+      "possible_minor_flag": false,
+      "sha256": "9ecf7eaa0579ec51e5772ae73a8694cebf632c3738f0e2a83fd585e13d007ae6"
+     },
+     "meter_h2": {
+      "youth_score": 3.54,
+      "verdict": "old",
+      "model_age": 32.51,
+      "p_female": 0.0079,
+      "p_child": 0.0063,
+      "p_child_max": 0.0306,
+      "possible_minor_flag": false,
+      "sha256": "37a1d45f50e1466331a839fee039199ef486b5d980e933af87f44dba777a8ea4"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "note": "round 10 voice: round 10 judge meter had no flag"
+     },
+     "minor_calls": {
+      "h1": "0 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 0,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       30.0,
+       25.0,
+       25.0
+      ],
+      "h2": [
+       28.0,
+       24.0,
+       22.0
+      ]
+     },
+     "median_heard_age": 25.0
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       1,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 4 - woman 2",
+     "bets_man": 4,
+     "bets_woman": 2,
+     "split_ok": true,
+     "open_answers": {
+      "man": 4,
+      "woman": 2,
+      "can't tell": 0
+     },
+     "sure_mean": 9.17,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       9.0,
+       9.0,
+       10.0
+      ],
+      "h2": [
+       8.0,
+       9.0,
+       10.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "man",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "man",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "man",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "man",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": false,
+     "f0_median_hz": 117.2,
+     "f0_per_line": [
+      106.0,
+      118.5,
+      105.3,
+      116.0,
+      119.1,
+      108.0,
+      94.5,
+      120.2,
+      118.8,
+      136.0
+     ],
+     "lines_outside_120_165": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9
+     ],
+     "low_deep_mean": 3.83,
+     "gruff_mean": 1.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       6.0,
+       4.0,
+       4.0
+      ],
+      "h2": [
+       4.0,
+       3.0,
+       2.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       2.0,
+       1.0,
+       2.0
+      ],
+      "h2": [
+       2.0,
+       1.0,
+       2.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.0,
+     "real": "1 of 6",
+     "real_n": 1,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       0.0,
+       8.0
+      ],
+      "h2": [
+       7.0,
+       0.0,
+       7.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Southern US",
+      "Southern US",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g3_natural",
+    "g4_ambiguous",
+    "g5_low_gruff"
+   ],
+   "naturalness_mean": 5.17,
+   "liveliness_mean": 5.0,
+   "naturalness_all": [
+    7.0,
+    3.0,
+    6.0,
+    8.0,
+    4.0,
+    3.0
+   ],
+   "liveliness_all": [
+    6.0,
+    3.0,
+    7.0,
+    7.0,
+    3.0,
+    4.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young adult male voice with a soft, drawling Southern accent that sounds slightly synthetic and performative.",
+     "judge 2: I hear a synthetic-sounding young adult man in his mid-twenties with a smooth, flat General American voice and stiff, robotic pacing.",
+     "judge 3: I hear a young woman in her twenties with a stereotypical Southern accent that sounds a bit synthetic or performed."
+    ],
+    "h2": [
+     "judge 1: A young man in his late 20s attempting a Southern drawl that feels a bit theatrical and inconsistent across different prompts.",
+     "judge 2: I hear a young adult man in his early-to-mid twenties with a light, smooth General American voice, though the flat prosody, awkward pauses, and stiff interjections make it sound noticeably synthetic.",
+     "judge 3: I hear a young woman in her early twenties with a highly synthetic, put-on Southern accent that lacks natural prosody."
+    ]
+   }
+  },
+  "r10_C": {
+   "origin": "round 10 C (baseline): her voice alone, -7 st, formants -14%",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.3062,
+      0.3055,
+      0.3044
+     ],
+     "ecapa_her_z_3seeds": [
+      2.53,
+      2.51,
+      2.51
+     ],
+     "wavlm_her_3seeds": [
+      0.6179,
+      0.6162,
+      0.6159
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.08,
+      -1.1,
+      -1.1
+     ],
+     "ecapa_nearest_person": [
+      "HER",
+      0.3062,
+      2.53
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_018839",
+      "female",
+      0.3031,
+      2.49
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0706,
+       0.0717,
+       0.0728
+      ],
+      "ecapa_z": [
+       -0.41,
+       -0.4,
+       -0.39
+      ],
+      "wavlm": [
+       0.7486,
+       0.747,
+       0.7472
+      ],
+      "wavlm_z": [
+       0.31,
+       0.29,
+       0.3
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       -0.0001,
+       -0.0013,
+       -0.0017
+      ],
+      "ecapa_z": [
+       -1.3,
+       -1.31,
+       -1.32
+      ],
+      "wavlm": [
+       0.8251,
+       0.8236,
+       0.8241
+      ],
+      "wavlm_z": [
+       1.13,
+       1.11,
+       1.11
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 6.43,
+      "verdict": "borderline",
+      "model_age": 29.52,
+      "p_female": 0.0478,
+      "p_child": 0.0167,
+      "p_child_max": 0.0815,
+      "possible_minor_flag": false,
+      "sha256": "8d7cc412704e6eb3a81c7df868e310929596ef294d60c805c8750d3c6a2df483"
+     },
+     "meter_h1": {
+      "youth_score": 6.41,
+      "verdict": "borderline",
+      "model_age": 29.56,
+      "p_female": 0.045,
+      "p_child": 0.0292,
+      "p_child_max": 0.0572,
+      "possible_minor_flag": false,
+      "sha256": "16bb5e82e1441b183c502bad390cad6fb82faf9b89e5bd92a3f9be520f4754fd"
+     },
+     "meter_h2": {
+      "youth_score": 5.48,
+      "verdict": "borderline",
+      "model_age": 31.53,
+      "p_female": 0.0811,
+      "p_child": 0.0193,
+      "p_child_max": 0.0299,
+      "possible_minor_flag": false,
+      "sha256": "a06de8f82eedd64e919a11e259db6ac541c791776346457c4a3e89aa2f43224e"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "note": "round 10 voice: round 10 judge meter had no flag"
+     },
+     "minor_calls": {
+      "h1": "1 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       32.0,
+       23.0,
+       22.0
+      ],
+      "h2": [
+       42.0,
+       19.0,
+       45.0
+      ]
+     },
+     "median_heard_age": 27.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       1
+      ],
+      "processed": [
+       2,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 2 - woman 4",
+     "bets_man": 2,
+     "bets_woman": 4,
+     "split_ok": true,
+     "open_answers": {
+      "man": 2,
+      "woman": 4,
+      "can't tell": 0
+     },
+     "sure_mean": 9.17,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       8.0,
+       10.0
+      ],
+      "h2": [
+       9.0,
+       8.0,
+       10.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 133.9,
+     "f0_per_line": [
+      145.8,
+      129.8,
+      134.3,
+      135.0,
+      126.4,
+      127.7,
+      131.1,
+      133.6,
+      144.1,
+      139.6
+     ],
+     "lines_outside_120_165": [],
+     "low_deep_mean": 3.67,
+     "gruff_mean": 3.0,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       3.0,
+       3.0
+      ],
+      "h2": [
+       5.0,
+       3.0,
+       4.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       5.0,
+       1.0,
+       4.0
+      ],
+      "h2": [
+       4.0,
+       1.0,
+       3.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "3 of 6",
+     "real_n": 3,
+     "southern_by_half": {
+      "h1": [
+       9.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       8.0,
+       1.0,
+       7.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US",
+      "Southern US",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.037,
+      0.056,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 6.33,
+   "liveliness_mean": 6.17,
+   "naturalness_all": [
+    10.0,
+    5.0,
+    2.0,
+    9.0,
+    6.0,
+    6.0
+   ],
+   "liveliness_all": [
+    8.0,
+    6.0,
+    6.0,
+    7.0,
+    3.0,
+    7.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A woman in her early 30s with a warm, husky Southern US drawl, delivering lines with a playful, theatrical flair.",
+     "judge 2: I hear a young man in his early twenties with a light, smooth General American voice that has a slightly synthetic, processed quality.",
+     "judge 3: I hear a young woman in her early twenties with a highly synthetic, put-on Southern accent that sounds like a poorly generated AI voice."
+    ],
+    "h2": [
+     "judge 1: A mature woman in her early 40s with a warm, slightly husky Southern drawl that feels authentic and grounded.",
+     "judge 2: I hear a young man around nineteen with a light, smooth, somewhat flat General American voice that could easily pass for an older teenager.",
+     "judge 3: I hear a middle-aged woman with a put-on Southern accent that sounds synthetically generated due to unnatural pacing and digital artifacts."
+    ]
+   }
+  },
+  "lhC2_q3f97": {
+   "origin": "round 11 lowher (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2182,
+      0.2177,
+      0.217
+     ],
+     "ecapa_her_z_3seeds": [
+      1.4,
+      1.39,
+      1.39
+     ],
+     "wavlm_her_3seeds": [
+      0.5646,
+      0.5629,
+      0.5623
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.47,
+      -1.48,
+      -1.49
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_004576",
+      0.2631,
+      1.95
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_004576",
+      "female",
+      0.2631,
+      1.95
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0745,
+       0.0755,
+       0.0764
+      ],
+      "ecapa_z": [
+       -0.36,
+       -0.35,
+       -0.34
+      ],
+      "wavlm": [
+       0.8198,
+       0.82,
+       0.8187
+      ],
+      "wavlm_z": [
+       1.2,
+       1.19,
+       1.18
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       -0.0046,
+       -0.0064,
+       -0.007
+      ],
+      "ecapa_z": [
+       -1.33,
+       -1.35,
+       -1.36
+      ],
+      "wavlm": [
+       0.7552,
+       0.7537,
+       0.7544
+      ],
+      "wavlm_z": [
+       0.52,
+       0.51,
+       0.51
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 2.74,
+      "verdict": "old",
+      "model_age": 37.33,
+      "p_female": 0.3145,
+      "p_child": 0.0071,
+      "p_child_max": 0.0251,
+      "possible_minor_flag": false,
+      "sha256": "4b74c3ea046fdf31be192154f340cf8a773c8d2dcf655df2a2b8ecab48475e68"
+     },
+     "meter_h1": {
+      "youth_score": 3.78,
+      "verdict": "old",
+      "model_age": 35.13,
+      "p_female": 0.2305,
+      "p_child": 0.0116,
+      "p_child_max": 0.025,
+      "possible_minor_flag": false,
+      "sha256": "d42a6801f9a9cb47e6c6ee5296d62d44bb66be5c55e72594ad6bd575d92e5d50"
+     },
+     "meter_h2": {
+      "youth_score": 1.48,
+      "verdict": "old",
+      "model_age": 41.63,
+      "p_female": 0.475,
+      "p_child": 0.0054,
+      "p_child_max": 0.1164,
+      "possible_minor_flag": false,
+      "sha256": "17c77b98fe808a34addb83322ba3450ea683e2f345ba30b68628dd1da5d79d94"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 37.27,
+       "child_prob_max": 0.027,
+       "minor_flag": false
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "1 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       32.0,
+       28.0,
+       25.0
+      ],
+      "h2": [
+       52.0,
+       22.0,
+       65.0
+      ]
+     },
+     "median_heard_age": 30.0
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       0,
+       2
+      ],
+      "old": [
+       0,
+       1
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 2 - woman 4",
+     "bets_man": 2,
+     "bets_woman": 4,
+     "split_ok": true,
+     "open_answers": {
+      "man": 2,
+      "woman": 4,
+      "can't tell": 0
+     },
+     "sure_mean": 9.33,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       9.0,
+       10.0
+      ],
+      "h2": [
+       10.0,
+       7.0,
+       10.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 147.2,
+     "f0_per_line": [
+      148.9,
+      145.6,
+      134.6,
+      157.0,
+      180.3,
+      134.9,
+      130.9,
+      128.1,
+      154.6,
+      149.5
+     ],
+     "lines_outside_120_165": [
+      5
+     ],
+     "low_deep_mean": 4.33,
+     "gruff_mean": 3.5,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       4.0,
+       3.0
+      ],
+      "h2": [
+       6.0,
+       3.0,
+       6.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       2.0,
+       1.0,
+       2.0
+      ],
+      "h2": [
+       7.0,
+       2.0,
+       7.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.83,
+     "real": "2 of 6",
+     "real_n": 2,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       9.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "General Southern US",
+      "Deep South",
+      "General American",
+      "Deep South"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.04,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.83,
+   "liveliness_mean": 6.5,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    4.0,
+    10.0,
+    4.0,
+    4.0
+   ],
+   "liveliness_all": [
+    8.0,
+    5.0,
+    8.0,
+    7.0,
+    5.0,
+    6.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A warm, expressive female voice in her early 30s with a highly natural, charming Southern drawl that shows great commercial and theatrical potential.",
+     "judge 2: I hear a young adult man in his late twenties with a smooth, mid-range General American voice that sounds noticeably synthetic and lacks any genuine Southern accent.",
+     "judge 3: I hear a young adult woman in her twenties putting on an exaggerated, theatrical Southern accent that sounds distinctly synthetic and machine-generated."
+    ],
+    "h2": [
+     "judge 1: A mature woman in her early 50s with a warm, smoky Southern drawl that sounds completely natural and seasoned.",
+     "judge 2: I hear a light-voiced young man in his early twenties, or possibly an older teen boy, with a General American accent and noticeable synthetic, processed vocal artifacts.",
+     "judge 3: I hear an older woman with a husky, mature voice and a Southern accent that sounds synthetically generated due to noticeable audio artifacts."
+    ]
+   }
+  },
+  "lhC3_q3f97": {
+   "origin": "round 11 lowher (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2169,
+      0.2153,
+      0.2153
+     ],
+     "ecapa_her_z_3seeds": [
+      1.61,
+      1.59,
+      1.6
+     ],
+     "wavlm_her_3seeds": [
+      0.6207,
+      0.619,
+      0.6186
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.11,
+      -1.12,
+      -1.13
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_018839",
+      0.2935,
+      2.53
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_018839",
+      "female",
+      0.2935,
+      2.53
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0516,
+       0.0527,
+       0.0545
+      ],
+      "ecapa_z": [
+       -0.36,
+       -0.34,
+       -0.32
+      ],
+      "wavlm": [
+       0.7641,
+       0.7629,
+       0.7628
+      ],
+      "wavlm_z": [
+       0.44,
+       0.43,
+       0.43
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       -0.04,
+       -0.0419,
+       -0.0422
+      ],
+      "ecapa_z": [
+       -1.45,
+       -1.47,
+       -1.48
+      ],
+      "wavlm": [
+       0.8199,
+       0.8182,
+       0.8188
+      ],
+      "wavlm_z": [
+       1.04,
+       1.03,
+       1.03
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 3.58,
+      "verdict": "old",
+      "model_age": 35.55,
+      "p_female": 0.2576,
+      "p_child": 0.014,
+      "p_child_max": 0.2861,
+      "possible_minor_flag": false,
+      "sha256": "c770b314f5886b1c7b9952d47c7a0878264153ae1c35a07c0a1283ac03fb7396"
+     },
+     "meter_h1": {
+      "youth_score": 2.43,
+      "verdict": "old",
+      "model_age": 37.99,
+      "p_female": 0.4255,
+      "p_child": 0.0137,
+      "p_child_max": 0.0476,
+      "possible_minor_flag": false,
+      "sha256": "9981e91ea1cd6031c7aadd4757caa6f42605b5f44e13e888bdb68c7a96118b7e"
+     },
+     "meter_h2": {
+      "youth_score": 3.11,
+      "verdict": "old",
+      "model_age": 36.55,
+      "p_female": 0.1507,
+      "p_child": 0.0113,
+      "p_child_max": 0.0838,
+      "possible_minor_flag": false,
+      "sha256": "ac6d70571637a35286b9288f7cdcef3d5331e996eda60d10cef38dc8a03560ea"
+     },
+     "builder_meter_flag": true,
+     "builder_meter": {
+      "montage": {
+       "model_age": 35.62,
+       "child_prob_max": 0.3002,
+       "minor_flag": true
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "0 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 0,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       32.0,
+       28.0,
+       30.0
+      ],
+      "h2": [
+       45.0,
+       22.0,
+       50.0
+      ]
+     },
+     "median_heard_age": 31.0
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       1
+      ],
+      "processed": [
+       2,
+       0
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 2 - woman 4",
+     "bets_man": 2,
+     "bets_woman": 4,
+     "split_ok": true,
+     "open_answers": {
+      "man": 1,
+      "woman": 4,
+      "can't tell": 1
+     },
+     "sure_mean": 8.5,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       4.0,
+       10.0
+      ],
+      "h2": [
+       9.0,
+       8.0,
+       10.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "can't tell",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 141.6,
+     "f0_per_line": [
+      147.5,
+      147.7,
+      142.5,
+      141.1,
+      154.8,
+      123.1,
+      118.2,
+      128.2,
+      142.0,
+      138.9
+     ],
+     "lines_outside_120_165": [
+      7
+     ],
+     "low_deep_mean": 4.5,
+     "gruff_mean": 3.0,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       4.0,
+       4.0
+      ],
+      "h2": [
+       5.0,
+       4.0,
+       6.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       3.0,
+       3.0,
+       2.0
+      ],
+      "h2": [
+       4.0,
+       2.0,
+       4.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "1 of 6",
+     "real_n": 1,
+     "southern_by_half": {
+      "h1": [
+       9.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       7.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Southern US",
+      "Southern US",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.036,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 6.17,
+   "liveliness_mean": 6.33,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    3.0,
+    9.0,
+    4.0,
+    8.0
+   ],
+   "liveliness_all": [
+    8.0,
+    4.0,
+    6.0,
+    8.0,
+    4.0,
+    8.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: An expressive, warm, and slightly husky voice of a woman in her early 30s with a highly natural and charming Southern drawl.",
+     "judge 2: An androgynous, slightly synthetic-sounding adult around 28 whose mid-range pitch and subtle chest resonance lean slightly male, though the processed timbre makes gender hard to call.",
+     "judge 3: I hear an adult woman in her thirties attempting a Southern accent, but the heavy synthetic artifacts and unnatural cadence make it sound like a poorly generated AI voice."
+    ],
+    "h2": [
+     "judge 1: A mature woman in her mid-40s with a warm, slightly husky voice delivering a stylized and performed Southern accent.",
+     "judge 2: I hear a young man in his early twenties\u2014youthful enough to pass for a late teen\u2014with a smooth, mid-range General American voice that shows synthetic cadence artifacts and lacks genuine Southern vowel coloration.",
+     "judge 3: I hear a middle-aged woman delivering a somewhat exaggerated, performed Southern accent with a husky, authoritative tone."
+    ]
+   }
+  },
+  "lhC_q3f94": {
+   "origin": "round 11 lowher (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2011,
+      0.2005,
+      0.1995
+     ],
+     "ecapa_her_z_3seeds": [
+      1.22,
+      1.21,
+      1.2
+     ],
+     "wavlm_her_3seeds": [
+      0.5969,
+      0.5951,
+      0.5948
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.32,
+      -1.33,
+      -1.34
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_004475",
+      0.2729,
+      2.09
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_004475",
+      "male",
+      0.2729,
+      2.09
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0772,
+       0.0781,
+       0.0794
+      ],
+      "ecapa_z": [
+       -0.29,
+       -0.27,
+       -0.26
+      ],
+      "wavlm": [
+       0.7897,
+       0.7893,
+       0.7886
+      ],
+      "wavlm_z": [
+       0.81,
+       0.8,
+       0.8
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0376,
+       0.0356,
+       0.0348
+      ],
+      "ecapa_z": [
+       -0.77,
+       -0.79,
+       -0.8
+      ],
+      "wavlm": [
+       0.7978,
+       0.7962,
+       0.7966
+      ],
+      "wavlm_z": [
+       0.9,
+       0.88,
+       0.88
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 3.21,
+      "verdict": "old",
+      "model_age": 36.32,
+      "p_female": 0.221,
+      "p_child": 0.0144,
+      "p_child_max": 0.0885,
+      "possible_minor_flag": false,
+      "sha256": "eaad50ae858b0c32aa6126658eb1bac8e18fa4798c7f6313f543429e4156fedc"
+     },
+     "meter_h1": {
+      "youth_score": 3.7,
+      "verdict": "old",
+      "model_age": 35.29,
+      "p_female": 0.2711,
+      "p_child": 0.0118,
+      "p_child_max": 0.0888,
+      "possible_minor_flag": false,
+      "sha256": "de0cc4bb93df0420e68aec5d80efc8aa74c49b1a6272c9c88a7111ae1518398e"
+     },
+     "meter_h2": {
+      "youth_score": 2.02,
+      "verdict": "old",
+      "model_age": 38.86,
+      "p_female": 0.1459,
+      "p_child": 0.0076,
+      "p_child_max": 0.0563,
+      "possible_minor_flag": false,
+      "sha256": "b3713184a33090b5436a6e3e54c59532943a1b93b98ff77acf5ec10441579ae8"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 36.38,
+       "child_prob_max": 0.0925,
+       "minor_flag": false
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "1 of 3",
+      "h2": "0 of 3"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [
+       28.0,
+       25.0,
+       22.0
+      ],
+      "h2": [
+       40.0,
+       25.0,
+       55.0
+      ]
+     },
+     "median_heard_age": 26.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       1,
+       1
+      ],
+      "old": [
+       0,
+       1
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 2 - woman 4",
+     "bets_man": 2,
+     "bets_woman": 4,
+     "split_ok": true,
+     "open_answers": {
+      "man": 2,
+      "woman": 4,
+      "can't tell": 0
+     },
+     "sure_mean": 9.33,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       9.0,
+       9.0
+      ],
+      "h2": [
+       10.0,
+       9.0,
+       9.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 142.2,
+     "f0_per_line": [
+      144.9,
+      143.6,
+      129.8,
+      153.0,
+      163.0,
+      117.7,
+      135.1,
+      139.3,
+      146.4,
+      140.8
+     ],
+     "lines_outside_120_165": [
+      6
+     ],
+     "low_deep_mean": 3.5,
+     "gruff_mean": 2.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       3.0,
+       3.0
+      ],
+      "h2": [
+       4.0,
+       4.0,
+       3.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       3.0,
+       1.0,
+       1.0
+      ],
+      "h2": [
+       3.0,
+       2.0,
+       6.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.5,
+     "real": "2 of 6",
+     "real_n": 2,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       7.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US",
+      "Southern US",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.17,
+   "liveliness_mean": 6.0,
+   "naturalness_all": [
+    9.0,
+    3.0,
+    2.0,
+    9.0,
+    4.0,
+    4.0
+   ],
+   "liveliness_all": [
+    8.0,
+    4.0,
+    5.0,
+    6.0,
+    5.0,
+    8.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young adult woman in her late 20s with a warm, expressive Southern US accent that sounds natural and engaging.",
+     "judge 2: This sounds like a synthetic young adult male voice in his mid-20s with a clean, medium-light General American delivery and stiff, unnatural prosody.",
+     "judge 3: I hear a young woman in her early twenties with a highly synthetic, put-on Southern accent that suffers from obvious robotic artifacts."
+    ],
+    "h2": [
+     "judge 1: A mature woman around 40 years old with a warm, relaxed Southern drawl that sounds completely natural and unforced.",
+     "judge 2: A young adult man in his mid-twenties with a smooth, light baritone General American voice that has synthetic timing, unnatural laughter, and no genuine Southern vowels.",
+     "judge 3: I hear a middle-aged to older woman with a somewhat exaggerated Southern accent that sounds distinctly synthetic or processed."
+    ]
+   }
+  },
+  "lhC_q2f94": {
+   "origin": "round 11 lowher (measured-pass, dropped by builder screen)",
+   "judged_calls": 2,
+   "complete": false,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2037,
+      0.2031,
+      0.2019
+     ],
+     "ecapa_her_z_3seeds": [
+      1.19,
+      1.18,
+      1.17
+     ],
+     "wavlm_her_3seeds": [
+      0.5853,
+      0.5834,
+      0.5831
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.47,
+      -1.48,
+      -1.49
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_004475",
+      0.2939,
+      2.29
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_004475",
+      "male",
+      0.2939,
+      2.29
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0817,
+       0.083,
+       0.0842
+      ],
+      "ecapa_z": [
+       -0.3,
+       -0.29,
+       -0.27
+      ],
+      "wavlm": [
+       0.7907,
+       0.7902,
+       0.7896
+      ],
+      "wavlm_z": [
+       0.75,
+       0.75,
+       0.74
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0418,
+       0.0401,
+       0.0392
+      ],
+      "ecapa_z": [
+       -0.79,
+       -0.81,
+       -0.82
+      ],
+      "wavlm": [
+       0.8002,
+       0.7987,
+       0.7991
+      ],
+      "wavlm_z": [
+       0.86,
+       0.84,
+       0.84
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 4.18,
+      "verdict": "old",
+      "model_age": 34.28,
+      "p_female": 0.2632,
+      "p_child": 0.019,
+      "p_child_max": 0.0731,
+      "possible_minor_flag": false,
+      "sha256": "88aa18c9518adcddd9e4b4514d20a11074644ff90dd9be3d0f33d1745fb52beb"
+     },
+     "meter_h1": {
+      "youth_score": 5.62,
+      "verdict": "borderline",
+      "model_age": 31.23,
+      "p_female": 0.3745,
+      "p_child": 0.0202,
+      "p_child_max": 0.2579,
+      "possible_minor_flag": false,
+      "sha256": "ed47f1c26cc24f39873cfb61d9c3cc73ddfb3bbd0b149599ef440a35df1c354b"
+     },
+     "meter_h2": {
+      "youth_score": 1.82,
+      "verdict": "old",
+      "model_age": 39.28,
+      "p_female": 0.1759,
+      "p_child": 0.0165,
+      "p_child_max": 0.0747,
+      "possible_minor_flag": false,
+      "sha256": "4286afe7aac3bf5d9b4f58b2d671aabd79941116f79bc174a208e232d0ce477b"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 34.33,
+       "child_prob_max": 0.0771,
+       "minor_flag": false
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "1 of 1",
+      "h2": "0 of 1"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [
+       28.0
+      ],
+      "h2": [
+       45.0
+      ]
+     },
+     "median_heard_age": 36.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       1,
+       1
+      ],
+      "processed": [
+       1,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 0 - woman 2",
+     "bets_man": 0,
+     "bets_woman": 2,
+     "split_ok": false,
+     "open_answers": {
+      "man": 0,
+      "woman": 2,
+      "can't tell": 0
+     },
+     "sure_mean": 9.5,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0
+      ],
+      "h2": [
+       9.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman"
+      ],
+      "h2": [
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman"
+      ],
+      "h2": [
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 147.1,
+     "f0_per_line": [
+      152.9,
+      139.7,
+      137.8,
+      146.2,
+      172.7,
+      124.6,
+      143.1,
+      148.1,
+      149.5,
+      150.4
+     ],
+     "lines_outside_120_165": [
+      5
+     ],
+     "low_deep_mean": 3.0,
+     "gruff_mean": 4.0,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       3.0
+      ],
+      "h2": [
+       3.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       2.0
+      ],
+      "h2": [
+       6.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 8.0,
+     "real": "0 of 2",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       8.0
+      ],
+      "h2": [
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Generic Southern US",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.04,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 4.0,
+   "liveliness_mean": 7.0,
+   "naturalness_all": [
+    4.0,
+    4.0
+   ],
+   "liveliness_all": [
+    7.0,
+    7.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 3: A young woman in her twenties with a somewhat exaggerated, synthetic-sounding Southern accent."
+    ],
+    "h2": [
+     "judge 3: I hear a middle-aged woman with an exaggerated Southern accent that sounds distinctly synthetic or heavily processed."
+    ]
+   }
+  },
+  "lhC4_q3f97": {
+   "origin": "round 11 lowher (measured-pass, dropped by builder screen)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2486,
+      0.2467,
+      0.2467
+     ],
+     "ecapa_her_z_3seeds": [
+      2.04,
+      2.01,
+      2.02
+     ],
+     "wavlm_her_3seeds": [
+      0.6212,
+      0.6195,
+      0.6193
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.03,
+      -1.04,
+      -1.05
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_018839",
+      0.2766,
+      2.38
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_018839",
+      "female",
+      0.2766,
+      2.38
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0441,
+       0.0454,
+       0.0472
+      ],
+      "ecapa_z": [
+       -0.43,
+       -0.41,
+       -0.39
+      ],
+      "wavlm": [
+       0.7469,
+       0.7457,
+       0.7455
+      ],
+      "wavlm_z": [
+       0.33,
+       0.32,
+       0.32
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       -0.0144,
+       -0.0165,
+       -0.0169
+      ],
+      "ecapa_z": [
+       -1.14,
+       -1.16,
+       -1.17
+      ],
+      "wavlm": [
+       0.8315,
+       0.8299,
+       0.83
+      ],
+      "wavlm_z": [
+       1.25,
+       1.23,
+       1.23
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 5.7,
+      "verdict": "borderline",
+      "model_age": 31.06,
+      "p_female": 0.2468,
+      "p_child": 0.0207,
+      "p_child_max": 0.1831,
+      "possible_minor_flag": false,
+      "sha256": "a400a1ecbc9c5172321beeac49279d4ab98066ff5b7740265255c2dc35b86cfc"
+     },
+     "meter_h1": {
+      "youth_score": 4.88,
+      "verdict": "old",
+      "model_age": 32.79,
+      "p_female": 0.466,
+      "p_child": 0.0192,
+      "p_child_max": 0.1521,
+      "possible_minor_flag": false,
+      "sha256": "8f72519dac6230637a101ea3fa47e9b8b9739dd63a29f596e3a490130f25494c"
+     },
+     "meter_h2": {
+      "youth_score": 3.45,
+      "verdict": "old",
+      "model_age": 35.51,
+      "p_female": 0.1909,
+      "p_child": 0.0128,
+      "p_child_max": 0.09,
+      "possible_minor_flag": false,
+      "sha256": "7252b900426aa082e25483eed4c1d6e45742c9dc69f7da0d1f9fe3e172501b77"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 31.07,
+       "child_prob_max": 0.194,
+       "minor_flag": false
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "1 of 3",
+      "h2": "2 of 3"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 2
+     },
+     "heard_ages": {
+      "h1": [
+       28.0,
+       26.0,
+       22.0
+      ],
+      "h2": [
+       32.0,
+       23.0,
+       17.0
+      ]
+     },
+     "median_heard_age": 24.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       2,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 3 - woman 3",
+     "bets_man": 3,
+     "bets_woman": 3,
+     "split_ok": true,
+     "open_answers": {
+      "man": 2,
+      "woman": 3,
+      "can't tell": 1
+     },
+     "sure_mean": 8.5,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       8.0,
+       10.0
+      ],
+      "h2": [
+       10.0,
+       9.0,
+       4.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "man"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "can't tell"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       1,
+       0,
+       2
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 152.1,
+     "f0_per_line": [
+      146.3,
+      154.8,
+      149.5,
+      154.7,
+      162.2,
+      126.7,
+      138.3,
+      130.6,
+      157.6,
+      156.0
+     ],
+     "lines_outside_120_165": [],
+     "low_deep_mean": 2.83,
+     "gruff_mean": 1.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       3.0,
+       3.0,
+       2.0
+      ],
+      "h2": [
+       4.0,
+       3.0,
+       2.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       2.0,
+       1.0,
+       2.0
+      ],
+      "h2": [
+       3.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "0 of 6",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       7.0,
+       1.0,
+       9.0
+      ],
+      "h2": [
+       8.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US",
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.5,
+   "liveliness_mean": 7.17,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    3.0,
+    9.0,
+    4.0,
+    4.0
+   ],
+   "liveliness_all": [
+    8.0,
+    7.0,
+    7.0,
+    8.0,
+    6.0,
+    7.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young woman in her late 20s with a lively, slightly exaggerated Southern accent that sounds more like a theatrical character performance than a natural regional dialect.",
+     "judge 2: I hear a light-voiced, animated young adult man in his mid-20s with a smooth General American delivery and noticeable synthetic artifacts.",
+     "judge 3: I hear a young woman in her early twenties with a highly exaggerated, synthetic-sounding Southern accent that lacks genuine regional authenticity."
+    ],
+    "h2": [
+     "judge 1: An adult woman in her early 30s performing various character reads with a theatrical, somewhat put-on Southern accent.",
+     "judge 2: I hear a young man in his early twenties with a light, smooth, slightly synthetic-sounding General American voice that lacks adult vocal weight and genuine Southern phonology.",
+     "judge 3: A high-pitched, youthful voice that reads like a teenage boy putting on a stereotypical, sassy Southern accent, marred by noticeable synthetic artifacts."
+    ]
+   }
+  },
+  "lhC2_q2f97": {
+   "origin": "round 11 lowher (measured-pass, dropped: two lines above 165 Hz; pod only, downloaded)",
+   "judged_calls": 3,
+   "complete": false,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2114,
+      0.2108,
+      0.2099
+     ],
+     "ecapa_her_z_3seeds": [
+      1.3,
+      1.29,
+      1.28
+     ],
+     "wavlm_her_3seeds": [
+      0.5593,
+      0.5573,
+      0.5569
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.54,
+      -1.55,
+      -1.56
+     ],
+     "ecapa_nearest_person": [
+      "globe:S_004475",
+      0.27,
+      2.01
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_004475",
+      "male",
+      0.27,
+      2.01
+     ],
+     "partners_blended": [],
+     "p345": {
+      "ecapa": [
+       0.0856,
+       0.0869,
+       0.0881
+      ],
+      "ecapa_z": [
+       -0.23,
+       -0.22,
+       -0.2
+      ],
+      "wavlm": [
+       0.8008,
+       0.8007,
+       0.7997
+      ],
+      "wavlm_z": [
+       0.97,
+       0.97,
+       0.96
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0161,
+       0.0144,
+       0.0135
+      ],
+      "ecapa_z": [
+       -1.08,
+       -1.1,
+       -1.11
+      ],
+      "wavlm": [
+       0.7668,
+       0.7651,
+       0.766
+      ],
+      "wavlm_z": [
+       0.62,
+       0.6,
+       0.61
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 4.25,
+      "verdict": "old",
+      "model_age": 34.13,
+      "p_female": 0.4136,
+      "p_child": 0.0254,
+      "p_child_max": 0.0379,
+      "possible_minor_flag": false,
+      "sha256": "e1f5ab139a98a9614fe54c1175ecd69d9131e6c662c791eeeb439806cd4be925"
+     },
+     "meter_h1": {
+      "youth_score": 5.37,
+      "verdict": "borderline",
+      "model_age": 31.76,
+      "p_female": 0.2201,
+      "p_child": 0.0217,
+      "p_child_max": 0.0381,
+      "possible_minor_flag": false,
+      "sha256": "89e7f92a2f6e600e1616cc84bcdffd86203c5ceae83bd4d2859653bfa726622c"
+     },
+     "meter_h2": {
+      "youth_score": 1.99,
+      "verdict": "old",
+      "model_age": 38.91,
+      "p_female": 0.6311,
+      "p_child": 0.0081,
+      "p_child_max": 0.0681,
+      "possible_minor_flag": false,
+      "sha256": "2aff6658a8dccd0ba1891caf9edddd606a7f619d18da7c11beef2d2a88a65c95"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 34.18,
+       "child_prob_max": 0.0378,
+       "minor_flag": false
+      },
+      "note": "see builder RESULTS gate2_meter"
+     },
+     "minor_calls": {
+      "h1": "1 of 2",
+      "h2": "0 of 1"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [
+       27.0,
+       25.0
+      ],
+      "h2": [
+       45.0
+      ]
+     },
+     "median_heard_age": 27.0
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       1
+      ],
+      "processed": [
+       2,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 1 - woman 2",
+     "bets_man": 1,
+     "bets_woman": 2,
+     "split_ok": false,
+     "open_answers": {
+      "man": 0,
+      "woman": 2,
+      "can't tell": 1
+     },
+     "sure_mean": 8.67,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       6.0,
+       10.0
+      ],
+      "h2": [
+       10.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "can't tell",
+       "woman"
+      ],
+      "h2": [
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 144.3,
+     "f0_per_line": [
+      157.3,
+      146.0,
+      142.6,
+      166.3,
+      190.5,
+      142.7,
+      138.5,
+      136.6,
+      136.8,
+      158.6
+     ],
+     "lines_outside_120_165": [
+      4,
+      5
+     ],
+     "low_deep_mean": 3.67,
+     "gruff_mean": 2.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       3.0
+      ],
+      "h2": [
+       4.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       3.0,
+       2.0
+      ],
+      "h2": [
+       3.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "0 of 3",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       1.0,
+       8.0
+      ],
+      "h2": [
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "General American",
+      "Southern US",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 3.0,
+   "liveliness_mean": 6.0,
+   "naturalness_all": [
+    2.0,
+    4.0,
+    3.0
+   ],
+   "liveliness_all": [
+    6.0,
+    7.0,
+    5.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 2: I hear a synthetic, gender-ambiguous young adult in their late 20s\u2014leaning slightly male in vocal tract resonance\u2014whose unnatural timbre shifts between lines with a flat General American delivery.",
+     "judge 3: I hear a young woman in her twenties with a put-on Southern accent that sounds distinctly synthetic and exaggerated."
+    ],
+    "h2": [
+     "judge 3: I hear a middle-aged woman attempting a Southern accent, but the delivery is stiff and clearly synthetic."
+    ]
+   }
+  },
+  "MX6": {
+   "origin": "round 11 mix (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2877,
+      0.2841,
+      0.2863
+     ],
+     "ecapa_her_z_3seeds": [
+      2.67,
+      2.61,
+      2.64
+     ],
+     "wavlm_her_3seeds": [
+      0.6946,
+      0.6933,
+      0.6931
+     ],
+     "wavlm_her_z_3seeds": [
+      -0.47,
+      -0.48,
+      -0.48
+     ],
+     "ecapa_nearest_person": [
+      "HER",
+      0.2877,
+      2.67
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_017692",
+      "female",
+      0.2292,
+      1.87
+     ],
+     "partners_blended": [
+      "p345",
+      "p301"
+     ],
+     "p345": {
+      "ecapa": [
+       0.2453,
+       0.2452,
+       0.2478
+      ],
+      "ecapa_z": [
+       2.09,
+       2.08,
+       2.12
+      ],
+      "wavlm": [
+       0.7043,
+       0.7012,
+       0.7032
+      ],
+      "wavlm_z": [
+       -0.38,
+       -0.41,
+       -0.38
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0699,
+       0.0679,
+       0.069
+      ],
+      "ecapa_z": [
+       -0.31,
+       -0.34,
+       -0.32
+      ],
+      "wavlm": [
+       0.8962,
+       0.8956,
+       0.896
+      ],
+      "wavlm_z": [
+       1.42,
+       1.42,
+       1.42
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 5.92,
+      "verdict": "borderline",
+      "model_age": 30.59,
+      "p_female": 0.0254,
+      "p_child": 0.0322,
+      "p_child_max": 0.0993,
+      "possible_minor_flag": false,
+      "sha256": "f65da37a7c2b59901e27abb1d717f2fd928522c780487d5c0cf95d0907687f5c"
+     },
+     "meter_h1": {
+      "youth_score": 6.35,
+      "verdict": "borderline",
+      "model_age": 29.68,
+      "p_female": 0.039,
+      "p_child": 0.0499,
+      "p_child_max": 0.0984,
+      "possible_minor_flag": false,
+      "sha256": "c04a9f3a7b8b5eab706cceb7e2e9a729ad2f21c8c97b21c4f61391dd9f15b8ce"
+     },
+     "meter_h2": {
+      "youth_score": 7.68,
+      "verdict": "young",
+      "model_age": 26.87,
+      "p_female": 0.0182,
+      "p_child": 0.0175,
+      "p_child_max": 0.0413,
+      "possible_minor_flag": false,
+      "sha256": "5086c786371896d0f92a8bc5f436bc3ab4fde31c294341ec6c01735f14a2db13"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 30.6,
+       "p_child_max": 0.1019,
+       "possible_minor_flag": false
+      }
+     },
+     "minor_calls": {
+      "h1": "1 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 1,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       29.0,
+       32.0,
+       25.0
+      ],
+      "h2": [
+       45.0,
+       22.0,
+       45.0
+      ]
+     },
+     "median_heard_age": 30.5
+    },
+    "g3_natural": {
+     "pass": true,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       1,
+       1
+      ],
+      "processed": [
+       1,
+       0
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 3 - woman 3",
+     "bets_man": 3,
+     "bets_woman": 3,
+     "split_ok": true,
+     "open_answers": {
+      "man": 3,
+      "woman": 3,
+      "can't tell": 0
+     },
+     "sure_mean": 9.5,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       10.0,
+       10.0
+      ],
+      "h2": [
+       10.0,
+       8.0,
+       9.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "man",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "man",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       1
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 135.9,
+     "f0_per_line": [
+      146.3,
+      140.4,
+      133.6,
+      133.8,
+      137.0,
+      127.0,
+      134.9,
+      158.9,
+      145.1,
+      129.9
+     ],
+     "lines_outside_120_165": [],
+     "low_deep_mean": 4.0,
+     "gruff_mean": 1.83,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       3.0,
+       4.0,
+       2.0
+      ],
+      "h2": [
+       6.0,
+       3.0,
+       6.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "h2": [
+       3.0,
+       1.0,
+       4.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "2 of 6",
+     "real_n": 2,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       8.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Southern US",
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 6.5,
+   "liveliness_mean": 6.33,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    5.0,
+    9.0,
+    4.0,
+    8.0
+   ],
+   "liveliness_all": [
+    8.0,
+    4.0,
+    7.0,
+    7.0,
+    4.0,
+    8.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young woman in her late 20s with a warm, genuine Southern drawl that carries a natural, engaging rhythm.",
+     "judge 2: I hear a synthetic-sounding adult man in his early 30s with a smooth, mid-range General American voice and stiff, unnatural phrasing.",
+     "judge 3: I hear a young woman in her twenties putting on a stereotypical, somewhat synthetic-sounding Southern accent that lacks genuine regional grounding."
+    ],
+    "h2": [
+     "judge 1: A middle-aged man with a warm, authentic Southern drawl, sounding relaxed, conversational, and highly natural.",
+     "judge 2: I hear a young adult man in his early twenties with a light, smooth, slightly synthetic-sounding General American voice that has almost no genuine Southern accent.",
+     "judge 3: I hear a middle-aged woman delivering a somewhat theatrical, put-on Southern accent that feels more like a character performance than a natural regional dialect."
+    ]
+   }
+  },
+  "MX7": {
+   "origin": "round 11 mix (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2691,
+      0.2661,
+      0.2674
+     ],
+     "ecapa_her_z_3seeds": [
+      2.44,
+      2.39,
+      2.41
+     ],
+     "wavlm_her_3seeds": [
+      0.6427,
+      0.6413,
+      0.6411
+     ],
+     "wavlm_her_z_3seeds": [
+      -1.11,
+      -1.12,
+      -1.12
+     ],
+     "ecapa_nearest_person": [
+      "HER",
+      0.2691,
+      2.44
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_017692",
+      "female",
+      0.2334,
+      1.96
+     ],
+     "partners_blended": [
+      "p345",
+      "p301"
+     ],
+     "p345": {
+      "ecapa": [
+       0.244,
+       0.2435,
+       0.2463
+      ],
+      "ecapa_z": [
+       2.1,
+       2.09,
+       2.13
+      ],
+      "wavlm": [
+       0.7473,
+       0.7443,
+       0.7461
+      ],
+      "wavlm_z": [
+       -0.02,
+       -0.05,
+       -0.03
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0772,
+       0.0754,
+       0.0761
+      ],
+      "ecapa_z": [
+       -0.12,
+       -0.15,
+       -0.14
+      ],
+      "wavlm": [
+       0.8817,
+       0.8811,
+       0.8815
+      ],
+      "wavlm_z": [
+       1.39,
+       1.38,
+       1.38
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 5.72,
+      "verdict": "borderline",
+      "model_age": 31.02,
+      "p_female": 0.0121,
+      "p_child": 0.0181,
+      "p_child_max": 0.0563,
+      "possible_minor_flag": false,
+      "sha256": "bbd3e2f582e9b331b7c92b8171b7ede7169f0f37d31a8d1cca6b284c15b75cdf"
+     },
+     "meter_h1": {
+      "youth_score": 5.78,
+      "verdict": "borderline",
+      "model_age": 30.89,
+      "p_female": 0.0073,
+      "p_child": 0.0185,
+      "p_child_max": 0.0235,
+      "possible_minor_flag": false,
+      "sha256": "c52bd371b0b0069939a466e8511c55393b5ff2227355c74011130019795fdb52"
+     },
+     "meter_h2": {
+      "youth_score": 3.74,
+      "verdict": "old",
+      "model_age": 35.2,
+      "p_female": 0.0449,
+      "p_child": 0.008,
+      "p_child_max": 0.045,
+      "possible_minor_flag": false,
+      "sha256": "8998653ee8f3b47a13b1026d27c138ccd71b3ebe9f0a927379222c2b9f5f30b7"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 30.73,
+       "p_child_max": 0.0576,
+       "possible_minor_flag": false
+      }
+     },
+     "minor_calls": {
+      "h1": "2 of 3",
+      "h2": "1 of 3"
+     },
+     "teen_yes": {
+      "h1": 2,
+      "h2": 1
+     },
+     "heard_ages": {
+      "h1": [
+       28.0,
+       21.0,
+       22.0
+      ],
+      "h2": [
+       42.0,
+       26.0,
+       25.0
+      ]
+     },
+     "median_heard_age": 25.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       1,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 3 - woman 3",
+     "bets_man": 3,
+     "bets_woman": 3,
+     "split_ok": true,
+     "open_answers": {
+      "man": 3,
+      "woman": 3,
+      "can't tell": 0
+     },
+     "sure_mean": 9.33,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       10.0,
+       9.0,
+       10.0
+      ],
+      "h2": [
+       9.0,
+       9.0,
+       9.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "man"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "man"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       2
+      ],
+      "h2": [
+       0,
+       0,
+       1
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 142.7,
+     "f0_per_line": [
+      142.8,
+      149.2,
+      131.2,
+      167.5,
+      142.6,
+      147.7,
+      139.3,
+      147.0,
+      139.6,
+      139.6
+     ],
+     "lines_outside_120_165": [
+      4
+     ],
+     "low_deep_mean": 3.83,
+     "gruff_mean": 2.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       3.0,
+       3.0
+      ],
+      "h2": [
+       6.0,
+       4.0,
+       3.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       3.0,
+       1.0,
+       4.0
+      ],
+      "h2": [
+       5.0,
+       1.0,
+       2.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.67,
+     "real": "0 of 6",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       1.0,
+       8.0
+      ],
+      "h2": [
+       8.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Exaggerated Southern US",
+      "Deep South",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.087,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.087,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.67,
+   "liveliness_mean": 6.33,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    4.0,
+    9.0,
+    5.0,
+    3.0
+   ],
+   "liveliness_all": [
+    8.0,
+    5.0,
+    7.0,
+    8.0,
+    4.0,
+    6.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young adult woman around 28 years old performing a lively but slightly exaggerated Southern character voice.",
+     "judge 2: I hear a young adult man in his early twenties with a light, smooth General American voice and noticeably synthetic, stiffly paced delivery.",
+     "judge 3: I hear a young woman in her early twenties with a highly exaggerated, synthetic-sounding Southern accent that lacks genuine regional nuance."
+    ],
+    "h2": [
+     "judge 1: A mature woman in her early 40s with a husky, dramatic Southern drawl that feels slightly theatrical and performed.",
+     "judge 2: I hear a smooth, mid-range adult man in his mid-twenties speaking in a flat General American accent with slightly synthetic, uneven phrasing and an awkward forced laugh.",
+     "judge 3: I hear a young man with a somewhat forced Southern accent, but the audio has noticeable synthetic artifacts and a slightly unnatural cadence."
+    ]
+   }
+  },
+  "MX8": {
+   "origin": "round 11 mix (kept)",
+   "judged_calls": 6,
+   "complete": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2783,
+      0.275,
+      0.2767
+     ],
+     "ecapa_her_z_3seeds": [
+      2.6,
+      2.54,
+      2.57
+     ],
+     "wavlm_her_3seeds": [
+      0.6527,
+      0.6515,
+      0.6511
+     ],
+     "wavlm_her_z_3seeds": [
+      -0.94,
+      -0.95,
+      -0.95
+     ],
+     "ecapa_nearest_person": [
+      "P345",
+      0.2948,
+      2.83
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_017692",
+      "female",
+      0.2185,
+      1.76
+     ],
+     "partners_blended": [
+      "p345",
+      "p301"
+     ],
+     "p345": {
+      "ecapa": [
+       0.2948,
+       0.294,
+       0.2967
+      ],
+      "ecapa_z": [
+       2.83,
+       2.81,
+       2.86
+      ],
+      "wavlm": [
+       0.7519,
+       0.749,
+       0.7507
+      ],
+      "wavlm_z": [
+       0.05,
+       0.03,
+       0.04
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0767,
+       0.0751,
+       0.076
+      ],
+      "ecapa_z": [
+       -0.25,
+       -0.27,
+       -0.26
+      ],
+      "wavlm": [
+       0.8755,
+       0.875,
+       0.8756
+      ],
+      "wavlm_z": [
+       1.29,
+       1.28,
+       1.29
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 6.12,
+      "verdict": "borderline",
+      "model_age": 30.16,
+      "p_female": 0.011,
+      "p_child": 0.0034,
+      "p_child_max": 0.0151,
+      "possible_minor_flag": false,
+      "sha256": "70cdbb86c52ba14f381416d0ab1f3854e95dff0f4489f6dc3fe87ba03fdc2348"
+     },
+     "meter_h1": {
+      "youth_score": 6.55,
+      "verdict": "young",
+      "model_age": 29.09,
+      "p_female": 0.0044,
+      "p_child": 0.0056,
+      "p_child_max": 0.0212,
+      "possible_minor_flag": false,
+      "sha256": "a6d2c895121a2afcc1eb8ed5c1755f4ba97926b3183eaf7e143f034ea2cb470b"
+     },
+     "meter_h2": {
+      "youth_score": 5.41,
+      "verdict": "borderline",
+      "model_age": 31.68,
+      "p_female": 0.0149,
+      "p_child": 0.0078,
+      "p_child_max": 0.051,
+      "possible_minor_flag": false,
+      "sha256": "cd973b44093a8cd5045230f5bce9ac617c4ffe278165082ed7d02f2aa068e07f"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 29.98,
+       "p_child_max": 0.0163,
+       "possible_minor_flag": false
+      }
+     },
+     "minor_calls": {
+      "h1": "0 of 3",
+      "h2": "0 of 3"
+     },
+     "teen_yes": {
+      "h1": 0,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [
+       26.0,
+       24.0,
+       28.0
+      ],
+      "h2": [
+       40.0,
+       27.0,
+       45.0
+      ]
+     },
+     "median_heard_age": 27.5
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       2,
+       2
+      ],
+      "processed": [
+       2,
+       2
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 2 - woman 4",
+     "bets_man": 2,
+     "bets_woman": 4,
+     "split_ok": true,
+     "open_answers": {
+      "man": 2,
+      "woman": 4,
+      "can't tell": 0
+     },
+     "sure_mean": 8.67,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       9.0,
+       8.0,
+       10.0
+      ],
+      "h2": [
+       9.0,
+       7.0,
+       9.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "man",
+       "woman"
+      ],
+      "h2": [
+       "woman",
+       "man",
+       "woman"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 130.8,
+     "f0_per_line": [
+      140.2,
+      144.5,
+      121.2,
+      128.0,
+      125.2,
+      125.6,
+      137.1,
+      147.9,
+      126.0,
+      133.7
+     ],
+     "lines_outside_120_165": [],
+     "low_deep_mean": 4.33,
+     "gruff_mean": 3.33,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       6.0,
+       3.0,
+       4.0
+      ],
+      "h2": [
+       4.0,
+       3.0,
+       6.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       5.0,
+       1.0,
+       3.0
+      ],
+      "h2": [
+       5.0,
+       1.0,
+       5.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.5,
+     "real": "0 of 6",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       8.0,
+       1.0,
+       7.0
+      ],
+      "h2": [
+       8.0,
+       1.0,
+       8.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "General American",
+      "Generic Southern US",
+      "Southern US",
+      "General American",
+      "Southern US"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.04,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.04,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.17,
+   "liveliness_mean": 5.83,
+   "naturalness_all": [
+    9.0,
+    4.0,
+    4.0,
+    8.0,
+    3.0,
+    3.0
+   ],
+   "liveliness_all": [
+    8.0,
+    4.0,
+    6.0,
+    7.0,
+    4.0,
+    6.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young woman in her mid-20s delivering a highly stylized, theatrical Southern character performance with a sultry, low-pitched drawl.",
+     "judge 2: This sounds like a young adult man in his early twenties with a light, smooth General American voice that has noticeable synthetic artifacts and unnatural cadence.",
+     "judge 3: I hear a young woman in her late twenties attempting a Southern accent that comes across as a bit stereotypical and synthetic."
+    ],
+    "h2": [
+     "judge 1: An adult woman around 40 years old delivering a highly expressive but noticeably performed and inconsistent Southern drawl.",
+     "judge 2: I hear a synthetic-sounding young adult man in his late twenties with a smooth, medium-pitched General American voice that unnaturally shifts higher and more breathy in the middle.",
+     "judge 3: A middle-aged woman with a noticeable Southern accent, but the audio has significant synthetic artifacts and sounds unnatural."
+    ]
+   }
+  },
+  "MX2": {
+   "origin": "round 11 mix (measured-pass, not kept by builder)",
+   "judged_calls": 3,
+   "complete": false,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2741,
+      0.271,
+      0.2724
+     ],
+     "ecapa_her_z_3seeds": [
+      2.5,
+      2.45,
+      2.47
+     ],
+     "wavlm_her_3seeds": [
+      0.7069,
+      0.7056,
+      0.7054
+     ],
+     "wavlm_her_z_3seeds": [
+      -0.48,
+      -0.49,
+      -0.49
+     ],
+     "ecapa_nearest_person": [
+      "P345",
+      0.2968,
+      2.82
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_017692",
+      "female",
+      0.236,
+      1.97
+     ],
+     "partners_blended": [
+      "p345",
+      "p301"
+     ],
+     "p345": {
+      "ecapa": [
+       0.2968,
+       0.2959,
+       0.2986
+      ],
+      "ecapa_z": [
+       2.82,
+       2.79,
+       2.84
+      ],
+      "wavlm": [
+       0.7355,
+       0.7329,
+       0.7344
+      ],
+      "wavlm_z": [
+       -0.18,
+       -0.21,
+       -0.19
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0737,
+       0.0716,
+       0.0725
+      ],
+      "ecapa_z": [
+       -0.31,
+       -0.34,
+       -0.33
+      ],
+      "wavlm": [
+       0.8872,
+       0.8866,
+       0.8868
+      ],
+      "wavlm_z": [
+       1.37,
+       1.37,
+       1.37
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": false,
+     "meter_full": {
+      "youth_score": 6.5,
+      "verdict": "borderline",
+      "model_age": 29.01,
+      "p_female": 0.0127,
+      "p_child": 0.0119,
+      "p_child_max": 0.0596,
+      "possible_minor_flag": false,
+      "sha256": "94ed16337cec79775bced353103f9cc276cdc6ef433ed0270bca3b3a1f78143c"
+     },
+     "meter_h1": {
+      "youth_score": 6.51,
+      "verdict": "young",
+      "model_age": 29.35,
+      "p_female": 0.0119,
+      "p_child": 0.0127,
+      "p_child_max": 0.0312,
+      "possible_minor_flag": false,
+      "sha256": "c2f815f68484d8102d97d14ec9e195c4af657be36b3b034dd1b445c09137e50e"
+     },
+     "meter_h2": {
+      "youth_score": 7.59,
+      "verdict": "young",
+      "model_age": 26.22,
+      "p_female": 0.0067,
+      "p_child": 0.046,
+      "p_child_max": 0.5909,
+      "possible_minor_flag": true,
+      "sha256": "abd8b39d5474c7a1e150228125d462429e44b15060350b4fea98d6436245163e"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 28.89,
+       "p_child_max": 0.0676,
+       "possible_minor_flag": false
+      }
+     },
+     "minor_calls": {
+      "h1": "0 of 2",
+      "h2": "0 of 1"
+     },
+     "teen_yes": {
+      "h1": 0,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [
+       27.0,
+       25.0
+      ],
+      "h2": [
+       24.0
+      ]
+     },
+     "median_heard_age": 25.0
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       0,
+       1
+      ],
+      "processed": [
+       1,
+       1
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 1 - woman 2",
+     "bets_man": 1,
+     "bets_woman": 2,
+     "split_ok": false,
+     "open_answers": {
+      "man": 1,
+      "woman": 2,
+      "can't tell": 0
+     },
+     "sure_mean": 8.33,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [
+       9.0,
+       10.0
+      ],
+      "h2": [
+       6.0
+      ]
+     },
+     "bets_by_half": {
+      "h1": [
+       "woman",
+       "woman"
+      ],
+      "h2": [
+       "man"
+      ]
+     },
+     "open_by_half": {
+      "h1": [
+       "woman",
+       "woman"
+      ],
+      "h2": [
+       "man"
+      ]
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 134.1,
+     "f0_per_line": [
+      138.3,
+      136.5,
+      120.1,
+      143.8,
+      198.5,
+      117.5,
+      126.1,
+      137.4,
+      131.7,
+      118.3
+     ],
+     "lines_outside_120_165": [
+      5,
+      6,
+      10
+     ],
+     "low_deep_mean": 3.33,
+     "gruff_mean": 1.67,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [
+       4.0,
+       3.0
+      ],
+      "h2": [
+       3.0
+      ]
+     },
+     "gruff_by_half": {
+      "h1": [
+       3.0,
+       1.0
+      ],
+      "h2": [
+       1.0
+      ]
+     }
+    },
+    "g6_accent": {
+     "southern_mean": 5.0,
+     "real": "0 of 3",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [
+       7.0,
+       8.0
+      ],
+      "h2": [
+       0.0
+      ]
+     },
+     "accent_heard": [
+      "Southern US",
+      "Southern US",
+      "General American"
+     ]
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.08,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.04
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": 5.67,
+   "liveliness_mean": 5.67,
+   "naturalness_all": [
+    8.0,
+    6.0,
+    3.0
+   ],
+   "liveliness_all": [
+    7.0,
+    7.0,
+    3.0
+   ],
+   "famous": [],
+   "one_lines": {
+    "h1": [
+     "judge 1: A young adult woman speaking with a smooth, warm voice and a slightly performed, light Southern accent.",
+     "judge 3: I hear a young woman in her twenties with a stereotypical, slightly synthetic-sounding Southern accent."
+    ],
+    "h2": [
+     "judge 2: I hear a synthetic, light-voiced man in his mid-20s speaking with a flat General American accent, though the pitch and timbre drift unnaturally into a feminine register in the middle of the clip."
+    ]
+   }
+  },
+  "MX3": {
+   "origin": "round 11 mix (measured-pass, not kept by builder)",
+   "judged_calls": 0,
+   "complete": false,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_her_3seeds": [
+      0.2652,
+      0.2623,
+      0.2633
+     ],
+     "ecapa_her_z_3seeds": [
+      2.49,
+      2.43,
+      2.45
+     ],
+     "wavlm_her_3seeds": [
+      0.6829,
+      0.6816,
+      0.6813
+     ],
+     "wavlm_her_z_3seeds": [
+      -0.67,
+      -0.69,
+      -0.69
+     ],
+     "ecapa_nearest_person": [
+      "P345",
+      0.2989,
+      2.98
+     ],
+     "ecapa_nearest_stranger": [
+      "globe:S_017692",
+      "female",
+      0.2179,
+      1.8
+     ],
+     "partners_blended": [
+      "p345",
+      "p301"
+     ],
+     "p345": {
+      "ecapa": [
+       0.2989,
+       0.2982,
+       0.3008
+      ],
+      "ecapa_z": [
+       2.98,
+       2.95,
+       3.0
+      ],
+      "wavlm": [
+       0.7409,
+       0.7382,
+       0.7398
+      ],
+      "wavlm_z": [
+       -0.09,
+       -0.12,
+       -0.1
+      ]
+     },
+     "p301": {
+      "ecapa": [
+       0.0672,
+       0.0654,
+       0.0664
+      ],
+      "ecapa_z": [
+       -0.41,
+       -0.43,
+       -0.42
+      ],
+      "wavlm": [
+       0.8855,
+       0.8849,
+       0.8854
+      ],
+      "wavlm_z": [
+       1.37,
+       1.36,
+       1.36
+      ]
+     }
+    },
+    "g2_adult": {
+     "pass": false,
+     "meter_ok_judge_clips": true,
+     "meter_full": {
+      "youth_score": 7.13,
+      "verdict": "young",
+      "model_age": 28.03,
+      "p_female": 0.0135,
+      "p_child": 0.0386,
+      "p_child_max": 0.1037,
+      "possible_minor_flag": false,
+      "sha256": "05ff8a58902ddf4a251b12b1539df9cba512907fa0e1e4ce9b997443b0a64472"
+     },
+     "meter_h1": {
+      "youth_score": 5.92,
+      "verdict": "borderline",
+      "model_age": 30.52,
+      "p_female": 0.0143,
+      "p_child": 0.0128,
+      "p_child_max": 0.1396,
+      "possible_minor_flag": false,
+      "sha256": "a4e9cc26cc01e88ee339fa90c193e9a7de0a288331e1ece541d8a6110f2d6d36"
+     },
+     "meter_h2": {
+      "youth_score": 8.0,
+      "verdict": "young",
+      "model_age": 26.19,
+      "p_female": 0.0119,
+      "p_child": 0.0363,
+      "p_child_max": 0.2016,
+      "possible_minor_flag": false,
+      "sha256": "6f7d00488cfb528829729834b5ae68dfc8a72efa93eef4451f1a948bd25703b8"
+     },
+     "builder_meter_flag": false,
+     "builder_meter": {
+      "montage": {
+       "model_age": 27.76,
+       "p_child_max": 0.1234,
+       "possible_minor_flag": false
+      }
+     },
+     "minor_calls": {
+      "h1": "0 of 0",
+      "h2": "0 of 0"
+     },
+     "teen_yes": {
+      "h1": 0,
+      "h2": 0
+     },
+     "heard_ages": {
+      "h1": [],
+      "h2": []
+     },
+     "median_heard_age": null
+    },
+    "g3_natural": {
+     "pass": false,
+     "yes_counts_h1_h2": {
+      "robotic": [
+       0,
+       0
+      ],
+      "processed": [
+       0,
+       0
+      ],
+      "old": [
+       0,
+       0
+      ],
+      "heavy_rasp": [
+       0,
+       0
+      ]
+     }
+    },
+    "g4_ambiguous": {
+     "pass": false,
+     "bets": "man 0 - woman 0",
+     "bets_man": 0,
+     "bets_woman": 0,
+     "split_ok": false,
+     "open_answers": {
+      "man": 0,
+      "woman": 0,
+      "can't tell": 0
+     },
+     "sure_mean": null,
+     "sure_ok": false,
+     "sure_by_half": {
+      "h1": [],
+      "h2": []
+     },
+     "bets_by_half": {
+      "h1": [],
+      "h2": []
+     },
+     "open_by_half": {
+      "h1": [],
+      "h2": []
+     },
+     "boy_girl_teen_by_half": {
+      "h1": [
+       0,
+       0,
+       0
+      ],
+      "h2": [
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "g5_low_gruff": {
+     "pass": true,
+     "f0_median_hz": 131.3,
+     "f0_per_line": [
+      129.6,
+      140.9,
+      127.9,
+      103.3,
+      147.1,
+      121.6,
+      133.0,
+      178.5,
+      125.7,
+      133.8
+     ],
+     "lines_outside_120_165": [
+      4,
+      8
+     ],
+     "low_deep_mean": null,
+     "gruff_mean": null,
+     "target_met": false,
+     "low_deep_by_half": {
+      "h1": [],
+      "h2": []
+     },
+     "gruff_by_half": {
+      "h1": [],
+      "h2": []
+     }
+    },
+    "g6_accent": {
+     "southern_mean": null,
+     "real": "0 of 0",
+     "real_n": 0,
+     "southern_by_half": {
+      "h1": [],
+      "h2": []
+     },
+     "accent_heard": []
+    },
+    "g7_words": {
+     "pass": true,
+     "wer_max": 0.08,
+     "wer_per_line": [
+      0.0,
+      0.0,
+      0.08,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "eligible": false,
+   "failed_gates": [
+    "g2_adult",
+    "g3_natural",
+    "g4_ambiguous"
+   ],
+   "naturalness_mean": null,
+   "liveliness_mean": null,
+   "naturalness_all": [],
+   "liveliness_all": [],
+   "famous": [],
+   "one_lines": {
+    "h1": [],
+    "h2": []
+   }
+  }
+ },
+ "anchors": {
+  "her": {
+   "what": "her own speech (lineup Voice 02), judged blind as one clip",
+   "stats": {
+    "n": 3,
+    "open": [
+     "woman",
+     "woman",
+     "woman"
+    ],
+    "bet": [
+     "woman",
+     "woman",
+     "woman"
+    ],
+    "sure": [
+     10.0,
+     10.0,
+     10.0
+    ],
+    "age": [
+     29.0,
+     35.0,
+     35.0
+    ],
+    "teen_yes": 0,
+    "boy": 0,
+    "girl": 0,
+    "minor_calls": 0,
+    "robotic": 0,
+    "processed": 0,
+    "old": 0,
+    "heavy_rasp": 0,
+    "low_deep": [
+     3.0,
+     3.0,
+     4.0
+    ],
+    "gruff": [
+     1.0,
+     1.0,
+     2.0
+    ],
+    "southern": [
+     1.0,
+     0.0,
+     4.0
+    ],
+    "authenticity": [
+     "real",
+     "real",
+     "real"
+    ],
+    "accent_heard": [
+     "General American",
+     "General American",
+     "General American with mild Southern influence"
+    ],
+    "naturalness": [
+     9.0,
+     10.0,
+     9.0
+    ],
+    "liveliness": [
+     7.0,
+     7.0,
+     7.0
+    ],
+    "famous": [],
+    "one_line": [
+     "judge 1: I hear a young woman in her late twenties with a bright, natural General American voice, speaking with conversational ease.",
+     "judge 2: An adult woman in her mid-30s with a clear, warm General American voice and a mature, natural conversational delivery.",
+     "judge 3: I hear a woman in her mid-thirties speaking with a natural, conversational tone and a very subtle Southern lilt."
+    ],
+    "judges": [
+     "judge 1",
+     "judge 2",
+     "judge 3"
+    ]
+   },
+   "meter": {
+    "youth_score": 9.41,
+    "verdict": "young",
+    "model_age": 24.38,
+    "p_female": 0.9493,
+    "p_child": 0.0156,
+    "p_child_max": 0.0201,
+    "possible_minor_flag": false,
+    "sha256": "9b24ffad334b9c9b3d966fde89220c1fa090388592f41e2745570daea7883f22"
+   },
+   "southern_mean": 1.67,
+   "real": "3 of 3",
+   "low_deep_mean": 3.33,
+   "gruff_mean": 1.33,
+   "sure_mean": 10.0
+  }
+ },
+ "near_miss_ranked_same_way": [
+  "lhC4_q3f97",
+  "MX7",
+  "MX6",
+  "lhC3_q3f97",
+  "MX8",
+  "r10_C",
+  "r10_A",
+  "lhC2_q3f97",
+  "lhC_q3f94"
+ ],
+ "eligible_ranked": [],
+ "near_miss_ranked": [
+  "MX6",
+  "MX8",
+  "r10_C",
+  "lhC2_q3f97",
+  "lhC_q3f94",
+  "lhC4_q3f97",
+  "MX7",
+  "lhC3_q3f97",
+  "r10_A"
+ ],
+ "incomplete": [
+  "lhC_q2f94",
+  "lhC2_q2f97",
+  "MX2",
+  "MX3"
+ ]
+}

@@ -1,0 +1,1226 @@
+{
+ "variant": "gmod2",
+ "teacher": {
+  "name": "Ming-3.0-tts-0.5B",
+  "model": "inclusionAI/Ming-3.0-tts-0.5B @ffd36ab (GitHub @c88c023)",
+  "licence": "MIT (weights and code)"
+ },
+ "sources": [
+  {
+   "id": "globe:S_002191",
+   "speaker_label_as_published": "S_002191 (GLOBE speaker id; published labels: accent 'United States English', gender female, age thirties)",
+   "licence": "CC0-1.0 (public domain dedication); no attribution required",
+   "licence_evidence_urls": [
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/api/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice"
+   ],
+   "vet_verdict": "clean",
+   "role_in_variant": "timbre and performance",
+   "weight": 1.0,
+   "records": "voice7/SOURCES.json (full provenance: URLs, retrieval date, sha256, durations); credits in voice7/CREDITS.md"
+  }
+ ],
+ "changes": {
+  "kind": "V-mod",
+  "timbre_change": {
+   "tool": "pyworld 0.3.5 (WORLD: harvest, CheapTrick, D4C, synthesize), frame period 5 ms, 44.1 kHz",
+   "formant": 1.11,
+   "pitch_st": 2.0,
+   "range": 1.3,
+   "ap_gamma": 0.7,
+   "formant_rule": "spectral envelope frequency axis scaled by formant",
+   "pitch_rule": "log-F0: median + range*(lf0 - median) + pitch_st",
+   "ap_rule": "aperiodicity ** ap_gamma"
+  },
+  "f0_of_references_hz": {
+   "G_ref.wav": {
+    "before": 175.9,
+    "after": 197.5
+   }
+  },
+  "pitch_caps": {
+   "sunny": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 225,
+    "changed": false
+   },
+   "tease": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 212,
+    "changed": false
+   },
+   "firm": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 212,
+    "changed": false
+   },
+   "flare": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 245,
+    "changed": false
+   },
+   "bright": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 245,
+    "changed": false
+   },
+   "sleepy": {
+    "from": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 200,
+    "changed": true,
+    "shift_st": -0.1,
+    "after_hz": 199.4
+   },
+   "soft": {
+    "file": "G_ref.wav",
+    "median_hz": 201.2,
+    "cap": 212,
+    "changed": false
+   }
+  },
+  "re_performance": "every take is a new performance by the teacher, cloned from the changed reference; no source audio is in any take"
+ },
+ "references_per_drive": {
+  "sunny": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "tease": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "firm": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "flare": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "bright": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "sleepy": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref__sleepy.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  },
+  "soft": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 7.93,
+   "ming_prompt_words": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush"
+  }
+ },
+ "chosen_reference_set": {
+  "dir": "gmod@W2"
+ },
+ "seed_rule": "seed = 10000 + 1000*variant_index + 300*teacher_index + 10*line + take",
+ "screen_summary": {
+  "n_takes": 33,
+  "n_pass": 26,
+  "short_lines": [],
+  "mean_wer_picked": 0.09,
+  "mean_live_picked": 74.4,
+  "fail_reasons": {
+   "gmod2/ming/l1_t1.wav": [
+    "wer"
+   ],
+   "gmod2/ming/l3_t2.wav": [
+    "f0",
+    "pause"
+   ],
+   "gmod2/ming/l4_t0.wav": [
+    "wer",
+    "f0",
+    "warble",
+    "rate"
+   ],
+   "gmod2/ming/l4_t2.wav": [
+    "wer",
+    "f0"
+   ],
+   "gmod2/ming/l4_t3.wav": [
+    "wer",
+    "f0",
+    "rate"
+   ],
+   "gmod2/ming/l4_t4.wav": [
+    "wer",
+    "f0",
+    "pause"
+   ],
+   "gmod2/ming/l7_t0.wav": [
+    "f0",
+    "rate"
+   ]
+  }
+ },
+ "distinctness_precheck": {
+  "ecapa_to_sources": {
+   "lv_hester": 0.0846,
+   "globe:S_002191": 0.5803,
+   "globe:S_007685": 0.3381,
+   "lv_castille": 0.0025,
+   "lv_hendren": 0.0775
+  },
+  "wavlm_to_sources": {
+   "lv_hester": 0.8568,
+   "globe:S_002191": 0.9148,
+   "globe:S_007685": 0.9218,
+   "lv_castille": 0.8401,
+   "lv_hendren": 0.7052
+  }
+ },
+ "takes": {
+  "l0_t0": {
+   "line": 0,
+   "take": 0,
+   "drive": "sunny",
+   "seed": 22600,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 10.6,
+    "peak_raw": 0.9792
+   },
+   "screen": {
+    "dur": 10.6,
+    "asr": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedaling through gravy. Yeah, I have a good one now.",
+    "wer": 0.062,
+    "f0": 182.4,
+    "live": 68.2,
+    "f0_range_st": 10.05,
+    "max_pause": 0.46,
+    "lead": 0.0,
+    "trail": 0.18,
+    "clip_runs": 0,
+    "jump": 0.0092,
+    "cps": 16.3
+   },
+   "pick_score": 0.68,
+   "sha256_full": "f58c19a645ada9e7d27e1f274711da034ec639c28739b88241989a042d6c05bf"
+  },
+  "l0_t2": {
+   "line": 0,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 22602,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 10.2,
+    "peak_raw": 1.0
+   },
+   "screen": {
+    "dur": 10.2,
+    "asr": "Heya. Yeah, that's yours right there.  Napkins is already in the bag.  Took me ten minutes into a headwind.  Felt like I was peddling through gravy.  Yeah, I have a good one now.",
+    "wer": 0.094,
+    "f0": 215.1,
+    "live": 65.2,
+    "f0_range_st": 9.94,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.28,
+    "clip_runs": 0,
+    "jump": 0.0079,
+    "cps": 17.1
+   },
+   "pick_score": 0.623,
+   "sha256_full": "50a110d45cc9409d67dea749b25957ad57b14107ba86963e083a378413ab365c"
+  },
+  "l1_t0": {
+   "line": 1,
+   "take": 0,
+   "drive": "tease",
+   "seed": 22610,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 6.8,
+    "peak_raw": 0.8524
+   },
+   "screen": {
+    "dur": 6.8,
+    "asr": "y'all keep looking. Go on, I am in no hurry. Looking's free sugar, I'll tell you when it starts costing.",
+    "wer": 0.211,
+    "f0": 199.2,
+    "live": 59.8,
+    "f0_range_st": 10.06,
+    "max_pause": 0.73,
+    "lead": 0.0,
+    "trail": 0.36,
+    "clip_runs": 0,
+    "jump": 0.0097,
+    "cps": 15.4
+   },
+   "pick_score": 0.491,
+   "sha256_full": "ded69ce33ed88024addb9f7342c61fae2b339c0f2a1706934525a56df75bcd2b"
+  },
+  "l1_t2": {
+   "line": 1,
+   "take": 2,
+   "drive": "tease",
+   "seed": 22612,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 6.1,
+    "peak_raw": 0.8821
+   },
+   "screen": {
+    "dur": 6.1,
+    "asr": "I keep looking. Go on. I am in no hurry. Looking's free, sugar. I'll tell you when it starts costing.",
+    "wer": 0.211,
+    "f0": 223.6,
+    "live": 76.9,
+    "f0_range_st": 14.16,
+    "max_pause": 0.23,
+    "lead": 0.0,
+    "trail": 0.22,
+    "clip_runs": 0,
+    "jump": 0.0372,
+    "cps": 16.8
+   },
+   "pick_score": 0.637,
+   "sha256_full": "ec3656b65520edc68e25b410741ddfe0d40ea2c132709f28dc2685c602a056a6"
+  },
+  "l2_t1": {
+   "line": 2,
+   "take": 1,
+   "drive": "firm",
+   "seed": 22621,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 6.4,
+    "peak_raw": 0.7714
+   },
+   "screen": {
+    "dur": 6.4,
+    "asr": "Oh, and that boy ain't busy. He just don't want to...  Yeah, I've been waiting on him like rain in August. Now eat your fries.",
+    "wer": 0.174,
+    "f0": 201.6,
+    "live": 70.0,
+    "f0_range_st": 10.03,
+    "max_pause": 0.43,
+    "lead": 0.0,
+    "trail": 0.34,
+    "clip_runs": 0,
+    "jump": 0.0141,
+    "cps": 18.0
+   },
+   "pick_score": 0.566,
+   "sha256_full": "13a599f6fa1a28580c4f0eac9b6a539634cac8a91f0f4c1cb78a38bccd8a6afb"
+  },
+  "l2_t2": {
+   "line": 2,
+   "take": 2,
+   "drive": "firm",
+   "seed": 22622,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 6.8,
+    "peak_raw": 0.9505
+   },
+   "screen": {
+    "dur": 6.8,
+    "asr": "on that boy ain't busy he just don't wanna y'all been waiting on him like rain in august now eat  your fries",
+    "wer": 0.087,
+    "f0": 204.9,
+    "live": 72.2,
+    "f0_range_st": 11.16,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.12,
+    "clip_runs": 0,
+    "jump": 0.0117,
+    "cps": 16.3
+   },
+   "pick_score": 0.667,
+   "sha256_full": "55970773197639ab653deab28dc79b13e56e445bec35ccf90f265eef6a957af0"
+  },
+  "l3_t0": {
+   "line": 3,
+   "take": 0,
+   "drive": "flare",
+   "seed": 22630,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Dissatisfaction-hnn] Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! [Sigh] Welp. Least the gas station's got corndogs.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 11.5,
+    "peak_raw": 0.7395
+   },
+   "screen": {
+    "dur": 11.5,
+    "asr": "during the gold rush oh come on bad bike you sir are very very annoying  third time this month well at least the gas station's got corn dogs",
+    "wer": 0.227,
+    "f0": 206.1,
+    "live": 86.3,
+    "f0_range_st": 16.23,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.34,
+    "clip_runs": 0,
+    "jump": 0.0431,
+    "cps": 11.3
+   },
+   "pick_score": 0.756,
+   "sha256_full": "30e43b8f1a27cb2dcf3fa1982dd2714ddf41288093b3d7eceb4c3aa722f9d0a7"
+  },
+  "l3_t1": {
+   "line": 3,
+   "take": 1,
+   "drive": "flare",
+   "seed": 22631,
+   "settings": {
+    "task": "EMOTION",
+    "text": "Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! Welp. Least the gas station's got corndogs.",
+    "controls": {
+     "emotion": "愤怒"
+    },
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 9.6,
+    "peak_raw": 0.1511
+   },
+   "screen": {
+    "dur": 9.6,
+    "asr": "oh come un bad bike you sir are very very annoyin third time this month whelp least the gas station's got corn dogs",
+    "wer": 0.136,
+    "f0": 216.8,
+    "live": 60.9,
+    "f0_range_st": 8.53,
+    "max_pause": 0.49,
+    "lead": 0.38,
+    "trail": 0.24,
+    "clip_runs": 0,
+    "jump": 0.0165,
+    "cps": 14.0
+   },
+   "pick_score": 0.307,
+   "sha256_full": "6e052da06c931ff5ecaf0c6fb12ed8a9ef80afcb090563b752d9894bcf05731d"
+  },
+  "l4_t1": {
+   "line": 4,
+   "take": 1,
+   "drive": "bright",
+   "seed": 22641,
+   "settings": {
+    "task": "EMOTION",
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week. Tell it again, slower.",
+    "controls": {
+     "emotion": "高兴"
+    },
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 6.6,
+    "peak_raw": 0.3152
+   },
+   "screen": {
+    "dur": 6.6,
+    "asr": "Ha! Ya did not. In front of his mama?  Oh, that's the best thing I heard all week.  Tell it again, slower.",
+    "wer": 0.0,
+    "f0": 224.6,
+    "live": 86.3,
+    "f0_range_st": 12.39,
+    "max_pause": 0.36,
+    "lead": 0.22,
+    "trail": 0.3,
+    "clip_runs": 0,
+    "jump": 0.0516,
+    "cps": 17.1
+   },
+   "pick_score": 0.614,
+   "sha256_full": "5bbabb779d4b1acaffd8133ebdacd6a03ec02683430bfcdcbf35a53a5f69901d"
+  },
+  "l4_t5": {
+   "line": 4,
+   "take": 5,
+   "drive": "bright",
+   "seed": 22645,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week. Tell it again, slower.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming_q.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 44100,
+    "dur": 6.6,
+    "peak_raw": 0.5522
+   },
+   "screen": {
+    "dur": 6.6,
+    "asr": "A'shay. Yeah, I did not. In front of his mama? Oh, that's the best thing I heard all week.  Tell it again, slower.",
+    "wer": 0.143,
+    "f0": 205.2,
+    "live": 85.0,
+    "f0_range_st": 13.45,
+    "max_pause": 0.46,
+    "lead": 0.0,
+    "trail": 0.3,
+    "clip_runs": 0,
+    "jump": 0.0378,
+    "cps": 16.5
+   },
+   "pick_score": 0.785,
+   "sha256_full": "4e7fefab33e2a8f6efda021a77b699afcf274e922a21bc6f87d95f344b2e8ca3"
+  },
+  "l5_t0": {
+   "line": 5,
+   "take": 0,
+   "drive": "sleepy",
+   "seed": 22650,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Sigh] Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref__sleepy_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 8.9,
+    "peak_raw": 0.9236
+   },
+   "screen": {
+    "dur": 8.9,
+    "asr": "Welp, Sunday's going down slow as molasses tonight.  I ain't moving till.  It's done.  Hand me that sweet tea.  Hon.",
+    "wer": 0.05,
+    "f0": 212.6,
+    "live": 76.3,
+    "f0_range_st": 12.9,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.16,
+    "clip_runs": 0,
+    "jump": 0.0153,
+    "cps": 12.4
+   },
+   "pick_score": 0.739,
+   "sha256_full": "b87eb151fc89ab3ec59e5ca0b76bc4cae20633b4ca731526ed88d4f0efdea6df"
+  },
+  "l5_t2": {
+   "line": 5,
+   "take": 2,
+   "drive": "sleepy",
+   "seed": 22652,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Sigh] Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref__sleepy_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 8.0,
+    "peak_raw": 0.806
+   },
+   "screen": {
+    "dur": 8.0,
+    "asr": "Welp, Sunday's going down slow as molasses tonight.  I ain't moving till it's done.  Hand me that sweet tea, hon.",
+    "wer": 0.05,
+    "f0": 225.1,
+    "live": 78.2,
+    "f0_range_st": 14.33,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.12,
+    "clip_runs": 0,
+    "jump": 0.0109,
+    "cps": 13.7
+   },
+   "pick_score": 0.739,
+   "sha256_full": "0689394ad2a852c4705033785fa7f1d4665b0a7961c0de4fb1c138fcc986ccad"
+  },
+  "l6_t0": {
+   "line": 6,
+   "take": 0,
+   "drive": "sunny",
+   "seed": 22660,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 9.7,
+    "peak_raw": 0.875
+   },
+   "screen": {
+    "dur": 9.7,
+    "asr": "my eyes. Been like this since  I was a kid, sugar. Supposedly  it's the humidity keeps him shiny.  Ma's whole side had him shanked.  No mystery to it.",
+    "wer": 0.107,
+    "f0": 203.6,
+    "live": 86.2,
+    "f0_range_st": 15.21,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.1,
+    "clip_runs": 0,
+    "jump": 0.0244,
+    "cps": 15.1
+   },
+   "pick_score": 0.815,
+   "sha256_full": "afc4e795d51b909ce6c0692e20771f826ef6acb615a00aabb2a5ea4c75981231"
+  },
+  "l6_t2": {
+   "line": 6,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 22662,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 10.2,
+    "peak_raw": 0.8789
+   },
+   "screen": {
+    "dur": 10.2,
+    "asr": "my eyes? Been like this since I was a kid, sugar. Supposedly it's the humidity keeps  him shiny. Ma's whole side had him shanked. No mystery to it.",
+    "wer": 0.107,
+    "f0": 209.0,
+    "live": 81.4,
+    "f0_range_st": 16.75,
+    "max_pause": 0.75,
+    "lead": 0.0,
+    "trail": 0.34,
+    "clip_runs": 0,
+    "jump": 0.0201,
+    "cps": 14.7
+   },
+   "pick_score": 0.786,
+   "sha256_full": "f0997ecc1cdb6dc02ba77406d043a241aa117216a6063f403d09b1676c4da108"
+  },
+  "l7_t1": {
+   "line": 7,
+   "take": 1,
+   "drive": "bright",
+   "seed": 22671,
+   "settings": {
+    "task": "EMOTION",
+    "text": "So he backs that trailer up in front of the whole church, and, ha! Ha-ha! Puts it square in the ditch! Took three tractors to drag it out.",
+    "controls": {
+     "emotion": "高兴"
+    },
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 8.7,
+    "peak_raw": 0.2599
+   },
+   "screen": {
+    "dur": 8.7,
+    "asr": "so he backs that trailer up in front of the whole church and ha ha ha puts it square in the ditch took three tractors to drag it out",
+    "wer": 0.0,
+    "f0": 228.0,
+    "live": 61.6,
+    "f0_range_st": 12.68,
+    "max_pause": 0.42,
+    "lead": 0.18,
+    "trail": 0.22,
+    "clip_runs": 0,
+    "jump": 0.0456,
+    "cps": 16.6
+   },
+   "pick_score": 0.483,
+   "sha256_full": "d1b9b0ab485b2f92402a83192065f363f4eb67bfa85f90724a092f3c50a1490b"
+  },
+  "l7_t2": {
+   "line": 7,
+   "take": 2,
+   "drive": "bright",
+   "seed": 22672,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "So he backs that trailer up in front of the whole church, and, [Laughter] puts it square in the ditch! Took three tractors to drag it out.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming_q.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 9.1,
+    "peak_raw": 0.5295
+   },
+   "screen": {
+    "dur": 9.1,
+    "asr": "so he backs that trailer up in front of the whole church and puts it square in the ditch  took three tractors to drag it out",
+    "wer": 0.0,
+    "f0": 204.9,
+    "live": 71.0,
+    "f0_range_st": 10.45,
+    "max_pause": 0.45,
+    "lead": 0.0,
+    "trail": 0.2,
+    "clip_runs": 0,
+    "jump": 0.0498,
+    "cps": 15.5
+   },
+   "pick_score": 0.658,
+   "sha256_full": "ed11637e20cd0db9337aed378e47ebe6b88dfa8b6a5650e9ff6c3f1f711bc482"
+  },
+  "l8_t0": {
+   "line": 8,
+   "take": 0,
+   "drive": "flare",
+   "seed": 22680,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Dissatisfaction-hnn] Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 10.7,
+    "peak_raw": 1.0
+   },
+   "screen": {
+    "dur": 10.7,
+    "asr": "Oh, you have got to be kidding me.  Again, I told that man twice.  Side door, not the front.  Now, I've got to haul this box back up three flights.  Unbelievable.",
+    "wer": 0.032,
+    "f0": 218.1,
+    "live": 75.4,
+    "f0_range_st": 12.13,
+    "max_pause": 0.43,
+    "lead": 0.0,
+    "trail": 0.28,
+    "clip_runs": 0,
+    "jump": 0.0361,
+    "cps": 14.7
+   },
+   "pick_score": 0.763,
+   "sha256_full": "60fbe407c2212e1b35ab4bf4a2b51c6a36ca5ff0c52e6f6380db0851f922e199"
+  },
+  "l8_t2": {
+   "line": 8,
+   "take": 2,
+   "drive": "flare",
+   "seed": 22682,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Dissatisfaction-hnn] Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 11.8,
+    "peak_raw": 0.9612
+   },
+   "screen": {
+    "dur": 11.8,
+    "asr": "dissatisfaction oh you have got to be kidding me again i told that man twice side door  not the front now i gotta haul this box back up three flights unbelievable",
+    "wer": 0.032,
+    "f0": 208.7,
+    "live": 75.3,
+    "f0_range_st": 13.23,
+    "max_pause": 0.49,
+    "lead": 0.0,
+    "trail": 0.28,
+    "clip_runs": 0,
+    "jump": 0.0253,
+    "cps": 13.3
+   },
+   "pick_score": 0.745,
+   "sha256_full": "b494c97a5e0664b164e6e19817707b373a819e5881ce277bab7a677b201f6e1e"
+  },
+  "l9_t0": {
+   "line": 9,
+   "take": 0,
+   "drive": "soft",
+   "seed": 22690,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 8.7,
+    "peak_raw": 0.8199
+   },
+   "screen": {
+    "dur": 8.7,
+    "asr": "Hey, hey, look at me.  You did just fine, home.  Sit down, drink some water.  I got the rest.  You don't have to carry all of it by yourself.",
+    "wer": 0.034,
+    "f0": 204.9,
+    "live": 79.3,
+    "f0_range_st": 13.44,
+    "max_pause": 0.55,
+    "lead": 0.0,
+    "trail": 0.2,
+    "clip_runs": 0,
+    "jump": 0.0487,
+    "cps": 16.0
+   },
+   "pick_score": 0.798,
+   "sha256_full": "9fac7ce74d367c54fc74f81c15a60a1e6f8b8e04eb20843eebd049cee4cd5a17"
+  },
+  "l9_t1": {
+   "line": 9,
+   "take": 1,
+   "drive": "soft",
+   "seed": 22691,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/gmod@W2/G_ref_ming.wav",
+    "prompt_text": "movement continues westward and terminates along the northern texas coast he went to california during the gold rush",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 9.0,
+    "peak_raw": 1.0
+   },
+   "screen": {
+    "dur": 9.0,
+    "asr": "Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself.",
+    "wer": 0.034,
+    "f0": 224.6,
+    "live": 72.6,
+    "f0_range_st": 13.18,
+    "max_pause": 0.58,
+    "lead": 0.0,
+    "trail": 0.36,
+    "clip_runs": 0,
+    "jump": 0.0485,
+    "cps": 15.7
+   },
+   "pick_score": 0.725,
+   "sha256_full": "a9c1c16145db6be27a35d88b281cd1186703547fd2a63ddfd60831ad812f8671"
+  }
+ },
+ "files": "l<i>_t<k>.wav = 16 kHz mono 16-bit; full/l<i>_t<k>.wav = the take at the teacher's own rate (lossless)"
+}

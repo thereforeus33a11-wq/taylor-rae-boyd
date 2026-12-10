@@ -1,0 +1,37 @@
+default senses: {"motion":"on","light":"on","near":"on","battery":"on","heat":"on","time":"on","place":"off","camClosed":"off","micClosed":"off","notifications":"off","clipboard":"off","fit":"off"} closed: {"life":"on","texts":"on","capUsd":0.5,"closedTextsPerDay":4,"closedTextGapMin":90} hands switch: off
+P0 defaults, 12 s (~10 scaled min): {"termux-sensor":3,"termux-battery-status":4}
+PASS  defaults: motion/light/near and battery are read
+PASS  defaults: place, camera, mic, clipboard never read
+P1 motion/light/near off: {"termux-battery-status":3}
+PASS  motion, light, near off: termux-sensor never runs
+PASS  light and near off: only the accelerometer is asked for  -- -s accelerometer -d 200 -n 6
+P2 battery+heat off: {"termux-sensor":3}
+PASS  battery and heat off: termux-battery-status never runs (12 s window)
+P3 place on: {"termux-sensor":3,"termux-battery-status":4,"termux-location":1}
+PASS  place on: termux-location runs
+PASS  place off again: termux-location never runs
+PASS  no coordinates in any data file
+P5 after pickup with eyes/ears off: camera 0 mic 0 clipboard 1
+PASS  eyes off and ears off: no camera, no mic on a pickup
+PASS  clipboard on: read on the pickup
+picked events: 1
+PASS  paused: the runner left
+paused window: {}
+PASS  paused: no brain call (a reply waits)  -- 2->2
+PASS  paused: no notification and no sensor read
+PASS  paused: nobody holds him
+PASS  awake again: the waiting reply is answered
+7 buzzes with Safety on: 200,200,200,200,200,200,429
+PASS  Safety handsLimits: 6 buzzes an hour, the 7th refused
+PASS  quiet hours (now inside): torch refused  -- 423
+PASS  quiet hours: his own text refused  -- 423
+PASS  quiet hours: his answer to them still goes  -- 200
+safety master off: 200
+PASS  Safety master off: no hourly cap and quiet hours lifted  -- 200 200
+PASS  Safety back on: buzz capped/quiet again  -- 423
+PASS  hands switch off: 423  -- 423
+FAIL  cap reached: the house tells the owner once  -- []
+PASS  cap reached: his own moments never reach the brain
+spend: {"day":"2026-12-09","page":0,"runner":0.0015,"cap":0.0001,"est":false}
+permissions runner row at cap: {"state":"granted","detail":"running now"}
+exit=0

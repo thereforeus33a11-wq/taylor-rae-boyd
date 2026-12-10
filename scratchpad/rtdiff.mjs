@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const root = process.argv[2], out = process.argv[3];
+const S = await import(root + '/js/self.js');
+const GOLDEN = JSON.parse(readFileSync(root + '/tests/unit/mind/fixtures/freewill_golden.json', 'utf8'));
+const DOC = readFileSync(root + '/persona/Taylor_ID.txt', 'utf8');
+const C = GOLDEN.inputs.current;
+const H = { q1_light_n0: { quietHours: { on: true, start: '22:30', end: '06:45' }, moneyLock: 'locked', privacy: 'light', notifications: { enabled: false }, switches: { eyes: 'on', ears: 'on', voice: 'on', mind: 'awake' }, pausedAt: null, updatedAt: 0 } };
+const keys = Object.keys(H);
+const MAN = (on) => ({ at: 1, lines: Object.fromEntries(S.MANIFEST_KEYS.map(k => [k, on.includes(k) ? { on: true, why: 'running' } : { on: false, why: 'x' }])) });
+const mt = S.renderManifest(DOC, MAN(['FRONT CAM', 'CONTINUOUS MIC', 'BROWSING', 'FILES/MEDIA', 'AUDIBLE SPEECH', 'TEMP BODY (2D)', 'VISIBLE', 'EXPRESSION', 'VOICE SYNC', 'MOTION']));
+writeFileSync(out, S.runtimeBlock({ manifestText: mt, house: H[keys[0]], current: C }));
+console.log(keys);

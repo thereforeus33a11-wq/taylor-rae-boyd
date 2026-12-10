@@ -1,0 +1,535 @@
+##### tools/venice/vimg.py copy_cleaned 7
+-"""Venice image helper with a hard spend guard. Auth is injected by the network proxy: never add a key.
++"""Venice image helper with a spend guard. In cloud sessions the network proxy adds the Venice key.
+-Every call appends to spend.jsonl (model, est cost, balance after, blurred flag). Refuses to run when the last known
++Every call appends to the spend ledger (TAYLOR_SPEND_LEDGER, default tools/spend.jsonl, gitignored): model, est cost,
++balance after, blurred flag. Refuses to run when the last known
+-LEDGER = os.path.join(ROOT, 'spend.jsonl')
++LEDGER = os.environ.get('TAYLOR_SPEND_LEDGER') or os.path.join(ROOT, 'spend.jsonl')
+##### tools/venice/balance.py copy 2
+-"""Print only the USD balance from Venice rate_limits (the key is injected by the proxy; nothing here reads it)."""
++"""Print only the USD balance from Venice rate_limits. In cloud sessions the network proxy adds the Venice key."""
+##### tools/rig/build_rig_him.py copy_cleaned 2
+-Adapted from scratchpad/taylor/face/build_rig.py (the old rig, for an older character design). What changed for him:
++Adapted from the earlier rig builder (taylor/face/build_rig.py, made for an older character design). What changed for him:
+##### tools/rig/post_rig_him.py copy_cleaned 4
+-"""Post-process HIS rig for the browser (adapted from scratchpad/taylor/face/post_rig.py).
++"""Post-process HIS rig for the browser (adapted from the earlier taylor/face/post_rig.py).
+-  * body.jpg: repair/body_flat.png (body/body.png, canon front, fly closed, background = rgb(201,201,204)) as JPEG
++  * body.jpg: repair/body_flat.png (body/body.png, his front, display version with the fly closed, background = rgb(201,201,204)) as JPEG
+##### tools/rig/flatten_bg_him.py copy_cleaned 2
+-  reads  body/body.png (canon front, fly closed) and body/masks/figure.png (his silhouette, halo pixels included)
++  reads  body/body.png (his front, display version with the fly closed) and body/masks/figure.png (his silhouette, halo pixels included)
+##### tools/rig/body_regions.py copy_cleaned 2
+-    "_note": ("Touch regions in body.png pixels (1664x2496, his canon front with the fly closed), checked in this order: "
++    "_note": ("Touch regions in body.png pixels (1664x2496, his front, display version with the fly closed), checked in this order: "
+##### tools/rig/gen_face.py copy_cleaned 6
+-"""Run seedream-v5-5-edit on face slots through vimg.py (the only allowed Venice route), in parallel.
++"""Run seedream-v5-5-edit on face slots through tools/venice/vimg.py, in parallel.
+-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++ROOT = os.environ.get('TAYLOR_RIG_WORK') or sys.exit('set TAYLOR_RIG_WORK to the rig work folder (face/, body/, rig/)')
+-VIMG = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/tools/vimg.py'
++VIMG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'venice', 'vimg.py')
+##### tools/rig/prompts.py copy_cleaned 6
+-"""Write one short prompt file per face slot into rig_him/face/prompts/<slot>.txt (v2).
++"""Write one short prompt file per face slot into <TAYLOR_RIG_WORK>/face/prompts/<slot>.txt (v2).
+-import os
+-FACE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'face')
++import os, sys
++FACE = os.path.join(os.environ.get('TAYLOR_RIG_WORK') or sys.exit('set TAYLOR_RIG_WORK to the rig work folder (face/, body/, rig/)'), 'face')
+##### tools/rig/register.py copy_cleaned 2
+-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FACE = os.path.join(ROOT, 'face')
++ROOT = os.environ.get('TAYLOR_RIG_WORK') or sys.exit('set TAYLOR_RIG_WORK to the rig work folder (face/, body/, rig/)'); FACE = os.path.join(ROOT, 'face')
+##### tools/rig/pin.py copy_cleaned 2
+-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); FACE = os.path.join(ROOT, 'face')
++ROOT = os.environ.get('TAYLOR_RIG_WORK') or sys.exit('set TAYLOR_RIG_WORK to the rig work folder (face/, body/, rig/)'); FACE = os.path.join(ROOT, 'face')
+##### tools/rig/finalize.py copy_cleaned 4
+-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); FACE = os.path.join(ROOT, 'face')
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.environ.get('TAYLOR_RIG_WORK') or sys.exit('set TAYLOR_RIG_WORK to the rig work folder (face/, body/, rig/)')
++FACE = os.path.join(ROOT, 'face')
+##### tools/image/turnaround/sheet.py copy_cleaned 5
+-"""Build a turnaround sheet from the aligned single views in turnaround/final/.
++"""Build a turnaround sheet from the aligned single views in TAYLOR_TURN_OUT.
+-VH = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help'
+-FIN = VH + '/turnaround/final'
++FIN = os.environ.get('TAYLOR_TURN_OUT') or sys.exit('set TAYLOR_TURN_OUT to the folder for the aligned views')
+##### tools/image/turnaround/align.py copy_cleaned 12
+-VH = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help'
+-OUT = VH + '/turnaround/final'
++# TAYLOR_REFS: his reference views (him/him_front_Apose.png, turnaround/clothed_<view>/FINAL.png)
++# TAYLOR_TURN_OUT: where the aligned views and align_report.json go
++VH = os.environ.get('TAYLOR_REFS') or sys.exit('set TAYLOR_REFS to the folder with his reference views (him/, turnaround/)')
++OUT = os.environ.get('TAYLOR_TURN_OUT') or sys.exit('set TAYLOR_TURN_OUT to the folder for the aligned views')
+-    'nude': [('front', VH + '/turnaround/nude_front/FINAL.png'),
+-             ('hisleft', VH + '/turnaround/nude_hisleft/FINAL.png'),
+-             ('back', VH + '/turnaround/nude_back/FINAL.png'),
+-             ('hisright', VH + '/turnaround/nude_hisright/FINAL.png')],
+-    json.dump(report, open(VH + '/turnaround/_sheet_work/align_report.json', 'w'), indent=1)
++    json.dump(report, open(os.path.join(OUT, 'align_report.json'), 'w'), indent=1)
+##### tools/image/turnaround/bands.py copy_cleaned 5
+-import sys
++import os, sys
+-VH = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help'
+-F = VH + '/turnaround/final/clothed_'
++F = (os.environ.get('TAYLOR_TURN_OUT') or sys.exit('set TAYLOR_TURN_OUT to the folder for the aligned views')) + '/clothed_'   # the aligned views
+##### tools/image/layers/seg.py copy_cleaned 5
+-"""Hard label map for the v2 clothed front (NOT CANON prototype, route A: 2D layers).
++"""Hard label map for the v2 clothed front (route A: 2D layers).
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+##### tools/image/layers/build_layers.py copy_cleaned 5
+-recomposite matches the source. NOT CANON prototype (route A).
++recomposite matches the source (route A).
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+##### tools/image/layers/proof.py copy_cleaned 5
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+-dr.text((10, H // s + 12), f"1:1 crop x{box[0]}-{box[2]} y{box[1]}-{box[3]}.  identical {stats['identical_pct']}% of px, max diff {stats['max_abs_diff']}, mean {stats['mean_abs_diff']}, PSNR {stats['psnr_db']} dB.  NOT CANON prototype.", f
++dr.text((10, H // s + 12), f"1:1 crop x{box[0]}-{box[2]} y{box[1]}-{box[3]}.  identical {stats['identical_pct']}% of px, max diff {stats['max_abs_diff']}, mean {stats['mean_abs_diff']}, PSNR {stats['psnr_db']} dB.", fill=(0, 0, 0))
+##### tools/image/layers/kit.py copy_cleaned 9
+-(vampire bites placed on a COPY of the v2 his-right profile from landmarks). NOT CANON prototype."""
++(vampire bites placed on a COPY of the v2 his-right profile from landmarks)."""
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+-Image.fromarray(stamped).save(K + '/demo/hisright_v2_vampire_stamped_NOT_CANON.png')
++Image.fromarray(stamped).save(K + '/demo/hisright_v2_vampire_stamped.png')
+-d.text((12, Ht - 22), f"NOT CANON. Rule: near stud at {s_prof:.2f} of corner->skin outline, {DROP:.1f} px under the lower-lip edge. his-right moved {demo_stats['moved_px']} px; his-left drawn stud is {demo_stats['hisleft_v2_rule_vs_existin
++d.text((12, Ht - 22), f"Rule: near stud at {s_prof:.2f} of corner->skin outline, {DROP:.1f} px under the lower-lip edge. his-right moved {demo_stats['moved_px']} px; his-left drawn stud is {demo_stats['hisleft_v2_rule_vs_existing_px']} px 
+##### tools/image/layers/impression.py copy_cleaned 7
+-slight bend of the ERASE print. Three strengths. NOT CANON prototype.
++slight bend of the ERASE print. Three strengths.
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+-    Image.fromarray(out8).save(f'{O}/front_v2_impression_{name}_NOT_CANON.png')
++    Image.fromarray(out8).save(f'{O}/front_v2_impression_{name}.png')
+##### tools/image/layers/layer_sheet.py copy_cleaned 5
+-A = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d'
++import os, sys
++A = os.environ.get('TAYLOR_LAYERS_WORK') or sys.exit('set TAYLOR_LAYERS_WORK to the layers work folder (src/clothed_front_v2.png, work/, layers/)')
+-d.text((10, 8), 'Route A: the v2 clothed front split into 22 RGBA layers (bottom to top). NOT CANON prototype. Scale shown per cell.', fill=(0, 0, 0))
++d.text((10, 8), 'Route A: the v2 clothed front split into 22 RGBA layers (bottom to top). Scale shown per cell.', fill=(0, 0, 0))
+##### tools/model/proxy/common.py copy_cleaned 15
+-"""Shared helpers for the 3D-proxy study (route B). Read-only on every source image."""
++"""Shared helpers for the 3D-proxy study (route B). Reads the source views; writes only to its work dir."""
+-import os, json
++import os, sys, json
+-SP = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/'
+-T = SP + 'venice_help/turnaround/'
+-OUT = SP + 'layers/B_proxy3d/'
++# TAYLOR_REFS: his reference views (turnaround/final/, turnaround/v2/final/); TAYLOR_PROXY_WORK: where the outputs go
++T = os.path.join(os.environ.get('TAYLOR_REFS') or sys.exit('set TAYLOR_REFS to the folder with his reference views (him/, turnaround/)'), 'turnaround') + '/'
++OUT = (os.environ.get('TAYLOR_PROXY_WORK') or sys.exit('set TAYLOR_PROXY_WORK to the proxy output folder')).rstrip('/') + '/'
++os.makedirs(WORK, exist_ok=True); os.makedirs(OUT + 'overlays/', exist_ok=True)
+-#   PROXY_VIEWS=/path/views.json python3 run_all.sh   (json: {"front": "...png", "hisleft": ..., "hisright": ..., "back": ...})
+-# Outputs then go to B_proxy3d/rerun_<hash>/ so the study deliverables are not overwritten. The DRAWN table in
++#   PROXY_VIEWS=/path/views.json bash run_all.sh   (json: {"front": "...png", "hisleft": ..., "hisright": ..., "back": ...})
++# Outputs then go to <TAYLOR_PROXY_WORK>/rerun_<hash>/, beside the default run's outputs. The DRAWN table in
+##### tools/model/proxy/anchors.py copy_cleaned 4
+-compare with where the drawings actually put each item.  Writes ../anchors.json and ../error_table.{md,csv}."""
++compare with where the drawings actually put each item.  Writes <TAYLOR_PROXY_WORK>/anchors.json and error_table.{md,csv}."""
+-               status='NOT CANON - study prototype (route B, 3D proxy). Nipple positions are estimates.')
++               status='study prototype (route B, 3D proxy). Nipple positions are estimates.')
+##### tools/model/proxy/final_anchors.py copy_cleaned 6
+-writes ../anchors.json, ../error_table.csv, ../error_table.md.  NOT CANON."""
++writes <TAYLOR_PROXY_WORK>/anchors.json, error_table.csv, error_table.md."""
+-  out = dict(status='NOT CANON - study prototype (route B, 3D proxy). Nipple positions are estimates picked on the clothed front.',
++  out = dict(status='study prototype (route B, 3D proxy). Nipple positions are estimates picked on the clothed front.',
+-  md = ['# Error table (route B, 3D proxy) - NOT CANON study numbers', '',
++  md = ['# Error table (route B, 3D proxy) - study numbers', '',
+##### tools/model/proxy/overlays.py copy_cleaned 4
+-"""Overlays on COPIES of the views (sources are only read). NOT CANON."""
++"""Overlays on copies of the views (the sources are only read)."""
+-BANNER = 'NOT CANON - study overlay (route B, 3D proxy)'
++BANNER = 'study overlay (route B, 3D proxy)'
+##### tools/model/proxy/mesh_and_measures.py copy_cleaned 4
+-"""Marching-cubes mesh of the proxy (binary PLY, Y up) + proportion check in real units. NOT CANON."""
++"""Marching-cubes mesh of the proxy (binary PLY, Y up) + proportion check in real units."""
+-    f.write(('ply\nformat binary_little_endian 1.0\ncomment NOT CANON - Taylor 3D proxy (route B study). units: px of the 1664x2496 turnaround frames; '
++    f.write(('ply\nformat binary_little_endian 1.0\ncomment Taylor 3D proxy (route B study). units: px of the 1664x2496 turnaround frames; '
+##### tools/model/proxy/guides34.py copy_cleaned 4
+-"""Three-quarter guides: proxy render at yaw 45 / 315 with every anchor projected. Guide only, NOT CANON."""
++"""Three-quarter guides: proxy render at yaw 45 / 315 with every anchor projected. Guide only."""
+-d.text((6, 2), 'NOT CANON - guide only: where each anchor lands at a new camera angle (proxy render; no drawing exists at these angles). hollow = proxy says hidden', fill=(200, 0, 0))
++d.text((6, 2), 'guide only: where each anchor lands at a new camera angle (proxy render; no drawing exists at these angles). hollow = proxy says hidden', fill=(200, 0, 0))
+##### tools/model/proxy/nipple_test.py copy_cleaned 6
+-mound hides the far nipple. NOT CANON; nipple positions are estimates picked on the clothed front."""
++mound hides the far nipple. Nipple positions are estimates picked on the clothed front."""
+-out = dict(status='NOT CANON - study numbers', nipples_3d=NIP, mound_sphere_radius=R_MOUND, barbell_half_length=BAR_HALF,
++out = dict(status='study numbers', nipples_3d=NIP, mound_sphere_radius=R_MOUND, barbell_half_length=BAR_HALF,
+-d.text((6, 2), 'NOT CANON - shirt-impression spots from one 3D point per nipple (estimated). red circle = impression spot, yellow = barbell ridge as it projects, grey = hidden', fill=(200, 0, 0))
++d.text((6, 2), 'shirt-impression spots from one 3D point per nipple (estimated). red circle = impression spot, yellow = barbell ridge as it projects, grey = hidden', fill=(200, 0, 0))
+##### tools/model/proxy/run_all.sh copy_cleaned 15
+-# Rebuild the proxy, anchors, tables and overlays (about 2 minutes, CPU only). NOT CANON study tooling.
++# Rebuild the proxy, anchors, tables and overlays (about 2 minutes, CPU only).
++# Env: TAYLOR_REFS (his reference views, turnaround/), TAYLOR_PROXY_WORK (outputs), optional PROXY_VIEWS (see common.py).
++: "${TAYLOR_PROXY_WORK:?set TAYLOR_PROXY_WORK to the proxy output folder}"
++W="$TAYLOR_PROXY_WORK/work"; mkdir -p "$W"
++rm -f "$W"/depth_*.npy  # (cache of the default run; reruns with PROXY_VIEWS keep their own cache under rerun_<hash>/work)
+-rm -f depth_*.npy  # (cache of the default run; reruns with PROXY_VIEWS keep their own cache under rerun_<hash>/work)
+-python3 anchors.py > anchors_run.log
+-python3 final_anchors.py > final_run.log
++python3 anchors.py > "$W/anchors_run.log"
++python3 final_anchors.py > "$W/final_run.log"
+-python3 nipple_test.py > nipple_run.log
+-python3 mesh_and_measures.py > mesh_run.log
++python3 nipple_test.py > "$W/nipple_run.log"
++python3 mesh_and_measures.py > "$W/mesh_run.log"
+##### tools/image/piercing/pd_common.py copy_cleaned 23
+-# pd_common.py: shared paths, piece table and safety guard for the locked piercing recipe (Taylor Rae Boyd).
++# pd_common.py: shared paths, piece table and output guard for his piercing recipe (Taylor Rae Boyd).
+-import os, hashlib
++import os, sys, hashlib
+-VH = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help'
+-SCR = os.path.dirname(VH)
+-PD = VH + '/piercing_detail'
+-TOOLS = PD + '/tools'
++# TAYLOR_REFS: his reference views (him/him_front_Apose.png, turnaround/); TAYLOR_PIERCING_WORK: where the recipe
++# writes (default <TAYLOR_REFS>/piercing_detail); TAYLOR_RIG_WORK: the rig work folder (body/, rig/).
++VH = os.environ.get('TAYLOR_REFS') or sys.exit('set TAYLOR_REFS to the folder with his reference views (him/, turnaround/)')
++PD = os.environ.get('TAYLOR_PIERCING_WORK') or os.path.join(VH, 'piercing_detail')
++TOOLS = os.path.dirname(os.path.abspath(__file__))
+-RIG = SCR + '/rig_him/rig'
++RIG_WORK = os.environ.get('TAYLOR_RIG_WORK', '')
++RIG = RIG_WORK + '/rig'
+-# never write into these (other jobs own them)
+-PROTECTED = [CANON, VH + '/turnaround/final', VH + '/turnaround/v2', '/home/user/kyoko-agent/taylor/live', SCR + '/rig_him']
++# inputs the recipe reads (his OG and reference pictures); outputs go elsewhere
++PROTECTED = [CANON, VH + '/turnaround/final', VH + '/turnaround/v2']
++
++def ref_path(p): return p if os.path.isabs(p) else os.path.join(VH, p)      # view config 'input'
++def work_path(p): return p if os.path.isabs(p) else os.path.join(PD, p)     # view config 'output'
+##### tools/image/piercing/make_view.py copy_cleaned 4
+-# make_view.py: THE locked piercing recipe, driven by one JSON config per view (tools/views/<view>.json).
++# make_view.py: his piercing recipe, driven by one JSON config per view (tools/views/<view>.json).
+-    inp = inp or cfg['input']; out = safe_out(out or cfg['output'])
++    inp = inp or ref_path(cfg['input']); out = safe_out(out or work_path(cfg['output']))
+##### tools/image/piercing/check.py copy_cleaned 4
+-# check.py: the runnable checklist for the locked piercing recipe. Prints PASS/FAIL per check, exits 1 on any FAIL.
++# check.py: the runnable checklist for his piercing recipe. Prints PASS/FAIL per check, exits 1 on any FAIL.
+-    I = load(cfg['input']); O = load(outp)
++    I = load(ref_path(cfg['input'])); O = load(outp)
+##### tools/image/piercing/transplant.py copy_cleaned 2
+-# With --base/--front you can chain it: e.g. a nude front whose head is pixel-identical to the clothed v2 front gets
++# With --base/--front you can chain it: e.g. another front whose head is pixel-identical to the clothed v2 front gets
+##### tools/image/piercing/rig_apply.py copy_cleaned 2
+-# rig_apply.py: put the locked piercing look on his phone-rig face plates and mouth sprites (1x, canon coordinates).
++# rig_apply.py: put his piercing look on his phone-rig face plates and mouth sprites (1x, canon coordinates).
+##### tools/image/piercing/rig_body.py copy_cleaned 8
+-# body/body.png is the canon front (fly closed): pixel-identical to the canon in all 10 piece boxes, so the finished
++# body/body.png is the display version of his front (fly closed): pixel-identical to the canon in all 10 piece boxes, so the finished
+-# (quality 90, 4:4:4) are re-run on a COPY. Never writes into rig_him.
++# (quality 90, 4:4:4) are re-run on a COPY; writes to a copy of the rig (TAYLOR_RIG_WORK is read).
+-RH = SCR + '/rig_him'; T = safe_out(a.tmp + '/x') and a.tmp
++RH = RIG_WORK; T = safe_out(a.tmp + '/x') and a.tmp
+-r = subprocess.run([sys.executable, '-I', RH + '/tools/flatten_bg_him.py', T], capture_output=True, text=True)
++r = subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'rig', 'flatten_bg_him.py'), T], capture_output=True, text=True)
+##### tools/image/piercing/find_changes.py copy_cleaned 2
+-I = load(cfg['input']); c = I[y0:y1, x0:x1]
++I = load(ref_path(cfg['input'])); c = I[y0:y1, x0:x1]
+##### tools/image/piercing/sheets.py copy_cleaned 2
+-d.text((10, 8), 'His piercings, dimensional: before (canon) | after (locked recipe), x6, with 2x and 1x', fill=FG, font=fT)
++d.text((10, 8), 'His piercings, dimensional: before (canon) | after (his piercing recipe), x6, with 2x and 1x', fill=FG, font=fT)
+##### tools/image/piercing/model_call.sh copy_cleaned 13
+-# model_call.sh: the one image-edit call the recipe uses (2K output; about 0.05 USD per call, logged in
+-# venice_help/turnaround/spend.jsonl). Auth is added by the proxy: never look for or pass a key.
++# model_call.sh: the one image-edit call the recipe uses (2K output; about 0.05 USD per call, logged in the vimg.py spend
++# ledger). In cloud sessions the network proxy adds the Venice key.
+-# OUT must be under piercing_detail/ (the protected-path guard refuses anything else).
++# OUT must be under the piercing work folder (TAYLOR_PIERCING_WORK, default <TAYLOR_REFS>/piercing_detail).
+-VH="$(cd "$TOOLS/../.." && pwd)"
++VIMG="$(cd "$TOOLS/../../venice" && pwd)/vimg.py"
+-case "$OUT" in "$VH/piercing_detail/"*) ;; *) echo "REFUSED: $OUT is not under piercing_detail/"; exit 1;; esac
++PDW="$(realpath -m "$(python3 -c "import sys; sys.path.insert(0, sys.argv[1]); from pd_common import PD; print(PD)" "$TOOLS")")"
++case "$OUT" in "$PDW/"*) ;; *) echo "REFUSED: $OUT is not under $PDW/"; exit 1;; esac
+-python3 "$VH/turnaround/tools/vimg.py" edit --model seedream-v5-5-edit --prompt-file "$P" --image "$IN" --out "$OUT" \
++python3 "$VIMG" edit --model seedream-v5-5-edit --prompt-file "$P" --image "$IN" --out "$OUT" \
+##### tools/image/piercing/views/clothed_hisright_test.json copy_cleaned 4
+- "input": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/final/clothed_hisright.png",
+- "output": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/final_proto/views/clothed_hisright_test.png",
++ "input": "turnaround/final/clothed_hisright.png",
++ "output": "final_proto/views/clothed_hisright_test.png",
+##### tools/image/piercing/views/clothed_hisleft_test.json copy_cleaned 4
+- "input": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/final/clothed_hisleft.png",
+- "output": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/final_proto/views/clothed_hisleft_test.png",
++ "input": "turnaround/final/clothed_hisleft.png",
++ "output": "final_proto/views/clothed_hisleft_test.png",
+##### tools/image/piercing/views/clothed_back_test.json copy_cleaned 4
+- "input": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/final/clothed_back.png",
+- "output": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/final_proto/views/clothed_back_test.png",
++ "input": "turnaround/final/clothed_back.png",
++ "output": "final_proto/views/clothed_back_test.png",
+##### tools/image/piercing/views/front.json copy_cleaned 4
+- "input": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/him/him_front_Apose.png",
+- "output": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/final_proto/front_detailed.png",
++ "input": "him/him_front_Apose.png",
++ "output": "final_proto/front_detailed.png",
+##### tools/doc/check_doc.mjs copy_cleaned 15
+-// COPY of archive912/tools/check_doc.mjs; only change: the checklist counts come from CL_TOTAL / CL_18 (defaults 25 / 17)
+-// DESIGN A.5: checks his identity doc against the app's own parsers and the Venice source.
+-// archive912 copy: the app's parsers come from a snapshot of live js (archive912/snap/js, nothing under live is read or
+-// written), and the Venice line map comes from linemap.json, written by build_patch.py.
++// Checks his identity doc (persona/Taylor_ID.txt) against the app's own parsers (app/js, or the js dir given) and the
++// Venice 04_prompt.txt: parsers rebuild the doc, the Venice lines are all there (three swapped once), nothing from the
++// Venice-only block, no she/her, no old-canon strings, the em-dash count, encoding, and the config.js pin.
++// The Venice line map is linemap.json; the checklist counts come from CL_TOTAL / CL_18 (defaults 28 / 20, the 9 Dec doc).
++// The line numbers, the 11 em dashes and the old-canon list are written for the current doc: update them with it.
+-const JS = process.argv[5] || path.join(HERE, '..', 'snap', 'js');
++const JS = process.argv[5] || path.join(HERE, '..', '..', 'app', 'js');
+-assert.equal(cl.length, Number(process.env.CL_TOTAL || 25));
+-assert.equal(cl.filter(c => c.section === '18').length, Number(process.env.CL_18 || 17));
++assert.equal(cl.length, Number(process.env.CL_TOTAL || 28));
++assert.equal(cl.filter(c => c.section === '18').length, Number(process.env.CL_18 || 20));
+##### tools/build/build_zips.py copy_cleaned 6
+-persona archive, no test clips. Writes into OUT; the caller verifies and copies them into place."""
++persona archive, no test clips. Reads the repo's app/ (or TAYLOR_APP); run python3 app/setup.py first so the full
++zip has the engine files. Writes into OUT; the caller verifies and copies them into place.
++usage: python3 build_zips.py OUT_DIR"""
+-LIVE = '/home/user/kyoko-agent/taylor/live'
++LIVE = os.environ.get('TAYLOR_APP') or os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'app')
+##### tools/voice/pod/podio.py copy_cleaned 5
+-The key is read from /tmp/claude-0/secret/rp_key and never printed.
++The Runpod key is read from the file named by RUNPOD_KEY_FILE (default /tmp/claude-0/secret/rp_key in the cloud
++build container); it is not printed.
+-KEY = open("/tmp/claude-0/secret/rp_key").read().strip()
++KEY = open(os.environ.get("RUNPOD_KEY_FILE", "/tmp/claude-0/secret/rp_key")).read().strip()
+##### tools/voice/pod/pod_status.py copy_cleaned 7
+-"""Print only id, name, desiredStatus, costPerHr for the account's pods. Key never printed."""
+-import json, sys, time, urllib.request
+-KEY = open('/tmp/claude-0/secret/rp_key').read().strip()
++"""Print only id, name, desiredStatus, costPerHr for the account's pods (short status; the key is not printed).
++The Runpod key file comes from RUNPOD_KEY_FILE (default /tmp/claude-0/secret/rp_key in the cloud build container)."""
++import json, os, sys, time, urllib.request
++KEY = open(os.environ.get('RUNPOD_KEY_FILE', '/tmp/claude-0/secret/rp_key')).read().strip()
+##### tools/voice/pod/start_any.py copy_cleaned 13
+-"""Try to start (resume) our pods in order 8qzmd1xtpmuebs (THE pod), then 30uguitjn0lb2h, then mcqzj38h4ilxc9, every ~60 s
+-until one starts or the deadline (argv[1] s) passes. Stops at the FIRST success, so at most one pod is started. Never creates
+-or terminates. Writes the started pod id to voice12/POD.txt. Short status only; key never printed."""
+-import sys, time
+-sys.path.insert(0, '/home/user/kyoko-agent/taylor/voice_pod')
++"""Try to start (resume) his pods in order 8qzmd1xtpmuebs (taylor-voice-4, his main pod), then 30uguitjn0lb2h, then
++mcqzj38h4ilxc9, every ~60 s until one starts or the deadline (argv[1] s) passes. Stops at the first success, so at most
++one pod is started. It starts existing pods only; a new pod costs money and needs the user's OK. Pods outside his list
++belong to another project. Writes the started pod id to TAYLOR_POD_FILE. Prints short status."""
++import os, sys, time
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-OUT = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt'
++OUT = os.environ.get('TAYLOR_POD_FILE') or sys.exit('set TAYLOR_POD_FILE to the file that holds the current pod id')
+##### tools/voice/pod/stop_pod12.py copy_cleaned 13
+-"""Stop the voice12 pod named in voice12/POD.txt (must be one of OUR pods 8qzmd1xtpmuebs, 30uguitjn0lb2h, mcqzj38h4ilxc9).
+-Never terminates, never touches 2xflndcnslwqgy or any other pod. Prints short status only; key never printed."""
+-import sys, time, json
+-sys.path.insert(0, '/home/user/kyoko-agent/taylor/voice_pod')
++"""Stop the pod named in TAYLOR_POD_FILE, one of his pods (8qzmd1xtpmuebs, 30uguitjn0lb2h, mcqzj38h4ilxc9). Stop, not
++terminate: the pod and its volume stay. Pods outside his list (2xflndcnslwqgy and others) belong to another project.
++Prints short status."""
++import os, sys, time, json
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-P = open('/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt').read().strip()
+-assert P in ('8qzmd1xtpmuebs', '30uguitjn0lb2h', 'mcqzj38h4ilxc9'), 'pod not allowed'
++P = open(os.environ.get('TAYLOR_POD_FILE') or sys.exit('set TAYLOR_POD_FILE')).read().strip()
++assert P in ('8qzmd1xtpmuebs', '30uguitjn0lb2h', 'mcqzj38h4ilxc9'), 'not one of his pods (other pods belong to another project)'
+##### tools/voice/pod/start4.py copy_cleaned 7
+-"""Start (resume) ONLY pod 8qzmd1xtpmuebs (taylor-voice-4). Never creates or terminates. Short status only; key never printed."""
+-import sys, time, json
+-sys.path.insert(0, '/home/user/kyoko-agent/taylor/voice_pod')
++"""Start (resume) pod 8qzmd1xtpmuebs (taylor-voice-4). Starts an existing pod only; a new pod needs the user's OK.
++Prints short status."""
++import os, sys, time, json
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+##### tools/voice/round12/pod/inst/inst_base.sh copy_cleaned 2
+-. /workspace/taylor/voice9/inst/env9.sh
++. /workspace/taylor/voice12/inst/env12.sh
+##### tools/voice/round12/pod/inst/inst_cbx.sh copy_cleaned 2
+-. /workspace/taylor/voice9/inst/env9.sh
++. /workspace/taylor/voice12/inst/env12.sh
+##### tools/voice/round12/pod/inst/inst_vox.sh copy_cleaned 2
+-. /workspace/taylor/voice9/inst/env9.sh
++. /workspace/taylor/voice12/inst/env12.sh
+##### tools/voice/round12/pod/inst/inst_help.sh copy_cleaned 2
+-. /workspace/taylor/voice9/inst/env9.sh
++. /workspace/taylor/voice12/inst/env12.sh
+##### tools/voice/round12/pod/inst/inst_dl.sh copy_cleaned 2
+-. /workspace/taylor/voice10/inst/env10.sh
++. /workspace/taylor/voice12/inst/env12.sh
+##### tools/voice/round12/build_nat/local/vscreen12.py copy_cleaned 2
+-sys.path.insert(0, '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/tools')
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'lib'))
+##### tools/voice/round12/build_nat/local/pull.sh copy_cleaned 7
+-P=$(cat /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt)
+-L=/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local
+-cd /home/user/kyoko-agent/taylor/voice_pod
++# Env: TAYLOR_POD_FILE (current pod id), TAYLOR_WORK (local folder with voice12/build_nat/local)
++P=$(cat "${TAYLOR_POD_FILE:?set TAYLOR_POD_FILE}")
++L="${TAYLOR_WORK:?set TAYLOR_WORK}/voice12/build_nat/local"
++cd "$(dirname "$0")/../../../pod"
+##### tools/voice/round12/build_nat/local/waitpod.sh copy_cleaned 6
+-P=$(cat /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt)
++# Env: TAYLOR_POD_FILE (current pod id)
++P=$(cat "${TAYLOR_POD_FILE:?set TAYLOR_POD_FILE}")
++PODIO_DIR="$(cd "$(dirname "$0")/../../../pod" && pwd)"
+-until out=$(cd /home/user/kyoko-agent/taylor/voice_pod && python3 -I podio.py exec $P "$1" 2>&1) && echo "$out" | grep -Eq "$2"; do
++until out=$(cd "$PODIO_DIR" && python3 -I podio.py exec $P "$1" 2>&1) && echo "$out" | grep -Eq "$2"; do
+##### tools/voice/round12/build_nat/local/compose.py copy_cleaned 3
+-B = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat'; L = B + '/local'; PB = '/workspace/taylor/voice12/build_nat'
++import os, sys
++B = os.path.join(os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)'), 'voice12', 'build_nat'); L = B + '/local'; PB = '/workspace/taylor/voice12/build_nat'
+##### tools/voice/round12/build_gruff/mk_variant.py copy_cleaned 2
+-B = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff'
++B = os.path.join(os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)'), 'voice12', 'build_gruff')
+##### tools/voice/round12/build_gruff/fetch_packs.sh copy_cleaned 10
+-B=/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff
+-POD=$(cat /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt)
++# Env: TAYLOR_POD_FILE (current pod id), TAYLOR_WORK (local folder with voice12/build_gruff)
++B="${TAYLOR_WORK:?set TAYLOR_WORK}/voice12/build_gruff"
++POD=$(cat "${TAYLOR_POD_FILE:?set TAYLOR_POD_FILE}")
++PODIO="$(cd "$(dirname "$0")/../../pod" && pwd)/podio.py"
+-    python3 -I /home/user/kyoko-agent/taylor/voice_pod/podio.py down $POD /workspace/taylor/voice12/build_gruff/$v/$f.wav $B/$v/$f.wav | grep -v "chunks," | grep -c OK | sed "s/^/$v $f ok=/"
++    python3 -I "$PODIO" down $POD /workspace/taylor/voice12/build_gruff/$v/$f.wav $B/$v/$f.wav | grep -v "chunks," | grep -c OK | sed "s/^/$v $f ok=/"
+-  python3 -I /home/user/kyoko-agent/taylor/voice_pod/podio.py down $POD /workspace/taylor/voice12/build_gruff/$v/pick.json $B/$v/pick.json | grep -c OK | sed "s/^/$v pick.json ok=/"
++  python3 -I "$PODIO" down $POD /workspace/taylor/voice12/build_gruff/$v/pick.json $B/$v/pick.json | grep -c OK | sed "s/^/$v pick.json ok=/"
+##### tools/voice/round12/build_gruff/pexec.sh copy_cleaned 5
+-# run a shell command on the pod (podio exec, 25 s cap)
+-cd /tmp && python3 -I /home/user/kyoko-agent/taylor/voice_pod/podio.py exec "$(cat /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt)" "$1"
++# run a shell command on the pod (podio exec, 25 s cap). Env: TAYLOR_POD_FILE (current pod id)
++PODIO="$(cd "$(dirname "$0")/../../pod" && pwd)/podio.py"
++cd /tmp && python3 -I "$PODIO" exec "$(cat "${TAYLOR_POD_FILE:?set TAYLOR_POD_FILE}")" "$1"
+##### tools/voice/round12/build_gruff/pwait.sh copy_cleaned 3
++HERE="$(cd "$(dirname "$0")" && pwd)"
+-until sh /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/pexec.sh "$1" >/dev/null 2>&1; do t=$((t+20)); [ $t -gt $max ] && { echo TIMEOUT; exit 1; }; sleep 20; done; echo OK $(date -
++until sh "$HERE/pexec.sh" "$1" >/dev/null 2>&1; do t=$((t+20)); [ $t -gt $max ] && { echo TIMEOUT; exit 1; }; sleep 20; done; echo OK $(date -u +%T)
+##### tools/voice/round12/build_gruff/selfscreen/mkplan.py copy_cleaned 3
+-B = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff'
++import os, sys
++B = os.path.join(os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)'), 'voice12', 'build_gruff')
+##### tools/voice/round12/judge/cands12.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/judge/final_json12.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/judge/judge12_venice.py copy_cleaned 2
+-sys.path.insert(0, '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/tools')
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
+##### tools/voice/round12/judge/make_plan12.py copy_cleaned 3
+-J = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge'
++import os, sys
++J = os.path.join(os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)'), 'voice12', 'judge')
+##### tools/voice/round12/judge/picks12.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/judge/summarize12.py copy_cleaned 5
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+-sys.path.insert(0, f'{J}/tools')
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+##### tools/voice/round12/judge/table12.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/verify/notinpack_vs_judge12b.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/verify/prov_vs_judge12b.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/verify/split12b.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
++import os, sys
++S = os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)')
+##### tools/voice/round12/verify/write_verify2.py copy_cleaned 3
+-S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12'
++import os, sys
++S = os.path.join(os.environ.get('TAYLOR_WORK') or sys.exit('set TAYLOR_WORK to the folder that holds the voice round folders (voice11/, voice12/ ...)'), 'voice12')
+##### tools/voice/meter/youth_meter.py copy_cleaned 21
+-"""Youth meter: does this woman's voice SOUND like a young adult (about 19-25), as the user hears it?
+-
+-Calibrated on the user's verdict (round-7 voices A, B, C = "old lady voices") and on age-labelled adult women
+-(VCTK speakers aged 20-24, GLOBE/Common Voice "twenties" vs "forties"-"sixties"). See METER.md.
++"""Youth meter: how old does a voice SOUND, and could it read as a minor? Used on his voice.
++
++The 0-10 youth score was calibrated in the earlier rounds on the user's verdict (round-7 voices A, B, C = "old lady
++voices") and on age-labelled adult women (VCTK speakers aged 20-24, GLOBE/Common Voice "twenties" vs
++"forties"-"sixties"). The age model's age in years and the possible-minor flag work for any voice.
+-Age model: audeering wav2vec2-large-robust-6-ft-age-gender, licence CC BY-NC-SA 4.0. Used ONLY as a measuring tool
+-(never to make, train or condition a voice; never shipped). Weights stream into RAM; nothing is written to disk.
++Age model: audeering wav2vec2-large-robust-6-ft-age-gender, licence CC BY-NC-SA 4.0, used for measurement only.
++Weights stream into RAM; nothing is written to disk.
+-    # clear, non-raspy tone: harmonics-to-noise ratio in her home pitch register (dB)
++    # clear, non-raspy tone: harmonics-to-noise ratio in the speaker's home pitch register (dB)
+-    # light (not pressed) phonation: H1-H2 in her home register (dB)
++    # light (not pressed) phonation: H1-H2 in the speaker's home register (dB)
+-    # low end of her pitch range (20th percentile F0, Hz); used only without the age model
++    # low end of the speaker's pitch range (20th percentile F0, Hz); used only without the age model
+-    # band limits: energy below 300 Hz (where her F0 / H1 lives) and above 4 kHz, relative to 300-3000 Hz,
++    # band limits: energy below 300 Hz (where the speaker's F0 / H1 lives) and above 4 kHz, relative to 300-3000 Hz,
+##### tools/voice/meter/vfeat.py copy_cleaned 2
+-    # "central" = voiced frames within 3 semitones of her median F0. Shouts, squeals and low dips (which change with
++    # "central" = voiced frames within 3 semitones of the speaker's median F0. Shouts, squeals and low dips (which change with
+##### tools/voice/meter/agemodel.py copy_cleaned 5
+-MEASURING TOOL ONLY. The model weights are licensed CC BY-NC-SA 4.0 (audeering GmbH). We use the model only to measure how
+-old a recording sounds. It is never used to make, train, adapt or condition a voice, it is not shipped in any app, and
+-its outputs are not used as training targets. The weights are streamed from Hugging Face into RAM on each run (nothing is
++Measurement only: the model weights are licensed CC BY-NC-SA 4.0 (audeering GmbH), and the model measures how old a
++recording sounds. The weights are streamed from Hugging Face into RAM on each run (nothing is
+##### tools/voice/piper/train.sh copy_cleaned 6
+-# Step 3 (v2): train her phone voice (Piper medium, English), warm-started from hifi_tts_92 (CC BY 4.0), on the mood
+-# dataset from dataset.py v2. Each of her six moods is a Piper "speaker" (sunny = 0, then tease, bright, flare, firm,
++# Step 3 (v2): train his phone voice (Piper medium, English), warm-started from hifi_tts_92 (CC BY 4.0), on the mood
++# dataset from dataset.py v2. Each of his six moods is a Piper "speaker" (sunny = 0, then tease, bright, flare, firm,
+-# The phoneme ids come from the phone's own phonemizer + her spelling normalizer (phone_ids_v2.tsv), not the pod's
++# The phoneme ids come from the phone's own phonemizer + his spelling normalizer (phone_ids_v2.tsv), not the pod's
+##### tools/voice/piper/export.sh copy_cleaned 7
+-# Step 4 (v2): export her mood voice to ONNX for the phone, tune each mood's runtime settings with the meter, and test.
++# Step 4 (v2): export his mood voice to ONNX for the phone, tune each mood's runtime settings with the meter, and test.
+-#  3. mood_check.py: Whisper + the meter pick, per mood, the setting closest to how that mood sounds in the training
++#  3. mood_check.py (not in this repo: the earlier one needed the her-era moodvoice.py; write one for his moods):
++#     Whisper + the meter pick, per mood, the setting closest to how that mood sounds in the training
+-# Out: /workspace/taylor/out/phone2/ (taylor.onnx + taylor.onnx.json for live/vendor/voice/, moodtest/, mood_check.txt)
++# Out: /workspace/taylor/out/phone2/ (taylor.onnx + taylor.onnx.json for app/vendor/voice/, moodtest/, mood_check.txt)
+##### tools/voice/piper/ids_v2.mjs copy_cleaned 8
+-// Phoneme ids for every training line, made by the phone's own phonemizer (live/js/piper.js + Kokoro's espeak-ng),
+-// exactly as piperweb/ids_for_training.mjs did, plus her spelling normalizer (phone_norm.mjs) around it. The phone must
++// Phoneme ids for every training line, made by the phone's own phonemizer (app/js/piper.js + Kokoro's espeak-ng),
++// exactly as piperweb/ids_for_training.mjs did, plus his spelling normalizer (phone_norm.mjs) around it. The phone must
+-import { espeak } from '/home/user/kyoko-agent/taylor/live/vendor/kokoro/kokoro.web.js';
+-import { PiperVoice } from '/home/user/kyoko-agent/taylor/live/js/piper.js';
++import { espeak } from '../../../app/vendor/kokoro/kokoro.web.js';
++import { PiperVoice } from '../../../app/js/piper.js';
+##### tools/voice/piper/phone_norm.mjs copy_cleaned 10
+-// Her spelling -> what the phone's espeak-ng should hear, and her dropped g on the phonemes.
++// His spelling -> what the phone's espeak-ng should hear, and his dropped g on the phonemes.
+-//   2. the phone (live/js/piper.js), before and after phonemize (see runtime_mood_patch.md).
++//   2. the phone (app/js/piper.js), before and after phonemize (see runtime_mood_patch.md).
+-// Why: the phone's espeak-ng reads her spellings wrong ("ridin'" -> "riddin", "ye" -> "yee", "ol'" -> "all",
+-// "mm-hm" -> "em em aitch em", "HOT" -> "aitch oh tee"). Her text keeps her spelling; only the phonemizer
++// Why: the phone's espeak-ng reads his spellings wrong ("ridin'" -> "riddin", "ye" -> "yee", "ol'" -> "all",
++// "mm-hm" -> "em em aitch em", "HOT" -> "aitch oh tee"). His text keeps his spelling; only the phonemizer
+-// Every unstressed word-final -ing is -in' in her mouth: ɪŋ -> ɪn at a word end, unless the syllable is stressed
++// Every unstressed word-final -ing is -in' in his mouth: ɪŋ -> ɪn at a word end, unless the syllable is stressed
+##### tools/voice/piper/sherpa_meta.py copy_cleaned 2
+-"""Make her Piper ONNX voice loadable by sherpa-onnx: add metadata (espeak-ng, en-us) and write tokens.txt.
++"""Make his Piper ONNX voice loadable by sherpa-onnx: add metadata (espeak-ng, en-us) and write tokens.txt.
+##### tools/voice/piper/setup.sh copy_cleaned 9
+-# Taylor's voice, pod setup (one GPU). Qwen3-TTS (Apache-2.0) designs and speaks her voice; faster-whisper checks
+-# every clip; Piper 1.8 trains the small voice that runs on the phone. Everything goes under /workspace/taylor, so
++# Taylor's voice, pod setup (one GPU). Piper 1.8 trains the small voice that runs on the phone and faster-whisper checks
++# every clip (train.sh and export.sh need these). Qwen3-TTS (Apache-2.0) is the earlier voice-design engine (optional). Everything goes under /workspace/taylor, so
+-# Qwen3-TTS: VoiceDesign (a voice from a description) and Base (keeps that exact voice for every line)
++# Optional: Qwen3-TTS VoiceDesign (a voice from a description) and Base (keeps that exact voice for every line).
++# This env also holds faster-whisper, which mood_check.py and the clip checks use.
+-# warm start: an English female Piper voice, hifi_tts_92 medium (CC BY 4.0); her own timbre comes from her data
++# warm start: an English Piper voice, hifi_tts_92 medium (CC BY 4.0); his own timbre comes from his data
+changed files 82

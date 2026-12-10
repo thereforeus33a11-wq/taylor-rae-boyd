@@ -1,0 +1,85 @@
+TAP version 13
+# Subtest: Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+ok 1 - Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+  ---
+  duration_ms: 56120.532244
+  type: 'test'
+  ...
+# Subtest: cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+not ok 2 - cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+  ---
+  duration_ms: 77911.475288
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 500ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:111:16)
+  ...
+# Subtest: cut off, Free will on, quiet hours: answering is his call
+not ok 3 - cut off, Free will on, quiet hours: answering is his call
+  ---
+  duration_ms: 112456.458053
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    silence is an answer too
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:139:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: That wasn't me moves the flag to a guest that keeps it; Forget this person
+not ok 4 - That wasn't me moves the flag to a guest that keeps it; Forget this person
+  ---
+  duration_ms: 120001.309567
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:142:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+not ok 5 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+  ---
+  duration_ms: 120007.379395
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+not ok 6 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+  ---
+  duration_ms: 110787.516899
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 90000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    wake (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/lib/harness.mjs:253:14)
+    async TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands_build/lanes/H2/app/tests/e2e/people.e2e.mjs:183:5)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 1
+# fail 3
+# cancelled 2
+# skipped 0
+# todo 0
+# duration_ms 601007.084451

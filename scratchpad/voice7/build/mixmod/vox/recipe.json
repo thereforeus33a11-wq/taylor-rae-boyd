@@ -1,0 +1,1129 @@
+{
+ "variant": "mixmod",
+ "teacher": {
+  "name": "VoxCPM2",
+  "model": "openbmb/VoxCPM2 @7936080 (voxcpm 2.0.3)",
+  "licence": "Apache-2.0 (weights and code)"
+ },
+ "sources": [
+  {
+   "id": "globe:S_002191",
+   "speaker_label_as_published": "S_002191 (GLOBE speaker id; published labels: accent 'United States English', gender female, age thirties)",
+   "licence": "CC0-1.0 (public domain dedication); no attribution required",
+   "licence_evidence_urls": [
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/api/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice"
+   ],
+   "vet_verdict": "clean",
+   "role_in_variant": "timbre (blend weight); performance clips",
+   "weight": 0.4,
+   "records": "voice7/SOURCES.json (full provenance: URLs, retrieval date, sha256, durations); credits in voice7/CREDITS.md"
+  },
+  {
+   "id": "globe:S_007685",
+   "speaker_label_as_published": "S_007685 (GLOBE speaker id; GLOBE_V2 labels: United States English, female, 'twenties' (a model prediction); original Common Voice self-report on 16 GLOBE_V3 rows: thirties, female_feminine)",
+   "licence": "CC0-1.0 (public domain dedication); no attribution required",
+   "licence_evidence_urls": [
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/api/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice",
+    "https://huggingface.co/datasets/legacy-datasets/common_voice"
+   ],
+   "vet_verdict": "clean",
+   "role_in_variant": "timbre (blend weight)",
+   "weight": 0.3,
+   "records": "voice7/SOURCES.json (full provenance: URLs, retrieval date, sha256, durations); credits in voice7/CREDITS.md"
+  },
+  {
+   "id": "lv_hester",
+   "speaker_label_as_published": "Allyson Hester",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/licenses/publicdomain/ for angel_of_terror_ah_librivox2 and comic_history_us_0807_librivox; Public Domain Mark 1.0 for my_doggie_and_i_1010_librivox)",
+   "licence_evidence_urls": [
+    "https://librivox.org/pages/public-domain/",
+    "https://librivox.org/pages/public-domain/",
+    "https://librivox.org/pages/about-librivox/",
+    "(every LibriVox catalog page footer)"
+   ],
+   "vet_verdict": "clean",
+   "role_in_variant": "timbre (blend weight); performance clips",
+   "weight": 0.3,
+   "records": "voice7/SOURCES.json (full provenance: URLs, retrieval date, sha256, durations); credits in voice7/CREDITS.md"
+  }
+ ],
+ "changes": {
+  "kind": "V-mod+blend",
+  "blend": {
+   "weights": {
+    "globe:S_002191": 0.4,
+    "globe:S_007685": 0.3,
+    "lv_hester": 0.3
+   },
+   "method": "ChatterboxVC (s3gen tokens of the performance clip -> S3Gen with blended ref_dict); ref_dict = embed_ref(sources joined by weight, 10 s) with embedding = weighted mean of unit CAMPPlus x-vectors",
+   "prompt_order_dominant_last": [
+    "globe:S_007685",
+    "lv_hester",
+    "globe:S_002191"
+   ],
+   "chatterbox_vectors": "not overridden (timbre change applied after the blend)"
+  },
+  "timbre_change": {
+   "tool": "praat-parselmouth 0.4.7, Change gender",
+   "formant": 1.08,
+   "pitch_st": 1.5,
+   "range": 1.15,
+   "pitch_rule": "new median = clip median * 2^(pitch_st/12)",
+   "duration_factor": 1.0,
+   "pitch_floor": 75,
+   "pitch_ceiling": 600
+  },
+  "f0_of_references_hz": {
+   "G_ref.wav": {
+    "before": 191.3,
+    "after": 208.3
+   },
+   "H_emo_1_teasing.wav": {
+    "before": 193.6,
+    "after": 208.2
+   },
+   "H_emo_3_exasperated.wav": {
+    "before": 276.9,
+    "after": 308.9
+   },
+   "H_emo_4_delight.wav": {
+    "before": 224.8,
+    "after": 242.5
+   },
+   "H_emo_2_wry_tired.wav": {
+    "before": 209.9,
+    "after": 227.5
+   }
+  },
+  "pitch_caps": {
+   "sunny": {
+    "file": "G_ref.wav",
+    "median_hz": 208.3,
+    "cap": 225,
+    "changed": false
+   },
+   "firm": {
+    "file": "G_ref.wav",
+    "median_hz": 208.3,
+    "cap": 212,
+    "changed": false
+   },
+   "soft": {
+    "file": "G_ref.wav",
+    "median_hz": 208.3,
+    "cap": 212,
+    "changed": false
+   },
+   "tease": {
+    "file": "H_emo_1_teasing.wav",
+    "median_hz": 208.2,
+    "cap": 212,
+    "changed": false
+   },
+   "flare": {
+    "from": "H_emo_3_exasperated.wav",
+    "median_hz": 308.9,
+    "cap": 245,
+    "changed": true,
+    "shift_st": -4.01,
+    "after_hz": 252.6
+   },
+   "bright": {
+    "file": "H_emo_4_delight.wav",
+    "median_hz": 242.5,
+    "cap": 245,
+    "changed": false
+   },
+   "sleepy": {
+    "from": "H_emo_2_wry_tired.wav",
+    "median_hz": 227.5,
+    "cap": 200,
+    "changed": true,
+    "shift_st": -2.23,
+    "after_hz": 201.3
+   }
+  },
+  "re_performance": "every take is a new performance by the teacher, cloned from the changed reference; no source audio is in any take"
+ },
+ "references_per_drive": {
+  "sunny": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 4.85,
+   "ming_prompt_words": "Movement continues westward and terminates along the northern Texas coast."
+  },
+  "firm": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 4.85,
+   "ming_prompt_words": "Movement continues westward and terminates along the northern Texas coast."
+  },
+  "soft": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "ba1df92e85e7b96aca2625075acad0053e62db211f79deb2af5fc083106b5ec3",
+    "transcript": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "parts": [
+     {
+      "transcript": "Movement continues westward and terminates along the northern Texas coast.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3851
+      }
+     },
+     {
+      "transcript": "He went to California during the gold rush days.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3885
+      }
+     },
+     {
+      "transcript": "However, most live elsewhere, including in the cities.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3782
+      }
+     },
+     {
+      "transcript": "I showed them the door.",
+      "source": {
+       "kind": "GLOBE_V3 clip (not enhanced, 24 kHz; leading/trailing silence trimmed here)",
+       "url": "https://huggingface.co/datasets/MushanW/GLOBE_V3",
+       "revision": "0eb6d96fca5ef8fc01d0bb4dc1721d0c193f1e72",
+       "shard": "data/train-00006-of-00181.parquet",
+       "row": 3829
+      }
+     }
+    ]
+   },
+   "performance_source": "globe:S_002191",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+   "reference_words": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+   "ming_prompt_cut_s": 4.85,
+   "ming_prompt_words": "Movement continues westward and terminates along the northern Texas coast."
+  },
+  "tease": {
+   "performance_clip": {
+    "file": "emo_1_teasing.wav",
+    "duration_s": 8.61,
+    "sha256": "19d776daa950a1e67d85849c0e6d4368fde2f1bcc0d74e8428f6b645d57b4292",
+    "source_url": "https://archive.org/download/my_doggie_and_i_1010_librivox/doggieandi_01_ballantyne.mp3",
+    "cut_start_s": 136.31,
+    "cut_end_s": 144.92,
+    "transcript": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_1_teasing.wav",
+   "reference_words": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself.",
+   "ming_prompt_cut_s": 6.83,
+   "ming_prompt_words": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it."
+  },
+  "flare": {
+   "performance_clip": {
+    "file": "emo_3_exasperated.wav",
+    "duration_s": 5.99,
+    "sha256": "f60abd6af7ef1f3de264028e5c9c9ffe19c69650a961909d892dc314509f01b0",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 659.65,
+    "cut_end_s": 665.64,
+    "transcript": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\""
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_3_exasperated__flare.wav",
+   "reference_words": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\"",
+   "ming_prompt_cut_s": 5.71,
+   "ming_prompt_words": "But it is preposterous! Impossible! she protested. Why me?"
+  },
+  "bright": {
+   "performance_clip": {
+    "file": "emo_4_delight.wav",
+    "duration_s": 12.76,
+    "sha256": "50f15e6cff8019b19af88875082e3be6848cbe49c11abc6795f295d877049bb1",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 856.58,
+    "cut_end_s": 869.34,
+    "transcript": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up. Somehow, I don't want to wake. It is so fascinatingly impossible."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_4_delight.wav",
+   "reference_words": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up. Somehow, I don't want to wake. It is so fascinatingly impossible.",
+   "ming_prompt_cut_s": 7.43,
+   "ming_prompt_words": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up."
+  },
+  "sleepy": {
+   "performance_clip": {
+    "file": "emo_2_wry_tired.wav",
+    "duration_s": 10.93,
+    "sha256": "c61415e5a740103d0b4b18d7d3a0d7e3c3419c2a02415e3b3d0ca2f210cda9e0",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 918.61,
+    "cut_end_s": 929.54,
+    "transcript": "And you were wrong about the number of judgment summonses. There were seventy-five in two years. And I'm so tired of lawyers."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_2_wry_tired__sleepy.wav",
+   "reference_words": "And you were wrong about the number of judgment summonses. There were seventy-five in two years. And I'm so tired of lawyers.",
+   "ming_prompt_cut_s": 7.69,
+   "ming_prompt_words": "and you were wrong about the number of judgment summonses there were 75 in two years"
+  }
+ },
+ "chosen_reference_set": {
+  "dir": "mixmod@B3_L2"
+ },
+ "seed_rule": "seed = 10000 + 1000*variant_index + 300*teacher_index + 10*line + take",
+ "screen_summary": {
+  "n_takes": 39,
+  "n_pass": 24,
+  "short_lines": [],
+  "mean_wer_picked": 0.046,
+  "mean_live_picked": 80.4,
+  "fail_reasons": {
+   "mixmod/vox/l0_t0.wav": [
+    "pause"
+   ],
+   "mixmod/vox/l1_t1.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l2_t1.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l3_t1.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l4_t0.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l4_t1.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l4_t2.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l4_t5.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l5_t0.wav": [
+    "pause"
+   ],
+   "mixmod/vox/l5_t1.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l7_t0.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l8_t2.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l9_t0.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l9_t2.wav": [
+    "f0"
+   ],
+   "mixmod/vox/l9_t3.wav": [
+    "f0"
+   ]
+  }
+ },
+ "distinctness_precheck": {
+  "ecapa_to_sources": {
+   "lv_hester": 0.3435,
+   "globe:S_002191": 0.4434,
+   "globe:S_007685": 0.2907,
+   "lv_castille": 0.0349,
+   "lv_hendren": 0.3102
+  },
+  "wavlm_to_sources": {
+   "lv_hester": 0.9288,
+   "globe:S_002191": 0.8218,
+   "globe:S_007685": 0.8529,
+   "lv_castille": 0.8114,
+   "lv_hendren": 0.8266
+  }
+ },
+ "takes": {
+  "l0_t1": {
+   "line": 0,
+   "take": 1,
+   "drive": "sunny",
+   "seed": 14301,
+   "settings": {
+    "mode": "controllable clone",
+    "text": "(cheerful and relaxed, a warm smile in her voice, lively pitch that jumps and slides, easy conversational pace)Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": null,
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 11.36,
+    "peak_raw": 0.9884
+   },
+   "screen": {
+    "dur": 11.36,
+    "asr": "Hey, hey. Yeah, that's yours right there.  Napkins is already in the bag.  Took me ten minutes into a headwind.  Felt like I was peddling through gravy.  Yeah, have a good one now.",
+    "wer": 0.125,
+    "f0": 203.7,
+    "live": 72.9,
+    "f0_range_st": 10.1,
+    "max_pause": 0.82,
+    "lead": 0.02,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.0189,
+    "cps": 15.1
+   },
+   "pick_score": 0.675,
+   "sha256_full": "e0785e1187763da8c2293037658c3e576a963ea15b27d370e7f4602eb2eb15ac"
+  },
+  "l0_t2": {
+   "line": 0,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 14302,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 12.64,
+    "peak_raw": 0.9932
+   },
+   "screen": {
+    "dur": 12.64,
+    "asr": "hell yeah that's yours right there napkins is already in the bag took me 10 minutes  into a headwind felt like i was peddling through gravy yeah have a good one now",
+    "wer": 0.094,
+    "f0": 237.9,
+    "live": 77.1,
+    "f0_range_st": 12.29,
+    "max_pause": 0.66,
+    "lead": 0.18,
+    "trail": 0.36,
+    "clip_runs": 2,
+    "jump": 0.0256,
+    "cps": 14.0
+   },
+   "pick_score": 0.738,
+   "sha256_full": "b348d9cff8a7c844575f8473249434a955c6b0448847edd375685e829adf99a5"
+  },
+  "l1_t0": {
+   "line": 1,
+   "take": 0,
+   "drive": "tease",
+   "seed": 14310,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_1_teasing.wav",
+    "reference_text": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 7.2,
+    "peak_raw": 0.8854
+   },
+   "screen": {
+    "dur": 7.2,
+    "asr": "Yeah, keep looking. Go on. I'm in no hurry. Looking's free sugar. I'll tell you when it starts costing.",
+    "wer": 0.105,
+    "f0": 222.3,
+    "live": 88.2,
+    "f0_range_st": 15.07,
+    "max_pause": 0.38,
+    "lead": 0.0,
+    "trail": 0.16,
+    "clip_runs": 0,
+    "jump": 0.0581,
+    "cps": 14.1
+   },
+   "pick_score": 0.76,
+   "sha256_full": "86c231d7cfb8390a20abee21fcd78bf0259996eae7efd182e702a00dc776cdf9"
+  },
+  "l1_t2": {
+   "line": 1,
+   "take": 2,
+   "drive": "tease",
+   "seed": 14312,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_1_teasing.wav",
+    "reference_text": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 8.32,
+    "peak_raw": 0.9759
+   },
+   "screen": {
+    "dur": 8.32,
+    "asr": "Yeah, keep looking. Go on. I'm in no hurry. Looking's free, sugar. I'll tell you when it starts costing.",
+    "wer": 0.105,
+    "f0": 245.0,
+    "live": 78.5,
+    "f0_range_st": 13.62,
+    "max_pause": 0.65,
+    "lead": 0.94,
+    "trail": 0.2,
+    "clip_runs": 0,
+    "jump": 0.0634,
+    "cps": 13.8
+   },
+   "pick_score": 0.631,
+   "sha256_full": "688b2707185b42359c5a2879b394ba0d668b3e7ef3eba5ef330ea9e5b25eaaf1"
+  },
+  "l2_t0": {
+   "line": 2,
+   "take": 0,
+   "drive": "firm",
+   "seed": 14320,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 7.36,
+    "peak_raw": 0.9863
+   },
+   "screen": {
+    "dur": 7.36,
+    "asr": "Honey, that boy ain't busy. He just don't wanna you been waiting on him like rain in August. Now eat your fries",
+    "wer": 0.043,
+    "f0": 192.9,
+    "live": 69.5,
+    "f0_range_st": 11.64,
+    "max_pause": 0.61,
+    "lead": 0.16,
+    "trail": 0.12,
+    "clip_runs": 0,
+    "jump": 0.0575,
+    "cps": 15.4
+   },
+   "pick_score": 0.724,
+   "sha256_full": "d78e7b43b156179e7a7ebf98cd7dcdc94c1c9541d5692c1152cdb02849e35cbf"
+  },
+  "l2_t2": {
+   "line": 2,
+   "take": 2,
+   "drive": "firm",
+   "seed": 14322,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 8.48,
+    "peak_raw": 0.9914
+   },
+   "screen": {
+    "dur": 8.48,
+    "asr": "Oh, and that boy ain't busy. He just don't want to yell been waiting on him like rain in August. Now, eat your fries.",
+    "wer": 0.13,
+    "f0": 203.4,
+    "live": 56.2,
+    "f0_range_st": 8.17,
+    "max_pause": 0.53,
+    "lead": 0.64,
+    "trail": 0.26,
+    "clip_runs": 1,
+    "jump": 0.023,
+    "cps": 14.4
+   },
+   "pick_score": 0.522,
+   "sha256_full": "af527f4e2843680fb499b5165409c052cd21275f44bea24589721da2d92e01da"
+  },
+  "l3_t0": {
+   "line": 3,
+   "take": 0,
+   "drive": "flare",
+   "seed": 14330,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! Welp. Least the gas station's got corndogs.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_3_exasperated__flare.wav",
+    "reference_text": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\"",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 10.4,
+    "peak_raw": 0.9932
+   },
+   "screen": {
+    "dur": 10.4,
+    "asr": "Oh, come on. Bad bike. You, sir, are very, very annoying.  Third time this month. Welp, least the gas station's got corndogs.",
+    "wer": 0.0,
+    "f0": 193.6,
+    "live": 79.1,
+    "f0_range_st": 18.8,
+    "max_pause": 0.51,
+    "lead": 0.0,
+    "trail": 0.34,
+    "clip_runs": 1,
+    "jump": 0.0593,
+    "cps": 12.5
+   },
+   "pick_score": 0.645,
+   "sha256_full": "7ff3dea1a0bcf15c7f4d302de0730c59d3ea9b37e77a6815e68248a2adea422e"
+  },
+  "l3_t2": {
+   "line": 3,
+   "take": 2,
+   "drive": "flare",
+   "seed": 14332,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! Welp. Least the gas station's got corndogs.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_3_exasperated__flare.wav",
+    "reference_text": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\"",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 10.72,
+    "peak_raw": 0.9611
+   },
+   "screen": {
+    "dur": 10.72,
+    "asr": "Oh, come on. Bad bike you, sir, are very, very annoying.  Third time this month.  Welp, at least the gas station's got corndogs.",
+    "wer": 0.045,
+    "f0": 186.5,
+    "live": 79.5,
+    "f0_range_st": 17.1,
+    "max_pause": 0.89,
+    "lead": 0.0,
+    "trail": 0.3,
+    "clip_runs": 0,
+    "jump": 0.0311,
+    "cps": 12.1
+   },
+   "pick_score": 0.669,
+   "sha256_full": "e73f2a3e3269d7eac880cb946e06ee70eedd47f62706c6fd0207e37a894aa037"
+  },
+  "l4_t3": {
+   "line": 4,
+   "take": 3,
+   "drive": "bright",
+   "seed": 14343,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week. Tell it again, slower.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 7.04,
+    "peak_raw": 0.9855
+   },
+   "screen": {
+    "dur": 7.04,
+    "asr": "ha i did not in front of his mama oh that's the best thing i heard all week tell it again slower",
+    "wer": 0.048,
+    "f0": 209.6,
+    "live": 78.4,
+    "f0_range_st": 10.5,
+    "max_pause": 0.43,
+    "lead": 0.88,
+    "trail": 0.36,
+    "clip_runs": 0,
+    "jump": 0.0695,
+    "cps": 17.9
+   },
+   "pick_score": 0.817,
+   "sha256_full": "3123b5fa90b8139934b3298f181bc3e5671a01b708c3c509b7ac55149d1a5a6a"
+  },
+  "l4_t4": {
+   "line": 4,
+   "take": 4,
+   "drive": "bright",
+   "seed": 14344,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week. Tell it again, slower.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 7.84,
+    "peak_raw": 0.9481
+   },
+   "screen": {
+    "dur": 7.84,
+    "asr": "ha you did not in front of his mama oh that's the best thing i heard all week tell it again slower",
+    "wer": 0.0,
+    "f0": 206.0,
+    "live": 81.5,
+    "f0_range_st": 12.68,
+    "max_pause": 0.55,
+    "lead": 0.58,
+    "trail": 0.22,
+    "clip_runs": 0,
+    "jump": 0.0357,
+    "cps": 14.8
+   },
+   "pick_score": 0.806,
+   "sha256_full": "873f629ebe2dc429daed6a0205a67b962d74f5c7acf9b1b3afd74ff1db9211a5"
+  },
+  "l5_t3": {
+   "line": 5,
+   "take": 3,
+   "drive": "sleepy",
+   "seed": 14353,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 8.8,
+    "peak_raw": 0.9905
+   },
+   "screen": {
+    "dur": 8.8,
+    "asr": "Welp, sun's goin' down slow as molasses tonight.  I ain't movin' till it's done.  Hand me that sweet tea, Hall.",
+    "wer": 0.05,
+    "f0": 253.5,
+    "live": 75.0,
+    "f0_range_st": 14.45,
+    "max_pause": 0.8,
+    "lead": 0.7,
+    "trail": 0.1,
+    "clip_runs": 0,
+    "jump": 0.0352,
+    "cps": 13.5
+   },
+   "pick_score": 0.744,
+   "sha256_full": "b7a86c75684e57cf66bd518852581ea65c3d90a660a24f205e43dc8740d8dda9"
+  },
+  "l5_t4": {
+   "line": 5,
+   "take": 4,
+   "drive": "sleepy",
+   "seed": 14354,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 8.32,
+    "peak_raw": 0.9915
+   },
+   "screen": {
+    "dur": 8.32,
+    "asr": "Welp, sun's going down slow as molasses tonight.  I ain't moving till it's done.  Hand me that sweet tea, hon.",
+    "wer": 0.0,
+    "f0": 237.0,
+    "live": 81.6,
+    "f0_range_st": 15.32,
+    "max_pause": 0.83,
+    "lead": 0.1,
+    "trail": 0.28,
+    "clip_runs": 0,
+    "jump": 0.0473,
+    "cps": 13.6
+   },
+   "pick_score": 0.871,
+   "sha256_full": "533377b632e3362b28328f909ad78ab7fe96c6d82843cc47a457d39e11b62d21"
+  },
+  "l6_t0": {
+   "line": 6,
+   "take": 0,
+   "drive": "sunny",
+   "seed": 14360,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 10.08,
+    "peak_raw": 0.9921
+   },
+   "screen": {
+    "dur": 10.08,
+    "asr": "My eye's been like this since I was a kid, sugar.  Supposedly, it's the humidity keeps them shiny.  Ma's whole side had them.  Ain't no mystery to it.",
+    "wer": 0.036,
+    "f0": 236.3,
+    "live": 83.7,
+    "f0_range_st": 15.15,
+    "max_pause": 0.55,
+    "lead": 0.6,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.0499,
+    "cps": 15.4
+   },
+   "pick_score": 0.872,
+   "sha256_full": "1573e4cc0d874cb9a162e020b4004eb0134c61bae7595b4f29b1ccc30a01221d"
+  },
+  "l6_t2": {
+   "line": 6,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 14362,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 10.88,
+    "peak_raw": 0.9916
+   },
+   "screen": {
+    "dur": 10.88,
+    "asr": "My eye's been like this since I was a kid. Sugar. Supposedly, it's the humidity keeps them shiny. Ma's whole side had them. Ain't no mystery to it.",
+    "wer": 0.036,
+    "f0": 225.8,
+    "live": 89.0,
+    "f0_range_st": 14.96,
+    "max_pause": 0.54,
+    "lead": 0.48,
+    "trail": 0.32,
+    "clip_runs": 1,
+    "jump": 0.0438,
+    "cps": 14.4
+   },
+   "pick_score": 0.934,
+   "sha256_full": "af63c5a36bfa199043f2da8823cd80f8ed1bdc70f7ca89f838e56bbea616791e"
+  },
+  "l7_t1": {
+   "line": 7,
+   "take": 1,
+   "drive": "bright",
+   "seed": 14371,
+   "settings": {
+    "mode": "controllable clone",
+    "text": "(delighted and excited, laughing as she talks, brighter and quicker, big pitch swings, loud and happy)So he backs that trailer up in front of the whole church, and, ha! Ha-ha! Puts it square in the ditch! Took three tractors to drag it out.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_4_delight.wav",
+    "reference_text": null,
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 9.28,
+    "peak_raw": 0.9896
+   },
+   "screen": {
+    "dur": 9.28,
+    "asr": "So he backs that trailer up in front of the whole church and ha ha ha puts it square in the ditch.  Took three tractors to drag it out.",
+    "wer": 0.0,
+    "f0": 258.9,
+    "live": 90.3,
+    "f0_range_st": 19.53,
+    "max_pause": 0.58,
+    "lead": 0.04,
+    "trail": 0.12,
+    "clip_runs": 0,
+    "jump": 0.0737,
+    "cps": 15.1
+   },
+   "pick_score": 0.774,
+   "sha256_full": "6cf33626604e06dd7fc284b9919c1e59c55b42d65afa4a57d44f6fb18f375b11"
+  },
+  "l7_t2": {
+   "line": 7,
+   "take": 2,
+   "drive": "bright",
+   "seed": 14372,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "So he backs that trailer up in front of the whole church, and, ha! Ha-ha! Puts it square in the ditch! Took three tractors to drag it out.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_4_delight.wav",
+    "reference_text": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up. Somehow, I don't want to wake. It is so fascinatingly impossible.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 9.44,
+    "peak_raw": 0.9957
+   },
+   "screen": {
+    "dur": 9.44,
+    "asr": "So, he backs that trailer up in front of the whole church and puts it square in the ditch.  Took three tractors to drag it out.",
+    "wer": 0.0,
+    "f0": 245.2,
+    "live": 87.0,
+    "f0_range_st": 13.77,
+    "max_pause": 0.77,
+    "lead": 0.0,
+    "trail": 0.2,
+    "clip_runs": 0,
+    "jump": 0.1,
+    "cps": 14.9
+   },
+   "pick_score": 0.8,
+   "sha256_full": "34476193f4225b74d86c5828e4666be8509000f1e4d8c4cd81058233eb5819ce"
+  },
+  "l8_t0": {
+   "line": 8,
+   "take": 0,
+   "drive": "flare",
+   "seed": 14380,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_3_exasperated__flare.wav",
+    "reference_text": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\"",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 9.6,
+    "peak_raw": 0.9874
+   },
+   "screen": {
+    "dur": 9.6,
+    "asr": "Oh, you have got to be kidding me.  Again?  I told that man twice, side door, not the front.  Now I got to haul this box back up three flights.  Unbelievable.",
+    "wer": 0.0,
+    "f0": 177.9,
+    "live": 80.9,
+    "f0_range_st": 15.59,
+    "max_pause": 0.41,
+    "lead": 0.06,
+    "trail": 0.32,
+    "clip_runs": 0,
+    "jump": 0.0286,
+    "cps": 16.6
+   },
+   "pick_score": 0.732,
+   "sha256_full": "177ae75efb292bec2c9538f60abc8cb06e69c2a7dfd003f284315ae9b61722f9"
+  },
+  "l8_t1": {
+   "line": 8,
+   "take": 1,
+   "drive": "flare",
+   "seed": 14381,
+   "settings": {
+    "mode": "controllable clone",
+    "text": "(comically fed up, loud, fast and exasperated, stretching the complaint words, then laughing it off, not truly angry)Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/H_emo_3_exasperated__flare.wav",
+    "reference_text": null,
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "sr": 48000,
+    "dur": 8.64,
+    "peak_raw": 0.9118
+   },
+   "screen": {
+    "dur": 8.64,
+    "asr": "Oh, you have got to be kidding me again.  I told that man twice, side door, not the front.  Now I got to haul this box back up three flights.  Unbelievable.",
+    "wer": 0.0,
+    "f0": 210.9,
+    "live": 87.8,
+    "f0_range_st": 14.31,
+    "max_pause": 0.55,
+    "lead": 0.0,
+    "trail": 0.14,
+    "clip_runs": 0,
+    "jump": 0.086,
+    "cps": 18.0
+   },
+   "pick_score": 0.679,
+   "sha256_full": "b27ddbcfee293c1d53314b1897a865b1b72065d0b55546890209c309d1944a64"
+  },
+  "l9_t4": {
+   "line": 9,
+   "take": 4,
+   "drive": "soft",
+   "seed": 14394,
+   "settings": {
+    "mode": "ultimate clone",
+    "text": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": "Movement continues westward and terminates along the northern Texas coast. He went to California during the gold rush days. However, most live elsewhere, including in the cities. I showed them the door.",
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 8.96,
+    "peak_raw": 0.9907
+   },
+   "screen": {
+    "dur": 8.96,
+    "asr": "hey hey look at me you did just fine aunt sit down drink some water i got the rest you don't have to carry all of it by yourself",
+    "wer": 0.034,
+    "f0": 209.0,
+    "live": 87.9,
+    "f0_range_st": 15.97,
+    "max_pause": 0.63,
+    "lead": 0.72,
+    "trail": 0.16,
+    "clip_runs": 0,
+    "jump": 0.1159,
+    "cps": 16.8
+   },
+   "pick_score": 0.917,
+   "sha256_full": "8ec1c793436913d5029cf2533f46f0d18098a436bedecadb4e623afe8ae784d2"
+  },
+  "l9_t5": {
+   "line": 9,
+   "take": 5,
+   "drive": "soft",
+   "seed": 14395,
+   "settings": {
+    "mode": "controllable clone",
+    "text": "(soft and caring, gentle and quiet, warm and reassuring, steady and unhurried)Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "reference": "/workspace/taylor/voice7/build/refs7/mixmod@B3_L2/G_ref.wav",
+    "reference_text": null,
+    "cfg_value": 2.0,
+    "inference_timesteps": 10,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 48000,
+    "dur": 7.04,
+    "peak_raw": 0.9894
+   },
+   "screen": {
+    "dur": 7.04,
+    "asr": "Hey, look at me. You did just fine, Honor. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself.",
+    "wer": 0.069,
+    "f0": 217.0,
+    "live": 83.4,
+    "f0_range_st": 12.73,
+    "max_pause": 0.4,
+    "lead": 0.0,
+    "trail": 0.24,
+    "clip_runs": 0,
+    "jump": 0.0295,
+    "cps": 20.0
+   },
+   "pick_score": 0.821,
+   "sha256_full": "de0ce32a326c55ea85ba3bba6537976fa092023796f46c0ef8204cba1b1b2b8c"
+  }
+ },
+ "files": "l<i>_t<k>.wav = 16 kHz mono 16-bit; full/l<i>_t<k>.wav = the take at the teacher's own rate (lossless)"
+}

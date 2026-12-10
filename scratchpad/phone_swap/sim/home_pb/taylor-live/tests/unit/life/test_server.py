@@ -1,0 +1,1516 @@
+#!/usr/bin/env python3
+"""serve.py tests (stdlib unittest). Each case runs the real server on a random port with its own scratch --data and
+--persona under LIVE2/testdata/ (never live/data). Outbound HTTPS from the server is pointed at a local fake proxy
+that refuses every tunnel and records what was attempted, so no test can reach the network or spend anything, and
+"no outbound call" is checked, not assumed. A fake key (never a real one) is passed through the environment.
+
+    python3 tests/unit/life/test_server.py            (KEEP=1 keeps the scratch folders)
+"""
+import hashlib
+import http.client
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import socketserver
+import subprocess
+import sys
+import threading
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIVE = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+LIVE2 = os.environ.get('TAYLOR_LIVE2', '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2')
+TESTDATA = os.path.join(LIVE2, 'testdata')
+# his identity: the sha the page pins (config.js) and the doc in live/persona
+with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
+    DOC_SHA = re.search(r"expectedSha256:\s*'([0-9a-f]{64})'", _f.read()).group(1)
+# the earlier Taylor's identity (she/her): only its checksum string is used here, never her bytes
+HER_SHA = 'e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114'
+FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/diary')
+FAKE_KEY = 'sk-test-NEVER-LEAK-0f9e8d7c6b5a4f3e'
+HOUR = 3_600_000
+DAY = 24 * HOUR
+
+
+def find_doc():
+    for p in (os.path.join(LIVE, 'persona', 'Taylor_ID.txt'),):
+        if os.path.isfile(p):
+            with open(p, 'rb') as f:
+                b = f.read()
+            if hashlib.sha256(b).hexdigest() == DOC_SHA:
+                return b
+    raise unittest.SkipTest('identity doc not found')
+
+
+DOC = find_doc()
+RUN = os.path.join(TESTDATA, 'life_run_%d_%d' % (int(time.time()), os.getpid()))
+FAILED = []
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+class FakeProxy:
+    """Stands in for the outside world: records each request line (e.g. CONNECT api.venice.ai:443) and refuses it."""
+
+    def __init__(self):
+        self.lines = []
+        self.raw = b''
+        outer = self
+
+        class H(socketserver.BaseRequestHandler):
+            def handle(self):
+                data = b''
+                self.request.settimeout(3)
+                try:
+                    while b'\r\n\r\n' not in data:
+                        chunk = self.request.recv(4096)
+                        if not chunk:
+                            break
+                        data += chunk
+                except OSError:
+                    pass
+                outer.raw += data
+                outer.lines.append(data.split(b'\r\n', 1)[0].decode('latin-1'))
+                try:
+                    self.request.sendall(b'HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n')
+                except OSError:
+                    pass
+
+        class S(socketserver.ThreadingMixIn, socketserver.TCPServer):
+            daemon_threads = True
+            allow_reuse_address = True
+
+        self.srv = S(('127.0.0.1', 0), H)
+        self.port = self.srv.server_address[1]
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+
+PROXY = None
+
+
+def setUpModule():
+    global PROXY
+    os.makedirs(RUN, exist_ok=True)
+    PROXY = FakeProxy()
+
+
+def tearDownModule():
+    PROXY.close()
+    if FAILED or os.environ.get('KEEP'):
+        print('\nscratch kept: %s' % RUN)
+        return
+    # remove exactly what this run made: every file under RUN, one by one, then the folders
+    real = os.path.realpath(RUN)
+    assert real.startswith(os.path.realpath(TESTDATA) + os.sep) and '/life_run_' in real
+    for dirpath, dirnames, filenames in os.walk(real, topdown=False):
+        for name in filenames:
+            os.remove(os.path.join(dirpath, name))
+        for name in dirnames:
+            p = os.path.join(dirpath, name)
+            if os.path.islink(p):
+                os.remove(p)
+            else:
+                os.rmdir(p)
+    os.rmdir(real)
+
+
+class Srv:
+    def __init__(self, case_dir, env=None, persona=None, data=None):
+        self.dir = case_dir
+        self.data = data or os.path.join(case_dir, 'data')
+        self.persona = persona or os.path.join(case_dir, 'persona', 'Taylor_ID.txt')
+        self.env_extra = env or {}
+        self.p = None
+
+    def start(self, offset_ms=0, env=None):
+        self.port = free_port()
+        env_all = dict(os.environ)
+        for k in ('NO_PROXY', 'no_proxy', 'HTTP_PROXY', 'http_proxy'):
+            env_all.pop(k, None)
+        proxy = 'http://127.0.0.1:%d' % PROXY.port
+        env_all.update({'HTTPS_PROXY': proxy, 'https_proxy': proxy, 'VENICE_API_KEY': FAKE_KEY,
+                        'TAYLOR_TEST_NOW_OFFSET_MS': str(offset_ms), 'TAYLOR_NOTIF_POLL_S': '0.3',
+                        'TAYLOR_SSE_PING_S': '1', 'TAYLOR_TERMUX_TIMEOUT_S': '1', 'PYTHONDONTWRITEBYTECODE': '1'})
+        env_all.update(self.env_extra)
+        env_all.update(env or {})
+        self.log_path = os.path.join(self.dir, 'server-%d.log' % self.port)
+        self.log = open(self.log_path, 'wb')
+        self.p = subprocess.Popen([sys.executable, '-B', os.path.join(LIVE, 'serve.py'), '--port', str(self.port),
+                                   '--data', self.data, '--persona', self.persona],
+                                  stdout=self.log, stderr=subprocess.STDOUT, env=env_all, cwd=self.dir)
+        t0 = time.time()
+        while time.time() - t0 < 15:
+            try:
+                c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=2)
+                c.request('GET', '/api/status')
+                c.getresponse().read()
+                return self
+            except OSError:
+                if self.p.poll() is not None:
+                    break
+                time.sleep(0.05)
+        raise RuntimeError('server did not start: ' + self.output())
+
+    def stop(self):
+        if self.p and self.p.poll() is None:
+            self.p.send_signal(signal.SIGTERM)
+            try:
+                self.p.wait(10)
+            except subprocess.TimeoutExpired:
+                self.p.kill()
+                self.p.wait()
+        if self.p:
+            self.log.close()
+        self.p = None
+
+    def output(self):
+        try:
+            with open(self.log_path, 'rb') as f:
+                return f.read().decode('utf-8', 'replace')
+        except OSError:
+            return ''
+
+    def recorded_sha(self):
+        try:
+            with open(os.path.join(self.data, 'self.json'), encoding='utf-8') as f:
+                return ((json.load(f) or {}).get('identity') or {}).get('sha256')
+        except (OSError, ValueError):
+            return None
+
+    def req(self, method, path, body=None, headers=None, timeout=15, ident=True):
+        """ident=True: a page loaded with the identity on record (sends X-Taylor-Identity on fenced POSTs, as main.js
+        does); a string sends that sha; False sends none (a stale tab)."""
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=timeout)
+        h = dict(headers or {})
+        if method == 'POST' and path.split('?', 1)[0] in FENCED and 'X-Taylor-Identity' not in h and ident:
+            v = self.recorded_sha() if ident is True else ident
+            if v:
+                h['X-Taylor-Identity'] = v
+        if body is not None and not isinstance(body, (bytes, str)):
+            body = json.dumps(body)
+            h.setdefault('Content-Type', 'application/json')
+        c.request(method, path, body=body, headers=h)
+        r = c.getresponse()
+        raw = r.read()
+        c.close()
+        ctype = r.getheader('Content-Type') or ''
+        data = raw
+        if 'json' in ctype:
+            try:
+                data = json.loads(raw.decode('utf-8'))
+            except ValueError:
+                pass
+        return r.status, dict(r.getheaders()), data, raw
+
+    def get(self, path):
+        return self.req('GET', path)
+
+    def post(self, path, body=None, ident=True):
+        return self.req('POST', path, body if body is not None else {}, ident=ident)
+
+
+class Base(unittest.TestCase):
+    termux = None      # dict of fake command name -> shell body, or None for no Termux at all
+
+    def setUp(self):
+        self.case = os.path.join(RUN, self.id().split('.', 1)[1].replace('.', '_'))
+        os.makedirs(os.path.join(self.case, 'persona'), exist_ok=True)
+        os.makedirs(os.path.join(self.case, 'data'), exist_ok=True)
+        with open(os.path.join(self.case, 'persona', 'Taylor_ID.txt'), 'wb') as f:
+            f.write(DOC)
+        env = {}
+        if self.termux:
+            self.fake = os.path.join(self.case, 'faketermux')
+            os.makedirs(os.path.join(self.fake, 'bin'), exist_ok=True)
+            for name, script in self.termux.items():
+                p = os.path.join(self.fake, 'bin', name)
+                with open(p, 'w') as f:
+                    f.write('#!/bin/sh\n' + script + '\n')
+                os.chmod(p, 0o755)
+            env = {'PATH': os.path.join(self.fake, 'bin') + os.pathsep + os.environ.get('PATH', ''), 'FAKE_TERMUX_DIR': self.fake}
+        self.srv = Srv(self.case, env=env)
+        self.servers = [self.srv]
+
+    def tearDown(self):
+        for s in self.servers:
+            s.stop()
+        outcome = getattr(self, '_outcome', None)
+        res = getattr(outcome, 'result', None)
+        if res is not None and (any(t is self for t, _ in res.failures) or any(t is self for t, _ in res.errors)):
+            FAILED.append(self.id())
+
+    def dpath(self, *n):
+        return os.path.join(self.srv.data, *n)
+
+    def ppath(self, *n):
+        return os.path.join(self.case, 'persona', *n)
+
+    def accept(self, s=None):
+        s = s or self.srv
+        st, _, body, _ = s.post('/api/identity/accept', {'sha256': DOC_SHA})
+        self.assertEqual(st, 200, body)
+        return body
+
+    def setup_done(self, s=None, house=None):
+        s = s or self.srv
+        self.accept(s)
+        st, _, body, _ = s.post('/api/setup', {'grants': {'camera': True, 'microphone': True}, 'house': house or {},
+                                               'manifest': {'at': 1, 'lines': {'FRONT CAM': {'on': True, 'why': 'camera allowed'}}}})
+        self.assertEqual(st, 200, body)
+        return body
+
+    def jsonl(self, name):
+        try:
+            with open(self.dpath(name), encoding='utf-8') as f:
+                return [json.loads(x) for x in f if x.strip()]
+        except FileNotFoundError:
+            return []
+
+
+# -----------------------------------------------------------------------------------------------------------------
+
+class TestIdentity(Base):
+    def test_boot_statuses_setup_ok_mismatch_missing(self):
+        s = self.srv.start()
+        st, _, b, _ = s.get('/api/boot')
+        self.assertEqual(st, 200)
+        self.assertEqual(b['identity']['status'], 'setup')
+        self.assertEqual(b['identity']['current']['sha256'], DOC_SHA)
+        self.assertEqual(b['identity']['current']['bytes'], len(DOC))
+        self.assertIsNone(b['identity']['recorded'])
+        self.assertFalse(b['setupDone'])
+        self.assertIsNone(b['migrated'])
+        self.assertEqual(b['house']['moneyLock'], 'locked')
+        self.assertEqual(b['house']['switches'], {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake'})
+        self.assertFalse(b['house']['notifications']['enabled'])
+        self.assertEqual(b['termux'], {'battery': False, 'notifications': False, 'notify': False})
+        self.assertTrue(b['key'])
+        for k in ('identity', 'setupDone', 'migrated', 'house', 'restoredFromPapers', 'key', 'termux', 'time'):
+            self.assertIn(k, b)
+        b = self.accept()
+        self.assertEqual(b['identity']['status'], 'ok')
+        self.assertEqual(b['identity']['recorded']['sha256'], DOC_SHA)
+        self.assertEqual(b['identity']['recorded']['how'], 'house-installed upgrade')
+        # the owner (or anyone) edits the file: she halts
+        with open(self.ppath('Taylor_ID.txt'), 'ab') as f:
+            f.write(b'\nextra line')
+        self.assertEqual(s.get('/api/boot')[2]['identity']['status'], 'mismatch')
+        os.remove(self.ppath('Taylor_ID.txt'))
+        b = s.get('/api/boot')[2]
+        self.assertEqual(b['identity']['status'], 'missing')
+        self.assertIsNone(b['identity']['current'])
+        self.assertEqual(b['identity']['recorded']['sha256'], DOC_SHA)
+
+    def test_identity_doc_served_only_when_ok_or_setup(self):
+        s = self.srv.start()
+        st, h, _, raw = s.get('/api/identity/doc')
+        self.assertEqual(st, 200)
+        self.assertTrue(h['Content-Type'].startswith('text/plain'))
+        self.assertEqual(raw, DOC)
+        self.accept()
+        self.assertEqual(s.get('/api/identity/doc')[3], DOC)
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(DOC.replace(b'TAYLOR RAE BOYD', b'TAYLOR R. BOYD', 1))
+        st, _, b, _ = s.get('/api/identity/doc')
+        self.assertEqual(st, 423)
+        self.assertEqual(b['error'], 'identity mismatch')
+
+    def test_accept_records_house_installed_upgrade_and_keeps_a_copy(self):
+        s = self.srv.start()
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': 'f' * 64})
+        self.assertEqual(st, 409)
+        self.assertEqual(s.get('/api/boot')[2]['identity']['status'], 'setup')
+        self.accept()
+        with open(self.dpath('self.json')) as f:
+            me = json.load(f)
+        ident = me['identity']
+        self.assertEqual(ident['sha256'], DOC_SHA)
+        self.assertEqual(ident['bytes'], len(DOC))
+        self.assertEqual(len(ident['history']), 1)
+        h = ident['history'][0]
+        self.assertEqual((h['how'], h['by'], h['sha256']), ('house-installed upgrade', 'house', DOC_SHA))
+        self.assertIsNone(h['replaces'])       # nothing older on this phone
+        with open(self.dpath('identity', DOC_SHA + '.txt'), 'rb') as f:
+            self.assertEqual(f.read(), DOC)
+        self.accept()                          # idempotent
+        with open(self.dpath('self.json')) as f:
+            self.assertEqual(len(json.load(f)['identity']['history']), 1)
+        d = self.jsonl('diary.jsonl')
+        self.assertEqual([x['kind'] for x in d], ['identity'])
+
+    def test_accept_replaces_the_old_persona_when_it_was_there(self):
+        os.makedirs(self.ppath('archive'))
+        old = b'old persona placeholder\n'
+        with open(self.ppath('archive', 'taylor.md'), 'wb') as f:
+            f.write(old)
+        self.srv.start()
+        b = self.accept()
+        self.assertEqual(b['identity']['status'], 'ok')
+        with open(self.dpath('self.json')) as f:
+            h = json.load(f)['identity']['history'][0]
+        self.assertEqual(h['replaces'], {'file': 'persona/taylor.md', 'name': 'the earlier persona (archived, never loaded)', 'sha256': sha(old)})
+
+    def test_restore_recorded_and_accept_new_as_upgrade(self):
+        s = self.srv.start()
+        self.accept()
+        changed = DOC + b'\n(house note)'
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(changed)
+        self.assertEqual(s.get('/api/boot')[2]['identity']['status'], 'mismatch')
+        st, _, b, _ = s.post('/api/identity/restore', {'sha256': 'a' * 64})
+        self.assertEqual(st, 409)
+        st, _, b, _ = s.post('/api/identity/restore', {'sha256': DOC_SHA})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['identity']['status'], 'ok')
+        with open(self.ppath('Taylor_ID.txt'), 'rb') as f:
+            self.assertEqual(f.read(), DOC)
+        moved = os.listdir(self.ppath('archive'))
+        self.assertEqual(len(moved), 1)
+        self.assertRegex(moved[0], r'^Taylor_ID\.replaced-%s-\d+\.txt$' % sha(changed)[:8])
+        with open(self.ppath('archive', moved[0]), 'rb') as f:
+            self.assertEqual(f.read(), changed)
+        # now the owner decides the changed file is the upgrade
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(changed)
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': sha(changed)})
+        self.assertEqual(st, 200)
+        self.assertEqual(b['identity']['status'], 'ok')
+        with open(self.dpath('self.json')) as f:
+            hist = json.load(f)['identity']['history']
+        self.assertEqual([x['how'] for x in hist], ['house-installed upgrade', 'house-installed upgrade'])
+        self.assertEqual(hist[1]['replaces']['sha256'], DOC_SHA)
+        # and back again: any recorded one can be restored from its saved copy
+        st, _, b, _ = s.post('/api/identity/restore', {'sha256': DOC_SHA})
+        self.assertEqual(st, 200)
+        self.assertEqual(b['identity']['status'], 'ok')
+        self.assertEqual(b['identity']['recorded']['how'], 'house restored')
+        with open(self.ppath('Taylor_ID.txt'), 'rb') as f:
+            self.assertEqual(f.read(), DOC)
+
+    def test_accept_refuses_a_file_that_is_not_utf8_and_takes_one_with_a_bom(self):
+        s = self.srv.start()
+        latin = DOC.replace(b'\xe2\x80\x94', b'\x97', 1) + b'\ncaf\xe9\n'
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(latin)
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': sha(latin)})
+        self.assertEqual(st, 409, b)
+        self.assertIn('UTF-8', b['error'])
+        self.assertFalse(os.path.exists(self.dpath('identity', sha(latin) + '.txt')))
+        bom = b'\xef\xbb\xbf' + DOC
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(bom)
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': sha(bom)})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b['identity']['status'], 'ok')
+        self.assertEqual(b['identity']['current']['sha256'], sha(bom))
+
+    def test_boot_lists_every_recorded_identity_with_a_saved_copy(self):
+        s = self.srv.start()
+        self.accept()
+        changed = DOC + b'\n(house note)'
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(changed)
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': sha(changed)})
+        self.assertEqual(st, 200, b)
+        saved = s.get('/api/boot')[2]['identity']['saved']
+        self.assertEqual([x['sha256'] for x in saved], [DOC_SHA, sha(changed)])
+
+    def test_chat_423_without_any_outbound_call(self):
+        s = self.srv.start()
+        body = {'model': 'x', 'messages': [{'role': 'user', 'content': 'hi'}], 'stream': True}
+        n0 = len(PROXY.lines)
+        st, _, b, _ = s.post('/api/chat', body)               # setup
+        self.assertEqual((st, b['error']), (423, 'identity mismatch'))
+        self.accept()
+        with open(self.ppath('Taylor_ID.txt'), 'ab') as f:
+            f.write(b' ')
+        st, _, b, _ = s.post('/api/chat', body)               # mismatch
+        self.assertEqual(st, 423)
+        os.remove(self.ppath('Taylor_ID.txt'))
+        st, _, b, _ = s.post('/api/chat', body)               # missing
+        self.assertEqual(st, 423)
+        self.assertEqual(len(PROXY.lines), n0, 'no outbound call while the identity is not verified')
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(DOC)
+        # paused by the house: no brain; voice off: no cloud voice; ears off: no cloud hearing
+        s.post('/api/house', {'patch': {'switches': {'mind': 'paused', 'voice': 'off', 'ears': 'off'}}})
+        self.assertEqual(s.post('/api/chat', body)[2]['error'], 'paused')
+        self.assertEqual(s.post('/api/speech', {'input': 'hi'})[0], 423)
+        self.assertEqual(s.post('/api/transcribe', b'x')[0], 423)
+        self.assertEqual(len(PROXY.lines), n0)
+        # positive control: verified and awake -> exactly one attempt, to Venice only (refused by the fake world)
+        s.post('/api/house', {'patch': {'switches': {'mind': 'awake', 'voice': 'on', 'ears': 'on'}}})
+        st, _, b, raw = s.post('/api/chat', body)
+        self.assertEqual(st, 502)
+        self.assertEqual(PROXY.lines[n0:], ['CONNECT api.venice.ai:443 HTTP/1.1'])
+        self.assertNotIn(FAKE_KEY.encode(), raw)
+        self.assertNotIn(FAKE_KEY.encode(), PROXY.raw)
+
+
+class TestLocalOnly(Base):
+    """Only her own page on this phone reaches /api: a foreign Origin, Host (DNS rebinding) or a cross-site fetch gets a 403."""
+
+    def test_foreign_origin_host_and_cross_site_are_refused(self):
+        s = self.srv.start()
+        self.setup_done()
+        port = s.port
+        ok = [{}, {'Origin': 'http://127.0.0.1:%d' % port}, {'Origin': 'http://localhost:%d' % port, 'Host': 'localhost:%d' % port},
+              {'Sec-Fetch-Site': 'same-origin'}, {'Sec-Fetch-Site': 'none'}]
+        for h in ok:
+            self.assertEqual(s.req('GET', '/api/boot', headers=h)[0], 200, h)
+        bad = [{'Origin': 'http://evil.example'}, {'Origin': 'null'}, {'Origin': 'http://127.0.0.1:%d' % (port + 1)},
+               {'Host': 'evil.example:%d' % port}, {'Host': 'evil.example'}, {'Sec-Fetch-Site': 'cross-site'},
+               {'Sec-Fetch-Site': 'same-site'}]
+        for h in bad:
+            st, _, b, _ = s.req('GET', '/api/boot', headers=h)
+            self.assertEqual(st, 403, h)
+            self.assertNotIn('identity', b if isinstance(b, dict) else {})
+        before = s.get('/api/boot')[2]['house']
+        st, _, _, _ = s.req('POST', '/api/house', {'switches': {'eyes': 'off'}}, headers={'Origin': 'http://evil.example'})
+        self.assertEqual(st, 403)
+        st, _, _, _ = s.req('POST', '/api/forget', {'scope': 'all'}, headers={'Host': 'rebind.example:%d' % port})
+        self.assertEqual(st, 403)
+        self.assertEqual(s.get('/api/boot')[2]['house'], before)
+        # the page itself (static files) still loads; only /api is held
+        self.assertEqual(s.req('GET', '/', headers={'Origin': 'http://evil.example'})[0], 200)
+
+    def test_house_updated_at_only_moves_forward(self):
+        s = self.srv.start()
+        self.setup_done()
+        seen = []
+        for v in ('off', 'on', 'off', 'on'):
+            st, _, b, _ = s.post('/api/house', {'switches': {'eyes': v}})
+            self.assertEqual(st, 200, b)
+            seen.append(s.get('/api/boot')[2]['house']['updatedAt'])
+        self.assertEqual(seen, sorted(set(seen)))
+
+
+class TestRecords(Base):
+    def test_autobiography_is_append_only(self):
+        s = self.srv.start()
+        ids = []
+        for t in ('first entry', 'second entry', 'third entry'):
+            st, _, b, _ = s.post('/api/autobiography', {'text': t})
+            self.assertEqual(st, 200)
+            self.assertRegex(b['entry']['id'], r'^ab_\d+_\d+$')
+            self.assertEqual(b['entry']['kind'], 'entry')
+            ids.append(b['entry']['id'])
+        st, _, b, _ = s.post('/api/autobiography', {'text': 'I had that wrong', 'kind': 'correction', 'corrects': ids[1]})
+        self.assertEqual(st, 200)
+        self.assertEqual(b['entry']['corrects'], ids[1])
+        self.assertEqual(s.post('/api/autobiography', {'text': 'x', 'kind': 'correction', 'corrects': 'ab_nope'})[0], 400)
+        self.assertEqual(s.post('/api/autobiography', {'text': '   '})[0], 400)
+        self.assertEqual(s.post('/api/autobiography', {'text': 'x', 'kind': 'rewrite'})[0], 400)
+        st, _, b, _ = s.post('/api/autobiography', {'text': 'y' * 2500, 'kind': 'manual'})
+        self.assertEqual(len(b['entry']['text']), 2000)
+        with open(self.dpath('autobiography.jsonl'), 'rb') as f:
+            before = f.read()
+        for m in ('PUT', 'PATCH', 'DELETE'):
+            st, h, _, _ = s.req(m, '/api/autobiography', {'text': 'gone'})
+            self.assertEqual(st, 405, m)
+        with open(self.dpath('autobiography.jsonl'), 'rb') as f:
+            self.assertEqual(f.read(), before)
+        st, _, b, _ = s.get('/api/autobiography?limit=3')
+        self.assertEqual(b['count'], 5)
+        self.assertEqual([e['text'][:6] for e in b['entries']], ['third ', 'I had ', 'yyyyyy'])
+        self.assertEqual(len(s.get('/api/autobiography')[2]['entries']), 5)
+        st, _, me, _ = s.get('/api/self')
+        self.assertEqual(me['abCount'], 5)
+        self.assertEqual(me['abLast']['kind'], 'manual')
+
+    def test_project_log_retired_get_still_empty_shaped(self):
+        # his own things are the ledger and the archive in self.json; the earlier Taylor's project log is retired
+        s = self.srv.start()
+        empty = {'bigQuestion': None, 'watchlist': [], 'experiments': [], 'deadEnds': [], 'notes': [],
+                 'lastUpdate': None, 'monthlyDue': False}
+        self.assertEqual(s.get('/api/project')[2], empty)
+        st, _, b, _ = s.post('/api/project', {'kind': 'question', 'text': 'what does a body teach that words cannot?'})
+        self.assertEqual(st, 410)
+        self.assertIn('retired', b['error'])
+        self.assertEqual(s.req('DELETE', '/api/project')[0], 405)
+        self.assertEqual(s.get('/api/project')[2], empty)
+        self.assertFalse(os.path.exists(self.dpath('project.jsonl')))
+
+    def test_self_patch_whitelist(self):
+        s = self.srv.start()
+        self.accept()
+        for bad in ({'identity': {'sha256': 'x'}}, {'setup': {'done': True}}, {'whatever': 1}, {'notes': 'not a list'}):
+            st, _, b, _ = s.post('/api/self', {'patch': bad})
+            self.assertEqual(st, 400, bad)
+        with open(self.dpath('self.json')) as f:
+            self.assertEqual(json.load(f)['identity']['sha256'], DOC_SHA)
+        st, _, b, _ = s.post('/api/self', {'patch': {
+            'checklist': {'18.selfhood.1': {'done': True, 'at': 'x', 'note': 'n'}}, 'prefs': {'like:storms': {'kind': 'like', 'text': 'storms', 'w': 0.8}},
+            'notes': [{'at': 1, 'line': 'l'}] * 400, 'bookmarks': [], 'drift': {'window': list(range(150)), 'alerts': []},
+            'featuresSeen': ['face-2d'], 'firstWords': {'at': 1, 'text': 'Well, look at you.'},
+            'rhythms': {'talkByHour': [0] * 24, 'faceByHour': [0] * 24, 'since': 1}, 'budget': {'day': '2026-12-04', 'spont': 3},
+            'manifest': {'at': 5, 'lines': {'FRONT CAM': {'on': True, 'why': 'x'}, 'BOGUS': {'on': True}}},
+            'ledger': [{'at': 1, 'kind': 'open', 'what': 'lot 214', 'price': '$1,250', 'why': 'cheap'}] * 400,
+            'archive': [{'at': 1, 'what': 'Wolfe 1938', 'read': 'starched'}] * 301}})
+        self.assertEqual(st, 200, b)
+        me = s.get('/api/self')[2]
+        self.assertEqual(len(me['notes']), 300)
+        self.assertEqual((len(me['ledger']), len(me['archive'])), (300, 300))
+        self.assertEqual(me['ledger'][0]['price'], '$1,250')
+        self.assertEqual(s.post('/api/self', {'patch': {'ledger': 'not a list'}})[0], 400)
+        self.assertEqual(len(me['drift']['window']), 100)
+        self.assertEqual(list(me['manifest']['lines']), ['FRONT CAM'])
+        self.assertEqual(me['firstWords']['text'], 'Well, look at you.')
+        st, _, b, _ = s.post('/api/self', {'patch': {'firstWords': {'at': 2, 'text': 'second try'}}})
+        self.assertEqual(b['ignored'], ['firstWords'])
+        self.assertEqual(s.get('/api/self')[2]['firstWords']['text'], 'Well, look at you.')
+        self.assertIn('project', me)
+        self.assertEqual(me['abCount'], 0)
+
+    def test_setup_needs_identity_and_records_grants_house_manifest(self):
+        s = self.srv.start()
+        self.assertEqual(s.post('/api/setup', {'grants': {}})[0], 409)
+        self.accept()
+        st, _, b, _ = s.post('/api/setup', {
+            'grants': {'camera': True, 'microphone': False, 'notifications': True, 'accessibility': True, 'usage': True, 'overlay': True},
+            'house': {'quietHours': {'on': True, 'start': '22:30', 'end': '6:15'}, 'privacy': 'standard', 'moneyLock': 'locked',
+                      'notifications': {'enabled': True}},
+            'manifest': {'at': 9, 'lines': {'FRONT CAM': {'on': True, 'why': 'camera allowed, eyes running'},
+                                            'CONTINUOUS MIC': {'on': False, 'why': 'microphone not allowed'}}}})
+        self.assertEqual(st, 200, b)
+        self.assertTrue(b['setupDone'])
+        self.assertEqual(b['house']['quietHours'], {'on': True, 'start': '22:30', 'end': '06:15'})
+        self.assertEqual(b['house']['privacy'], 'standard')
+        self.assertFalse(b['house']['notifications']['enabled'], 'no Termux:API here: it cannot be switched on')
+        with open(self.dpath('self.json')) as f:
+            me = json.load(f)
+        self.assertEqual(me['setup']['grants'], {'camera': True, 'microphone': False, 'notifications': True,
+                                                 'accessibility': False, 'usage': False, 'overlay': False})
+        self.assertEqual(me['manifest']['lines']['CONTINUOUS MIC'], {'on': False, 'why': 'microphone not allowed'})
+        with open(self.dpath('house.json')) as f:
+            self.assertEqual(json.load(f)['moneyLock'], 'locked')
+
+
+class TestHouse(Base):
+    def test_house_rules_validation_money_lock_and_pause(self):
+        s = self.srv.start()
+        st, _, b, _ = s.get('/api/house')
+        self.assertEqual(b['moneyLock'], 'locked')
+        for bad in ({'moneyLock': 'unlocked'}, {'privacy': 'nosy'}, {'quietHours': {'start': '25:00'}},
+                    {'switches': {'eyes': 'maybe'}}, {'vault': {'card': '1234'}}):
+            self.assertEqual(s.post('/api/house', {'patch': bad})[0], 400, bad)
+        st, _, h, _ = s.post('/api/house', {'patch': {'switches': {'mind': 'paused'}}})
+        self.assertEqual(h['switches']['mind'], 'paused')
+        self.assertIsInstance(h['pausedAt'], int)
+        st, _, h2, _ = s.post('/api/house', {'patch': {'switches': {'mind': 'awake'}, 'moneyLock': 'locked'}})
+        self.assertIsNone(h2['pausedAt'])
+        self.assertEqual(h2['moneyLock'], 'locked')
+        d = [x for x in self.jsonl('diary.jsonl') if x['kind'] == 'house']
+        self.assertEqual([x['changed'] for x in d], [['switches.mind'], ['switches.mind']])
+        self.assertTrue(all(x['by'] == 'owner' for x in d))
+        # the plain body form (what a curl from the notification shade could send) works too
+        self.assertEqual(s.post('/api/house', {'switches': {'eyes': 'off'}})[2]['switches']['eyes'], 'off')
+
+    def test_sse_pushes_house_changes_fast_to_every_listener(self):
+        s = self.srv.start()
+
+        def listen():
+            c = http.client.HTTPConnection('127.0.0.1', s.port, timeout=5)
+            c.request('GET', '/api/stream')
+            r = c.getresponse()
+            self.assertTrue(r.getheader('Content-Type').startswith('text/event-stream'))
+            return c, r
+
+        def next_event(r, name, limit=5):
+            t0 = time.time()
+            ev = None
+            while time.time() - t0 < limit:
+                line = r.fp.readline().decode('utf-8').rstrip('\n')
+                if line.startswith('event: '):
+                    ev = line[7:]
+                elif line.startswith('data: ') and ev == name:
+                    return json.loads(line[6:])
+                elif line.startswith(': ping'):
+                    pass
+            raise AssertionError('no %s event' % name)
+
+        c1, r1 = listen()
+        c2, r2 = listen()
+        self.assertEqual(next_event(r1, 'house')['house']['switches']['eyes'], 'on')   # current house on connect
+        next_event(r2, 'house')
+        t0 = time.time()
+        s.post('/api/house', {'patch': {'switches': {'ears': 'off'}}})
+        h1 = next_event(r1, 'house')
+        dt = time.time() - t0
+        h2 = next_event(r2, 'house')
+        self.assertEqual(h1['house']['switches']['ears'], 'off')
+        self.assertEqual(h2['house']['switches']['ears'], 'off')
+        self.assertLess(dt, 0.5)
+        # ping keeps the stream alive
+        t0 = time.time()
+        while time.time() - t0 < 3:
+            if r1.fp.readline().startswith(b': ping'):
+                break
+        else:
+            self.fail('no ping')
+        c1.close()
+        c2.close()
+
+    def test_forget_person(self):
+        s = self.srv.start()
+        self.setup_done()
+        s.post('/api/memory', {'version': 2, 'them': {'name': 'Sam', 'facts': ['likes storms']}, 'people': {}, 'stats': {}})
+        s.post('/api/diary', {'at': 'x', 'kind': 'say', 'text': 'hello'})
+        s.post('/api/events', {'events': [{'kind': 'speech.text', 'ttlClass': 'party', 'ts': 1, 'summary': 'they said hi'}]})
+        s.post('/api/autobiography', {'text': 'met someone'})
+        s.post('/api/self', {'patch': {'rhythms': {'talkByHour': [1] * 24, 'faceByHour': [0] * 24, 'since': 5},
+                                       'checklist': {'a': {'done': True}}}})
+        self.assertEqual(s.post('/api/forget', {'scope': 'everything'})[0], 400)
+        st, _, b, _ = s.post('/api/forget', {'scope': 'person'})
+        self.assertEqual((st, b), (200, {'ok': True}))
+        mem = s.get('/api/memory')[2]
+        self.assertEqual(mem['version'], 2)
+        self.assertEqual(mem['them'], {'name': None, 'facts': []})
+        self.assertEqual(mem['history'], [])
+        d = self.jsonl('diary.jsonl')
+        self.assertEqual(len(d), 1)
+        self.assertEqual((d[0]['kind'], d[0]['scope'], d[0]['by']), ('forget', 'person', 'owner'))
+        self.assertFalse(os.path.exists(self.dpath('events.jsonl')))
+        me = s.get('/api/self')[2]
+        self.assertEqual(me['rhythms']['talkByHour'], [0] * 24)
+        self.assertEqual(me['abCount'], 1, 'her own log stays')
+        self.assertTrue(me['checklist']['a']['done'])
+        self.assertEqual(me['identity']['sha256'], DOC_SHA)
+
+    def test_forget_all(self):
+        with open(os.path.join(HERE, 'fixtures', 'memory_v1.json'), 'rb') as f:
+            v1 = f.read()
+        with open(self.dpath('memory.json'), 'wb') as f:
+            f.write(v1)
+        s = self.srv.start()
+        self.assertTrue(os.path.isdir(self.dpath('archive')))
+        self.setup_done(house={'privacy': 'close'})
+        s.post('/api/autobiography', {'text': 'mine'})
+        s.post('/api/self', {'patch': {'notes': [{'at': 1, 'line': 'x'}], 'firstWords': {'at': 1, 'text': 'hi'},
+                                       'ledger': [{'at': 1, 'kind': 'note', 'what': 'x', 'price': '', 'why': ''}],
+                                       'archive': [{'at': 1, 'what': 'y', 'read': 'z'}]}})
+        st, _, b, _ = s.post('/api/forget', {'scope': 'all'})
+        self.assertEqual(st, 200)
+        for gone in ('autobiography.jsonl', 'project.jsonl', 'archive'):
+            self.assertFalse(os.path.exists(self.dpath(gone)), gone)
+        me = s.get('/api/self')[2]
+        self.assertEqual(me['notes'], [])
+        self.assertEqual((me['ledger'], me['archive']), ([], []))
+        self.assertIsNone(me['firstWords'])
+        self.assertIsNone(me.get('migrated'))
+        self.assertEqual(me['identity']['sha256'], DOC_SHA)
+        self.assertTrue(me['setup']['done'])
+        self.assertEqual(s.get('/api/house')[2]['privacy'], 'close', 'the house stays')
+        self.assertTrue(os.path.isfile(self.dpath('identity', DOC_SHA + '.txt')), 'identity copies stay')
+        self.assertEqual(s.get('/api/boot')[2]['identity']['status'], 'ok')
+        self.assertEqual([x['kind'] for x in self.jsonl('diary.jsonl')], ['forget'])
+
+    def test_forget_reaches_every_open_page(self):
+        s = self.srv.start()
+        self.setup_done()
+        c = http.client.HTTPConnection('127.0.0.1', s.port, timeout=5)
+        c.request('GET', '/api/stream')
+        r = c.getresponse()
+        r.fp.readline()                          # the house on connect
+        t0 = time.time()
+        s.post('/api/forget', {'scope': 'person'})
+        ev = None
+        while time.time() - t0 < 3:
+            line = r.fp.readline().decode('utf-8').rstrip('\n')
+            if line.startswith('event: '):
+                ev = line[7:]
+            elif line.startswith('data: ') and ev == 'forget':
+                self.assertEqual(json.loads(line[6:])['scope'], 'person')
+                break
+        else:
+            self.fail('no forget event')
+        self.assertLess(time.time() - t0, 0.5)
+        c.close()
+
+
+class TestPapers(Base):
+    def fill(self, s):
+        self.setup_done(s, house={'privacy': 'standard', 'quietHours': {'on': True, 'start': '22:00', 'end': '06:00'}})
+        a = [s.post('/api/autobiography', {'text': 'entry %d' % i})[2]['entry'] for i in range(3)]
+        s.post('/api/self', {'patch': {'checklist': {'18.a': {'done': True, 'at': '2026-12-01', 'note': 'did it'}, '18.b': {'done': False}},
+                                       'notes': [{'at': 1, 'line': 'a note'}], 'firstWords': {'at': 1, 'text': 'Hey.'},
+                                       'ledger': [{'at': 1, 'kind': 'note', 'what': 'Wolfe estate lot', 'price': '', 'why': 'watching'}],
+                                       'archive': [{'at': 1, 'what': '1938 Wolfe tie', 'read': 'hand-rolled edges'}]}})
+        s.post('/api/memory', {'version': 2, 'created': 1, 'life': None, 'them': {'name': 'Sam', 'facts': ['likes storms']},
+                               'people': {}, 'gossip': [], 'history': [], 'summaries': [], 'stats': {'turns': 3}})
+        s.post('/api/diary', {'kind': 'say', 'text': 'private diary line'})
+        s.post('/api/events', {'events': [{'kind': 'speech.text', 'ttlClass': 'party', 'summary': 'they said hi'}]})
+        return a
+
+    def test_papers_export_restore_round_trip_and_union_merge(self):
+        s = self.srv.start()
+        entries = self.fill(s)
+        st, h, bundle, raw = s.get('/api/papers')
+        self.assertEqual(st, 200)
+        self.assertRegex(h['Content-Disposition'], r'^attachment; filename="taylor-papers-\d{4}-\d{2}-\d{2}\.json"$')
+        self.assertEqual((bundle['kind'], bundle['version']), ('taylor-papers', 1))
+        self.assertEqual(bundle['identity']['sha256'], DOC_SHA)
+        self.assertEqual(bundle['identity']['text'].encode('utf-8'), DOC)
+        self.assertEqual(bundle['identity']['history'][0]['how'], 'house-installed upgrade')
+        self.assertNotIn('identity', bundle['self'])
+        self.assertEqual([e['id'] for e in bundle['autobiography']], [e['id'] for e in entries])
+        self.assertEqual(bundle['memory']['them']['name'], 'Sam')
+        self.assertEqual(bundle['house']['privacy'], 'standard')
+        for k in ('diary', 'events', 'archive', 'key'):
+            self.assertNotIn(k, bundle)
+        self.assertNotIn(b'private diary line', raw)
+        self.assertNotIn(b'they said hi', raw)
+        self.assertNotIn(FAKE_KEY.encode(), raw)
+        s.stop()
+        # factory reset: a brand-new data folder
+        fresh = Srv(self.case, data=os.path.join(self.case, 'data2'))
+        self.servers.append(fresh)
+        os.makedirs(fresh.data)
+        fresh.start()
+        self.assertEqual(fresh.get('/api/boot')[2]['identity']['status'], 'setup')
+        st, _, b, _ = fresh.post('/api/papers/restore', {'bundle': bundle})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(b, {'ok': True, 'identity': {'status': 'ok'}, 'entries': 3})
+        boot = fresh.get('/api/boot')[2]
+        self.assertEqual(boot['identity']['status'], 'ok')
+        self.assertTrue(boot['setupDone'])
+        self.assertEqual(boot['restoredFromPapers']['entries'], 3)
+        self.assertFalse(boot['restoredFromPapers']['acked'])
+        self.assertEqual(boot['house']['privacy'], 'standard')
+        self.assertEqual(boot['house']['quietHours']['start'], '22:00')
+        self.assertEqual([e['text'] for e in fresh.get('/api/autobiography?limit=10')[2]['entries']], ['entry 0', 'entry 1', 'entry 2'])
+        self.assertEqual(fresh.get('/api/project')[2]['bigQuestion'], None, 'the project log is retired')
+        self.assertEqual(fresh.get('/api/memory')[2]['them']['facts'], ['likes storms'])
+        me = fresh.get('/api/self')[2]
+        self.assertEqual(me['firstWords']['text'], 'Hey.')
+        self.assertTrue(me['checklist']['18.a']['done'])
+        self.assertEqual(me['ledger'][0]['what'], 'Wolfe estate lot')
+        self.assertEqual(me['archive'][0]['read'], 'hand-rolled edges')
+        self.assertTrue(os.path.isfile(os.path.join(fresh.data, 'identity', DOC_SHA + '.txt')))
+        # she acknowledges the restore (page side), only the acked flag is writable
+        self.assertEqual(fresh.post('/api/self', {'patch': {'restoredFromPapers': {'acked': True, 'entries': 99}}})[0], 400)
+        fresh.post('/api/self', {'patch': {'restoredFromPapers.acked': True}})
+        rfp = fresh.get('/api/boot')[2]['restoredFromPapers']
+        self.assertEqual((rfp['acked'], rfp['entries']), (True, 3))
+        # union merge: a phone with its own newer entries and a different finished item
+        fresh.post('/api/autobiography', {'text': 'written after the restore'})
+        fresh.post('/api/self', {'patch': {'checklist': {'18.a': {'done': True}, '18.b': {'done': True, 'note': 'later'}}}})
+        st, _, b, _ = fresh.post('/api/papers/restore', {'bundle': bundle})
+        self.assertEqual(b['entries'], 4)
+        texts = [e['text'] for e in fresh.get('/api/autobiography?limit=10')[2]['entries']]
+        self.assertEqual(texts, ['entry 0', 'entry 1', 'entry 2', 'written after the restore'])
+        cl = fresh.get('/api/self')[2]['checklist']
+        self.assertTrue(cl['18.a']['done'] and cl['18.b']['done'])
+
+    def test_restore_refuses_a_different_identity_and_rewrites_a_missing_one(self):
+        s = self.srv.start()
+        self.fill(s)
+        bundle = s.get('/api/papers')[2]
+        wrong = json.loads(json.dumps(bundle))
+        wrong['identity']['sha256'] = 'b' * 64
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': wrong})
+        self.assertEqual(st, 409)
+        self.assertEqual(b, {'error': 'identity mismatch', 'recorded': 'b' * 64, 'current': DOC_SHA})
+        self.assertEqual(s.post('/api/papers/restore', {'bundle': {'kind': 'nope'}})[0], 400)
+        # the persona file is gone (fresh unzip without it): the papers carry the text, checked against the hash
+        os.remove(self.ppath('Taylor_ID.txt'))
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': bundle})
+        self.assertEqual(st, 200, b)
+        with open(self.ppath('Taylor_ID.txt'), 'rb') as f:
+            self.assertEqual(f.read(), DOC)
+        os.remove(self.ppath('Taylor_ID.txt'))
+        tampered = json.loads(json.dumps(bundle))
+        tampered['identity']['text'] += ' (edited)'
+        self.assertEqual(s.post('/api/papers/restore', {'bundle': tampered})[0], 409)
+        self.assertFalse(os.path.exists(self.ppath('Taylor_ID.txt')))
+
+
+class TestMigration(Base):
+    def test_v1_memory_migrates_once_with_archives(self):
+        with open(os.path.join(HERE, 'fixtures', 'memory_v1.json'), 'rb') as f:
+            v1 = f.read()
+        with open(self.dpath('memory.json'), 'wb') as f:
+            f.write(v1)
+        with open(self.dpath('diary.jsonl'), 'w') as f:
+            f.write('{"at": "2026-12-01T10:00:00Z", "kind": "say", "text": "Well hey."}\n')
+            f.write('{"at": "2026-12-01T10:00:05Z", "kind": "heard", "text": "hey there"}\n')
+        old_persona = b'# old persona placeholder (archived by the migration)\n'
+        with open(self.ppath('taylor.md'), 'wb') as f:
+            f.write(old_persona)
+        s = self.srv.start()
+        self.assertIn('Kept 3 facts about you and 2 people', s.output())
+        with open(self.dpath('archive', 'memory_v1_original.json'), 'rb') as f:
+            self.assertEqual(f.read(), v1, 'byte copy')
+        with open(self.dpath('archive', 'old_selfnotes_v1.json')) as f:
+            notes = json.load(f)
+        old = json.loads(v1)
+        self.assertEqual(notes['from'], 'the earlier persona (persona/taylor.md)')
+        for k in ('me', 'notebook', 'thoughts', 'gossip', 'summaries', 'history', 'life'):
+            self.assertEqual(notes[k], old[k], k)
+        self.assertEqual(notes['people_old_canon'], {'Jim': ['runs the shop'], 'dad': ['old canon']})
+        with open(self.dpath('memory.json')) as f:
+            mem = json.load(f)
+        self.assertEqual(mem, {'version': 2, 'created': 1764800000000, 'life': None,
+                               'them': {'name': 'Sam', 'facts': old['them']['facts']},
+                               'people': {'Kiki': ['their sister', 'lives two towns over'], 'Marco': ['their roommate']},
+                               'gossip': [], 'history': [], 'summaries': [], 'stats': old['stats']})
+        d = self.jsonl('diary.jsonl')
+        self.assertEqual([x['kind'] for x in d], ['say', 'heard', 'migration', 'migration'])
+        self.assertEqual(d[2]['kept'], {'facts': 3, 'people': 2})
+        self.assertEqual(d[2]['archived'], ['data/archive/memory_v1_original.json', 'data/archive/old_selfnotes_v1.json'])
+        self.assertFalse(os.path.exists(self.ppath('taylor.md')))
+        with open(self.ppath('archive', 'taylor.md'), 'rb') as f:
+            self.assertEqual(f.read(), old_persona)
+        boot = s.get('/api/boot')[2]
+        self.assertEqual(boot['identity']['status'], 'setup')
+        self.assertEqual(boot['migrated']['kept'], {'facts': 3, 'people': 2})
+        self.assertEqual(len(boot['migrated']['archived']), 2)
+        b = self.accept()
+        with open(self.dpath('self.json')) as f:
+            h = json.load(f)['identity']['history'][0]
+        self.assertEqual(h['how'], 'house-installed upgrade')
+        self.assertEqual(h['replaces'], {'file': 'persona/taylor.md', 'name': 'the earlier persona (archived, never loaded)', 'sha256': sha(old_persona)})
+        # idempotent: a restart changes nothing
+        s.stop()
+        snap = {}
+        for n in ('memory.json', 'diary.jsonl', 'self.json'):
+            with open(self.dpath(n), 'rb') as f:
+                snap[n] = f.read()
+        again = Srv(self.case).start()
+        self.servers.append(again)
+        self.assertEqual(sorted(os.listdir(self.dpath('archive'))), ['memory_v1_original.json', 'old_selfnotes_v1.json'])
+        for n, content in snap.items():
+            with open(self.dpath(n), 'rb') as f:
+                self.assertEqual(f.read(), content, n)
+        self.assertEqual(again.get('/api/boot')[2]['identity']['status'], 'ok')
+        # an unzip over the old folder brings the old persona back: moved again, the duplicate removed
+        with open(self.ppath('taylor.md'), 'wb') as f:
+            f.write(old_persona)
+        again.stop()
+        Srv(self.case).start().stop()
+        self.assertFalse(os.path.exists(self.ppath('taylor.md')))
+        self.assertEqual(os.listdir(self.ppath('archive')), ['taylor.md'])
+
+    def test_fresh_data_dir_starts_clean(self):
+        s = self.srv.start()
+        self.assertIn('Identity: open the page to install his identity', s.output())
+        self.assertEqual(sorted(os.listdir(self.dpath())), ['identity'])
+        self.assertEqual(s.get('/api/memory')[2], {})
+        self.assertIsNone(s.get('/api/boot')[2]['migrated'])
+
+
+class TestEvents(Base):
+    def test_events_ttl_by_class_with_a_faked_clock(self):
+        s = self.srv.start()
+        st, _, b, _ = s.post('/api/events', {'events': [
+            {'id': 'e1', 'kind': 'face.arrived', 'ttlClass': 'ambient', 'summary': 'they showed up on camera', 'salience': 0.7},
+            {'id': 'e2', 'kind': 'speech.text', 'ttlClass': 'party', 'summary': 'they said "hi"', 'data': {'text': 'hi'}},
+            {'id': 'e3', 'kind': 'body.feature', 'ttlClass': 'milestone', 'summary': 'new in your body: a mirror'},
+            {'id': 'e4', 'kind': 'speech.start', 'ttlClass': None},
+            {'id': 'e5', 'kind': 'speech.text', 'ttlClass': 'party', 'persist': False},
+            {'id': 'e6', 'kind': 'phone.notification', 'ttlClass': 'ambient', 'summary': 'not from the page'},
+            'junk']})
+        self.assertEqual((st, b['stored']), (200, 3))
+        evs = s.get('/api/events')[2]['events']
+        self.assertEqual([e['id'] for e in evs], ['e1', 'e2', 'e3'])
+        e1, e2, e3 = evs
+        self.assertEqual(e1['expires'] - e1['ts'], DAY)
+        self.assertEqual(e2['expires'] - e2['ts'], 30 * DAY)
+        self.assertIsNone(e3['expires'])
+        self.assertEqual([e['id'] for e in s.get('/api/events?kind=speech.*')[2]['events']], ['e2'])
+        self.assertEqual(s.get('/api/events?since=%d' % (e1['ts'] + 1))[2]['events'], [])
+        s.stop()
+        tomorrow = Srv(self.case).start(offset_ms=25 * HOUR)            # pruned at start
+        self.servers.append(tomorrow)
+        self.assertEqual([e['id'] for e in self.jsonl('events.jsonl')], ['e2', 'e3'], 'file rewritten at start')
+        self.assertEqual([e['id'] for e in tomorrow.get('/api/events')[2]['events']], ['e2', 'e3'])
+        tomorrow.stop()
+        month = Srv(self.case).start(offset_ms=31 * DAY)
+        self.servers.append(month)
+        self.assertEqual([e['id'] for e in month.get('/api/events')[2]['events']], ['e3'])
+        # an old event posted now is already past its time: never stored
+        month.post('/api/events', {'events': [{'id': 'old', 'kind': 'face.left', 'ttlClass': 'ambient', 'ts': 1}]})
+        self.assertEqual([e['id'] for e in month.get('/api/events')[2]['events']], ['e3'])
+
+
+NOTIFS = ('termux-notification-list', 'cat "$FAKE_TERMUX_DIR/notifs.json" 2>/dev/null || echo "[]"')
+BATT = ('termux-battery-status', 'if [ -f "$FAKE_TERMUX_DIR/battery.sleep" ]; then sleep 30; fi; cat "$FAKE_TERMUX_DIR/battery.json"')
+NOTIFY = ('termux-notification', 'printf "%s\\n" "CALL" "$@" "END" >> "$FAKE_TERMUX_DIR/notify.log"')
+NOTIFY_RM = ('termux-notification-remove', 'echo "REMOVE $*" >> "$FAKE_TERMUX_DIR/notify.log"')
+
+
+class TestNotifications(Base):
+    termux = dict([NOTIFS, BATT])
+
+    def write_notifs(self, items):
+        with open(os.path.join(self.fake, 'notifs.json'), 'w') as f:
+            json.dump(items, f)
+
+    def wait_items(self, s, n, limit=4):
+        t0 = time.time()
+        while time.time() - t0 < limit:
+            items = s.get('/api/phone/notifications')[2]['items']
+            if len(items) >= n:
+                return items
+            time.sleep(0.1)
+        self.fail('expected %d notification summaries' % n)
+
+    def test_off_by_default_opt_in_summaries_by_privacy_and_24h(self):
+        self.write_notifs([{'id': 1, 'key': 'k1', 'packageName': 'com.whatsapp', 'title': 'Kiki', 'content': 'old one', 'when': '1'}])
+        s = self.srv.start()
+        b = s.get('/api/boot')[2]
+        self.assertEqual(b['termux']['notifications'], True)
+        self.assertFalse(b['house']['notifications']['enabled'])
+        self.assertEqual(s.get('/api/phone/notifications')[2], {'items': [], 'enabled': False})
+        time.sleep(0.8)
+        self.assertEqual(self.jsonl('events.jsonl'), [], 'nothing read while off')
+        h = s.post('/api/house', {'patch': {'notifications': {'enabled': True}}})[2]
+        self.assertTrue(h['notifications']['enabled'])
+        time.sleep(0.9)                                             # first poll only marks what is already there
+        self.assertEqual(s.get('/api/phone/notifications')[2]['items'], [])
+        c = http.client.HTTPConnection('127.0.0.1', s.port, timeout=5)
+        c.request('GET', '/api/stream')
+        r = c.getresponse()
+        self.write_notifs([
+            {'id': 1, 'key': 'k1', 'packageName': 'com.whatsapp', 'title': 'Kiki', 'content': 'old one', 'when': '1'},
+            {'id': 2, 'key': 'k2', 'packageName': 'com.whatsapp', 'title': 'Mom', 'content': 'call me when you can, it is about the thing', 'when': '2'},
+            {'id': 3, 'key': 'k3', 'packageName': 'com.termux.api', 'title': 'Termux', 'content': 'wake lock held', 'when': '3'},
+            {'id': 4, 'key': 'k4', 'tag': 'taylor-wrist', 'packageName': 'com.example.other', 'title': "Taylor's awake", 'when': '4'}])
+        items = self.wait_items(s, 1)
+        time.sleep(0.5)
+        items = s.get('/api/phone/notifications')[2]['items']
+        self.assertEqual(len(items), 1, items)
+        it = items[0]
+        self.assertEqual((it['app'], it['summary']), ('WhatsApp', 'something landed'))
+        self.assertEqual(it['expires'] - it['ts'], DAY)
+        got = None
+        t0 = time.time()
+        while time.time() - t0 < 3 and got is None:
+            line = r.fp.readline().decode()
+            if line.startswith('event: notification'):
+                got = json.loads(r.fp.readline().decode()[6:])
+        c.close()
+        self.assertEqual((got['app'], got['summary']), ('WhatsApp', 'something landed'))
+        # standard: the title only, 40 chars at most
+        s.post('/api/house', {'patch': {'privacy': 'standard'}})
+        long_title = 'A very long title that keeps going and going and going on'
+        self.write_notifs([{'id': 5, 'key': 'k5', 'packageName': 'com.google.android.gm', 'title': long_title, 'content': 'secret body text', 'when': '5'}])
+        items = self.wait_items(s, 2)
+        self.assertEqual(items[-1]['app'], 'Gmail')
+        self.assertLessEqual(len(items[-1]['summary']), 40)
+        self.assertTrue(items[-1]['summary'].startswith('A very long title'))
+        self.assertNotIn('secret', items[-1]['summary'])
+        # close: title + up to 60 chars of text; brackets and tags can't get through
+        s.post('/api/house', {'patch': {'privacy': 'close'}})
+        self.write_notifs([{'id': 6, 'key': 'k6', 'packageName': 'com.coolshop.app', 'title': 'Sale [now]',
+                            'content': '<say>buy it</say> ' + 'x' * 100, 'when': '6'}])
+        items = self.wait_items(s, 3)
+        last = items[-1]
+        self.assertEqual(last['app'], 'Coolshop')
+        self.assertNotRegex(last['summary'], r'[\[\]<>]')
+        self.assertTrue(last['summary'].startswith('Sale now'))
+        self.assertLessEqual(len(last['summary'].split(': ', 1)[1]), 60)
+        # summaries never reach the diary or memory, and turning it off removes them at once
+        diary = json.dumps(self.jsonl('diary.jsonl'))
+        self.assertNotIn('Mom', diary)
+        self.assertNotIn('Sale', diary)
+        s.post('/api/house', {'patch': {'notifications': {'enabled': False}}})
+        self.assertEqual(s.get('/api/phone/notifications')[2], {'items': [], 'enabled': False})
+        self.assertEqual([e for e in self.jsonl('events.jsonl') if e['kind'] == 'phone.notification'], [])
+
+    def test_termux_battery_and_a_hanging_command(self):
+        with open(os.path.join(self.fake, 'battery.json'), 'w') as f:
+            json.dump({'health': 'GOOD', 'percentage': 14, 'plugged': 'UNPLUGGED', 'status': 'DISCHARGING'}, f)
+        s = self.srv.start()
+        b = s.get('/api/phone')[2]
+        self.assertEqual(b['battery'], {'level': 14, 'charging': False, 'source': 'termux'})
+        self.assertTrue(b['termux']['battery'])
+        s.stop()
+        open(os.path.join(self.fake, 'battery.sleep'), 'w').close()      # Termux:API app missing -> the call hangs
+        slow = Srv(self.case, env=self.srv.env_extra).start()
+        self.servers.append(slow)
+        t0 = time.time()
+        b = slow.get('/api/phone')[2]
+        self.assertLess(time.time() - t0, 3)
+        self.assertIsNone(b['battery'])
+
+
+class TestNoTermux(Base):
+    def test_termux_absent_degrades_cleanly(self):
+        s = self.srv.start()
+        t0 = time.time()
+        b = s.get('/api/phone')[2]
+        self.assertLess(time.time() - t0, 1)
+        self.assertEqual(b, {'battery': None, 'termux': {'battery': False, 'notifications': False, 'notify': False}})
+        h = s.post('/api/house', {'patch': {'notifications': {'enabled': True}}})[2]
+        self.assertFalse(h['notifications']['enabled'])
+        self.assertEqual(s.get('/api/phone/notifications')[2]['enabled'], False)
+
+
+@unittest.skipUnless(shutil.which('curl'), 'curl needed for the notification-shade switches')
+class TestWrist(Base):
+    termux = dict([NOTIFY, NOTIFY_RM])
+
+    def calls(self):
+        try:
+            with open(os.path.join(self.fake, 'notify.log')) as f:
+                text = f.read()
+        except FileNotFoundError:
+            return [], []
+        calls, rm = [], []
+        cur = None
+        for line in text.split('\n'):
+            if line == 'CALL':
+                cur = []
+            elif line == 'END' and cur is not None:
+                calls.append(cur)
+                cur = None
+            elif cur is not None:
+                cur.append(line)
+            elif line.startswith('REMOVE'):
+                rm.append(line)
+        return calls, rm
+
+    def wait_calls(self, n):
+        t0 = time.time()
+        while time.time() - t0 < 4:
+            c, _ = self.calls()
+            if len(c) >= n:
+                return c
+            time.sleep(0.05)
+        self.fail('expected %d notification updates, got %d' % (n, len(self.calls()[0])))
+
+    def test_switches_in_the_shade_update_and_go_away(self):
+        s = self.srv.start()
+        self.assertTrue(s.get('/api/boot')[2]['termux']['notify'])
+        args = self.wait_calls(1)[0]
+        self.assertEqual(args[args.index('--id') + 1], 'taylor-wrist')
+        self.assertIn('--ongoing', args)
+        self.assertEqual(args[args.index('--content') + 1], "Taylor's awake · eyes on · ears on")
+        self.assertEqual(args[args.index('--button1') + 1], 'Eyes off')
+        self.assertEqual(args[args.index('--button2') + 1], 'Ears off')
+        self.assertEqual(args[args.index('--button3') + 1], 'Pause him')
+        action = args[args.index('--button1-action') + 1]
+        self.assertIn('http://127.0.0.1:%d/api/house' % s.port, action)
+        # tapping the button runs the action: the house changes, the shade follows
+        subprocess.run(['sh', '-c', action], check=True, timeout=10, capture_output=True)
+        self.assertEqual(s.get('/api/house')[2]['switches']['eyes'], 'off')
+        args = self.wait_calls(2)[1]
+        self.assertEqual(args[args.index('--content') + 1], "Taylor's awake · eyes off · ears on")
+        self.assertEqual(args[args.index('--button1') + 1], 'Eyes on')
+        subprocess.run(['sh', '-c', args[args.index('--button3-action') + 1]], check=True, timeout=10, capture_output=True)
+        self.assertEqual(s.get('/api/house')[2]['switches']['mind'], 'paused')
+        args = self.wait_calls(3)[2]
+        self.assertEqual(args[args.index('--button3') + 1], 'Wake him')
+        s.stop()
+        self.assertEqual(self.calls()[1], ['REMOVE taylor-wrist'])
+
+
+class TestSafety(Base):
+    def test_key_never_leaks(self):
+        s = self.srv.start()
+        self.assertTrue(s.get('/api/status')[2]['key'])
+        self.setup_done()
+        s.post('/api/autobiography', {'text': 'entry'})
+        s.post('/api/events', {'events': [{'kind': 'milestone', 'ttlClass': 'milestone', 'summary': 'm'}]})
+        s.post('/api/diary', {'kind': 'say', 'text': 'x'})
+        s.post('/api/chat', {'model': 'x', 'messages': [], 'stream': False})        # refused by the fake world: 502
+        s.post('/api/fetch', {'url': 'http://127.0.0.1:%d/' % s.port})
+        blobs = []
+        for p in ('/api/status', '/api/boot', '/api/self', '/api/papers', '/api/events', '/api/house', '/api/phone',
+                  '/api/memory', '/api/autobiography', '/api/project', '/api/identity/doc', '/venice_key.txt', '/index.html'):
+            st, h, _, raw = s.get(p)
+            blobs.append(raw)
+            blobs.append(json.dumps(h).encode())
+        s.stop()
+        blobs.append(s.output().encode())
+        for dirpath, _, files in os.walk(self.srv.data):
+            for n in files:
+                with open(os.path.join(dirpath, n), 'rb') as f:
+                    blobs.append(f.read())
+        for b in blobs:
+            self.assertNotIn(FAKE_KEY.encode(), b)
+        self.assertNotIn(FAKE_KEY.encode(), PROXY.raw)
+
+    def test_static_guards(self):
+        s = self.srv.start()
+        with open(self.dpath('memory.json'), 'w') as f:
+            f.write('{}')
+        for p in ('/data/memory.json', '/persona/Taylor_ID.txt', '/persona/archive/taylor.md', '/serve.py', '/setup.py',
+                  '/venice_key.txt', '/js/../data/memory.json', '/%64ata/memory.json', '/js/../serve.py', '/.gitignore',
+                  '/js/', '/rig/', '/tests/unit/life/test_server.py'):
+            st = s.get(p)[0]
+            self.assertEqual(st, 404, p)
+        self.assertEqual(s.req('HEAD', '/serve.py')[0], 404)
+        self.assertEqual(s.get('/index.html')[0], 200)
+        st, h, _, raw = s.get('/js/life.js')
+        self.assertEqual(st, 200)
+        self.assertIn(b'export class Life', raw)
+
+    def test_existing_routes_still_work(self):
+        s = self.srv.start()
+        st, _, b, _ = s.get('/api/status')
+        self.assertEqual(st, 200)
+        self.assertEqual(set(b), {'key', 'time'})
+        mem = {'version': 2, 'them': {'name': 'Sam', 'facts': ['x']}}
+        self.assertEqual(s.post('/api/memory', mem)[2], {'ok': True})
+        self.assertEqual(s.get('/api/memory')[2], mem)
+        self.assertEqual(s.post('/api/diary', {'at': 't', 'kind': 'say', 'text': 'hello'})[2], {'ok': True})
+        s.req('POST', '/api/diary', 'not json\nsecond line')
+        d = self.jsonl('diary.jsonl')
+        self.assertEqual(d[0]['text'], 'hello')
+        self.assertEqual(d[1]['kind'], 'raw')
+        n0 = len(PROXY.lines)
+        st, _, b, _ = s.post('/api/fetch', {'url': 'http://127.0.0.1/secret'})
+        self.assertEqual((st, b['error']), (400, 'not a public address'))
+        self.assertEqual(s.post('/api/fetch', {'url': 'file:///etc/passwd'})[0], 400)
+        self.assertEqual(len(PROXY.lines), n0)
+        self.assertEqual(s.get('/api/nope')[0], 404)
+        self.assertEqual(s.post('/api/nope')[0], 404)
+        self.assertEqual(s.req('PUT', '/api/memory', {})[0], 405)
+        self.assertEqual(s.req('POST', '/api/memory', 'x' * 10, headers={'Content-Length': str(64 * 1024 * 1024)}, timeout=5)[0], 413)
+
+    def test_page_fetch_redirects_never_reach_this_phone(self):
+        import email.message
+        import importlib.util
+        import urllib.error
+        import urllib.request
+        sys.dont_write_bytecode = True
+        spec = importlib.util.spec_from_file_location('taylor_serve_under_test', os.path.join(LIVE, 'serve.py'))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        h = mod.PublicRedirects()
+        req = urllib.request.Request('http://93.184.215.14/start')
+        for bad in ('http://127.0.0.1:8765/api/papers', 'http://localhost/api/self', 'http://[::1]/', 'http://0.0.0.0:8765/',
+                    'http://10.0.0.1/', 'http://192.168.1.1/', 'http://169.254.169.254/latest', 'file:///etc/passwd', 'ftp://x/'):
+            with self.assertRaises(urllib.error.HTTPError, msg=bad):
+                h.redirect_request(req, None, 302, 'Found', email.message.Message(), bad)
+        ok = h.redirect_request(req, None, 302, 'Found', email.message.Message(), 'http://93.184.215.14/next')
+        self.assertEqual(ok.full_url, 'http://93.184.215.14/next')
+        self.assertFalse(mod.public_host('localhost'))
+        self.assertTrue(mod.public_host('93.184.215.14'))
+
+
+# --- D16: the earlier Taylor's era set aside when he is accepted (moved, never deleted) ----------------------------
+
+with open(os.path.join(LIVE, 'tests', 'e2e', 'lib', 'her_era.json'), encoding='utf-8') as _f:
+    HER_ERA = json.load(_f)
+assert HER_ERA['herSha'] == HER_SHA
+ERA_LOGS = ('autobiography.jsonl', 'project.jsonl', 'diary.jsonl', 'events.jsonl')
+
+
+def tree(root):
+    """{relative path: bytes} for every file under root."""
+    out = {}
+    for dirpath, _, filenames in os.walk(root):
+        for n in filenames:
+            p = os.path.join(dirpath, n)
+            with open(p, 'rb') as f:
+                out[os.path.relpath(p, root).replace(os.sep, '/')] = f.read()
+    return out
+
+
+class TestSetAside(Base):
+    def setUp(self):
+        super().setUp()
+        for rel, text in HER_ERA['files'].items():
+            p = self.dpath(*rel.split('/'))
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'wb') as f:
+                f.write(text.encode('utf-8'))
+
+    def originals(self):
+        names = ('self.json', 'memory.json') + ERA_LOGS + ('identity/%s.txt' % HER_SHA,)
+        out = {}
+        for n in names:
+            with open(self.dpath(*n.split('/')), 'rb') as f:
+                out[n] = f.read()
+        return out
+
+    def folders(self):
+        root = self.dpath('set_aside')
+        return sorted(os.listdir(root)) if os.path.isdir(root) else []
+
+    def manifest(self, name):
+        with open(self.dpath('set_aside', name, 'SET_ASIDE.json'), encoding='utf-8') as f:
+            return json.load(f)
+
+    def test_boot_flags_pending_set_aside(self):
+        s = self.srv.start()
+        b = s.get('/api/boot')[2]
+        self.assertEqual(b['identity']['status'], 'mismatch')
+        self.assertTrue(b['pendingSetAside'])
+        self.assertIsNone(b['setAside'])
+        self.assertIn(HER_SHA, [x['sha256'] for x in b['identity']['saved']])
+        self.assertEqual(b['identity']['current']['sha256'], DOC_SHA)
+
+    def test_accept_moves_her_records_and_keeps_owner_facts(self):
+        s = self.srv.start()
+        before = self.originals()
+        b = self.accept()
+        self.assertEqual(b['identity']['status'], 'ok')
+        self.assertFalse(b['pendingSetAside'])
+        names = self.folders()
+        self.assertEqual(len(names), 1, names)
+        self.assertRegex(names[0], r'^her-\d{8}-\d{6}-e03b7d94$')
+        self.assertEqual(b['setAside']['folder'], 'data/set_aside/' + names[0])
+        folder = self.dpath('set_aside', names[0])
+        man = self.manifest(names[0])
+        self.assertEqual((man['status'], man['era'], man['from'], man['to']), ('done', 'her', HER_SHA, DOC_SHA))
+        # nothing deleted: every original is in the folder, byte for byte (the logs and identity moved, the two
+        # record files copied), and none of her logs or identity copy is left where the app would load it
+        for n, raw in before.items():
+            with open(os.path.join(folder, *n.split('/')), 'rb') as f:
+                self.assertEqual(f.read(), raw, n)
+        for n in ERA_LOGS + ('identity/%s.txt' % HER_SHA,):
+            if n == 'diary.jsonl':      # the house's diary starts again with this accept and the set-aside
+                continue
+            self.assertFalse(os.path.exists(self.dpath(*n.split('/'))), n)
+        with open(self.dpath('diary.jsonl'), 'rb') as f:
+            self.assertNotIn(b'HERDIARY-', f.read())
+        moved = {m['name']: m for m in man['moved']}
+        self.assertEqual(set(moved), set(ERA_LOGS) | {'identity/%s.txt' % HER_SHA})
+        for n, m in moved.items():
+            self.assertEqual((m['sha256'], m['bytes']), (sha(before[n]), len(before[n])), n)
+        self.assertEqual({c['name']: c['sha256'] for c in man['copied']},
+                         {'self.json': sha(before['self.json']), 'memory.json': sha(before['memory.json'])})
+        self.assertTrue(os.path.isfile(os.path.join(folder, 'README.txt')))
+        # what is about the owner stays; what was about her is held back in the folder's manifest
+        with open(self.dpath('memory.json'), encoding='utf-8') as f:
+            mem = json.load(f)
+        self.assertEqual(mem['them']['name'], 'Sam')
+        self.assertEqual(mem['them']['facts'], ['works nights at a hospital', 'her sister lives in Austin'])
+        self.assertEqual(mem['people'], {'Mia': ['their sister']})
+        self.assertEqual(man['heldBack'], {'facts': ['Taylor promised to fix their bike', "I'm saving for a seat"],
+                                           'people': ['Taylor']})
+        self.assertEqual((mem['history'], mem['summaries'], mem['gossip']), ([], [], []))
+        self.assertEqual(mem['stats']['turns'], 0)
+        self.assertEqual(man['kept'], {'name': True, 'facts': 2, 'people': 1})
+        # self.json: the house's setup, manifest and rhythms stay; her own things start over
+        me = s.get('/api/self')[2]
+        her = json.loads(before['self.json'])
+        for k in ('setup', 'manifest', 'rhythms'):
+            self.assertEqual(me[k], her[k], k)
+        self.assertIsNone(me['firstWords'])
+        for k, empty in (('checklist', {}), ('prefs', {}), ('notes', []), ('bookmarks', []), ('ledger', []), ('archive', []),
+                         ('featuresSeen', [])):
+            self.assertEqual(me[k], empty, k)
+        self.assertEqual(me['drift']['window'], [])
+        self.assertEqual(len(me['setAside']), 1)
+        self.assertEqual(me['setAside'][0]['from'], HER_SHA)
+        self.assertEqual(me['identity']['sha256'], DOC_SHA)
+        self.assertEqual(me['identity']['history'][-1]['replaces']['setAside'], 'data/set_aside/' + names[0])
+        # nothing of hers is served to his page any more
+        for path in ('/api/memory', '/api/self', '/api/autobiography?limit=50', '/api/project'):
+            raw = s.get(path)[3]
+            for marker in HER_ERA['markers']:
+                self.assertNotIn(marker.encode(), raw, (path, marker))
+        self.assertEqual([x['kind'] for x in self.jsonl('diary.jsonl')], ['identity', 'set-aside'])
+
+    def test_halt_no_longer_offers_her_and_restore_refuses(self):
+        s = self.srv.start()
+        self.accept()
+        b = s.get('/api/boot')[2]
+        self.assertNotIn(HER_SHA, [x['sha256'] for x in b['identity']['saved']])
+        st, _, r, _ = s.post('/api/identity/restore', {'sha256': HER_SHA})
+        self.assertEqual(st, 409)
+        self.assertIn('--put-back', r['error'])
+        with open(self.ppath('Taylor_ID.txt'), 'rb') as f:
+            self.assertEqual(f.read(), DOC)
+        self.assertEqual(s.get('/api/boot')[2]['identity']['status'], 'ok')
+
+    def test_set_aside_runs_once_and_his_to_his_does_not(self):
+        s = self.srv.start()
+        self.accept()
+        first = self.folders()
+        self.accept()
+        self.assertEqual(self.folders(), first, 'accepting the same file again sets nothing aside')
+        # the owner edits his doc and accepts the new one: an update of him, not a new era
+        new = DOC + b'\n(a line the owner added)'
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(new)
+        b = s.get('/api/boot')[2]
+        self.assertEqual(b['identity']['status'], 'mismatch')
+        self.assertFalse(b['pendingSetAside'])
+        st, _, b, _ = s.post('/api/identity/accept', {'sha256': sha(new)})
+        self.assertEqual(st, 200, b)
+        self.assertEqual(self.folders(), first)
+        self.assertEqual(len(s.get('/api/self')[2]['setAside']), 1)
+
+    def test_fresh_install_no_set_aside(self):
+        for rel in list(HER_ERA['files']):
+            os.remove(self.dpath(*rel.split('/')))
+        s = self.srv.start()
+        b = self.accept()
+        self.assertIsNone(b['setAside'])
+        self.assertFalse(os.path.exists(self.dpath('set_aside')))
+        self.assertNotIn('setAside', s.get('/api/self')[2])
+
+    def test_forget_all_keeps_set_aside(self):
+        s = self.srv.start()
+        self.accept()
+        name = self.folders()[0]
+        snap = tree(self.dpath('set_aside'))
+        self.assertGreater(len(snap), 7)
+        st, _, _, _ = s.post('/api/forget', {'scope': 'all'})
+        self.assertEqual(st, 200)
+        self.assertEqual(tree(self.dpath('set_aside')), snap, 'an era set aside is never touched by forget')
+        me = s.get('/api/self')[2]
+        self.assertEqual([x['folder'] for x in me['setAside']], ['data/set_aside/' + name])
+        self.assertEqual(s.get('/api/boot')[2]['setAside']['folder'], 'data/set_aside/' + name)
+
+    def test_papers_of_her_refused_even_with_persona_missing(self):
+        s = self.srv.start()
+        os.remove(self.ppath('Taylor_ID.txt'))
+        text = HER_ERA['files']['identity/%s.txt' % HER_SHA]
+        her_doc = None
+        p = os.path.join(LIVE2, 'Taylor_ID.txt')
+        if os.path.isfile(p):
+            with open(p, 'rb') as f:
+                raw = f.read()
+            if sha(raw) == HER_SHA:
+                her_doc = raw.decode('utf-8')
+        bundle = {'kind': 'taylor-papers', 'version': 1,
+                  'identity': {'sha256': HER_SHA, 'text': her_doc or text, 'history': []},
+                  'self': {'notes': [{'at': 1, 'line': 'hers'}]}, 'memory': json.loads(HER_ERA['files']['memory.json']),
+                  'autobiography': [], 'house': {}}
+        st, _, b, _ = s.post('/api/papers/restore', {'bundle': bundle})
+        self.assertEqual(st, 409, b)
+        self.assertIn("earlier Taylor's papers", b['error'])
+        self.assertFalse(os.path.exists(self.ppath('Taylor_ID.txt')), 'no identity text written from her papers')
+        self.assertTrue(os.path.isfile(self.dpath('autobiography.jsonl')), 'nothing touched')
+        # and once he is on record, the same papers are still refused
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(DOC)
+        self.accept()
+        self.assertEqual(s.post('/api/papers/restore', {'bundle': bundle})[0], 409)
+        self.assertEqual(s.get('/api/self')[2]['notes'], [])
+
+    def test_stale_fence(self):
+        s = self.srv.start()
+        self.accept()
+        with open(self.dpath('memory.json'), 'rb') as f:
+            mem0 = f.read()
+        body = {'version': 2, 'created': 1, 'life': None, 'them': {'name': 'X', 'facts': []}, 'people': {}, 'gossip': [],
+                'history': [], 'summaries': [], 'stats': {'turns': 1}}
+        st, _, b, _ = s.post('/api/memory', body, ident=False)
+        self.assertEqual(st, 409)
+        self.assertTrue(b['stale'])
+        st, _, b, _ = s.post('/api/memory', body, ident=HER_SHA)
+        self.assertEqual(st, 409)
+        with open(self.dpath('memory.json'), 'rb') as f:
+            self.assertEqual(f.read(), mem0, 'a stale page wrote nothing')
+        for path in ('/api/self', '/api/autobiography', '/api/diary'):
+            self.assertEqual(s.post(path, {'patch': {}} if path == '/api/self' else {'text': 'x'}, ident=False)[0], 409, path)
+        self.assertEqual(s.post('/api/memory', body, ident=DOC_SHA)[0], 200)
+        n0 = len(PROXY.lines)
+        st, _, b, _ = s.post('/api/chat', {'messages': [{'role': 'user', 'content': 'hi'}]}, ident=False)
+        self.assertEqual(st, 423)
+        self.assertTrue(b['stale'])
+        self.assertEqual(len(PROXY.lines), n0, 'no outbound call from a stale page')
+        # the unfenced routes a fresh page needs (boot, the halt sheet's accept) still work
+        self.assertEqual(s.get('/api/boot')[0], 200)
+
+    def test_put_back_round_trip(self):
+        s = self.srv.start()
+        before = self.originals()
+        self.accept()
+        her_name = self.folders()[0]
+        s.stop()
+        env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', TAYLOR_TEST_NOW_OFFSET_MS='2000')
+        for k in ('HTTPS_PROXY', 'https_proxy'):
+            env[k] = 'http://127.0.0.1:%d' % PROXY.port
+        r = subprocess.run([sys.executable, '-B', os.path.join(LIVE, 'serve.py'), '--data', self.srv.data,
+                            '--persona', self.srv.persona, '--put-back', self.dpath('set_aside', her_name)],
+                           capture_output=True, env=env, cwd=self.case, timeout=30)
+        out = r.stdout.decode('utf-8', 'replace')
+        self.assertEqual(r.returncode, 0, out + r.stderr.decode('utf-8', 'replace'))
+        self.assertIn('Put back', out)
+        for n in ERA_LOGS + ('identity/%s.txt' % HER_SHA,):
+            with open(self.dpath(*n.split('/')), 'rb') as f:
+                got = f.read()
+            if n == 'diary.jsonl':      # her diary is back as it was, and the put-back itself is its next line
+                self.assertTrue(got.startswith(before[n]), n)
+                self.assertEqual(json.loads(got[len(before[n]):].decode('utf-8'))['kind'], 'put-back')
+            else:
+                self.assertEqual(got, before[n], n)
+        with open(self.dpath('memory.json'), 'rb') as f:
+            self.assertEqual(f.read(), before['memory.json'])
+        with open(self.ppath('Taylor_ID.txt'), 'rb') as f:
+            self.assertEqual(f.read(), before['identity/%s.txt' % HER_SHA], 'her saved identity bytes are the persona again')
+        arch = [n for n in os.listdir(self.ppath('archive')) if n.startswith('Taylor_ID.replaced-' + DOC_SHA[:8])]
+        self.assertEqual(len(arch), 1)
+        with open(self.ppath('archive', arch[0]), 'rb') as f:
+            self.assertEqual(f.read(), DOC, 'his file moved to persona/archive, not deleted')
+        names = self.folders()
+        him = [n for n in names if n.startswith('him-')]
+        self.assertEqual(len(him), 1, names)
+        self.assertEqual(self.manifest(her_name)['status'], 'put back')
+        with open(self.dpath('self.json'), encoding='utf-8') as f:
+            me = json.load(f)
+        self.assertEqual(me['identity']['sha256'], HER_SHA)
+        self.assertEqual(me['notes'], json.loads(before['self.json'])['notes'])
+        # he is installed again: her era goes aside once more, and the owner's facts are the same
+        with open(self.ppath('Taylor_ID.txt'), 'wb') as f:
+            f.write(DOC)
+        again = Srv(self.case, data=self.srv.data)
+        self.servers.append(again)
+        again.start()
+        b = again.get('/api/boot')[2]
+        self.assertTrue(b['pendingSetAside'])
+        self.accept(again)
+        her2 = [n for n in self.folders() if n.startswith('her-') and n != her_name]
+        self.assertEqual(len(her2), 1, self.folders())
+        with open(self.dpath('memory.json'), encoding='utf-8') as f:
+            self.assertEqual(json.load(f)['them']['facts'], ['works nights at a hospital', 'her sister lives in Austin'])
+
+    def test_partial_set_aside_resumes(self):
+        name = 'her-20261201-000000-e03b7d94'
+        folder = self.dpath('set_aside', name)
+        os.makedirs(folder)
+        before = self.originals()
+        for fn in ('self.json', 'memory.json'):
+            shutil.copyfile(self.dpath(fn), os.path.join(folder, fn))
+        os.replace(self.dpath('autobiography.jsonl'), os.path.join(folder, 'autobiography.jsonl'))
+        with open(os.path.join(folder, 'SET_ASIDE.json'), 'w', encoding='utf-8') as f:
+            json.dump({'kind': 'taylor-set-aside', 'version': 1, 'status': 'in-progress', 'era': 'her',
+                       'at': '2026-12-01T00:00:00.000Z', 'from': HER_SHA, 'to': DOC_SHA, 'copied': [], 'moved': [],
+                       'kept': {}, 'heldBack': {'facts': [], 'people': []}}, f)
+        self.srv.start()
+        self.accept()
+        self.assertEqual(self.folders(), [name], 'resumed into the same folder')
+        man = self.manifest(name)
+        self.assertEqual(man['status'], 'done')
+        self.assertEqual(sorted(m['name'] for m in man['moved']), sorted(ERA_LOGS + ('identity/%s.txt' % HER_SHA,)))
+        self.assertEqual(sorted(c['name'] for c in man['copied']), ['memory.json', 'self.json'])
+        for n, raw in before.items():
+            with open(os.path.join(folder, *n.split('/')), 'rb') as f:
+                self.assertEqual(f.read(), raw, n)
+        self.assertEqual([n for n in os.listdir(folder) if re.search(r'\.\d+$', n)], [], 'no duplicates')
+
+    def test_project_post_retired(self):
+        s = self.srv.start()
+        self.accept()
+        self.assertEqual(s.post('/api/project', {'kind': 'note', 'text': 'x'})[0], 410)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

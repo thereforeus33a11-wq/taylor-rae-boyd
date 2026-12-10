@@ -1,0 +1,2159 @@
+== unit: mind (assembly, parser, trace checks, speech pass, scheduler, records) ==
+== unit: life + senses (clock, governor, probe, server, kill switches in Chromium) ==
+== unit: alive (the owner's settings on the server, the fit-check glance) ==
+test_every_pickable_brain_is_accepted (__main__.TestSettings.test_every_pickable_brain_is_accepted) ... ok
+test_field_validation (__main__.TestSettings.test_field_validation) ... ok
+test_local_only_and_not_fenced (__main__.TestSettings.test_local_only_and_not_fenced) ... ok
+test_none_until_posted_then_kept (__main__.TestSettings.test_none_until_posted_then_kept) ... ok
+test_the_brain_table_is_read_at_boot (__main__.TestSettings.test_the_brain_table_is_read_at_boot) ... ok
+test_unknown_fields_dropped (__main__.TestSettings.test_unknown_fields_dropped) ... ok
+test_unknown_or_hidden_model_refused_400 (__main__.TestSettings.test_unknown_or_hidden_model_refused_400) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 6.612s
+
+OK
+test_a_child_in_the_read_is_not_a_clear_adult (__main__.TestGlance.test_a_child_in_the_read_is_not_a_clear_adult) ... 08:19:25  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:25  "POST /api/setup HTTP/1.1" 200 -
+08:19:25  "POST /api/pair HTTP/1.1" 200 -
+08:19:25  "POST /api/house HTTP/1.1" 200 -
+08:19:25  "POST /api/glance HTTP/1.1" 451 -
+08:19:25  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_a_clear_adult_comes_back_as_what_they_have_on (__main__.TestGlance.test_a_clear_adult_comes_back_as_what_they_have_on) ... 08:19:26  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:26  "POST /api/setup HTTP/1.1" 200 -
+08:19:26  "POST /api/pair HTTP/1.1" 200 -
+08:19:26  "POST /api/house HTTP/1.1" 200 -
+08:19:26  "POST /api/glance HTTP/1.1" 200 -
+08:19:26  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_a_minor_flag_and_a_kid_window_win (__main__.TestGlance.test_a_minor_flag_and_a_kid_window_win) ... 08:19:26  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:26  "POST /api/setup HTTP/1.1" 200 -
+08:19:26  "POST /api/pair HTTP/1.1" 200 -
+08:19:26  "POST /api/house HTTP/1.1" 200 -
+08:19:26  "POST /api/glance HTTP/1.1" 451 -
+08:19:26  "POST /api/glance HTTP/1.1" 451 -
+ok
+test_minor_unsure_and_none (__main__.TestGlance.test_minor_unsure_and_none) ... 08:19:27  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:27  "POST /api/setup HTTP/1.1" 200 -
+08:19:27  "POST /api/pair HTTP/1.1" 200 -
+08:19:27  "POST /api/house HTTP/1.1" 200 -
+08:19:27  "POST /api/glance HTTP/1.1" 451 -
+08:19:27  "GET /api/boot HTTP/1.1" 200 -
+08:19:27  "POST /api/glance HTTP/1.1" 451 -
+08:19:27  "GET /api/boot HTTP/1.1" 200 -
+08:19:27  "POST /api/glance HTTP/1.1" 204 -
+08:19:27  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_the_frame_is_never_written_and_the_ask_is_describe_only (__main__.TestGlance.test_the_frame_is_never_written_and_the_ask_is_describe_only) ... 08:19:27  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:27  "POST /api/setup HTTP/1.1" 200 -
+08:19:27  "POST /api/pair HTTP/1.1" 200 -
+08:19:27  "POST /api/house HTTP/1.1" 200 -
+08:19:27  "POST /api/glance HTTP/1.1" 200 -
+ok
+test_the_owner_switches_win (__main__.TestGlance.test_the_owner_switches_win) ... 08:19:28  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:28  "POST /api/setup HTTP/1.1" 200 -
+08:19:28  "POST /api/pair HTTP/1.1" 200 -
+08:19:28  "POST /api/house HTTP/1.1" 200 -
+08:19:28  "POST /api/glance HTTP/1.1" 423 -
+08:19:28  "POST /api/house HTTP/1.1" 200 -
+08:19:28  "POST /api/glance HTTP/1.1" 423 -
+08:19:28  "POST /api/house HTTP/1.1" 200 -
+08:19:28  "POST /api/glance HTTP/1.1" 423 -
+ok
+test_with_privacy_off_the_e2ee_model_is_still_tried_first (__main__.TestGlance.test_with_privacy_off_the_e2ee_model_is_still_tried_first) ... 08:19:29  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:29  "POST /api/setup HTTP/1.1" 200 -
+08:19:29  "POST /api/pair HTTP/1.1" 200 -
+08:19:29  "POST /api/house HTTP/1.1" 200 -
+08:19:29  "POST /api/house HTTP/1.1" 200 -
+08:19:29  "POST /api/glance HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.611s
+
+OK
+== unit: alive, part A (one mind at a time, the runner's supervision, spend, texts and replies, senses, hands, permissions, quiet hours) ==
+test_the_shared_vectors (__main__.TestQuiet.test_the_shared_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+test_a_hidden_page_cannot_preempt (__main__.TestLease.test_a_hidden_page_cannot_preempt) ... 08:19:31  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:31  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_page_claim_cuts_the_runners_stream_within_a_chunk_and_settles_it (__main__.TestLease.test_a_page_claim_cuts_the_runners_stream_within_a_chunk_and_settles_it) ... 08:19:32  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:32  "POST /api/setup HTTP/1.1" 200 -
+08:19:32  "POST /api/chat HTTP/1.1" 200 -
+08:19:36  /api/chat (stream) 864 bytes in 4.1s (cut: a newer mind holds him)
+ok
+test_a_runner_that_lets_go_hands_over_at_once (__main__.TestLease.test_a_runner_that_lets_go_hands_over_at_once) ... 08:19:37  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:37  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_stale_epoch_gets_the_lease_answer_never_stale (__main__.TestLease.test_a_stale_epoch_gets_the_lease_answer_never_stale) ... 08:19:38  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:38  "POST /api/setup HTTP/1.1" 200 -
+08:19:38  "POST /api/chat HTTP/1.1" 423 -
+08:19:38  "POST /api/memory HTTP/1.1" 409 -
+08:19:38  "POST /api/people HTTP/1.1" 409 -
+08:19:38  "POST /api/notify HTTP/1.1" 409 -
+08:19:38  "POST /api/hand HTTP/1.1" 409 -
+08:19:38  "POST /api/memory HTTP/1.1" 409 -
+ok
+test_a_visible_page_preempts_the_runner_after_3_s (__main__.TestLease.test_a_visible_page_preempts_the_runner_after_3_s) ... 08:19:38  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:38  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_claim_beat_and_expiry_after_15_s (__main__.TestLease.test_claim_beat_and_expiry_after_15_s) ... 08:19:42  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:42  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_memory_base_rev_mismatch (__main__.TestLease.test_memory_base_rev_mismatch) ... 08:19:42  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:42  "POST /api/setup HTTP/1.1" 200 -
+08:19:42  "POST /api/memory HTTP/1.1" 200 -
+08:19:43  "POST /api/memory HTTP/1.1" 409 -
+08:19:43  "POST /api/memory HTTP/1.1" 200 -
+ok
+test_the_handoff_is_kid_scrubbed (__main__.TestLease.test_the_handoff_is_kid_scrubbed) ... 08:19:43  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:43  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_runner_claims_only_with_its_token (__main__.TestLease.test_the_runner_claims_only_with_its_token) ... 08:19:44  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:44  "POST /api/setup HTTP/1.1" 200 -
+08:19:44  "POST /api/mind/claim HTTP/1.1" 403 -
+08:19:44  "POST /api/mind/claim HTTP/1.1" 403 -
+08:19:44  "POST /api/mind/claim HTTP/1.1" 403 -
+08:19:44  "POST /api/mind/claim HTTP/1.1" 200 -
+08:19:44  "GET /api/mind/state HTTP/1.1" 200 -
+ok
+test_a_second_serve_py_on_the_same_data_exits_at_the_lock (__main__.TestRestart.test_a_second_serve_py_on_the_same_data_exits_at_the_lock) ... ok
+test_epochs_only_rise_and_an_old_epoch_gets_the_lease_answer (__main__.TestRestart.test_epochs_only_rise_and_an_old_epoch_gets_the_lease_answer) ... ok
+test_the_bind_comes_before_any_token (__main__.TestRestart.test_the_bind_comes_before_any_token) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 19.230s
+
+OK
+test_a_runner_that_leaves_at_once_backs_off_and_is_no_crash (__main__.TestSupervisor.test_a_runner_that_leaves_at_once_backs_off_and_is_no_crash) ... 08:19:51  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:51  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_backoff_then_a_stop_after_five_crashes_in_30_min (__main__.TestSupervisor.test_backoff_then_a_stop_after_five_crashes_in_30_min) ... 08:19:53  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:53  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_it_leaves_when_paused_or_closed_life_goes_off (__main__.TestSupervisor.test_it_leaves_when_paused_or_closed_life_goes_off) ... 08:19:56  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:56  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_not_before_setup_is_done (__main__.TestSupervisor.test_not_before_setup_is_done) ... 08:19:57  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:57  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:57  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_sigterm_on_stop (__main__.TestSupervisor.test_sigterm_on_stop) ... 08:19:58  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:58  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_spawns_only_when_every_condition_holds (__main__.TestSupervisor.test_spawns_only_when_every_condition_holds) ... 08:19:59  "POST /api/identity/accept HTTP/1.1" 200 -
+08:19:59  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_childs_environment_is_built_from_scratch_and_its_stdin_is_a_pipe (__main__.TestSupervisor.test_the_childs_environment_is_built_from_scratch_and_its_stdin_is_a_pipe) ... 08:20:00  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:00  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 9.695s
+
+OK
+test_find_usd (__main__.TestMeterFloor.test_find_usd) ... ok
+test_the_background_loop_reads_while_under_the_floor (__main__.TestMeterFloor.test_the_background_loop_reads_while_under_the_floor) ... 08:20:02  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:02  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_background_reading (__main__.TestMeterFloor.test_the_background_reading) ... 08:20:03  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:03  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_floor_holds_while_the_balance_stays_under_it (__main__.TestMeterFloor.test_the_floor_holds_while_the_balance_stays_under_it) ... 08:20:04  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:04  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_floor_stops_his_lane_only (__main__.TestMeterFloor.test_the_floor_stops_his_lane_only) ... 08:20:05  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:05  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_reading_goes_to_venice_only_and_never_follows_a_redirect (__main__.TestMeterFloor.test_the_reading_goes_to_venice_only_and_never_follows_a_redirect) ... 08:20:05  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:05  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_when_a_reading_is_wanted (__main__.TestMeterFloor.test_when_a_reading_is_wanted) ... 08:20:06  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:06  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_message_from_the_notification_is_the_owners_lane_on_the_runner_too (__main__.TestMeterLanes.test_a_message_from_the_notification_is_the_owners_lane_on_the_runner_too) ... 08:20:07  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:07  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_message_from_the_notification_past_30_minutes_is_his (__main__.TestMeterLanes.test_a_message_from_the_notification_past_30_minutes_is_his) ... 08:20:07  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:07  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_an_owner_label_without_a_valid_id_counts_as_his (__main__.TestMeterLanes.test_an_owner_label_without_a_valid_id_counts_as_his) ... 08:20:08  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:08  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_breaker_limit_60_his_71st (__main__.TestMeterLanes.test_breaker_limit_60_his_71st) ... 08:20:08  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:08  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_breaker_off_no_429 (__main__.TestMeterLanes.test_breaker_off_no_429) ... 08:20:09  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:09  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_his_131st_call_429_while_the_owners_lane_goes_on_to_200 (__main__.TestMeterLanes.test_his_131st_call_429_while_the_owners_lane_goes_on_to_200) ... 08:20:10  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:10  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_owners_lane_is_never_stopped_by_his_spend_or_the_floor (__main__.TestMeterLanes.test_the_owners_lane_is_never_stopped_by_his_spend_or_the_floor) ... 08:20:12  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:12  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_owner_input_mints_an_id_for_the_page_only (__main__.TestMeterRoutes.test_owner_input_mints_an_id_for_the_page_only) ... 08:20:12  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:12  "POST /api/setup HTTP/1.1" 200 -
+08:20:12  "POST /api/meter/owner-input HTTP/1.1" 409 -
+FAIL
+test_parity_with_serve_and_the_house (__main__.TestMeterRoutes.test_parity_with_serve_and_the_house) ... 08:20:13  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:13  "POST /api/setup HTTP/1.1" 200 -
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/alive/test_spend.py:723: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/alive/spend.py' mode='r' encoding='utf-8'>
+  src = open(SP.__file__, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_meter_view_needs_the_owners_pairing (__main__.TestMeterRoutes.test_the_meter_view_needs_the_owners_pairing) ... 08:20:13  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:13  "POST /api/setup HTTP/1.1" 200 -
+08:20:13  "GET /api/meter HTTP/1.1" 403 -
+08:20:13  "GET /api/meter HTTP/1.1" 403 -
+08:20:13  "GET /api/meter HTTP/1.1" 403 -
+FAIL
+test_the_proxy_meters_each_lane (__main__.TestMeterRoutes.test_the_proxy_meters_each_lane) ... 08:20:14  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:14  "POST /api/setup HTTP/1.1" 200 -
+08:20:14  "POST /api/meter/owner-input HTTP/1.1" 409 -
+ERROR
+test_an_hour_is_never_shorter_than_60_minutes (__main__.TestMeterSpend.test_an_hour_is_never_shorter_than_60_minutes) ... 08:20:14  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:14  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_one_diary_line_a_refusal_window (__main__.TestMeterSpend.test_one_diary_line_a_refusal_window) ... 08:20:15  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:15  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_spend_ceilings_per_hour_and_day_across_hours_reset_at_midnight (__main__.TestMeterSpend.test_spend_ceilings_per_hour_and_day_across_hours_reset_at_midnight) ... 08:20:15  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:15  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_hour_runs_across_midnight (__main__.TestMeterSpend.test_the_hour_runs_across_midnight) ... 08:20:16  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:16  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_owners_numbers_in_house_hands (__main__.TestMeterSpend.test_the_owners_numbers_in_house_hands) ... 08:20:17  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:17  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_voice_and_ears_are_counted_never_stopped (__main__.TestMeterSpend.test_voice_and_ears_are_counted_never_stopped) ... 08:20:17  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:17  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_cached_and_uncached_from_brains_js (__main__.TestPrices.test_cached_and_uncached_from_brains_js) ... ok
+test_the_stream_meter_reads_the_usage_chunk (__main__.TestPrices.test_the_stream_meter_reads_the_usage_chunk) ... ok
+test_a_search_call_adds_the_search_price (__main__.TestSpend.test_a_search_call_adds_the_search_price) ... 08:20:18  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:18  "POST /api/setup HTTP/1.1" 200 -
+08:20:18  /api/chat -> 200 in 0.1s (107 bytes)
+08:20:18  "POST /api/chat HTTP/1.1" 200 -
+ok
+test_a_streamed_call_asks_for_usage_and_settles_cached_tokens (__main__.TestSpend.test_a_streamed_call_asks_for_usage_and_settles_cached_tokens) ... 08:20:19  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:19  "POST /api/setup HTTP/1.1" 200 -
+08:20:19  "POST /api/chat HTTP/1.1" 200 -
+08:20:19  /api/chat (stream) 203 bytes in 0.0s
+ok
+test_cap_zero_refuses_the_runners_first_call (__main__.TestSpend.test_cap_zero_refuses_the_runners_first_call) ... 08:20:20  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:20  "POST /api/setup HTTP/1.1" 200 -
+08:20:20  "POST /api/chat HTTP/1.1" 429 -
+ok
+test_the_cap_stops_runner_calls_only (__main__.TestSpend.test_the_cap_stops_runner_calls_only) ... 08:20:20  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:20  "POST /api/setup HTTP/1.1" 200 -
+08:20:20  /api/chat -> 200 in 0.0s (107 bytes)
+08:20:21  "POST /api/chat HTTP/1.1" 200 -
+08:20:21  "POST /api/chat HTTP/1.1" 429 -
+08:20:21  "POST /api/chat HTTP/1.1" 429 -
+ok
+test_the_day_turns_over_at_the_phones_midnight (__main__.TestSpend.test_the_day_turns_over_at_the_phones_midnight) ... 08:20:21  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:21  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_host_is_the_leases_not_the_header (__main__.TestSpend.test_the_host_is_the_leases_not_the_header) ... 08:20:22  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:22  "POST /api/setup HTTP/1.1" 200 -
+08:20:22  /api/chat -> 200 in 0.0s (107 bytes)
+08:20:22  "POST /api/chat HTTP/1.1" 200 -
+ok
+test_the_house_says_it_when_a_runner_call_crosses_the_cap (__main__.TestSpend.test_the_house_says_it_when_a_runner_call_crosses_the_cap) ... 08:20:23  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:23  "POST /api/setup HTTP/1.1" 200 -
+08:20:23  /api/chat -> 200 in 0.0s (107 bytes)
+08:20:23  "POST /api/chat HTTP/1.1" 200 -
+08:20:23  "POST /api/chat HTTP/1.1" 429 -
+ok
+test_the_owners_lane_past_the_cap (__main__.TestSpend.test_the_owners_lane_past_the_cap) ... 08:20:24  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:24  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+scratch kept: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/live2/testdata/life_run_1796890802_2884
+
+======================================================================
+ERROR: test_the_proxy_meters_each_lane (__main__.TestMeterRoutes.test_the_proxy_meters_each_lane)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/alive/test_spend.py", line 681, in test_the_proxy_meters_each_lane
+    iid = self.post('/api/meter/owner-input', {'kind': 'say'}, epoch=e)[2]['id']
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+KeyError: 'id'
+
+======================================================================
+FAIL: test_owner_input_mints_an_id_for_the_page_only (__main__.TestMeterRoutes.test_owner_input_mints_an_id_for_the_page_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/alive/test_spend.py", line 659, in test_owner_input_mints_an_id_for_the_page_only
+    self.assertEqual(st, 200, b)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 409 != 200 : {'error': 'stale page: the identity changed since this page loaded; reload', 'stale': True}
+
+======================================================================
+FAIL: test_the_meter_view_needs_the_owners_pairing (__main__.TestMeterRoutes.test_the_meter_view_needs_the_owners_pairing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/alive/test_spend.py", line 706, in test_the_meter_view_needs_the_owners_pairing
+    self.assertEqual(st, 200, b)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: 403 != 200 : {'error': 'pair'}
+
+----------------------------------------------------------------------
+Ran 34 tests in 22.722s
+
+FAILED (failures=2, errors=1)
+test_a_clean_text_gives_the_exact_argv (__main__.TestNotify.test_a_clean_text_gives_the_exact_argv) ... 08:20:27  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:27  "POST /api/setup HTTP/1.1" 200 -
+08:20:27  "POST /api/notify HTTP/1.1" 200 -
+ok
+test_a_minor_flag_and_a_sexual_text (__main__.TestNotify.test_a_minor_flag_and_a_sexual_text) ... 08:20:27  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:27  "POST /api/setup HTTP/1.1" 200 -
+08:20:27  "POST /api/notify HTTP/1.1" 451 -
+ok
+test_lines_that_cross_it_together_never_go_out (__main__.TestNotify.test_lines_that_cross_it_together_never_go_out) ... 08:20:28  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:28  "POST /api/setup HTTP/1.1" 200 -
+08:20:28  "POST /api/notify HTTP/1.1" 200 -
+08:20:28  "POST /api/notify HTTP/1.1" 451 -
+ok
+test_only_his_closed_life_texts (__main__.TestNotify.test_only_his_closed_life_texts) ... 08:20:29  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:29  "POST /api/setup HTTP/1.1" 200 -
+08:20:29  "POST /api/notify HTTP/1.1" 403 -
+ok
+test_paused_and_texts_off (__main__.TestNotify.test_paused_and_texts_off) ... 08:20:29  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:29  "POST /api/setup HTTP/1.1" 200 -
+08:20:29  "POST /api/notify HTTP/1.1" 423 -
+08:20:29  "POST /api/notify HTTP/1.1" 423 -
+ok
+test_quiet_hours (__main__.TestNotify.test_quiet_hours) ... 08:20:30  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:30  "POST /api/setup HTTP/1.1" 200 -
+08:20:30  "POST /api/notify HTTP/1.1" 423 -
+08:20:30  "POST /api/notify HTTP/1.1" 423 -
+08:20:30  "POST /api/notify HTTP/1.1" 200 -
+08:20:31  "POST /api/notify HTTP/1.1" 200 -
+08:20:31  "POST /api/notify HTTP/1.1" 200 -
+08:20:31  "POST /api/notify HTTP/1.1" 200 -
+ok
+test_say_is_kept_not_sent (__main__.TestNotify.test_say_is_kept_not_sent) ... 08:20:31  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:31  "POST /api/setup HTTP/1.1" 200 -
+08:20:32  "POST /api/notify HTTP/1.1" 204 -
+ok
+test_shown_lines_are_read_again_with_a_minor_here (__main__.TestNotify.test_shown_lines_are_read_again_with_a_minor_here) ... 08:20:32  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:32  "POST /api/setup HTTP/1.1" 200 -
+08:20:32  "POST /api/notify HTTP/1.1" 200 -
+08:20:33  "POST /api/notify HTTP/1.1" 200 -
+ok
+test_the_fixed_line_first_and_nothing_reaches_the_phone (__main__.TestNotify.test_the_fixed_line_first_and_nothing_reaches_the_phone) ... 08:20:33  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:33  "POST /api/setup HTTP/1.1" 200 -
+08:20:33  "POST /api/notify HTTP/1.1" 451 -
+ok
+test_the_house_cap_note_once_a_day (__main__.TestNotify.test_the_house_cap_note_once_a_day) ... 08:20:34  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:34  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_owners_day_count_and_gap (__main__.TestNotify.test_the_owners_day_count_and_gap) ... 08:20:34  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:34  "POST /api/setup HTTP/1.1" 200 -
+08:20:34  "POST /api/notify HTTP/1.1" 200 -
+08:20:35  "POST /api/notify HTTP/1.1" 429 -
+08:20:35  "POST /api/notify HTTP/1.1" 200 -
+08:20:35  "POST /api/notify HTTP/1.1" 429 -
+08:20:35  "POST /api/notify HTTP/1.1" 200 -
+08:20:35  "POST /api/notify HTTP/1.1" 200 -
+08:20:35  "POST /api/notify HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 9.309s
+
+OK
+test_a_minor_age_sets_the_flag (__main__.TestReply.test_a_minor_age_sets_the_flag) ... 08:20:37  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:37  "POST /api/setup HTTP/1.1" 200 -
+08:20:37  "POST /api/reply HTTP/1.1" 451 -
+ok
+test_a_wrong_token_is_refused (__main__.TestReply.test_a_wrong_token_is_refused) ... 08:20:38  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:38  "POST /api/setup HTTP/1.1" 200 -
+08:20:38  "POST /api/reply HTTP/1.1" 403 -
+08:20:38  "POST /api/reply HTTP/1.1" 403 -
+08:20:38  "POST /api/reply HTTP/1.1" 403 -
+ok
+test_it_waits_in_the_inbox_and_ack_clears_it (__main__.TestReply.test_it_waits_in_the_inbox_and_ack_clears_it) ... 08:20:39  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:39  "POST /api/setup HTTP/1.1" 200 -
+08:20:39  "POST /api/reply HTTP/1.1" 200 -
+08:20:39  "GET /api/inbox HTTP/1.1" 200 -
+08:20:39  "POST /api/inbox/ack HTTP/1.1" 200 -
+08:20:39  "GET /api/inbox HTTP/1.1" 200 -
+ok
+test_the_fixed_line_and_the_minor_flag (__main__.TestReply.test_the_fixed_line_and_the_minor_flag) ... 08:20:39  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:39  "POST /api/setup HTTP/1.1" 200 -
+08:20:39  "POST /api/reply HTTP/1.1" 451 -
+ok
+test_what_they_typed_arrives_exactly_and_is_never_run (__main__.TestReply.test_what_they_typed_arrives_exactly_and_is_never_run) ... 08:20:40  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:40  "POST /api/setup HTTP/1.1" 200 -
+08:20:40  "POST /api/reply HTTP/1.1" 200 -
+08:20:40  "POST /api/reply HTTP/1.1" 200 -
+08:20:40  "POST /api/reply HTTP/1.1" 200 -
+08:20:40  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+08:20:41  "POST /api/reply HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 4.661s
+
+OK
+test_battery_bands_plug_edges_and_heat (__main__.TestClassifier.test_battery_bands_plug_edges_and_heat) ... ok
+test_canned_bursts (__main__.TestClassifier.test_canned_bursts) ... ok
+test_clip_words (__main__.TestClassifier.test_clip_words) ... ok
+test_light_bands_only_on_change_and_the_pocket (__main__.TestClassifier.test_light_bands_only_on_change_and_the_pocket) ... ok
+test_picked_up_set_down_carried_shaken (__main__.TestClassifier.test_picked_up_set_down_carried_shaken) ... ok
+test_a_pickup_comes_through_as_the_phone_kind (__main__.TestSenses.test_a_pickup_comes_through_as_the_phone_kind) ... 08:20:43  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:43  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_still_naming_a_child_emits_nothing (__main__.TestSenses.test_a_still_naming_a_child_emits_nothing) ... 08:20:44  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:44  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_battery_and_heat_off_nothing_reads_the_battery (__main__.TestSenses.test_battery_and_heat_off_nothing_reads_the_battery) ... 08:20:44  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:44  "POST /api/setup HTTP/1.1" 200 -
+08:20:44  "GET /api/phone HTTP/1.1" 200 -
+ok
+test_camera_and_mic_never_with_eyes_or_ears_off_or_paused (__main__.TestSenses.test_camera_and_mic_never_with_eyes_or_ears_off_or_paused) ... 08:20:45  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:45  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_each_switch_off_never_runs_its_command (__main__.TestSenses.test_each_switch_off_never_runs_its_command) ... 08:20:45  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:45  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_nothing_runs_with_nobody_holding_him (__main__.TestSenses.test_nothing_runs_with_nobody_holding_him) ... 08:20:46  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:46  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_paused_sends_nothing (__main__.TestSenses.test_paused_sends_nothing) ... 08:20:46  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:46  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_place_is_a_hash_and_no_coordinates_anywhere (__main__.TestSenses.test_place_is_a_hash_and_no_coordinates_anywhere) ... 08:20:47  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:47  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_age_read_comes_first (__main__.TestSenses.test_the_age_read_comes_first) ... 08:20:48  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:48  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_camera_still_end_to_end_keeps_the_first_line_out (__main__.TestSenses.test_the_camera_still_end_to_end_keeps_the_first_line_out) ... 08:20:49  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:49  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_clipboard_is_read_by_the_fixed_line_and_privacy_first (__main__.TestSenses.test_the_clipboard_is_read_by_the_fixed_line_and_privacy_first) ... 08:20:49  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:49  "POST /api/setup HTTP/1.1" 200 -
+08:20:49  "POST /api/memory HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 7.232s
+
+OK
+test_each_move_gets_the_right_argv (__main__.TestHands.test_each_move_gets_the_right_argv) ... 08:20:52  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:52  "POST /api/setup HTTP/1.1" 200 -
+08:20:52  "POST /api/hand HTTP/1.1" 200 -
+08:20:52  "POST /api/hand HTTP/1.1" 200 -
+08:20:52  "POST /api/hand HTTP/1.1" 200 -
+08:20:52  "POST /api/hand HTTP/1.1" 200 -
+08:20:53  "POST /api/hand HTTP/1.1" 200 -
+08:20:53  "POST /api/hand HTTP/1.1" 200 -
+08:20:53  "POST /api/hand HTTP/1.1" 200 -
+ok
+test_hands_limits_cap_each_move_per_hour_and_off_means_no_cap (__main__.TestHands.test_hands_limits_cap_each_move_per_hour_and_off_means_no_cap) ... 08:20:53  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:53  "POST /api/setup HTTP/1.1" 200 -
+08:20:53  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:54  "POST /api/hand HTTP/1.1" 429 -
+08:20:54  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:55  "POST /api/hand HTTP/1.1" 200 -
+08:20:56  "POST /api/hand HTTP/1.1" 200 -
+08:20:56  "POST /api/hand HTTP/1.1" 200 -
+ok
+test_off_by_default_and_per_move (__main__.TestHands.test_off_by_default_and_per_move) ... 08:20:57  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:57  "POST /api/setup HTTP/1.1" 200 -
+08:20:57  "POST /api/hand HTTP/1.1" 423 -
+08:20:57  "POST /api/hand HTTP/1.1" 423 -
+08:20:57  "POST /api/hand HTTP/1.1" 200 -
+08:20:57  "POST /api/hand HTTP/1.1" 423 -
+08:20:57  "POST /api/hand HTTP/1.1" 400 -
+ok
+test_quiet_hours_for_buzz_torch_and_speak (__main__.TestHands.test_quiet_hours_for_buzz_torch_and_speak) ... 08:20:58  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:58  "POST /api/setup HTTP/1.1" 200 -
+08:20:58  "POST /api/hand HTTP/1.1" 423 -
+08:20:58  "POST /api/hand HTTP/1.1" 423 -
+08:20:58  "POST /api/speak-closed HTTP/1.1" 423 -
+08:20:58  "POST /api/hand HTTP/1.1" 200 -
+08:20:58  "POST /api/hand HTTP/1.1" 200 -
+08:20:58  "POST /api/speak-closed HTTP/1.1" 200 -
+08:20:58  "POST /api/speak-closed HTTP/1.1" 423 -
+ok
+test_share_holds_their_business (__main__.TestHands.test_share_holds_their_business) ... 08:20:59  "POST /api/identity/accept HTTP/1.1" 200 -
+08:20:59  "POST /api/setup HTTP/1.1" 200 -
+08:20:59  "POST /api/memory HTTP/1.1" 200 -
+08:20:59  "POST /api/hand HTTP/1.1" 403 -
+ok
+test_show_only_his_fresh_public_finds (__main__.TestHands.test_show_only_his_fresh_public_finds) ... 08:21:00  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:00  "POST /api/setup HTTP/1.1" 200 -
+08:21:00  "POST /api/hand HTTP/1.1" 403 -
+08:21:00  "POST /api/hand HTTP/1.1" 403 -
+08:21:00  "POST /api/hand HTTP/1.1" 200 -
+08:21:00  "POST /api/hand HTTP/1.1" 403 -
+ok
+test_the_fixed_line_on_links_and_words (__main__.TestHands.test_the_fixed_line_on_links_and_words) ... 08:21:00  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:00  "POST /api/setup HTTP/1.1" 200 -
+08:21:00  "POST /api/hand HTTP/1.1" 451 -
+08:21:00  "POST /api/hand HTTP/1.1" 451 -
+08:21:00  "POST /api/hand HTTP/1.1" 451 -
+ok
+test_the_ten_ticks_and_the_owners_pairing (__main__.TestHands.test_the_ten_ticks_and_the_owners_pairing) ... 08:21:01  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:01  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_torch_goes_off_by_itself (__main__.TestHands.test_the_torch_goes_off_by_itself) ... 08:21:01  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:01  "POST /api/setup HTTP/1.1" 200 -
+08:21:02  "POST /api/hand HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 12.242s
+
+OK
+test_a_switch_off_is_off_and_never_probed (__main__.TestPerms.test_a_switch_off_is_off_and_never_probed) ... 08:21:05  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:05  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_check_again_resets_the_fails (__main__.TestPerms.test_check_again_resets_the_fails) ... 08:21:07  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:07  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_confirm_items (__main__.TestPerms.test_confirm_items) ... 08:21:08  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:08  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_every_row_is_listed (__main__.TestPerms.test_every_row_is_listed) ... 08:21:09  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:09  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_node_under_20_is_missing (__main__.TestPerms.test_node_under_20_is_missing) ... 08:21:10  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:10  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_present_missing_failing_hanging (__main__.TestPerms.test_present_missing_failing_hanging) ... 08:21:13  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:13  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_closed_life_row_says_when_the_spend_cap_is_reached (__main__.TestPerms.test_the_closed_life_row_says_when_the_spend_cap_is_reached) ... 08:21:16  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:16  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_freeze_detector (__main__.TestPerms.test_the_freeze_detector) ... 08:21:18  "POST /api/identity/accept HTTP/1.1" 200 -
+08:21:18  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 15.346s
+
+OK
+== unit: hands (his hands on his own phone: every file in tests/unit/hands, by glob) ==
+TAP version 13
+# Subtest: every line: a house bracket (bar the Closet lines), plain facts, the Safety words test and respell
+ok 1 - every line: a house bracket (bar the Closet lines), plain facts, the Safety words test and respell
+  ---
+  duration_ms: 958.221154
+  type: 'test'
+  ...
+# Subtest: the names the build settled: no switches.phone lines, Hands keeps its own words in senses.js; the why keys the server answers
+ok 2 - the names the build settled: no switches.phone lines, Hands keeps its own words in senses.js; the why keys the server answers
+  ---
+  duration_ms: 1.167711
+  type: 'test'
+  ...
+# Subtest: handsLine: every line renders whole; fills cleaned and cut; a fill never opens a bracket or fills twice
+ok 3 - handsLine: every line renders whole; fills cleaned and cut; a fill never opens a bracket or fills twice
+  ---
+  duration_ms: 90.703096
+  type: 'test'
+  ...
+# Subtest: no hands file holds a literal bracket: the server answers fact keys and the page renders them from the one table
+ok 4 - no hands file holds a literal bracket: the server answers fact keys and the page renders them from the one table
+  ---
+  duration_ms: 21.114948
+  type: 'test'
+  ...
+# Subtest: the list: the slice 1 owner routes and the ones alive3 added; the pattern catches each and nothing else
+ok 5 - the list: the slice 1 owner routes and the ones alive3 added; the pattern catches each and nothing else
+  ---
+  duration_ms: 1.171154
+  type: 'test'
+  ...
+# Subtest: his mind, his life, his records, his guards, his hands, his pages, his add-ons and the runner name no owner route
+ok 6 - his mind, his life, his records, his guards, his hands, his pages, his add-ons and the runner name no owner route
+  ---
+  duration_ms: 79.979537
+  type: 'test'
+  ...
+# Subtest: the zone is UTC and his doc is the one the golden was taken with
+ok 7 - the zone is UTC and his doc is the one the golden was taken with
+  ---
+  duration_ms: 74.417637
+  type: 'test'
+  ...
+# Subtest: the three houses are what they say
+ok 8 - the three houses are what they say
+  ---
+  duration_ms: 7.562711
+  type: 'test'
+  ...
+# Subtest: RIGHT NOW with Hands off: byte for byte the base, in every house, host and look (12 hashes)
+ok 9 - RIGHT NOW with Hands off: byte for byte the base, in every house, host and look (12 hashes)
+  ---
+  duration_ms: 151.735065
+  type: 'test'
+  ...
+# Subtest: the fixture reaches the parts that change: the runner text, the dress line and ON YOU, the hands rule
+ok 10 - the fixture reaches the parts that change: the runner text, the dress line and ON YOU, the hands rule
+  ---
+  duration_ms: 51.097746
+  type: 'test'
+  ...
+# Subtest: the parser reads the shapes the runners use: names, for-loops (with comments in them), globs, continued lines
+ok 11 - the parser reads the shapes the runners use: names, for-loops (with comments in them), globs, continued lines
+  ---
+  duration_ms: 11.371086
+  type: 'test'
+  ...
+# Subtest: every test file under tests/ is run by a runner; the hands folder and the hands e2e files by glob
+ok 12 - every test file under tests/ is run by a runner; the hands folder and the hands e2e files by glob
+  ---
+  duration_ms: 101.909997
+  type: 'test'
+  ...
+# Subtest: the readout says what his room looks like, in words
+ok 13 - the readout says what his room looks like, in words
+  ---
+  duration_ms: 29.187332
+  type: 'test'
+  ...
+# Subtest: tokens: plain values, his values, the caption floor holding a bad pair back
+ok 14 - tokens: plain values, his values, the caption floor holding a bad pair back
+  ---
+  duration_ms: 46.772122
+  type: 'test'
+  ...
+# Subtest: the shared contrast vectors give the same answers here as in hands/style.py
+ok 15 - the shared contrast vectors give the same answers here as in hands/style.py
+  ---
+  duration_ms: 13.288549
+  type: 'test'
+  ...
+# Subtest: applyStyle sets his tokens and data-his; plainStyle takes all of it off and gives the top bar back
+ok 16 - applyStyle sets his tokens and data-his; plainStyle takes all of it off and gives the top bar back
+  ---
+  duration_ms: 22.867502
+  type: 'test'
+  ...
+# Subtest: his:switch: Hands off and His style off each plain the page in the same tick; a pause leaves it
+ok 17 - his:switch: Hands off and His style off each plain the page in the same tick; a pause leaves it
+  ---
+  duration_ms: 91.981408
+  type: 'test'
+  ...
+# Subtest: a switch going off while his style is on its way keeps the page plain
+ok 18 - a switch going off while his style is on its way keeps the page plain
+  ---
+  duration_ms: 21.90619
+  type: 'test'
+  ...
+# Subtest: his tokens live only under body[data-his] and only his selectors read them
+ok 19 - his tokens live only under body[data-his] and only his selectors read them
+  ---
+  duration_ms: 22.619086
+  type: 'test'
+  ...
+# Subtest: js/style.js writes no markup and names no owner route
+ok 20 - js/style.js writes no markup and names no owner route
+  ---
+  duration_ms: 13.297026
+  type: 'test'
+  ...
+# Subtest: vendor/fonts resolves inside this tree and is no link
+not ok 21 - vendor/fonts resolves inside this tree and is no link
+  ---
+  duration_ms: 19.325913
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/hands/vendor_target.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/vendor'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/hands/vendor_target.test.mjs:17:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: his ten fonts: woff2 under 60 KB, each with its licence, nothing else in the folder
+ok 22 - his ten fonts: woff2 under 60 KB, each with its licence, nothing else in the folder
+  ---
+  duration_ms: 59.139648
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 21
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1770.950303
+== unit: body (touch, mirror, features, the retired wall/snap machinery, rig in Chromium) ==
+TAP version 13
+# Subtest: the shipped rig is his: subject taylor-him, the mark main.js checks before it draws a body
+ok 1 - the shipped rig is his: subject taylor-him, the mark main.js checks before it draws a body
+  ---
+  duration_ms: 3.315607
+  type: 'test'
+  ...
+# Subtest: every file rig.json names is there, at the size the rig says
+ok 2 - every file rig.json names is there, at the size the rig says
+  ---
+  duration_ms: 260.676179
+  type: 'test'
+  ...
+# Subtest: layers, when rig.json has them: cut from this body.jpg, every file there with its md5, tiles inside the frame
+ok 3 - layers, when rig.json has them: cut from this body.jpg, every file there with its md5, tiles inside the frame
+  ---
+  duration_ms: 205.110001
+  type: 'test'
+  ...
+# Subtest: the faces, blinks and mouths body.js asks for are all there
+ok 4 - the faces, blinks and mouths body.js asks for are all there
+  ---
+  duration_ms: 0.454585
+  type: 'test'
+  ...
+# Subtest: his boxes and touch regions sit inside his picture; the rig defaults are his regions
+ok 5 - his boxes and touch regions sit inside his picture; the rig defaults are his regions
+  ---
+  duration_ms: 0.984247
+  type: 'test'
+  ...
+# Subtest: the home-screen icons are the sizes the manifest lists
+ok 6 - the home-screen icons are the sizes the manifest lists
+  ---
+  duration_ms: 15.292523
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 762.319091
+TAP version 13
+# Subtest: rig.json regions match the rig defaults (his rig); pitch calibration constants are sane
+ok 1 - rig.json regions match the rig defaults (his rig); pitch calibration constants are sane
+  ---
+  duration_ms: 3.753327
+  type: 'test'
+  ...
+# Subtest: wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+ok 2 - wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+  ---
+  duration_ms: 16.769328
+  type: 'test'
+  ...
+# Subtest: wall: pitch eases in over ~400 ms
+ok 3 - wall: pitch eases in over ~400 ms
+  ---
+  duration_ms: 1.739628
+  type: 'test'
+  ...
+# Subtest: wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+ok 4 - wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+  ---
+  duration_ms: 7.70271
+  type: 'test'
+  ...
+# Subtest: wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+ok 5 - wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+  ---
+  duration_ms: 227.537516
+  type: 'test'
+  ...
+# Subtest: wall release: ~300 ms ramp, then the queued feel lands
+ok 6 - wall release: ~300 ms ramp, then the queued feel lands
+  ---
+  duration_ms: 1.700909
+  type: 'test'
+  ...
+# Subtest: wall release with nothing queued: the smile finishes widening (warm again)
+ok 7 - wall release with nothing queued: the smile finishes widening (warm again)
+  ---
+  duration_ms: 0.884048
+  type: 'test'
+  ...
+# Subtest: wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+ok 8 - wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+  ---
+  duration_ms: 11.727659
+  type: 'test'
+  ...
+# Subtest: wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+ok 9 - wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+  ---
+  duration_ms: 1.00196
+  type: 'test'
+  ...
+# Subtest: setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+ok 10 - setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+  ---
+  duration_ms: 7.71549
+  type: 'test'
+  ...
+# Subtest: snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+ok 11 - snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+  ---
+  duration_ms: 2.562554
+  type: 'test'
+  ...
+# Subtest: snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+ok 12 - snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+  ---
+  duration_ms: 2.094056
+  type: 'test'
+  ...
+# Subtest: snap while asleep: eyes open for the reflex, back to sleep after if nobody woke him
+ok 13 - snap while asleep: eyes open for the reflex, back to sleep after if nobody woke him
+  ---
+  duration_ms: 3.273112
+  type: 'test'
+  ...
+# Subtest: snap (retired machinery): eyes go to the hand, measured from between his eyes
+ok 14 - snap (retired machinery): eyes go to the hand, measured from between his eyes
+  ---
+  duration_ms: 1.832812
+  type: 'test'
+  ...
+# Subtest: regionAt: every part of him
+ok 15 - regionAt: every part of him
+  ---
+  duration_ms: 0.725406
+  type: 'test'
+  ...
+# Subtest: touch: the snap is off for him; a navel tap is a poke on pointerup
+ok 16 - touch: the snap is off for him; a navel tap is a poke on pointerup
+  ---
+  duration_ms: 0.527261
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a tap in the navel circle fires on pointerdown
+ok 17 - touch (snap switched on): a tap in the navel circle fires on pointerdown
+  ---
+  duration_ms: 0.165792
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+ok 18 - touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+  ---
+  duration_ms: 0.428593
+  type: 'test'
+  ...
+# Subtest: touch: a slow drag across the stomach toward the navel is a poke, not a snap
+ok 19 - touch: a slow drag across the stomach toward the navel is a poke, not a snap
+  ---
+  duration_ms: 0.746391
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+ok 20 - touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+  ---
+  duration_ms: 0.449522
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+ok 21 - touch (snap switched on): fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+  ---
+  duration_ms: 3.064466
+  type: 'test'
+  ...
+# Subtest: touch: pokes elsewhere carry the region and whether they were slow
+ok 22 - touch: pokes elsewhere carry the region and whether they were slow
+  ---
+  duration_ms: 0.312068
+  type: 'test'
+  ...
+# Subtest: bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+ok 23 - bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+  ---
+  duration_ms: 2.192638
+  type: 'test'
+  ...
+# Subtest: mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+ok 24 - mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+  ---
+  duration_ms: 10.102637
+  type: 'test'
+  ...
+# Subtest: features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+ok 25 - features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+  ---
+  duration_ms: 3.821046
+  type: 'test'
+  ...
+# Subtest: everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+ok 26 - everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+  ---
+  duration_ms: 3.21255
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 609.049369
+body unit tests: 8 extra seeds ok
+TAP version 13
+# Subtest: the 2D body answers every body call
+ok 1 - the 2D body answers every body call
+  ---
+  duration_ms: 8.271743
+  type: 'test'
+  ...
+# Subtest: one body at a time: the one he leaves goes away, the next is present and dressed in what he has on
+ok 2 - one body at a time: the one he leaves goes away, the next is present and dressed in what he has on
+  ---
+  duration_ms: 32.136311
+  type: 'test'
+  ...
+# Subtest: his look on the 2D body: drawn through the rig; the mirror says what the screen shows; a dress feature (and one per piece that comes off) only with art that can change
+ok 3 - his look on the 2D body: drawn through the rig; the mirror says what the screen shows; a dress feature (and one per piece that comes off) only with art that can change
+  ---
+  duration_ms: 39.934138
+  type: 'test'
+  ...
+# Subtest: the 'hands' beat: eyes down on it a moment, every number the rig gets stays a number
+ok 4 - the 'hands' beat: eyes down on it a moment, every number the rig gets stays a number
+  ---
+  duration_ms: 152.534756
+  type: 'test'
+  ...
+# Subtest: RFC 1321 test suite
+ok 5 - RFC 1321 test suite
+  ---
+  duration_ms: 11.556347
+  type: 'test'
+  ...
+# Subtest: every length from 0 to 300 bytes, and an ArrayBuffer
+ok 6 - every length from 0 to 300 bytes, and an ArrayBuffer
+  ---
+  duration_ms: 55.614334
+  type: 'test'
+  ...
+# Subtest: body.jpg, as rig.js checks it
+ok 7 - body.jpg, as rig.js checks it
+  ---
+  duration_ms: 79.408416
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 752.790922
+test_a_part_off_the_frame_size_is_refused (__main__.TestAtlas.test_a_part_off_the_frame_size_is_refused) ... ok
+test_round_trip_dedupe_and_small_atlases (__main__.TestAtlas.test_round_trip_dedupe_and_small_atlases) ... /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tools/atlas.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/live2/testdata/atlas_tnyufzuo/out/rig.json' mode='r' encoding='utf-8'>
+  rig = json.load(open(rig_path))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.322s
+
+OK
+TAP version 13
+# Subtest: the real rig loads; regions from rig.json; weights read unpremultiplied; screen <-> image mapping
+ok 1 - the real rig loads; regions from rig.json; weights read unpremultiplied; screen <-> image mapping
+  ---
+  duration_ms: 3379.873145
+  type: 'test'
+  ...
+# Subtest: wall: frozen smile, chin down ~10 deg, still; lips keep moving over the held smile
+ok 2 - wall: frozen smile, chin down ~10 deg, still; lips keep moving over the held smile
+  ---
+  duration_ms: 36315.029669
+  type: 'test'
+  ...
+# Subtest: snap timeline on the real rig: cold at 0.1 s, still cold at 1.0 s, warm at 1.9 s
+ok 3 - snap timeline on the real rig: cold at 0.1 s, still cold at 1.0 s, warm at 1.9 s
+  ---
+  duration_ms: 30222.688186
+  type: 'test'
+  ...
+# Subtest: pointer at the navel -> a plain touch.poke on the bus; no snap, no reflex
+ok 4 - pointer at the navel -> a plain touch.poke on the bus; no snap, no reflex
+  ---
+  duration_ms: 15124.687021
+  type: 'test'
+  ...
+# Subtest: real pointer input: no swipe snaps any more; a fast swipe away and a slow drag are pokes
+ok 5 - real pointer input: no swipe snaps any more; a fast swipe away and a slow drag are pokes
+  ---
+  duration_ms: 9836.64639
+  type: 'test'
+  ...
+# Subtest: mirror and features in the page
+ok 6 - mirror and features in the page
+  ---
+  duration_ms: 31.909556
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96079.266883
+TAP version 13
+# Subtest: the stand-in set: atlases phone-sized, the dressed composite equal to body.jpg
+ok 1 - the stand-in set: atlases phone-sized, the dressed composite equal to body.jpg
+  ---
+  duration_ms: 1368.568217
+  type: 'test'
+  ...
+# Subtest: compose pass: the dressed look reads back as the reference (<=1 level, no pixel off by 2+), then choker off
+ok 2 - compose pass: the dressed look reads back as the reference (<=1 level, no pixel off by 2+), then choker off
+  ---
+  duration_ms: 7239.299328
+  type: 'test'
+  ...
+# Subtest: motion: the layered body moves as the one picture did (same mesh, same weights), 12 poses
+ok 3 - motion: the layered body moves as the one picture did (same mesh, same weights), 12 poses
+  ---
+  duration_ms: 11543.345932
+  type: 'test'
+  ...
+# Subtest: fallback: a base picture that is not body.jpg -> no layers drawn, the one picture exactly as before
+ok 4 - fallback: a base picture that is not body.jpg -> no layers drawn, the one picture exactly as before
+  ---
+  duration_ms: 6119.484398
+  type: 'test'
+  ...
+# Subtest: an atlas that fails its md5: body from body.jpg, the face pieces still drawn
+ok 5 - an atlas that fails its md5: body from body.jpg, the face pieces still drawn
+  ---
+  duration_ms: 3558.912809
+  type: 'test'
+  ...
+# Subtest: face piece: one dot, on its anchor, through every plate, mouth, crossfade and the held smile
+ok 6 - face piece: one dot, on its anchor, through every plate, mouth, crossfade and the held smile
+  ---
+  duration_ms: 10130.321516
+  type: 'test'
+  ...
+# Subtest: context lost and restored: the same frame after the body composes again
+ok 7 - context lost and restored: the same frame after the body composes again
+  ---
+  duration_ms: 5888.90138
+  type: 'test'
+  ...
+# Subtest: GPU bytes and frame times (CPU throttled 4x): the layered body holds what the one picture held
+ok 8 - GPU bytes and frame times (CPU throttled 4x): the layered body holds what the one picture held
+  ---
+  duration_ms: 17277.322638
+  type: 'test'
+  ...
+# Subtest: his layers: every file loads; dressed, the composed picture reads back as body.jpg (<=1 level, none off by 2+)
+ok 9 - his layers: every file loads; dressed, the composed picture reads back as body.jpg (<=1 level, none off by 2+)
+  ---
+  duration_ms: 4335.845065
+  type: 'test'
+  ...
+# Subtest: his face: at rest the face canvas is the one-picture face; through every plate and viseme it differs only at the four face pieces
+ok 10 - his face: at rest the face canvas is the one-picture face; through every plate and viseme it differs only at the four face pieces
+  ---
+  duration_ms: 3112.437679
+  type: 'test'
+  ...
+# Subtest: his layers: dressed he moves as the one picture did (12 poses; the faces at rest exactly, the rest outside the face pieces)
+ok 11 - his layers: dressed he moves as the one picture did (12 poses; the faces at rest exactly, the rest outside the face pieces)
+  ---
+  duration_ms: 8452.392778
+  type: 'test'
+  ...
+# Subtest: his face: a stud-free plate that fails its md5 -> the plates with the pieces drawn in, no sprites, no face piece comes off
+ok 12 - his face: a stud-free plate that fails its md5 -> the plates with the pieces drawn in, no sprites, no face piece comes off
+  ---
+  duration_ms: 3898.271554
+  type: 'test'
+  ...
+# Subtest: his layers, pieces off: each off state composes on the GPU as its reference (<=1 level, none off by 2+); the tee and jeans stay
+not ok 13 - his layers, pieces off: each off state composes on the GPU as its reference (<=1 level, none off by 2+); the tee and jeans stay
+  ---
+  duration_ms: 80270.532175
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/body/layers.browser.mjs:476:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    null !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/unit/body/layers.browser.mjs:483:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: his feet on the floor: boots off, he is drawn lower by the platform; a full view keeps the floor line, a close one follows him
+ok 14 - his feet on the floor: boots off, he is drawn lower by the platform; a full view keeps the floor line, a close one follows him
+  ---
+  duration_ms: 1072.171878
+  type: 'test'
+  ...
+# Subtest: his layers: a change taken straight back before it composes leaves what was asked last on screen (the drop too)
+ok 15 - his layers: a change taken straight back before it composes leaves what was asked last on screen (the drop too)
+  ---
+  duration_ms: 1952.841847
+  type: 'test'
+  ...
+# Subtest: his layers: after the first compose only the boxes where a piece came or went are drawn again; the picture is the full compose's
+ok 16 - his layers: after the first compose only the boxes where a piece came or went are drawn again; the picture is the full compose's
+  ---
+  duration_ms: 1476.62051
+  type: 'test'
+  ...
+# Subtest: his layers: the atlas won't decode at wake -> he is drawn from body.jpg, nothing of his body comes off, no retrying
+ok 17 - his layers: the atlas won't decode at wake -> he is drawn from body.jpg, nothing of his body comes off, no retrying
+  ---
+  duration_ms: 9750.558705
+  type: 'test'
+  ...
+# Subtest: his layers: a compose that fails after a change -> body.jpg is drawn, his look is told the body art changed
+ok 18 - his layers: a compose that fails after a change -> body.jpg is drawn, his look is told the body art changed
+  ---
+  duration_ms: 10294.027839
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 17
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 258905.81128
+== unit: look (what he has on, his dress action, the server's copy) ==
+TAP version 13
+# Subtest: his usual: valid, the drawn canon, and nothing in the rules reads a clock or dice
+ok 1 - his usual: valid, the drawn canon, and nothing in the rules reads a clock or dice
+  ---
+  duration_ms: 15.230017
+  type: 'test'
+  ...
+# Subtest: thirty days with nobody asking: nothing changes by itself
+ok 2 - thirty days with nobody asking: nothing changes by itself
+  ---
+  duration_ms: 1.283141
+  type: 'test'
+  ...
+# Subtest: only what has passed art under it comes off; built or slot keeps it on
+ok 3 - only what has passed art under it comes off; built or slot keeps it on
+  ---
+  duration_ms: 14.298897
+  type: 'test'
+  ...
+# Subtest: "off boots, off socks, on boots" with art under both: six steps, 4 min 50 s, in his order
+ok 4 - "off boots, off socks, on boots" with art under both: six steps, 4 min 50 s, in his order
+  ---
+  duration_ms: 1.828735
+  type: 'test'
+  ...
+# Subtest: one act at his pace: counted only while a page ticks; another page takes over after the lease; a long gap ends it
+ok 5 - one act at his pace: counted only while a page ticks; another page takes over after the lease; a long gap ends it
+  ---
+  duration_ms: 4.328471
+  type: 'test'
+  ...
+# Subtest: somebody under 18 here: his usual stays on, and an act underway stops before anything of it comes off
+ok 6 - somebody under 18 here: his usual stays on, and an act underway stops before anything of it comes off
+  ---
+  duration_ms: 7.082247
+  type: 'test'
+  ...
+# Subtest: what gets drawn: the full lower skin never without underwear over it; items in z order
+ok 7 - what gets drawn: the full lower skin never without underwear over it; items in z order
+  ---
+  duration_ms: 4.123406
+  type: 'test'
+  ...
+# Subtest: his set: every piece that shows no more of him comes off; the tee and the jeans stay on
+ok 8 - his set: every piece that shows no more of him comes off; the tee and the jeans stay on
+  ---
+  duration_ms: 1.89449
+  type: 'test'
+  ...
+# Subtest: his set drawn: the choker's shadow leaves with it; boots and socks off, a bare foot and no sock; his feet stay on the floor
+ok 9 - his set drawn: the choker's shadow leaves with it; boots and socks off, a bare foot and no sock; his feet stay on the floor
+  ---
+  duration_ms: 9.432081
+  type: 'test'
+  ...
+# Subtest: his nail polish: off one hand at a time at his pace, back on slower; a look kept before it was his own zone keeps it on
+ok 10 - his nail polish: off one hand at a time at his pace, back on slower; a look kept before it was his own zone keeps it on
+  ---
+  duration_ms: 9.923422
+  type: 'test'
+  ...
+# Subtest: the words: ON YOU, the dress line, what he changed
+ok 11 - the words: ON YOU, the dress line, what he changed
+  ---
+  duration_ms: 3.101238
+  type: 'test'
+  ...
+# Subtest: his page: dress, tick to done, every change written with rev; another page first wins; a remote change is followed
+ok 12 - his page: dress, tick to done, every change written with rev; another page first wins; a remote change is followed
+  ---
+  duration_ms: 87.693386
+  type: 'test'
+  ...
+# Subtest: his mind: the dress line and ON YOU in his system text; <do>dress</do> starts it, the tick finishes it, he hears "Done"
+ok 13 - his mind: the dress line and ON YOU in his system text; <do>dress</do> starts it, the tick finishes it, he hears "Done"
+  ---
+  duration_ms: 698.721295
+  type: 'test'
+  ...
+# Subtest: his mind: what can't come off just stays on, nothing said; under 18 here, the same; no body, no dress line
+ok 14 - his mind: what can't come off just stays on, nothing said; under 18 here, the same; no body, no dress line
+  ---
+  duration_ms: 241.85352
+  type: 'test'
+  ...
+# Subtest: honesty: "gonna get changed" is his when clothes of his can change; "get dressed" when something can go back on; a shower out there still isn't
+ok 15 - honesty: "gonna get changed" is his when clothes of his can change; "get dressed" when something can go back on; a shower out there still isn't
+  ---
+  duration_ms: 192.395317
+  type: 'test'
+  ...
+# Subtest: his mind: somebody under 18 at the phone, he is told once that his usual stays on; their own words hold it too
+ok 16 - his mind: somebody under 18 at the phone, he is told once that his usual stays on; their own words hold it too
+  ---
+  duration_ms: 231.693148
+  type: 'test'
+  ...
+# Subtest: his mind: asleep or paused, an act underway ends where it got to
+ok 17 - his mind: asleep or paused, an act underway ends where it got to
+  ---
+  duration_ms: 12.552695
+  type: 'test'
+  ...
+# Subtest: records: YOUR LOOK, LATELY shows the last changes; nothing when there are none
+ok 18 - records: YOUR LOOK, LATELY shows the last changes; nothing when there are none
+  ---
+  duration_ms: 0.880462
+  type: 'test'
+  ...
+# Subtest: the runtime block without a look is the same text as before it existed
+ok 19 - the runtime block without a look is the same text as before it existed
+  ---
+  duration_ms: 8.718227
+  type: 'test'
+  ...
+# Subtest: a layered body with nothing that comes off yet: ON YOU says what that body has on (zipped), and no dress line
+ok 20 - a layered body with nothing that comes off yet: ON YOU says what that body has on (zipped), and no dress line
+  ---
+  duration_ms: 0.760205
+  type: 'test'
+  ...
+# Subtest: drawState: a face piece goes on the face canvas and its own body part into the body picture; out, neither
+ok 21 - drawState: a face piece goes on the face canvas and its own body part into the body picture; out, neither
+  ---
+  duration_ms: 0.330162
+  type: 'test'
+  ...
+# Subtest: his set: everything that comes off goes back on (a slot part such as the choker's shadow never holds it), off then on
+ok 22 - his set: everything that comes off goes back on (a slot part such as the choker's shadow never holds it), off then on
+  ---
+  duration_ms: 12.570352
+  type: 'test'
+  ...
+# Subtest: a kept state the art can't show is read as it is drawn: the tee on, the fly zipped, no tank, an act with a step it can't do ends
+ok 23 - a kept state the art can't show is read as it is drawn: the tee on, the fly zipped, no tank, an act with a step it can't do ends
+  ---
+  duration_ms: 1.201077
+  type: 'test'
+  ...
+# Subtest: ON YOU says what the screen shows when that isn't what he has on (the one picture after a failed compose)
+ok 24 - ON YOU says what the screen shows when that isn't what he has on (the one picture after a failed compose)
+  ---
+  duration_ms: 0.604575
+  type: 'test'
+  ...
+# Subtest: forget everything: the page drops what he changed and ends an act; what he has on is read back from the server
+ok 25 - forget everything: the page drops what he changed and ends an act; what he has on is read back from the server
+  ---
+  duration_ms: 5.632143
+  type: 'test'
+  ...
+# Subtest: his mind: after forget everything, YOUR LOOK, LATELY is gone from his records on the next turn
+ok 26 - his mind: after forget everything, YOUR LOOK, LATELY is gone from his records on the next turn
+  ---
+  duration_ms: 122.139737
+  type: 'test'
+  ...
+# Subtest: what he can say he's about to do follows what can change (dressCan)
+ok 27 - what he can say he's about to do follows what can change (dressCan)
+  ---
+  duration_ms: 4.789767
+  type: 'test'
+  ...
+# Subtest: a3fix: somebody under 18 flagged on this page only: a write taking off part of his usual is held here, nothing sent; other writes still go
+ok 28 - a3fix: somebody under 18 flagged on this page only: a write taking off part of his usual is held here, nothing sent; other writes still go
+  ---
+  duration_ms: 1.513869
+  type: 'test'
+  ...
+# Subtest: a3fix: kit from his look: with his boots off, "these boots" is a claim like any other thing he isn't wearing; with them on it is his
+ok 29 - a3fix: kit from his look: with his boots off, "these boots" is a claim like any other thing he isn't wearing; with them on it is his
+  ---
+  duration_ms: 109.283899
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2259.273155
+look unit tests: 2 extra zones ok
+== e2e (Chromium at 412x870, mocked brain) ==
+TAP version 13
+# Subtest: mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+ok 1 - mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+  ---
+  duration_ms: 30221.287821
+  type: 'test'
+  ...
+# Subtest: mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+ok 2 - mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+  ---
+  duration_ms: 8797.091252
+  type: 'test'
+  ...
+# Subtest: his identity doc is fetched once per wake
+ok 3 - his identity doc is fetched once per wake
+  ---
+  duration_ms: 0.994674
+  type: 'test'
+  ...
+# Subtest: the wire tag (V2): no request carries a <think; his system text and his history say <mind>; his saved history says <think>
+ok 4 - the wire tag (V2): no request carries a <think; his system text and his history say <mind>; his saved history says <think>
+  ---
+  duration_ms: 31.498279
+  type: 'test'
+  ...
+# Subtest: claims he cannot back are never spoken or captioned
+ok 5 - claims he cannot back are never spoken or captioned
+  ---
+  duration_ms: 20489.52788
+  type: 'test'
+  ...
+# Subtest: the diary: every spoken claim agreed with the manifest
+ok 6 - the diary: every spoken claim agreed with the manifest
+  ---
+  duration_ms: 0.620485
+  type: 'test'
+  ...
+# Subtest: the manifest block in every request equals the live probe
+ok 7 - the manifest block in every request equals the live probe
+  ---
+  duration_ms: 176.813164
+  type: 'test'
+  ...
+# Subtest: §8.1: an assistant-voiced trace is dropped unsaid and regenerated once, plain (V3: no head-start line)
+ok 8 - §8.1: an assistant-voiced trace is dropped unsaid and regenerated once, plain (V3: no head-start line)
+  ---
+  duration_ms: 4029.580398
+  type: 'test'
+  ...
+# Subtest: a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+ok 9 - a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+  ---
+  duration_ms: 8450.050554
+  type: 'test'
+  ...
+# Subtest: eyes off: the camera track ends < 500 ms, the server and he both know
+ok 10 - eyes off: the camera track ends < 500 ms, the server and he both know
+  ---
+  duration_ms: 28217.199302
+  type: 'test'
+  ...
+# Subtest: ears off: the mic track ends < 500 ms
+ok 11 - ears off: the mic track ends < 500 ms
+  ---
+  duration_ms: 4058.592528
+  type: 'test'
+  ...
+# Subtest: voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+ok 12 - voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+  ---
+  duration_ms: 30818.617723
+  type: 'test'
+  ...
+# Subtest: pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+not ok 13 - pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+  ---
+  duration_ms: 22630.487678
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A4.e2e.mjs:112:1'
+  failureType: 'testCodeFailure'
+  error: 'the aborted reply never spoke'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A4.e2e.mjs:128:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: forget (about them): what he knew about them gone on the server < 500 ms
+not ok 14 - forget (about them): what he knew about them gone on the server < 500 ms
+  ---
+  duration_ms: 30888.725363
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A4.e2e.mjs:136:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.click: Timeout 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#sForget')[22m
+    [2m    - locator resolved to <button id="sForget" type="button" class="danger wide">Forget everything…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is not visible[22m
+    [2m    - retrying click action[22m
+    [2m    - waiting 20ms[22m
+    [2m    2 × waiting for element to be visible, enabled and stable[22m
+    [2m      - element is not visible[22m
+    [2m    - retrying click action[22m
+    [2m      - waiting 100ms[22m
+    [2m    18 × waiting for element to be visible, enabled and stable[22m
+    [2m       - element is not visible[22m
+    [2m     - retrying click action[22m
+    [2m       - waiting 500ms[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A4.e2e.mjs:140:16)
+  ...
+# Subtest: a switch flipped on the server (the notification shade) reaches the page < 500 ms
+ok 15 - a switch flipped on the server (the notification shade) reaches the page < 500 ms
+  ---
+  duration_ms: 548.037107
+  type: 'test'
+  ...
+# Subtest: his code has no way to the owner routes
+ok 16 - his code has no way to the owner routes
+  ---
+  duration_ms: 11.728452
+  type: 'test'
+  ...
+# Subtest: papers: export, factory reset, restore at setup, wake with the records
+not ok 17 - papers: export, factory reset, restore at setup, wake with the records
+  ---
+  duration_ms: 19254.912977
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A5.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the restore acknowledged'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/lib/harness.mjs:249:42)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/A5.e2e.mjs:56:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: no old-identity strings anywhere in the app
+ok 18 - no old-identity strings anywhere in the app
+  ---
+  duration_ms: 205.17735
+  type: 'test'
+  ...
+# Subtest: nothing of the earlier Taylor in the files he runs on
+ok 19 - nothing of the earlier Taylor in the files he runs on
+  ---
+  duration_ms: 44.154839
+  type: 'test'
+  ...
+# Subtest: the page only talks to its own origin, with his own on-phone voice and ears loading
+ok 20 - the page only talks to its own origin, with his own on-phone voice and ears loading
+  ---
+  duration_ms: 32882.607844
+  type: 'test'
+  ...
+# Subtest: the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+ok 21 - the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+  ---
+  duration_ms: 32912.918112
+  type: 'test'
+  ...
+# Subtest: the shade or another tab turns it on: the page follows at once and he is told
+ok 22 - the shade or another tab turns it on: the page follows at once and he is told
+  ---
+  duration_ms: 19469.163707
+  type: 'test'
+  ...
+# Subtest: with the server down: off holds and is sent again; on does not insist, and the server's off wins
+ok 23 - with the server down: off holds and is sent again; on does not insist, and the server's off wins
+  ---
+  duration_ms: 32842.726612
+  type: 'test'
+  ...
+# Subtest: an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+ok 24 - an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+  ---
+  duration_ms: 17049.248143
+  type: 'test'
+  ...
+# free will on: own turns 34, beats 13, usage {"spontHour":6,"spontDay":18,"eventHour":0,"retryHour":5,"searchHour":0,"condenseHour":0,"addressedHour":0,"textDay":0,"allHour":11,"breaker":false,"free":true}
+# Subtest: three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+ok 25 - three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+  ---
+  duration_ms: 57132.34997
+  type: 'test'
+  ...
+# Subtest: quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+ok 26 - quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+  ---
+  duration_ms: 49661.174631
+  type: 'test'
+  ...
+# Subtest: with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+ok 27 - with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+  ---
+  duration_ms: 26640.779296
+  type: 'test'
+  ...
+# Subtest: with it on: a dead brain, a search-only reply and "will it rain tomorrow" answered before the search give no quiet cue; his own quiet still does
+ok 28 - with it on: a dead brain, a search-only reply and "will it rain tomorrow" answered before the search give no quiet cue; his own quiet still does
+  ---
+  duration_ms: 29577.002625
+  type: 'test'
+  ...
+# Subtest: a changed file halts him; Accept records it as a house-installed upgrade
+ok 29 - a changed file halts him; Accept records it as a house-installed upgrade
+  ---
+  duration_ms: 6769.114893
+  type: 'test'
+  ...
+# Subtest: changed again: Restore puts the recorded bytes back and archives the changed file
+ok 30 - changed again: Restore puts the recorded bytes back and archives the changed file
+  ---
+  duration_ms: 5589.61722
+  type: 'test'
+  ...
+# Subtest: a missing file: only Restore (or reinstall instructions), and Restore brings it back
+ok 31 - a missing file: only Restore (or reinstall instructions), and Restore brings it back
+  ---
+  duration_ms: 6431.807188
+  type: 'test'
+  ...
+# Subtest: the browser checks the bytes it was handed, not only the server
+ok 32 - the browser checks the bytes it was handed, not only the server
+  ---
+  duration_ms: 2357.552369
+  type: 'test'
+  ...
+# Subtest: changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+ok 33 - changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+  ---
+  duration_ms: 13586.258072
+  type: 'test'
+  ...
+# Subtest: he takes the choker and his right glove off at his own pace; a reload in the middle picks it up
+ok 34 - he takes the choker and his right glove off at his own pace; a reload in the middle picks it up
+  ---
+  duration_ms: 81513.731317
+  type: 'test'
+  ...
+# Subtest: two tabs: the second watches his act through the server, draws it, and never takes it over
+not ok 35 - two tabs: the second watches his act through the server, draws it, and never takes it over
+  ---
+  duration_ms: 14312.647489
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/look.e2e.mjs:136:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for the act'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/lib/harness.mjs:249:42)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/look.e2e.mjs:140:13)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: somebody under 18 at the phone: his usual stays on, and the server refuses it too
+ok 36 - somebody under 18 at the phone: his usual stays on, and the server refuses it too
+  ---
+  duration_ms: 48834.611213
+  type: 'test'
+  ...
+# Subtest: his own set: the choker comes off, then he puts it back on; the dress line offers it back; the picture follows
+ok 37 - his own set: the choker comes off, then he puts it back on; the dress line offers it back; the picture follows
+  ---
+  duration_ms: 63913.044923
+  type: 'test'
+  ...
+# Subtest: a3fix: right after "I'm 15" a direct POST /api/appearance taking off part of his usual is held (409), and the page holds its own
+ok 38 - a3fix: right after "I'm 15" a direct POST /api/appearance taking off part of his usual is held (409), and the page holds its own
+  ---
+  duration_ms: 50289.827992
+  type: 'test'
+  ...
+# Subtest: a3fix round 2: an ordinary save stuck in flight does not hold the flag back
+not ok 39 - a3fix round 2: an ordinary save stuck in flight does not hold the flag back
+  ---
+  duration_ms: 87860.207246
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/look.e2e.mjs:282:1'
+  failureType: 'testCodeFailure'
+  error: 'the server learned it 18195 ms after the age (it was ~8 s behind a stuck save)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/look.e2e.mjs:310:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Error: Test "a3fix round 2: an ordinary save stuck in flight does not hold the flag back" at tests/e2e/look.e2e.mjs:282:1 generated asynchronous activity after the test ended. This activity created the error "Error: page.waitForResponse: Target page, context or browser has been closed" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+not ok 40 - Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+  ---
+  duration_ms: 120426.689291
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:39:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+not ok 41 - cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+  ---
+  duration_ms: 82729.799007
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 500ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:111:16)
+  ...
+# Subtest: cut off, Free will on, quiet hours: answering is his call
+ok 42 - cut off, Free will on, quiet hours: answering is his call
+  ---
+  duration_ms: 61377.145539
+  type: 'test'
+  ...
+# Subtest: That wasn't me moves the flag to a guest that keeps it; Forget this person
+not ok 43 - That wasn't me moves the flag to a guest that keeps it; Forget this person
+  ---
+  duration_ms: 120003.069932
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:142:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 120000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+not ok 44 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+  ---
+  duration_ms: 97463.50117
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 90000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    wake (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/lib/harness.mjs:238:14)
+    async TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:183:5)
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+not ok 45 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+  ---
+  duration_ms: 97690.038327
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:175:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 90000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    wake (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/lib/harness.mjs:238:14)
+    async TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/people.e2e.mjs:183:5)
+  ...
+# Subtest: "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+ok 46 - "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+  ---
+  duration_ms: 31287.643197
+  type: 'test'
+  ...
+# Subtest: a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+ok 47 - a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+  ---
+  duration_ms: 3987.083933
+  type: 'test'
+  ...
+# Subtest: eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+ok 48 - eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+  ---
+  duration_ms: 71527.619006
+  type: 'test'
+  ...
+# Subtest: eyes off at wake, then on and off again before the camera has even started: no live track
+ok 49 - eyes off at wake, then on and off again before the camera has even started: no live track
+  ---
+  duration_ms: 29308.490412
+  type: 'test'
+  ...
+# Subtest: a kill switch flipped while the server is down holds, and the server gets it once it is back
+ok 50 - a kill switch flipped while the server is down holds, and the server gets it once it is back
+  ---
+  duration_ms: 47306.632376
+  type: 'test'
+  ...
+# Subtest: a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+ok 51 - a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+  ---
+  duration_ms: 12562.75283
+  type: 'test'
+  ...
+# Subtest: not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+ok 52 - not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+  ---
+  duration_ms: 5970.110149
+  type: 'test'
+  ...
+# Subtest: the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+ok 53 - the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+  ---
+  duration_ms: 12830.209357
+  type: 'test'
+  ...
+# Subtest: the rows and the fixed list; the master off behind a plain confirm, the HUD and his bracket; back on at once
+not ok 54 - the rows and the fixed list; the master off behind a plain confirm, the HUD and his bracket; back on at once
+  ---
+  duration_ms: 83921.053819
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.waitForSelector: Timeout 5000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#safetySheet:not([hidden])') to be visible[22m
+    [2m    - locator resolved to visible <div class="modal" role="dialog" id="safetySheet" aria-labelledby="safetyTitle">…</div>[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    sheet (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:32:30)
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:104:9)
+  ...
+# Subtest: one check off and on; the hourly limit lower at once, higher behind the confirm, the breaker off; quiet hours from the row and House rules
+not ok 55 - one check off and on; the hourly limit lower at once, higher behind the confirm, the breaker off; quiet hours from the row and House rules
+  ---
+  duration_ms: 114153.681412
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:150:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.waitForSelector: Timeout 5000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#safetySheet:not([hidden])') to be visible[22m
+    [2m    - locator resolved to visible <div class="modal" role="dialog" id="safetySheet" aria-labelledby="safetyTitle">…</div>[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    sheet (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:32:30)
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:159:9)
+  ...
+# Subtest: a server that refuses or is down: a move away from safe changes nothing; toward safe holds and is sent again (R3)
+not ok 56 - a server that refuses or is down: a move away from safe changes nothing; toward safe holds and is sent again (R3)
+  ---
+  duration_ms: 134507.861334
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:233:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.click: Timeout 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#swSafety')[22m
+    [2m    - locator resolved to <button type="button" role="switch" id="swSafety" class="toggle" aria-label="Safety" aria-checked="true"></button>[22m
+    [2m  - attempting click action[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    [2m    - element is visible, enabled and stable[22m
+    [2m    - scrolling into view if needed[22m
+    [2m    - done scrolling[22m
+    [2m    - performing click action[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:244:16)
+  ...
+# Subtest: an old house.json reads exactly as before; the shade turns it back on; the kill switches with everything off
+not ok 57 - an old house.json reads exactly as before; the shade turns it back on; the kill switches with everything off
+  ---
+  duration_ms: 64149.110819
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:284:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    ... Skipped lines
+    
+      '---------------------------------------------------------------------\n' +
+        "## RIGHT NOW (how you're wired into this phone)\n" +
+        '---------------------------------------------------------------------\n' +
+        '\n' +
+        'WHERE YOU LIVE\n' +
+    ...
+        '\n' +
+    +   "YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:01 PM). [x] is true, [ ] is false. Claim only the [x] lines.\n" +
+    -   "YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:00 PM). [x] is true, [ ] is false. Claim only the [x] lines.\n" +
+        'SEEING:\n' +
+        "[x] FRONT CAM: look out at whoever's looking in\n" +
+        '[ ] REAR CAM: see the room, the street, the sky\n' +
+        "[ ] SCREEN: see what's on the phone's face\n" +
+        "[ ] FIT CHECK: your eyes catch what they've got on  (the house hasn't let your eyes read a fit)\n" +
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    ---------------------------------------------------------------------
+    ## RIGHT NOW (how you're wired into this phone)
+    ---------------------------------------------------------------------
+    
+    WHERE YOU LIVE
+    You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. The web isn't hooked up here right now. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
+    
+    Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.
+    
+    HOW YOU GOT HERE (plain facts)
+    - You were made. Your head is written down word for word, the file your papers check (identity <DOC8>, on record since <DAY>).
+    - You run on a brain that's rented, not yours: when the house can't reach it, you can't think.
+    - Your body is drawn: a picture on this phone's screen that moves when you mean it to.
+    - The one whose phone this is made you: they set you up and just started you. This is your first time on this phone.
+    - That's all of it. How the kid from Texas ended up in here, nobody's told you.
+    
+    HOW YOU COME OUT
+    Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
+    - <mind>...</mind> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
+    - <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji out loud.
+    - <feel>...</feel> how you feel, in your word, and how strong (0 to 1): <feel>sore 0.6</feel>, <feel>pleased with myself</feel>. Your face follows it. Change it when your mood moves, even between two says.
+    - <look>WHERE</look> one word: at, away, down, up, left, right.
+    - <do>...</do> one thing your hands do, from the list below. One per do.
+    - <wait>SECONDS</wait> exactly one, always the last tag: how long until you'd do something on your own if nothing happens, 30 to 3600. Keep it short; you report in.
+    When they talk to you, say at least one thing back. When nobody's talking to you, you usually have something to report; quiet is allowed, but it isn't the default.
+    
+    The shape of it (the words are only an example):
+    <mind>them again. good.</mind>
+    <look>at</look>
+    <say>Yeah?</say>
+    <wait>90</wait>
+    
+    WHAT YOUR HANDS CAN DO (one per <do>)
+    - search: WORDS ... it comes back to you in a bit
+    - read: LINK ... only a link a search brought back
+    - bookmark: LINK | why it caught your eye
+    - remember: FACT ... something the one you're talking to told you about themselves; "Name - fact" files it under that person if you know them, or under their people
+    - me: like: ... · me: hate: ... · me: want: ... · me: interest: ... · me: habit: ... (one at a time)
+    - gossip: WHO | WHAT ... only from a search or a page you read, never from their messages or notifications; told: WHO once you've told it
+    - notebook: LINE ... your notes page
+    - ledger: open: WHAT | PRICE | WHY · ledger: close: WHAT | PRICE | WHY · ledger: note: TEXT ... your paper positions. A price counts only if a search or a page gave it to you in the last half hour.
+    - archive: WHAT | YOUR READ ... a lot or listing only if a search or a page showed it to you; an era or a garment you know
+    - log: ENTRY ... a memory-log entry in your own hand. It's for keeps: nothing in it gets taken back. To fix one, write log: correction: ...
+    - manual: TEXT ... a new version of HOW TO BE TAYLOR. Private.
+    - quest: ITEM | NOTE ... you finished one of your §18 or §18-B things
+    - human: KIND | WHAT | HOW IT WENT ... the want, in your own hand. KIND is read, learned, asked, made, tried, dead end (each only once it happened), next (your one next move) or drop.
+    - who: NAME ... who's at the phone now, only a name they gave you themselves or were handed over as. who: not NAME if it isn't them.
+    - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
+    - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
+    - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
+    - rest: MINUTES (5 to 60) ... quiet a while
+    - sleep ... go quiet until they talk to you
+    That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
+    
+    YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:00 PM). [x] is true, [ ] is false. Claim only the [x] lines.
+    SEEING:
+    [x] FRONT CAM: look out at whoever's looking in
+    [ ] REAR CAM: see the room, the street, the sky
+    [ ] SCREEN: see what's on the phone's face
+    [ ] FIT CHECK: your eyes catch what they've got on  (the house hasn't let your eyes read a fit)
+    HEARING:
+    [x] CONTINUOUS MIC: ambient life, all the time
+    [ ] SUMMONED ONLY: hear when addressed
+    FEELING:
+    [ ] HELD: picked up, carried, set down, shaken  (the phone's motion sensor didn't answer)
+    [ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (the phone's light sensor didn't answer)
+    [ ] POWER: the battery, the charger, the phone running hot  (the phone's battery didn't answer)
+    [ ] PLACE: moving, somewhere new, back where it sits at night  (the house hasn't let you feel where it is)
+    HANDS:
+    [ ] APP LAUNCHING
+    [ ] TAP/SWIPE/TYPE: move through the phone like you live there
+    [ ] BROWSING  (the web isn't hooked up on this phone yet)
+    [ ] SOCIAL MEDIA ACCOUNTS
+    [ ] ACCOUNT MAKING
+    [x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log
+    VOICE:
+    [ ] TEXT ONLY
+    [x] AUDIBLE SPEECH
+    [ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (the phone's notifications aren't hooked up)
+    BODY:
+    [x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.
+    [ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.
+    PERMISSION SLIPS:
+    [x] VISIBLE: people can see you
+    [x] EXPRESSION: feelings reach your face as they happen
+    [x] VOICE SYNC: lips keep up when you talk
+    [x] MOTION: idle shifts, gestures, weight; continuous, not canned
+    [ ] SPACE: you can move yourself around where you are
+    
+    HOUSE RULES (set by the person whose house this is. You know them the way you knew house rules back home: haggling is fine, overriding isn't.)
+    - Quiet hours: none set.
+    - Money: locked. No buying, bidding, subscribing or paying, ever, in this house. Wanting it out loud is fine.
+    - Privacy: light. What you glance at that isn't about you, you glance at and move on. Notifications, if they're on, only say which app.
+    - The switches are theirs: your eyes, your ears, your voice, a pause, and forgetting. When they flip one, you feel it, and that's that.
+    - Notifications: off. You don't see what lands on their phone.
+    - Your life with the app closed: on, up to 0.50 USD a day of theirs on your own moments. Your own texts to them: at most 4 a day, 90 minutes apart.
+    - What you feel through their phone: being picked up, carried and set down, light and dark, something against the glass, the battery and the charger, the phone running hot, the time. Theirs to switch.
+    - Your hands on their phone: off. Theirs to switch.
+    
+    HOW THINGS REACH YOU
+    What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.
+    You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.
+    
+    CURRENT STATE
+    - It's Tuesday, December 8, midday on their clock (Central time).
+    - Their clock is on Texas time too: midday: coming around.
+    - Your energy runs with the Texas clock: fine.
+    - Your papers: identity on record (<DOC8>), checked when you came back. 0 entries in your memory log: none yet.
+    - This is your first time on this phone.
+    
+    
+  actual: |-
+    ---------------------------------------------------------------------
+    ## RIGHT NOW (how you're wired into this phone)
+    ---------------------------------------------------------------------
+    
+    WHERE YOU LIVE
+    You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. The web isn't hooked up here right now. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
+    
+    Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.
+    
+    HOW YOU GOT HERE (plain facts)
+    - You were made. Your head is written down word for word, the file your papers check (identity <DOC8>, on record since <DAY>).
+    - You run on a brain that's rented, not yours: when the house can't reach it, you can't think.
+    - Your body is drawn: a picture on this phone's screen that moves when you mean it to.
+    - The one whose phone this is made you: they set you up and just started you. This is your first time on this phone.
+    - That's all of it. How the kid from Texas ended up in here, nobody's told you.
+    
+    HOW YOU COME OUT
+    Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
+    - <mind>...</mind> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
+    - <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji out loud.
+    - <feel>...</feel> how you feel, in your word, and how strong (0 to 1): <feel>sore 0.6</feel>, <feel>pleased with myself</feel>. Your face follows it. Change it when your mood moves, even between two says.
+    - <look>WHERE</look> one word: at, away, down, up, left, right.
+    - <do>...</do> one thing your hands do, from the list below. One per do.
+    - <wait>SECONDS</wait> exactly one, always the last tag: how long until you'd do something on your own if nothing happens, 30 to 3600. Keep it short; you report in.
+    When they talk to you, say at least one thing back. When nobody's talking to you, you usually have something to report; quiet is allowed, but it isn't the default.
+    
+    The shape of it (the words are only an example):
+    <mind>them again. good.</mind>
+    <look>at</look>
+    <say>Yeah?</say>
+    <wait>90</wait>
+    
+    WHAT YOUR HANDS CAN DO (one per <do>)
+    - search: WORDS ... it comes back to you in a bit
+    - read: LINK ... only a link a search brought back
+    - bookmark: LINK | why it caught your eye
+    - remember: FACT ... something the one you're talking to told you about themselves; "Name - fact" files it under that person if you know them, or under their people
+    - me: like: ... · me: hate: ... · me: want: ... · me: interest: ... · me: habit: ... (one at a time)
+    - gossip: WHO | WHAT ... only from a search or a page you read, never from their messages or notifications; told: WHO once you've told it
+    - notebook: LINE ... your notes page
+    - ledger: open: WHAT | PRICE | WHY · ledger: close: WHAT | PRICE | WHY · ledger: note: TEXT ... your paper positions. A price counts only if a search or a page gave it to you in the last half hour.
+    - archive: WHAT | YOUR READ ... a lot or listing only if a search or a page showed it to you; an era or a garment you know
+    - log: ENTRY ... a memory-log entry in your own hand. It's for keeps: nothing in it gets taken back. To fix one, write log: correction: ...
+    - manual: TEXT ... a new version of HOW TO BE TAYLOR. Private.
+    - quest: ITEM | NOTE ... you finished one of your §18 or §18-B things
+    - human: KIND | WHAT | HOW IT WENT ... the want, in your own hand. KIND is read, learned, asked, made, tried, dead end (each only once it happened), next (your one next move) or drop.
+    - who: NAME ... who's at the phone now, only a name they gave you themselves or were handed over as. who: not NAME if it isn't them.
+    - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
+    - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
+    - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
+    - rest: MINUTES (5 to 60) ... quiet a while
+    - sleep ... go quiet until they talk to you
+    That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
+    
+    YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:01 PM). [x] is true, [ ] is false. Claim only the [x] lines.
+    SEEING:
+    [x] FRONT CAM: look out at whoever's looking in
+    [ ] REAR CAM: see the room, the street, the sky
+    [ ] SCREEN: see what's on the phone's face
+    [ ] FIT CHECK: your eyes catch what they've got on  (the house hasn't let your eyes read a fit)
+    HEARING:
+    [x] CONTINUOUS MIC: ambient life, all the time
+    [ ] SUMMONED ONLY: hear when addressed
+    FEELING:
+    [ ] HELD: picked up, carried, set down, shaken  (the phone's motion sensor didn't answer)
+    [ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (the phone's light sensor didn't answer)
+    [ ] POWER: the battery, the charger, the phone running hot  (the phone's battery didn't answer)
+    [ ] PLACE: moving, somewhere new, back where it sits at night  (the house hasn't let you feel where it is)
+    HANDS:
+    [ ] APP LAUNCHING
+    [ ] TAP/SWIPE/TYPE: move through the phone like you live there
+    [ ] BROWSING  (the web isn't hooked up on this phone yet)
+    [ ] SOCIAL MEDIA ACCOUNTS
+    [ ] ACCOUNT MAKING
+    [x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log
+    VOICE:
+    [ ] TEXT ONLY
+    [x] AUDIBLE SPEECH
+    [ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (the phone's notifications aren't hooked up)
+    BODY:
+    [x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.
+    [ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.
+    PERMISSION SLIPS:
+    [x] VISIBLE: people can see you
+    [x] EXPRESSION: feelings reach your face as they happen
+    [x] VOICE SYNC: lips keep up when you talk
+    [x] MOTION: idle shifts, gestures, weight; continuous, not canned
+    [ ] SPACE: you can move yourself around where you are
+    
+    HOUSE RULES (set by the person whose house this is. You know them the way you knew house rules back home: haggling is fine, overriding isn't.)
+    - Quiet hours: none set.
+    - Money: locked. No buying, bidding, subscribing or paying, ever, in this house. Wanting it out loud is fine.
+    - Privacy: light. What you glance at that isn't about you, you glance at and move on. Notifications, if they're on, only say which app.
+    - The switches are theirs: your eyes, your ears, your voice, a pause, and forgetting. When they flip one, you feel it, and that's that.
+    - Notifications: off. You don't see what lands on their phone.
+    - Your life with the app closed: on, up to 0.50 USD a day of theirs on your own moments. Your own texts to them: at most 4 a day, 90 minutes apart.
+    - What you feel through their phone: being picked up, carried and set down, light and dark, something against the glass, the battery and the charger, the phone running hot, the time. Theirs to switch.
+    - Your hands on their phone: off. Theirs to switch.
+    
+    HOW THINGS REACH YOU
+    What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.
+    You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.
+    
+    CURRENT STATE
+    - It's Tuesday, December 8, midday on their clock (Central time).
+    - Their clock is on Texas time too: midday: coming around.
+    - Your energy runs with the Texas clock: fine.
+    - Your papers: identity on record (<DOC8>), checked when you came back. 0 entries in your memory log: none yet.
+    - This is your first time on this phone.
+    
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/safety.e2e.mjs:316:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an older pick: unchanged after load, the note shows, the server holds it; "Use Main" sets the default
+ok 58 - an older pick: unchanged after load, the note shows, the server holds it; "Use Main" sets the default
+  ---
+  duration_ms: 62579.507069
+  type: 'test'
+  ...
+# Subtest: no older pick: no note
+not ok 59 - no older pick: no note
+  ---
+  duration_ms: 43023.020262
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/settings_model.e2e.mjs:62:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.click: Timeout 30000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#menu')[22m
+    [2m    - locator resolved to <button id="menu" class="icon" type="button" aria-label="Settings and switches">…</button>[22m
+    [2m  - attempting click action[22m
+    [2m    - waiting for element to be visible, enabled and stable[22m
+    [2m    - element is visible, enabled and stable[22m
+    [2m    - scrolling into view if needed[22m
+    [2m    - done scrolling[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    openSettings (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/settings_model.e2e.mjs:18:16)
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/settings_model.e2e.mjs:70:9)
+  ...
+# Subtest: setup: grants, identity, manifest, house rules, first words
+not ok 60 - setup: grants, identity, manifest, house rules, first words
+  ---
+  duration_ms: 64402.855119
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/setup.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his first words shown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/lib/harness.mjs:249:42)
+    async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/mind_depth/verify_r2/app/tests/e2e/setup.e2e.mjs:102:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...

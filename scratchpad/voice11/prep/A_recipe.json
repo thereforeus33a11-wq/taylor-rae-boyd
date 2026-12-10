@@ -1,0 +1,192 @@
+{
+ "what": "Round 10 variant A (listener-facing name 'A'; build id blend_vox50f; takes Vum50f5; pack Vum50f5lo)",
+ "judged_round10": {
+  "man_answers": "3 of 6 (lines 1-5: man 2 woman 1; lines 6-10: woman 2 man 1)",
+  "teen": "1/3 and 0/3",
+  "robotic": "1/3 each half",
+  "old_or_rasp": "1 of 3 on lines 6-10",
+  "heard_ages": [
+   28,
+   22,
+   23,
+   55,
+   23,
+   27
+  ],
+  "southern": 3.7,
+  "real_vs_putOn": "put-on 3/3",
+  "f0_median_of_lines_hz": 117.2,
+  "meter_model_age": 33.42,
+  "gate1_vs_her": {
+   "ecapa": 0.2711,
+   "ecapa_z": 2.18,
+   "wavlm": 0.7136
+  },
+  "gate1_vs_partner": {
+   "ecapa": 0.3046,
+   "ecapa_z": 2.58,
+   "wavlm": 0.7162
+  },
+  "nearest_stranger": [
+   "globe:S_006427",
+   0.3993,
+   3.7
+  ],
+  "wer_max": 0.04
+ },
+ "steps": [
+  {
+   "n": 1,
+   "what": "speaker vectors",
+   "script": "/workspace/taylor/voice10/build_blend/scripts/mkblend10.py (vectors part; cached in refs_blend/vectors.pt)",
+   "detail": "Chatterbox VoiceEncoder (256-d, T3) and CAMPPlus x-vector (192-d, S3Gen): mean of unit vectors over her 65 clean clips >= 2.5 s (voice9/data/wavs) and p345 120 sentences >= 2.5 s; norms = mean norms"
+  },
+  {
+   "n": 2,
+   "what": "partner prompt audio",
+   "script": "mkprompt10.py 2.0 -> refs_blend/prompts/p_hi_w20.wav",
+   "detail": "p345's 12 highest-pitched read sentences (mic2, 24 kHz, sentence 025+, Praat F0 ranking) joined with 80 ms gaps to 10 s, then WORLD pitch +2 st (envelope and aperiodicity unchanged)"
+  },
+  {
+   "n": 3,
+   "what": "timbre blend of her 20 reference performances (voice-conversion engine)",
+   "script": "mkblend10m.py 0.5 -> refs_blend/m50/",
+   "detail": "ChatterboxVC: S3 tokens of each of her refs -> S3Gen with ref_dict = embed_ref(partner prompt p_hi_w20, 10 s), embedding replaced by 0.5*her + 0.5*p345 unit x-vectors re-normalised; VE blend saved (blend.pt, unused by the VoxCPM2 render). Weights her/partner = 0.5/0.5"
+  },
+  {
+   "n": 4,
+   "what": "formant touch",
+   "script": "mkworld10.py m50 0.0 f5 1.05 -> refs_blend/m50f5/",
+   "detail": "pyworld harvest/CheapTrick/D4C, 5 ms; spectral envelope frequency axis x1.05 (formants +5 %); pitch 0 st; aperiodicity and range unchanged; peak <= 0.95"
+  },
+  {
+   "n": 5,
+   "what": "render",
+   "script": "render_vox10.py Vum50f5 (vox venv), TAKES=3",
+   "detail": "VoxCPM2 (voxcpm 2.0.3, openbmb/VoxCPM2) ultimate clone: generate(text=line, prompt_wav_path=ref, prompt_text=ref text, reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10); load_denoiser=False, optimize=False; 48 kHz",
+   "ref_per_drive": {
+    "sunny": "refs_blend/m50f5/v9r_029.wav",
+    "tease": "refs_blend/m50f5/v9r_026.wav",
+    "firm": "refs_blend/m50f5/v9r_037.wav",
+    "flare": "refs_blend/m50f5/v9r_002.wav",
+    "bright": "refs_blend/m50f5/v9r_046.wav",
+    "sleepy": "refs_blend/m50f5/v9r_019.wav",
+    "soft": "refs_blend/m50f5/v9r_053.wav"
+   },
+   "line_drives": [
+    "sunny",
+    "tease",
+    "firm",
+    "flare",
+    "bright",
+    "sleepy",
+    "sunny",
+    "bright",
+    "flare",
+    "soft"
+   ],
+   "seed_formula": "100000 + 1000*vidx + 10*line + take, vidx = 400 + sum(map(ord, \"Vum50f5\")) % 97 = 483"
+  },
+  {
+   "n": 6,
+   "what": "take pick and pack",
+   "script": "TAG=lo F0_BAND=105,140 REG_HI=150 screen10.py Vum50f5 --pack -> pack/Vum50f5lo/",
+   "detail": "Whisper large-v3 WER per take, F0 in band 105-140 Hz preferred, liveliness; picked takes {\"0\": \"l0_t1.wav\", \"1\": \"l1_t1.wav\", \"2\": \"l2_t2.wav\", \"3\": \"l3_t0.wav\", \"4\": \"l4_t2.wav\", \"5\": \"l5_t2.wav\", \"6\": \"l6_t2.wav\", \"7\": \"l7_t1.wav\", \"8\": \"l8_t1.wav\", \"9\": \"l9_t0.wav\"}"
+  }
+ ],
+ "files_pod": {
+  "refs": "/workspace/taylor/voice10/build_blend/refs_blend/m50f5/",
+  "takes": "/workspace/taylor/voice10/build_blend/takes/Vum50f5/vox/",
+  "pack": "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/",
+  "scripts": "/workspace/taylor/voice10/build_blend/scripts/"
+ },
+ "files_local": {
+  "recipe": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/build_blend/blend_vox50f/recipe.json",
+  "pick": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/build_blend/blend_vox50f/pick.json",
+  "scripts": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/build_blend/pod/",
+  "pack_wavs": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/build_blend/blend_vox50f/"
+ },
+ "rerender_confirmed": {
+  "when_utc": "2026-12-08T18:27Z",
+  "pod": "8qzmd1xtpmuebs (taylor-voice-4), fresh installs: speech engine 2.0.3, torch 2.8.0+cu128",
+  "verdict": "YES: A re-renders from the stored round-10 inputs. All recipe fields (seed, reference, reference text, line text, cfg 2.0, 10 steps) match the round-10 take metadata. Line 10 (l9_t0) came out bit-identical; line 1 (l0_t1) is a near-identical take (GPU nondeterminism), same voice.",
+  "takes": {
+   "l0_t1": {
+    "drive": "sunny",
+    "reference": "/workspace/taylor/voice10/build_blend/refs_blend/m50f5/v9r_029.wav",
+    "seed": 583001,
+    "bit_identical": false,
+    "dur_new": 8.0,
+    "dur_round10": 8.16,
+    "ecapa_new_vs_round10": 0.976,
+    "wavlm_new_vs_round10": 0.997,
+    "f0_new": 111.9,
+    "f0_round10": 108.8,
+    "recipe_matches_round10_meta": {
+     "seed": true,
+     "reference": true,
+     "reference_text": true,
+     "text": true,
+     "cfg_value": true,
+     "steps": true
+    },
+    "out": "/workspace/taylor/voice11/a_check/l0_t1.wav"
+   },
+   "l9_t0": {
+    "drive": "soft",
+    "reference": "/workspace/taylor/voice10/build_blend/refs_blend/m50f5/v9r_053.wav",
+    "seed": 583090,
+    "bit_identical": true,
+    "dur_new": 7.04,
+    "dur_round10": 7.04,
+    "ecapa_new_vs_round10": 1.0,
+    "wavlm_new_vs_round10": 1.0,
+    "f0_new": 135.2,
+    "f0_round10": 135.2,
+    "recipe_matches_round10_meta": {
+     "seed": true,
+     "reference": true,
+     "reference_text": true,
+     "text": true,
+     "cfg_value": true,
+     "steps": true
+    },
+    "out": "/workspace/taylor/voice11/a_check/l9_t0.wav"
+   }
+  },
+  "artefacts_on_volume": {
+   "refs_m50": 20,
+   "refs_m50f5": 20,
+   "m50f5_meta": true,
+   "vectors_pt": true,
+   "prompt_p_hi_w20": true,
+   "takes_Vum50f5": 30,
+   "takes_meta": true,
+   "scripts": {
+    "c10.py": true,
+    "mkblend10.py": true,
+    "mkblend10m.py": true,
+    "mkprompt10.py": true,
+    "mkworld10.py": true,
+    "render_vox10.py": true,
+    "screen10.py": true,
+    "sv10.py": true,
+    "drives_cbx.json": true
+   },
+   "m50f5_meta_summary": {
+    "cfg": "m50f5",
+    "w_her": 0.5,
+    "w_partner": 0.5,
+    "prompt": "partner only: refs_blend/prompts/p_hi_w20.wav",
+    "world": {
+     "tool": "pyworld (harvest, CheapTrick, D4C, synthesize), 5 ms",
+     "formant": 1.05,
+     "pitch_st": 0.0,
+     "range": 1.0,
+     "aperiodicity": "unchanged"
+    }
+   }
+  },
+  "how": "sh /workspace/taylor/voice11/inst/run11.sh vox -I tools/rerender_a.py (writes /workspace/taylor/voice11/a_check/); check: run11.sh help -I tools/check11.py"
+ }
+}

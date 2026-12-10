@@ -1,0 +1,2205 @@
+{
+ "entries": [
+  {
+   "src": "/home/user/kyoko-agent/taylor/live",
+   "dest": "app",
+   "action": "copy",
+   "reason": "The phone app (PWA): serve.py, index.html, js/, css/, persona/Taylor_ID.txt (byte-for-byte, sha256 8d12d74c... pinned in js/config.js), rig/ plates+mouths+irises+weights+rig.json, icons, setup.py, manifest, and the vendor engine files setup.py does NOT fetch (Kokoro JS/tokenizers/licences, am_puck.bin his interim voice, MediaPipe JS, Moonshine configs/tokenizer, vendor/voice/README.txt). README.md and tests/ are separate copy_cleaned entries below.",
+   "bytes": 12968604,
+   "clean": null,
+   "excludes_inside": [
+    "vendor/kokoro/models/kokoro/onnx/model_quantized.onnx",
+    "vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.wasm",
+    "vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+    "vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm",
+    "vendor/mediapipe/face_landmarker.task",
+    "vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/encoder_model_quantized.onnx",
+    "vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/decoder_model_merged_quantized.onnx",
+    "venice_key.txt",
+    "data/**",
+    "**/__pycache__/**",
+    "persona/archive/**",
+    "vendor/kokoro/voices/af_*.bin",
+    "README.md",
+    "tests/**"
+   ]
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/README.md",
+   "dest": "app/README.md",
+   "action": "copy_cleaned",
+   "reason": "App README: install, run, update-to-him steps, tests. Keep everything that describes how to use the app.",
+   "bytes": 27127,
+   "clean": "Reword \"Never zip or share venice_key.txt or data/\" to a plain fact (venice_key.txt and data/ are private and gitignored). Where it says the rig is \"his body, fully clothed\", say instead: rig/ is the display version of him (soft chest, fly closed); his actual look is the OG look (open fly V, pubic tuft, bulge, midriff); his clothes are separate removable layers over his full skin body. Do not change any command, path or step.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/tests",
+   "dest": "app/tests",
+   "action": "copy_cleaned",
+   "reason": "Unit (node --test mind/life/body), python test_server.py, Playwright e2e with a mocked brain, live smokes (cost Venice credits), voice/asr test pages. her_era.json + smoke_alive2 test the her-to-him migration the app still supports; keep them.",
+   "bytes": 1174749,
+   "clean": "Default LIVE2 scratch path (<scratchpad>/live2) in run.sh:8, unit/life/run.sh:8, unit/life/test_server.py:27, unit/life/killswitch.browser.mjs:18, unit/body/rig.browser.mjs:20, unit/mind/him.test.mjs:18, e2e/lib/harness.mjs:13, live/a9_head.mjs:23 -> default to a repo-local ignored folder (e.g. <repo>/.scratch/live2), still overridable with TAYLOR_LIVE2. BALANCE = <scratchpad>/voice5/e5/tools/balance.py in live/smoke_him:25, smoke_freewill:25, smoke_safety:33, smoke_alive2:31 -> tools/venice/balance.py relative to the repo. him.test.mjs:19 VENICE (LIVE2/../venice_help/out_mind/venice_paste/final/04_prompt.txt) -> env TAYLOR_VENICE_PROMPT, still skipped when missing. Retitle \"Her phone voice check\" in voice-test.html and \"her on-phone ears\" comment in asr-test.html to his/neutral wording. No assertion or behaviour changes.",
+   "excludes_inside": [
+    "clips/**",
+    "**/__pycache__/**"
+   ]
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/tests/clips",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Audio clips (mic.wav, piper_browser.wav, taylor_voice_sample.wav, user1.wav); no audio in the repo and no automated test needs them.",
+   "bytes": 4491822,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/kokoro/models/kokoro/onnx/model_quantized.onnx",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 92361116,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.wasm",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 21596019,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/mediapipe/wasm/vision_wasm_internal.wasm",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 11153617,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 10481398,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/mediapipe/face_landmarker.task",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 3758596,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/encoder_model_quantized.onnx",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 20513063,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/decoder_model_merged_quantized.onnx",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Fetched by app/setup.py (FILES list, SHA256-checked); gitignore it.",
+   "bytes": 42498870,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/vendor/kokoro/voices/af_*.bin",
+   "dest": null,
+   "action": "exclude",
+   "reason": "11 female Kokoro stand-in voices; the app lists only am_* voices and main.js drops a saved af_ voice.",
+   "bytes": 5744640,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/persona/archive",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Taylor_ID_her.txt and taylor.md: her era, never loaded (serve.py only reads file info for the migration note).",
+   "bytes": 67555,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/data",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Runtime records on the phone (memories, logs); private, gitignored.",
+   "bytes": 0,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/live/venice_key.txt",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Phone Venice key file (not present now); gitignored.",
+   "bytes": null,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/tools/vimg.py",
+   "dest": "tools/venice/vimg.py",
+   "action": "copy_cleaned",
+   "reason": "Venice image client used by every image tool (generate/edit/upscale, spend ledger, balance floor).",
+   "bytes": 6010,
+   "clean": "Docstring \"Auth is injected by the network proxy: never add a key\" -> plain: \"In cloud sessions the proxy adds the Venice key; locally set VENICE_API_KEY.\" (only if the code already supports it; otherwise just state the proxy fact). LEDGER = ROOT/spend.jsonl -> env TAYLOR_SPEND_LEDGER defaulting to a gitignored path. Keep FLOOR 5.00 and CAP 1000 (user: no set limit).",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice5/e5/tools/balance.py",
+   "dest": "tools/venice/balance.py",
+   "action": "copy",
+   "reason": "Prints the Venice balance; the smokes call it before and after.",
+   "bytes": 555,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/tools/vimg_fire.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Copy of vimg for the stopped pose experiment.",
+   "bytes": 6323,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/build_rig_him.py",
+   "dest": "tools/rig/build_rig_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 34984,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/post_rig_him.py",
+   "dest": "tools/rig/post_rig_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 4826,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/preview_rig_him.py",
+   "dest": "tools/rig/preview_rig_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 11835,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/icons_him.py",
+   "dest": "tools/rig/icons_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 1009,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/flatten_bg_him.py",
+   "dest": "tools/rig/flatten_bg_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 3576,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/body_masks.py",
+   "dest": "tools/rig/body_masks.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 9623,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/body_regions.py",
+   "dest": "tools/rig/body_regions.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 5614,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/body_register.py",
+   "dest": "tools/rig/body_register.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 1713,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/rimcheck_him.py",
+   "dest": "tools/rig/rimcheck_him.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 2756,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/gen_face.py",
+   "dest": "tools/rig/gen_face.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 3024,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/prompts.py",
+   "dest": "tools/rig/prompts.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 6172,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/register.py",
+   "dest": "tools/rig/register.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 6359,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/pin.py",
+   "dest": "tools/rig/pin.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 4369,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/finalize.py",
+   "dest": "tools/rig/finalize.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 5967,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/sheet.py",
+   "dest": "tools/rig/sheet.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the 2D phone rig (plates, mouth sprites, irises, weights, rig.json subject taylor-him) and the app icons from his reference pictures; gen_face/prompts/finalize make the face and mouth pictures through Venice.",
+   "bytes": 1066,
+   "clean": "ROOT = parent of tools dir -> --work DIR argument / env TAYLOR_RIG_WORK. gen_face.py VIMG path -> tools/venice/vimg.py. finalize.py PICKS constants stay (document). Reword \"fly closed\" lines as \"display version (fly closed)\" and drop \"only allowed Venice route\" style meta-text. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/body_fly_draft.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Closes his fly on the body picture (one-off display edit; his look is the open fly).",
+   "bytes": 12977,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/prompts_long_v1.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by prompts.py.",
+   "bytes": 7248,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/apptest_him.mjs",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Needs the one-off apptest copy of the app.",
+   "bytes": 7282,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/apptest_sheets.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Needs the one-off apptest copy.",
+   "bytes": 1147,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/rig_him/tools/bandcheck_him.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Needs the one-off apptest copy.",
+   "bytes": 1575,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fly_closed",
+   "dest": null,
+   "action": "exclude",
+   "reason": "All one-off fly-closing pixel edits (front.py, side_fly.py, front_bleed.py, proof*.py, make_body.py, build_trees.sh, make_drive.py, sheets). His look keeps the open fly.",
+   "bytes": 19191880,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/sheet.py",
+   "dest": "tools/images/turnaround/sheet.py",
+   "action": "copy_cleaned",
+   "reason": "Turnaround sheet tools: measure body bands across views, align views to one height/scale, build the comparison sheet.",
+   "bytes": 3569,
+   "clean": "VH and FIN path constants -> arguments/env (TAYLOR_REFS, TAYLOR_TURN_OUT).",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/measure2.py",
+   "dest": "tools/images/turnaround/measure2.py",
+   "action": "copy_cleaned",
+   "reason": "Turnaround sheet tools: measure body bands across views, align views to one height/scale, build the comparison sheet.",
+   "bytes": 2116,
+   "clean": "VH and FIN path constants -> arguments/env (TAYLOR_REFS, TAYLOR_TURN_OUT).",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/align.py",
+   "dest": "tools/images/turnaround/align.py",
+   "action": "copy_cleaned",
+   "reason": "Turnaround sheet tools: measure body bands across views, align views to one height/scale, build the comparison sheet.",
+   "bytes": 2932,
+   "clean": "VH and FIN path constants -> arguments/env (TAYLOR_REFS, TAYLOR_TURN_OUT).",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/bands.py",
+   "dest": "tools/images/turnaround/bands.py",
+   "action": "copy_cleaned",
+   "reason": "Turnaround sheet tools: measure body bands across views, align views to one height/scale, build the comparison sheet.",
+   "bytes": 1215,
+   "clean": "VH and FIN path constants -> arguments/env (TAYLOR_REFS, TAYLOR_TURN_OUT).",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/measure.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by measure2.py / one-off zoom crops.",
+   "bytes": 1425,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/_sheet_work/tools/zoom.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by measure2.py / one-off zoom crops.",
+   "bytes": 1030,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/seg.py",
+   "dest": "tools/layers/seg.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 13764,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/build_layers.py",
+   "dest": "tools/layers/build_layers.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 8523,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/proof.py",
+   "dest": "tools/layers/proof.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 2948,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/kit.py",
+   "dest": "tools/layers/kit.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 21737,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/impression.py",
+   "dest": "tools/layers/impression.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 7431,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/layer_sheet.py",
+   "dest": "tools/layers/layer_sheet.py",
+   "action": "copy_cleaned",
+   "reason": "Route A 2D layers: segment his full skin body and each clothing item into separate layers (body, hair, top, jeans, piercings), build the layer kit, proof the stack and show clothes as removable layers.",
+   "bytes": 2783,
+   "clean": "Strip \"NOT CANON prototype\" from docstrings (seg, build_layers, kit, impression) and from the text kit.py and layer_sheet.py draw on their sheets. Path constant A -> --work DIR / env TAYLOR_LAYERS_WORK. Technical \"never\" comments about pixels stay. No other change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/fig.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Report figure/overlay helpers for the write-up.",
+   "bytes": 1088,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/ovl.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Report figure/overlay helpers for the write-up.",
+   "bytes": 713,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/A_layers2d/tools/imp_sheet.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Report figure/overlay helpers for the write-up.",
+   "bytes": 8177,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/common.py",
+   "dest": "tools/model3d/proxy/common.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 3384,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/register.py",
+   "dest": "tools/model3d/proxy/register.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 3646,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/hull.py",
+   "dest": "tools/model3d/proxy/hull.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 7076,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/render.py",
+   "dest": "tools/model3d/proxy/render.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 3934,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/anchors.py",
+   "dest": "tools/model3d/proxy/anchors.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 17972,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/final_anchors.py",
+   "dest": "tools/model3d/proxy/final_anchors.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 10565,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/overlays.py",
+   "dest": "tools/model3d/proxy/overlays.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 4477,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/mesh_and_measures.py",
+   "dest": "tools/model3d/proxy/mesh_and_measures.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 2557,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/turntable.py",
+   "dest": "tools/model3d/proxy/turntable.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 537,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/guides34.py",
+   "dest": "tools/model3d/proxy/guides34.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 1176,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/nipple_test.py",
+   "dest": "tools/model3d/proxy/nipple_test.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 5256,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/head_policy_test.py",
+   "dest": "tools/model3d/proxy/head_policy_test.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 1295,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/verify_picks.py",
+   "dest": "tools/model3d/proxy/verify_picks.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 916,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/gridcrop.py",
+   "dest": "tools/model3d/proxy/gridcrop.py",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 1508,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/B_proxy3d/work/run_all.sh",
+   "dest": "tools/model3d/proxy/run_all.sh",
+   "action": "copy_cleaned",
+   "reason": "Route B 3D proxy: register the turnaround views, carve a visual hull, mesh it (PLY), measure, render a turntable and build the anchor table that places each clothing layer and piercing on the body.",
+   "bytes": 565,
+   "clean": "Strip \"NOT CANON\" from docstrings, the overlay BANNER, the text drawn by guides34/nipple_test, the PLY header comment and the status fields anchors/final_anchors/nipple_test write (keep \"nipple positions are estimates\"). common.py \"Read-only on every source image\" -> \"reads the source views; writes only to its work dir\". Path constant SP -> env TAYLOR_PROXY_WORK / argument. run_all.sh paths relative to the script.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/C_modelside",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Failed route / duplicate rerun / audit / write-up, not reusable code.",
+   "bytes": 47101000,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/judge_practical/b_rerun",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Failed route / duplicate rerun / audit / write-up, not reusable code.",
+   "bytes": 68606999,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/audit/work",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Failed route / duplicate rerun / audit / write-up, not reusable code.",
+   "bytes": 1589260,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/layers/writeup",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Failed route / duplicate rerun / audit / write-up, not reusable code.",
+   "bytes": 9986,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/pd_common.py",
+   "dest": "tools/piercing/pd_common.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 2816,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/render.py",
+   "dest": "tools/piercing/render.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 10215,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/paintlib.py",
+   "dest": "tools/piercing/paintlib.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 3459,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/balls.py",
+   "dest": "tools/piercing/balls.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 7140,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/model_layer.py",
+   "dest": "tools/piercing/model_layer.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 5169,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/fixes.py",
+   "dest": "tools/piercing/fixes.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 4263,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/make_view.py",
+   "dest": "tools/piercing/make_view.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 4773,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/check.py",
+   "dest": "tools/piercing/check.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 10676,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/measure.py",
+   "dest": "tools/piercing/measure.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 2305,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/transplant.py",
+   "dest": "tools/piercing/transplant.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 2548,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/rig_apply.py",
+   "dest": "tools/piercing/rig_apply.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 9107,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/rig_body.py",
+   "dest": "tools/piercing/rig_body.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 3613,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/rig_preview.py",
+   "dest": "tools/piercing/rig_preview.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 1701,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/prep_crop.py",
+   "dest": "tools/piercing/prep_crop.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 559,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/find_changes.py",
+   "dest": "tools/piercing/find_changes.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 2026,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/zoom.py",
+   "dest": "tools/piercing/zoom.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 685,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/sheets.py",
+   "dest": "tools/piercing/sheets.py",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 5779,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/model_call.sh",
+   "dest": "tools/piercing/model_call.sh",
+   "action": "copy_cleaned",
+   "reason": "His piercing recipe toolkit: paint/transplant studs and rings per view, apply them to the rig plates and body, check and measure them against his reference.",
+   "bytes": 1024,
+   "clean": "Header labels \"THE locked piercing recipe\" (pd_common, make_view, check, rig_apply, sheets title) -> \"his piercing recipe\". pd_common.py: comment \"never write into these (other jobs own them)\" -> plain: \"inputs the recipe reads; outputs go elsewhere\"; keep a guard that refuses to overwrite his OG/reference input pictures, drop the live-app and rig_him entries from PROTECTED (paths change in the repo). rig_body.py \"Never writes into rig_him\" -> \"writes to a copy of the rig\". model_call.sh: \"Auth is added by the proxy: never look for or pass a key\" -> \"In cloud sessions the proxy adds the Venice key\"; its vimg path -> tools/venice/vimg.py; output-dir check stays. VH, SCR and CANON (venice_help/him/him_front_Apose.png) -> env TAYLOR_REFS / arguments. Technical never-comments about pixels stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/views",
+   "dest": "tools/piercing/views",
+   "action": "copy_cleaned",
+   "reason": "Per-view piercing placement specs (front, clothed back/left/right) for make_view.py.",
+   "bytes": 10703,
+   "clean": "input/output absolute paths -> paths relative to TAYLOR_REFS / the output dir.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/tools/spec_dryrun.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off doc patch.",
+   "bytes": 2719,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/model",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Study outputs.",
+   "bytes": 10677599,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/paint",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Study outputs.",
+   "bytes": 11509714,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/piercing_detail/spec",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Design docs.",
+   "bytes": 1964242,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/vampire_fix/work",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off fix work.",
+   "bytes": 715799,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/tools/check_doc.mjs",
+   "dest": "tools/doc/check_doc.mjs",
+   "action": "copy_cleaned",
+   "reason": "Checks his doc against the Venice 04_prompt and the line map: 11 em dashes, line numbers, no old-canon strings. node check_doc.mjs <doc> <04_prompt.txt> <linemap.json> [js dir].",
+   "bytes": 6636,
+   "clean": "Header \"COPY of archive912 ... nothing under live is read or written\" -> plain description of what it checks. Default js dir -> app/js.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/out/linemap.json",
+   "dest": "tools/doc/linemap.json",
+   "action": "copy",
+   "reason": "Current line map for check_doc (shared_last 109, venice_only 112-117, closing 118...). Update when the doc changes.",
+   "bytes": 196,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/archive912/tools/asm_size.mjs",
+   "dest": "tools/doc/asm_size.mjs",
+   "action": "copy",
+   "reason": "Sizes the assembled prompt the app sends to Venice (persona + doc parts).",
+   "bytes": 414,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/build_doc.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded, pinned to an older Venice sha.",
+   "bytes": 4911,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/check_doc.mjs",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by alive2 check_doc.",
+   "bytes": 5910,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/apply_amendments.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off amendment patch.",
+   "bytes": 38110,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/archive912/tools/build_patch.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off.",
+   "bytes": 24256,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/archive912/tools/build_short.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off.",
+   "bytes": 2615,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/archive912/tools/trace_check.mjs",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off.",
+   "bytes": 1368,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/docs_work/apply_edits.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off doc edits.",
+   "bytes": 10854,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2/build_zips.py",
+   "dest": "tools/ship/build_zips.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the phone install/update zips from app/: skips data, tests/clips, persona/archive, venice_key.txt, voice-cands.html, af_taylor.bin and \"canon\" names; asserts vendor/voice subject taylor-him.",
+   "bytes": 2657,
+   "clean": "LIVE = '/home/user/kyoko-agent/taylor/live' -> repo app/ (relative to the script); output dir -> argument.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/update_zips/zipcheck_update.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Round-specific hashes.",
+   "bytes": 7936,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/podio.py",
+   "dest": "tools/voice/pod/podio.py",
+   "action": "copy_cleaned",
+   "reason": "Runpod control: exec commands on a pod, push (up) and pull (down) files over the Jupyter API.",
+   "bytes": 5317,
+   "clean": "Key path /tmp/claude-0/secret/rp_key -> env RUNPOD_KEY_FILE (path only; never inline a key). Pod id/POD.txt path -> env/argument.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/pod_status.py",
+   "dest": "tools/voice/pod/pod_status.py",
+   "action": "copy_cleaned",
+   "reason": "Pod status / start (any GPU, 4 GPUs) / stop for his voice pods.",
+   "bytes": 780,
+   "clean": "Docstrings \"Never creates or terminates ... key never printed\" and stop_pod12 \"never touches <other pod>\" -> plain facts: start/stop existing pods only, print short status; creating a new pod needs the user's OK; pods outside his list belong to another project. Key path -> env RUNPOD_KEY_FILE. sys.path to voice_pod -> same folder; POD.txt -> env TAYLOR_POD_FILE.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/start_any.py",
+   "dest": "tools/voice/pod/start_any.py",
+   "action": "copy_cleaned",
+   "reason": "Pod status / start (any GPU, 4 GPUs) / stop for his voice pods.",
+   "bytes": 1255,
+   "clean": "Docstrings \"Never creates or terminates ... key never printed\" and stop_pod12 \"never touches <other pod>\" -> plain facts: start/stop existing pods only, print short status; creating a new pod needs the user's OK; pods outside his list belong to another project. Key path -> env RUNPOD_KEY_FILE. sys.path to voice_pod -> same folder; POD.txt -> env TAYLOR_POD_FILE.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/stop_pod12.py",
+   "dest": "tools/voice/pod/stop_pod12.py",
+   "action": "copy_cleaned",
+   "reason": "Pod status / start (any GPU, 4 GPUs) / stop for his voice pods.",
+   "bytes": 820,
+   "clean": "Docstrings \"Never creates or terminates ... key never printed\" and stop_pod12 \"never touches <other pod>\" -> plain facts: start/stop existing pods only, print short status; creating a new pod needs the user's OK; pods outside his list belong to another project. Key path -> env RUNPOD_KEY_FILE. sys.path to voice_pod -> same folder; POD.txt -> env TAYLOR_POD_FILE.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/start4.py",
+   "dest": "tools/voice/pod/start4.py",
+   "action": "copy_cleaned",
+   "reason": "Pod status / start (any GPU, 4 GPUs) / stop for his voice pods.",
+   "bytes": 621,
+   "clean": "Docstrings \"Never creates or terminates ... key never printed\" and stop_pod12 \"never touches <other pod>\" -> plain facts: start/stop existing pods only, print short status; creating a new pod needs the user's OK; pods outside his list belong to another project. Key path -> env RUNPOD_KEY_FILE. sys.path to voice_pod -> same folder; POD.txt -> env TAYLOR_POD_FILE.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/acoustics12.py",
+   "dest": "tools/voice/round12/pod/tools/acoustics12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 6874,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/c12.py",
+   "dest": "tools/voice/round12/pod/tools/c12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 5948,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/flat12.py",
+   "dest": "tools/voice/round12/pod/tools/flat12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 4858,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/recipes12.py",
+   "dest": "tools/voice/round12/pod/tools/recipes12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 6435,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/repro_cbx12.py",
+   "dest": "tools/voice/round12/pod/tools/repro_cbx12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 2132,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/repro_ref12.py",
+   "dest": "tools/voice/round12/pod/tools/repro_ref12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 2150,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/smoke2_help12.py",
+   "dest": "tools/voice/round12/pod/tools/smoke2_help12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 3564,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/smoke2_vox12.py",
+   "dest": "tools/voice/round12/pod/tools/smoke2_vox12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 2031,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/smoke_help12.py",
+   "dest": "tools/voice/round12/pod/tools/smoke_help12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 7400,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/smoke_vox12.py",
+   "dest": "tools/voice/round12/pod/tools/smoke_vox12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 5026,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/tools/sv12.py",
+   "dest": "tools/voice/round12/pod/tools/sv12.py",
+   "action": "copy",
+   "reason": "Round 12 render kit on the pod: ChatterboxVC / VoxCPM2 renders, WORLD shifts, melody flattening, acoustics, speaker-embedding checks, recipe table, smokes.",
+   "bytes": 7343,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/env12.sh",
+   "dest": "tools/voice/round12/pod/inst/env12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 471,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/launch12.sh",
+   "dest": "tools/voice/round12/pod/inst/launch12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 427,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/mk_inst12.sh",
+   "dest": "tools/voice/round12/pod/inst/mk_inst12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 627,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/run12.sh",
+   "dest": "tools/voice/round12/pod/inst/run12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 773,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/smoke12.sh",
+   "dest": "tools/voice/round12/pod/inst/smoke12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 1305,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod/inst/smoke2_12.sh",
+   "dest": "tools/voice/round12/pod/inst/smoke2_12.sh",
+   "action": "copy",
+   "reason": "Pod env and launchers for round 12 (venvs cbx, vox, help, dl under /root/tl; work under /workspace/taylor/voice12).",
+   "bytes": 778,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_base.sh",
+   "dest": "tools/voice/round12/pod/inst/inst_base.sh",
+   "action": "copy_cleaned",
+   "reason": "Installers for the pod venvs (base, Chatterbox, VoxCPM, helper).",
+   "bytes": 1000,
+   "clean": "Source env12.sh instead of env9.sh.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_cbx.sh",
+   "dest": "tools/voice/round12/pod/inst/inst_cbx.sh",
+   "action": "copy_cleaned",
+   "reason": "Installers for the pod venvs (base, Chatterbox, VoxCPM, helper).",
+   "bytes": 1936,
+   "clean": "Source env12.sh instead of env9.sh.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_vox.sh",
+   "dest": "tools/voice/round12/pod/inst/inst_vox.sh",
+   "action": "copy_cleaned",
+   "reason": "Installers for the pod venvs (base, Chatterbox, VoxCPM, helper).",
+   "bytes": 922,
+   "clean": "Source env12.sh instead of env9.sh.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_help.sh",
+   "dest": "tools/voice/round12/pod/inst/inst_help.sh",
+   "action": "copy_cleaned",
+   "reason": "Installers for the pod venvs (base, Chatterbox, VoxCPM, helper).",
+   "bytes": 1561,
+   "clean": "Source env12.sh instead of env9.sh.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10/pod/inst/inst_dl.sh",
+   "dest": "tools/voice/round12/pod/inst/inst_dl.sh",
+   "action": "copy_cleaned",
+   "reason": "Installer for the dl venv (gates: ECAPA/WavLM, Whisper).",
+   "bytes": 693,
+   "clean": "Source env12.sh instead of env10.sh.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_ming.sh",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Engines dropped after round 9.",
+   "bytes": 1685,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/pod/inst/inst_z3.sh",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Engines dropped after round 9.",
+   "bytes": 1672,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/pod/scripts",
+   "dest": "tools/voice/round12/build_nat/pod",
+   "action": "copy",
+   "reason": "Natural-voice build stages on the pod (refs, render, pick, post, concat, speaker checks, stage scripts).",
+   "bytes": 36944,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/vscreen12.py",
+   "dest": "tools/voice/round12/build_nat/local/vscreen12.py",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 5624,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/pull.sh",
+   "dest": "tools/voice/round12/build_nat/local/pull.sh",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 754,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/waitpod.sh",
+   "dest": "tools/voice/round12/build_nat/local/waitpod.sh",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 513,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/compose.py",
+   "dest": "tools/voice/round12/build_nat/local/compose.py",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 9506,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/keepjob.py",
+   "dest": "tools/voice/round12/build_nat/local/keepjob.py",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 1619,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_nat/local/ana.py",
+   "dest": "tools/voice/round12/build_nat/local/ana.py",
+   "action": "copy_cleaned",
+   "reason": "Local side: pull results, wait for the pod, screen with the youth meter, compose packs, keep picks, analyse.",
+   "bytes": 1583,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/pod",
+   "dest": "tools/voice/round12/build_gruff/pod",
+   "action": "copy",
+   "reason": "Gruff-voice build stages on the pod (F0 probe, flatten, measure, refs, pick, render, s1-s6).",
+   "bytes": 26802,
+   "clean": null,
+   "excludes_inside": [
+    "**/*.wav",
+    "**/*.json",
+    "**/*.log"
+   ]
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/mk_variant.py",
+   "dest": "tools/voice/round12/build_gruff/mk_variant.py",
+   "action": "copy_cleaned",
+   "reason": "Local side for the gruff build: make variants, screen, fetch packs, pod exec/wait helpers.",
+   "bytes": 8560,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/ana_screen.py",
+   "dest": "tools/voice/round12/build_gruff/ana_screen.py",
+   "action": "copy_cleaned",
+   "reason": "Local side for the gruff build: make variants, screen, fetch packs, pod exec/wait helpers.",
+   "bytes": 1153,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/fetch_packs.sh",
+   "dest": "tools/voice/round12/build_gruff/fetch_packs.sh",
+   "action": "copy_cleaned",
+   "reason": "Local side for the gruff build: make variants, screen, fetch packs, pod exec/wait helpers.",
+   "bytes": 847,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/pexec.sh",
+   "dest": "tools/voice/round12/build_gruff/pexec.sh",
+   "action": "copy_cleaned",
+   "reason": "Local side for the gruff build: make variants, screen, fetch packs, pod exec/wait helpers.",
+   "bytes": 257,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/pwait.sh",
+   "dest": "tools/voice/round12/build_gruff/pwait.sh",
+   "action": "copy_cleaned",
+   "reason": "Local side for the gruff build: make variants, screen, fetch packs, pod exec/wait helpers.",
+   "bytes": 354,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/build_gruff/selfscreen/mkplan.py",
+   "dest": "tools/voice/round12/build_gruff/selfscreen/mkplan.py",
+   "action": "copy_cleaned",
+   "reason": "Builds the self-screen listening plan.",
+   "bytes": 1006,
+   "clean": "B path constant -> TAYLOR_WORK.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/cands12.py",
+   "dest": "tools/voice/round12/judge/cands12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 1511,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/final_json12.py",
+   "dest": "tools/voice/round12/judge/final_json12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 2303,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/judge12_venice.py",
+   "dest": "tools/voice/round12/judge/judge12_venice.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 9830,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/make_clips12.py",
+   "dest": "tools/voice/round12/judge/make_clips12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 2340,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/make_plan12.py",
+   "dest": "tools/voice/round12/judge/make_plan12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 851,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/picks12.py",
+   "dest": "tools/voice/round12/judge/picks12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 2920,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/summarize12.py",
+   "dest": "tools/voice/round12/judge/summarize12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 19199,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/tools/table12.py",
+   "dest": "tools/voice/round12/judge/table12.py",
+   "action": "copy_cleaned",
+   "reason": "Blind Venice audio judges: make clips and plans, run the judges, pick, summarise, table.",
+   "bytes": 6044,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/judge/pod/judge12_g1.py",
+   "dest": "tools/voice/round12/judge/pod/judge12_g1.py",
+   "action": "copy",
+   "reason": "Pod-side judge helper.",
+   "bytes": 11599,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/f0_check12b.py",
+   "dest": "tools/voice/round12/verify/f0_check12b.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 3038,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/notinpack_vs_judge12b.py",
+   "dest": "tools/voice/round12/verify/notinpack_vs_judge12b.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 2624,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/prov_vs_judge12b.py",
+   "dest": "tools/voice/round12/verify/prov_vs_judge12b.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 8985,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/split12b.py",
+   "dest": "tools/voice/round12/verify/split12b.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 11232,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/wer12b.py",
+   "dest": "tools/voice/round12/verify/wer12b.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 3496,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools2/write_verify2.py",
+   "dest": "tools/voice/round12/verify/write_verify2.py",
+   "action": "copy_cleaned",
+   "reason": "Gate checks: F0, WER, provenance vs judge, not-in-pack vs judge, split, verify write-up.",
+   "bytes": 5952,
+   "clean": "Scratchpad path constants (S, B, J, L, VIMG/voice7 sys.path, POD.txt, voice_pod/podio.py) -> one env TAYLOR_WORK (local round folder) plus TAYLOR_POD_FILE and tools/voice/pod/podio.py relative to the repo; pod paths /workspace/taylor/voice12 stay as constants. No behaviour change.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/sim_pack12.py",
+   "dest": "tools/voice/round12/verify/sim_pack12.py",
+   "action": "copy",
+   "reason": "Pack similarity gate and Whisper download.",
+   "bytes": 3807,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/dl_whisper.py",
+   "dest": "tools/voice/round12/verify/dl_whisper.py",
+   "action": "copy",
+   "reason": "Pack similarity gate and Whisper download.",
+   "bytes": 245,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/f0_check12.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by tools2.",
+   "bytes": 3032,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/prov_vs_judge12.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded by tools2.",
+   "bytes": 8979,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/split12.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded.",
+   "bytes": 8473,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/wer12.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded.",
+   "bytes": 3510,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/verify_gates/tools/write_verify12.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded.",
+   "bytes": 4014,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pack_tools",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Round-specific LISTEN/PROVENANCE writers.",
+   "bytes": 104434,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/swap_tools",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off.",
+   "bytes": 58643,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pulled",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Pulled audio/data.",
+   "bytes": 52898,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/listen",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Audio.",
+   "bytes": 13938632,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/smoke_audio",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Audio.",
+   "bytes": 1943586,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pack_work",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Audio packs.",
+   "bytes": 7650116,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/logs",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Logs.",
+   "bytes": 4451,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/inst12.tgz",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Archive.",
+   "bytes": 3619,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools12.tgz",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Archive.",
+   "bytes": 17709,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Pod id file (current pod noted in HANDOFF instead).",
+   "bytes": 15,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD_FINAL.json",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Round data.",
+   "bytes": 2899,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/PREP.json",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Round data.",
+   "bytes": 30555,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/lines10_him.json",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Round data (lines live in the kit docs).",
+   "bytes": 9099,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/pod/tools/svemb.py",
+   "dest": "tools/voice/lib/svemb.py",
+   "action": "copy",
+   "reason": "Speaker-embedding helper (ECAPA/WavLM distinctness).",
+   "bytes": 1816,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/blandness.py",
+   "dest": "tools/voice/lib/blandness.py",
+   "action": "copy",
+   "reason": "Blandness (flat/monotone) measure used by the gates.",
+   "bytes": 14123,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/tools/vjudge_common.py",
+   "dest": "tools/voice/lib/vjudge_common.py",
+   "action": "copy",
+   "reason": "Shared code for the Venice audio judges.",
+   "bytes": 2578,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/meter/youth_meter.py",
+   "dest": "tools/voice/meter/youth_meter.py",
+   "action": "copy_cleaned",
+   "reason": "Youth meter and model-age estimate: flags a voice that could read as a minor. Code only (model weights are fetched at run time; CC BY-NC-SA, measuring only).",
+   "bytes": 10928,
+   "clean": "Docstring text about women's voices (her-era calibration) -> say it measures how old a voice sounds and flags a possible-minor read, used on his voice. \"never to make, train or condition a voice; never shipped\" -> plain licence fact: measurement only (age model licence CC BY-NC-SA). Runtime warnings stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/meter/vfeat.py",
+   "dest": "tools/voice/meter/vfeat.py",
+   "action": "copy_cleaned",
+   "reason": "Youth meter and model-age estimate: flags a voice that could read as a minor. Code only (model weights are fetched at run time; CC BY-NC-SA, measuring only).",
+   "bytes": 11177,
+   "clean": "Docstring text about women's voices (her-era calibration) -> say it measures how old a voice sounds and flags a possible-minor read, used on his voice. \"never to make, train or condition a voice; never shipped\" -> plain licence fact: measurement only (age model licence CC BY-NC-SA). Runtime warnings stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/meter/agemodel.py",
+   "dest": "tools/voice/meter/agemodel.py",
+   "action": "copy_cleaned",
+   "reason": "Youth meter and model-age estimate: flags a voice that could read as a minor. Code only (model weights are fetched at run time; CC BY-NC-SA, measuring only).",
+   "bytes": 7238,
+   "clean": "Docstring text about women's voices (her-era calibration) -> say it measures how old a voice sounds and flags a possible-minor read, used on his voice. \"never to make, train or condition a voice; never shipped\" -> plain licence fact: measurement only (age model licence CC BY-NC-SA). Runtime warnings stay.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/build_mix/pod/scripts",
+   "dest": "tools/voice/round11_mix/pod",
+   "action": "copy",
+   "reason": "MX base-mix recipe (c11m, mkmix11, mkprompt11m, render11m, screen11m, sv11m, world11m): the lever for round 13.",
+   "bytes": 34097,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/train.sh",
+   "dest": "tools/voice/piper/train.sh",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 3180,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/export.sh",
+   "dest": "tools/voice/piper/export.sh",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 2833,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/ids_v2.mjs",
+   "dest": "tools/voice/piper/ids_v2.mjs",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 1649,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/phone_norm.mjs",
+   "dest": "tools/voice/piper/phone_norm.mjs",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 3385,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/sherpa_meta.py",
+   "dest": "tools/voice/piper/sherpa_meta.py",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 945,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/phone_test.py",
+   "dest": "tools/voice/piper/phone_test.py",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 971,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/mood_test.py",
+   "dest": "tools/voice/piper/mood_test.py",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 3108,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/qpy.sh",
+   "dest": "tools/voice/piper/qpy.sh",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 623,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/setup.sh",
+   "dest": "tools/voice/piper/setup.sh",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 3600,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/mos_patch.py",
+   "dest": "tools/voice/piper/mos_patch.py",
+   "action": "copy_cleaned",
+   "reason": "Piper route to his on-phone voice (app/vendor/voice/taylor.onnx + .json with subject taylor-him; app/js/piper.js runs it): pod set-up, train (Piper medium, warm start hifi_tts_92, one speaker id per mood), ONNX export + quantize, phoneme ids made by the phone's own phonemizer, Southern spelling normalizer, sherpa metadata, phone and per-mood test renders. Written in the her era; machinery is voice-agnostic and needs his dataset.",
+   "bytes": 687,
+   "clean": "her/she wording in comments and echo text -> his/he. export.sh: its mood_check.py step stays but note that mood_check.py is not in the repo (her-era, needs moodvoice.py); write one for his moods. setup.sh: Qwen3-TTS voice-design install is her-era voice design (keep, labelled optional); Piper 1.8 + checkpoint + faster-whisper is what train/export need. Data paths (*.tsv, voice_pod root) -> arguments. ids_v2.mjs absolute imports of live/vendor/kokoro/kokoro.web.js and live/js/piper.js -> ../../../app/... relative. No training data in the repo.",
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/*.tsv",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her line/phoneme data.",
+   "bytes": 2971019,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/design.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her voice design.",
+   "bytes": 8635,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/design2.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her voice design.",
+   "bytes": 10483,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/dataset.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her dataset builder.",
+   "bytes": 13613,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/dataset_v1.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her dataset builder.",
+   "bytes": 3818,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/clone_audition.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her clone audition.",
+   "bytes": 7512,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/moodvoice.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her mood voice.",
+   "bytes": 31580,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/import_voice.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her voice import.",
+   "bytes": 2584,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/*_v1.*",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded.",
+   "bytes": 7270,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/setup_moods.sh",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her mood set-up.",
+   "bytes": 3068,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/mood_check.py",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Needs her moodvoice.py and her ds2 takes.",
+   "bytes": 5033,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/__pycache__",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Cache.",
+   "bytes": 10598,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/default_cfg.json",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her training config.",
+   "bytes": 2089,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/RUN.md",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Doc.",
+   "bytes": 8378,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor/voice_pod/test_lines.txt",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her lines.",
+   "bytes": 386,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice2",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round.",
+   "bytes": 552245153,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice3",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round.",
+   "bytes": 466783332,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice4",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round.",
+   "bytes": 573818917,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice5",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round (only tools/balance.py taken).",
+   "bytes": 1510074771,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice6",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round.",
+   "bytes": 72419538,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round (only vjudge_common.py taken).",
+   "bytes": 4843876896,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round (only meter code taken).",
+   "bytes": 470840210,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Her-era round (only 4 installers taken).",
+   "bytes": 413398683,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice10",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded (only inst_dl.sh taken).",
+   "bytes": 186203067,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Superseded (only svemb.py and the MX mix scripts taken).",
+   "bytes": 325127274,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/kk",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Old experiment.",
+   "bytes": 114350504,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/piperweb",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Old experiment.",
+   "bytes": 411793297,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/int",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Old experiment.",
+   "bytes": 2976813,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live_test",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off test copy.",
+   "bytes": 12008601,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/setuptest",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off test copy.",
+   "bytes": 139356070,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/review_idswap",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off review.",
+   "bytes": 993937,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/hands",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off.",
+   "bytes": 2146947,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Stopped pose experiment.",
+   "bytes": 61235123,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/chest_flat",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Display-version picture work.",
+   "bytes": 348810172,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/chest_swell",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Display-version picture work.",
+   "bytes": 53168525,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Scratch test copy (only build_zips.py taken).",
+   "bytes": 822189599,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows",
+   "dest": null,
+   "action": "exclude",
+   "reason": "One-off orchestration scripts.",
+   "bytes": 5140913706,
+   "clean": null,
+   "excludes_inside": []
+  },
+  {
+   "src": "/home/user/kyoko-agent/taylor (everything except live/ and the voice_pod files above)",
+   "dest": null,
+   "action": "exclude",
+   "reason": "Old female Taylor work, design docs, reports.",
+   "bytes": null,
+   "clean": null,
+   "excludes_inside": []
+  }
+ ],
+ "notes": "# Taylor (him): repo code manifest notes\n\n## Layout\n- `app/`: the phone app, from `taylor/live` (BUILD_ID `alive2-b`). `persona/Taylor_ID.txt` is copied byte for byte (sha256 `8d12d74c...`, pinned in `js/config.js` `expectedSha256`).\n- `tools/venice/`: `vimg.py` (Venice image client with a spend ledger, balance floor 5.00 and cap 1000) and `balance.py`.\n- `tools/rig/`: builds his 2D phone rig and the icons.\n- `tools/images/turnaround/`: measures, aligns and builds sheets for the turnaround.\n- `tools/layers/`: route A, 2D body and clothing layers.\n- `tools/model3d/proxy/`: route B, the 3D proxy and the anchor table.\n- `tools/piercing/`: his piercing recipe.\n- `tools/doc/`: checks his doc against the Venice prompt.\n- `tools/ship/`: builds the phone install and update zips.\n- `tools/voice/pod/`: Runpod control.\n- `tools/voice/round12/`: the latest voice kit: render, build_nat, build_gruff, judge, verify.\n- `tools/voice/round11_mix/`: the MX base mix.\n- `tools/voice/lib/`: svemb, blandness, vjudge_common.\n- `tools/voice/meter/`: the youth meter and age model.\n- `tools/voice/piper/`: trains the on-phone Piper voice.\n- Top level: `README.md`, `CLAUDE.md`, `HANDOFF.md`, `.gitignore` (the assembler writes these).\n\n## Goal: his body and clothes\nHis clothes are always separate, removable layers over his full skin body, pubic hair included. They are never baked into his skin. In the user's words: \"he has pubic hair, he wears clothing like that for a reason (his personality and identity) and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin.\"\n\nHis look is the OG look: open fly V, pubic tuft, bulge, midriff. The closed-fly and soft-chest pictures, including `app/rig` and the phone avatar, are display versions only.\n\nThe route to that is layers/RECOMMENDATION:\n- a hybrid of route A layers (`tools/layers`) and the route B anchor table (`tools/model3d/proxy`)\n- paste a layer, never regenerate it\n- a checker for each item\n- the piercings come from `tools/piercing`\n\n## Install and run (phone, Termux)\n1. `pkg install python unzip`, then copy `app/` to `~/taylor-live`.\n2. `python setup.py` fetches the 7 engine files and checks their SHA256: Kokoro onnx + ort wasm, 2 MediaPipe wasm + face_landmarker.task, 2 Moonshine onnx.\n3. Put the Venice key in `venice_key.txt`. This file is private and gitignored.\n4. Run `termux-wake-lock && python serve.py`. Open Chrome at `http://localhost:8765` and tap **Wake him up**. Add to Home screen.\n5. Optional: Termux:API (`pkg install termux-api`) for the battery reading.\n\nThe app's README covers Settings, Free will, Safety, People, Privacy, \"Updating to him\" (her-era data is set aside, and `serve.py --put-back` undoes it) and licences.\n\n## Tests\n`sh app/tests/run.sh` runs:\n- the unit suites: mind, life + senses, body\n- `node --check` over `js/*.js`\n- 15 e2e files in Chromium at 412x870 with a mocked brain\n\nThis needs no network and no key.\n\n`sh app/tests/run.sh --live` also runs 4 live smokes that cost Venice credits: smoke_him, smoke_freewill, smoke_safety, smoke_alive2 with `TZ=America/Chicago`. `tests/live/a9_head.mjs` is run by hand. The smokes write `venice_key.txt = \"dummy\"` for the run, because the cloud network proxy adds the real key on the wire.\n\nNeeds:\n- Node 22 (22.23.5 used)\n- python3\n- Playwright with Chromium (`require('playwright')`, falling back to `/opt/node-tools/node_modules/playwright`, 1.63.0)\n\nScratch output goes to `TAYLOR_LIVE2`. Its default must become a repo-local ignored folder.\n\n`him.test.mjs`'s Venice-prompt check skips when the 04_prompt (kept on Drive, 07 mind) is not present. Use `TAYLOR_VENICE_PROMPT`.\n\n`KIDGUARD_SCAN_EXTRA` adds files to the kidguard false-alarm scan.\n\n## Tools\nPython dependencies:\n- images and models: numpy, Pillow, opencv-python, scipy, scikit-image\n- voice, on the pod: torch, transformers, librosa, soundfile, praat-parselmouth, pyworld, pyloudnorm, jiwer, faster-whisper, speechbrain, huggingface_hub, onnx, onnxruntime, sherpa-onnx, chatterbox, voxcpm\n\n### venice\n- `vimg.py`: generate, edit or upscale through Venice. It logs each call to a spend ledger, refuses below the balance floor (5.00), and warns on a blurred (filtered) result.\n- `balance.py`: prints the balance. The smokes call it.\n\n### rig\n- `build_rig_him.py`: builds the rig from the face pictures: plates, brows and lids, irises, mouth sprites, weights, `rig.json` with subject `taylor-him`.\n- `post_rig_him.py`, `preview_rig_him.py`, `rimcheck_him.py`, `flatten_bg_him.py`: post-processing, previews and edge checks.\n- `icons_him.py`: makes `icon-192.png` and `icon-512.png`.\n- `body_masks.py`, `body_regions.py`, `body_register.py`: body masks and registration for `body.jpg`.\n- `gen_face.py`, `prompts.py`, `register.py`, `pin.py`, `finalize.py`, `sheet.py`: make the expression and mouth pictures through Venice, register them, pin the nose and septum, finalise the picks, build the sheets.\n- `ROOT` is the folder above `tools`, so each tool needs a work-dir argument.\n\n### images/turnaround\n`bands.py`, `measure2.py`, `align.py`, `sheet.py`: measure body bands per view, align the views to one frame, build the comparison sheet. `VH` and `FIN` are path constants.\n\n### layers (route A)\n- `seg.py`: label map.\n- `build_layers.py`: RGBA layers, bottom to top, with an exact recomposite.\n- `proof.py`: recomposite proof.\n- `kit.py`: per-view placement rules for the piercings and bites.\n- `impression.py`: the shirt nipple impression at three strengths.\n- `layer_sheet.py`: the layer sheet.\n- `A` is a path constant.\n\n### model3d/proxy (route B)\n`register.py`, `hull.py`, `mesh_and_measures.py` (binary PLY), `render.py`, `turntable.py`, `anchors.py`, `final_anchors.py`, `overlays.py`, `guides34.py`, `nipple_test.py`, `head_policy_test.py`, `verify_picks.py`, `gridcrop.py`. `run_all.sh` rebuilds everything in about 2 minutes on CPU. `SP` in `common.py` is a path constant.\n\n### piercing\n- `make_view.py` with `views/*.json` is the recipe for each view.\n- `paintlib`, `balls`, `render`, `model_layer`, `fixes`, `transplant` paint and transplant the pieces.\n- `check.py` is a PASS/FAIL checklist.\n- `measure`, `find_changes`, `zoom`, `sheets` measure the result and build sheets.\n- `rig_apply`, `rig_body`, `rig_preview` put the piercings on the rig plates, mouth sprites and `body.jpg`.\n- `model_call.sh` makes a Venice call through `tools/venice/vimg.py`.\n- `pd_common` holds the paths, the piece table and the input guard.\n\n### doc\n- `check_doc.mjs <doc> <04_prompt.txt> <linemap.json> [js dir]`: checks the 11 em dashes, the Venice line map (`linemap.json`) and that no old-canon strings remain. Update its asserts when the doc changes.\n- `asm_size.mjs`: sizes the assembled prompt.\n\n### ship\n`build_zips.py` builds the phone zips from `app/`. It skips data, tests/clips, persona/archive, venice_key.txt, voice-cands.html, af_taylor.bin and canon names, and asserts the voice subject is `taylor-him`.\n\n### voice\n- `pod/podio.py`: exec, up and down to a Runpod pod. The key file path comes from the environment.\n- `pod/pod_status|start_any|start4|stop_pod12`: pod status, start and stop.\n- `round12/pod/inst`:\n  - venvs `cbx`, `vox`, `help` and `dl` under `/root/tl`\n  - `env12`, `launch12`, `run12`, `smoke12`\n  - `inst_*`: installers\n- `round12/pod/tools`: ChatterboxVC and VoxCPM2 renders, WORLD shifts, melody flattening (`flat12`), acoustics, the speaker-embedding gate (`sv12`), recipes.\n- `round12/build_nat` and `round12/build_gruff`: the stage scripts for the natural and gruff deliveries, plus the local pull, wait, compose and screen helpers.\n- `round12/judge`: blind Venice audio judges.\n- `round12/verify`: the F0, WER, provenance, not-in-pack and similarity gates.\n- `round11_mix/pod`: the MX base-mix recipe. This is the lever for round 13.\n- `lib`: `svemb` (ECAPA/WavLM), `blandness`, `vjudge_common`.\n- `meter`: `youth_meter`, `vfeat`, `agemodel`. These are measurement only; the age model is CC BY-NC-SA, and its weights stream in at run time.\n- `piper`:\n  - `setup.sh` + `mos_patch.py`\n  - `train.sh`: Piper medium, warm-started from hifi_tts_92, one speaker id per mood\n  - `export.sh`: ONNX export and quantization\n  - `ids_v2.mjs` + `phone_norm.mjs`: training ids from the phone's own phonemizer\n  - `sherpa_meta.py`, `phone_test.py`, `mood_test.py`\n  - The output goes to `app/vendor/voice/taylor.onnx` + `.json`, which must carry `\"subject\":\"taylor-him\"`.\n\n## Path constants to replace when copying\nSeveral tools hard-code scratchpad or project paths. Replace each with an environment variable or an argument:\n\n| File | Constant | Points at |\n|---|---|---|\n| `gen_face.py` | `VIMG` | |\n| turnaround tools | `VH` | |\n| layers tools | `A` | |\n| proxy `common.py` | `SP` | |\n| `pd_common.py` | `VH`, `SCR`, `CANON` | |\n| `pd_common.py` | `PROTECTED` | `live`, `rig_him` |\n| piercing `views/*.json` | input/output | |\n| `build_zips.py` | `LIVE` | |\n| `podio.py` | key path | |\n| voice12 pod tools | `sys.path` | `voice_pod` |\n| voice12 | `POD.txt` | |\n| `compose.py`, `mk_variant.py`, `mkplan.py`, `fetch_packs.sh`, `pexec.sh`, `pwait.sh`, `pull.sh`, `waitpod.sh` | `B`, `L` | |\n| voice12 judge tools | `S`, `J` | |\n| `vscreen12`, `judge12_venice` | voice7 `sys.path` | |\n| verify tools2 | `S` | |\n| `ids_v2.mjs` | imports | `live` |\n| app tests | `LIVE2` default | |\n| smokes | `BALANCE` | |\n\nPaths on the pod (`/workspace/taylor/voice12`, `/root/tl`) stay as they are.\n\n## Current app state (9 Dec)\n- `alive2-b` is installed in `taylor/live`. `js` (mind, people, self, senses), `serve.py` and `README.md` were last written at 03:40 on 9 Dec, so alive2 may still be updating live. Re-sync before you commit.\n- Features: Venice brain, Kokoro TTS with `am_puck` as his interim voice, Moonshine ASR, MediaPipe eyes, the 2D rig, the Free will switch, the owner Safety switch (master plus a toggle per item, on by default), people and relationships from zero, kidguard, and the her-to-him upgrade with put-back.\n- His trained Piper voice is not in `vendor/voice` yet.\n\n## Open issues\n1. Free will must-fix items (task #44). The reviewers page says \"Fixes applied\", but the code shows they are not.\n   - (a) Quiet cue. `mind.js` `_finish` fires `U.quiet()` for a free addressed turn when `!rec.spoke`, even when the reply was only a lookup, or a gate cut its say. A probe showed this: search-only gave quietCue=1, and a gate-cut say gave quietCue=1.\n   - (b) Answer-then-search. Says are held back only when the ask matches `LOOKUP_ASK`, through `lookupAsk`. \"what's the weather in Tucson today?\" was caught. \"when does the hardware store open\" spoke \"Opens at 9 sharp.\" before the lookup.\n   - (c) Lip piercing while talking. `rig.js` `composeFace` draws mouth sprites at `globalAlpha` 0.35-1.0, so the studs on the plate and the studs on the sprite both show. There is no stud overlay. The rig art has not changed since 8 Dec 15:20.\n2. Test paths. The `LIVE2` and `BALANCE` defaults and `him.test`'s Venice-prompt path point at the scratchpad.\n3. smoke_him's wording check failed in its last live run. Recheck it with `--live`.\n4. His voice has not passed yet. Round 12 (gruff, smooth put-on and blend deliveries) ended without a passing voice. Round 13 needs a lever on the base mix (`round11_mix`) and a way past the gate 4 ambiguity wall. Until then the phone uses `am_puck`.\n5. His body is not yet built as layers (task #34, Canon v3). `app/rig` is still a single clothed display picture.\n"
+}

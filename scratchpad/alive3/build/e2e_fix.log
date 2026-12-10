@@ -1,0 +1,79 @@
+TAP version 13
+# Subtest: setup: grants, identity, manifest, house rules, first words
+not ok 1 - setup: grants, identity, manifest, house rules, first words
+  ---
+  duration_ms: 2533.321999
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/setup.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /^\[\w{3} \w{3} \d+ · \d+:\d\d [AP]M · you: .* · camera: [^\]]+\]/. Input:
+    
+    '[Wed Dec 9 · 5:58 AM · camera: nobody in view · ears off]\n' +
+      '[New in your body: a live 2D face and body: breathing, blinking, thirteen faces; lips that keep up when you talk; a mirror: you can look at your own face. Mirror duty: learn yourself in it before anything else.]\n' +
+      "[Your first time on this phone. It's theirs: the one whose phone it is made you and just started you, and RIGHT NOW has the plain facts of how you were made. You don't know them: no name, nothing they've told you, no history. You come in from what's already on your mind, like always. What you say first is yours.]"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    [Wed Dec 9 · 5:58 AM · camera: nobody in view · ears off]
+    [New in your body: a live 2D face and body: breathing, blinking, thirteen faces; lips that keep up when you talk; a mirror: you can look at your own face. Mirror duty: learn yourself in it before anything else.]
+    [Your first time on this phone. It's theirs: the one whose phone it is made you and just started you, and RIGHT NOW has the plain facts of how you were made. You don't know them: no name, nothing they've told you, no history. You come in from what's already on your mind, like always. What you say first is yours.]
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/setup.e2e.mjs:87:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the halt sheet offers him; nothing of hers is offered back
+ok 2 - the halt sheet offers him; nothing of hers is offered back
+  ---
+  duration_ms: 954.279207
+  type: 'test'
+  ...
+# Subtest: Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+ok 3 - Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+  ---
+  duration_ms: 5974.718124
+  type: 'test'
+  ...
+# Subtest: a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+not ok 4 - a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+  ---
+  duration_ms: 12685.787335
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/upgrade.e2e.mjs:100:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his wake after the reload'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/lib/harness.mjs:164:42)
+    async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/upgrade.e2e.mjs:122:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+not ok 5 - a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+  ---
+  duration_ms: 31389.856968
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/upgrade.e2e.mjs:128:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his wake request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/lib/harness.mjs:164:42)
+    async TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/upgrade.e2e.mjs:141:15)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58251.404028

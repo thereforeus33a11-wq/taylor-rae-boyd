@@ -1,0 +1,173 @@
+TAP version 13
+# Subtest: rig.json regions match the rig defaults; pitch calibration constants are sane
+ok 1 - rig.json regions match the rig defaults; pitch calibration constants are sane
+  ---
+  duration_ms: 1.544651
+  type: 'test'
+  ...
+# Subtest: wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+ok 2 - wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+  ---
+  duration_ms: 7.890613
+  type: 'test'
+  ...
+# Subtest: wall: pitch eases in over ~400 ms
+ok 3 - wall: pitch eases in over ~400 ms
+  ---
+  duration_ms: 0.767183
+  type: 'test'
+  ...
+# Subtest: wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+ok 4 - wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+  ---
+  duration_ms: 4.015938
+  type: 'test'
+  ...
+# Subtest: wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+ok 5 - wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+  ---
+  duration_ms: 67.448017
+  type: 'test'
+  ...
+# Subtest: wall release: ~300 ms ramp, then the queued feel lands
+ok 6 - wall release: ~300 ms ramp, then the queued feel lands
+  ---
+  duration_ms: 3.633236
+  type: 'test'
+  ...
+# Subtest: wall release with nothing queued: the smile finishes widening (warm again)
+ok 7 - wall release with nothing queued: the smile finishes widening (warm again)
+  ---
+  duration_ms: 0.638959
+  type: 'test'
+  ...
+# Subtest: wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+ok 8 - wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+  ---
+  duration_ms: 1.261505
+  type: 'test'
+  ...
+# Subtest: wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+ok 9 - wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+  ---
+  duration_ms: 0.650366
+  type: 'test'
+  ...
+# Subtest: setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+ok 10 - setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+  ---
+  duration_ms: 1.938546
+  type: 'test'
+  ...
+# Subtest: snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+ok 11 - snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+  ---
+  duration_ms: 1.57272
+  type: 'test'
+  ...
+# Subtest: snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+ok 12 - snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+  ---
+  duration_ms: 1.375981
+  type: 'test'
+  ...
+# Subtest: snap while asleep: eyes open for the reflex, back to sleep after if nobody woke her
+ok 13 - snap while asleep: eyes open for the reflex, back to sleep after if nobody woke her
+  ---
+  duration_ms: 1.084795
+  type: 'test'
+  ...
+# Subtest: regionAt: every part of her
+ok 14 - regionAt: every part of her
+  ---
+  duration_ms: 0.520512
+  type: 'test'
+  ...
+# Subtest: touch: the snap is off for him; a navel tap is a poke on pointerup
+ok 15 - touch: the snap is off for him; a navel tap is a poke on pointerup
+  ---
+  duration_ms: 0.282603
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a tap in the navel circle fires on pointerdown
+ok 16 - touch (snap switched on): a tap in the navel circle fires on pointerdown
+  ---
+  duration_ms: 0.106985
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+ok 17 - touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+  ---
+  duration_ms: 0.174915
+  type: 'test'
+  ...
+# Subtest: touch: a slow drag across the stomach toward the navel is a poke, not a snap
+ok 18 - touch: a slow drag across the stomach toward the navel is a poke, not a snap
+  ---
+  duration_ms: 0.903964
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+not ok 19 - touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+  ---
+  duration_ms: 0.419215
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:375:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'type')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/unit/body/body.test.mjs:378:26)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: touch: fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+ok 20 - touch: fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+  ---
+  duration_ms: 0.32836
+  type: 'test'
+  ...
+# Subtest: touch: pokes elsewhere carry the region and whether they were slow
+ok 21 - touch: pokes elsewhere carry the region and whether they were slow
+  ---
+  duration_ms: 0.134195
+  type: 'test'
+  ...
+# Subtest: bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+ok 22 - bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+  ---
+  duration_ms: 1.458996
+  type: 'test'
+  ...
+# Subtest: mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+ok 23 - mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+  ---
+  duration_ms: 2.425014
+  type: 'test'
+  ...
+# Subtest: features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+ok 24 - features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+  ---
+  duration_ms: 3.308659
+  type: 'test'
+  ...
+# Subtest: everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+ok 25 - everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+  ---
+  duration_ms: 1.789978
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 24
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 181.732052

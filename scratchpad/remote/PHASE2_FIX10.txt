@@ -1,0 +1,56 @@
+FIX PHASE2 976cfd7 (round FIX10). The independent verify passed 976cfd7 with 0 MUST: M1, S1, S3, A and the nits all hold. Release-unsigned bytes match yours (sha256 ef573c03…). Three items remain; fix them on work/phase2-android, then send READY. Don't touch app/.
+
+S-1 (SHOULD): the front reader's eviction rule can be beaten.
+- "Fewest header bytes per second" rewards a fast streamer, and loopback streams MB/s.
+- Repro against your Request8Front, run as a harness on the compiled classes:
+  - 255 waiting attackers stream headers fast and never finish;
+  - the owner arrives split, with 300 bytes in its first segment;
+  - 50 ms later each attacker has streamed 50 KB more;
+  - one more attacker arrives at the cap.
+  - Result: the owner is evicted in 100 of 100 runs (seeds 0-99).
+- Fix:
+  (a) A header-size cap: a waiting connection that has sent more than 8 KB without finishing its header block is closed at once.
+  (b) At the cap, evict at random among waiting connections older than 200 ms. Never evict one younger than that, and never the arriving one. If none is old enough, refuse the arriving unclassified connection with 503.
+  (c) Use a seeded RNG that tests can inject. Production seeds it from SecureRandom.
+- Tests:
+  - that repro, ported into Fix10Test, leaves the owner open in at least 99 of 100 seeds;
+  - the owner's split request (300 bytes, then the rest 50 ms later) gets through a churning 1,000-connection fast-streamer flood;
+  - an 8 KB+1 header is closed and an 8 KB-1 header is not;
+  - at the cap with every waiter younger than 200 ms, the arriving one gets 503 and nobody is evicted.
+- Mutation hooks:
+  - evictByRate restores the old rule; the repro must then fail;
+  - noHeaderCap.
+
+S-2 (SHOULD): a captured X-Taylor-Link can displace the app's cookie.
+- If a squatter wins the probe→load window, it holds the app's unused, timely (c,m) header. Replayed within 60 s, it gets the only valid taylor_app cookie and pushes the app's page into the unproven pool.
+- Fix:
+  - Refuse an X-Taylor-Link whose c is more than 5 s old at issue. The app sends it within milliseconds of making it.
+  - Apply the same 5 s bound to prove.
+  - Keep the cookie issue bound to the response on the connection that carried the header, as it is now.
+- Tests:
+  - a header 6 s old gets no cookie, and the app's existing cookie stays valid;
+  - a 4 s header works;
+  - prove gets the same two cases.
+- Mutation hook: linkWindow60.
+
+N-1 (do it in this round): future skew.
+- timely() accepts c up to +60 s, but seen-c entries expire 60 s after first sight, which leaves a replay window of up to 60 s for a future-dated c.
+- Fix:
+  - remember each c until timeOf(c)+60 s (or until its own acceptance window closes, whichever is later), not until first sight + 60;
+  - narrow the future side to +5 s, since it's the same phone clock.
+- Tests:
+  - +5 s accepted, +6 s refused;
+  - a c dated +5 s and used at once is still refused as a replay at real time +64 s;
+  - the seen set never grows past the window (sweep test).
+- Mutation hook: seenFromFirstSight.
+
+Also:
+- Request 8: update its wording for all three changes (the 8 KB cap, the random-old eviction with its 503, the 5 s link/prove age, the +5 s future side).
+- BUILD.md: one paragraph each.
+- Keep every earlier mutation hook asserted.
+- Robolectric: the verifier's Central fetches hit 429. If yours work, say how many of the Robolectric tests ran and passed. If you can't run them, say exactly that.
+
+Reply "READY PHASE2 <sha>" with:
+- the test count;
+- the repro result (owner open in N/100);
+- the three Request 8 lines as written.

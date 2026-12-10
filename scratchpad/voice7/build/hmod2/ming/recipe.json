@@ -1,0 +1,922 @@
+{
+ "variant": "hmod2",
+ "teacher": {
+  "name": "Ming-3.0-tts-0.5B",
+  "model": "inclusionAI/Ming-3.0-tts-0.5B @ffd36ab (GitHub @c88c023)",
+  "licence": "MIT (weights and code)"
+ },
+ "sources": [
+  {
+   "id": "lv_hester",
+   "speaker_label_as_published": "Allyson Hester",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/licenses/publicdomain/ for angel_of_terror_ah_librivox2 and comic_history_us_0807_librivox; Public Domain Mark 1.0 for my_doggie_and_i_1010_librivox)",
+   "licence_evidence_urls": [
+    "https://librivox.org/pages/public-domain/",
+    "https://librivox.org/pages/public-domain/",
+    "https://librivox.org/pages/about-librivox/",
+    "(every LibriVox catalog page footer)"
+   ],
+   "vet_verdict": "clean",
+   "role_in_variant": "timbre and performance",
+   "weight": 1.0,
+   "records": "voice7/SOURCES.json (full provenance: URLs, retrieval date, sha256, durations); credits in voice7/CREDITS.md"
+  }
+ ],
+ "changes": {
+  "kind": "V-mod",
+  "timbre_change": {
+   "tool": "pyworld 0.3.5 (WORLD: harvest, CheapTrick, D4C, synthesize), frame period 5 ms, 44.1 kHz",
+   "formant": 1.12,
+   "pitch_st": -0.5,
+   "range": 1.0,
+   "ap_gamma": 0.7,
+   "formant_rule": "spectral envelope frequency axis scaled by formant",
+   "pitch_rule": "log-F0: median + range*(lf0 - median) + pitch_st",
+   "ap_rule": "aperiodicity ** ap_gamma"
+  },
+  "f0_of_references_hz": {
+   "H_ref.wav": {
+    "before": 203.5,
+    "after": 197.7
+   },
+   "H_emo_1_teasing.wav": {
+    "before": 204.4,
+    "after": 198.6
+   },
+   "H_emo_5_firm.wav": {
+    "before": 183.4,
+    "after": 178.2
+   },
+   "H_emo_3_exasperated.wav": {
+    "before": 227.1,
+    "after": 220.6
+   },
+   "H_emo_4_delight.wav": {
+    "before": 248.6,
+    "after": 241.5
+   },
+   "H_emo_2_wry_tired.wav": {
+    "before": 212.7,
+    "after": 206.7
+   }
+  },
+  "pitch_caps": {
+   "sunny": {
+    "file": "H_ref.wav",
+    "median_hz": 204.6,
+    "cap": 225,
+    "changed": false
+   },
+   "tease": {
+    "file": "H_emo_1_teasing.wav",
+    "median_hz": 208.7,
+    "cap": 212,
+    "changed": false
+   },
+   "firm": {
+    "file": "H_emo_5_firm.wav",
+    "median_hz": 201.6,
+    "cap": 212,
+    "changed": false
+   },
+   "flare": {
+    "from": "H_emo_3_exasperated.wav",
+    "median_hz": 292.5,
+    "cap": 245,
+    "changed": true,
+    "shift_st": -3.07,
+    "after_hz": 247.7
+   },
+   "bright": {
+    "from": "H_emo_4_delight.wav",
+    "median_hz": 257.2,
+    "cap": 245,
+    "changed": true,
+    "shift_st": -0.84,
+    "after_hz": 245.7
+   },
+   "sleepy": {
+    "from": "H_emo_2_wry_tired.wav",
+    "median_hz": 223.9,
+    "cap": 200,
+    "changed": true,
+    "shift_st": -1.96,
+    "after_hz": 201.5
+   },
+   "soft": {
+    "file": "H_ref.wav",
+    "median_hz": 204.6,
+    "cap": 212,
+    "changed": false
+   }
+  },
+  "re_performance": "every take is a new performance by the teacher, cloned from the changed reference; no source audio is in any take"
+ },
+ "references_per_drive": {
+  "sunny": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "1eb83447a9298f603bbaeedda121f75312a0ce599e4626622f2ce932d98ee4ea",
+    "source_url": "https://archive.org/download/my_doggie_and_i_1010_librivox/doggieandi_01_ballantyne.mp3",
+    "cut_start_s": 55.87,
+    "cut_end_s": 70.96,
+    "transcript": "My doggie is unquestionably the most charming, and in every way, delightful doggie that was ever born. My sister has a baby about which she raves in somewhat similar terms, but of course that is ridiculous."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref.wav",
+   "reference_words": "My doggie is unquestionably the most charming, and in every way, delightful doggie that was ever born. My sister has a baby about which she raves in somewhat similar terms, but of course that is ridiculous.",
+   "ming_prompt_cut_s": 7.91,
+   "ming_prompt_words": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born"
+  },
+  "tease": {
+   "performance_clip": {
+    "file": "emo_1_teasing.wav",
+    "duration_s": 8.61,
+    "sha256": "19d776daa950a1e67d85849c0e6d4368fde2f1bcc0d74e8428f6b645d57b4292",
+    "source_url": "https://archive.org/download/my_doggie_and_i_1010_librivox/doggieandi_01_ballantyne.mp3",
+    "cut_start_s": 136.31,
+    "cut_end_s": 144.92,
+    "transcript": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_1_teasing.wav",
+   "reference_words": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it. I never saw it myself.",
+   "ming_prompt_cut_s": 6.85,
+   "ming_prompt_words": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it."
+  },
+  "firm": {
+   "performance_clip": {
+    "file": "emo_5_firm.wav",
+    "duration_s": 4.21,
+    "sha256": "f3598f041d83ed05a40cb4724848b007b2112ee8fd6f2ff920d3d9c7c8ac0ff9",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 140.49,
+    "cut_end_s": 144.7,
+    "transcript": "\"I have a job to keep,\" she added grimly."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_5_firm.wav",
+   "reference_words": "\"I have a job to keep,\" she added grimly.",
+   "ming_prompt_cut_s": 3.97,
+   "ming_prompt_words": "I have a job to keep, she added grimly."
+  },
+  "flare": {
+   "performance_clip": {
+    "file": "emo_3_exasperated.wav",
+    "duration_s": 5.99,
+    "sha256": "f60abd6af7ef1f3de264028e5c9c9ffe19c69650a961909d892dc314509f01b0",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 659.65,
+    "cut_end_s": 665.64,
+    "transcript": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\""
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_3_exasperated__flare.wav",
+   "reference_words": "\"But it is preposterous! Impossible!\" she protested. \"Why me?\"",
+   "ming_prompt_cut_s": 5.69,
+   "ming_prompt_words": "But it is preposterous. Impossible, she protested. Why me?"
+  },
+  "bright": {
+   "performance_clip": {
+    "file": "emo_4_delight.wav",
+    "duration_s": 12.76,
+    "sha256": "50f15e6cff8019b19af88875082e3be6848cbe49c11abc6795f295d877049bb1",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 856.58,
+    "cut_end_s": 869.34,
+    "transcript": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up. Somehow, I don't want to wake. It is so fascinatingly impossible."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_4_delight__bright.wav",
+   "reference_words": "I know I am dreaming, and if I had the moral courage to pinch myself hard, I should wake up. Somehow, I don't want to wake. It is so fascinatingly impossible.",
+   "ming_prompt_cut_s": 7.41,
+   "ming_prompt_words": "I know I am dreaming. And if I had the moral courage to pinch myself hard, I should wake up."
+  },
+  "sleepy": {
+   "performance_clip": {
+    "file": "emo_2_wry_tired.wav",
+    "duration_s": 10.93,
+    "sha256": "c61415e5a740103d0b4b18d7d3a0d7e3c3419c2a02415e3b3d0ca2f210cda9e0",
+    "source_url": "https://archive.org/download/angel_of_terror_ah_librivox2/angelofterror_02_wallace.mp3",
+    "cut_start_s": 918.61,
+    "cut_end_s": 929.54,
+    "transcript": "And you were wrong about the number of judgment summonses. There were seventy-five in two years. And I'm so tired of lawyers."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_2_wry_tired__sleepy.wav",
+   "reference_words": "And you were wrong about the number of judgment summonses. There were seventy-five in two years. And I'm so tired of lawyers.",
+   "ming_prompt_cut_s": 7.69,
+   "ming_prompt_words": "And you were wrong about the number of judgment summonses. There were 75 in two years."
+  },
+  "soft": {
+   "performance_clip": {
+    "file": "ref.wav",
+    "duration_s": 15.09,
+    "sha256": "1eb83447a9298f603bbaeedda121f75312a0ce599e4626622f2ce932d98ee4ea",
+    "source_url": "https://archive.org/download/my_doggie_and_i_1010_librivox/doggieandi_01_ballantyne.mp3",
+    "cut_start_s": 55.87,
+    "cut_end_s": 70.96,
+    "transcript": "My doggie is unquestionably the most charming, and in every way, delightful doggie that was ever born. My sister has a baby about which she raves in somewhat similar terms, but of course that is ridiculous."
+   },
+   "performance_source": "lv_hester",
+   "reference_file_on_pod": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref.wav",
+   "reference_words": "My doggie is unquestionably the most charming, and in every way, delightful doggie that was ever born. My sister has a baby about which she raves in somewhat similar terms, but of course that is ridiculous.",
+   "ming_prompt_cut_s": 7.91,
+   "ming_prompt_words": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born"
+  }
+ },
+ "chosen_reference_set": {
+  "dir": "hmod@W2"
+ },
+ "seed_rule": "seed = 10000 + 1000*variant_index + 300*teacher_index + 10*line + take",
+ "screen_summary": {
+  "n_takes": 42,
+  "n_pass": 23,
+  "short_lines": [
+   4,
+   7
+  ],
+  "mean_wer_picked": 0.093,
+  "mean_live_picked": 84.0,
+  "fail_reasons": {
+   "hmod2/ming/l3_t0.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l3_t1.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l3_t2.wav": [
+    "wer",
+    "f0",
+    "warble"
+   ],
+   "hmod2/ming/l3_t3.wav": [
+    "wer",
+    "f0",
+    "rate"
+   ],
+   "hmod2/ming/l4_t0.wav": [
+    "wer",
+    "rate"
+   ],
+   "hmod2/ming/l4_t1.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l4_t2.wav": [
+    "wer",
+    "f0",
+    "rate"
+   ],
+   "hmod2/ming/l4_t3.wav": [
+    "wer",
+    "f0",
+    "warble",
+    "rate"
+   ],
+   "hmod2/ming/l4_t4.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l7_t0.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l7_t1.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l7_t2.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l7_t3.wav": [
+    "f0",
+    "rate"
+   ],
+   "hmod2/ming/l7_t4.wav": [
+    "rate"
+   ],
+   "hmod2/ming/l7_t5.wav": [
+    "f0"
+   ],
+   "hmod2/ming/l8_t0.wav": [
+    "f0",
+    "warble"
+   ],
+   "hmod2/ming/l8_t2.wav": [
+    "f0",
+    "warble"
+   ],
+   "hmod2/ming/l8_t3.wav": [
+    "wer",
+    "f0",
+    "warble",
+    "rate"
+   ],
+   "hmod2/ming/l8_t4.wav": [
+    "wer",
+    "f0",
+    "rate"
+   ]
+  }
+ },
+ "distinctness_precheck": {
+  "ecapa_to_sources": {
+   "lv_hester": 0.4043,
+   "globe:S_002191": 0.1131,
+   "globe:S_007685": 0.1506,
+   "lv_castille": -0.0267,
+   "lv_hendren": 0.086
+  },
+  "wavlm_to_sources": {
+   "lv_hester": 0.8653,
+   "globe:S_002191": 0.5006,
+   "globe:S_007685": 0.5553,
+   "lv_castille": 0.591,
+   "lv_hendren": 0.8467
+  }
+ },
+ "takes": {
+  "l0_t1": {
+   "line": 0,
+   "take": 1,
+   "drive": "sunny",
+   "seed": 21601,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 11.6,
+    "peak_raw": 0.6888
+   },
+   "screen": {
+    "dur": 11.6,
+    "asr": "Hiya! Yeah, that's yours right there. Napkins is already in the bag. Took me 10 minutes into a headwind.  Felt like I was pedaling through gravy. Yeah, I have a good one now.",
+    "wer": 0.062,
+    "f0": 215.2,
+    "live": 75.5,
+    "f0_range_st": 12.61,
+    "max_pause": 0.54,
+    "lead": 0.0,
+    "trail": 0.08,
+    "clip_runs": 0,
+    "jump": 0.0555,
+    "cps": 14.8
+   },
+   "pick_score": 0.738,
+   "sha256_full": "0bc6ab2dc5fbccb6260e900af295dae7c0cff279a623917578dfcc1fa4ef8e83"
+  },
+  "l0_t2": {
+   "line": 0,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 21602,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Heya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind, felt like I was pedalin' through gravy. Ya have a good one, now.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 11.8,
+    "peak_raw": 0.7644
+   },
+   "screen": {
+    "dur": 11.8,
+    "asr": "Hiya. Yeah, that's yours right there. Napkins is already in the bag. Took me ten minutes into a headwind.  Felt like I was pedaling through gravy. Yeah, have a good one. Now.",
+    "wer": 0.031,
+    "f0": 204.0,
+    "live": 87.3,
+    "f0_range_st": 13.13,
+    "max_pause": 0.58,
+    "lead": 0.0,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.0469,
+    "cps": 14.5
+   },
+   "pick_score": 0.868,
+   "sha256_full": "5166e77af79e9273e4f0eb02374e063494ba20cbbc9bffdc51c1011a40402799"
+  },
+  "l1_t1": {
+   "line": 1,
+   "take": 1,
+   "drive": "tease",
+   "seed": 21611,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_1_teasing_ming.wav",
+    "prompt_text": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it.",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 6.1,
+    "peak_raw": 0.8728
+   },
+   "screen": {
+    "dur": 6.1,
+    "asr": "Yeah, keep looking. Go on. I am in no hurry. Looking's free, sugar. I'll tell you when it starts costing.",
+    "wer": 0.211,
+    "f0": 211.1,
+    "live": 83.4,
+    "f0_range_st": 13.74,
+    "max_pause": 0.36,
+    "lead": 0.0,
+    "trail": 0.16,
+    "clip_runs": 0,
+    "jump": 0.0534,
+    "cps": 16.7
+   },
+   "pick_score": 0.649,
+   "sha256_full": "a1a33754dc0baea801a43a9058c0dcb423642dafa8d8463cf4ced36fcbcea258"
+  },
+  "l1_t2": {
+   "line": 1,
+   "take": 2,
+   "drive": "tease",
+   "seed": 21612,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ya keep lookin'. Go on, I'm in no hurry. Lookin's free, sugar. I'll tell ya when it starts costin'.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_1_teasing_ming.wav",
+    "prompt_text": "I should not be surprised if you did not perceive any connection here. You are not the first one who has failed to see it.",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 6.4,
+    "peak_raw": 0.9504
+   },
+   "screen": {
+    "dur": 6.4,
+    "asr": "Yeah, keep looking. Go on. I am in no hurry. Looking's free, sugar. I'll tell you when it starts costing.",
+    "wer": 0.211,
+    "f0": 193.2,
+    "live": 83.3,
+    "f0_range_st": 13.59,
+    "max_pause": 0.27,
+    "lead": 0.0,
+    "trail": 0.18,
+    "clip_runs": 0,
+    "jump": 0.0446,
+    "cps": 15.9
+   },
+   "pick_score": 0.673,
+   "sha256_full": "09b0c5fdb570f5456528c1defa29743af0e740ccef206111056b5513e2d6e608"
+  },
+  "l2_t0": {
+   "line": 2,
+   "take": 0,
+   "drive": "firm",
+   "seed": 21620,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_5_firm_ming.wav",
+    "prompt_text": "I have a job to keep, she added grimly.",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 7.2,
+    "peak_raw": 0.576
+   },
+   "screen": {
+    "dur": 7.2,
+    "asr": "on that boy ain't busy he just don't wanna yeah i've been waiting on him like rain in august  now eat your fries",
+    "wer": 0.13,
+    "f0": 213.5,
+    "live": 81.8,
+    "f0_range_st": 13.03,
+    "max_pause": 0.33,
+    "lead": 0.0,
+    "trail": 0.04,
+    "clip_runs": 0,
+    "jump": 0.0435,
+    "cps": 15.2
+   },
+   "pick_score": 0.709,
+   "sha256_full": "811ade7b1a0e4d4cfc3686199db1fba7b3bb96e7839030c3bf2825dee8343f78"
+  },
+  "l2_t2": {
+   "line": 2,
+   "take": 2,
+   "drive": "firm",
+   "seed": 21622,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hon, that boy ain't busy. He just don't wanna. Ya been waitin' on him like rain in August. Now eat yer fries.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_5_firm_ming.wav",
+    "prompt_text": "I have a job to keep, she added grimly.",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 7.3,
+    "peak_raw": 0.7383
+   },
+   "screen": {
+    "dur": 7.3,
+    "asr": "Ah, and that boy ain't busy.  He just don't wanna.  Yeah, I've been waiting on him like rain in August.  Now eat your fries.",
+    "wer": 0.13,
+    "f0": 181.1,
+    "live": 81.1,
+    "f0_range_st": 12.97,
+    "max_pause": 0.39,
+    "lead": 0.0,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.047,
+    "cps": 15.1
+   },
+   "pick_score": 0.672,
+   "sha256_full": "5716ae19c14bcbd1e24759e6f4c1adc01fd6d7029ea958985bc2d0c14d7b870b"
+  },
+  "l3_t4": {
+   "line": 3,
+   "take": 4,
+   "drive": "flare",
+   "seed": 21634,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Dissatisfaction-hnn] Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! [Sigh] Welp. Least the gas station's got corndogs.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming_q.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 44100,
+    "dur": 12.2,
+    "peak_raw": 0.6406
+   },
+   "screen": {
+    "dur": 12.2,
+    "asr": "Huh. Oh, come on. Bad bike. You, Cyr, are very, very annoying. Third time this month. Ugh. Well, at least the gas station's got corndogs.",
+    "wer": 0.182,
+    "f0": 199.9,
+    "live": 91.3,
+    "f0_range_st": 14.55,
+    "max_pause": 0.58,
+    "lead": 0.0,
+    "trail": 0.08,
+    "clip_runs": 0,
+    "jump": 0.0439,
+    "cps": 10.4
+   },
+   "pick_score": 0.822,
+   "sha256_full": "53a4464f7928da965ba178286d3b1c4c75298e808f92ae37469ccb72a393e6b0"
+  },
+  "l3_t5": {
+   "line": 3,
+   "take": 5,
+   "drive": "flare",
+   "seed": 21635,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Oh, come onnn! Bad bike! You, sir, are very, very annoyin'! Third time this month! Welp. Least the gas station's got corndogs.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming_q.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 44100,
+    "dur": 8.9,
+    "peak_raw": 0.5001
+   },
+   "screen": {
+    "dur": 8.9,
+    "asr": "Oh, come on. Bad bike. You, sir, are very, very annoying.  Third time this month. Welp, at least the gas station's got corndogs.",
+    "wer": 0.045,
+    "f0": 220.0,
+    "live": 80.9,
+    "f0_range_st": 16.74,
+    "max_pause": 0.46,
+    "lead": 0.0,
+    "trail": 0.08,
+    "clip_runs": 0,
+    "jump": 0.0265,
+    "cps": 14.3
+   },
+   "pick_score": 0.787,
+   "sha256_full": "ab57a62f556f383b1fafb2ec0ee1e441441aabb63627ee1a8c6824cfb533f511"
+  },
+  "l4_t5": {
+   "line": 4,
+   "take": 5,
+   "drive": "bright",
+   "seed": 21645,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week. Tell it again, slower.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming_q.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 44100,
+    "dur": 7.3,
+    "peak_raw": 0.5641
+   },
+   "screen": {
+    "dur": 7.3,
+    "asr": "huh yeah did not in front of his mama oh that's the best thing I heard all week tell it again slower",
+    "wer": 0.095,
+    "f0": 204.6,
+    "live": 86.0,
+    "f0_range_st": 13.74,
+    "max_pause": 0.41,
+    "lead": 0.0,
+    "trail": 0.08,
+    "clip_runs": 0,
+    "jump": 0.0457,
+    "cps": 14.4
+   },
+   "pick_score": 0.818,
+   "sha256_full": "189e868021359cf606ccbf6e6d0ff3e3f40f9e47fc5ddb0171e13e880f3a60ae"
+  },
+  "l5_t0": {
+   "line": 5,
+   "take": 0,
+   "drive": "sleepy",
+   "seed": 21650,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Sigh] Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_2_wry_tired__sleepy_ming.wav",
+    "prompt_text": "And you were wrong about the number of judgment summonses. There were 75 in two years.",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 9.1,
+    "peak_raw": 0.6903
+   },
+   "screen": {
+    "dur": 9.1,
+    "asr": "Ah, welp. Sunday's going down slow as molasses tonight.  I ain't moving till it's done. Hand me that sweet tea, hon.",
+    "wer": 0.05,
+    "f0": 171.9,
+    "live": 81.3,
+    "f0_range_st": 16.12,
+    "max_pause": 0.62,
+    "lead": 0.0,
+    "trail": 0.16,
+    "clip_runs": 0,
+    "jump": 0.0295,
+    "cps": 12.1
+   },
+   "pick_score": 0.602,
+   "sha256_full": "f30da403797d5257a15e76bd1ef7466be3c294df86429b4098f33dcb48a240d4"
+  },
+  "l5_t2": {
+   "line": 5,
+   "take": 2,
+   "drive": "sleepy",
+   "seed": 21652,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "[Sigh] Welp. Sun's goin' down slow as molasses tonight. I ain't movin' 'til it's done. Hand me that sweet tea, hon.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_2_wry_tired__sleepy_ming.wav",
+    "prompt_text": "And you were wrong about the number of judgment summonses. There were 75 in two years.",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 8.8,
+    "peak_raw": 0.7379
+   },
+   "screen": {
+    "dur": 8.8,
+    "asr": "Welp. Sunday's going down slow as molasses tonight.  I ain't moving till it's done. Hand me that sweet tea, hon.",
+    "wer": 0.05,
+    "f0": 170.2,
+    "live": 89.0,
+    "f0_range_st": 18.11,
+    "max_pause": 0.52,
+    "lead": 0.0,
+    "trail": 0.1,
+    "clip_runs": 0,
+    "jump": 0.0414,
+    "cps": 12.4
+   },
+   "pick_score": 0.723,
+   "sha256_full": "b64d53fb6d0134edf846957fe4b9725b007f2fbef90e93bdefceb50701299b2c"
+  },
+  "l6_t1": {
+   "line": 6,
+   "take": 1,
+   "drive": "sunny",
+   "seed": 21661,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 11.2,
+    "peak_raw": 0.7331
+   },
+   "screen": {
+    "dur": 11.2,
+    "asr": "My eye's been like this since I was a kid. Sugar. Supposedly it's the humidity. Keeps him shiny.  My's whole side had him. Learn. Ain't no mystery to it.",
+    "wer": 0.179,
+    "f0": 213.7,
+    "live": 78.7,
+    "f0_range_st": 13.31,
+    "max_pause": 0.47,
+    "lead": 0.0,
+    "trail": 0.02,
+    "clip_runs": 0,
+    "jump": 0.0559,
+    "cps": 13.0
+   },
+   "pick_score": 0.704,
+   "sha256_full": "18b36bfd56b78bb1e6e0557b3de23a650c105c71560716762b2bbc8d28994a48"
+  },
+  "l6_t2": {
+   "line": 6,
+   "take": 2,
+   "drive": "sunny",
+   "seed": 21662,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "My eyes? Been like this since I was a kid, sugar. Supposably it's the humidity, keeps 'em shiny. Ma's whole side had 'em. Ain't no mystery to it.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 11.0,
+    "peak_raw": 0.7096
+   },
+   "screen": {
+    "dur": 11.0,
+    "asr": "my eyes been like this since I was a kid sugar supposedly it's the humidity keeps  him shiny my whole side had him earn ain't no mystery to it",
+    "wer": 0.143,
+    "f0": 212.4,
+    "live": 84.1,
+    "f0_range_st": 12.87,
+    "max_pause": 0.37,
+    "lead": 0.0,
+    "trail": 0.1,
+    "clip_runs": 0,
+    "jump": 0.0645,
+    "cps": 13.3
+   },
+   "pick_score": 0.782,
+   "sha256_full": "8c21a5c01f539f0b341e0bab1a4d2667edb5c2ef35d2dab7f43ff64ea8030d36"
+  },
+  "l8_t1": {
+   "line": 8,
+   "take": 1,
+   "drive": "flare",
+   "seed": 21681,
+   "settings": {
+    "task": "EMOTION",
+    "text": "Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "controls": {
+     "emotion": "愤怒"
+    },
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_emo_3_exasperated__flare_ming.wav",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 9.8,
+    "peak_raw": 0.3433
+   },
+   "screen": {
+    "dur": 9.8,
+    "asr": "Oh, you have got to be kidding me.  Again? I told that man twice. Side door, not the front.  Now I gotta haul this box back up three flights. Unbelievable.",
+    "wer": 0.0,
+    "f0": 259.5,
+    "live": 94.8,
+    "f0_range_st": 17.63,
+    "max_pause": 0.69,
+    "lead": 0.12,
+    "trail": 0.38,
+    "clip_runs": 0,
+    "jump": 0.0959,
+    "cps": 16.5
+   },
+   "pick_score": 0.629,
+   "sha256_full": "bb245e0e92fa2a542e89373d42f10b86fbd9daee8937bc53b9c6f1fb9d389bc4"
+  },
+  "l8_t5": {
+   "line": 8,
+   "take": 5,
+   "drive": "flare",
+   "seed": 21685,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Oh, you have got to be kidding me. Again? I told that man twice, side door, not the front! Now I gotta haul this box back up three flights. Unbelievable.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming_q.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "fill": "extra take on the variant SUNNY reference (calmer, inside the F0 screen)",
+    "sr": 44100,
+    "dur": 10.8,
+    "peak_raw": 0.5213
+   },
+   "screen": {
+    "dur": 10.8,
+    "asr": "Oh, you have got to be kidding me. Again, I told that man twice. Side door, not the front.  Now, I got to haul this box back up three flights. Unbelievable.",
+    "wer": 0.0,
+    "f0": 205.2,
+    "live": 78.8,
+    "f0_range_st": 11.63,
+    "max_pause": 0.46,
+    "lead": 0.0,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.0372,
+    "cps": 14.2
+   },
+   "pick_score": 0.8,
+   "sha256_full": "fd67f39d18e542eeed42589eebec335f58bb3d413aca5279ef91964917d96fee"
+  },
+  "l9_t0": {
+   "line": 9,
+   "take": 0,
+   "drive": "soft",
+   "seed": 21690,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.0,
+    "sr": 44100,
+    "dur": 9.4,
+    "peak_raw": 0.6691
+   },
+   "screen": {
+    "dur": 9.4,
+    "asr": "Hey, hey, look at me. You did just fine, Han. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself.",
+    "wer": 0.034,
+    "f0": 215.1,
+    "live": 82.1,
+    "f0_range_st": 12.17,
+    "max_pause": 0.42,
+    "lead": 0.0,
+    "trail": 0.06,
+    "clip_runs": 0,
+    "jump": 0.0458,
+    "cps": 14.6
+   },
+   "pick_score": 0.839,
+   "sha256_full": "1572cf9e9cd386c0f1264d590cf30683a8d67af0450fdc557aa29f415d60bc1c"
+  },
+  "l9_t2": {
+   "line": 9,
+   "take": 2,
+   "drive": "soft",
+   "seed": 21692,
+   "settings": {
+    "task": "TTS",
+    "language_id": "English",
+    "text": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest. You don't have to carry all of it by yourself.",
+    "prompt_wav_path": "/workspace/taylor/voice7/build/refs7/hmod@W2/H_ref_ming.wav",
+    "prompt_text": "my doggy is unquestionably the most charming and in every way delightful doggy that was ever born",
+    "use_spk_emb": true,
+    "temperature": 0.6,
+    "sr": 44100,
+    "dur": 9.4,
+    "peak_raw": 0.774
+   },
+   "screen": {
+    "dur": 9.4,
+    "asr": "Hey, hey, look at me. You did just fine, Han. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself.",
+    "wer": 0.034,
+    "f0": 220.1,
+    "live": 88.8,
+    "f0_range_st": 15.2,
+    "max_pause": 0.41,
+    "lead": 0.0,
+    "trail": 0.12,
+    "clip_runs": 0,
+    "jump": 0.0508,
+    "cps": 14.7
+   },
+   "pick_score": 0.899,
+   "sha256_full": "364601f89a9f48f12a82ff0769d0583df126a89893b83096c490bbc99864d515"
+  }
+ },
+ "files": "l<i>_t<k>.wav = 16 kHz mono 16-bit; full/l<i>_t<k>.wav = the take at the teacher's own rate (lossless)"
+}

@@ -1,0 +1,22 @@
+PASS deviceScaleFactor 1 {"dpr":1}
+PASS system text has the dress line ["- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: off choker, off boots\"). What comes off now: choker, boots, socks, gloves, nail polish, septum, brow bar, right vampire bite, left vampire bite, helix, mid hoop, left lobe hoop, rim hoop, right lobe hoop, navel bar. dress: stop ... leave it where it is"]
+PASS system text has ON YOU with On:/Off: ["ON YOU (now; §2 is your usual, this is what you've got on today)","- On: plain black choker; the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.","","---------------------------------------------------------------------"]
+PASS system text lists dress among the hands
+PASS rig layers loaded (body and face) {"why":"","body":"bound Body2D","gpu":23478428}
+PASS composite drawn from many parts incl. choker {"n":32,"parts":["hair_back","skin_head","skin_neck","skin_upper","skin_mid","skin_rips","socks_R","socks_L","jeans","jeans_ankles_R","jeans_ankles_L","tee","tee_print","boots_R","boots_L","gloves_R","gloves_L","nails_R","nails_L","choker","p_helix_L","p_midhoop_L","p_lobe_L","p_rim_R","p_lobe_R","p_navel_skull","hair_front","hair_strand","p_septum","p_brow","p_vamp_R","p_vamp_L"]}
+PASS choker off on the server, not faster than a person {"neck":[],"log":{"at":"2026-12-09T16:59:08.944Z","act":"dress","line":"off choker","steps":1,"done":["off:choker_plain"],"end":"done"},"ms":12478}
+PASS drawn without the choker, the neck under it drawn {"parts":["skin_neck","skin_neck_under"]}
+PASS the composed pixels in the choker box changed {"reg0":{"mean":73.35,"sum":2207180163},"reg1":{"mean":135.42,"sum":2082561816}}
+PASS his next text: ON YOU says the choker is off and the dress line offers it back {"onYou":["ON YOU (now; §2 is your usual, this is what you've got on today)","- On: the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.","- Off: your plain black choker.",""],"dress":["- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: off boots, off socks\"). Wh
+PASS his next bracket has the Done line "[Wed Dec 9 · 10:59 AM · camera: no eyes (camera won't start) · ears off]\n[Done: choker off.]\n[Nothing needs you right now. ZQTWO]"
+PASS choker back on on the server {"neck":["choker_plain"],"log":[["done",["off:choker_plain"]],["done",["on:choker_plain"]]]}
+PASS back on: same parts and same pixels in the choker box as dressed {"reg0":{"mean":73.35,"sum":2207180163},"reg2":{"mean":73.35,"sum":2207180163}}
+PASS minor here: the screen shows his usual (choker drawn) while his own state keeps it off {"neck":[]}
+PASS minor here: choker-box pixels equal the dressed ones {"reg0":{"mean":73.35,"sum":2207180163},"reg3":{"mean":73.35,"sum":2207180163}}
+PASS Settings notes the usual outfit while under 18 is here "On: the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.\nOff: your plain black choker.\nOn the screen: his usual, while somebody under 18 is here.\n\nLately:\nDec 9, 10:59 AM · choker off\nDec 9, 10:59 AM · choker back on\nDec 9, 10:59 AM · choker off"
+FAIL POST /api/appearance taking off part of his usual under the hold: 409 hold {"status":200}
+PASS he is told once that his usual stays on {"told":1}
+PASS under the hold no dress line offers his usual off {"dress":["- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: on choker\"). What goes on: choker, right glove. dress: stop ... leave it where it is"]}
+FAIL dress: off right glove under the hold: the glove stays on, nothing logged {"hands":{"L":["gloves_fingerless"],"R":[]},"log":3}
+PASS no page errors []
+21 checks, 2 failed

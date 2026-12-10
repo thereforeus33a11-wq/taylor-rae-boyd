@@ -1,0 +1,12 @@
+import { readFileSync } from 'node:fs';
+const A = await import('/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/body2d/app/js/appearance.js');
+const art = JSON.parse(readFileSync('/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/body2d/app/rig/rig.json','utf8')).layers;
+const init = A.initial();
+console.log(JSON.stringify(init.worn).slice(0,500));
+const d = A.drawState(init, art, false);
+const st = JSON.parse(JSON.stringify(init));
+const empty = (v) => Array.isArray(v) ? [] : (v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k,x])=>[k,empty(x)])) : v);
+st.worn = empty(st.worn);
+console.log(JSON.stringify(st.worn).slice(0,300));
+const d2 = A.drawState(st, art, false);
+console.log('all-off state: parts', d2.parts.length, 'face', d2.face.join(','), 'same key as usual:', d2.key === d.key);

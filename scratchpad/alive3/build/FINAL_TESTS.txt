@@ -1,0 +1,30 @@
+alive3 final test counts after the verifier fixes (2026-12-09)
+Run: build/runall.sh, which is tests/run.sh with every section run (set +e), TZ=America/Chicago,
+TAYLOR_LIVE2=alive3/build/live2. The dummy key was written in a trap and removed after, and checked gone.
+Log: build/fx_full3.log
+
+unit mind      397/397 · 60/60 · 18/18 · 61/61 · 103/103 · 85 (84 pass, 1 skip)
+               The skip is the UTC golden in the New York pass. It is checked at UTC in the 61 group, which passes.
+unit life      50/50 · 19/19 · test_server.py 93 OK · killswitch 3/3
+unit alive     settings 7 OK · glance 7 OK
+unit alive A   quiet 1 · lease 12 · supervisor 7 · spend 10 · notify 11 · reply 5 · senses 16 · hands 8 · perms 8 (all OK)
+unit body      5/5 · 26/26 · 6/6
+e2e            62 tests: 61 pass, 1 fail
+               The fail is safety.e2e.mjs:284 "an old house.json reads exactly as before": its golden expects
+               "[ ] BROWSING (the web isn't hooked up ...)", but this sandbox is online. It fails the same way in
+               build/baseline_run.log (before Part A) and in the verifier's verify/full_run.log, so it comes from the
+               environment. It is not from these fixes.
+e2e part A     8/8 (handoff, closed, senses, perms)
+
+TOTAL          1088 tests: 1086 pass, 1 skip, 1 fail (the environment fail above)
+
+Flaky, older than these fixes: upgrade.e2e.mjs "a tab still running her identity is fenced off ... and reloads into
+him". It waits 60 s for the HUD after the reload's wake.
+- It passed in fx_full3 and fx_full1.
+- It failed in fx_full2 and in 2 of 9 standalone runs (fx_upg1 and fx_upg_r1). It passed in fx_upg2, fx_upg_r2,
+  fx_upg_r3 and 4 instrumented runs.
+- It also failed in build/baseline_run.log (before Part A) and in the earlier build/e2e_fix*.log runs.
+- In the passing runs the reload is 409 on writes, 423 on chat, a 3 s claim, then wake, which takes about 4 s.
+
+Earlier runs in this fix pass: build/fx_full1.log and build/fx_full2.log. They found the spont.e2e "Itch" check and the
+runner.test ack race, and both are fixed (see FIXES.md).

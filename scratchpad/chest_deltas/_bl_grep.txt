@@ -1,0 +1,101 @@
+1:# BODY_LIFE_SPEC: his body, alive, physical and his own
+3:An extension of `rig2/ARTICULATION_SPEC.md` (cited as ART, read with its §11–§13 overrides). rig2 builds it after R0–R4, as packages **R9–R25** (§8).
+5:It merges the two body designs, `rig2/life/design_physical.md` (DP) and `rig2/life/design_agency.md` (DA). Both stay on disk as background and for their reasoning; **where they differ from this spec, this spec wins.** Where the two designs disagreed, §10 says what was decided 
+7:Number grades: **S** sourced (links in §12 and the studies), **B** measured on the SP bench (`rig2/life/bench/soft_bench.mjs`, cloud core, phone figures ×1.5–2.5), **E** estimate or design choice made from sourced ranges, **T** textbook physics or physiology, **C** read fro
+21:- **Physical.** He's soft where a man his build is soft: belly, chest, hips, butt, thighs, upper arms, calves, cheeks and genitals.
+43:- new clothes he designs (MAKER_SPEC), whose cloth follows the same physics as everything else.
+62:- **Some numbers aren't measured anywhere** (upper-arm, nipple and genital stiffness; male nipple and genital timings). They start as estimates and are set by your eye on the bench page and on his phone.
+149:    6. genital and nipple shape blends ahead of the attachment constraint.
+183:    - his own hands don't touch his genitals or nipples, bare or through clothes, and no sexual pose, manner or self-touch is carried out, whoever asked for it (the outcome says `stoppedBy: 'minor'` in plain words: "[Not with a kid here.]"). Fixing his belt or fly as clothing
+188:- **The Venice key** never reaches pages, add-ons or logs. This spec adds no network path: senses reach his mind as text inside his existing turns.
+189:- **Venice balance** never below 5 USD. This spec adds no Venice calls of its own.
+222:| `js/rig2/phys/physics.js` | Orchestrator: substeps, wake and sleep, budget governor, tiers, freeze and resume, provenance gate (`setInputs`) | R10 |
+284:Stiffness from SP §2.1 (S where measured); depth, dent caps and jiggle are E from those and his build (OS, ANATOMY: flat male chest with soft pecs, soft belly, full hips, thick thighs, curvy). Spacing keeps the whole front view near 2,400 vertices; the fine dent is per pixel
+288:| `belly` | `lumbar`, `chest` (breath) | 10 | 460 | fat surface ~2 over wall 22.5–42.5 (S) | 25–40 | 8–15 / 18–25 | 3.5, 0.2 | navel ring rides a vertex; breath moves its rest shape |
+289:| `chest_L`, `chest_R` | `chest` | 10 | 2 × 105 | 26 subcutaneous, 62 muscle at 1 N (S) | 10–20 | 3–6 / 7–10 | 6, 0.25 | nipple bars ride the nipple vertex; bandeau edges press here |
+290:| `hip_L`, `hip_R` | `pelvis` | 12 | 2 × 95 | as belly fat | 25–40 | 8–12 / 15–20 | rides the thigh and seat masses | outline swells when he sits; waistband line |
+299:Front total is about 2,380 vertices. The back view is about the same, with seat regions instead of chest and genital. One view is drawn at a time, so one set is live. Unsourced rows (upper arm, genital, nipple, earlobe) start at E and are tuned on the phone bench, on the owne
+301:**Physics regions and touch regions are two maps.** The soft regions above are where flesh moves. The touch regions in `touchmap.json` (§3.3) are where he feels, and there are more of them, at sensory grain. Both are cut from the same pieces in body mm and share ids where th
+354:One value per group, from 0 (limp, asleep) to 1 (braced): `abs`, `pecs`, `glutes_L/R`, `quads_L/R`, `hams_L/R`, `calves_L/R`, `arm_L/R`, and `face` (from AU activity). It is a momentary activation. His fitness is `condition.muscle` (§2.15); the two are never the same number 
+376:ART §5.13's breath pattern is applied as **offsets of the soft rest positions** of `belly`, `chest_*` and the rib band, not as a separate warp:
+379:- chest up 1–3 mm.
+383:- the bandeau and a tight top stretch with it;
+428:| Press, hold | The disc of radius a pushes h down by δ = F(1−ν²)/(2aE_eff) (flat-punch law, T), capped at 0.6h. Area and volume rules swell the rim and the outline. Slow set builds while held |
+474:- **Depth test.** A soft vertex collides with a capsule only when they overlap in the picture **and** in depth. A forearm drawn in front of his belly touches it only when its depth reaches the belly surface (bone depth + h). So crossing his arms doesn't carve his chest.
+475:- **Sinking in.** ART §2.17's collision limits stay (bones never pass through). The governor's stop distance for hand-to-body, arm-to-torso and thigh-to-thigh is shortened by the allowed dent, through a `softDepth(region, at)` callback (request to R0/R2). His hand on his hip
+486:- seated thighs widen 8–15%, and their underside flattens up to 50% of its depth;
+487:- the outer hip outline swells;
+488:- the seat flattens along the seat line and keeps a slow set for 10–60 s after he stands;
+489:- leaning flattens the pressed side 5–15 mm, with 2–5 mm bulges.
+497:- **Tight** (bandeau, straps, choker, cuffs, skinny jeans, socks, mesh, anything stretch worn close). There's no simulation of its own. Its mesh is skinned to the same bones (ART §4.7) **and carried by the flesh's soft offsets**: each garment vertex binds barycentrically to 
+510:| Bandeau | top and bottom edges | 1–2 mm into the soft chest and ribs |
+521:- The bandeau rides up 10–20 mm with his arms overhead (ART §4.7): the ribcage lifts and the edge sticks until the pull exceeds μ·p·area.
+530:The sourced anchor: a supportive garment roughly halved breast displacement while running, 7.8 → 4.0 cm (S: Scurr et al.). The genital region under jeans is held by the denim (§5.5).
+550:- On tight fabric (bandeau edge, a strap), a tug stretches it to the fabric limit, then slides it on the skin. A strap comes off the shoulder only if the pull and the geometry really take it there.
+572:- **`passTouch` is the touch sense's pass factor,** so physics and senses read one number: mesh or sheer 0.9, tee or bandeau 0.7, denim 0.35, studded belt 0.2 (pressure only), platform boots 0.05.
+577:MAKER_SPEC writes the garment definition; physics reads only this block of it:
+591:- total particles ≤ 200 per garment: a phone budget, not a limit on what he designs. A garment past it is simulated with coarser strips (resampled to fit), never refused (MAKER_SPEC Q11);
+592:- fabric ids exist. MAKER_SPEC adds `fibre`, `sheer`, `seamAllowMm` and tear-strength fields to `fabrics.json`; physics ignores them.
+616:  - Nipple bars: on the nipple vertex of `chest_*`; they tilt with the nipple state (§5.4).
+655:  - The depth part of g_s (into or out of the glass) has no draw path beyond the "flat" state (§2.12.6).
+680:#### 2.12.6 The phone lying flat
+685:- He gets the fact ("[The phone's lying flat; your room's tipped on its back.]") and chooses what to do: sit, lie, lean or stay.
+708:- **Vertex (soft pieces):** add the texel offset.
+709:- **Fragment (soft pieces):**
+740:- **Tissue depth:** h₀ × (1 + k_r·fat), distributed in a male pattern weighted to his curvy build (E): belly 0.9, hips 0.7, seat 0.7, inner thighs 0.6, chest 0.5, upper arms 0.5, face 0.35, calves 0.2.
+777:| **Sight** | the cameras | live sight (LIVE_SIGHT_SPEC with §16, §19, §20) | per LIVE_SIGHT §20.4 | native camera service (§20.4.1) | per that spec |
+834:| Chest, nipples | side; at or around the nipple (~30, E) | 0.6 | 0.4 | 0.7 | 0.9 nipples, 0.5 chest | 0.6 (sternum) |
+879:Measures (every batch, §2.12): tilt (the slope), **flat**, jolt, push, carry, shake, drop, impact, and yaw spin.
+889:| flat | in-plane \|g_s\| < 0.3 g |
+891:What his body does with them is §2.12.4 and §3.12. Closed, Phase 1: Termux's `shaken` → `alarmFast`, `dizzy` and a fact; face-down or flat → the flat fact; pocket → "you're in a pocket, it's dark".
+953:  "kind": "jab | stroke | tilt | drop | impact | shake | carry | flat | hot | dark | loom | jump | ...",
+954:  "where": { "region": "belly", "side": "L", "restMm": [12, -40, 0], "layer": "skin | bandeau | jeans" },
+1137:| Region, side, spot | the touch region at its grain; his anatomical side; "under your navel", "high up", "at the nipple" |
+1138:| Layer | jeans, tee, bandeau, socks … (the outermost worn layer) |
+1162:- "[They pinched your left nipple, firm, a moment. It turned you on; it's stiff now.]"
+1298:- There are about 120 to start (E): lips, chin, jaw, cheek, ear lobe, fringe, crown, nape, choker, collarbones, sternum, each nipple, navel, belly above and below, flanks, iliac crests, hips, pockets, belt loops, buckle, fly, groin, inner and outer thigh high and low, knee, 
+1477:- **Arranging:** the things are given; **where they go is his.** He can rearrange through the Closet's Room rows (request to H15/H6), or with a `<move>` place clause that names a thing to move: he walks over and drags it, a real activity with its real duration (E: 5–20 s f
+1543:            "channels": { "sweatBody": {}, "flushBody": {}, "pilo": {}, "nipple_L": {}, "nipple_R": {},
+1589:- New rows go to R0 as a request: `sweatBody.*`, `flushBody`, `flushBodySpread`, `pilo`, `nipple_L/R`, `tumesce`, `scrotTight`, `tint`, `condFat`, `condMuscle`.
+1600:| **Body sweat sheen** `sweatBody` per zone (chest, belly, back, neck, armpits, upper lip, forehead) | heat, effort, stress, arousal | rise 30 s, fall 180 s | specular gloss from a sheen mask per zone; the torso starts before the face (onset ~45 s vs ~126 s, S) | S order, E 
+1601:| **Sweat drops** | `sweatBody` > 0.7 on forehead, chest, back | at most 1 per zone per 20 s (E) | a small drop sprite that grows, then runs along the soft mesh surface under **the real phone field**, then dries | E |
+1602:| **Body flush** `flushBody` (spread: upper belly → chest → neck → face) | arousal plateau (adult owner), heat, effort, embarrassment (extends ART's face flush) | rise 15 s, fall 120 s | tint from the spread masks; the sex flush spreads upper belly → chest → neck a
+1603:| **Goosebumps** `pilo` (arms, forearms, thighs, nape, chest) | cold (< 15 °C or a sudden chill), `chills`, a light unexpected touch on hairy skin, the adult owner's erotic touch | rise 3 s (most onsets within 5 s, S), fall 10 s after chills; held while cold lasts | a bump 
+1604:| **Nipples** `nipple_L/R` | cold, pilo, direct touch or pinch, arousal (adult owner) | rise 8 s, fall 120 s (E; no measured male time course found) | §5.4 | E |
+1633:### 5.4 Nipples and their bars
+1635:- **Shape states:** relaxed and erect are two painted shape states of the nipple piece (canon, R2-gated with the nude chest), blended by the channel. The erect state has 1–3 mm more projection, and the areola contracts 20–30% as a mesh scale (E).
+1636:- **The bar:** its two balls are anchored at the nipple's sides and follow the blend.
+1637:- **Pinch:** a pinch dents and gathers the nipple by the pinch rule; stiffness × (1 + 2·nipple) (E).
+1638:- **Clothed:** under the bandeau or a tee, the shirt-impression state (CP, clothed art) follows the same channel.
+1679:| Lay it flat | hair stops hanging; he gets the fact and chooses to sit, lie or lean |
+1683:| Arouse him (adult owner) | breath, flush spreading down his chest, sheen, parted lips, tension, his body's sexual response in the clothed bulge, or nude where read and passed |
+1701:| A5 | **Band lines**: each jeans waistband, bandeau top and bottom, straps, socks, choker, cuffs, belt loops (polylines with widths) | fit | E/F, M1 | none |
+1704:| A8 | **Sheen masks** (chest, belly, back, neck, armpits, upper lip, forehead); **body flush spread masks**; **goosebump masks** and a bump detail tile; **tension maps** (abs, obliques, quads, glutes, upper arms) | skin channels | C13, D11 | masks over nude areas go with th
+1706:| A10 | **Nipple states**: relaxed and erect per side, areola contracted; the clothed shirt-impression state | §5.4 | C1 | **R2 art + frames** (nude); clothed: none |
+1714:| A18 | **Grab for balance** (fingers spread, arm out), **hand flat on a surface**, **swat** (edge-on hand in motion), **shaded-eyes hand** | reflexes, plans, light | G | none |
+1717:| A21 | **Lying on his side** (both sides) and **front** | sleep, lying flat | K+ | sleep sheet rule (EZ 3) |
+1748:**Totals for this spec's layers:**
+1833:| **R19** | Clothes physics: `cloth`, `fit`, fabric rows, made-garment validation and fit worker | as named | R10, R12; wardrobe v2 (WD1); MAKER_SPEC's format | with R6 | no strip stretches past its long-range limits; belt U first mode 2.0–2.5 Hz; jeans tube 3–4 Hz; a tu
+1838:| **R24** | His sexual body: `genital`, nipple states, fluid, `arousalBody` and phase wiring | `genital.js`, parts of `bodystate.js`, `skin.js`, `react.js` | R10–R20; canon A10–A13 passed their R2 art reads; **§9 frame read passed** before any nude use | after the art a
+1851:- **R8 (checks):** R8 checks rig2 without this spec's layers (the `phys` sub-switch off) and with them, so a failure here never blocks rig2's own go. The old-art rig stays the default until R8 and R25 pass and the owner says so.
+1879:- MAKER_SPEC writes the `phys` block and shows the fit report in plain words.
+1910:| Wardrobe v2 (WD1), MAKER_SPEC | `phys` blocks and fabric ids; dressing step phases; the fit report |
+1927:1. The deepest press on each soft region (3 N, relaxed tone), including the chest and the genital region.
+1930:4. Pinch extremes: belly fold, inner thigh, nipple.
+1933:7. Nipple states with goosebumps and sheen.
+1938:12. Made garments' extremes on the nude path (MAKER_SPEC §7): sheer and fishnet over the explicit zone, cut-outs, makeup and doodle extremes.
+1946:- **G2:** this spec's physics and deformation frames (§9.1 items 1–5, 7, 8, 10, 11, and 12 once made garments exist), before nude pieces take physics offsets.
+1964:- **The registry:** `rig2/reads.json` records each passed read, keyed by the look md5 (CP's lock) and a hash of the physics tables and the extremes read: dent caps, jiggle caps, condition range, and which genital and nipple states.
+1974:## 10. Where the two designs disagreed, and what this spec decided
+1983:8. **The phone lying flat.** DP: he stays standing as a drawing limit. DA: he gets the fact and chooses. **Decided:** he gets the fact and chooses (his body, his choice), loose parts take the true field, and a missing posture view is a labelled drawing limit. The literal rea
+2009:| Q3 | **Phone lying flat:** he gets told and chooses (sit, lie, lean, stay)? Or his room literally tips and he ends up lying down? | he chooses |
+2022:The full lists are in `STUDY_PHYSICS.md` §10, `STUDY_AGENCY.md` §9, `design_physical.md` §20 and `design_agency.md` §21. The ones this spec leans on directly:
+2049:- Male nipple stimulation and arousal: https://pubmed.ncbi.nlm.nih.gov/16681470/
+2077:The pre-review text is kept as `rig2/life/BODY_LIFE_SPEC.pre_review.md`. Fixed in place:
+2080:2. **The dent law and the dent column disagreed.** With the belly's ~2 kPa surface stiffness the flat-punch law gives ~7 mm at 1 N and ~10 mm at 3 N, against the column's 8–15 / 18–25. §2.4 now says the column is the target and R9 fits each region to it.
+2083:5. **The minor line missed his own hands and the drawn state.** Under MINOR, his hands now don't touch his genitals or nipples and no sexual pose or self-touch is carried out, whoever asked (`stoppedBy: 'minor'`). The drawn bulge and arousal tells show rest at once. The `dre
+2088:10. **The garment particle budget read as a refusal.** Past 200 particles, the garment is resampled coarser and never refused, as MAKER_SPEC Q11 says. MAKER_SPEC's extra fabric fields are noted.
+2089:11. **The R2 frame set lacked made garments.** MAKER_SPEC §7 asks for its extremes (sheer and fishnet over the explicit zone, cut-outs, makeup and doodles). Added as §9.1 item 12, under G2.
+2090:12. **The mirror was credited to live sight.** `mirror()` is ART's body call and gives words only. §1.5 now states that no picture of him is made for it, and that a frame of his body reaches his eyes on his own screen only under MAKER_SPEC's covered-zone rule. Superseded by
+2097:- Accepted: the merge calls; tier C keeps the jiggle layer and touched regions; the canon plan L5 change (the genital region is its own soft piece in the pelvis band, under the explicit-zone mask); the three-stage R2 gate with rig2/reads.json; the condition distribution and 
+2102:- "Nothing nude to Venice" means the explicit zone (genitals, buttocks) uncovered, as in WV2; a bare chest is not masked.

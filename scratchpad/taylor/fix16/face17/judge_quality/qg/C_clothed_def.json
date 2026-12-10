@@ -1,0 +1,213 @@
+{
+ "candidate": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/face17/C/clothed_v17face.png",
+ "reference": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/front/clothed_v14.png",
+ "mask": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/front/measure/allowed_mask.png",
+ "face_box": [
+  682,
+  207,
+  919,
+  433
+ ],
+ "cheek_band": [
+  690,
+  276,
+  920,
+  352
+ ],
+ "thresholds": {
+  "edge_width_plus": 0.15,
+  "edge_p75_plus": 0.15,
+  "ink_level_plus": 8.0,
+  "lap_ratio": 0.95,
+  "sat_rel": 0.03
+ },
+ "verdict": "FAIL",
+ "checks": [
+  {
+   "key": "a",
+   "name": "ink edge width, median 10-90 % (px)  [M1c]",
+   "result": "PASS",
+   "ref": 1.47,
+   "cand": 1.449,
+   "rule": "<= 1.620 (ref + 0.15)"
+  },
+  {
+   "key": "a",
+   "name": "ink edge width, 75th percentile (px)  [added]",
+   "result": "PASS",
+   "ref": 1.596,
+   "cand": 1.618,
+   "rule": "<= 1.746 (ref + 0.15)"
+  },
+  {
+   "key": "a",
+   "name": "ink blackness, median ink luma (lower = blacker)  [added]",
+   "result": "PASS",
+   "ref": 15.7,
+   "cand": 11.4,
+   "rule": "<= 23.7 (ref + 8)"
+  },
+  {
+   "key": "a.i",
+   "name": "ink edges counted",
+   "result": "INFO",
+   "ref": 3972,
+   "cand": 4766,
+   "rule": "context"
+  },
+  {
+   "key": "b",
+   "name": "Laplacian variance (face box minus wedge zone)",
+   "result": "PASS",
+   "ref": 4145.7,
+   "cand": 4648.4,
+   "rule": ">= 95 % of ref (cand = 112.1 %)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian variance (whole face box, wedge included)",
+   "result": "INFO",
+   "ref": 4161.4,
+   "cand": 4576.8,
+   "rule": "context (cand = 110.0 %)"
+  },
+  {
+   "key": "b.i",
+   "name": "Laplacian var / gradient energy (content-normalised sharpness)",
+   "result": "INFO",
+   "ref": 5.173,
+   "cand": 5.792,
+   "rule": "context (cand = 112.0 % of ref)"
+  },
+  {
+   "key": "c",
+   "name": "freckle dot count (cheek band)",
+   "result": "PASS",
+   "ref": 83,
+   "cand": 98,
+   "rule": ">= ref"
+  },
+  {
+   "key": "c",
+   "name": "freckle mean contrast, strongest 83 dots (luma levels)",
+   "result": "FAIL",
+   "ref": 42.64,
+   "cand": 29.68,
+   "rule": ">= ref"
+  },
+  {
+   "key": "c.i",
+   "name": "freckle mean contrast, all dots",
+   "result": "INFO",
+   "ref": 42.64,
+   "cand": 27.78,
+   "rule": "context"
+  },
+  {
+   "key": "c.i",
+   "name": "freckle mean peak contrast",
+   "result": "INFO",
+   "ref": 51.75,
+   "cand": 33.74,
+   "rule": "context"
+  },
+  {
+   "key": "d",
+   "name": "skin saturation",
+   "result": "PASS",
+   "ref": 0.4371,
+   "cand": 0.4416,
+   "rule": "within 3 % of ref (cand +1.0 %)"
+  },
+  {
+   "key": "d",
+   "name": "iris saturation",
+   "result": "PASS",
+   "ref": 0.8756,
+   "cand": 0.8733,
+   "rule": "within 3 % of ref (cand -0.3 %)"
+  },
+  {
+   "key": "d.i",
+   "name": "skin value (brightness)",
+   "result": "INFO",
+   "ref": 0.8282,
+   "cand": 0.8165,
+   "rule": "context"
+  },
+  {
+   "key": "d.i",
+   "name": "iris value (brightness)",
+   "result": "INFO",
+   "ref": 0.8363,
+   "cand": 0.8305,
+   "rule": "context"
+  },
+  {
+   "key": "e",
+   "name": "pixels changed outside the allowed mask",
+   "result": "FAIL",
+   "ref": 0,
+   "cand": 1179,
+   "rule": "== 0 (tol 0); changed inside mask: 147825"
+  }
+ ],
+ "ref_measure": {
+  "edge_width_median": 1.4699262541991036,
+  "edge_width_p75": 1.5964728901048768,
+  "edge_points": 3972,
+  "ink_level_median": 15.72013063765542,
+  "lap_var": 4145.677130690757,
+  "lap_var_full": 4161.382353869268,
+  "grad_energy": 801.4518808521976,
+  "freckle_count": 83,
+  "freckle_contrast": 42.63929146472961,
+  "freckle_peak": 51.748180722891554,
+  "skin_sat": 0.43706859410008103,
+  "iris_sat": 0.8755615090064829,
+  "skin_val": 0.8282202721250176,
+  "iris_val": 0.8363420427553445,
+  "skin_px": 21772,
+  "iris_px": 842
+ },
+ "cand_measure": {
+  "edge_width_median": 1.449451568376666,
+  "edge_width_p75": 1.6182880060101117,
+  "edge_points": 4766,
+  "ink_level_median": 11.406008295352965,
+  "lap_var": 4648.43176324013,
+  "lap_var_full": 4576.809911607645,
+  "grad_energy": 802.5512023930769,
+  "freckle_count": 98,
+  "freckle_contrast": 27.777262701682407,
+  "freckle_peak": 33.74237755102041,
+  "skin_sat": 0.44155872780682415,
+  "iris_sat": 0.8733294916192801,
+  "skin_val": 0.8165382177292898,
+  "iris_val": 0.8304627450980393,
+  "skin_px": 19982,
+  "iris_px": 1000
+ },
+ "outside_mask": {
+  "changed_total": 149004,
+  "changed_inside": 147825,
+  "outside": 1179,
+  "boxes": [
+   {
+    "x0": 582,
+    "y0": 393,
+    "x1": 667,
+    "y1": 470,
+    "px": 951
+   },
+   {
+    "x0": 965,
+    "y0": 434,
+    "x1": 1023,
+    "y1": 452,
+    "px": 228
+   }
+  ],
+  "n_boxes": 2
+ }
+}

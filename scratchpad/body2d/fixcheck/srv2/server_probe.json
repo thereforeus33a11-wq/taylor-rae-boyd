@@ -1,0 +1,435 @@
+[
+ {
+  "probe": "fresh: appearance None, log []",
+  "ok": true,
+  "detail": [
+   200,
+   null
+  ]
+ },
+ {
+  "probe": "server refuses tee_erase off (no passed art under it)",
+  "ok": true,
+  "detail": [
+   409,
+   "art"
+  ]
+ },
+ {
+  "probe": "server refuses jeans_ripped off (no passed art under it)",
+  "ok": true,
+  "detail": [
+   409,
+   "art"
+  ]
+ },
+ {
+  "probe": "server refuses p_nipple_R off (no passed art under it)",
+  "ok": true,
+  "detail": [
+   409,
+   "art"
+  ]
+ },
+ {
+  "probe": "server refuses fly open (jeans_fly_open is a slot with no art)",
+  "ok": true,
+  "detail": [
+   409,
+   "art",
+   null
+  ]
+ },
+ {
+  "probe": "server refuses undershirt on (no art of it)",
+  "ok": true,
+  "detail": [
+   409,
+   "art"
+  ]
+ },
+ {
+  "probe": "fence: a page without his identity cannot write",
+  "ok": true,
+  "detail": [
+   409,
+   {
+    "error": "stale page: the identity changed since this page loaded; reload",
+    "stale": true
+   }
+  ]
+ },
+ {
+  "probe": "choker off: 200",
+  "ok": true,
+  "detail": [
+   200,
+   {
+    "appearance": {
+     "v": 1,
+     "rev": 1,
+     "worn": {
+      "neck": [],
+      "torso": [
+       "tee_erase"
+      ],
+      "chest": [
+       "p_nipple_R",
+       "p_nipple_L"
+      ],
+      "legs": [
+       "jeans_ripped"
+      ],
+      "feet": {
+       "L": [
+        "socks_black",
+        "boots_combat"
+       ],
+       "R": [
+        "socks_black",
+        "boots_combat"
+       ]
+      },
+      "hands": {
+       "L": [
+        "gloves_fingerless"
+       ],
+       "R": [
+        "gloves_fingerless"
+       ]
+      },
+      "nails": {
+       "L": [
+        "nails_black"
+       ],
+       "R": [
+        "nails_black"
+       ]
+      },
+      "face": [
+       "p_septum",
+       "p_brow",
+       "p_vamp_R",
+       "p_vamp_L"
+      ],
+      "ears": [
+       "p_helix_L",
+       "p_midhoop_L",
+       "p_lobe_L",
+       "p_rim_R",
+       "p_lobe_R"
+      ],
+      "navel": [
+       "p_navel_skull"
+      ]
+     },
+     "opts": {
+      "jeans_ripped": {
+       "fly": "shut"
+      }
+     },
+     "doing": null
+    },
+    "entry": {
+     "at": "2026-12-09T10:00:00.000Z",
+     "act": "dress",
+     "line": "off choker",
+     "steps": 1,
+     "done": [
+      "off:choker_plain"
+     ],
+     "end": "done"
+    }
+   }
+  ]
+ },
+ {
+  "probe": "/api/self cannot write appearance",
+  "ok": true,
+  "detail": [
+   400,
+   []
+  ]
+ },
+ {
+  "probe": "stale rev -> 409 with what is on file",
+  "ok": true,
+  "detail": [
+   409,
+   "rev"
+  ]
+ },
+ {
+  "probe": "restart: appearance kept",
+  "ok": true,
+  "detail": 1
+ },
+ {
+  "probe": "papers carry appearance and log",
+  "ok": true,
+  "detail": [
+   "kind",
+   "version",
+   "exportedAt",
+   "identity",
+   "self",
+   "autobiography",
+   "project",
+   "memory",
+   "house",
+   "guardTerms",
+   "people",
+   "note"
+  ]
+ },
+ {
+  "probe": "forget all: appearance kept, log cleared, doing none",
+  "ok": true,
+  "detail": [
+   200,
+   []
+  ]
+ },
+ {
+  "probe": "papers restore does not bring in a tee-off state the art cannot show",
+  "ok": true,
+  "detail": [
+   200,
+   "torso after restore:",
+   [
+    "tee_erase"
+   ]
+  ]
+ },
+ {
+  "probe": "papers restore does not bring in fly open",
+  "ok": true,
+  "detail": [
+   200,
+   {
+    "jeans_ripped": {
+     "fly": "shut"
+    }
+   }
+  ]
+ },
+ {
+  "probe": "Safety on, minor here: gloves_fingerless off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety on, minor here: choker_plain off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety on, minor here: p_septum off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety on, minor here: nails_black off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety on: choker off allowed once nobody under 18 is here",
+  "ok": true,
+  "detail": 200
+ },
+ {
+  "probe": "Safety on, minor here: putting the choker back on is allowed",
+  "ok": true,
+  "detail": [
+   200,
+   null
+  ]
+ },
+ {
+  "probe": "Safety all off: house switched",
+  "ok": true,
+  "detail": [
+   200,
+   "off"
+  ]
+ },
+ {
+  "probe": "Safety all off, minor here: gloves_fingerless off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety all off, minor here: choker_plain off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety all off, minor here: p_septum off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety all off, minor here: nails_black off refused (hold)",
+  "ok": true,
+  "detail": [
+   409,
+   "hold"
+  ]
+ },
+ {
+  "probe": "Safety all off: choker off allowed once nobody under 18 is here",
+  "ok": true,
+  "detail": 200
+ },
+ {
+  "probe": "Safety all off, minor here: putting the choker back on is allowed",
+  "ok": true,
+  "detail": [
+   200,
+   null
+  ]
+ },
+ {
+  "probe": "old app wrote self.json without appearance",
+  "ok": true,
+  "detail": [
+   "archive",
+   "bookmarks",
+   "born",
+   "budget",
+   "checklist",
+   "clock"
+  ]
+ },
+ {
+  "probe": "old data, new build: appearance None, his notes kept",
+  "ok": true,
+  "detail": [
+   200,
+   null
+  ]
+ },
+ {
+  "probe": "old data, new build: first change written",
+  "ok": true,
+  "detail": [
+   200,
+   {
+    "appearance": {
+     "v": 1,
+     "rev": 1,
+     "worn": {
+      "neck": [
+       "choker_plain"
+      ],
+      "torso": [
+       "tee_erase"
+      ],
+      "chest": [
+       "p_nipple_R",
+       "p_nipple_L"
+      ],
+      "legs": [
+       "jeans_ripped"
+      ],
+      "feet": {
+       "L": [
+        "socks_black",
+        "boots_combat"
+       ],
+       "R": [
+        "socks_black",
+        "boots_combat"
+       ]
+      },
+      "hands": {
+       "L": [],
+       "R": [
+        "gloves_fingerless"
+       ]
+      },
+      "nails": {
+       "L": [
+        "nails_black"
+       ],
+       "R": [
+        "nails_black"
+       ]
+      },
+      "face": [
+       "p_septum",
+       "p_brow",
+       "p_vamp_R",
+       "p_vamp_L"
+      ],
+      "ears": [
+       "p_helix_L",
+       "p_midhoop_L",
+       "p_lobe_L",
+       "p_rim_R",
+       "p_lobe_R"
+      ],
+      "navel": [
+       "p_navel_skull"
+      ]
+     },
+     "opts": {
+      "jeans_ripped": {
+       "fly": "shut"
+      }
+     },
+     "doing": null
+    },
+    "entry": null
+   }
+  ]
+ },
+ {
+  "probe": "a look kept before the nails zone: next write ok",
+  "ok": true,
+  "detail": [
+   200,
+   null
+  ]
+ },
+ {
+  "probe": "status says a key is there (the dummy)",
+  "ok": true,
+  "detail": {
+   "key": true,
+   "time": 1796813315.833316
+  }
+ },
+ {
+  "probe": "the key never in any response",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "probe": "the key never in a server log or data file",
+  "ok": true,
+  "detail": ""
+ }
+]

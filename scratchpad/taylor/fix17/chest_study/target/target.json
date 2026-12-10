@@ -1,0 +1,4165 @@
+{
+ "meta": {
+  "what": "fix17 chest target, revision 2, from the ORIGINALS only",
+  "revision": 2,
+  "units": "px in each view's v14 frame (front HH 331, side HH 334 = @333 within 1 px)",
+  "originals": {
+   "A": "58a6821a (sitting, 3/4 10-20 deg)",
+   "B": "6df88b20 main (bike, 3/4 10-20 deg)",
+   "S": "7570699c = 6df88b20 top strip (the only frontal bust)",
+   "TR": "9a2d88df top-right = 0d02bfb4 (standing, ~18 deg; measured levelled)",
+   "R": "12798f63 (low camera; lower limit)"
+  },
+  "not_used": [
+   "af7a4a11 and 2ce65b02 (renders)",
+   "feedback markups (8f87779f viewed only for what was circled)",
+   "cb07da2d never opened"
+  ],
+  "rules_kept": [
+   "nipple positions (front 709/891,579; herleft 667,576, apex 663)",
+   "K5 / G2 = B (default)",
+   "PALE_R",
+   "RULES_V15 soft tan ramp (default)",
+   "DECISIONS L5 Q1 (MED under the shirt)",
+   "G7 logo"
+  ],
+  "previous_version": "target/prev/",
+  "tools": "target/tools/geom17.py (geometry + checks), mock17.py (rough paint), draw17.py, make_overlays.py, make_evidence.py, make_json.py, make_md.py"
+ },
+ "shared_bust_nipple_relative": {
+  "NF_nipple_to_fold": 64.0,
+  "hem_top_dy": 14.5,
+  "hem_bottom_dy": 26.5,
+  "band": 12.0,
+  "exposed_at_front": 37.5,
+  "breast_top_dy_soft": -38.0,
+  "lowest_point_dx_medial_front": 6.0,
+  "gap_at_hem_front": 56.0,
+  "apex_to_fold_dx_profile_P3_P2": 27.0,
+  "crease_end_dy_front_and_profile": 38.2,
+  "evidence": {
+   "NF": "S 51, R 58, B 62, TR 71-78, A 77 @333; mean 64.6",
+   "hem_top_dy": "S 13-14.6 (two independent scans; the only frontal bust), A 10, B 19, TR 20-23, R 24. Rev 1 used the mean 17; both reviews showed the frontal drawing has the bumps sitting on the hem, so rev 2 follows S",
+   "band": "all originals 11.4-12.3 @333",
+   "breast_top": "low confidence, N-30..N-48",
+   "gap": "S 52-58.5, B 52, TR 54",
+   "lowest_point": "A, B, S 0-8 px medial"
+  },
+  "rule": "front and profile use these same nipple-relative heights (one 3D bust). After G1 place by these offsets from the nipple; see lead_amendments.G1 for the rigid chest field that makes G1 keep them."
+ },
+ "front": {
+  "frame": "front v14, 1696x2528 (HH 331); her right = image left; her left = mirror x -> 1600 - x",
+  "nipples": {
+   "her_right": [
+    709.0,
+    579.0
+   ],
+   "her_left": [
+    891.0,
+    579.0
+   ]
+  },
+  "hem": {
+   "top_edge_rule": {
+    "level_y": 593.5,
+    "level_between_x": [
+     709,
+     772,
+     828,
+     891
+    ],
+    "centre_v_dip_px": 3.0,
+    "v_dip_shape": "3*(1-|x-800|/28)^1.5 for |x-800|<28",
+    "lateral_fall_px_vs_d": "d = px lateral of the nipple column: 0.0044*d^2 (d<=40), 7.04+0.35*(d-40) (d>40); 4 @30, 7 @40, 14 @60, 18.8 @73.5",
+    "ends_at_outline_ink_x": [
+     635.5,
+     964.5
+    ]
+   },
+   "top_edge_points": [
+    [
+     635.5,
+     612.3
+    ],
+    [
+     640,
+     610.7
+    ],
+    [
+     650,
+     607.2
+    ],
+    [
+     659,
+     604.0
+    ],
+    [
+     669,
+     600.5
+    ],
+    [
+     679,
+     597.5
+    ],
+    [
+     689,
+     595.3
+    ],
+    [
+     699,
+     593.9
+    ],
+    [
+     709,
+     593.5
+    ],
+    [
+     740,
+     593.5
+    ],
+    [
+     772,
+     593.5
+    ],
+    [
+     786,
+     594.6
+    ],
+    [
+     800,
+     596.5
+    ],
+    [
+     814.0,
+     594.6
+    ],
+    [
+     828.0,
+     593.5
+    ],
+    [
+     860.0,
+     593.5
+    ],
+    [
+     891.0,
+     593.5
+    ],
+    [
+     901.0,
+     593.9
+    ],
+    [
+     911.0,
+     595.3
+    ],
+    [
+     921.0,
+     597.5
+    ],
+    [
+     931.0,
+     600.5
+    ],
+    [
+     941.0,
+     604.0
+    ],
+    [
+     950.0,
+     607.2
+    ],
+    [
+     960.0,
+     610.7
+    ],
+    [
+     964.5,
+     612.3
+    ]
+   ],
+   "bottom_edge_points": [
+    [
+     635.5,
+     624.3
+    ],
+    [
+     640,
+     622.7
+    ],
+    [
+     650,
+     619.2
+    ],
+    [
+     659,
+     616.0
+    ],
+    [
+     669,
+     612.5
+    ],
+    [
+     679,
+     609.5
+    ],
+    [
+     689,
+     607.3
+    ],
+    [
+     699,
+     605.9
+    ],
+    [
+     709,
+     605.5
+    ],
+    [
+     740,
+     605.5
+    ],
+    [
+     772,
+     605.5
+    ],
+    [
+     786,
+     606.6
+    ],
+    [
+     800,
+     608.5
+    ],
+    [
+     814.0,
+     606.6
+    ],
+    [
+     828.0,
+     605.5
+    ],
+    [
+     860.0,
+     605.5
+    ],
+    [
+     891.0,
+     605.5
+    ],
+    [
+     901.0,
+     605.9
+    ],
+    [
+     911.0,
+     607.3
+    ],
+    [
+     921.0,
+     609.5
+    ],
+    [
+     931.0,
+     612.5
+    ],
+    [
+     941.0,
+     616.0
+    ],
+    [
+     950.0,
+     619.2
+    ],
+    [
+     960.0,
+     622.7
+    ],
+    [
+     964.5,
+     624.3
+    ]
+   ],
+   "band_px": 12.0,
+   "band_build": "outer ink to outer ink 12: top ink 1.5-2 px (80,0,34), red fill (198,40,34), bottom ink 2 px (53,6,3)",
+   "change_vs_v14": {
+    "at_nipple_column_top": "599 -> 593.5 (5.5 px up)",
+    "at_x680_top": "612 -> 597.2",
+    "at_outline_x635.5_top": "v14 621-635 at x 665/650 -> 612.3 at the outline",
+    "band": "14-15 -> 12",
+    "v14_hem_highest_at_x750": "v14 red top 596 at x 750, 594 top ink",
+    "centre_dip": "v14 7 -> 3"
+   },
+   "bump_gaps_to_hem_top": {
+    "nipple_bump": 5.0,
+    "medial_ball_bump_x732": 9.5,
+    "lateral_ball_bump_x686": 11.8,
+    "originals_S": "nipple 3.7-4.5, inner ball 4, outer ball 0"
+   },
+   "evidence": "straight bridge with a 2-4 px centre dip: S/7570699c and TR. A arches about +25 over the near breast and B has a step; both come from the camera turn (near-front study). Fall 7 within 40 px lateral: 3q study 7-10, S 3.5-5 per 30 px. Band 12: all panels 11.4-12.3 @333."
+  },
+  "under_curve": {
+   "her_right_visible": [
+    [
+     655.7,
+     617.2
+    ],
+    [
+     657.9,
+     620.0
+    ],
+    [
+     660.1,
+     622.4
+    ],
+    [
+     662.2,
+     624.7
+    ],
+    [
+     664.3,
+     626.9
+    ],
+    [
+     667.0,
+     629.3
+    ],
+    [
+     669.7,
+     631.4
+    ],
+    [
+     672.3,
+     633.2
+    ],
+    [
+     675.0,
+     634.7
+    ],
+    [
+     678.2,
+     636.2
+    ],
+    [
+     681.4,
+     637.5
+    ],
+    [
+     684.6,
+     638.6
+    ],
+    [
+     687.8,
+     639.6
+    ],
+    [
+     691.0,
+     640.4
+    ],
+    [
+     694.2,
+     641.1
+    ],
+    [
+     697.4,
+     641.7
+    ],
+    [
+     700.6,
+     642.2
+    ],
+    [
+     703.8,
+     642.5
+    ],
+    [
+     707.0,
+     642.8
+    ],
+    [
+     710.2,
+     643.1
+    ],
+    [
+     713.4,
+     643.3
+    ],
+    [
+     716.6,
+     643.3
+    ],
+    [
+     719.8,
+     643.1
+    ],
+    [
+     723.0,
+     642.6
+    ],
+    [
+     726.2,
+     642.0
+    ],
+    [
+     729.4,
+     641.1
+    ],
+    [
+     732.6,
+     640.1
+    ],
+    [
+     735.8,
+     638.8
+    ],
+    [
+     739.0,
+     637.4
+    ],
+    [
+     741.7,
+     636.0
+    ],
+    [
+     744.3,
+     634.5
+    ],
+    [
+     747.0,
+     632.8
+    ],
+    [
+     749.7,
+     630.9
+    ],
+    [
+     752.3,
+     628.8
+    ],
+    [
+     755.0,
+     626.6
+    ],
+    [
+     757.7,
+     624.2
+    ],
+    [
+     759.8,
+     622.0
+    ],
+    [
+     762.0,
+     619.6
+    ],
+    [
+     764.1,
+     617.0
+    ],
+    [
+     766.2,
+     614.3
+    ],
+    [
+     768.2,
+     611.5
+    ],
+    [
+     770.1,
+     608.5
+    ],
+    [
+     772.0,
+     605.5
+    ]
+   ],
+   "her_left_visible": [
+    [
+     944.3,
+     617.2
+    ],
+    [
+     942.1,
+     620.0
+    ],
+    [
+     939.9,
+     622.4
+    ],
+    [
+     937.8,
+     624.7
+    ],
+    [
+     935.7,
+     626.9
+    ],
+    [
+     933.0,
+     629.3
+    ],
+    [
+     930.3,
+     631.4
+    ],
+    [
+     927.7,
+     633.2
+    ],
+    [
+     925.0,
+     634.7
+    ],
+    [
+     921.8,
+     636.2
+    ],
+    [
+     918.6,
+     637.5
+    ],
+    [
+     915.4,
+     638.6
+    ],
+    [
+     912.2,
+     639.6
+    ],
+    [
+     909.0,
+     640.4
+    ],
+    [
+     905.8,
+     641.1
+    ],
+    [
+     902.6,
+     641.7
+    ],
+    [
+     899.4,
+     642.2
+    ],
+    [
+     896.2,
+     642.5
+    ],
+    [
+     893.0,
+     642.8
+    ],
+    [
+     889.8,
+     643.1
+    ],
+    [
+     886.6,
+     643.3
+    ],
+    [
+     883.4,
+     643.3
+    ],
+    [
+     880.2,
+     643.1
+    ],
+    [
+     877.0,
+     642.6
+    ],
+    [
+     873.8,
+     642.0
+    ],
+    [
+     870.6,
+     641.1
+    ],
+    [
+     867.4,
+     640.1
+    ],
+    [
+     864.2,
+     638.8
+    ],
+    [
+     861.0,
+     637.4
+    ],
+    [
+     858.3,
+     636.0
+    ],
+    [
+     855.7,
+     634.5
+    ],
+    [
+     853.0,
+     632.8
+    ],
+    [
+     850.3,
+     630.9
+    ],
+    [
+     847.7,
+     628.8
+    ],
+    [
+     845.0,
+     626.6
+    ],
+    [
+     842.3,
+     624.2
+    ],
+    [
+     840.2,
+     622.0
+    ],
+    [
+     838.0,
+     619.6
+    ],
+    [
+     835.9,
+     617.0
+    ],
+    [
+     833.8,
+     614.3
+    ],
+    [
+     831.8,
+     611.5
+    ],
+    [
+     829.9,
+     608.5
+    ],
+    [
+     828.0,
+     605.5
+    ]
+   ],
+   "control_points_nf_units": {
+    "origin": "lowest point (715, 643.3); x medial +, y down; NF 64",
+    "medial_du": [
+     0.0,
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8
+    ],
+    "medial_v": [
+     1.005,
+     0.998,
+     0.978,
+     0.945,
+     0.9,
+     0.84,
+     0.765,
+     0.672,
+     0.552
+    ],
+    "lateral_du": [
+     0.1,
+     0.2,
+     0.3,
+     0.4,
+     0.5,
+     0.6,
+     0.7,
+     0.8,
+     0.9,
+     1.0,
+     1.1
+    ],
+    "lateral_v": [
+     0.999,
+     0.99,
+     0.975,
+     0.953,
+     0.923,
+     0.883,
+     0.825,
+     0.74,
+     0.63,
+     0.5,
+     0.37
+    ],
+    "interpolation": "uniform Catmull-Rom (geom17.catmull); medial end on the hem bottom at x 772"
+   },
+   "lowest_point": {
+    "her_right": [
+     715.0,
+     643.3
+    ],
+    "her_left": [
+     885.0,
+     643.3
+    ]
+   },
+   "medial_end_on_hem_bottom": {
+    "her_right": [
+     772.0,
+     605.5
+    ],
+    "her_left": [
+     828.0,
+     605.5
+    ]
+   },
+   "lateral_end_on_hem_bottom": {
+    "her_right": [
+     655.7,
+     617.2
+    ],
+    "her_left": [
+     944.3,
+     617.2
+    ],
+    "px_lateral_of_nipple": 53.3,
+    "evidence": "S: arm still 11-13 below the hem bottom 46 px lateral of the lowest point; target 18.4 (rev 1 closed 6 px sooner)"
+   },
+   "ink": {
+    "rgb_range": [
+     [
+      42,
+      76
+     ],
+     [
+      7,
+      21
+     ],
+     [
+      2,
+      6
+     ]
+    ],
+    "R_12798f63": [
+     45,
+     6,
+     0
+    ],
+    "width_px": "1 at the lateral end, 2.5-3 lower-lateral and lower-medial, 1-1.5 where it climbs into the hem",
+    "lost_section_x": {
+     "her_right": [
+      737.4,
+      753.4
+     ],
+     "her_left": [
+      846.6,
+      862.6
+     ]
+    }
+   },
+   "evidence": "consensus U of A, B, S, TR, R in NF units (study_other_angles/work/compare.json); medial closure into the hem bottom ink in all 5."
+  },
+  "bare_outline": {
+   "lateral_her_right": [
+    [
+     655.7,
+     617.2
+    ],
+    [
+     655.2,
+     612.7
+    ],
+    [
+     655.0,
+     607.2
+    ],
+    [
+     655.3,
+     601.2
+    ],
+    [
+     656.2,
+     595.2
+    ],
+    [
+     657.5,
+     589.2
+    ],
+    [
+     659.6,
+     583.2
+    ],
+    [
+     662.2,
+     577.2
+    ],
+    [
+     665.4,
+     571.2
+    ],
+    [
+     669.3,
+     565.2
+    ],
+    [
+     673.9,
+     559.7
+    ],
+    [
+     679.2,
+     554.7
+    ],
+    [
+     685.2,
+     550.2
+    ],
+    [
+     691.7,
+     546.7
+    ]
+   ],
+   "lateral_ink_up_to_y": 582.0,
+   "medial_her_right": [
+    [
+     772.0,
+     605.5
+    ],
+    [
+     773.4,
+     600.0
+    ],
+    [
+     774.0,
+     594.0
+    ],
+    [
+     773.8,
+     588.0
+    ],
+    [
+     772.6,
+     582.0
+    ],
+    [
+     770.4,
+     576.0
+    ],
+    [
+     767.0,
+     570.0
+    ],
+    [
+     762.6,
+     564.5
+    ],
+    [
+     757.0,
+     559.0
+    ],
+    [
+     750.5,
+     554.0
+    ]
+   ],
+   "medial_ink_up_to_y": 592.0,
+   "lateral_her_left": [
+    [
+     944.3,
+     617.2
+    ],
+    [
+     944.8,
+     612.7
+    ],
+    [
+     945.0,
+     607.2
+    ],
+    [
+     944.7,
+     601.2
+    ],
+    [
+     943.8,
+     595.2
+    ],
+    [
+     942.5,
+     589.2
+    ],
+    [
+     940.4,
+     583.2
+    ],
+    [
+     937.8,
+     577.2
+    ],
+    [
+     934.6,
+     571.2
+    ],
+    [
+     930.7,
+     565.2
+    ],
+    [
+     926.1,
+     559.7
+    ],
+    [
+     920.8,
+     554.7
+    ],
+    [
+     914.8,
+     550.2
+    ],
+    [
+     908.3,
+     546.7
+    ]
+   ],
+   "medial_her_left": [
+    [
+     828.0,
+     605.5
+    ],
+    [
+     826.6,
+     600.0
+    ],
+    [
+     826.0,
+     594.0
+    ],
+    [
+     826.2,
+     588.0
+    ],
+    [
+     827.4,
+     582.0
+    ],
+    [
+     829.6,
+     576.0
+    ],
+    [
+     833.0,
+     570.0
+    ],
+    [
+     837.4,
+     564.5
+    ],
+    [
+     843.0,
+     559.0
+    ],
+    [
+     849.5,
+     554.0
+    ]
+   ],
+   "breast_top_soft_y": 541.0,
+   "breast_top_x_her_right": [
+    676.0,
+    752.0
+   ],
+   "lateral_min_x": 655.0,
+   "vs_v14_lateral_line": "v14 bare breast ink (centre) is at x 652 / 655 / 656 / 658 / 661 at y 566 / 578 / 590 / 602 / 614. The new line is 17 px medial at y 566, 7 at y 578, 1 at y 590, crosses it near y 592, and is 3-6 px lateral at y 602-614. It never comes closer than 15 px to the torso side ink (x 634-641). v14's junction ink running into the armpit (x 641-653, y 550-566) is erased; above y 582 the new line is a soft form edge only.",
+   "clothed": "same lines exist under the shirt but are not drawn (dashed in the overlays)"
+  },
+  "exposed_underboob": {
+   "her_right_polygon": [
+    [
+     655.7,
+     617.2
+    ],
+    [
+     659.7,
+     615.8
+    ],
+    [
+     663.7,
+     614.4
+    ],
+    [
+     667.7,
+     613.0
+    ],
+    [
+     671.7,
+     611.6
+    ],
+    [
+     675.7,
+     610.4
+    ],
+    [
+     679.7,
+     609.3
+    ],
+    [
+     683.7,
+     608.3
+    ],
+    [
+     687.7,
+     607.5
+    ],
+    [
+     691.7,
+     606.8
+    ],
+    [
+     695.7,
+     606.3
+    ],
+    [
+     699.7,
+     605.9
+    ],
+    [
+     703.7,
+     605.6
+    ],
+    [
+     707.7,
+     605.5
+    ],
+    [
+     711.7,
+     605.5
+    ],
+    [
+     715.7,
+     605.5
+    ],
+    [
+     719.7,
+     605.5
+    ],
+    [
+     723.7,
+     605.5
+    ],
+    [
+     727.7,
+     605.5
+    ],
+    [
+     731.7,
+     605.5
+    ],
+    [
+     735.7,
+     605.5
+    ],
+    [
+     739.7,
+     605.5
+    ],
+    [
+     743.7,
+     605.5
+    ],
+    [
+     747.7,
+     605.5
+    ],
+    [
+     751.7,
+     605.5
+    ],
+    [
+     755.7,
+     605.5
+    ],
+    [
+     759.7,
+     605.5
+    ],
+    [
+     763.7,
+     605.5
+    ],
+    [
+     767.7,
+     605.5
+    ],
+    [
+     771.7,
+     605.5
+    ],
+    [
+     769.6,
+     609.2
+    ],
+    [
+     767.2,
+     612.9
+    ],
+    [
+     764.6,
+     616.4
+    ],
+    [
+     762.0,
+     619.6
+    ],
+    [
+     758.7,
+     623.1
+    ],
+    [
+     755.5,
+     626.1
+    ],
+    [
+     752.3,
+     628.8
+    ],
+    [
+     749.1,
+     631.3
+    ],
+    [
+     745.4,
+     633.8
+    ],
+    [
+     741.7,
+     636.0
+    ],
+    [
+     737.9,
+     637.9
+    ],
+    [
+     734.2,
+     639.5
+    ],
+    [
+     729.9,
+     641.0
+    ],
+    [
+     725.7,
+     642.1
+    ],
+    [
+     721.4,
+     642.9
+    ],
+    [
+     717.1,
+     643.3
+    ],
+    [
+     712.9,
+     643.3
+    ],
+    [
+     708.6,
+     642.9
+    ],
+    [
+     704.3,
+     642.6
+    ],
+    [
+     700.1,
+     642.1
+    ],
+    [
+     695.8,
+     641.4
+    ],
+    [
+     691.5,
+     640.5
+    ],
+    [
+     687.3,
+     639.4
+    ],
+    [
+     683.0,
+     638.1
+    ],
+    [
+     678.7,
+     636.5
+    ],
+    [
+     675.0,
+     634.7
+    ],
+    [
+     671.3,
+     632.5
+    ],
+    [
+     667.5,
+     629.7
+    ],
+    [
+     664.3,
+     626.9
+    ],
+    [
+     661.1,
+     623.6
+    ],
+    [
+     658.5,
+     620.6
+    ],
+    [
+     655.7,
+     617.2
+    ]
+   ],
+   "her_left_polygon": [
+    [
+     944.3,
+     617.2
+    ],
+    [
+     940.3,
+     615.8
+    ],
+    [
+     936.3,
+     614.4
+    ],
+    [
+     932.3,
+     613.0
+    ],
+    [
+     928.3,
+     611.6
+    ],
+    [
+     924.3,
+     610.4
+    ],
+    [
+     920.3,
+     609.3
+    ],
+    [
+     916.3,
+     608.3
+    ],
+    [
+     912.3,
+     607.5
+    ],
+    [
+     908.3,
+     606.8
+    ],
+    [
+     904.3,
+     606.3
+    ],
+    [
+     900.3,
+     605.9
+    ],
+    [
+     896.3,
+     605.6
+    ],
+    [
+     892.3,
+     605.5
+    ],
+    [
+     888.3,
+     605.5
+    ],
+    [
+     884.3,
+     605.5
+    ],
+    [
+     880.3,
+     605.5
+    ],
+    [
+     876.3,
+     605.5
+    ],
+    [
+     872.3,
+     605.5
+    ],
+    [
+     868.3,
+     605.5
+    ],
+    [
+     864.3,
+     605.5
+    ],
+    [
+     860.3,
+     605.5
+    ],
+    [
+     856.3,
+     605.5
+    ],
+    [
+     852.3,
+     605.5
+    ],
+    [
+     848.3,
+     605.5
+    ],
+    [
+     844.3,
+     605.5
+    ],
+    [
+     840.3,
+     605.5
+    ],
+    [
+     836.3,
+     605.5
+    ],
+    [
+     832.3,
+     605.5
+    ],
+    [
+     828.3,
+     605.5
+    ],
+    [
+     830.4,
+     609.2
+    ],
+    [
+     832.8,
+     612.9
+    ],
+    [
+     835.4,
+     616.4
+    ],
+    [
+     838.0,
+     619.6
+    ],
+    [
+     841.3,
+     623.1
+    ],
+    [
+     844.5,
+     626.1
+    ],
+    [
+     847.7,
+     628.8
+    ],
+    [
+     850.9,
+     631.3
+    ],
+    [
+     854.6,
+     633.8
+    ],
+    [
+     858.3,
+     636.0
+    ],
+    [
+     862.1,
+     637.9
+    ],
+    [
+     865.8,
+     639.5
+    ],
+    [
+     870.1,
+     641.0
+    ],
+    [
+     874.3,
+     642.1
+    ],
+    [
+     878.6,
+     642.9
+    ],
+    [
+     882.9,
+     643.3
+    ],
+    [
+     887.1,
+     643.3
+    ],
+    [
+     891.4,
+     642.9
+    ],
+    [
+     895.7,
+     642.6
+    ],
+    [
+     899.9,
+     642.1
+    ],
+    [
+     904.2,
+     641.4
+    ],
+    [
+     908.5,
+     640.5
+    ],
+    [
+     912.7,
+     639.4
+    ],
+    [
+     917.0,
+     638.1
+    ],
+    [
+     921.3,
+     636.5
+    ],
+    [
+     925.0,
+     634.7
+    ],
+    [
+     928.7,
+     632.5
+    ],
+    [
+     932.5,
+     629.7
+    ],
+    [
+     935.7,
+     626.9
+    ],
+    [
+     938.9,
+     623.6
+    ],
+    [
+     941.5,
+     620.6
+    ],
+    [
+     944.3,
+     617.2
+    ]
+   ],
+   "area_px2_each": 3091,
+   "evidence": "frontal S about 2000, B 2327; 3/4 TR 4156, A 5585 px2 @333; v14 2783. Larger than rev 1 (2735) because the hem rose 2.5 px and the lateral end moved out."
+  },
+  "shading_relative_to_base_map": {
+   "base": "the base colour of every lune pixel is the tan map value tone(e) of the chosen Q1 option (default: RULES_V15 soft ramp). Shading multiplies that base; it never sets an absolute colour.",
+   "default_lune_colours_at_nipple_column": {
+    "+0": [
+     235,
+     173,
+     151
+    ],
+    "+9": [
+     233,
+     170,
+     148
+    ],
+    "+19": [
+     231,
+     167,
+     145
+    ],
+    "+37": [
+     229,
+     164,
+     140
+    ]
+   },
+   "default_e_at_nipple_column": {
+    "+0": 0.627,
+    "+9": 0.7,
+    "+19": 0.78,
+    "+37": 0.894
+   },
+   "core_shadow": {
+    "width_px": [
+     5,
+     8
+    ],
+    "rule": "just above the crease line, up to 50 % toward the local shade tone (tone(e, lit=False)); at the peak this is about x(0.90,0.86,0.83)"
+   },
+   "lit_oval": {
+    "her_right": {
+     "centre": [
+      713.0,
+      623.6
+     ],
+     "size": [
+      37,
+      14
+     ]
+    },
+    "rule": "x(1.03,1.11,1.14) at the centre, Gaussian falloff; half strength (x(1.015,1.055,1.07)) under the soft default"
+   },
+   "light_line_under_crease_optional": {
+    "px": [
+     1,
+     2
+    ],
+    "rule": "x(1.02,1.05,1.07) (preview); S reaches x(1.06,1.16,1.24)"
+   },
+   "never": [
+    "specular spots",
+    "a dark slab or band",
+    "airbrush gradients",
+    "cast shadow on the ribs (front)"
+   ]
+  },
+  "k5": {
+   "clothed": {
+    "her_right": {
+     "nipple": [
+      709,
+      579
+     ],
+     "balls": [
+      [
+       686,
+       579
+      ],
+      [
+       732,
+       579
+      ]
+     ]
+    },
+    "her_left": {
+     "nipple": [
+      891,
+      579
+     ],
+     "balls": [
+      [
+       868,
+       579
+      ],
+      [
+       914,
+       579
+      ]
+     ]
+    },
+    "nipple_bump_wh": [
+     22,
+     19
+    ],
+    "ball_bump_wh": [
+     12,
+     10
+    ]
+   },
+   "bare": {
+    "balls": [
+     [
+      698,
+      579
+     ],
+     [
+      720,
+      579
+     ],
+     [
+      880,
+      579
+     ],
+     [
+      902,
+      579
+     ]
+    ],
+    "ball_d": 4,
+    "bar_w": 1.5
+   },
+   "Q3_alternative_clothed": {
+    "her_right": {
+     "balls": [
+      [
+       686,
+       588
+      ],
+      [
+       732,
+       581
+      ]
+     ]
+    },
+    "her_left": {
+     "balls": [
+      [
+       868,
+       581
+      ],
+      [
+       914,
+       588
+      ]
+     ]
+    },
+    "note": "outer (lateral) ball 9 px lower so its bump bottom (593) touches the hem top; inner (medial) ball 2 px lower (S 7570699c)"
+   },
+   "gaps_Q3_alt": {
+    "lateral_ball_bump_to_hem": 2.8,
+    "medial_ball_bump_to_hem": 7.5
+   },
+   "rule": "G2 = B unchanged (default). Originals: spacing +-23-25, nipple bump 22-25 x 20-21, balls 10-15 wide. In S the outer ball is 9-11 @333 lower than the nipple (on the hem), the inner about 2; TR 5-6, R 4 (user question 3)."
+  },
+  "logo_box_after_G7": [
+   866,
+   521,
+   928,
+   564
+  ],
+  "tan": {
+   "line_50pct": [
+    [
+     635.5,
+     633.3
+    ],
+    [
+     641.5,
+     631.2
+    ],
+    [
+     647.5,
+     629.1
+    ],
+    [
+     653.5,
+     627.0
+    ],
+    [
+     659.5,
+     624.9
+    ],
+    [
+     665.5,
+     622.8
+    ],
+    [
+     671.5,
+     620.7
+    ],
+    [
+     677.5,
+     618.9
+    ],
+    [
+     683.5,
+     617.4
+    ],
+    [
+     689.5,
+     616.2
+    ],
+    [
+     695.5,
+     615.3
+    ],
+    [
+     701.5,
+     614.8
+    ],
+    [
+     707.5,
+     614.5
+    ],
+    [
+     713.5,
+     614.5
+    ],
+    [
+     719.5,
+     614.5
+    ],
+    [
+     725.5,
+     614.5
+    ],
+    [
+     731.5,
+     614.5
+    ],
+    [
+     737.5,
+     614.5
+    ],
+    [
+     743.5,
+     614.5
+    ],
+    [
+     749.5,
+     614.5
+    ],
+    [
+     755.5,
+     614.5
+    ],
+    [
+     761.5,
+     614.5
+    ],
+    [
+     767.5,
+     614.5
+    ],
+    [
+     773.5,
+     614.4
+    ],
+    [
+     779.5,
+     613.8
+    ],
+    [
+     785.5,
+     612.9
+    ],
+    [
+     791.5,
+     612.2
+    ],
+    [
+     797.5,
+     612.2
+    ],
+    [
+     803.5,
+     612.1
+    ],
+    [
+     809.5,
+     612.2
+    ],
+    [
+     815.5,
+     613.0
+    ],
+    [
+     821.5,
+     613.9
+    ],
+    [
+     827.5,
+     614.4
+    ],
+    [
+     833.5,
+     614.5
+    ],
+    [
+     839.5,
+     614.5
+    ],
+    [
+     845.5,
+     614.5
+    ],
+    [
+     851.5,
+     614.5
+    ],
+    [
+     857.5,
+     614.5
+    ],
+    [
+     863.5,
+     614.5
+    ],
+    [
+     869.5,
+     614.5
+    ],
+    [
+     875.5,
+     614.5
+    ],
+    [
+     881.5,
+     614.5
+    ],
+    [
+     887.5,
+     614.5
+    ],
+    [
+     893.5,
+     614.5
+    ],
+    [
+     899.5,
+     614.8
+    ],
+    [
+     905.5,
+     615.4
+    ],
+    [
+     911.5,
+     616.4
+    ],
+    [
+     917.5,
+     617.6
+    ],
+    [
+     923.5,
+     619.1
+    ],
+    [
+     929.5,
+     621.0
+    ],
+    [
+     935.5,
+     623.1
+    ],
+    [
+     941.5,
+     625.2
+    ],
+    [
+     947.5,
+     627.3
+    ],
+    [
+     953.5,
+     629.4
+    ],
+    [
+     959.5,
+     631.5
+    ],
+    [
+     964.5,
+     633.3
+    ]
+   ],
+   "at_nipple_column": 614.5,
+   "at_centre": 612.5,
+   "w_px": "hem_bottom + 9 on the breasts, thinning smoothly (cosine) to 4 at x 800 between x 770 and 830; runs to the outline ink at x 635.5 / 964.5",
+   "zones_bare": {
+    "MED": "everything the clothed shirt covers: both breasts above the line, the chest outside the neckline V",
+    "TAN": "below the line (lower breast, sternum gap, ribs); the neckline V (RULES w -13)"
+   },
+   "default_soft": "RULES_V15 crop row: e = 0.4 + 0.6/(1+exp(-(d-w)/(80/4.4))), MED above / TAN below, 50 % at the line (G3 b, R 80). No visible edge.",
+   "option_C": "crisp 2 px edge at the same line; strip above it MED (DECISIONS L5 Q1) in clothed and bare; TAN below.",
+   "option_C_plus": "crisp edge AND the strip painted (246,201,180) in the CLOTHED image only (the originals' pale strip, 243-252,191-214,162-187); the bare image keeps MED so the strip is never lighter than the skin the shirt covers. A tone change, not only an edge change.",
+   "withdrawn": "rev-1 option O (PALE_R strip in both images): contradicted DECISIONS L5 Q1 and made the bare strip lighter than the covered skin."
+  },
+  "shirt_form_option_F": {
+   "what": "faint grey crescent on the shirt following the bare outline under it, from about 20 px above the nipple into the hem, max 38 % of (163,166,181); never a slab",
+   "default": "off (S/7570699c shows plain white); user question 4",
+   "evidence": "A, B, TR show a crescent 18-30 px wide @333, starting 19-27 px above the nipple"
+  },
+  "checks_in_originals_terms": {
+   "lowest_point": [
+    715.0,
+    643.3
+   ],
+   "lowest_vs_nipple_dx_medial": 6.0,
+   "nipple_to_fold_at_nipple_column": 64.0,
+   "hem_top_at_nipple_column": 593.5,
+   "hem_bottom_at_nipple_column": 605.5,
+   "hem_top_below_nipple": 14.5,
+   "hem_bottom_below_nipple": 26.5,
+   "exposed_at_nipple_column": 37.5,
+   "hem_top_over_NF": 0.227,
+   "exposed_over_NF": 0.586,
+   "exposed_over_band": 3.1,
+   "lateral_end": [
+    655.7,
+    617.2
+   ],
+   "lateral_end_px_lateral_of_nipple": 53.3,
+   "lateral_end_dy": 38.2,
+   "medial_end": [
+    772.0,
+    605.5
+   ],
+   "visible_chord": 116.3,
+   "chord_over_NS": 0.639,
+   "nipple_along_chord_from_medial": 0.542,
+   "flat_bottom_px": 32.5,
+   "flat_bottom_over_chord": 0.279,
+   "depth_below_chord": 32.1,
+   "depth_over_half_chord": 0.552,
+   "medial_rise_deg_last_10px": 56.7,
+   "lateral_rise_deg_first_10px": 49.0,
+   "lateral_rise_46px_out_from_lowest": 12.4,
+   "lateral_below_hem_bottom_46px_out": 18.4,
+   "gap_at_hem": 56.0,
+   "gap_10px_below_hem": 69.4,
+   "gap_20px_below_hem": 87.5,
+   "lune_area_px2": 3091,
+   "lune_width_at_half_depth": 95.8,
+   "hem_centre_dip": 3.0,
+   "hem_fall_30px_lateral": 4.0,
+   "hem_fall_40px_lateral": 7.0,
+   "hem_top_at_outline_x635.5": 612.3,
+   "hem_top_at_x680": 597.2,
+   "hem_top_centre_x800": 596.5,
+   "hem_bottom_centre_x800": 608.5,
+   "nipple_bump_bottom_to_hem_top": 5.0,
+   "medial_ball_bump_bottom_to_hem_top_x732": 9.5,
+   "lateral_ball_bump_bottom_to_hem_top_x686": 11.8,
+   "Q3alt_lateral_ball_bump_bottom_to_hem_top": 2.8,
+   "Q3alt_medial_ball_bump_bottom_to_hem_top": 7.5,
+   "bare_lateral_outline_min_x": 655.0,
+   "bare_width_lateral_to_medial": 119.0,
+   "bare_width_over_NS": 0.654,
+   "breast_top_y": 541.0,
+   "breast_height_top_to_fold": 102.0,
+   "nipple_height_fraction_from_fold": 0.627,
+   "tan_line_at_nipple_column": 614.5,
+   "tan_line_at_centre": 612.5,
+   "lit_oval_centre_her_right": [
+    713.0,
+    623.6
+   ],
+   "default_ramp_e": {
+    "+0": 0.627,
+    "+9": 0.7,
+    "+19": 0.78,
+    "+37": 0.894
+   },
+   "default_ramp_rgb": {
+    "+0": [
+     235,
+     173,
+     151
+    ],
+    "+9": [
+     233,
+     170,
+     148
+    ],
+    "+19": [
+     231,
+     167,
+     145
+    ],
+    "+37": [
+     229,
+     164,
+     140
+    ]
+   }
+  }
+ },
+ "herleft": {
+  "frame": "herleft v14, 1664x2496 (HH 334), faces image-left. G1 later moves the bust +14.5; with the proposed rigid field every point below moves by exactly +14.5 in y.",
+  "nipple": [
+   667.0,
+   576.0
+  ],
+  "bare_apex_x": 663.0,
+  "upper_pole_bare": [
+   [
+    707.0,
+    538.0
+   ],
+   [
+    705.5,
+    539.0
+   ],
+   [
+    702.9,
+    540.0
+   ],
+   [
+    700.4,
+    541.0
+   ],
+   [
+    699.0,
+    542.0
+   ],
+   [
+    696.6,
+    543.0
+   ],
+   [
+    695.2,
+    544.0
+   ],
+   [
+    692.8,
+    545.0
+   ],
+   [
+    691.4,
+    546.0
+   ],
+   [
+    689.2,
+    547.0
+   ],
+   [
+    687.9,
+    548.0
+   ],
+   [
+    686.7,
+    549.0
+   ],
+   [
+    684.4,
+    550.0
+   ],
+   [
+    683.2,
+    551.0
+   ],
+   [
+    682.1,
+    552.0
+   ],
+   [
+    680.0,
+    553.0
+   ],
+   [
+    679.0,
+    554.0
+   ],
+   [
+    677.9,
+    555.0
+   ],
+   [
+    676.8,
+    556.0
+   ],
+   [
+    675.9,
+    557.0
+   ],
+   [
+    675.0,
+    558.0
+   ],
+   [
+    674.2,
+    559.0
+   ],
+   [
+    673.3,
+    560.0
+   ],
+   [
+    672.4,
+    561.0
+   ],
+   [
+    671.7,
+    562.0
+   ],
+   [
+    671.0,
+    563.0
+   ],
+   [
+    670.4,
+    564.0
+   ],
+   [
+    669.7,
+    565.0
+   ],
+   [
+    669.0,
+    566.0
+   ],
+   [
+    668.8,
+    567.0
+   ],
+   [
+    666.5,
+    568.0
+   ]
+  ],
+  "upper_pole_gain_vs_v14_outer_edge": {
+   "8": 1.5,
+   "10": 3.0,
+   "15": 4.6,
+   "20": 5.2,
+   "25": 4.8,
+   "30": 3.6,
+   "35": 1.6,
+   "38": 0.0
+  },
+  "upper_pole_note": "v14 outer edge (5-row median) minus the gain, only between s 8 and s 38 above the nipple (= the shared breast top N-38). Stops below the collar trim (meets the contour at s 42-56). Gain measured against the OUTER ink edge (rev 1 overstated it by using the ink midline).",
+  "lower_pole_bare": [
+   [
+    663.4,
+    584.0
+   ],
+   [
+    663.8,
+    586.0
+   ],
+   [
+    664.8,
+    591.0
+   ],
+   [
+    665.9,
+    596.0
+   ],
+   [
+    667.3,
+    601.0
+   ],
+   [
+    668.9,
+    606.0
+   ],
+   [
+    671.0,
+    611.0
+   ],
+   [
+    673.3,
+    616.0
+   ],
+   [
+    676.0,
+    621.0
+   ],
+   [
+    679.0,
+    626.0
+   ],
+   [
+    682.5,
+    631.0
+   ],
+   [
+    685.6,
+    635.0
+   ],
+   [
+    688.2,
+    638.0
+   ],
+   [
+    690.0,
+    640.0
+   ]
+  ],
+  "lower_pole_dx_by_s_below": {
+   "8": 0.4,
+   "10": 0.8,
+   "15": 1.8,
+   "20": 2.9,
+   "25": 4.3,
+   "30": 5.9,
+   "35": 8.0,
+   "40": 10.3,
+   "45": 13.0,
+   "50": 16.0,
+   "55": 19.5,
+   "59": 22.6,
+   "62": 25.2,
+   "64": 27.0
+  },
+  "fold": [
+   690.0,
+   640.0
+  ],
+  "options": {
+   "P3_default": {
+    "what": "silhouette edit: the stomach front contour moves back 14 px from y 645 to 960, cosine ease back to v14 by y 1060 (shorts waistband 1074 unchanged); navel notch and K2 piercing move back with it. Nipple x kept.",
+    "ribs_and_stomach_contour": [
+     [
+      690.0,
+      641.0
+     ],
+     [
+      689.0,
+      645.0
+     ],
+     [
+      689.0,
+      650.0
+     ],
+     [
+      687.0,
+      655.0
+     ],
+     [
+      686.0,
+      660.0
+     ],
+     [
+      685.0,
+      665.0
+     ],
+     [
+      684.0,
+      670.0
+     ],
+     [
+      683.0,
+      675.0
+     ],
+     [
+      682.0,
+      680.0
+     ],
+     [
+      681.0,
+      685.0
+     ],
+     [
+      680.0,
+      690.0
+     ],
+     [
+      679.0,
+      695.0
+     ],
+     [
+      678.0,
+      700.0
+     ],
+     [
+      677.0,
+      705.0
+     ],
+     [
+      676.0,
+      710.0
+     ],
+     [
+      676.0,
+      715.0
+     ],
+     [
+      675.0,
+      720.0
+     ],
+     [
+      675.0,
+      725.0
+     ],
+     [
+      674.0,
+      730.0
+     ],
+     [
+      674.0,
+      735.0
+     ],
+     [
+      674.0,
+      740.0
+     ],
+     [
+      674.0,
+      745.0
+     ],
+     [
+      674.0,
+      750.0
+     ],
+     [
+      675.0,
+      755.0
+     ],
+     [
+      675.0,
+      760.0
+     ],
+     [
+      675.0,
+      765.0
+     ],
+     [
+      675.0,
+      770.0
+     ],
+     [
+      675.0,
+      775.0
+     ],
+     [
+      675.0,
+      780.0
+     ],
+     [
+      676.0,
+      785.0
+     ],
+     [
+      676.0,
+      790.0
+     ],
+     [
+      676.0,
+      795.0
+     ],
+     [
+      676.0,
+      800.0
+     ],
+     [
+      676.0,
+      805.0
+     ],
+     [
+      677.0,
+      810.0
+     ],
+     [
+      677.0,
+      815.0
+     ],
+     [
+      677.0,
+      820.0
+     ],
+     [
+      677.0,
+      825.0
+     ],
+     [
+      678.0,
+      830.0
+     ],
+     [
+      678.0,
+      835.0
+     ],
+     [
+      678.0,
+      840.0
+     ],
+     [
+      678.0,
+      845.0
+     ],
+     [
+      679.0,
+      850.0
+     ],
+     [
+      679.0,
+      855.0
+     ],
+     [
+      679.0,
+      860.0
+     ],
+     [
+      679.0,
+      865.0
+     ],
+     [
+      679.0,
+      870.0
+     ],
+     [
+      679.0,
+      875.0
+     ],
+     [
+      676.0,
+      880.0
+     ],
+     [
+      680.0,
+      885.0
+     ],
+     [
+      680.0,
+      890.0
+     ],
+     [
+      679.0,
+      895.0
+     ],
+     [
+      679.0,
+      900.0
+     ],
+     [
+      679.0,
+      905.0
+     ],
+     [
+      679.0,
+      910.0
+     ],
+     [
+      679.0,
+      915.0
+     ],
+     [
+      678.0,
+      920.0
+     ],
+     [
+      678.0,
+      925.0
+     ],
+     [
+      677.0,
+      930.0
+     ],
+     [
+      676.0,
+      935.0
+     ],
+     [
+      676.0,
+      940.0
+     ],
+     [
+      675.0,
+      945.0
+     ],
+     [
+      675.0,
+      950.0
+     ],
+     [
+      675.0,
+      955.0
+     ],
+     [
+      674.0,
+      960.0
+     ],
+     [
+      673.9,
+      965.0
+     ],
+     [
+      673.7,
+      970.0
+     ],
+     [
+      674.2,
+      975.0
+     ],
+     [
+      673.7,
+      980.0
+     ],
+     [
+      673.0,
+      985.0
+     ],
+     [
+      673.1,
+      990.0
+     ],
+     [
+      673.2,
+      995.0
+     ],
+     [
+      672.2,
+      1000.0
+     ],
+     [
+      672.1,
+      1005.0
+     ],
+     [
+      672.0,
+      1010.0
+     ],
+     [
+      671.9,
+      1015.0
+     ],
+     [
+      670.8,
+      1020.0
+     ],
+     [
+      670.8,
+      1025.0
+     ],
+     [
+      670.9,
+      1030.0
+     ],
+     [
+      670.0,
+      1035.0
+     ],
+     [
+      670.3,
+      1040.0
+     ],
+     [
+      670.8,
+      1045.0
+     ],
+     [
+      670.3,
+      1050.0
+     ],
+     [
+      670.1,
+      1055.0
+     ],
+     [
+      671.0,
+      1060.0
+     ],
+     [
+      672.0,
+      1065.0
+     ],
+     [
+      672.0,
+      1070.0
+     ]
+    ],
+    "fold": [
+     690.0,
+     640.0
+    ],
+    "crease": [
+     [
+      690.0,
+      640.0
+     ],
+     [
+      695.9,
+      639.7
+     ],
+     [
+      701.7,
+      639.3
+     ],
+     [
+      707.5,
+      638.6
+     ],
+     [
+      713.4,
+      637.6
+     ],
+     [
+      719.2,
+      636.3
+     ],
+     [
+      725.1,
+      634.6
+     ],
+     [
+      730.9,
+      632.5
+     ],
+     [
+      736.8,
+      629.6
+     ],
+     [
+      742.6,
+      625.5
+     ],
+     [
+      748.5,
+      620.2
+     ],
+     [
+      754.3,
+      614.2
+     ]
+    ],
+    "bust_leads_stomach_bare": 11.0,
+    "bust_leads_stomach_clothed_knob": 15.0,
+    "needs": "lead sign-off (torso silhouette in clothed and bare herleft and herright); fix16 outline strokes rewritten (lead_amendments.P3_outline_strokes)"
+   },
+   "P2_alternative": {
+    "what": "whole bust (upper pole, apex, knob, lower pole, fold, hem front, crease) 12 px toward image-left; torso = v14. Moves the nipple x 663 -> 651 (breaks the keep-nipple rule).",
+    "shift_x": -12.0,
+    "bust_leads_stomach_bare": 9.0,
+    "bust_leads_stomach_clothed_knob": 13.0
+   },
+   "P1_not_recommended": {
+    "what": "no silhouette change below the hem: v14 lower pole and torso; fold on the v14 line; no carved notch",
+    "fold": [
+     674.0,
+     640.0
+    ],
+    "crease": [
+     [
+      674.0,
+      640.0
+     ],
+     [
+      681.3,
+      639.7
+     ],
+     [
+      688.6,
+      639.3
+     ],
+     [
+      695.9,
+      638.6
+     ],
+     [
+      703.2,
+      637.6
+     ],
+     [
+      710.5,
+      636.3
+     ],
+     [
+      717.8,
+      634.6
+     ],
+     [
+      725.1,
+      632.5
+     ],
+     [
+      732.4,
+      629.6
+     ],
+     [
+      739.7,
+      625.5
+     ],
+     [
+      747.0,
+      620.2
+     ],
+     [
+      754.3,
+      614.2
+     ]
+    ],
+    "bust_leads_stomach_bare": -3.0,
+    "bust_leads_stomach_clothed_knob": 1.0,
+    "verdict": "still unlike every original (bust level with the stomach)"
+   }
+  },
+  "projection_evidence": "No true-profile original exists. The 27 px apex-to-fold depth is an ESTIMATE: it gives a chord-method projection of 50 at s 50 (v14 43), inside the three-quarter study's advice 50-57, and under P3 it equals v14's under-bust line + 14. Rev-1 depths read off the turned 9a2d88df silhouette are withdrawn.",
+  "hem_top": [
+   [
+    663.7,
+    590.5
+   ],
+   [
+    675.0,
+    590.7
+   ],
+   [
+    690.0,
+    591.5
+   ],
+   [
+    705.0,
+    593.1
+   ],
+   [
+    720.0,
+    595.3
+   ],
+   [
+    735.0,
+    598.2
+   ],
+   [
+    750.0,
+    601.3
+   ],
+   [
+    765.0,
+    604.4
+   ],
+   [
+    780.0,
+    607.5
+   ],
+   [
+    795.0,
+    609.5
+   ],
+   [
+    810.0,
+    609.9
+   ],
+   [
+    825.0,
+    610.4
+   ],
+   [
+    834.0,
+    610.6
+   ]
+  ],
+  "hem_bottom": [
+   [
+    666.8,
+    602.5
+   ],
+   [
+    675.0,
+    602.7
+   ],
+   [
+    690.0,
+    603.5
+   ],
+   [
+    705.0,
+    605.1
+   ],
+   [
+    720.0,
+    607.3
+   ],
+   [
+    735.0,
+    610.2
+   ],
+   [
+    750.0,
+    613.3
+   ],
+   [
+    765.0,
+    616.4
+   ],
+   [
+    780.0,
+    619.5
+   ],
+   [
+    795.0,
+    621.5
+   ],
+   [
+    810.0,
+    621.9
+   ],
+   [
+    825.0,
+    622.4
+   ],
+   [
+    834.0,
+    622.6
+   ]
+  ],
+  "hem_front_edge": [
+   [
+    663.7,
+    590.5
+   ],
+   [
+    666.8,
+    602.5
+   ]
+  ],
+  "hem_rule": "front edge = bare contour - 1 px (1 px outside the skin); depth z behind the front edge maps to the front lateral distance d by z = 1.7 d, so the profile hem falls exactly as the front hem; ends at x 834 under the arm outline (ink 835-838)",
+  "crease_rule": "the front lune's lateral branch seen from the side; ends ON the hem bottom at the front lateral-end height (dy 38.2 both; mismatch 0.0)",
+  "shirt_contour_clothed": {
+   "above_knob": [
+    [
+     706.0,
+     538.0
+    ],
+    [
+     704.5,
+     539.0
+    ],
+    [
+     701.9,
+     540.0
+    ],
+    [
+     699.4,
+     541.0
+    ],
+    [
+     698.0,
+     542.0
+    ],
+    [
+     695.6,
+     543.0
+    ],
+    [
+     694.2,
+     544.0
+    ],
+    [
+     691.8,
+     545.0
+    ],
+    [
+     690.4,
+     546.0
+    ],
+    [
+     688.2,
+     547.0
+    ],
+    [
+     686.9,
+     548.0
+    ],
+    [
+     685.7,
+     549.0
+    ],
+    [
+     683.4,
+     550.0
+    ],
+    [
+     682.2,
+     551.0
+    ],
+    [
+     681.1,
+     552.0
+    ],
+    [
+     679.0,
+     553.0
+    ],
+    [
+     678.0,
+     554.0
+    ],
+    [
+     676.9,
+     555.0
+    ],
+    [
+     675.8,
+     556.0
+    ],
+    [
+     674.9,
+     557.0
+    ],
+    [
+     674.0,
+     558.0
+    ],
+    [
+     673.2,
+     559.0
+    ],
+    [
+     672.3,
+     560.0
+    ],
+    [
+     671.4,
+     561.0
+    ],
+    [
+     670.7,
+     562.0
+    ],
+    [
+     670.0,
+     563.0
+    ],
+    [
+     669.4,
+     564.0
+    ],
+    [
+     668.7,
+     565.0
+    ]
+   ],
+   "below_knob_to_hem": [
+    [
+     661.5,
+     586.5
+    ],
+    [
+     662.6,
+     588.5
+    ],
+    [
+     663.7,
+     590.5
+    ]
+   ],
+   "below_hem": "bare lower pole from y 603",
+   "note": "tucks under the tip; no forward flare (v14 flared to x 653 at y 608)"
+  },
+  "k5": {
+   "clothed_knob": {
+    "centre_y": 576,
+    "height": 21,
+    "tip_x": 659
+   },
+   "clothed_near_ball_bump": {
+    "centre": [
+     668,
+     577
+    ],
+    "w": 12,
+    "h": 10
+   },
+   "clothed_near_ball_bump_Q3_alt": {
+    "centre": [
+     668,
+     585
+    ],
+    "w": 12,
+    "h": 10
+   },
+   "bare_near_ball": {
+    "centre": [
+     667,
+     577
+    ],
+    "d": 4
+   }
+  },
+  "print_move": "the JIM'S DELIVERY print (RULES bbox x 678-753, y 546-589) is scaled x0.90 about its top-left and moved 6 px back: new bbox about x 684-750, y 546-585, so it clears the knob, the near-ball bump and the new hem top (590.5-593 there)",
+  "tan_line_50pct": [
+   [
+    666.8,
+    611.5
+   ],
+   [
+    675.0,
+    611.7
+   ],
+   [
+    690.0,
+    612.5
+   ],
+   [
+    705.0,
+    614.1
+   ],
+   [
+    720.0,
+    616.3
+   ],
+   [
+    735.0,
+    619.2
+   ],
+   [
+    750.0,
+    622.3
+   ],
+   [
+    765.0,
+    625.4
+   ],
+   [
+    780.0,
+    628.5
+   ],
+   [
+    795.0,
+    630.5
+   ],
+   [
+    810.0,
+    630.9
+   ],
+   [
+    825.0,
+    631.4
+   ],
+   [
+    834.0,
+    631.6
+   ]
+  ],
+  "exposed_lower_pole_polygon_P3": [
+   [
+    666.8,
+    602.5
+   ],
+   [
+    670.8,
+    602.6
+   ],
+   [
+    674.8,
+    602.7
+   ],
+   [
+    678.8,
+    602.8
+   ],
+   [
+    682.8,
+    603.1
+   ],
+   [
+    686.8,
+    603.3
+   ],
+   [
+    690.8,
+    603.6
+   ],
+   [
+    694.8,
+    604.0
+   ],
+   [
+    698.8,
+    604.4
+   ],
+   [
+    702.8,
+    604.8
+   ],
+   [
+    706.8,
+    605.3
+   ],
+   [
+    710.8,
+    605.9
+   ],
+   [
+    714.8,
+    606.5
+   ],
+   [
+    718.8,
+    607.1
+   ],
+   [
+    722.8,
+    607.8
+   ],
+   [
+    726.8,
+    608.6
+   ],
+   [
+    730.8,
+    609.4
+   ],
+   [
+    734.8,
+    610.2
+   ],
+   [
+    738.8,
+    611.0
+   ],
+   [
+    742.8,
+    611.8
+   ],
+   [
+    746.8,
+    612.6
+   ],
+   [
+    750.8,
+    613.5
+   ],
+   [
+    748.5,
+    620.2
+   ],
+   [
+    742.6,
+    625.5
+   ],
+   [
+    736.8,
+    629.6
+   ],
+   [
+    730.9,
+    632.5
+   ],
+   [
+    725.1,
+    634.6
+   ],
+   [
+    719.2,
+    636.3
+   ],
+   [
+    713.4,
+    637.6
+   ],
+   [
+    707.5,
+    638.6
+   ],
+   [
+    701.7,
+    639.3
+   ],
+   [
+    695.9,
+    639.7
+   ],
+   [
+    690.0,
+    640.0
+   ],
+   [
+    686.9,
+    636.5
+   ],
+   [
+    683.7,
+    632.5
+   ],
+   [
+    680.8,
+    628.5
+   ],
+   [
+    678.1,
+    624.5
+   ],
+   [
+    675.7,
+    620.5
+   ],
+   [
+    673.6,
+    616.5
+   ],
+   [
+    671.7,
+    612.5
+   ],
+   [
+    670.0,
+    608.5
+   ],
+   [
+    668.4,
+    604.5
+   ],
+   [
+    667.8,
+    602.5
+   ]
+  ],
+  "checks": {
+   "apex_x": 663.0,
+   "fold_P3": [
+    690.0,
+    640.0
+   ],
+   "fold_P1": [
+    674.0,
+    640.0
+   ],
+   "apex_to_fold_dx_P3": 27.0,
+   "apex_to_fold_dx_P1": 11.0,
+   "chord_projection_top_s50_P3_P2": 50.0,
+   "chord_projection_top_s50_P1_v14": 43.0,
+   "chord_projection_top_s38_P3_P2": 37.7,
+   "chord_projection_top_s38_P1_v14": 31.7,
+   "fold_dy": 64.0,
+   "hem_top_front_dy": 14.5,
+   "hem_bottom_front_dy": 26.5,
+   "hem_front_edge": [
+    [
+     663.7,
+     590.5
+    ],
+    [
+     666.8,
+     602.5
+    ]
+   ],
+   "hem_front_edge_outside_bare_px": [
+    1.0,
+    1.0
+   ],
+   "hem_front_corner_behind_bare_apex": [
+    0.7,
+    3.8
+   ],
+   "hem_front_corner_behind_knob_tip": [
+    4.7,
+    7.8
+   ],
+   "hem_top_drop_at_x834": 20.1,
+   "crease_end": [
+    754.3,
+    614.2
+   ],
+   "crease_end_dy": 38.2,
+   "front_lateral_end_dy": 38.2,
+   "crease_vs_front_dy_mismatch": 0.0,
+   "exposed_at_front": 37.5,
+   "upper_gain_vs_v14_outer_edge": {
+    "10": 3.0,
+    "15": 4.6,
+    "20": 5.2,
+    "25": 4.8,
+    "30": 3.6,
+    "35": 1.6,
+    "38": 0.0,
+    "40": 0.0
+   },
+   "v14_belly_min_x_y700_800": 660.0,
+   "v14_belly_ahead_of_bare_apex": 3.0,
+   "P3_belly_x": 674.0,
+   "P3_bare_apex_leads_belly": 11.0,
+   "P3_clothed_knob_tip_leads_belly": 15.0,
+   "P2_bare_apex_leads_belly": 9.0,
+   "P2_clothed_knob_tip_leads_belly": 13.0,
+   "P1_bare_apex_leads_belly": -3.0,
+   "P1_clothed_knob_tip_leads_belly": 1.0,
+   "v14_clothed_most_forward_x": 653.0,
+   "ribs_20px_below_fold_P3": 686.0,
+   "P3_ribs_20px_below_fold_behind_apex": 23.0,
+   "lune_area_px2_P3": 2066,
+   "lune_area_px2_P1": 2225,
+   "herright_v14a_forward_of_mirrored_herleft_px": {
+    "560": 9.0,
+    "565": 9.0,
+    "595": 5.0,
+    "600": 5.0,
+    "605": 6.0,
+    "610": 7.0,
+    "615": 7.0,
+    "620": 7.0,
+    "625": 7.0,
+    "630": 6.0,
+    "635": 5.0
+   },
+   "G1": {
+    "literal": {
+     "nipple_y": 590.5,
+     "hem_top_dy": 13.9,
+     "hem_bottom_dy": 24.9,
+     "band": 11.0,
+     "fold_dy_NF": 60.0,
+     "exposed": 35.2,
+     "profile_crop_hem_below_crown_89": 526.4
+    },
+    "proposed_rigid": {
+     "nipple_y": 590.5,
+     "hem_top_dy": 14.5,
+     "hem_bottom_dy": 26.5,
+     "band": 12.0,
+     "fold_dy_NF": 64.0,
+     "exposed": 37.5,
+     "profile_crop_hem_below_crown_89": 528.0,
+     "max_deviation_from_rigid_14.5_over_y540_650": 0.0
+    },
+    "front_crop_hem_bottom_centre_below_crown_78": 530.5,
+    "G1_row_now": "537 +/- 8 below the crown (v14 front's own crop-hem row, not measured on the originals)"
+   }
+  }
+ },
+ "herright": {
+  "rule": "mirror of the herleft target, u = 1663 - x (RULES 4.5)",
+  "nipple": [
+   996.0,
+   576.0
+  ],
+  "fold": [
+   973.0,
+   640.0
+  ],
+  "hem_top": [
+   [
+    999.3,
+    590.5
+   ],
+   [
+    988.0,
+    590.7
+   ],
+   [
+    973.0,
+    591.5
+   ],
+   [
+    958.0,
+    593.1
+   ],
+   [
+    943.0,
+    595.3
+   ],
+   [
+    928.0,
+    598.2
+   ],
+   [
+    913.0,
+    601.3
+   ],
+   [
+    898.0,
+    604.4
+   ],
+   [
+    883.0,
+    607.5
+   ],
+   [
+    868.0,
+    609.5
+   ],
+   [
+    853.0,
+    609.9
+   ],
+   [
+    838.0,
+    610.4
+   ],
+   [
+    829.0,
+    610.6
+   ]
+  ],
+  "hem_bottom": [
+   [
+    996.2,
+    602.5
+   ],
+   [
+    988.0,
+    602.7
+   ],
+   [
+    973.0,
+    603.5
+   ],
+   [
+    958.0,
+    605.1
+   ],
+   [
+    943.0,
+    607.3
+   ],
+   [
+    928.0,
+    610.2
+   ],
+   [
+    913.0,
+    613.3
+   ],
+   [
+    898.0,
+    616.4
+   ],
+   [
+    883.0,
+    619.5
+   ],
+   [
+    868.0,
+    621.5
+   ],
+   [
+    853.0,
+    621.9
+   ],
+   [
+    838.0,
+    622.4
+   ],
+   [
+    829.0,
+    622.6
+   ]
+  ],
+  "lower_pole_bare": [
+   [
+    999.6,
+    584.0
+   ],
+   [
+    999.2,
+    586.0
+   ],
+   [
+    998.2,
+    591.0
+   ],
+   [
+    997.1,
+    596.0
+   ],
+   [
+    995.7,
+    601.0
+   ],
+   [
+    994.1,
+    606.0
+   ],
+   [
+    992.0,
+    611.0
+   ],
+   [
+    989.7,
+    616.0
+   ],
+   [
+    987.0,
+    621.0
+   ],
+   [
+    984.0,
+    626.0
+   ],
+   [
+    980.5,
+    631.0
+   ],
+   [
+    977.4,
+    635.0
+   ],
+   [
+    974.8,
+    638.0
+   ],
+   [
+    973.0,
+    640.0
+   ]
+  ],
+  "upper_pole_bare": [
+   [
+    956.0,
+    538.0
+   ],
+   [
+    957.5,
+    539.0
+   ],
+   [
+    960.1,
+    540.0
+   ],
+   [
+    962.6,
+    541.0
+   ],
+   [
+    964.0,
+    542.0
+   ],
+   [
+    966.4,
+    543.0
+   ],
+   [
+    967.8,
+    544.0
+   ],
+   [
+    970.2,
+    545.0
+   ],
+   [
+    971.6,
+    546.0
+   ],
+   [
+    973.8,
+    547.0
+   ],
+   [
+    975.1,
+    548.0
+   ],
+   [
+    976.3,
+    549.0
+   ],
+   [
+    978.6,
+    550.0
+   ],
+   [
+    979.8,
+    551.0
+   ],
+   [
+    980.9,
+    552.0
+   ],
+   [
+    983.0,
+    553.0
+   ],
+   [
+    984.0,
+    554.0
+   ],
+   [
+    985.1,
+    555.0
+   ],
+   [
+    986.2,
+    556.0
+   ],
+   [
+    987.1,
+    557.0
+   ],
+   [
+    988.0,
+    558.0
+   ],
+   [
+    988.8,
+    559.0
+   ],
+   [
+    989.7,
+    560.0
+   ],
+   [
+    990.6,
+    561.0
+   ],
+   [
+    991.3,
+    562.0
+   ],
+   [
+    992.0,
+    563.0
+   ],
+   [
+    992.6,
+    564.0
+   ],
+   [
+    993.3,
+    565.0
+   ],
+   [
+    994.0,
+    566.0
+   ],
+   [
+    994.2,
+    567.0
+   ],
+   [
+    996.5,
+    568.0
+   ]
+  ],
+  "crease": [
+   [
+    973.0,
+    640.0
+   ],
+   [
+    967.1,
+    639.7
+   ],
+   [
+    961.3,
+    639.3
+   ],
+   [
+    955.5,
+    638.6
+   ],
+   [
+    949.6,
+    637.6
+   ],
+   [
+    943.8,
+    636.3
+   ],
+   [
+    937.9,
+    634.6
+   ],
+   [
+    932.1,
+    632.5
+   ],
+   [
+    926.2,
+    629.6
+   ],
+   [
+    920.4,
+    625.5
+   ],
+   [
+    914.5,
+    620.2
+   ],
+   [
+    908.7,
+    614.2
+   ]
+  ],
+  "ribs_P3": [
+   [
+    973.0,
+    641.0
+   ],
+   [
+    974.0,
+    645.0
+   ],
+   [
+    974.0,
+    650.0
+   ],
+   [
+    976.0,
+    655.0
+   ],
+   [
+    977.0,
+    660.0
+   ],
+   [
+    978.0,
+    665.0
+   ],
+   [
+    979.0,
+    670.0
+   ],
+   [
+    980.0,
+    675.0
+   ],
+   [
+    981.0,
+    680.0
+   ],
+   [
+    982.0,
+    685.0
+   ],
+   [
+    983.0,
+    690.0
+   ],
+   [
+    984.0,
+    695.0
+   ],
+   [
+    985.0,
+    700.0
+   ],
+   [
+    986.0,
+    705.0
+   ],
+   [
+    987.0,
+    710.0
+   ],
+   [
+    987.0,
+    715.0
+   ],
+   [
+    988.0,
+    720.0
+   ],
+   [
+    988.0,
+    725.0
+   ],
+   [
+    989.0,
+    730.0
+   ],
+   [
+    989.0,
+    735.0
+   ],
+   [
+    989.0,
+    740.0
+   ],
+   [
+    989.0,
+    745.0
+   ],
+   [
+    989.0,
+    750.0
+   ],
+   [
+    988.0,
+    755.0
+   ],
+   [
+    988.0,
+    760.0
+   ],
+   [
+    988.0,
+    765.0
+   ],
+   [
+    988.0,
+    770.0
+   ],
+   [
+    988.0,
+    775.0
+   ],
+   [
+    988.0,
+    780.0
+   ],
+   [
+    987.0,
+    785.0
+   ],
+   [
+    987.0,
+    790.0
+   ],
+   [
+    987.0,
+    795.0
+   ],
+   [
+    987.0,
+    800.0
+   ],
+   [
+    987.0,
+    805.0
+   ],
+   [
+    986.0,
+    810.0
+   ],
+   [
+    986.0,
+    815.0
+   ],
+   [
+    986.0,
+    820.0
+   ],
+   [
+    986.0,
+    825.0
+   ],
+   [
+    985.0,
+    830.0
+   ],
+   [
+    985.0,
+    835.0
+   ],
+   [
+    985.0,
+    840.0
+   ],
+   [
+    985.0,
+    845.0
+   ],
+   [
+    984.0,
+    850.0
+   ],
+   [
+    984.0,
+    855.0
+   ],
+   [
+    984.0,
+    860.0
+   ],
+   [
+    984.0,
+    865.0
+   ],
+   [
+    984.0,
+    870.0
+   ],
+   [
+    984.0,
+    875.0
+   ],
+   [
+    987.0,
+    880.0
+   ],
+   [
+    983.0,
+    885.0
+   ],
+   [
+    983.0,
+    890.0
+   ],
+   [
+    984.0,
+    895.0
+   ],
+   [
+    984.0,
+    900.0
+   ],
+   [
+    984.0,
+    905.0
+   ],
+   [
+    984.0,
+    910.0
+   ],
+   [
+    984.0,
+    915.0
+   ],
+   [
+    985.0,
+    920.0
+   ],
+   [
+    985.0,
+    925.0
+   ],
+   [
+    986.0,
+    930.0
+   ],
+   [
+    987.0,
+    935.0
+   ],
+   [
+    987.0,
+    940.0
+   ],
+   [
+    988.0,
+    945.0
+   ],
+   [
+    988.0,
+    950.0
+   ],
+   [
+    988.0,
+    955.0
+   ],
+   [
+    989.0,
+    960.0
+   ],
+   [
+    989.1,
+    965.0
+   ],
+   [
+    989.3,
+    970.0
+   ],
+   [
+    988.8,
+    975.0
+   ],
+   [
+    989.3,
+    980.0
+   ],
+   [
+    990.0,
+    985.0
+   ],
+   [
+    989.9,
+    990.0
+   ],
+   [
+    989.8,
+    995.0
+   ],
+   [
+    990.8,
+    1000.0
+   ],
+   [
+    990.9,
+    1005.0
+   ],
+   [
+    991.0,
+    1010.0
+   ],
+   [
+    991.1,
+    1015.0
+   ],
+   [
+    992.2,
+    1020.0
+   ],
+   [
+    992.2,
+    1025.0
+   ],
+   [
+    992.1,
+    1030.0
+   ],
+   [
+    993.0,
+    1035.0
+   ],
+   [
+    992.7,
+    1040.0
+   ],
+   [
+    992.2,
+    1045.0
+   ],
+   [
+    992.7,
+    1050.0
+   ],
+   [
+    992.9,
+    1055.0
+   ],
+   [
+    992.0,
+    1060.0
+   ],
+   [
+    991.0,
+    1065.0
+   ],
+   [
+    991.0,
+    1070.0
+   ]
+  ],
+  "v14a_offsets": "herright v14a is not an exact mirror today: it is forward of the mirrored herleft by 9.0 px at y 560, 9.0 px at y 565, 5.0 px at y 595, 5.0 px at y 600, 6.0 px at y 605, 7.0 px at y 610, 7.0 px at y 615, 7.0 px at y 620, 7.0 px at y 625, 6.0 px at y 630, 5.0 px at y 635",
+  "build": "see lead_amendments.RULES_4_5"
+ },
+ "back": {
+  "note": "no original shows her chest from behind. The widest bare front outline is x 655 / 945, inside the torso sides (634-641 / 959-966), and the arms and hair hide the bust-level torso sides in the back view: no change to the back. P3 changes the herleft/herright stomach contour only (side views)."
+ },
+ "style_colours": {
+  "tokens": {
+   "PALE_R": [
+    248,
+    197,
+    181
+   ],
+   "PALE_R_shade": [
+    212,
+    156,
+    138
+   ],
+   "MED": [
+    239,
+    181,
+    161
+   ],
+   "MED_shade": [
+    198,
+    137,
+    116
+   ],
+   "TAN": [
+    227,
+    160,
+    136
+   ],
+   "TAN_shade": [
+    179,
+    113,
+    90
+   ],
+   "tone_e": "PALE_R^(1-e) * TAN^e (RULES_V15 2.1)"
+  },
+  "under_curve_ink": {
+   "rgb_range": [
+    [
+     42,
+     76
+    ],
+    [
+     7,
+     21
+    ],
+    [
+     2,
+     6
+    ]
+   ],
+   "R_12798f63": [
+    45,
+    6,
+    0
+   ],
+   "width_px": "1 at the lateral end, 2.5-3 lower-lateral and lower-medial, 1-1.5 where it climbs into the hem",
+   "lost_section_x": {
+    "her_right": [
+     737.4,
+     753.4
+    ],
+    "her_left": [
+     846.6,
+     862.6
+    ]
+   }
+  },
+  "silhouette_ink": "near-black, 2-5 px (ours 3 px is fine)",
+  "shirt_white": [
+   236,
+   234,
+   235
+  ],
+  "shirt_side_wedges": [
+   [
+    161,
+    167
+   ],
+   [
+    164,
+    167
+   ],
+   [
+    179,
+    182
+   ]
+  ],
+  "shirt_crescent_option_F": [
+   163,
+   166,
+   181
+  ],
+  "strip_option_C_plus_clothed": [
+   246,
+   201,
+   180
+  ],
+  "k5_bump": {
+   "rules_v15": {
+    "ink": "#140B0E",
+    "shadow": "#A9BACB"
+   }
+  }
+ },
+ "lead_amendments_proposed": {
+  "G1": {
+   "problem": "G1 runs on the merged base (chest included). Its literal herleft chest field (PCHIP 451->451, 575.5->590, 614->626, 888->888) squeezes the profile bust: hem top dy 13.9, hem bottom 24.9, band 11.0, NF 60.0 (front 64), exposed 35.2.",
+   "proposed_field": "PCHIP knots 451->451, 530->544.5, 540->554.5, 650->664.5, 660->674.5, 888->888: exactly +14.5 over y 540-650 (max deviation 0.000 px), so the bust keeps the shared offsets (14.5 / 26.5 / 64).",
+   "crop_hem_row": "G1's crop-hem row now: 537 +/- 8 below the crown (v14 front's own crop-hem row, not measured on the originals). The target puts the crop hem bottom at 530.5 below the crown (front centre) and 528.0 (profile, rigid field). Proposed new row: about 529 +/- 8 (the profile fails 537 +/- 8 by 1 px), i.e. hem bottom at N+25..30 as in the originals."
+  },
+  "RULES_4_5": {
+   "problem": "RULES 4.5 restores the herright clothed chest box (x 895-1015, y 520-600; 610 after G1) from the frozen herright v14a, which would undo every clothed change of this target, and the box would cut the new hem (inside the box it spans y 590.5-617, i.e. 605-632 after G1).",
+   "proposed": "restore source = the NEW herleft clothed chest with the print painted out, mirrored (u = 1663 - x); box x 895-1015, y 520-635 in the post-G1 frame where RULES 4.5 applies it. The herright v14a offsets (5-9 px) are then gone by construction."
+  },
+  "P3_outline_strokes": {
+   "file": "fix16/outline/herleft/bare_curves.json and clothed_curves.json",
+   "strokes": [
+    "bellyF (y 611-877)",
+    "bellyF2 (893-1053)",
+    "lowBreastB (568-674)",
+    "nippleB (542-617)",
+    "chestB (479-579)",
+    "underbust hand stroke (690,643.4)->(674,641.2)"
+   ],
+   "rewrite": "to HL_UPPER / HL_LOWER / HL_RIBS_P3 / HL_CREASE (P3); herright mirrored"
+  },
+  "herleft_print": "scale x0.90 and move 6 px back (herleft.print_move); herright follows through RULES 4.5."
+ },
+ "user_questions": [
+  "Q1 crop-hem tan edge: S = keep the soft fade (default, RULES_V15); C = crisp edge, strip MED (the tan the user chose for skin under the shirt); C+ = crisp edge AND the strip painted as light as the drawings in the clothed image only (a colour change, not only an edge change; bare keeps MED).",
+  "Q2 side view: P3 (recommended) pulls the stomach line back 14 px and keeps the nipple; P2 moves the bust 12 px forward (moves the nipple); P1 leaves it (still unlike the drawings).",
+  "Q3 K5 ball bumps: level (G2, default) or follow the curve (inner about 2 px lower, outer 9 px lower so it touches the hem; S 7570699c).",
+  "Q4 shirt shading over each breast: plain white (S, default) or a faint grey crescent (A, B, TR; option F)."
+ ],
+ "uncertainties": [
+  "Breast top and upper pole: low confidence (originals crop or hide them); N-38 is set, not measured.",
+  "Hem height spread N+10..24 across the originals; rev 2 follows the frontal S (14.5), not the mean (17).",
+  "Profile depth (apex to fold 27) is an estimate from the three-quarter study's projection advice; no true side view exists.",
+  "Perkiness (F5): the nipple sits at 0.63 of the bare breast height; A/B crescent tips suggest about 0.76. Not changed.",
+  "Torso: S measures 0.976 HH at fold level, ours about 1.02 (about 4 % wider). Small; not used to explain the bust.",
+  "The rough paint in the evidence sheet is a judging aid, not production art.",
+  "Ink and colour ranges come from 5 JPEG drawings; ranges are given rather than single values."
+ ]
+}

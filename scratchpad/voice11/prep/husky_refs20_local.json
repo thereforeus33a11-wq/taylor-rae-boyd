@@ -1,0 +1,859 @@
+{
+ "method": "Per-clip low-register / vocal-fry / husky measures (Praat via parselmouth; numpy, soundfile). Run with python -I.\n  husky.py OUT.json WAV [WAV ...]        (a WAV arg may be a glob; ids = file stem)\nPer clip: F0 (Praat pitch ac, 10 ms, floor 50 Hz, ceiling 600 Hz) median / p5 / p10 / p90, low-register fraction\n(voiced frames < 150 Hz), fry-like fraction (voiced frames < 100 Hz or < 0.55 x the clip median: creak and octave-down\nperiods), jitter (local) and shimmer (local) on a cc PointProcess (Praat standard 0.0001-0.02 s, 1.3, 1.6), HNR (cc,\n75 Hz floor, mean over voiced frames) and CPPS (smoothed cepstral peak prominence; lower = breathier / huskier).\nMoments: 1.0 s windows, hop 0.25 s; a window is flagged \"low\" (median F0 < 150 Hz), \"fry\" (fry-like frac >= 0.15) or\n\"husky\" (HNR mean < 9 dB with >= 40 % voiced) and touching flagged windows are merged.\nScores are z-scores across the clips given: low = -z(f0 median) + z(low frac); fry = z(fry frac); husky = -z(HNR)\n- z(CPPS) + z(shimmer) + z(jitter) (each / its count); combined = mean of the three.",
+ "n_clips": 20,
+ "set_medians": {
+  "f0_median": {
+   "median": 199.35
+  },
+  "low_frac": {
+   "median": 0.088
+  },
+  "fry_frac": {
+   "median": 0.08
+  },
+  "jitter_local_pct": {
+   "median": 2.14
+  },
+  "shimmer_local_pct": {
+   "median": 8.18
+  },
+  "hnr_db": {
+   "median": 13.075
+  },
+  "cpps_db": {
+   "median": 10.44
+  }
+ },
+ "rank_combined": [
+  "v9r_044",
+  "v9r_052",
+  "v9r_033",
+  "v9r_053",
+  "v9r_054",
+  "v9r_041",
+  "v9r_037",
+  "v9r_015",
+  "v9r_035",
+  "v9r_029",
+  "v9r_008",
+  "v9r_046",
+  "v9r_002",
+  "v9r_017",
+  "v9r_013",
+  "v9r_036",
+  "v9r_026",
+  "v9r_007",
+  "v9r_014",
+  "v9r_019"
+ ],
+ "rank_low": [
+  "v9r_033",
+  "v9r_044",
+  "v9r_052",
+  "v9r_041",
+  "v9r_037",
+  "v9r_054",
+  "v9r_053",
+  "v9r_029",
+  "v9r_035",
+  "v9r_017",
+  "v9r_015",
+  "v9r_013",
+  "v9r_019",
+  "v9r_002",
+  "v9r_007",
+  "v9r_008",
+  "v9r_036",
+  "v9r_014",
+  "v9r_026",
+  "v9r_046"
+ ],
+ "rank_fry": [
+  "v9r_044",
+  "v9r_052",
+  "v9r_033",
+  "v9r_029",
+  "v9r_053",
+  "v9r_041",
+  "v9r_037",
+  "v9r_046",
+  "v9r_035",
+  "v9r_054",
+  "v9r_002",
+  "v9r_036",
+  "v9r_017",
+  "v9r_008",
+  "v9r_015",
+  "v9r_007",
+  "v9r_013",
+  "v9r_026",
+  "v9r_019",
+  "v9r_014"
+ ],
+ "rank_husky": [
+  "v9r_015",
+  "v9r_008",
+  "v9r_046",
+  "v9r_052",
+  "v9r_054",
+  "v9r_044",
+  "v9r_035",
+  "v9r_053",
+  "v9r_002",
+  "v9r_033",
+  "v9r_026",
+  "v9r_017",
+  "v9r_037",
+  "v9r_013",
+  "v9r_041",
+  "v9r_029",
+  "v9r_036",
+  "v9r_014",
+  "v9r_007",
+  "v9r_019"
+ ],
+ "clips": [
+  {
+   "id": "v9r_002",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_002.wav",
+   "dur_s": 9.94,
+   "voiced_frac": 0.62,
+   "f0_median": 209.1,
+   "f0_p5": 97.1,
+   "f0_p10": 168.9,
+   "f0_p90": 282.1,
+   "low_frac": 0.077,
+   "fry_frac": 0.073,
+   "jitter_local_pct": 2.109,
+   "shimmer_local_pct": 8.38,
+   "hnr_db": 12.49,
+   "cpps_db": 10.86,
+   "moments": [
+    {
+     "start_s": 0.5,
+     "end_s": 1.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 4.75,
+     "end_s": 7.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 4.25,
+   "score_low": -0.44,
+   "score_fry": -0.17,
+   "score_husky": 0.17,
+   "score_combined": -0.15
+  },
+  {
+   "id": "v9r_007",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_007.wav",
+   "dur_s": 10.05,
+   "voiced_frac": 0.695,
+   "f0_median": 208.7,
+   "f0_p5": 163.1,
+   "f0_p10": 180.3,
+   "f0_p90": 239.9,
+   "low_frac": 0.047,
+   "fry_frac": 0.043,
+   "jitter_local_pct": 1.827,
+   "shimmer_local_pct": 7.79,
+   "hnr_db": 14.45,
+   "cpps_db": 12.07,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 2.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.25,
+     "end_s": 10.0,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 2.75,
+   "score_low": -0.67,
+   "score_fry": -0.83,
+   "score_husky": -1.14,
+   "score_combined": -0.88
+  },
+  {
+   "id": "v9r_008",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_008.wav",
+   "dur_s": 9.6,
+   "voiced_frac": 0.488,
+   "f0_median": 212.8,
+   "f0_p5": 97.0,
+   "f0_p10": 174.1,
+   "f0_p90": 296.0,
+   "low_frac": 0.06,
+   "fry_frac": 0.06,
+   "jitter_local_pct": 2.263,
+   "shimmer_local_pct": 9.21,
+   "hnr_db": 12.59,
+   "cpps_db": 8.96,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.0,
+     "end_s": 8.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 3.5,
+   "score_low": -0.75,
+   "score_fry": -0.46,
+   "score_husky": 1.24,
+   "score_combined": 0.01
+  },
+  {
+   "id": "v9r_013",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_013.wav",
+   "dur_s": 10.01,
+   "voiced_frac": 0.656,
+   "f0_median": 197.7,
+   "f0_p5": 164.5,
+   "f0_p10": 172.2,
+   "f0_p90": 226.3,
+   "low_frac": 0.037,
+   "fry_frac": 0.032,
+   "jitter_local_pct": 2.15,
+   "shimmer_local_pct": 7.68,
+   "hnr_db": 13.22,
+   "cpps_db": 11.21,
+   "moments": [
+    {
+     "start_s": 3.5,
+     "end_s": 5.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": -0.23,
+   "score_fry": -1.07,
+   "score_husky": -0.31,
+   "score_combined": -0.54
+  },
+  {
+   "id": "v9r_014",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_014.wav",
+   "dur_s": 9.92,
+   "voiced_frac": 0.571,
+   "f0_median": 209.4,
+   "f0_p5": 171.8,
+   "f0_p10": 179.7,
+   "f0_p90": 278.6,
+   "low_frac": 0.014,
+   "fry_frac": 0.011,
+   "jitter_local_pct": 1.661,
+   "shimmer_local_pct": 7.19,
+   "hnr_db": 13.37,
+   "cpps_db": 10.45,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.97,
+   "score_fry": -1.53,
+   "score_husky": -0.81,
+   "score_combined": -1.1
+  },
+  {
+   "id": "v9r_015",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_015.wav",
+   "dur_s": 8.71,
+   "voiced_frac": 0.538,
+   "f0_median": 199.4,
+   "f0_p5": 144.8,
+   "f0_p10": 170.6,
+   "f0_p90": 245.7,
+   "low_frac": 0.054,
+   "fry_frac": 0.049,
+   "jitter_local_pct": 2.398,
+   "shimmer_local_pct": 9.3,
+   "hnr_db": 10.66,
+   "cpps_db": 9.68,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 4.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": -0.17,
+   "score_fry": -0.7,
+   "score_husky": 1.58,
+   "score_combined": 0.24
+  },
+  {
+   "id": "v9r_017",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_017.wav",
+   "dur_s": 11.14,
+   "voiced_frac": 0.642,
+   "f0_median": 199.3,
+   "f0_p5": 90.7,
+   "f0_p10": 175.4,
+   "f0_p90": 241.2,
+   "low_frac": 0.069,
+   "fry_frac": 0.067,
+   "jitter_local_pct": 2.168,
+   "shimmer_local_pct": 8.27,
+   "hnr_db": 13.29,
+   "cpps_db": 11.23,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 4.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 7.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.75,
+   "score_low": -0.04,
+   "score_fry": -0.3,
+   "score_husky": -0.09,
+   "score_combined": -0.15
+  },
+  {
+   "id": "v9r_019",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_019.wav",
+   "dur_s": 8.72,
+   "voiced_frac": 0.673,
+   "f0_median": 196.3,
+   "f0_p5": 179.1,
+   "f0_p10": 183.3,
+   "f0_p90": 216.8,
+   "low_frac": 0.012,
+   "fry_frac": 0.012,
+   "jitter_local_pct": 1.566,
+   "shimmer_local_pct": 6.78,
+   "hnr_db": 17.13,
+   "cpps_db": 11.8,
+   "moments": [],
+   "moment_seconds": 0,
+   "score_low": -0.38,
+   "score_fry": -1.51,
+   "score_husky": -2.26,
+   "score_combined": -1.38
+  },
+  {
+   "id": "v9r_026",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_026.wav",
+   "dur_s": 9.41,
+   "voiced_frac": 0.563,
+   "f0_median": 214.0,
+   "f0_p5": 170.2,
+   "f0_p10": 181.8,
+   "f0_p90": 259.2,
+   "low_frac": 0.038,
+   "fry_frac": 0.028,
+   "jitter_local_pct": 2.15,
+   "shimmer_local_pct": 7.47,
+   "hnr_db": 12.77,
+   "cpps_db": 10.2,
+   "moments": [
+    {
+     "start_s": 6.5,
+     "end_s": 8.75,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.25,
+   "score_low": -0.99,
+   "score_fry": -1.16,
+   "score_husky": 0.02,
+   "score_combined": -0.71
+  },
+  {
+   "id": "v9r_029",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_029.wav",
+   "dur_s": 11.07,
+   "voiced_frac": 0.649,
+   "f0_median": 202.5,
+   "f0_p5": 90.9,
+   "f0_p10": 96.4,
+   "f0_p90": 279.8,
+   "low_frac": 0.115,
+   "fry_frac": 0.112,
+   "jitter_local_pct": 2.13,
+   "shimmer_local_pct": 7.2,
+   "hnr_db": 12.67,
+   "cpps_db": 11.28,
+   "moments": [
+    {
+     "start_s": 2.75,
+     "end_s": 4.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.25,
+     "end_s": 9.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 9.5,
+     "end_s": 11.0,
+     "kinds": [
+      "fry",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 5.0,
+   "score_low": 0.19,
+   "score_fry": 0.68,
+   "score_husky": -0.43,
+   "score_combined": 0.15
+  },
+  {
+   "id": "v9r_033",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_033.wav",
+   "dur_s": 11.32,
+   "voiced_frac": 0.558,
+   "f0_median": 190.9,
+   "f0_p5": 94.1,
+   "f0_p10": 101.4,
+   "f0_p90": 237.5,
+   "low_frac": 0.264,
+   "fry_frac": 0.129,
+   "jitter_local_pct": 1.91,
+   "shimmer_local_pct": 8.4,
+   "hnr_db": 12.94,
+   "cpps_db": 10.14,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.25,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    },
+    {
+     "start_s": 2.75,
+     "end_s": 3.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 7.75,
+     "end_s": 9.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 10.25,
+     "end_s": 11.25,
+     "kinds": [
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 6.25,
+   "score_low": 1.96,
+   "score_fry": 1.05,
+   "score_husky": 0.11,
+   "score_combined": 1.04
+  },
+  {
+   "id": "v9r_035",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_035.wav",
+   "dur_s": 11.21,
+   "voiced_frac": 0.57,
+   "f0_median": 201.8,
+   "f0_p5": 98.7,
+   "f0_p10": 133.3,
+   "f0_p90": 234.3,
+   "low_frac": 0.104,
+   "fry_frac": 0.093,
+   "jitter_local_pct": 2.049,
+   "shimmer_local_pct": 8.21,
+   "hnr_db": 12.32,
+   "cpps_db": 10.43,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 2.0,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 2.5,
+     "end_s": 4.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.5,
+     "end_s": 6.75,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 8.25,
+     "end_s": 10.0,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 7.0,
+   "score_low": 0.13,
+   "score_fry": 0.27,
+   "score_husky": 0.22,
+   "score_combined": 0.2
+  },
+  {
+   "id": "v9r_036",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_036.wav",
+   "dur_s": 8.91,
+   "voiced_frac": 0.544,
+   "f0_median": 217.5,
+   "f0_p5": 105.2,
+   "f0_p10": 176.7,
+   "f0_p90": 256.9,
+   "low_frac": 0.075,
+   "fry_frac": 0.068,
+   "jitter_local_pct": 1.846,
+   "shimmer_local_pct": 7.47,
+   "hnr_db": 14.44,
+   "cpps_db": 10.04,
+   "moments": [
+    {
+     "start_s": 5.5,
+     "end_s": 7.5,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": -0.85,
+   "score_fry": -0.28,
+   "score_husky": -0.59,
+   "score_combined": -0.57
+  },
+  {
+   "id": "v9r_037",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_037.wav",
+   "dur_s": 6.46,
+   "voiced_frac": 0.6,
+   "f0_median": 191.5,
+   "f0_p5": 93.8,
+   "f0_p10": 109.1,
+   "f0_p90": 227.9,
+   "low_frac": 0.112,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.029,
+   "shimmer_local_pct": 8.27,
+   "hnr_db": 13.64,
+   "cpps_db": 10.63,
+   "moments": [
+    {
+     "start_s": 0.0,
+     "end_s": 1.0,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 5.25,
+     "end_s": 6.25,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 2.0,
+   "score_low": 0.68,
+   "score_fry": 0.33,
+   "score_husky": -0.11,
+   "score_combined": 0.3
+  },
+  {
+   "id": "v9r_041",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_041.wav",
+   "dur_s": 10.77,
+   "voiced_frac": 0.617,
+   "f0_median": 187.5,
+   "f0_p5": 94.1,
+   "f0_p10": 99.8,
+   "f0_p90": 213.1,
+   "low_frac": 0.11,
+   "fry_frac": 0.103,
+   "jitter_local_pct": 2.266,
+   "shimmer_local_pct": 7.44,
+   "hnr_db": 14.33,
+   "cpps_db": 10.92,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 8.5,
+     "end_s": 10.75,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.25,
+   "score_low": 0.85,
+   "score_fry": 0.49,
+   "score_husky": -0.41,
+   "score_combined": 0.31
+  },
+  {
+   "id": "v9r_044",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_044.wav",
+   "dur_s": 11.68,
+   "voiced_frac": 0.58,
+   "f0_median": 192.8,
+   "f0_p5": 90.2,
+   "f0_p10": 95.0,
+   "f0_p90": 228.5,
+   "low_frac": 0.191,
+   "fry_frac": 0.188,
+   "jitter_local_pct": 2.22,
+   "shimmer_local_pct": 8.16,
+   "hnr_db": 12.15,
+   "cpps_db": 10.42,
+   "moments": [
+    {
+     "start_s": 1.5,
+     "end_s": 7.25,
+     "kinds": [
+      "fry",
+      "husky"
+     ]
+    },
+    {
+     "start_s": 9.75,
+     "end_s": 11.5,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 7.5,
+   "score_low": 1.27,
+   "score_fry": 2.35,
+   "score_husky": 0.41,
+   "score_combined": 1.34
+  },
+  {
+   "id": "v9r_046",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_046.wav",
+   "dur_s": 9.15,
+   "voiced_frac": 0.516,
+   "f0_median": 232.7,
+   "f0_p5": 96.8,
+   "f0_p10": 134.8,
+   "f0_p90": 367.4,
+   "low_frac": 0.104,
+   "fry_frac": 0.096,
+   "jitter_local_pct": 2.427,
+   "shimmer_local_pct": 8.32,
+   "hnr_db": 12.78,
+   "cpps_db": 9.16,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 3.0,
+     "kinds": [
+      "fry",
+      "husky",
+      "low"
+     ]
+    }
+   ],
+   "moment_seconds": 1.75,
+   "score_low": -1.32,
+   "score_fry": 0.33,
+   "score_husky": 0.97,
+   "score_combined": -0.01
+  },
+  {
+   "id": "v9r_052",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_052.wav",
+   "dur_s": 8.54,
+   "voiced_frac": 0.571,
+   "f0_median": 194.7,
+   "f0_p5": 65.9,
+   "f0_p10": 92.1,
+   "f0_p90": 229.5,
+   "low_frac": 0.181,
+   "fry_frac": 0.165,
+   "jitter_local_pct": 2.443,
+   "shimmer_local_pct": 8.2,
+   "hnr_db": 12.49,
+   "cpps_db": 9.86,
+   "moments": [
+    {
+     "start_s": 1.75,
+     "end_s": 5.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 6.5,
+     "end_s": 8.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 5.5,
+   "score_low": 1.1,
+   "score_fry": 1.84,
+   "score_husky": 0.78,
+   "score_combined": 1.24
+  },
+  {
+   "id": "v9r_053",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_053.wav",
+   "dur_s": 9.8,
+   "voiced_frac": 0.569,
+   "f0_median": 199.0,
+   "f0_p5": 91.5,
+   "f0_p10": 102.8,
+   "f0_p90": 221.0,
+   "low_frac": 0.105,
+   "fry_frac": 0.105,
+   "jitter_local_pct": 2.098,
+   "shimmer_local_pct": 8.1,
+   "hnr_db": 13.21,
+   "cpps_db": 9.95,
+   "moments": [
+    {
+     "start_s": 0.25,
+     "end_s": 1.25,
+     "kinds": [
+      "husky"
+     ]
+    },
+    {
+     "start_s": 2.25,
+     "end_s": 3.25,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 7.5,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.0,
+   "score_low": 0.27,
+   "score_fry": 0.53,
+   "score_husky": 0.2,
+   "score_combined": 0.33
+  },
+  {
+   "id": "v9r_054",
+   "file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/data/refs/v9r_054.wav",
+   "dur_s": 9.62,
+   "voiced_frac": 0.647,
+   "f0_median": 195.7,
+   "f0_p5": 92.1,
+   "f0_p10": 154.9,
+   "f0_p90": 241.2,
+   "low_frac": 0.099,
+   "fry_frac": 0.087,
+   "jitter_local_pct": 2.353,
+   "shimmer_local_pct": 8.92,
+   "hnr_db": 13.62,
+   "cpps_db": 10.77,
+   "moments": [
+    {
+     "start_s": 1.25,
+     "end_s": 2.5,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 5.0,
+     "end_s": 6.75,
+     "kinds": [
+      "fry"
+     ]
+    },
+    {
+     "start_s": 8.0,
+     "end_s": 9.5,
+     "kinds": [
+      "fry"
+     ]
+    }
+   ],
+   "moment_seconds": 4.5,
+   "score_low": 0.37,
+   "score_fry": 0.13,
+   "score_husky": 0.44,
+   "score_combined": 0.32
+  }
+ ]
+}

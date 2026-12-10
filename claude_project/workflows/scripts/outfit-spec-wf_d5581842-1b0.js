@@ -1,0 +1,26 @@
+export const meta = {
+  name: 'outfit-spec',
+  description: 'Write his canon outfit spec from the owner\'s original-clothing image, filling the unseen parts from his tastes; independent review',
+  phases: [
+    { title: 'Design', detail: 'what the image shows, piece by piece; the unseen parts from his tastes' },
+    { title: 'Review', detail: 'fidelity to the image, to his tastes and to his body canon' },
+  ],
+}
+const S = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad'
+const REF = `${S}/new_body_refs/og_outfit_ref_51498.jpg`
+const OUT = `${S}/new_body/outfit`
+const RULES = `You may open exactly one owner reference: ${REF} (look at it; describe it in words; it is never an image-model input and never goes into any sheet). Do not open anything else under ${S}/new_body_refs/ or ${S}/detail_refs/. Never open paths containing cb07da2d, refs_excluded, refs_drive, nipref, taylor/nip, nude_*, adult_cues, adult_femme, fly_half, fire2, any canon pack upload, or any venice_key.txt. No image model in this job. Write only under ${OUT}/. Plain words, no disclaimers, no age numbers.`
+const CONTEXT = `Taylor Rae Boyd: an adult man (a curvy femboy, he/him), East Texas roots. His canon body: 8 heads tall (6'1"); his own flat male chest with soft pecs; tall and curvy (full hips, thick thighs); black/red spiky undercut (shaved right side), red eyes, fangs; piercings: tongue, stud above his left brow, left nostril, lobe hoops, navel ring; tattoos: rose with a vine on his left pec, a crescent swoosh on each hip, a heart outline above the pubic hair (shows only when that skin is exposed), a 正 tally on his left upper outer thigh (12 inked marks plus marker marks he adds that wash off); spiked choker and spiked wrist cuffs; long black nails; armpit hair. His current test image: ${S}/new_body/tall5/T5.png (temp outfit; his body and proportions). Who he is, his tastes and style: ${'/home/user/kyoko-agent/taylor/live/persona/Taylor_ID.txt'} (read only) and his look doc ${S}/venice_help/him/HIM_DETAILS.md (may be partly out of date: the new body supersedes old body notes; his clothing tastes still apply). The owner's decisions on the new body: ${S}/taylor/fix14/DECISIONS.md entries DA to DT.`
+const design = await agent(`${CONTEXT}
+The owner sent ${REF}: "The original clothing is in this image. His whole body is not in view tho so your gonna have to fill in the gaps of what we dont see. Altho go off his tastes for it as well." The image shows the body's ORIGINAL art (the figure there has breasts and a cigarette and speech bubbles: none of that is canon for him; he has his own flat chest; take the CLOTHES and accessories).
+Write ${OUT}/OUTFIT_SPEC.md, precise enough for an artist and for clothing layers drawn over his nude base (clothes are separate layers over full skin, never baked in):
+1. Seen in the image, piece by piece, exactly: the grey bandeau/tube top (fabric, colour with hex, fit, how it sits, folds, its height), the thin black straps over the shoulders (where they attach, width, are they part of the top or a separate harness/bra strap), the spiked choker, the spiked cuffs, the studded black belt (studs, square silver buckle, how loose and low it sits, angle), the baggy ripped grey-blue jeans (wash colour with hex, rise: very low, how much of the hips and the heart tattoo shows above the waistband, fit through the hips and thighs, rips and their places, fly). Also what skin, tattoos and piercings the outfit shows (navel ring, hip swooshes, heart above the waistband).
+2. On HIS body: the bandeau over a flat male chest with soft pecs (how it sits and folds without breasts; no cleavage), on an 8-head curvy frame.
+3. Not seen (fill from his tastes, and say which lines of his docs each choice comes from): the jeans below mid-thigh (leg width, length, how they break or stack, more rips or not, the hems), footwear (type, colour, details), socks if any, anything on the back (back of the top, back pockets, the belt at the back), and whether the 正 tally on his left outer thigh shows through a rip.
+4. Layer order for the app (nude base → bottom → belt → top → straps → accessories), and what each layer covers, so his 2D body can dress and undress piece by piece.
+5. Front, side and back: what each view shows of each piece.
+6. Canon text: 4-8 short lines for his look docs.
+Decide everything; no open questions. ${RULES}`, { label: 'design', phase: 'Design', effort: 'high' })
+const review = await agent(`${CONTEXT}
+Independently review ${OUT}/OUTFIT_SPEC.md against the owner's image ${REF} (look closely, zoom in), against his tastes in his docs, and against his body canon above. Check: every seen piece is described correctly (colours, straps, belt, buckle, rise, rips); nothing from the image's figure that isn't clothing slipped in (breasts, cleavage, the cigarette, bubbles); the unseen parts are plausible for the seen style AND backed by his docs; the layer order works for dressing and undressing piece by piece; front/side/back notes are consistent. Fix plain errors directly in OUTFIT_SPEC.md and list each fix at its end under "Review fixes"; report anything bigger. Return a verdict and the list. ${RULES}`, { label: 'review', phase: 'Review', effort: 'high' })
+return { design, review }

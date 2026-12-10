@@ -1,0 +1,44 @@
+straight  image: clothed_v16face.png
+          landmarks: automatic only
+          axis x = 800.0
+  [PASS] eye line angle (iris centres), deg                                 0.0            |a| <= 1.0 (+ = image-right eye lower)
+  [INFO] iris centre height difference R-L, px                              0.0            0.0 % of IOD 99.0
+  [PASS] iris width ratio (small/large)                                     1.0            >= 0.95 (L 28.0, R 28.0 px)
+  [INFO] iris height ratio (small/large)                                    1.0            L 20.0, R 20.0 px
+  [INFO] iris area ratio (auto)                                             1.0            L 492, R 492 px
+  [PASS] eye midpoint offset from axis, px                                  0.0            |d| <= 2.5
+  [FAIL] eye opening width ratio                                            0.856          >= 0.95 (L 52.3, R 61.1 px)
+  [INFO] outer-corner line angle, deg                                       -0.18          cross-check of the eye line
+  [INFO] inner-corner line angle, deg                                       6.67           cross-check of the eye line
+  [FAIL] gaze L: iris centre - opening centre (x), share of eye width       0.086          |g| <= 0.05 (+4.5 px; + = toward image-right)
+  [PASS] gaze R: iris centre - opening centre (x), share of eye width       0.008          |g| <= 0.05 (+0.5 px; + = toward image-right)
+  [PASS] gaze, outer-corner method: (dL - dR)/2, px                         0.5            |s| <= 2.8 (5 % of eye width); dL 30.5, dR 29.5; + = irises toward image-right
+  [PASS] eye opening height ratio                                           1.0            >= 0.95 (L 22.0, R 22.0 px)
+  [INFO] brow outer-end line angle, deg                                     0.0            outer ends L 72.0, R 73.0 px from axis
+  [INFO] brow inner ends from axis, px                                      [16.0, 17.0]   L, R
+  [PASS] nose tip offset from axis, px                                      -1.0           |d| <= 2.5
+  [INFO] nostril dash centre offset from axis, px                           9.17           nose mid (tip+dash)/2: +4.1
+  [PASS] mouth centre offset from axis, px                                  0.5            |d| <= 2.5
+  [PASS] mouth line angle, deg                                              0.0            |a| <= 2.0
+  [INFO] mouth ends from axis, px                                           [20.0, 21.0]   L, R; width 41.0
+  [FAIL] chin offset from axis, px                                          -6.0           |d| <= 2.5
+  [INFO] face midline tilt (eye midpoint to chin), deg                      -2.54          + = lower face toward image-right
+  [N/A] cheek width ratio at eye-nose mid (y 299)                          None           outline not annotated at this height
+  [FAIL] cheek width ratio at nose tip (y 327)                              0.525          >= 0.95 (axis to outline L 44.4, R 84.5 px)
+  [FAIL] cheek width ratio at mouth (y 356)                                 0.818          >= 0.95 (axis to outline L 57.2, R 70.0 px)
+  [FAIL] jaw mirror error rms (mouth to chin, 5 heights), px                7.0            <= 2.0
+  [FAIL] jaw mirror error max, px                                           12.77          <= 3.5 (signed: +12.8, +8.5, +3.2, +0.0, +0.0; + = R side wider)
+  [PASS] neck centre offset from axis, px                                   0.0            |d| <= 2.0 (top 0.0, bottom 0.0)
+  [INFO] neck width at y 430, px                                            87.0           context
+  [PASS] collarbone notch offset from axis, px                              0.0            |d| <= 2.0 (v14 default (not detected))
+  [INFO] face frame: nose tip from face midline                             -1.0           de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: mouth centre from face midline                         0.5            de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: chin from face midline                                 -6.0           de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: cheek L R at nose tip                                  [44.4, 84.5]   de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: cheek L R at mouth                                     [57.2, 70.0]   de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: brow inner end from midline L R                        [16.0, 17.0]   de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: brow outer end from midline L R                        [72.0, 73.0]   de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: eye outer corner from midline L R                      [80.0, 79.0]   de-rolled by 0.00 deg about the eye midpoint
+  [INFO] face frame: eye inner corner from midline L R                      [28.0, 19.0]   de-rolled by 0.00 deg about the eye midpoint
+  landmark sources: brow_L=auto (rough), brow_R=auto (rough), chin=auto, eye_L=auto, eye_R=auto, face_L=auto (rough; hair can hide it), face_R=auto (rough; hair can hide it), iris_L=auto, iris_R=auto, mouth=auto, neck_L=auto (rough), neck_R=auto (rough), nose=auto (rough), notch=v14 default (not detected)
+VERDICT: FAIL

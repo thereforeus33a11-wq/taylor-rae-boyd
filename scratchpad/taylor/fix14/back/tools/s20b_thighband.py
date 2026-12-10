@@ -1,0 +1,10 @@
+# s20b: her right inner thigh: the rim band's inner edge jumps ~3 px at y~1300 -> one smooth edge (both images)
+import sys; sys.path.insert(0,'/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/back/tools')
+from common14 import *
+C,B=stage_load('s20')
+same=np.abs(C-B).max(2)[1250:1360,848:872].max()
+print('C/B max diff in zone',same)
+C2,old,bnd=smooth_band_edge_auto(C,1252,1360,849,872,'left',deg=3,pin=10)
+print('old',np.round(old[::6],1)); print('new',np.round(bnd[::6],1))
+B2,_,_=smooth_band_edge_auto(B,1252,1360,849,872,'left',deg=3,pin=10)
+stage_save('s20b',C2,B2)

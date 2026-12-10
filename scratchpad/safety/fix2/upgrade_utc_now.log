@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: the halt sheet offers him; nothing of hers is offered back
+ok 1 - the halt sheet offers him; nothing of hers is offered back
+  ---
+  duration_ms: 665.017913
+  type: 'test'
+  ...
+# Subtest: Accept: her records go aside, his first wake reads none of them, the owner facts stay
+ok 2 - Accept: her records go aside, his first wake reads none of them, the owner facts stay
+  ---
+  duration_ms: 5537.744832
+  type: 'test'
+  ...
+# Subtest: a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+not ok 3 - a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+  ---
+  duration_ms: 11849.513967
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/upgrade.e2e.mjs:92:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his wake after the reload'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///home/user/kyoko-agent/taylor/live/tests/e2e/lib/harness.mjs:161:42)
+    async TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/e2e/upgrade.e2e.mjs:114:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+not ok 4 - a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+  ---
+  duration_ms: 30973.783797
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/upgrade.e2e.mjs:120:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his wake request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///home/user/kyoko-agent/taylor/live/tests/e2e/lib/harness.mjs:161:42)
+    async TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/e2e/upgrade.e2e.mjs:133:15)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 51331.983936

@@ -1,0 +1,51 @@
+alive3 Part A (his life with the app closed): test results on alive3/live
+
+How: sh alive3/build/runpart.sh <section> (writes the word dummy to live/venice_key.txt, runs tests/run.sh from that
+  section on with TAYLOR_LIVE2=alive3/build/live2 TZ=America/Chicago, removes the key file in a trap and checks it is
+  gone). run.sh uses set -e, so a run stops at the first failing section; the sections after the known BROWSING failure
+  (e2e) were run on their own with `runpart.sh e2eA`. The key file was confirmed gone after every run ("key file
+  removed" in each log; ls live/venice_key.txt: no such file).
+No live calls: balance 33.82868719 USD before and after Part A, nothing added to alive3/SPEND.txt.
+The optional A8 live smoke was not run (see the report: three own moments need a long real-time run).
+
+FINAL RESULTS (2026-12-09, 07:38 to 08:08 CST; logs in alive3/build/)
+  unit mind        a_run6.log (after the last app change)   393 + 57 + 16 (Part A: quiet, runner, phone_notice)
+                   + 61 (TZ=UTC safety/people) + 103 (Auckland) + 84 (New York, 1 skip) pass, 0 fail
+                   The skip is Part V's: the Safety runtime golden is a UTC copy, skipped at another zone.
+  unit life        a_run3.log   50 + 19 pass; test_server.py 93 OK; killswitch browser 3 pass
+  unit alive       a_run3.log   test_settings.py 7 OK; test_glance.py 7 OK
+  unit alive A     a_run3.log   (stub Termux:API on PATH) test_quiet 1, test_lease 12, test_supervisor 5, test_spend 9,
+                                test_notify 9, test_reply 5, test_senses 15, test_hands 8, test_perms 7: all OK (71)
+  unit body        a_run3.log   5 + 26 + 6 pass
+  e2e              a_run4.log   62 tests: 61 pass, 1 fail (the known environment failure below)
+                                (upgrade.e2e's two time-of-day tests passed at this clock)
+  e2e part A       a_run5.log   8 pass, 0 fail (after the last app change):
+                                closed.e2e 4 (reply -> notification, Pause, cap, minor age; a closed day with Free will
+                                off then on, M8; quiet hours with M1 and the Safety master; the kid window and minor flag),
+                                handoff.e2e 2 (runner -> page -> runner with epochs and the order of the release; the thawed
+                                old tab), perms.e2e 1, senses.e2e 1
+  node --check     every js/*.js and runner/*.mjs (in run.sh)
+
+THE ONE FAILURE: safety.e2e.mjs:284 "an old house.json reads exactly as before" (was :282 before Part A's test edit).
+  The only differing lines are BROWSING: this sandbox reaches the web, so the probe ticks BROWSING and his house line
+  says "You can look things up", while the golden copy is the reference house (web not hooked up). Environment; it failed
+  the same way in Part V's baseline and final run. Every Part A line in that golden matches (build/rt_A.json is the
+  runtime text this sandbox produces).
+
+DONE-WHEN CHECKS
+  grep -rn 8d12d74c live/                  empty
+  grep -c '—' live/persona/Taylor_ID.txt   0
+  live/venice_key.txt                      gone
+
+FIXED ON THE WAY (a_run1 to a_run5)
+  - safety.test.mjs: the older HOUSE_LINES checked byte for byte against the golden, the six Part A lines on their own.
+  - governor.test.mjs: "somebody touched your chest" (the TOUCH_WORDS fix: chest stays chest).
+  - life.test.mjs: the battery's temperature reading is allowed in serve.py.
+  - test_server.py: switches.hands, safety.handsLimits, memory rev, battery plugged, the house's own lease/token files.
+  - freewill.e2e, safety.e2e, views.e2e: the Hands placeholder became its own settings group, so the row orders moved.
+  - e2e/lib/safety_upgrade.json: the old-house runtime golden with the Part A house lines and reasons.
+  - the new e2e files: tolerant log reads, innerText for the hidden halt text, a seeded autobiography for the closed
+    day, the spont and text Budget buckets apart, the day loop stopping before the next midnight, a 14 s still wait
+    before the pickup, comments stripped before the innerHTML scan.
+  - js/mind.js: phone readings that reach the bus while he is waking (before the Mind exists) are now facts he has
+    (seeded from the bus ring); unit test added in phone_notice.test.mjs.

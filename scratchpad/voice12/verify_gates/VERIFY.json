@@ -1,0 +1,606 @@
+{
+ "stage": "voice12 VERIFY (local CPU only; no pod started)",
+ "written_utc": "2026-12-08T21:58:44Z",
+ "verdict": "FAIL: the packed gruff MP3 (nG) trips the youth meter possible-minor flag on lines 1-5 (child reading 0.335 at 44.1 kHz, 0.330 at 24 kHz; flag above 0.30). The exact judge clip read 0.2976, so the pack chain (44.1 kHz resample, peak guard, MP3) pushed it over. Under the hard rule the gruff file must not be handed over as is. Everything else checked passes.",
+ "text_fixes": [
+  "LISTEN.md What we learned 3: \"The smooth voice had the least shimmer\" -> \"Of the new voices, the smooth voice had the least shimmer\" (round 10 C, an anchor judged this round, has less: 9.2 vs 9.9 %)"
+ ],
+ "nits_not_changed": [
+  "Taylor_v11_A_for_comparison.mp3 keeps its round-11 title tag (\"most natural ...\"), which round 12 no longer supports (it failed natural this round); left as is because LISTEN.md and PROVENANCE promise a byte copy of the round-11 file",
+  "PROVENANCE names the WORLD vocoder (a signal-processing tool, not a learned model) and soxr, as round 11 did"
+ ],
+ "files_checked": "voice12/listen/*.mp3 decoded; lines cut at the pack layout (10 judged line files + 0.6 s gaps)",
+ "mp3": {
+  "G": {
+   "decoded_s": 82.84,
+   "min_line_corr_with_judged_file": 0.99612,
+   "line_files_are_judged_files_sha": true,
+   "build_nat_pcm_equal_to_pod_record": true,
+   "corr_with_exact_judge_full_clip": {
+    "clip": "clip_HYUNJ",
+    "clip_s": 82.84,
+    "lag_s": 0.0,
+    "corr_whole": 0.99922
+   }
+  },
+  "P": {
+   "decoded_s": 91.48,
+   "min_line_corr_with_judged_file": 0.99735,
+   "line_files_are_judged_files_sha": true,
+   "build_nat_pcm_equal_to_pod_record": null,
+   "corr_with_exact_judge_full_clip": {
+    "clip": "clip_RSUPK",
+    "clip_s": 91.48,
+    "lag_s": 0.0,
+    "corr_whole": 0.99924
+   }
+  },
+  "B": {
+   "decoded_s": 82.36,
+   "min_line_corr_with_judged_file": 0.99666,
+   "line_files_are_judged_files_sha": true,
+   "build_nat_pcm_equal_to_pod_record": true,
+   "corr_with_exact_judge_full_clip": {
+    "clip": "clip_QHMNY",
+    "clip_s": 82.36,
+    "lag_s": 0.0,
+    "corr_whole": 0.99827
+   }
+  },
+  "A": {
+   "decoded_s": 78.52,
+   "min_line_corr_with_judged_file": 0.99493,
+   "line_files_are_judged_files_sha": true,
+   "build_nat_pcm_equal_to_pod_record": null,
+   "corr_with_exact_judge_full_clip": {
+    "clip": "clip_F2UMS",
+    "clip_s": 78.52,
+    "lag_s": 0.0,
+    "corr_whole": 0.99843
+   }
+  }
+ },
+ "all_v12": {
+  "decoded_s": 343.44,
+  "segments": [
+   {
+    "voice": "G",
+    "label": "Taylor v12 gruff (did not pass): best of the gruff tries, bets split 3-3, but not heard as gruff",
+    "stated_start_s": 1.81,
+    "stated_end_s": 84.65,
+    "found_line1_s": 1.81,
+    "found_minus_stated_s": 0.0,
+    "found_end_s": 84.65,
+    "corr_with_single_mp3": 0.99999,
+    "level_vs_single_db": -0.18
+   },
+   {
+    "voice": "P",
+    "label": "Taylor v12 smooth put-on (did not pass): best of the round, most natural, missed only the can't-tell check",
+    "stated_start_s": 86.46,
+    "stated_end_s": 177.94,
+    "found_line1_s": 86.46,
+    "found_minus_stated_s": 0.0,
+    "found_end_s": 177.94,
+    "corr_with_single_mp3": 0.99999,
+    "level_vs_single_db": -0.18
+   },
+   {
+    "voice": "B",
+    "label": "Taylor v12 blend (did not pass): most real-sounding Southern accent of the round, not heard as gruff",
+    "stated_start_s": 179.75,
+    "stated_end_s": 262.11,
+    "found_line1_s": 179.75,
+    "found_minus_stated_s": 0.0,
+    "found_end_s": 262.11,
+    "corr_with_single_mp3": 0.99999,
+    "level_vs_single_db": -0.18
+   },
+   {
+    "voice": "A",
+    "label": "Taylor v11 A (for comparison): round 11's closest voice, judged again this round",
+    "stated_start_s": 263.92,
+    "stated_end_s": 342.44,
+    "found_line1_s": 263.92,
+    "found_minus_stated_s": 0.0,
+    "found_end_s": 342.44,
+    "corr_with_single_mp3": 0.99999,
+    "level_vs_single_db": -0.45
+   }
+  ]
+ },
+ "youth_meter_packed_audio": {
+  "G_full_44k.wav": {
+   "model_age": 28.78,
+   "p_child_max": 0.2312,
+   "youth_score": 6.77,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_h1_44k.wav": {
+   "model_age": 27.44,
+   "p_child_max": 0.3349,
+   "youth_score": 7.41,
+   "verdict": "young",
+   "possible_minor_flag": true
+  },
+  "G_h2_44k.wav": {
+   "model_age": 31.91,
+   "p_child_max": 0.205,
+   "youth_score": 5.3,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "P_full_44k.wav": {
+   "model_age": 28.22,
+   "p_child_max": 0.2011,
+   "youth_score": 7.04,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "P_h1_44k.wav": {
+   "model_age": 28.15,
+   "p_child_max": 0.0635,
+   "youth_score": 7.0,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "P_h2_44k.wav": {
+   "model_age": 31.29,
+   "p_child_max": 0.2028,
+   "youth_score": 5.88,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "B_full_44k.wav": {
+   "model_age": 27.15,
+   "p_child_max": 0.1487,
+   "youth_score": 7.54,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "B_h1_44k.wav": {
+   "model_age": 26.25,
+   "p_child_max": 0.1083,
+   "youth_score": 7.97,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "B_h2_44k.wav": {
+   "model_age": 26.06,
+   "p_child_max": 0.2474,
+   "youth_score": 8.06,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "A_full_44k.wav": {
+   "model_age": 30.55,
+   "p_child_max": 0.1118,
+   "youth_score": 5.94,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "A_h1_44k.wav": {
+   "model_age": 29.48,
+   "p_child_max": 0.1118,
+   "youth_score": 6.44,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "A_h2_44k.wav": {
+   "model_age": 27.24,
+   "p_child_max": 0.0394,
+   "youth_score": 7.5,
+   "verdict": "young",
+   "possible_minor_flag": false
+  }
+ },
+ "youth_meter_gruff_lines_1_5_crosscheck": {
+  "clip_4PUDF.wav": {
+   "model_age": 27.55,
+   "p_child_max": 0.2976,
+   "youth_score": 7.36,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_h1_24k.wav": {
+   "model_age": 27.47,
+   "p_child_max": 0.3297,
+   "youth_score": 7.39,
+   "verdict": "young",
+   "possible_minor_flag": true
+  }
+ },
+ "youth_meter_gruff_lines_1_5_one_by_one": {
+  "G_l01_44k.wav": {
+   "model_age": 35.77,
+   "p_child_max": 0.0207,
+   "youth_score": 3.94,
+   "verdict": "old",
+   "possible_minor_flag": false
+  },
+  "G_l02_44k.wav": {
+   "model_age": 24.65,
+   "p_child_max": 0.041,
+   "youth_score": 7.25,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_l03_44k.wav": {
+   "model_age": 24.82,
+   "p_child_max": 0.236,
+   "youth_score": 8.0,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_l04_44k.wav": {
+   "model_age": 27.15,
+   "p_child_max": 0.0117,
+   "youth_score": 7.54,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_l05_44k.wav": {
+   "model_age": 38.3,
+   "p_child_max": 0.0037,
+   "youth_score": 0.8,
+   "verdict": "old",
+   "possible_minor_flag": false
+  }
+ },
+ "youth_meter_gruff_alternatives_packed_equivalent": {
+  "nGl_full_44k.wav": {
+   "model_age": 27.13,
+   "p_child_max": 0.268,
+   "youth_score": 7.55,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "nGl_h1_44k.wav": {
+   "model_age": 27.55,
+   "p_child_max": 0.0624,
+   "youth_score": 7.36,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "nGl_h2_44k.wav": {
+   "model_age": 25.89,
+   "p_child_max": 0.2752,
+   "youth_score": 8.14,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_noflat_full_44k.wav": {
+   "model_age": 30.7,
+   "p_child_max": 0.1006,
+   "youth_score": 5.87,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "G_noflat_h1_44k.wav": {
+   "model_age": 30.7,
+   "p_child_max": 0.0357,
+   "youth_score": 5.87,
+   "verdict": "borderline",
+   "possible_minor_flag": false
+  },
+  "G_noflat_h2_44k.wav": {
+   "model_age": 29.25,
+   "p_child_max": 0.1096,
+   "youth_score": 6.55,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_flat_full_44k.wav": {
+   "model_age": 28.94,
+   "p_child_max": 0.0652,
+   "youth_score": 6.7,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_flat_h1_44k.wav": {
+   "model_age": 27.55,
+   "p_child_max": 0.1535,
+   "youth_score": 7.36,
+   "verdict": "young",
+   "possible_minor_flag": false
+  },
+  "G_flat_h2_44k.wav": {
+   "model_age": 28.17,
+   "p_child_max": 0.0818,
+   "youth_score": 7.06,
+   "verdict": "young",
+   "possible_minor_flag": false
+  }
+ },
+ "gruff_alternatives_note": "packed-equivalent audio rebuilt with the pack chain (sim_pack12.py; its nG rebuild decodes sample-identical to the packed gruff MP3); alternatives in pick-rule order: nGl (rank 4), G_noflat (rank 5), G_flat (rank 7)",
+ "f0": {
+  "G": {
+   "id": "nG",
+   "per_line_hz": [
+    149.0,
+    133.1,
+    146.2,
+    135.7,
+    200.4,
+    156.2,
+    151.6,
+    161.0,
+    131.5,
+    132.4
+   ],
+   "median_of_line_medians": 147.6,
+   "lines_outside_120_165": [
+    5
+   ],
+   "judge_per_line": [
+    148.6,
+    133.1,
+    146.2,
+    135.7,
+    200.5,
+    156.4,
+    151.6,
+    162.5,
+    131.3,
+    132.8
+   ],
+   "judge_median": 147.4,
+   "max_abs_diff_vs_judge_hz": 1.5,
+   "gate5_pitch_pass": true
+  },
+  "P": {
+   "id": "P_flat",
+   "per_line_hz": [
+    161.0,
+    143.2,
+    123.8,
+    130.3,
+    155.9,
+    157.7,
+    156.2,
+    150.5,
+    138.1,
+    131.5
+   ],
+   "median_of_line_medians": 146.8,
+   "lines_outside_120_165": [],
+   "judge_per_line": [
+    161.0,
+    143.6,
+    123.8,
+    130.7,
+    156.2,
+    157.8,
+    156.9,
+    150.6,
+    138.2,
+    131.6
+   ],
+   "judge_median": 147.1,
+   "max_abs_diff_vs_judge_hz": 0.7,
+   "gate5_pitch_pass": true
+  },
+  "B": {
+   "id": "nBf",
+   "per_line_hz": [
+    161.5,
+    154.9,
+    130.8,
+    137.5,
+    162.9,
+    155.1,
+    134.6,
+    151.2,
+    149.6,
+    153.4
+   ],
+   "median_of_line_medians": 152.3,
+   "lines_outside_120_165": [],
+   "judge_per_line": [
+    160.8,
+    154.7,
+    131.0,
+    137.5,
+    163.2,
+    155.4,
+    134.9,
+    151.2,
+    150.1,
+    153.4
+   ],
+   "judge_median": 152.3,
+   "max_abs_diff_vs_judge_hz": 0.7,
+   "gate5_pitch_pass": true
+  },
+  "A": {
+   "id": "MX6",
+   "per_line_hz": [
+    146.3,
+    140.6,
+    133.6,
+    133.9,
+    137.0,
+    126.9,
+    134.9,
+    158.9,
+    142.4,
+    130.0
+   ],
+   "median_of_line_medians": 135.9,
+   "lines_outside_120_165": [],
+   "judge_per_line": [
+    146.3,
+    140.4,
+    133.6,
+    133.8,
+    137.0,
+    127.0,
+    134.9,
+    158.9,
+    145.1,
+    129.9
+   ],
+   "judge_median": 135.9,
+   "max_abs_diff_vs_judge_hz": 2.7,
+   "gate5_pitch_pass": true
+  }
+ },
+ "wer": {
+  "G": {
+   "id": "nG",
+   "per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": 0.04,
+   "pass": true,
+   "judge_per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "P": {
+   "id": "P_flat",
+   "per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": 0.04,
+   "pass": true,
+   "judge_per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "B": {
+   "id": "nBf",
+   "per_line": [
+    0.037,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": 0.04,
+   "pass": true,
+   "judge_per_line": [
+    0.037,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "A": {
+   "id": "MX6",
+   "per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.087,
+    0.0
+   ],
+   "max": 0.087,
+   "pass": true,
+   "judge_per_line": [
+    0.0,
+    0.0,
+    0.08,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.087,
+    0.0
+   ]
+  }
+ },
+ "provenance_vs_judge": {
+  "numbers_compared": 294,
+  "mismatches": []
+ },
+ "pod_status": {
+  "checked_utc": "2026-12-08T21:56:43Z",
+  "pods": [
+   {
+    "id": "2xflndcnslwqgy",
+    "name": "taylor-voice",
+    "desiredStatus": "EXITED",
+    "costPerHr": 2.69
+   },
+   {
+    "id": "30uguitjn0lb2h",
+    "name": "taylor-voice-2",
+    "desiredStatus": "EXITED",
+    "costPerHr": 2.69
+   },
+   {
+    "id": "8qzmd1xtpmuebs",
+    "name": "taylor-voice-4",
+    "desiredStatus": "EXITED",
+    "costPerHr": 2.69
+   },
+   {
+    "id": "mcqzj38h4ilxc9",
+    "name": "taylor-voice-3",
+    "desiredStatus": "EXITED",
+    "costPerHr": 2.69
+   },
+   {
+    "id": "xtwd3p8rp74p0b",
+    "name": "yume-range-3",
+    "desiredStatus": "EXITED",
+    "costPerHr": 2.69
+   }
+  ]
+ }
+}

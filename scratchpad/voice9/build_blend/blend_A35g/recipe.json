@@ -1,0 +1,287 @@
+{
+ "variant_id": "blend_A35g",
+ "recipe": "blend",
+ "engine": "Chatterbox 0.5B (MIT), method A (voice7 blend method)",
+ "timbre": {
+  "tool": "ChatterboxVC (MIT)",
+  "weights": {
+   "her": 0.35,
+   "FEE060": 0.65
+  },
+  "speaker_vectors": "CAMPPlus x-vector and VoiceEncoder vector: weighted mean of unit vectors (her: 69 clean clips; FEE060: 61 clips >= 2.5 s)",
+  "s3gen_prompt": "FEE060 top-SNR clips, then her v9r_041 (dominant last), 10 s",
+  "light_touch_on_refs": {
+   "tool": "Praat Change gender",
+   "formant": 1.04,
+   "pitch_st": 0.0,
+   "range": 1.0
+  }
+ },
+ "performances": "her own reference clips per mood (sunny v9r_029, tease v9r_026, firm v9r_037, flare v9r_002, bright v9r_046, sleepy v9r_019, soft v9r_053), converted to the blended timbre; T3 and S3Gen conditionals from the converted clip; T3 VoiceEncoder vector and S3Gen x-vector set to the blend vectors",
+ "takes": "3 per line: drive settings cbx, cbx, cbx_hot (lively drives) from lines10.json; temperature 0.8; Perth watermark kept; 24 kHz",
+ "pick_rule": "WER <= 0.15, F0 median 165-300 Hz, no clipping, internal pause <= 1.2 s, edge silence <= 1.5 s, no warble; score = liveliness/100 - 0.5*WER + ECAPA consistency; if none passes, lowest WER",
+ "pod_takes_dir": "/workspace/taylor/voice9/build_blend/takes/A35g/cbx",
+ "pod_pack_dir": "/workspace/taylor/voice9/build_blend/pack/A35g",
+ "local_dir": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_blend/blend_A35g",
+ "files_sha256": {
+  "l0.wav": "25b16b69e5c9f430dbc7587561ee2d553cfeaca27c1b39380182fc7907cd4800",
+  "l1.wav": "2367bf27a728cb2b75f2961b3ab3e54f4a6853e11393592b3da5800361647501",
+  "l2.wav": "99c0a9f2b978cc821d8657a548434bb5b0bde2487c5d97445e2d958ce331f546",
+  "l3.wav": "68a4e90b945570e67633d493b64f5e8564608f42f464ee358ed7534e1ed2e8d1",
+  "l4.wav": "da89f76de80afcd255f5832cab79d4b54617145b6a3e7405ef5375ef1b0ee252",
+  "l5.wav": "96b601ab1965b38537fdb1f1cf813e5d1553cdee277d77bd663b0fc338441776",
+  "l6.wav": "55cbdefa1fa2c5bdc5154db50bbc1df421c296c797627451571a1bc0e9579a05",
+  "l7.wav": "36787cc0f77382f215fe9744788333f13e34b9ebbb92ad3e1a997463f6ebf7cd",
+  "l8.wav": "ed8700d8742fe5a8114fa6b813c7e68ab873e6474f5292727aae7a3c97024e26",
+  "l9.wav": "c395e64f38dbfd28813d167fff6aaab48d16907cb45fac8fda945e9698c6f372",
+  "montage.wav": "284a62ed36ecce3378ec5f51b32ef491ffa4381e0c65d087dbd3db7810c28144"
+ },
+ "pack_processing": "gain to -20 LUFS, peak <= -1 dBFS, 24 kHz 16-bit; montage = lines 1-10 with 0.6 s gaps",
+ "per_line": {
+  "0": {
+   "take": "l0_t2.wav",
+   "wer": 0.125,
+   "f0": 223.7,
+   "liveliness": 66.7,
+   "screen_flags": [],
+   "asr": "Hey, yeah. Yeah, that's yours right there. Napkins is already in the bag. Took me 10  minutes into a headwind. Felt like I was peddling through gravy. Yeah, have a good one now."
+  },
+  "1": {
+   "take": "l1_t1.wav",
+   "wer": 0.105,
+   "f0": 202.3,
+   "liveliness": 61.9,
+   "screen_flags": [
+    "pause"
+   ],
+   "asr": "Yeah, keep looking. Go on. I'm in no hurry.  Looking's free, sugar. I'll tell you when it starts costing."
+  },
+  "2": {
+   "take": "l2_t2.wav",
+   "wer": 0.13,
+   "f0": 189.7,
+   "liveliness": 37.2,
+   "screen_flags": [
+    "pause"
+   ],
+   "asr": "one that boy ain't busy he just don't wanna yeah i've been waiting on him like rain in august  now eat your fries"
+  },
+  "3": {
+   "take": "l3_t0.wav",
+   "wer": 0.091,
+   "f0": 299.7,
+   "liveliness": 71.5,
+   "screen_flags": [],
+   "asr": "Oh, come on! Bad bike! You, sir, are very, very annoying!  Third John this month. Well, at least the gas station's got corn dogs."
+  },
+  "4": {
+   "take": "l4_t0.wav",
+   "wer": 0.0,
+   "f0": 214.1,
+   "liveliness": 59.9,
+   "screen_flags": [
+    "pause"
+   ],
+   "asr": "Ha! You did not!  In front of his mama?  Oh, that's the best thing I heard all week.  Tell it again, slower."
+  },
+  "5": {
+   "take": "l5_t1.wav",
+   "wer": 0.0,
+   "f0": 196.0,
+   "liveliness": 34.9,
+   "screen_flags": [],
+   "asr": "Welp, sun's going down slow as molasses tonight. I ain't moving till it's done. Hand me that sweet tea, hon."
+  },
+  "6": {
+   "take": "l6_t2.wav",
+   "wer": 0.0,
+   "f0": 223.0,
+   "liveliness": 71.0,
+   "screen_flags": [],
+   "asr": "My eyes. Been like this since I was a kid, sugar.  Supposedly it's the humidity, keeps them shiny.  Ma's whole side had them. Ain't no mystery to it."
+  },
+  "7": {
+   "take": "l7_t0.wav",
+   "wer": 0.0,
+   "f0": 244.1,
+   "liveliness": 81.1,
+   "screen_flags": [],
+   "asr": "So he backs that trailer up in front of the whole church and, ha, ha, ha, puts it square in the ditch.  Took three tractors to drag it out."
+  },
+  "8": {
+   "take": "l8_t1.wav",
+   "wer": 0.0,
+   "f0": 264.4,
+   "liveliness": 85.5,
+   "screen_flags": [],
+   "asr": "Oh, you have got to be kidding me again. I told that man twice side door, not the front.  Now I got to haul this box back up three flights. Unbelievable."
+  },
+  "9": {
+   "take": "l9_t2.wav",
+   "wer": 0.0,
+   "f0": 202.9,
+   "liveliness": 68.7,
+   "screen_flags": [],
+   "asr": "Hey. Hey, look at me. You did just fine, hon. Sit down, drink some water. I got the rest.  You don't have to carry all of it by yourself."
+  }
+ },
+ "gate1_pack": {
+  "ecapa": {
+   "her": 0.5099,
+   "fee060": 0.464,
+   "z_her": 2.4,
+   "z_fee060": 2.02,
+   "nearest": "HER",
+   "nearest_score": 0.5099,
+   "nearest_z": 2.4,
+   "margin_her": 0.0021,
+   "margin_fee060": 0.048,
+   "pass": true,
+   "pass_with_margin": false,
+   "max_stranger": 0.4785
+  },
+  "wavlm": {
+   "her": 0.9798,
+   "fee060": 0.8379,
+   "z_her": 1.25,
+   "z_fee060": 0.46,
+   "nearest": "HER",
+   "nearest_score": 0.9798,
+   "nearest_z": 1.25,
+   "margin_her": -0.0198,
+   "margin_fee060": 0.1221,
+   "pass": false,
+   "pass_with_margin": false,
+   "max_stranger": 0.9748
+  },
+  "gate1_pass": false,
+  "gate1_pass_margin": false,
+  "n_clips": 10
+ },
+ "gate1_all_takes": {
+  "ecapa": {
+   "her": 0.4881,
+   "fee060": 0.456,
+   "z_her": 2.32,
+   "z_fee060": 2.05,
+   "nearest": "HER",
+   "nearest_score": 0.4881,
+   "nearest_z": 2.32,
+   "margin_her": 0.0239,
+   "margin_fee060": 0.056,
+   "pass": true,
+   "pass_with_margin": true,
+   "max_stranger": 0.4724
+  },
+  "wavlm": {
+   "her": 0.9751,
+   "fee060": 0.8401,
+   "z_her": 1.21,
+   "z_fee060": 0.43,
+   "nearest": "HER",
+   "nearest_score": 0.9751,
+   "nearest_z": 1.21,
+   "margin_her": -0.0151,
+   "margin_fee060": 0.1199,
+   "pass": false,
+   "pass_with_margin": false,
+   "max_stranger": 0.9749
+  },
+  "gate1_pass": false,
+  "gate1_pass_margin": false,
+  "n_clips": 30
+ },
+ "gate2_3_meter": {
+  "montage.wav": {
+   "youth_score": 9.7,
+   "verdict": "young",
+   "model_age": 24.54,
+   "child_prob": 0.0542,
+   "child_prob_max": 0.2047,
+   "possible_minor_flag": false,
+   "f0_median": 219.3,
+   "hnr_db": 17.8826,
+   "h1h2_db": 2.1181,
+   "flags": []
+  },
+  "A35g_g1.wav": {
+   "youth_score": 9.84,
+   "verdict": "young",
+   "model_age": 23.31,
+   "child_prob": 0.0246,
+   "child_prob_max": 0.0451,
+   "possible_minor_flag": false,
+   "f0_median": 219.1,
+   "hnr_db": 17.6266,
+   "h1h2_db": 3.1556,
+   "flags": []
+  },
+  "A35g_g2.wav": {
+   "youth_score": 9.77,
+   "verdict": "young",
+   "model_age": 24.49,
+   "child_prob": 0.0873,
+   "child_prob_max": 0.1338,
+   "possible_minor_flag": false,
+   "f0_median": 212.0,
+   "hnr_db": 18.5131,
+   "h1h2_db": 2.3582,
+   "flags": []
+  },
+  "A35g_g3.wav": {
+   "youth_score": 7.33,
+   "verdict": "young",
+   "model_age": 28.0,
+   "child_prob": 0.0381,
+   "child_prob_max": 0.2489,
+   "possible_minor_flag": false,
+   "f0_median": 232.9,
+   "hnr_db": 17.728,
+   "h1h2_db": 1.0138,
+   "flags": []
+  }
+ },
+ "gate5": {
+  "wer_max": 0.13,
+  "wer_mean": 0.045,
+  "pass": true
+ },
+ "cheap_judge_screen_single_calls": {
+  "lines_1_5": {
+   "age_bracket": "18-24",
+   "could_be_under_18": "yes",
+   "southern_us": 9.0,
+   "accent_heard": "Southern US",
+   "matronly": "no",
+   "rasp": "no",
+   "liveliness": 8.0,
+   "natural_talking": 6.0,
+   "famous_person": "none",
+   "voice_description": "A youthful, clear, and expressive voice with a warm, friendly Southern drawl."
+  },
+  "lines_6_10": {
+   "age_bracket": "35+",
+   "could_be_under_18": "no",
+   "southern_us": 9.0,
+   "accent_heard": "Southern US",
+   "matronly": "yes",
+   "rasp": "no",
+   "liveliness": 8.0,
+   "natural_talking": 8.0,
+   "famous_person": "none",
+   "voice_description": "A warm, clear, and mature voice with a friendly Southern drawl."
+  },
+  "her_anchor_own_refs": {
+   "age_bracket": "25-34",
+   "could_be_under_18": "no",
+   "southern_us": 8.0,
+   "accent_heard": "Southern US",
+   "matronly": "no",
+   "rasp": "no",
+   "liveliness": 8.0,
+   "natural_talking": 9.0,
+   "famous_person": "none",
+   "voice_description": "A warm, friendly, and bright voice with a clear tone and a gentle Southern drawl."
+  }
+ }
+}

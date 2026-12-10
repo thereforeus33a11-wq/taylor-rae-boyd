@@ -1,0 +1,99 @@
+{
+ "models": [
+  "ecapa (speechbrain/spkrec-ecapa-voxceleb)",
+  "wavlm (microsoft/wavlm-base-plus-sv)"
+ ],
+ "sources": {
+  "lv_hester": {
+   "n_clips": 48,
+   "n_A": 24,
+   "n_B": 24,
+   "ecapa_half_split_cos": 0.9045,
+   "ecapa_clip_to_own_otherhalf_mean": 0.6509,
+   "wavlm_half_split_cos": 0.9925,
+   "wavlm_clip_to_own_otherhalf_mean": 0.9541
+  },
+  "globe:S_002191": {
+   "n_clips": 64,
+   "n_A": 32,
+   "n_B": 32,
+   "ecapa_half_split_cos": 0.986,
+   "ecapa_clip_to_own_otherhalf_mean": 0.8183,
+   "wavlm_half_split_cos": 0.9987,
+   "wavlm_clip_to_own_otherhalf_mean": 0.974
+  },
+  "globe:S_007685": {
+   "n_clips": 62,
+   "n_A": 31,
+   "n_B": 31,
+   "ecapa_half_split_cos": 0.9874,
+   "ecapa_clip_to_own_otherhalf_mean": 0.84,
+   "wavlm_half_split_cos": 0.9987,
+   "wavlm_clip_to_own_otherhalf_mean": 0.9787
+  },
+  "lv_castille": {
+   "n_clips": 40,
+   "n_A": 20,
+   "n_B": 20,
+   "ecapa_half_split_cos": 0.9867,
+   "ecapa_clip_to_own_otherhalf_mean": 0.898,
+   "wavlm_half_split_cos": 0.9974,
+   "wavlm_clip_to_own_otherhalf_mean": 0.9843
+  },
+  "lv_hendren": {
+   "n_clips": 40,
+   "n_A": 20,
+   "n_B": 20,
+   "ecapa_half_split_cos": 0.9347,
+   "ecapa_clip_to_own_otherhalf_mean": 0.7887,
+   "wavlm_half_split_cos": 0.9879,
+   "wavlm_clip_to_own_otherhalf_mean": 0.9422
+  }
+ },
+ "ecapa_cross_source_centroid_cos": {
+  "lv_hester|globe:S_002191": 0.1448,
+  "lv_hester|globe:S_007685": 0.1743,
+  "lv_hester|lv_castille": -0.0143,
+  "lv_hester|lv_hendren": 0.2417,
+  "globe:S_002191|globe:S_007685": 0.4394,
+  "globe:S_002191|lv_castille": 0.0696,
+  "globe:S_002191|lv_hendren": 0.223,
+  "globe:S_007685|lv_castille": 0.0117,
+  "globe:S_007685|lv_hendren": 0.1272,
+  "lv_castille|lv_hendren": 0.2531
+ },
+ "ecapa_pairs": {
+  "n_same": 6595,
+  "n_diff": 25536,
+  "eer": 0.0347,
+  "eer_threshold": 0.369,
+  "same_p1": 0.2644,
+  "same_median": 0.6949,
+  "diff_p99": 0.4234,
+  "diff_median": 0.106,
+  "bar": 0.369
+ },
+ "wavlm_cross_source_centroid_cos": {
+  "lv_hester|globe:S_002191": 0.7238,
+  "lv_hester|globe:S_007685": 0.8052,
+  "lv_hester|lv_castille": 0.8559,
+  "lv_hester|lv_hendren": 0.9077,
+  "globe:S_002191|globe:S_007685": 0.9168,
+  "globe:S_002191|lv_castille": 0.8397,
+  "globe:S_002191|lv_hendren": 0.594,
+  "globe:S_007685|lv_castille": 0.8421,
+  "globe:S_007685|lv_hendren": 0.6293,
+  "lv_castille|lv_hendren": 0.8018
+ },
+ "wavlm_pairs": {
+  "n_same": 6595,
+  "n_diff": 25536,
+  "eer": 0.0906,
+  "eer_threshold": 0.892,
+  "same_p1": 0.7691,
+  "same_median": 0.9571,
+  "diff_p99": 0.9349,
+  "diff_median": 0.7832,
+  "bar": 0.892
+ }
+}

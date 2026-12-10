@@ -1,0 +1,4 @@
+for id in S6el0jP0QA0 VSsIRvJsRhI -k85AL3OsEu pPx2HqhpfHc yVUj5JQybpU Xj5mOX27xZ0 dVU8ZTtqQZE E4s6jn6rMXE qB56K0c_xLI fiYG8FlcDxo; do
+  /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_acting/venv/bin/python -I /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/tools/process_cand.py /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/dl/yodas/$id.flac /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/work/cuts yt_$id --sr 24000 > /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/work/proc_yt_$id.log 2>&1; echo "yt_$id rc=$?"
+done
+echo PROCDONE

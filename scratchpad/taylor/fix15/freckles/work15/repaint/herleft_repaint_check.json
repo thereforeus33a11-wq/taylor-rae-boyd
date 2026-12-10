@@ -1,0 +1,386 @@
+{
+ "view": "herleft",
+ "repaint": {
+  "px_tee": 29883,
+  "px_denim": 38054,
+  "px_changed_bare": 77959,
+  "px_changed_clothed": 14576
+ },
+ "levels_before": {
+  "tan": 1.0899999141693115,
+  "tee": 0.1499999761581421,
+  "denim": 0.20000004768371582
+ },
+ "levels_after": {
+  "tan": 1.0899999141693115,
+  "tee": 0.38999998569488525,
+  "denim": 0.3200000524520874
+ },
+ "thresholds_before": {
+  "tee": 0.6199999451637268,
+  "denim": 0.6449999809265137
+ },
+ "thresholds_after": {
+  "tee": 0.7399999499320984,
+  "denim": 0.7049999833106995
+ },
+ "zone_iou": {
+  "tan": 0.9975,
+  "tee": 0.9608,
+  "denim": 0.9884
+ },
+ "map_corr": 0.9917,
+ "map_total_ratio": 0.9952,
+ "tan_step_px": [
+  681,
+  734
+ ],
+ "zone_map_ratio_after_over_before": {
+  "torso_neck/Lat/tee": 0.974,
+  "torso_breast/Lat/tee": 1.006,
+  "torso_mid/A/tan": 0.996,
+  "torso_mid/P/tan": 1.0,
+  "torso_mid/Lat/tan": 0.999,
+  "torso_pelvis/Lat/tan": 1.004,
+  "thigh/A/tan": 1.0,
+  "thigh/P/tan": 0.996,
+  "thigh/Lat/tan": 1.0,
+  "knee/Lat/tan": 1.0,
+  "shank/A/tan": 0.999,
+  "shank/P/tan": 0.996,
+  "shank/Lat/tan": 0.998,
+  "foot/Lat/tan": 0.99,
+  "shank/Med/tan": 0.989,
+  "foot/Med/tan": 0.967,
+  "forearm/Lat/tan": 0.998,
+  "upperarm/P/tan": 0.952,
+  "upperarm/Lat/tan": 0.996,
+  "shoulder/Lat/tee": 1.026
+ },
+ "acceptance_after": [
+  {
+   "name": "patch_core_map",
+   "value": 78.7,
+   "limit": [
+    72.0,
+    92.0
+   ],
+   "ok": true
+  },
+  {
+   "name": "patch_core_visible_bare",
+   "value": 29.18,
+   "limit": [
+    15.0,
+    45.0
+   ],
+   "ok": true
+  },
+  {
+   "name": "patch_core_visible_clothed",
+   "value": 28.81,
+   "limit": [
+    15.0,
+    45.0
+   ],
+   "ok": true
+  },
+  {
+   "name": "patch_mid_thigh_over_scatter",
+   "value": 1.0000026270960154,
+   "limit": [
+    0.75,
+    1.45
+   ],
+   "ok": true
+  },
+  {
+   "name": "scatter_over_patch",
+   "value": 0.328,
+   "limit": [
+    0.25,
+    0.42
+   ],
+   "ok": true,
+   "note": "densest scatter zone forearm/Lat/tan"
+  },
+  {
+   "name": "zone_order",
+   "value": [
+    [
+     "forearm/P+Lat",
+     25.4
+    ],
+    [
+     "thigh/A",
+     24.4
+    ],
+    [
+     "upperarm/P+Lat",
+     23.0
+    ],
+    [
+     "shank/A",
+     19.2
+    ],
+    [
+     "torso_mid/Lat",
+     16.6
+    ],
+    [
+     "torso_mid/A",
+     13.5
+    ]
+   ],
+   "limit": "non-increasing (5 % tolerance)",
+   "ok": true
+  },
+  {
+   "name": "tee_level_xL",
+   "value": 0.304,
+   "limit": 0.54,
+   "ok": true
+  },
+  {
+   "name": "tee_ramp_floor",
+   "value": 1.0006381970570142,
+   "limit": [
+    0.65,
+    1.45
+   ],
+   "ok": true
+  },
+  {
+   "name": "ramp_half_denim",
+   "value": 0.511,
+   "limit": [
+    0.3,
+    0.7
+   ],
+   "ok": true,
+   "note": "W = 12 px"
+  },
+  {
+   "name": "ramp_at_line_denim",
+   "value": 0.141,
+   "limit": 0.22,
+   "ok": true
+  },
+  {
+   "name": "beyond_ramp_band_denim",
+   "value": 0.967,
+   "limit": [
+    0.8,
+    1.25
+   ],
+   "ok": true
+  },
+  {
+   "name": "beyond_ramp_stencil_denim",
+   "value": 0.638,
+   "limit": 0.75,
+   "ok": true
+  },
+  {
+   "name": "ramp_half_tee",
+   "value": 0.425,
+   "limit": [
+    0.3,
+    0.7
+   ],
+   "ok": true,
+   "note": "W = 25 px"
+  },
+  {
+   "name": "ramp_at_line_tee",
+   "value": 0.114,
+   "limit": 0.22,
+   "ok": true
+  },
+  {
+   "name": "beyond_ramp_band_tee",
+   "value": 0.925,
+   "limit": [
+    0.8,
+    1.25
+   ],
+   "ok": true
+  },
+  {
+   "name": "beyond_ramp_stencil_tee",
+   "value": 0.561,
+   "limit": 0.75,
+   "ok": true
+  },
+  {
+   "name": "ink_band_ratio",
+   "value": 0.977,
+   "limit": [
+    0.8,
+    1.25
+   ],
+   "ok": true
+  },
+  {
+   "name": "ink_hugging",
+   "value": 0.422,
+   "limit": 1.8,
+   "ok": true
+  },
+  {
+   "name": "rows_bare",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "line_clumps_bare",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "rows_clothed",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "line_clumps_clothed",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "layer_zero_on_zero_zones_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "layer_zero_on_nodot_hair_other_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "freckles_on_denim",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "changed_outside_support_bare_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "head_identical_bare",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "changed_outside_support_clothed_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "head_identical_clothed",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "identical_in_identical_out_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "one_layer_bare_max_level",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "one_layer_clothed_max_level",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "clothed_bare_agree_px",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "fold_within3",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "fold_within10_vs_map",
+   "value": [
+    4,
+    7.7
+   ],
+   "limit": "<= map + 3 sqrt(map) + 2",
+   "ok": true
+  },
+  {
+   "name": "isolated_specks_bare",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "isolated_specks_clothed",
+   "value": 0,
+   "limit": 0,
+   "ok": true
+  },
+  {
+   "name": "dot_d_median",
+   "value": 2.26,
+   "limit": [
+    1.6,
+    2.8
+   ],
+   "ok": true
+  },
+  {
+   "name": "patch_inhom_nn",
+   "value": 1.074,
+   "limit": [
+    0.7,
+    1.15
+   ],
+   "ok": true
+  },
+  {
+   "name": "clothed_hem_band",
+   "value": [
+    1.079,
+    20,
+    18.5
+   ],
+   "limit": ">= 0.75, or n_near >= Poisson 5% quantile of 0.75 x expected (8)",
+   "ok": true
+  },
+  {
+   "name": "spots_cheek_L",
+   "value": [
+    1,
+    0
+   ],
+   "limit": "spots <= 2, moles <= 1",
+   "ok": true
+  }
+ ],
+ "ok": false
+}

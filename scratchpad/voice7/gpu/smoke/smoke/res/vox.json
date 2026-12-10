@@ -1,0 +1,45 @@
+{
+ "name": "vox",
+ "tests": {
+  "controllable": {
+   "ok": true,
+   "load_s": 90.45,
+   "gen_s": 4.89,
+   "audio_s": 4.8,
+   "rtf": 1.019,
+   "sr": 48000,
+   "peak_alloc_gb": 5.44,
+   "nvsmi_mb": 33523,
+   "out": "/workspace/taylor/voice7/smoke/out/vox_controllable.wav",
+   "call": "m.generate(text='(<style note>)' + line, reference_wav_path=REF, cfg_value=2.0, inference_timesteps=10)"
+  },
+  "ultimate": {
+   "ok": true,
+   "load_s": 90.45,
+   "gen_s": 2.91,
+   "audio_s": 5.44,
+   "rtf": 0.535,
+   "sr": 48000,
+   "peak_alloc_gb": 5.72,
+   "nvsmi_mb": 33805,
+   "out": "/workspace/taylor/voice7/smoke/out/vox_ultimate.wav",
+   "call": "m.generate(text=line, prompt_wav_path=REF, prompt_text=REF_TEXT, reference_wav_path=REF, cfg_value=2.0, inference_timesteps=10)"
+  },
+  "design": {
+   "ok": true,
+   "load_s": 90.45,
+   "gen_s": 2.57,
+   "audio_s": 5.44,
+   "rtf": 0.472,
+   "sr": 48000,
+   "peak_alloc_gb": 5.72,
+   "nvsmi_mb": 33807,
+   "out": "/workspace/taylor/voice7/smoke/out/vox_design.wav",
+   "call": "m.generate(text='(<voice description>)' + line, cfg_value=2.0, inference_timesteps=10)  # no reference"
+  }
+ },
+ "notes": [
+  "generate signature: (*args, **kwargs) -> numpy.ndarray",
+  "tts_model methods with ref/prompt/spk: __weakref__, _encode_sample_rate, _encode_wav, _generate_with_prompt_cache, _make_ref_prefix, build_prompt_cache, feat_encoder, generate_with_prompt_cache, generate_with_prompt_cache_streaming, merge_prompt_cache, ref_audio_end_token, ref_audio_start_token"
+ ]
+}

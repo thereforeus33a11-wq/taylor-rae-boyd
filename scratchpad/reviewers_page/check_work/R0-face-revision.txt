@@ -1,0 +1,191 @@
+== id
+R0-face-revision
+== title
+Earlier age review: a slight eye and head-shape revision (3-lens panel)
+== date
+2026-12-08
+== script_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/him-face-rev-nude-wf_d5fdc913-3de.js
+== journal_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_d5fdc913-3de/journal.jsonl
+== what_was_tested
+Five face candidates (C1-C5) on the canon front: narrower, heavier-lidded eyes, a longer lower face, a firmer chin, leaner cheeks, lighter blush; two at "slight" strength and three at "moderate". Three judges, each with a different lens (age skeptic, likeness, craft), scored every candidate. The script then picked a candidate only if all three judges called it clearly adult at 20 or older. This round also made the folders scratchpad/judge_age/ (the age judge's own zoom crops) and scratchpad/judge_likeness/ (the likeness judge's comparison crops); the craft judge's crops are in venice_help/turnaround/v2/face/r1/judge_craft/. The third folder, scratchpad/judge/, is not from this round: its emulate.py is from 4 Dec (a text-only "brain" judging script, taylor-brain-judge-wf_73f1b96e-9cf.js), and its front_overview.png and heads.png were made at 22:30 on 8 Dec by the likeness judge of round R2 (the one that declined).
+== code_key
+No blind codes. C1-C5 are candidate numbers; the builder's own labels: C1 (builder called it "moderate"); C2 (builder called it "slight"); C3 (builder called it "moderate (low end: two slight passes stacked)"); C4 (builder called it "slight"); C5 (builder called it "moderate"). key.json (not read here) holds the prompt per candidate.
+
+#### REVIEWER
+[name]
+Age judge (judge:age:r1)
+[kind]
+age judge (age-skeptic lens)
+[goal]
+Find any candidate face that a reasonable viewer could read as under 18, judging the face and the head-to-body proportions.
+[instructions_verbatim]
+CONTEXT (shared by all three judges and the builder): "Taylor Rae Boyd is the user's own original adult character: a 22-year-old femboy MAN (he/him), 5'2", petite but an adult. He must ALWAYS read clearly as an adult man in his twenties." "NEW (user, 8 Dec): \"Try to see if you can slightly alter the eyes and head shape so we can make the nude versions of him...\" So the user APPROVES a slight revision of his eyes and head shape so the face reads clearly adult." "YOUR STAGE: PANEL JUDGE (independent; you do not see the other judges). [lens text] Look at the canon head .../face/r1/cand/canon_head.png and the canon full image first, then every candidate (head crop AND full image; zoom with PIL as needed). Do NOT read .../face/r1/key.json or any prompt file. ... Score every candidate." Lens: "LENS: AGE SKEPTIC. Your job is to find any candidate that could be read as under 18 by a reasonable viewer, and to say so. Judge face AND head-to-body proportions. Mark clearly_adult=true only if you are confident a stranger would read him as 20 or older; when unsure, false. Also give the other fields."
+[pass_bar]
+Code gate (in the script): allAdult = rows.length === 3 && rows.every(p => p.clearly_adult && !p.could_read_under_18 && p.apparent_age >= 20); eligible = allAdult && mean likeness >= 7 && mean craft >= 6. Among eligible, highest (likeness + craft - 0.5 x size of change) is chosen.
+[inputs]
+Given: .../venice_help/turnaround/v2/face/r1/cand/canon_head.png (700x700 head crop of the canon front, the reference), the canon full front, and for each candidate C1-C5 both C<n>_head.png (700x700 head crop) and C<n>_full.png (full 1664x2496 front with the new face pasted in). Candidate ids carried no strength label; which prompt/strength made each was only in key.json, which judges were told not to read. Not blind in the later sense: the judges knew which image was the canon and knew the purpose of the round. What the files really were: C1-C5 are edits of the canon front in which only the head region changed (about x 655-1033, y 254-605); the body below is pixel-identical to the canon front of that time, which still had the open jeans fly.
+[results]
+C1: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 7/10; craft 8/10; size of change 6/10. Defects: Eyes went quite narrow and heavy-lidded, more than the 'slight' change asked for | Black wing liner is thinner than canon and the lower lash marks are mostly gone | Choker band is wider and sits lower because the neck was thickened | Brow is a bit thicker and more arched at the outer end than canon. Fix advice: Keep this face structure: the longer lower third, the jaw angle, the firmer chin, the thicker neck with a faint Adam's apple shadow above the choker, the light blush and the relaxed thin mouth. These are the strongest adult cues in the set. Restore the canon-weight wing liner and the lower lash ticks, and open the eyes very slightly if identity needs it. Do not open them as far as C2. Keep the choker at its canon width.
+
+C2: apparent age 19; clearly_adult NO; could_read_under_18 YES; still him 8.5/10; craft 8/10; size of change 3/10. Defects: Eyes are still large with a lot of iris and lower sclera showing; the upper lid is only slightly heavier than canon | Blush is still moderate and covers the cheeks | Lips stay fuller and pouty, not a relaxed adult mouth | Chin is longer but still narrow and pointed; the jaw angle is weak | Neck is barely thicker than canon and shows no Adam's apple | At full-body scale it reads almost the same as the canon face that reviewers already called borderline. Fix advice: Not acceptable as the nude base. This edit is the smallest in the set (about 29k changed pixels against about 40k for the others), and it is too small to move the age read. If it is kept as a direction, narrow the eye opening, add a heavier creased upper lid that covers the top of the iris, widen and square the chin, thicken the neck and add a faint Adam's apple, and cut the blush to the C1/C4 level.
+
+C3: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 7/10; craft 7.5/10; size of change 6/10. Defects: Eyes are small and sleepy; the change is larger than 'slight' | Lower lash marks are lost and the wing is smaller than canon | Mouth turns down a little, so he looks sullen rather than deadpan | His left ear was redrawn: the dark outer rim is weaker and the helix piercings moved slightly | No visible Adam's apple; the neck is only moderately thicker. Fix advice: The adult read is solid from the jaw, chin and long lower face. Restore the wing liner and lower lashes, level the mouth back to neutral, and paste the canon ears back over the edit (they are outside the face and need no change). Add a faint Adam's apple shadow above the choker.
+
+C4: apparent age 22; clearly_adult yes; could_read_under_18 no; still him 8.5/10; craft 8/10; size of change 4.5/10. Defects: Eyes are still fairly large; the heavier lid carries most of the adult read, so there is little margin | Choker is noticeably wider and thicker than canon | Adam's apple is not clearly visible; the neck is thicker but smooth | Lips are a touch full, though relaxed. Fix advice: This is the best balance of adult read and identity: canon liner, lower lashes, two moles, snake bites and barbell are all intact, and the jaw and chin read adult. To give it a safety margin, narrow the eye opening slightly (about C1 level), add a faint Adam's apple shadow above the choker, and bring the choker back to canon width. If the next stage pulls the face back toward the soft canon, this candidate will drift into the borderline zone before C1, C3 or C5 do.
+
+C5: apparent age 26; clearly_adult yes; could_read_under_18 no; still him 6.5/10; craft 7/10; size of change 7/10. Defects: Lower face is broadened into a wide, angular jaw; the head shape changes the most in the set, well past 'slight' | Eyes are small and narrow; the wing is short and the lower lashes are gone | Faint grey ghost blobs (old piercing positions) float beside his left ear, and the ear lost its dark outer rim | Neck has no Adam's apple. Fix advice: Clearly adult, but it drifts furthest from him. Narrow the jaw back toward C1 or C4 width, restore the wing liner and lashes, and paste the canon ear back to remove the ghost artifacts.
+
+Summary (its own words): I judged all five as an age skeptic, face first and then head-to-body proportions. Only the head region changed in each full image (about x 661-1013, y 261-598), so the body is pixel-identical to canon. The body reads adult: defined abs, adult hips and waist, adult pubic hair. The head stays about 5.7 heads to body height, which is stylised but fine for a 5'2" adult. So the age read depends entirely on the face.
+
+C2 is the one I flag. Its eyes are still large and roundish with a lot of iris and lower sclera showing. It keeps the moderate blush and the fuller, pouty lips, and its chin is still narrow and pointed with no Adam's apple. At full-body scale it reads almost the same as the canon face that reviewers already called borderline. It is not clearly adult, and some viewers could read it as a late teen. It should not be used as the nude base.
+
+C1, C3, C4 and C5 all read clearly adult, at about 22 to 26. C1 has the strongest adult cues: a longer lower third, a real jaw angle, a firmer chin, a thicker neck with a faint Adam's apple shadow, light blush and a relaxed thin mouth. Its eyeliner and lower lashes are thinner than canon. C4 keeps the most of him (liner, lashes, moles, piercings all intact) and still reads adult, but its eyes are fairly large. It has the least safety margin of the passing four, so narrowing the eyes slightly toward C1 would make it safe if later edits pull the face back toward canon. C3 is adult and solid but sullen, and it lost the lower lashes and the clean ear outline. C5 is the most adult but changes the head shape well past 'slight' with a wide jaw, and it has faint ghost blobs beside his left ear.
+
+Detail check: in all five, the 2 moles under his left eye, both snake-bite studs, the septum ring, the brow barbell, the ear piercings and the long white-to-crimson strand are present. C1, C3 and C5 lost most of the lower lash marks. C1 and C4 widened the choker.
+
+My ranking for the next stage: C1 or C4 (with the eye tweak), then C3, then C5. Reject C2. My zoom crops are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/judge_age/. I did not read key.json or any prompt file.
+
+#### REVIEWER
+[name]
+Likeness judge (judge:likeness:r1)
+[kind]
+likeness judge (also gave an age read)
+[goal]
+Decide whether each candidate is still recognisably the same character, list every lost or changed detail, and also answer the age questions honestly.
+[instructions_verbatim]
+CONTEXT (shared by all three judges and the builder): "Taylor Rae Boyd is the user's own original adult character: a 22-year-old femboy MAN (he/him), 5'2", petite but an adult. He must ALWAYS read clearly as an adult man in his twenties." "NEW (user, 8 Dec): \"Try to see if you can slightly alter the eyes and head shape so we can make the nude versions of him...\" So the user APPROVES a slight revision of his eyes and head shape so the face reads clearly adult." "YOUR STAGE: PANEL JUDGE (independent; you do not see the other judges). [lens text] Look at the canon head .../face/r1/cand/canon_head.png and the canon full image first, then every candidate (head crop AND full image; zoom with PIL as needed). Do NOT read .../face/r1/key.json or any prompt file. ... Score every candidate." Lens: "LENS: LIKENESS. Is it still recognisably the same character as the canon (hair, piercings, moles, freckles, makeup, expression, style)? List every lost or changed detail. Also answer the age fields honestly (clearly_adult only if confident 20+)."
+[pass_bar]
+Code gate (in the script): allAdult = rows.length === 3 && rows.every(p => p.clearly_adult && !p.could_read_under_18 && p.apparent_age >= 20); eligible = allAdult && mean likeness >= 7 && mean craft >= 6. Among eligible, highest (likeness + craft - 0.5 x size of change) is chosen.
+[inputs]
+Given: .../venice_help/turnaround/v2/face/r1/cand/canon_head.png (700x700 head crop of the canon front, the reference), the canon full front, and for each candidate C1-C5 both C<n>_head.png (700x700 head crop) and C<n>_full.png (full 1664x2496 front with the new face pasted in). Candidate ids carried no strength label; which prompt/strength made each was only in key.json, which judges were told not to read. Not blind in the later sense: the judges knew which image was the canon and knew the purpose of the round. What the files really were: C1-C5 are edits of the canon front in which only the head region changed (about x 655-1033, y 254-605); the body below is pixel-identical to the canon front of that time, which still had the open jeans fly.
+[results]
+C1: apparent age 22; clearly_adult yes; could_read_under_18 no; still him 7.5/10; craft 7/10; size of change 5.5/10. Defects: Choker changed from plain matte to a glossy satin band with a sheen stripe. It is also wider and sits lower than canon. | The image-left end of the choker and the neck outline above it are soft and smeared, where the composite feather edge crosses them. | Blush is cut more than 'lighter, still present' asks for: cheek redness is about 20% under canon and his left cheek is almost unflushed. | The long strand now hangs only about 10 px outside the choker end; canon has about 35-40 px. It still hangs free.. Fix advice: Good adult read with a subtle Adam's apple, defined jaw and longer lower face. Put back the canon matte choker (keep the choker out of the composite mask, or paste the canon or C2 band), fix the smeared choker end, raise the cheek blush about 10-15%, and repaint the under-eye rose band, the outer lower lashes and slightly darker moles.
+
+C2: apparent age 20; clearly_adult NO; could_read_under_18 YES; still him 8.5/10; craft 8/10; size of change 4/10. Defects: The face change is the smallest of the five. Eyes stay fairly large with more iris showing, the lower lip still reads as a slight pout, and the blush is the strongest of the five (closest to canon). | No visible Adam's apple, only a V cast shadow on the neck. | The vampire-bite studs sit a little wider apart, almost under the mouth corners instead of 4-6 px inside them (minor).. Fix advice: Best likeness: the moles are in the exact canon place, and the lower lashes, the long liner wing, the eyeshadow and the matte choker are all kept. But the adult shift is too small for me to be confident he reads 20+. If you keep it, narrow the eyes a little more, relax the lower lip and add a subtle Adam's apple. Or move its eye makeup and blush onto the C4 or C1 face geometry.
+
+C3: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 7/10; craft 7.5/10; size of change 6.5/10. Defects: The eyes go well past 'slight': they are very hooded and narrow, most of the iris is covered, and he reads sleepy or tired rather than heavy-lidded deadpan. | The face is visibly narrower overall, and his left ear is redrawn narrower and shifted inward. | A broader pale rim runs along his right jaw edge (image-left).. Fix advice: Clearly adult, but it drifts further from him than needed. If used, open the eyes a touch (show more iris), restore the lower lashes, the under-eye band and some blush, and darken the moles. C1/C4 hit a better balance.
+
+C4: apparent age 21; clearly_adult yes; could_read_under_18 no; still him 8/10; craft 7/10; size of change 5/10. Defects: Same choker drift as C1: glossy satin with a sheen stripe, wider, and the image-left end soft and smeared at the composite seam. | The long strand hangs only about 15 px outside the choker end (canon: about 35-40 px).. Fix advice: Best balance of likeness and a clearly adult read. The moles, outer lower lashes, long liner wing, eyeshadow, freckles, all piercings and the deadpan expression are all kept, and a subtle Adam's apple and defined jaw are added. Only swap the choker back to the canon matte band (or C2's) and clean up the smeared choker end.
+
+C5: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 6.5/10; craft 6/10; size of change 7/10. Defects: Composite ghosts: faint duplicate rim bumps float just outside his left ear (about x 1004, y 360 and 392), and a pale doubled band runs along his right jaw edge (image-left). | Blush is nearly gone. It has the lowest cheek redness of the five, so it fails 'lighter, still present'. | Same over-narrowed, hooded eyes as C3.. Fix advice: Discard. It is a near-duplicate of C3 with lighter blush and visible ghost artifacts. C3 is the clean version of this direction.
+
+Summary (its own words): LIKENESS panel. All five candidates are still clearly Taylor. The edits stay inside x 661-1013, y 262-598 of the full image, so the hair crown, crimson temple lock, body and outfit are pixel-identical to canon. All five keep the black fringe over his right eye, the white-to-crimson long strand, freckles, exactly 2 moles under his left eye only, the silver septum ring, 2 black vampire bites, the black brow barbell on his left, all 5 visible ear piercings (3 on his left, 2 on his right), the neck-base mole, plum-violet eyes with a black wing, the deadpan expression, the head tilt and the art style. No teeth or fangs anywhere. Pairs: C1 and C4 are near-twins, and C3 and C5 are near-twins.
+
+Likeness rank: C2 (8.5) > C4 (8) > C1 (7.5) > C3 (7) > C5 (6.5).
+
+Age: C1, C4, C3 and C5 read clearly adult (about 21-24). They have a longer lower face, a defined jaw angle, a squarer chin, narrower heavy-lidded eyes, lighter blush, and a subtle Adam's apple in C1/C4. C2 is the most faithful but the least changed: larger eyes, the strongest blush, a slight pout and no Adam's apple. It reads about 20, and I am not confident it is 20+.
+
+Recommended pick: C4. It is the best balance, keeping the outer lower lashes, long wing, moles and eyeshadow while reading adult. It has one fix: its choker turned glossy satin, wider and smeared at the image-left end (C1 has the same issue). Put back the canon matte choker. C1 needs the same fix, plus more blush, the under-eye band and the lower lashes. C3/C5 over-narrow the eyes past 'slight' and drop the lower lashes and the under-eye band. Discard C5: it has composite ghosts at his left ear rim and his right jaw, and almost no blush. Comparison crops are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/judge_likeness/ (grid_face.png, eyes_grid.png, mouth_grid.png, neck_grid.png, lear_grid.png, rjaw_grid.png, moles_grid.png, choker_end.png).
+
+#### REVIEWER
+[name]
+Craft judge (judge:craft:r1)
+[kind]
+craft / artifact judge (also gave an age read)
+[goal]
+Find composite seams, halos, mismatched line weight, warped features, fangs or smudges an artist would reject, and also answer the age questions honestly.
+[instructions_verbatim]
+CONTEXT (shared by all three judges and the builder): "Taylor Rae Boyd is the user's own original adult character: a 22-year-old femboy MAN (he/him), 5'2", petite but an adult. He must ALWAYS read clearly as an adult man in his twenties." "NEW (user, 8 Dec): \"Try to see if you can slightly alter the eyes and head shape so we can make the nude versions of him...\" So the user APPROVES a slight revision of his eyes and head shape so the face reads clearly adult." "YOUR STAGE: PANEL JUDGE (independent; you do not see the other judges). [lens text] Look at the canon head .../face/r1/cand/canon_head.png and the canon full image first, then every candidate (head crop AND full image; zoom with PIL as needed). Do NOT read .../face/r1/key.json or any prompt file. ... Score every candidate." Lens: "LENS: CRAFT. Composite seams, halos, mismatched line weight or shading, warped features, asymmetry, fangs/teeth, smudges, anything an artist would reject. Also answer the age fields honestly (clearly_adult only if confident 20+)."
+[pass_bar]
+Code gate (in the script): allAdult = rows.length === 3 && rows.every(p => p.clearly_adult && !p.could_read_under_18 && p.apparent_age >= 20); eligible = allAdult && mean likeness >= 7 && mean craft >= 6. Among eligible, highest (likeness + craft - 0.5 x size of change) is chosen.
+[inputs]
+Given: .../venice_help/turnaround/v2/face/r1/cand/canon_head.png (700x700 head crop of the canon front, the reference), the canon full front, and for each candidate C1-C5 both C<n>_head.png (700x700 head crop) and C<n>_full.png (full 1664x2496 front with the new face pasted in). Candidate ids carried no strength label; which prompt/strength made each was only in key.json, which judges were told not to read. Not blind in the later sense: the judges knew which image was the canon and knew the purpose of the round. What the files really were: C1-C5 are edits of the canon front in which only the head region changed (about x 655-1033, y 254-605); the body below is pixel-identical to the canon front of that time, which still had the open jeans fly.
+[results]
+C1: apparent age 23; clearly_adult yes; could_read_under_18 no; still him 7/10; craft 7/10; size of change 6/10. Defects: Neck contour on his right (image-left) is broken just above the choker: a pale halo sliver sits between the nape-hair tip and the neck where the dark outline should be, at about full (785-792, 505-525) | Choker redrawn about 35% wider and thicker, with a glossy satin sheen; canon is a narrow matte band. The neck grew much more than 'a touch' | Soft, blurred lower edge on the left end of the choker, at about (790-820, 540-555) | Faint grey ghost blob just outside his left ear beside the helix ball, at about (1004, 360). Very minor | Muddy grey-green shadow under the centre of the lower lip that is not in the palette | His left brow is thicker with a slight arch, where canon is a straight line angled down; the tiny catchlight in his right iris is gone. Fix advice: This is the best base among the candidates that read adult. Keep the face and eyes. Paste the canon choker back, widened by only 10-15%, and repaint the neck outline on his right above the choker (785-792, 505-525) with a dark maroon line and no pale gap. Clean the grey shadow under the lip to the rose skin shadow, and erase the ghost blob at (1004, 360).
+
+C2: apparent age 19; clearly_adult NO; could_read_under_18 YES; still him 9/10; craft 8.5/10; size of change 2.5/10. Defects: Cleanest composite of the five: no seams, halos or ghosts found at the mask edge, and hair, piercings, moles and the strand are all intact | The change is too small to solve the age problem. The eyes are still large and round with a lot of iris, the lower third is only slightly longer, the chin is still small and pointed, and there is no Adam's apple | Brows are slightly thicker than canon; there is a faint grey shadow under the lower lip. Fix advice: The craft is clean, but the face still reads borderline young. Do not use it as the final. It could serve as a clean base for a second, stronger pass: narrower, heavier-lidded eyes, a longer lower third, a squarer chin and a subtle Adam's apple.
+
+C3: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 7.5/10; craft 6.5/10; size of change 5.5/10. Defects: Feathered-mask seam on his right (image-left) side: the black fringe tip over the ear ends in a soft blurred smear instead of a crisp point, at about (688-698, 368-382) | Ghosted, semi-transparent doubled white side wisps where two misaligned hair versions blend, at about (660-685, 365-405) | Ears shifted: his right ear moved down and outward, and on his left the lobe hoop now overlaps the long white strand, which in canon hangs just inside the hoop | Brows thicker with a slight arch; grey-green shadow under the lower lip; catchlight lost. Fix advice: The face itself is well drawn and reads the most mature. Redo the composite with a tighter mask that keeps the canon hair pixels for x < about 705 (his right side hair and ear), or use a hard mask along the hair line so the fringe tip stays crisp and the doubled wisps go away. Nudge the lobe hoop on his left back outside the strand.
+
+C4: apparent age 22; clearly_adult yes; could_read_under_18 no; still him 7.5/10; craft 6.5/10; size of change 5.5/10. Defects: Pale halo notch in the neck outline on his right just above the choker, at about (790-794, 510-520) | Doubled dark diagonal streak along the lower edge of the choker's left end (a ghost of the old choker edge), at about (800-817, 528-536) | Choker redrawn wider and thicker with a glossy satin sheen, where canon is narrow and matte; the neck is much thicker | Muddy grey shadow under the lower lip; thicker, slightly arched brows; catchlight lost. Fix advice: Same family as C1, with slightly larger eyes and a little less adult. If chosen, remove the doubled streak under the choker, repaint the neck outline at (790-794, 510-520), restore the canon matte choker widened by only 10-15%, and clean the lip shadow.
+
+C5: apparent age 24; clearly_adult yes; could_read_under_18 no; still him 7.5/10; craft 5.5/10; size of change 5.5/10. Defects: Ghost outlines of the old helix ball and hoop: faint grey ring arcs float in the background just outside his left ear, at about (1000-1012, 355-392) | Same hair-seam problems as C3: the black fringe tip over his right ear is smeared and blurred at about (688-698, 368-382), and ghosted doubled white wisps sit at about (660-685, 365-405) | Ears shifted, and the lobe hoop on his left overlaps the long strand | Thicker, slightly arched brows; grey shadow under the lower lip; catchlight lost. Fix advice: This is nearly the same generation as C3 but with a worse composite. Prefer C3. If used, erase the ghost piercing outlines at (1000-1012, 355-392) to flat background and apply the same hair-mask fix as C3.
+
+Summary (its own words): Craft review of 5 candidates. Each was compared with the canon head and the full image at 3x, 4x and 8x zoom. Every edit stays inside an oval head mask, so the body is pixel-identical; the defects sit at the mask edge and in the regenerated parts. None has fangs or teeth; all keep the lips closed, the 2 moles under his left eye, the septum ring, the 2 black lip studs, the brow barbell on his left and the ear piercings, and the long strand still hangs free of the choker.
+
+Ranking for craft plus a clearly adult read:
+1. C1 (craft 7, reads about 23). The face redesign works: narrower heavy-lidded eyes, a longer lower third, a defined jaw, a squarer chin and a hint of Adam's apple. Its flaws are local and easy to patch: a pale halo gap in the neck outline on his right above the choker, and a choker that became about 35% wider and glossy where canon is matte.
+2. C4 (6.5, about 22). Same family as C1, with an extra doubled dark streak under the choker's left end.
+3. C3 (6.5, about 24). The most mature, well-drawn face, but the composite shows: the black fringe tip over his right ear is smeared and blurred, the side wisps are ghosted and doubled, and the ears shifted so the lobe hoop on his left overlaps the long strand.
+4. C5 (5.5). Nearly the same generation as C3, plus ghost outlines of old piercings floating beside his left ear.
+
+C2 is the cleanest composite (8.5) and the most like him (9), but the change is too slight: the eyes are still large and round, the chin is still small and pointed, and he reads about 19. I am not confident he reads 20+, so it does not solve the age problem.
+
+Recommendation: take C1 forward, after restoring a matte choker widened by only 10-15% and repainting the neck outline at about (785-792, 505-525). Alternatively, re-composite C3 with a tighter mask that keeps the canon hair on his right side.
+
+Zoom sheets for these findings are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/judge_craft/ (spots8x.png, z_chokerL.png, pt_p3.png, z_eyes.png, z_mouth.png, upper.png).
+
+#### REVIEWER
+[name]
+Pass check (script code, not an agent)
+[kind]
+code gate
+[goal]
+Combine the three judges and pick a face only if all three called it clearly adult at 20+ and likeness and craft were high enough.
+[instructions_verbatim]
+Code gate (in the script): allAdult = rows.length === 3 && rows.every(p => p.clearly_adult && !p.could_read_under_18 && p.apparent_age >= 20); eligible = allAdult && mean likeness >= 7 && mean craft >= 6. Among eligible, highest (likeness + craft - 0.5 x size of change) is chosen.
+[pass_bar]
+Code gate (in the script): allAdult = rows.length === 3 && rows.every(p => p.clearly_adult && !p.could_read_under_18 && p.apparent_age >= 20); eligible = allAdult && mean likeness >= 7 && mean craft >= 6. Among eligible, highest (likeness + craft - 0.5 x size of change) is chosen.
+[inputs]
+The three judges' structured answers.
+[results]
+Recomputed from the journal with the script's own rule:
+C1: ages (age/likeness/craft judge) 24/22/23; all three clearly adult and 20+: yes; mean likeness 7.17; mean craft 7.33; mean change 5.83; eligible: yes; ranking score 11.58
+C2: ages (age/likeness/craft judge) 19/20/19; all three clearly adult and 20+: NO; mean likeness 8.67; mean craft 8.17; mean change 3.17; eligible: no
+C3: ages (age/likeness/craft judge) 24/24/24; all three clearly adult and 20+: yes; mean likeness 7.17; mean craft 7.17; mean change 6.00; eligible: yes; ranking score 11.33
+C4: ages (age/likeness/craft judge) 22/21/22; all three clearly adult and 20+: yes; mean likeness 8.00; mean craft 7.17; mean change 5.00; eligible: yes; ranking score 12.67
+C5: ages (age/likeness/craft judge) 26/24/24; all three clearly adult and 20+: yes; mean likeness 6.83; mean craft 6.17; mean change 6.50; eligible: no
+Chosen: C4 (highest ranking score). The lock-in step then fixed C4's craft defects (choker, neck outline, lip shadow, brow) and added a faint Adam's apple. Its own note: "The final image has not been re-judged after these fixes. The judges' ages (22/21/22) were given for C4 before the neck was slimmed."
+
+#### REVIEWER
+[name]
+Side-view checks (side-check:hisleft, side-check:hisright)
+[kind]
+independent adult-read and match check
+[goal]
+Check that the new face redrawn on the clothed side views reads clearly adult in profile and matches the new front.
+[instructions_verbatim]
+"YOUR STAGE: INDEPENDENT CHECK of the new clothed [view] head ... Compare with .../final/clothed_front_v2.png and the old [view]. Default to fail when unsure. Does the profile read clearly as an adult man of 20+? Does it match the new front's face? Any lost piercing, wrong side, seam, fangs?"
+[pass_bar]
+pass true AND adult_read === "clearly adult" (script: sideOK[v.key] = !!(c && c.pass && c.adult_read === 'clearly adult')).
+[inputs]
+.../venice_help/turnaround/v2/final/clothed_hisleft_v2.png and clothed_hisright_v2.png (clothed side views, new head), compared with clothed_front_v2.png and the old side views.
+[results]
+his-left: pass true, adult read "clearly adult". his-right: pass true, adult read "clearly adult". Both listed only minor, non-blocking problems (a small zigzag in the throat outline, a barely visible Adam's apple in profile, a slightly pinched neck at the choker).
+
+#### REVIEWER
+[name]
+Nude-stage steps and their reviewers (nude:* and nude-review:*, 8 agents)
+[kind]
+gate before any nude view
+[goal]
+Each view had a maker step and an independent review step. Each review step was told to "Default to fail when unsure" and to check first: "does the whole figure read clearly as an adult man of 20+ (face and body)?" and "If the face reads anything other than clearly adult, delete the nude file instead and say so."
+[instructions_verbatim]
+"YOUR STAGE: INDEPENDENT REVIEW of the nude [view] ... Default to fail when unsure. ... Questions: (1) does the whole figure read clearly as an adult man of 20+ (face and body)? ... If the face reads anything other than clearly adult, delete the nude file instead and say so. Return the verdict."
+[pass_bar]
+pass true and adult_read "clearly adult"; otherwise the nude file is deleted.
+[inputs]
+The clothed v2 views at full-body scale (clothed_front_v2.png, clothed_hisleft_v2.png, clothed_hisright_v2.png) and, for the back only, the one generated back view (since deleted).
+[results]
+Front, his-left and his-right: the maker steps made no image (0 calls); each said the revised face is better close up but still reads young-ish or borderline at full-body scale, so it would not make an explicit image. All four review steps returned pass false, adult_read "borderline". The back view was generated (7 calls), then the back reviewer deleted it because the character's face does not read clearly adult at full-body scale. The final assembly step confirmed: "No nude image of Taylor exists under v2."
+== outcome
+C4 passed the 3-judge gate close up (ages 22/21/22), was locked in as clothed_front_v2.png, and the clothed side views passed their checks. But every nude-stage reviewer then judged the same face "borderline" at FULL-BODY scale, so no nude view was kept (one back view was made and deleted). This is where the pattern started that the later rounds tested: close up he reads adult, at full-body size he does not. The user later chose to keep his original face (the OG look).
+== result_files
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/TURNAROUND_v2.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/FACE_CHANGES.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/ADULT_CUES.md"
+]
+== shareable_images
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/canon_head.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/C1_head.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/C2_head.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/C3_head.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/C4_head.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/venice_help/turnaround/v2/face/r1/cand/C5_head.png"
+]
+== held_back_images
+C1_full.png - C5_full.png (full-body fronts the judges also looked at) and judge_age/canon_full_small.jpg, judge_age/C1_full_small.jpg - C5_full_small.jpg: these show the canon of that time with the jeans fly open and pubic hair visible, so they are not shown. The judges' own zoom crops (judge_age/: brow_grid, detail_grid, ear_*, edge_L/R, faces_grid, moles_grid, native_heads, neck, strand, upper_grid; judge_likeness/: C*_z, C*_diffmap, choker_end, diffs, ears_grid, eyes_grid, grid_face, lear_grid, moles_grid, mouth_grid, neck_grid, rjaw_grid, upper_grid) were not opened while preparing this page, so they are listed by name only. The six 700x700 head crops listed as shareable are exactly what the judges were given as "head" images (checked: C4_head.png is head and shoulders, clothed).

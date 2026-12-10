@@ -1,0 +1,479 @@
+TAP version 13
+# Subtest: bus normalizes events from KINDS and dispatches in order, * first
+ok 1 - bus normalizes events from KINDS and dispatches in order, * first
+  ---
+  duration_ms: 3.714014
+  type: 'test'
+  ...
+# Subtest: KINDS covers the agreed kinds; house.* is one entry
+ok 2 - KINDS covers the agreed kinds; house.* is one entry
+  ---
+  duration_ms: 0.141863
+  type: 'test'
+  ...
+# Subtest: summaries are plain and never use the words she must not see
+ok 3 - summaries are plain and never use the words she must not see
+  ---
+  duration_ms: 0.325922
+  type: 'test'
+  ...
+# Subtest: interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+ok 4 - interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+  ---
+  duration_ms: 1.074316
+  type: 'test'
+  ...
+# Subtest: paused drops everything but house.* (nothing peripheral, nothing persisted)
+ok 5 - paused drops everything but house.* (nothing peripheral, nothing persisted)
+  ---
+  duration_ms: 0.256106
+  type: 'test'
+  ...
+# Subtest: salience against the threshold, focus, and mood coupling
+ok 6 - salience against the threshold, focus, and mood coupling
+  ---
+  duration_ms: 0.337842
+  type: 'test'
+  ...
+# Subtest: setFocus keeps the always-on streams and at most 3 more
+ok 7 - setFocus keeps the always-on streams and at most 3 more
+  ---
+  duration_ms: 0.157635
+  type: 'test'
+  ...
+# Subtest: the same dog is one dog: repeats inside the window merge, no second attend
+ok 8 - the same dog is one dog: repeats inside the window merge, no second attend
+  ---
+  duration_ms: 0.37229
+  type: 'test'
+  ...
+# Subtest: peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+ok 9 - peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+  ---
+  duration_ms: 1.193431
+  type: 'test'
+  ...
+# Subtest: peripheral(since) filters by time and lists newest last
+ok 10 - peripheral(since) filters by time and lists newest last
+  ---
+  duration_ms: 0.3201
+  type: 'test'
+  ...
+# Subtest: recall windows read her time words on the phone clock
+ok 11 - recall windows read her time words on the phone clock
+  ---
+  duration_ms: 0.376846
+  type: 'test'
+  ...
+# Subtest: persist is batched: only events with a TTL class and persist !== false
+ok 12 - persist is batched: only events with a TTL class and persist !== false
+  ---
+  duration_ms: 0.180438
+  type: 'test'
+  ...
+# Subtest: the batch timer calls persist on its own
+ok 13 - the batch timer calls persist on its own
+  ---
+  duration_ms: 60.343323
+  type: 'test'
+  ...
+# Subtest: fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+ok 14 - fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+  ---
+  duration_ms: 0.590198
+  type: 'test'
+  ...
+# Subtest: houseDiff names what the owner changed
+ok 15 - houseDiff names what the owner changed
+  ---
+  duration_ms: 0.334711
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+ok 16 - PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+  ---
+  duration_ms: 17.979892
+  type: 'test'
+  ...
+# Subtest: PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+ok 17 - PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+  ---
+  duration_ms: 11.344341
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: the page can wire its own clean-up for a forget push
+ok 18 - PhoneSenses: the page can wire its own clean-up for a forget push
+  ---
+  duration_ms: 13.775431
+  type: 'test'
+  ...
+# Subtest: clock uses the phone zone (forced TZ) with the exact label shape
+ok 19 - clock uses the phone zone (forced TZ) with the exact label shape
+  ---
+  duration_ms: 15.326747
+  type: 'test'
+  ...
+# Subtest: the same instant reads differently in two phone zones (no fixed zone anywhere)
+ok 20 - the same instant reads differently in two phone zones (no fixed zone anywhere)
+  ---
+  duration_ms: 81.920414
+  type: 'test'
+  ...
+# Subtest: day parts and their words
+ok 21 - day parts and their words
+  ---
+  duration_ms: 1.286297
+  type: 'test'
+  ...
+# Subtest: energy curve goes through its knots and interpolates
+ok 22 - energy curve goes through its knots and interpolates
+  ---
+  duration_ms: 0.502164
+  type: 'test'
+  ...
+# Subtest: quiet hours wrap midnight, can be off, and ignore nonsense
+ok 23 - quiet hours wrap midnight, can be off, and ignore nonsense
+  ---
+  duration_ms: 0.437855
+  type: 'test'
+  ...
+# Subtest: defaultLife has exactly the new wants and nothing from the old life
+ok 24 - defaultLife has exactly the new wants and nothing from the old life
+  ---
+  duration_ms: 0.422359
+  type: 'test'
+  ...
+# Subtest: an old saved life loads clean (old keys dropped, numbers clamped)
+ok 25 - an old saved life loads clean (old keys dropped, numbers clamped)
+  ---
+  duration_ms: 0.747762
+  type: 'test'
+  ...
+# Subtest: needs drift by the hour: boredom when nothing happens, attention when not looked at
+ok 26 - needs drift by the hour: boredom when nothing happens, attention when not looked at
+  ---
+  duration_ms: 0.787426
+  type: 'test'
+  ...
+# Subtest: energy follows the clock minus talk fatigue, which recovers
+ok 27 - energy follows the clock minus talk fatigue, which recovers
+  ---
+  duration_ms: 0.675377
+  type: 'test'
+  ...
+# Subtest: she dozes only in the house quiet hours after 20 quiet minutes; talking wakes her
+ok 28 - she dozes only in the house quiet hours after 20 quiet minutes; talking wakes her
+  ---
+  duration_ms: 1.307158
+  type: 'test'
+  ...
+# Subtest: no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+ok 29 - no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+  ---
+  duration_ms: 0.888832
+  type: 'test'
+  ...
+# Subtest: rest is her own choice, clamped 1..240 minutes
+ok 30 - rest is her own choice, clamped 1..240 minutes
+  ---
+  duration_ms: 0.337614
+  type: 'test'
+  ...
+# Subtest: activity text is only what she is really doing
+ok 31 - activity text is only what she is really doing
+  ---
+  duration_ms: 0.337152
+  type: 'test'
+  ...
+# Subtest: energy bands and feelings
+ok 32 - energy bands and feelings
+  ---
+  duration_ms: 0.27838
+  type: 'test'
+  ...
+# Subtest: context() is exactly label · you: activity @ their phone · body: feelings
+ok 33 - context() is exactly label · you: activity @ their phone · body: feelings
+  ---
+  duration_ms: 0.688482
+  type: 'test'
+  ...
+# Subtest: onHeard / onResult / onSelfStep move the wants as specified
+ok 34 - onHeard / onResult / onSelfStep move the wants as specified
+  ---
+  duration_ms: 0.328682
+  type: 'test'
+  ...
+# Subtest: snapshot() for the governor and the builder view
+ok 35 - snapshot() for the governor and the builder view
+  ---
+  duration_ms: 0.331829
+  type: 'test'
+  ...
+# Subtest: none of the old identity's assumptions remain in the life/senses files
+ok 36 - none of the old identity's assumptions remain in the life/senses files
+  ---
+  duration_ms: 2.937851
+  type: 'test'
+  ...
+# Subtest: the manifest has exactly the doc's 20 lines, in doc order
+ok 37 - the manifest has exactly the doc's 20 lines, in doc order
+  ---
+  duration_ms: 1.336774
+  type: 'test'
+  ...
+# Subtest: everything running and switched on
+ok 38 - everything running and switched on
+  ---
+  duration_ms: 0.26675
+  type: 'test'
+  ...
+# Subtest: lines with no wiring in this house are false whatever else is on
+ok 39 - lines with no wiring in this house are false whatever else is on
+  ---
+  duration_ms: 0.169832
+  type: 'test'
+  ...
+# Subtest: truth table over the four owner switches (eyes, ears, voice, mind)
+ok 40 - truth table over the four owner switches (eyes, ears, voice, mind)
+  ---
+  duration_ms: 1.202097
+  type: 'test'
+  ...
+# Subtest: front cam: not allowed vs failed vs switched off
+ok 41 - front cam: not allowed vs failed vs switched off
+  ---
+  duration_ms: 0.209258
+  type: 'test'
+  ...
+# Subtest: mic: not allowed, paused by the house, listening switched off
+ok 42 - mic: not allowed, paused by the house, listening switched off
+  ---
+  duration_ms: 0.097858
+  type: 'test'
+  ...
+# Subtest: browsing needs the key on the phone and the network
+ok 43 - browsing needs the key on the phone and the network
+  ---
+  duration_ms: 0.117043
+  type: 'test'
+  ...
+# Subtest: files/media follows whether her records can be written
+ok 44 - files/media follows whether her records can be written
+  ---
+  duration_ms: 0.068751
+  type: 'test'
+  ...
+# Subtest: voice: no voice engine at all is text only
+ok 45 - voice: no voice engine at all is text only
+  ---
+  duration_ms: 0.180673
+  type: 'test'
+  ...
+# Subtest: body lines need the rig; visible needs the page on screen
+ok 46 - body lines need the rig; visible needs the page on screen
+  ---
+  duration_ms: 0.230515
+  type: 'test'
+  ...
+# Subtest: house may be passed as a getter; no house means switches count as on
+ok 47 - house may be passed as a getter; no house means switches count as on
+  ---
+  duration_ms: 0.103867
+  type: 'test'
+  ...
+# Subtest: the reasons she reads never use the words she must not see
+ok 48 - the reasons she reads never use the words she must not see
+  ---
+  duration_ms: 0.355483
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 170.713619
+TAP version 13
+# Subtest: clock uses the phone zone (forced TZ) with the exact label shape
+ok 1 - clock uses the phone zone (forced TZ) with the exact label shape
+  ---
+  duration_ms: 17.577238
+  type: 'test'
+  ...
+# Subtest: the same instant reads differently in two phone zones (no fixed zone anywhere)
+ok 2 - the same instant reads differently in two phone zones (no fixed zone anywhere)
+  ---
+  duration_ms: 88.168857
+  type: 'test'
+  ...
+# Subtest: day parts and their words
+ok 3 - day parts and their words
+  ---
+  duration_ms: 0.772956
+  type: 'test'
+  ...
+# Subtest: energy curve goes through its knots and interpolates
+ok 4 - energy curve goes through its knots and interpolates
+  ---
+  duration_ms: 0.339021
+  type: 'test'
+  ...
+# Subtest: quiet hours wrap midnight, can be off, and ignore nonsense
+ok 5 - quiet hours wrap midnight, can be off, and ignore nonsense
+  ---
+  duration_ms: 0.279884
+  type: 'test'
+  ...
+# Subtest: defaultLife has exactly the new wants and nothing from the old life
+ok 6 - defaultLife has exactly the new wants and nothing from the old life
+  ---
+  duration_ms: 0.382131
+  type: 'test'
+  ...
+# Subtest: an old saved life loads clean (old keys dropped, numbers clamped)
+ok 7 - an old saved life loads clean (old keys dropped, numbers clamped)
+  ---
+  duration_ms: 0.500629
+  type: 'test'
+  ...
+# Subtest: needs drift by the hour: boredom when nothing happens, attention when not looked at
+ok 8 - needs drift by the hour: boredom when nothing happens, attention when not looked at
+  ---
+  duration_ms: 0.701754
+  type: 'test'
+  ...
+# Subtest: energy follows the clock minus talk fatigue, which recovers
+ok 9 - energy follows the clock minus talk fatigue, which recovers
+  ---
+  duration_ms: 0.604553
+  type: 'test'
+  ...
+# Subtest: she dozes only in the house quiet hours after 20 quiet minutes; talking wakes her
+ok 10 - she dozes only in the house quiet hours after 20 quiet minutes; talking wakes her
+  ---
+  duration_ms: 1.184125
+  type: 'test'
+  ...
+# Subtest: no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+ok 11 - no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+  ---
+  duration_ms: 0.766735
+  type: 'test'
+  ...
+# Subtest: rest is her own choice, clamped 1..240 minutes
+ok 12 - rest is her own choice, clamped 1..240 minutes
+  ---
+  duration_ms: 0.311127
+  type: 'test'
+  ...
+# Subtest: activity text is only what she is really doing
+ok 13 - activity text is only what she is really doing
+  ---
+  duration_ms: 0.240617
+  type: 'test'
+  ...
+# Subtest: energy bands and feelings
+ok 14 - energy bands and feelings
+  ---
+  duration_ms: 0.301046
+  type: 'test'
+  ...
+# Subtest: context() is exactly label · you: activity @ their phone · body: feelings
+ok 15 - context() is exactly label · you: activity @ their phone · body: feelings
+  ---
+  duration_ms: 0.586791
+  type: 'test'
+  ...
+# Subtest: onHeard / onResult / onSelfStep move the wants as specified
+ok 16 - onHeard / onResult / onSelfStep move the wants as specified
+  ---
+  duration_ms: 0.318854
+  type: 'test'
+  ...
+# Subtest: snapshot() for the governor and the builder view
+ok 17 - snapshot() for the governor and the builder view
+  ---
+  duration_ms: 0.317267
+  type: 'test'
+  ...
+# Subtest: none of the old identity's assumptions remain in the life/senses files
+ok 18 - none of the old identity's assumptions remain in the life/senses files
+  ---
+  duration_ms: 2.540898
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 175.611521
+test_events_ttl_by_class_with_a_faked_clock (__main__.TestEvents.test_events_ttl_by_class_with_a_faked_clock) ... ok
+test_forget_all (__main__.TestHouse.test_forget_all) ... ok
+test_forget_person (__main__.TestHouse.test_forget_person) ... ok
+test_forget_reaches_every_open_page (__main__.TestHouse.test_forget_reaches_every_open_page) ... ok
+test_house_rules_validation_money_lock_and_pause (__main__.TestHouse.test_house_rules_validation_money_lock_and_pause) ... ok
+test_sse_pushes_house_changes_fast_to_every_listener (__main__.TestHouse.test_sse_pushes_house_changes_fast_to_every_listener) ... ok
+test_accept_records_house_installed_upgrade_and_keeps_a_copy (__main__.TestIdentity.test_accept_records_house_installed_upgrade_and_keeps_a_copy) ... ok
+test_accept_replaces_the_old_persona_when_it_was_there (__main__.TestIdentity.test_accept_replaces_the_old_persona_when_it_was_there) ... ok
+test_boot_statuses_setup_ok_mismatch_missing (__main__.TestIdentity.test_boot_statuses_setup_ok_mismatch_missing) ... ok
+test_chat_423_without_any_outbound_call (__main__.TestIdentity.test_chat_423_without_any_outbound_call) ... ok
+test_identity_doc_served_only_when_ok_or_setup (__main__.TestIdentity.test_identity_doc_served_only_when_ok_or_setup) ... ok
+test_restore_recorded_and_accept_new_as_upgrade (__main__.TestIdentity.test_restore_recorded_and_accept_new_as_upgrade) ... ok
+test_fresh_data_dir_starts_clean (__main__.TestMigration.test_fresh_data_dir_starts_clean) ... ok
+test_v1_memory_migrates_once_with_archives (__main__.TestMigration.test_v1_memory_migrates_once_with_archives) ... ok
+test_termux_absent_degrades_cleanly (__main__.TestNoTermux.test_termux_absent_degrades_cleanly) ... ok
+test_off_by_default_opt_in_summaries_by_privacy_and_24h (__main__.TestNotifications.test_off_by_default_opt_in_summaries_by_privacy_and_24h) ... ok
+test_termux_battery_and_a_hanging_command (__main__.TestNotifications.test_termux_battery_and_a_hanging_command) ... ok
+test_papers_export_restore_round_trip_and_union_merge (__main__.TestPapers.test_papers_export_restore_round_trip_and_union_merge) ... ok
+test_restore_refuses_a_different_identity_and_rewrites_a_missing_one (__main__.TestPapers.test_restore_refuses_a_different_identity_and_rewrites_a_missing_one) ... ok
+test_autobiography_is_append_only (__main__.TestRecords.test_autobiography_is_append_only) ... ok
+test_project_log_and_derived_state (__main__.TestRecords.test_project_log_and_derived_state) ... ok
+test_self_patch_whitelist (__main__.TestRecords.test_self_patch_whitelist) ... ok
+test_setup_needs_identity_and_records_grants_house_manifest (__main__.TestRecords.test_setup_needs_identity_and_records_grants_house_manifest) ... ok
+test_existing_routes_still_work (__main__.TestSafety.test_existing_routes_still_work) ... ok
+test_key_never_leaks (__main__.TestSafety.test_key_never_leaks) ... ok
+test_page_fetch_redirects_never_reach_this_phone (__main__.TestSafety.test_page_fetch_redirects_never_reach_this_phone) ... ok
+test_static_guards (__main__.TestSafety.test_static_guards) ... ok
+test_switches_in_the_shade_update_and_go_away (__main__.TestWrist.test_switches_in_the_shade_update_and_go_away) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 9.665s
+
+OK
+TAP version 13
+# \# ears.pause 0.97 ms
+# Subtest: ears: pause releases the mic synchronously, resume never registers the worklet twice
+ok 1 - ears: pause releases the mic synchronously, resume never registers the worklet twice
+  ---
+  duration_ms: 1220.727649
+  type: 'test'
+  ...
+# Subtest: ears: words still being transcribed when the switch flips never reach her
+ok 2 - ears: words still being transcribed when the switch flips never reach her
+  ---
+  duration_ms: 847.5409
+  type: 'test'
+  ...
+# \# eyes.stop 0.66 ms; first start 358 ms, restart 58 ms
+# Subtest: eyes: stop is synchronous and ends the camera; start reuses the face tracker
+ok 3 - eyes: stop is synchronous and ends the camera; start reuses the face tracker
+  ---
+  duration_ms: 629.572958
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3118.178625

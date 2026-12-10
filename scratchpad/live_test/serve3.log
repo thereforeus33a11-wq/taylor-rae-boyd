@@ -1,0 +1,73 @@
+Note: no Venice key found. Put it in venice_key.txt next to serve.py (one line), then restart.
+Taylor is at http://localhost:8765  (Ctrl+C to stop)
+15:12:15  "GET /api/status HTTP/1.1" 200 -
+15:12:16  "GET /api/memory HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 33466)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/http/server.py", line 746, in send_head
+    f = open(path, 'rb')
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/kyoko-agent/taylor/live/vendor/voice/taylor.onnx'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/kyoko-agent/taylor/live/serve.py", line 50, in __init__
+    super().__init__(*a, directory=ROOT, **kw)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 687, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 700, in do_HEAD
+    f = self.send_head()
+  File "/usr/local/lib/python3.13/http/server.py", line 748, in send_head
+    self.send_error(HTTPStatus.NOT_FOUND, "File not found")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 481, in send_error
+    self.log_error("code %d, message %s", code, message)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 583, in log_error
+    self.log_message(format, *args)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/home/user/kyoko-agent/taylor/live/serve.py", line 53, in log_message
+    if '/api/' in (args[0] if args else ''):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'HTTPStatus' is not iterable
+----------------------------------------
+15:12:18  "POST /api/chat HTTP/1.1" 200 -
+15:12:18  /api/chat (stream) 14367 bytes in 2.3s
+15:12:20  "POST /api/diary HTTP/1.1" 200 -
+15:12:21  /api/speech -> 200 in 0.6s (6189 bytes)
+15:12:21  "POST /api/speech HTTP/1.1" 200 -
+15:12:22  "POST /api/memory HTTP/1.1" 200 -
+15:12:31  "POST /api/chat HTTP/1.1" 200 -
+15:12:31  "POST /api/diary HTTP/1.1" 200 -
+15:12:32  /api/chat (stream) 19677 bytes in 2.0s
+15:12:34  "POST /api/memory HTTP/1.1" 200 -
+15:12:42  "POST /api/chat HTTP/1.1" 200 -
+15:12:42  "POST /api/diary HTTP/1.1" 200 -
+15:12:43  "POST /api/memory HTTP/1.1" 200 -
+15:12:43  "POST /api/diary HTTP/1.1" 200 -
+15:12:43  /api/chat (stream) 26511 bytes in 2.5s
+15:12:45  "POST /api/memory HTTP/1.1" 200 -
+15:12:52  "POST /api/chat HTTP/1.1" 200 -
+15:12:53  "POST /api/diary HTTP/1.1" 200 -
+15:12:53  "POST /api/diary HTTP/1.1" 200 -
+15:12:53  "POST /api/memory HTTP/1.1" 200 -
+15:12:53  /api/chat (stream) 18683 bytes in 2.2s
+15:12:55  "POST /api/memory HTTP/1.1" 200 -

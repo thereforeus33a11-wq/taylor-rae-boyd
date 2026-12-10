@@ -1,0 +1,263 @@
+{
+  "checks": [
+    {
+      "name": "deviceScaleFactor 1",
+      "ok": true,
+      "info": {
+        "dpr": 1
+      }
+    },
+    {
+      "name": "system text has the dress line",
+      "ok": true,
+      "info": [
+        "- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: off choker, off boots\"). What comes off now: choker, boots, socks, gloves, nail polish, septum, brow bar, right vampire bite, left vampire bite, helix, mid hoop, left lobe hoop, rim hoop, right lobe hoop, navel bar. dress: stop ... leave it where it is"
+      ]
+    },
+    {
+      "name": "system text has ON YOU with On:/Off:",
+      "ok": true,
+      "info": [
+        "ON YOU (now; §2 is your usual, this is what you've got on today)",
+        "- On: plain black choker; the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.",
+        "",
+        "---------------------------------------------------------------------"
+      ]
+    },
+    {
+      "name": "system text lists dress among the hands",
+      "ok": true,
+      "info": null
+    },
+    {
+      "name": "rig layers loaded (body and face)",
+      "ok": true,
+      "info": {
+        "why": "",
+        "body": "bound Body2D",
+        "gpu": 23478428
+      }
+    },
+    {
+      "name": "composite drawn from many parts incl. choker",
+      "ok": true,
+      "info": {
+        "n": 32,
+        "parts": [
+          "hair_back",
+          "skin_head",
+          "skin_neck",
+          "skin_upper",
+          "skin_mid",
+          "skin_rips",
+          "socks_R",
+          "socks_L",
+          "jeans",
+          "jeans_ankles_R",
+          "jeans_ankles_L",
+          "tee",
+          "tee_print",
+          "boots_R",
+          "boots_L",
+          "gloves_R",
+          "gloves_L",
+          "nails_R",
+          "nails_L",
+          "choker",
+          "p_helix_L",
+          "p_midhoop_L",
+          "p_lobe_L",
+          "p_rim_R",
+          "p_lobe_R",
+          "p_navel_skull",
+          "hair_front",
+          "hair_strand",
+          "p_septum",
+          "p_brow",
+          "p_vamp_R",
+          "p_vamp_L"
+        ]
+      }
+    },
+    {
+      "name": "choker off on the server, not faster than a person",
+      "ok": true,
+      "info": {
+        "neck": [],
+        "log": {
+          "at": "2026-12-09T17:01:00.355Z",
+          "act": "dress",
+          "line": "off choker",
+          "steps": 1,
+          "done": [
+            "off:choker_plain"
+          ],
+          "end": "done"
+        },
+        "ms": 12485
+      }
+    },
+    {
+      "name": "drawn without the choker, the neck under it drawn",
+      "ok": true,
+      "info": {
+        "parts": [
+          "skin_neck",
+          "skin_neck_under"
+        ]
+      }
+    },
+    {
+      "name": "the composed pixels in the choker box changed",
+      "ok": true,
+      "info": {
+        "reg0": {
+          "mean": 73.35,
+          "sum": 2207180163
+        },
+        "reg1": {
+          "mean": 135.42,
+          "sum": 2082561816
+        }
+      }
+    },
+    {
+      "name": "his next text: ON YOU says the choker is off and the dress line offers it back",
+      "ok": true,
+      "info": {
+        "onYou": [
+          "ON YOU (now; §2 is your usual, this is what you've got on today)",
+          "- On: the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.",
+          "- Off: your plain black choker.",
+          ""
+        ],
+        "dress": [
+          "- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: off boots, off socks\"). What comes off now: boots, socks, gloves, nail polish, septum, brow bar, right vampire bite, left vampire bite, helix, mid hoop, left lobe hoop, rim hoop, right lobe hoop, navel bar. What goes on: choker. dress: stop ... leave it where it is"
+        ]
+      }
+    },
+    {
+      "name": "his next bracket has the Done line",
+      "ok": true,
+      "info": "[Wed Dec 9 · 11:01 AM · camera: no eyes (camera won't start) · ears off]\n[Done: choker off.]\n[Nothing needs you right now. ZQTWO]"
+    },
+    {
+      "name": "choker back on on the server",
+      "ok": true,
+      "info": {
+        "neck": [
+          "choker_plain"
+        ],
+        "log": [
+          [
+            "done",
+            [
+              "off:choker_plain"
+            ]
+          ],
+          [
+            "done",
+            [
+              "on:choker_plain"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "name": "back on: same parts and same pixels in the choker box as dressed",
+      "ok": true,
+      "info": {
+        "reg0": {
+          "mean": 73.35,
+          "sum": 2207180163
+        },
+        "reg2": {
+          "mean": 73.35,
+          "sum": 2207180163
+        }
+      }
+    },
+    {
+      "name": "minor here: the screen shows his usual (choker drawn) while his own state keeps it off",
+      "ok": true,
+      "info": {
+        "neck": []
+      }
+    },
+    {
+      "name": "minor here: choker-box pixels equal the dressed ones",
+      "ok": true,
+      "info": {
+        "reg0": {
+          "mean": 73.35,
+          "sum": 2207180163
+        },
+        "reg3": {
+          "mean": 73.35,
+          "sum": 2207180163
+        }
+      }
+    },
+    {
+      "name": "Settings notes the usual outfit while under 18 is here",
+      "ok": true,
+      "info": "On: the ERASE crop tee off your left shoulder; the ripped glossy jeans, zipped; black socks under the combat boots; fingerless gloves; black nail polish; all your piercings in.\nOff: your plain black choker.\nOn the screen: his usual, while somebody under 18 is here.\n\nLately:\nDec 9, 11:01 AM · choker off\nDec 9, 11:01 AM · choker back on\nDec 9, 11:01 AM · choker off"
+    },
+    {
+      "name": "POST /api/appearance taking off part of his usual under the hold: 409 hold",
+      "ok": true,
+      "info": {
+        "status": 409,
+        "data": "hold"
+      }
+    },
+    {
+      "name": "he is told once that his usual stays on",
+      "ok": true,
+      "info": {
+        "told": 1
+      }
+    },
+    {
+      "name": "under the hold no dress line offers his usual off",
+      "ok": true,
+      "info": {
+        "dress": [
+          "- dress: off ITEM, on ITEM, ... in the order you'd do it (\"dress: on choker\"). What goes on: choker. dress: stop ... leave it where it is"
+        ]
+      }
+    },
+    {
+      "name": "dress: off right glove under the hold: the glove stays on, nothing logged",
+      "ok": true,
+      "info": {
+        "hands": {
+          "L": [
+            "gloves_fingerless"
+          ],
+          "R": [
+            "gloves_fingerless"
+          ]
+        },
+        "log": 3
+      }
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "info": []
+    }
+  ],
+  "notes": [
+    {
+      "data": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/merge_a3/verify_body/live2/testdata/e2e/mxgdjtgr-15791/verify_body/data",
+      "url": "http://127.0.0.1:39003"
+    },
+    {
+      "serverMinorAfterMs": 833
+    }
+  ],
+  "consoleErrors": [],
+  "requestsOffBox": []
+}

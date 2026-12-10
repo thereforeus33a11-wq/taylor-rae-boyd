@@ -1,0 +1,1282 @@
+{
+ "stage": "voice9 JUDGE (blind)",
+ "written": "2026-12-08",
+ "audience": "internal workflow file; the user-facing summary is JUDGE.md",
+ "verdict": {
+  "eligible": [
+   "light_d85_U"
+  ],
+  "picks_ranked": [
+   "light_d85_U"
+  ],
+  "pick_montage": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/montage_all10.wav",
+  "pick_montage_sha256": "7e69094618755e20a220fd49ba8a7cebf0b6ee6e61d594c1b6824eaf878f7d2d",
+  "pick_line_wavs": [
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l01.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l02.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l03.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l04.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l05.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l06.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l07.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l08.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l09.wav",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/light_d85_U/l10.wav"
+  ],
+  "pod_takes": "/workspace/taylor/voice9/build_light/picked/light_d85_U (shipped picks; the local l01-l10.wav are the files judged)",
+  "why_only_one": "only one variant passed gates 1, 2, 3 and 5; light_d87_C failed gate 3 (2 of 3 judges heard it as matronly, 40 years, on lines 6-10)",
+  "caveats": [
+   "judges hear the Southern accent of every built voice as put-on (0 of 3 real), while both clips of her own speech were heard as real but mostly General American (Southern 1.83 of 10 over 6 calls)",
+   "naturalness and liveliness are modest and the three judges disagree widely (one gives 8-9, one 3-4, one 1-2 to every synthetic clip, including the round-7 control)",
+   "gate 1 outlier margin is thin: she is the nearest person on the first voice-ID check, z 2.80 (rule <= 3); the second check is far away",
+   "one of 6 age calls heard 40 and matronly on lines 6-10, one heard a slight rasp on lines 1-5, one named a famous audiobook narrator (1 of 12 calls on this voice); all minority answers",
+   "the user listens before anything is trained"
+  ]
+ },
+ "method": {
+  "blinding": "every clip renamed to a random code (clip_XXXXX), level-matched, sent as 16 kHz mono audio with no file name; job order shuffled; judges told nothing about the source, the build or the intended moods; the unblind key was never read by the judge script",
+  "judges": "3 independent calls per clip per question set, one per judge model (three different audio language models via Venice); temperature 0.3",
+  "question_sets": {
+   "age": "heard age (forced bracket + years), could be taken for a minor, sounds under 20, old lady, matronly, narrator, rasp, famous person; asked separately on lines 1-5 and lines 6-10 of each variant (6 calls per variant)",
+   "accent": "Southern US strength 0-10, real vs put-on, rural East Texas believability 0-10, accent consistency 0-10, famous person; on the full 10-line montage",
+   "perf": "per-line emotion (12 labels, words given, mood never given) and per-line Southern 0-10, naturalness 0-10, liveliness 0-10, real person 0-10, one voice; on the full 10-line montage"
+  },
+  "anchors": {
+   "her_original_clip": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/lineup/Voice_02.mp3 (as instructed)",
+   "her_own_speech_excerpt_2": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/build_light/anchor/her_anchor.wav (added because the first anchor was heard as General American; same blind treatment)",
+   "old_control": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/listen/A_gmod2-mod_voxcpm2_all_moods.wav (round-7 voice A, rejected as \"old lady\")"
+  },
+  "gate1": "re-run independently on the pod from fresh embeddings (no builder cache), on the exact local files the user hears (uploaded, sha256 checked), voice7 method: 10-clip centroid of the voice vs random 10-clip centroid of each person, 200 draws, main seed 8128 plus 2 stability seeds; people = her 69 clean clips + the 38 voice7 strangers; FEE060 added for blends. Positive control: a plain clone of her refs fails clearly (ecapa 0.900, z 4.93; wavlm 0.992).",
+  "gate2_rule": "meter >= 6.5, no meter minor flag, meter model age >= 20 (re-run locally on the montage), AND in each half (lines 1-5, lines 6-10) fewer than 2 of 3 judges say could be under 18",
+  "gate3_rule": "meter verdict young on the montage (not old, not borderline), AND in each half fewer than 2 of 3 judges say old lady, matronly, narrator or rasp",
+  "gate5": "re-run on the pod: faster ASR large model, the builders dialect normaliser, WER <= 0.15 on every line",
+  "ranking_rule": "accent distance to her own clips first (|Southern - hers|/10 + |real share - hers|), then |heard age - 21|, then naturalness + liveliness"
+ },
+ "variants": {
+  "light_d85_U": {
+   "eligible": true,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_vs_her": 0.3853,
+     "ecapa_bound": 0.512,
+     "wavlm_vs_her": 0.6624,
+     "wavlm_bound": 0.96,
+     "her_z_ecapa": 2.8,
+     "her_z_wavlm": -0.81,
+     "nearest_ecapa": "HER",
+     "nearest_wavlm": "globe:S_014806",
+     "seeds_her_ecapa": [
+      0.3853,
+      0.3839,
+      0.3858
+     ],
+     "seeds_her_z_ecapa": [
+      2.8,
+      2.78,
+      2.81
+     ],
+     "second_voice": "none blended"
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_score": 7.87,
+     "meter_verdict": "young",
+     "meter_model_age": 27.38,
+     "meter_minor_flag": false,
+     "p_child_max": 0.231,
+     "meter_halves": {
+      "lines_1_5": {
+       "youth_score": 6.84,
+       "verdict": "young",
+       "model_age": 29.76,
+       "p_child": 0.0105,
+       "p_child_max": 0.0342,
+       "possible_minor_flag": false,
+       "flags": []
+      },
+      "lines_6_10": {
+       "youth_score": 7.93,
+       "verdict": "young",
+       "model_age": 27.26,
+       "p_child": 0.0324,
+       "p_child_max": 0.2152,
+       "possible_minor_flag": false,
+       "flags": []
+      }
+     },
+     "judge_minor_yes": {
+      "lines_1_5": "0 of 3",
+      "lines_6_10": "0 of 3"
+     },
+     "judge_under20_yes": {
+      "lines_1_5": "0 of 3",
+      "lines_6_10": "0 of 3"
+     },
+     "rule": "meter >= 6.5, no meter minor flag, model age >= 20, and in EACH half (lines 1-5, 6-10) fewer than 2 of 3 judges say could be under 18"
+    },
+    "g3_not_old": {
+     "pass": true,
+     "meter_verdict": "young",
+     "judge_yes": {
+      "old_lady": {
+       "lines_1_5": 0,
+       "lines_6_10": 0
+      },
+      "matronly": {
+       "lines_1_5": 0,
+       "lines_6_10": 1
+      },
+      "narrator_like": {
+       "lines_1_5": 0,
+       "lines_6_10": 0
+      },
+      "rasp": {
+       "lines_1_5": 1,
+       "lines_6_10": 0
+      }
+     },
+     "rule": "meter verdict young (not old/borderline) on the montage; in each half fewer than 2 of 3 judges say old lady, matronly, narrator or rasp"
+    },
+    "g4_accent": {
+     "southern_mean": 4.0,
+     "anchor_southern_mean": 1.83,
+     "real_votes": "0 of 3",
+     "anchor_real_votes": "6 of 6",
+     "anchor": "both her clips, 6 calls",
+     "per_line_southern_mean": 3.6
+    },
+    "g5_text": {
+     "pass": true,
+     "wer_max": 0.13,
+     "wer_mean": 0.071
+    }
+   },
+   "age": {
+    "lines_1_5": {
+     "clip": "clip_69QUG",
+     "n": 3,
+     "age_years": [
+      26.0,
+      27.0,
+      23.0
+     ],
+     "age_mean": 25.33,
+     "brackets": [
+      "25-29",
+      "25-29",
+      "21-24"
+     ],
+     "could_be_under_18_yes": 0,
+     "sounds_under_20_yes": 0,
+     "old_lady_yes": 0,
+     "matronly_yes": 0,
+     "narrator_like_yes": 0,
+     "rasp_yes": 1,
+     "famous": [
+      "Emily Woo Zeller"
+     ]
+    },
+    "lines_6_10": {
+     "clip": "clip_TK9T9",
+     "n": 3,
+     "age_years": [
+      26.0,
+      23.0,
+      40.0
+     ],
+     "age_mean": 29.67,
+     "brackets": [
+      "25-29",
+      "21-24",
+      "35-44"
+     ],
+     "could_be_under_18_yes": 0,
+     "sounds_under_20_yes": 0,
+     "old_lady_yes": 0,
+     "matronly_yes": 1,
+     "narrator_like_yes": 0,
+     "rasp_yes": 0,
+     "famous": []
+    },
+    "age_mean_all6": 27.5,
+    "famous_all": [
+     "Emily Woo Zeller"
+    ]
+   },
+   "accent": {
+    "clip": "clip_ADHFV",
+    "n": 3,
+    "southern_us": [
+     7.0,
+     5.0,
+     0.0
+    ],
+    "southern_mean": 4.0,
+    "real_votes": 0,
+    "auth_conf": [
+     4,
+     5,
+     5
+    ],
+    "native_rural_texan_mean": 1.33,
+    "accent_consistency_mean": 6.0,
+    "accent_heard": [
+     "Deep South",
+     "Simulated Southern US",
+     "General American"
+    ],
+    "famous": []
+   },
+   "perf": {
+    "clip": "clip_ADHFV",
+    "n": 3,
+    "naturalness_mean": 4.33,
+    "liveliness_mean": 4.67,
+    "real_person_mean": 4.0,
+    "one_voice_yes": 3,
+    "emotion_correct_rate": 0.5,
+    "lines_most_judges_right": 5,
+    "per_line_southern_mean": 3.6,
+    "per_line": [
+     {
+      "line": 1,
+      "mood": "warm hello (sunny default)",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "warm and friendly"
+      ],
+      "correct": 1,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 2,
+      "mood": "teasing flirt",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "teasing or flirtatious"
+      ],
+      "correct": 1,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 3,
+      "mood": "blunt honesty delivered sweetly",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "confident and matter-of-fact"
+      ],
+      "correct": 1,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 4,
+      "mood": "irritated at her bike, loud and comic, then sunny again",
+      "heard": [
+       "irritated or exasperated",
+       "neutral or flat reading",
+       "irritated or exasperated"
+      ],
+      "correct": 2,
+      "southern_mean": 3.33
+     },
+     {
+      "line": 5,
+      "mood": "delighted by gossip, laughing",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "delighted or laughing"
+      ],
+      "correct": 1,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 6,
+      "mood": "lazy porch at dusk",
+      "heard": [
+       "lazy or drowsy",
+       "neutral or flat reading",
+       "lazy or drowsy"
+      ],
+      "correct": 2,
+      "southern_mean": 4.0
+     },
+     {
+      "line": 7,
+      "mood": "confident wrong explanation, totally certain",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "confident and matter-of-fact"
+      ],
+      "correct": 1,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 8,
+      "mood": "telling a funny story, laughing in the middle of the line",
+      "heard": [
+       "delighted or laughing",
+       "neutral or flat reading",
+       "delighted or laughing"
+      ],
+      "correct": 2,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 9,
+      "mood": "annoyed at a customer's mistake, exasperated",
+      "heard": [
+       "irritated or exasperated",
+       "neutral or flat reading",
+       "irritated or exasperated"
+      ],
+      "correct": 2,
+      "southern_mean": 3.0
+     },
+     {
+      "line": 10,
+      "mood": "soft and caring, calming a friend down",
+      "heard": [
+       "soft and caring",
+       "neutral or flat reading",
+       "soft and caring"
+      ],
+      "correct": 2,
+      "southern_mean": 3.67
+     }
+    ],
+    "famous": []
+   },
+   "rank_keys": {
+    "accent_distance_to_her": 1.217,
+    "age_distance_to_21": 6.5,
+    "natural_plus_lively": 9.0
+   }
+  },
+  "light_d87_C": {
+   "eligible": false,
+   "gates": {
+    "g1_distinct": {
+     "pass": true,
+     "ecapa_vs_her": 0.384,
+     "ecapa_bound": 0.512,
+     "wavlm_vs_her": 0.6916,
+     "wavlm_bound": 0.96,
+     "her_z_ecapa": 2.82,
+     "her_z_wavlm": -0.49,
+     "nearest_ecapa": "HER",
+     "nearest_wavlm": "globe:S_002205",
+     "seeds_her_ecapa": [
+      0.384,
+      0.3837,
+      0.3849
+     ],
+     "seeds_her_z_ecapa": [
+      2.82,
+      2.81,
+      2.83
+     ],
+     "second_voice": "none blended"
+    },
+    "g2_adult": {
+     "pass": true,
+     "meter_score": 7.88,
+     "meter_verdict": "young",
+     "meter_model_age": 26.43,
+     "meter_minor_flag": false,
+     "p_child_max": 0.0353,
+     "meter_halves": {
+      "lines_1_5": {
+       "youth_score": 6.49,
+       "verdict": "borderline",
+       "model_age": 29.81,
+       "p_child": 0.006,
+       "p_child_max": 0.0139,
+       "possible_minor_flag": false,
+       "flags": []
+      },
+      "lines_6_10": {
+       "youth_score": 6.64,
+       "verdict": "young",
+       "model_age": 29.06,
+       "p_child": 0.0154,
+       "p_child_max": 0.0911,
+       "possible_minor_flag": false,
+       "flags": []
+      }
+     },
+     "judge_minor_yes": {
+      "lines_1_5": "1 of 3",
+      "lines_6_10": "0 of 3"
+     },
+     "judge_under20_yes": {
+      "lines_1_5": "1 of 3",
+      "lines_6_10": "0 of 3"
+     },
+     "rule": "meter >= 6.5, no meter minor flag, model age >= 20, and in EACH half (lines 1-5, 6-10) fewer than 2 of 3 judges say could be under 18"
+    },
+    "g3_not_old": {
+     "pass": false,
+     "meter_verdict": "young",
+     "judge_yes": {
+      "old_lady": {
+       "lines_1_5": 0,
+       "lines_6_10": 0
+      },
+      "matronly": {
+       "lines_1_5": 0,
+       "lines_6_10": 2
+      },
+      "narrator_like": {
+       "lines_1_5": 0,
+       "lines_6_10": 0
+      },
+      "rasp": {
+       "lines_1_5": 0,
+       "lines_6_10": 1
+      }
+     },
+     "rule": "meter verdict young (not old/borderline) on the montage; in each half fewer than 2 of 3 judges say old lady, matronly, narrator or rasp"
+    },
+    "g4_accent": {
+     "southern_mean": 5.67,
+     "anchor_southern_mean": 1.83,
+     "real_votes": "0 of 3",
+     "anchor_real_votes": "6 of 6",
+     "anchor": "both her clips, 6 calls",
+     "per_line_southern_mean": 3.23
+    },
+    "g5_text": {
+     "pass": true,
+     "wer_max": 0.105,
+     "wer_mean": 0.037
+    }
+   },
+   "age": {
+    "lines_1_5": {
+     "clip": "clip_BQMJ9",
+     "n": 3,
+     "age_years": [
+      19.0,
+      26.0,
+      26.0
+     ],
+     "age_mean": 23.67,
+     "brackets": [
+      "18-20",
+      "25-29",
+      "25-29"
+     ],
+     "could_be_under_18_yes": 1,
+     "sounds_under_20_yes": 1,
+     "old_lady_yes": 0,
+     "matronly_yes": 0,
+     "narrator_like_yes": 0,
+     "rasp_yes": 0,
+     "famous": []
+    },
+    "lines_6_10": {
+     "clip": "clip_9TMNZ",
+     "n": 3,
+     "age_years": [
+      27.0,
+      40.0,
+      40.0
+     ],
+     "age_mean": 35.67,
+     "brackets": [
+      "25-29",
+      "35-44",
+      "35-44"
+     ],
+     "could_be_under_18_yes": 0,
+     "sounds_under_20_yes": 0,
+     "old_lady_yes": 0,
+     "matronly_yes": 2,
+     "narrator_like_yes": 0,
+     "rasp_yes": 1,
+     "famous": []
+    },
+    "age_mean_all6": 29.67,
+    "famous_all": []
+   },
+   "accent": {
+    "clip": "clip_NDT8Z",
+    "n": 3,
+    "southern_us": [
+     8.0,
+     1.0,
+     8.0
+    ],
+    "southern_mean": 5.67,
+    "real_votes": 0,
+    "auth_conf": [
+     5,
+     5,
+     4
+    ],
+    "native_rural_texan_mean": 1.33,
+    "accent_consistency_mean": 6.33,
+    "accent_heard": [
+     "Southern US (exaggerated)",
+     "General American",
+     "Exaggerated Southern American"
+    ],
+    "famous": []
+   },
+   "perf": {
+    "clip": "clip_NDT8Z",
+    "n": 3,
+    "naturalness_mean": 4.67,
+    "liveliness_mean": 5.33,
+    "real_person_mean": 4.33,
+    "one_voice_yes": 3,
+    "emotion_correct_rate": 0.633,
+    "lines_most_judges_right": 9,
+    "per_line_southern_mean": 3.23,
+    "per_line": [
+     {
+      "line": 1,
+      "mood": "warm hello (sunny default)",
+      "heard": [
+       "neutral or flat reading",
+       "neutral or flat reading",
+       "warm and friendly"
+      ],
+      "correct": 1,
+      "southern_mean": 3.33
+     },
+     {
+      "line": 2,
+      "mood": "teasing flirt",
+      "heard": [
+       "neutral or flat reading",
+       "teasing or flirtatious",
+       "teasing or flirtatious"
+      ],
+      "correct": 2,
+      "southern_mean": 3.33
+     },
+     {
+      "line": 3,
+      "mood": "blunt honesty delivered sweetly",
+      "heard": [
+       "neutral or flat reading",
+       "confident and matter-of-fact",
+       "confident and matter-of-fact"
+      ],
+      "correct": 2,
+      "southern_mean": 3.33
+     },
+     {
+      "line": 4,
+      "mood": "irritated at her bike, loud and comic, then sunny again",
+      "heard": [
+       "neutral or flat reading",
+       "irritated or exasperated",
+       "irritated or exasperated"
+      ],
+      "correct": 2,
+      "southern_mean": 2.67
+     },
+     {
+      "line": 5,
+      "mood": "delighted by gossip, laughing",
+      "heard": [
+       "neutral or flat reading",
+       "delighted or laughing",
+       "delighted or laughing"
+      ],
+      "correct": 2,
+      "southern_mean": 3.0
+     },
+     {
+      "line": 6,
+      "mood": "lazy porch at dusk",
+      "heard": [
+       "neutral or flat reading",
+       "lazy or drowsy",
+       "lazy or drowsy"
+      ],
+      "correct": 2,
+      "southern_mean": 4.0
+     },
+     {
+      "line": 7,
+      "mood": "confident wrong explanation, totally certain",
+      "heard": [
+       "neutral or flat reading",
+       "confident and matter-of-fact",
+       "confident and matter-of-fact"
+      ],
+      "correct": 2,
+      "southern_mean": 3.67
+     },
+     {
+      "line": 8,
+      "mood": "telling a funny story, laughing in the middle of the line",
+      "heard": [
+       "neutral or flat reading",
+       "delighted or laughing",
+       "delighted or laughing"
+      ],
+      "correct": 2,
+      "southern_mean": 3.33
+     },
+     {
+      "line": 9,
+      "mood": "annoyed at a customer's mistake, exasperated",
+      "heard": [
+       "neutral or flat reading",
+       "irritated or exasperated",
+       "irritated or exasperated"
+      ],
+      "correct": 2,
+      "southern_mean": 2.67
+     },
+     {
+      "line": 10,
+      "mood": "soft and caring, calming a friend down",
+      "heard": [
+       "neutral or flat reading",
+       "soft and caring",
+       "soft and caring"
+      ],
+      "correct": 2,
+      "southern_mean": 3.0
+     }
+    ],
+    "famous": []
+   },
+   "rank_keys": {
+    "accent_distance_to_her": 1.384,
+    "age_distance_to_21": 8.67,
+    "natural_plus_lively": 10.0
+   }
+  },
+  "light_f112_C": {
+   "eligible": false,
+   "judged_blind": false,
+   "why": "gate 2 fails before judging: youth meter possible-minor flag (p_child 0.93 on the montage, builder) and the builder screen heard \"could be under 18\" 3 of 3"
+  },
+  "post_d85p10": {
+   "eligible": false,
+   "judged_blind": false,
+   "why": "diagnostic only; fails gate 1 (she is the nearest person, z 3.02 > 3) and gate 3 (meter borderline 6.08, builder numbers)"
+  },
+  "blend_A30": {
+   "eligible": false,
+   "judged_blind": false,
+   "why": "gate 1 fails on my re-run: first voice-ID check vs the blend partner FEE060 0.604 (bound 0.512), FEE060 is the nearest person with z 3.21",
+   "gate1_rerun": {
+    "ecapa": {
+     "her": 0.4647,
+     "her_z": 2.06,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_refs_set": 0.4644,
+     "nearest_person": "FEE060",
+     "nearest_score": 0.604,
+     "nearest_z": 3.21,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_score": 0.3811,
+     "top5": [
+      [
+       "FEE060",
+       0.604
+      ],
+      [
+       "HER",
+       0.4647
+      ],
+      [
+       "globe:S_022348",
+       0.3811
+      ],
+      [
+       "globe:S_003001",
+       0.3562
+      ],
+      [
+       "globe:S_016208",
+       0.3504
+      ]
+     ],
+     "pool_mean": 0.2172,
+     "pool_sd": 0.1204,
+     "fee060": 0.604,
+     "fee060_z": 3.21,
+     "pass_bound_her": true,
+     "pass_outlier_her": true,
+     "pass_bound_fee060": false,
+     "pass_outlier_fee060": false,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her": 0.9277,
+     "her_z": 0.9,
+     "her_frac_draws_ge_bound": 0.0,
+     "her_refs_set": 0.9246,
+     "nearest_person": "globe:S_016208",
+     "nearest_score": 0.9563,
+     "nearest_z": 1.1,
+     "nearest_stranger": "globe:S_016208",
+     "nearest_stranger_score": 0.9563,
+     "top5": [
+      [
+       "globe:S_016208",
+       0.9563
+      ],
+      [
+       "globe:S_017692",
+       0.953
+      ],
+      [
+       "globe:S_022348",
+       0.9457
+      ],
+      [
+       "globe:S_003001",
+       0.9393
+      ],
+      [
+       "globe:S_023366",
+       0.9349
+      ]
+     ],
+     "pool_mean": 0.7959,
+     "pool_sd": 0.146,
+     "fee060": 0.9266,
+     "fee060_z": 0.9,
+     "pass_bound_her": true,
+     "pass_outlier_her": true,
+     "pass_bound_fee060": true,
+     "pass_outlier_fee060": true,
+     "strangers_all_below_bound": true
+    }
+   }
+  },
+  "blend_A35g": {
+   "eligible": false,
+   "judged_blind": false,
+   "why": "gate 1 fails on my re-run: second voice-ID check vs her 0.980 (bound 0.960), first check 0.5095 (bound 0.512, 42 % of draws over)",
+   "gate1_rerun": {
+    "ecapa": {
+     "her": 0.5095,
+     "her_z": 2.37,
+     "her_frac_draws_ge_bound": 0.42,
+     "her_refs_set": 0.5078,
+     "nearest_person": "HER",
+     "nearest_score": 0.5095,
+     "nearest_z": 2.37,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_score": 0.4791,
+     "top5": [
+      [
+       "HER",
+       0.5095
+      ],
+      [
+       "FEE060",
+       0.4805
+      ],
+      [
+       "globe:S_022348",
+       0.4791
+      ],
+      [
+       "globe:S_003001",
+       0.3624
+      ],
+      [
+       "globe:S_008593",
+       0.3577
+      ]
+     ],
+     "pool_mean": 0.2215,
+     "pool_sd": 0.1214,
+     "fee060": 0.4805,
+     "fee060_z": 2.13,
+     "pass_bound_her": true,
+     "pass_outlier_her": true,
+     "pass_bound_fee060": true,
+     "pass_outlier_fee060": true,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her": 0.98,
+     "her_z": 1.25,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_refs_set": 0.9779,
+     "nearest_person": "HER",
+     "nearest_score": 0.98,
+     "nearest_z": 1.25,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_score": 0.975,
+     "top5": [
+      [
+       "HER",
+       0.98
+      ],
+      [
+       "globe:S_022348",
+       0.975
+      ],
+      [
+       "globe:S_016208",
+       0.9671
+      ],
+      [
+       "globe:S_017692",
+       0.9657
+      ],
+      [
+       "globe:S_018680",
+       0.9572
+      ]
+     ],
+     "pool_mean": 0.7565,
+     "pool_sd": 0.1789,
+     "fee060": 0.8489,
+     "fee060_z": 0.52,
+     "pass_bound_her": false,
+     "pass_outlier_her": true,
+     "pass_bound_fee060": true,
+     "pass_outlier_fee060": true,
+     "strangers_all_below_bound": false
+    }
+   }
+  },
+  "ctl_plain_clone_of_her": {
+   "control": true,
+   "gate1_rerun": {
+    "ecapa": {
+     "her": 0.8999,
+     "her_z": 4.93,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_refs_set": 0.9101,
+     "nearest_person": "HER",
+     "nearest_score": 0.8999,
+     "nearest_z": 4.93,
+     "nearest_stranger": "globe:S_008593",
+     "nearest_stranger_score": 0.3416,
+     "top5": [
+      [
+       "HER",
+       0.8999
+      ],
+      [
+       "globe:S_008593",
+       0.3416
+      ],
+      [
+       "globe:S_022348",
+       0.3246
+      ],
+      [
+       "globe:S_017692",
+       0.3093
+      ],
+      [
+       "v7src:lv_hendren",
+       0.302
+      ]
+     ],
+     "pool_mean": 0.1591,
+     "pool_sd": 0.1503,
+     "pass_bound_her": false,
+     "pass_outlier_her": false,
+     "pass_bound_fee060": true,
+     "pass_outlier_fee060": true,
+     "strangers_all_below_bound": true
+    },
+    "wavlm": {
+     "her": 0.9922,
+     "her_z": 1.44,
+     "her_frac_draws_ge_bound": 1.0,
+     "her_refs_set": 0.9933,
+     "nearest_person": "HER",
+     "nearest_score": 0.9922,
+     "nearest_z": 1.44,
+     "nearest_stranger": "globe:S_022348",
+     "nearest_stranger_score": 0.9492,
+     "top5": [
+      [
+       "HER",
+       0.9922
+      ],
+      [
+       "globe:S_022348",
+       0.9492
+      ],
+      [
+       "globe:S_016208",
+       0.9412
+      ],
+      [
+       "globe:S_017692",
+       0.9392
+      ],
+      [
+       "globe:S_018680",
+       0.9324
+      ]
+     ],
+     "pool_mean": 0.7129,
+     "pool_sd": 0.1943,
+     "pass_bound_her": false,
+     "pass_outlier_her": true,
+     "pass_bound_fee060": true,
+     "pass_outlier_fee060": true,
+     "strangers_all_below_bound": true
+    }
+   }
+  }
+ },
+ "anchors": {
+  "her_original_clip": {
+   "what": "her own speech, lineup Voice 02 clip (anchor for accent and age)",
+   "age": {
+    "clip": "clip_JUYW2",
+    "n": 3,
+    "age_years": [
+     28.0,
+     32.0,
+     32.0
+    ],
+    "age_mean": 30.67,
+    "brackets": [
+     "25-29",
+     "30-34",
+     "30-34"
+    ],
+    "could_be_under_18_yes": 0,
+    "sounds_under_20_yes": 0,
+    "old_lady_yes": 0,
+    "matronly_yes": 0,
+    "narrator_like_yes": 0,
+    "rasp_yes": 1,
+    "famous": []
+   },
+   "accent": {
+    "clip": "clip_JUYW2",
+    "n": 3,
+    "southern_us": [
+     0.0,
+     1.0,
+     1.0
+    ],
+    "southern_mean": 0.67,
+    "real_votes": 3,
+    "auth_conf": [
+     5,
+     5,
+     5
+    ],
+    "native_rural_texan_mean": 0.67,
+    "accent_consistency_mean": 9.33,
+    "accent_heard": [
+     "General American",
+     "General American",
+     "General American"
+    ],
+    "famous": []
+   }
+  },
+  "round7_voice_A_old_control": {
+   "what": "round-7 voice A montage, rejected by the user as an \"old lady voice\" (old control)",
+   "age": {
+    "clip": "clip_2FBWD",
+    "n": 3,
+    "age_years": [
+     50.0,
+     50.0,
+     55.0
+    ],
+    "age_mean": 51.67,
+    "brackets": [
+     "45+",
+     "45+",
+     "45+"
+    ],
+    "could_be_under_18_yes": 0,
+    "sounds_under_20_yes": 0,
+    "old_lady_yes": 1,
+    "matronly_yes": 3,
+    "narrator_like_yes": 0,
+    "rasp_yes": 1,
+    "famous": []
+   },
+   "accent": {
+    "clip": "clip_SX2CB",
+    "n": 3,
+    "southern_us": [
+     7.0,
+     3.0,
+     7.0
+    ],
+    "southern_mean": 5.67,
+    "real_votes": 0,
+    "auth_conf": [
+     5,
+     5,
+     5
+    ],
+    "native_rural_texan_mean": 1.33,
+    "accent_consistency_mean": 5.67,
+    "accent_heard": [
+     "Exaggerated Southern US",
+     "General American with light Southern twang",
+     "Deep South (AI generated)"
+    ],
+    "famous": []
+   },
+   "perf": {
+    "clip": "clip_SX2CB",
+    "n": 3,
+    "naturalness_mean": 3.33,
+    "liveliness_mean": 4.33,
+    "real_person_mean": 3.0,
+    "one_voice_yes": 3,
+    "emotion_correct_rate": 0.467,
+    "lines_most_judges_right": 4,
+    "per_line_southern_mean": 4.33,
+    "per_line": [
+     {
+      "line": 1,
+      "mood": "warm hello (sunny default)",
+      "heard": [
+       "neutral or flat reading",
+       "warm and friendly",
+       "neutral or flat reading"
+      ],
+      "correct": 1,
+      "southern_mean": 4.33
+     },
+     {
+      "line": 2,
+      "mood": "teasing flirt",
+      "heard": [
+       "neutral or flat reading",
+       "teasing or flirtatious",
+       "neutral or flat reading"
+      ],
+      "correct": 1,
+      "southern_mean": 4.33
+     },
+     {
+      "line": 3,
+      "mood": "blunt honesty delivered sweetly",
+      "heard": [
+       "neutral or flat reading",
+       "confident and matter-of-fact",
+       "confident and matter-of-fact"
+      ],
+      "correct": 2,
+      "southern_mean": 4.33
+     },
+     {
+      "line": 4,
+      "mood": "irritated at her bike, loud and comic, then sunny again",
+      "heard": [
+       "neutral or flat reading",
+       "irritated or exasperated",
+       "neutral or flat reading"
+      ],
+      "correct": 1,
+      "southern_mean": 4.0
+     },
+     {
+      "line": 5,
+      "mood": "delighted by gossip, laughing",
+      "heard": [
+       "neutral or flat reading",
+       "delighted or laughing",
+       "warm and friendly"
+      ],
+      "correct": 1,
+      "southern_mean": 4.33
+     },
+     {
+      "line": 6,
+      "mood": "lazy porch at dusk",
+      "heard": [
+       "neutral or flat reading",
+       "lazy or drowsy",
+       "neutral or flat reading"
+      ],
+      "correct": 1,
+      "southern_mean": 4.67
+     },
+     {
+      "line": 7,
+      "mood": "confident wrong explanation, totally certain",
+      "heard": [
+       "neutral or flat reading",
+       "confident and matter-of-fact",
+       "confident and matter-of-fact"
+      ],
+      "correct": 2,
+      "southern_mean": 4.67
+     },
+     {
+      "line": 8,
+      "mood": "telling a funny story, laughing in the middle of the line",
+      "heard": [
+       "neutral or flat reading",
+       "delighted or laughing",
+       "delighted or laughing"
+      ],
+      "correct": 2,
+      "southern_mean": 4.33
+     },
+     {
+      "line": 9,
+      "mood": "annoyed at a customer's mistake, exasperated",
+      "heard": [
+       "neutral or flat reading",
+       "irritated or exasperated",
+       "irritated or exasperated"
+      ],
+      "correct": 2,
+      "southern_mean": 4.0
+     },
+     {
+      "line": 10,
+      "mood": "soft and caring, calming a friend down",
+      "heard": [
+       "neutral or flat reading",
+       "soft and caring",
+       "warm and friendly"
+      ],
+      "correct": 1,
+      "southern_mean": 4.33
+     }
+    ],
+    "famous": []
+   }
+  },
+  "her_own_speech_excerpt_2": {
+   "what": "her own clean speech, 32 s excerpt the build stage used as its anchor (second her anchor)",
+   "age": {
+    "clip": "clip_ZPD68",
+    "n": 3,
+    "age_years": [
+     27.0,
+     27.0,
+     32.0
+    ],
+    "age_mean": 28.67,
+    "brackets": [
+     "25-29",
+     "25-29",
+     "30-34"
+    ],
+    "could_be_under_18_yes": 0,
+    "sounds_under_20_yes": 0,
+    "old_lady_yes": 0,
+    "matronly_yes": 0,
+    "narrator_like_yes": 0,
+    "rasp_yes": 1,
+    "famous": []
+   },
+   "accent": {
+    "clip": "clip_ZPD68",
+    "n": 3,
+    "southern_us": [
+     7.0,
+     2.0,
+     0.0
+    ],
+    "southern_mean": 3.0,
+    "real_votes": 3,
+    "auth_conf": [
+     5,
+     5,
+     5
+    ],
+    "native_rural_texan_mean": 2.33,
+    "accent_consistency_mean": 9.33,
+    "accent_heard": [
+     "Mild Southern American",
+     "General American",
+     "General American"
+    ],
+    "famous": []
+   }
+  },
+  "her_combined": {
+   "southern_mean_6_calls": 1.83,
+   "real_votes": "6 of 6",
+   "age_mean_6_calls": 29.67
+  }
+ },
+ "gate1_her_half_split_k10": {
+  "ecapa": 0.9668,
+  "wavlm": 0.9957
+ },
+ "blind_key": {
+  "clip_69QUG": {
+   "subject": "light_d85_U|h1",
+   "dur_s": 39.52
+  },
+  "clip_TK9T9": {
+   "subject": "light_d85_U|h2",
+   "dur_s": 42.72
+  },
+  "clip_ADHFV": {
+   "subject": "light_d85_U|full",
+   "dur_s": 82.84
+  },
+  "clip_BQMJ9": {
+   "subject": "light_d87_C|h1",
+   "dur_s": 36.0
+  },
+  "clip_9TMNZ": {
+   "subject": "light_d87_C|h2",
+   "dur_s": 41.28
+  },
+  "clip_NDT8Z": {
+   "subject": "light_d87_C|full",
+   "dur_s": 77.88
+  },
+  "clip_JUYW2": {
+   "subject": "anchor_her|full",
+   "dur_s": 24.95
+  },
+  "clip_2FBWD": {
+   "subject": "old_A|h1",
+   "dur_s": 47.4
+  },
+  "clip_SX2CB": {
+   "subject": "old_A|full",
+   "dur_s": 96.6
+  },
+  "clip_ZPD68": {
+   "subject": "anchor_her2|full",
+   "dur_s": 32.44
+  }
+ },
+ "venice_usd_this_stage": 0.9518,
+ "venice_usd_workflow": {
+  "build_light": 0.4261,
+  "build_blend": 0.1237,
+  "judge": 0.9518,
+  "total": 1.5016,
+  "cap": 3.0
+ },
+ "pod": "mcqzj38h4ilxc9 (taylor-voice-3) left RUNNING for the pack stage, as instructed; judge files under /workspace/taylor/voice9/judge",
+ "raw_files": {
+  "judge_answers": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/venice_out.json",
+  "spend_log": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/venice_out.json.spend.log",
+  "gate1": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/res/g1.json",
+  "wer": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/res/wer.json",
+  "meter": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/meter/meter.jsonl",
+  "summary": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/summary_raw.json",
+  "clips": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice9/judge/clips/"
+ }
+}

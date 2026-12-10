@@ -1,0 +1,10 @@
+const root = process.argv[2];
+const { BUDGET } = await import(root + '/js/config.js');
+const { Life } = await import(root + '/js/life.js');
+const { Spontaneity, Budget } = await import(root + '/js/self.js');
+const H = await import(root + '/tests/unit/mind/harness.mjs');
+const NOON = Date.UTC(2026, 11, 9, 18, 0);
+const life = new Life(null, { house: () => H.houseObj() });
+Object.assign(life.s.needs, { attention: 70, lust: 70 });
+const sp = new Spontaneity({ life, budget: new Budget(BUDGET), rand: H.seeded(7), manifest: () => H.manifestObj(), house: () => H.houseObj() });
+console.log(sp.weigh(NOON, { closed: true, closedTexts: true, unanswered: 0 }).w, life.s.needs);

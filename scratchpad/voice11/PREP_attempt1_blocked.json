@@ -1,0 +1,53 @@
+{
+ "stage": "voice11 PREP",
+ "written_utc": "2026-12-08T18:16:07Z",
+ "result": "BLOCKED on GPU: no pod is running. Local prep done; pod steps packaged and ready to run.",
+ "pod_attempts": {
+  "30uguitjn0lb2h (taylor-voice-2)": "19 start tries, 17:36:59-18:13:xx UTC: every one \"There are not enough free GPUs on the host machine to start this pod\" (HTTP 400)",
+  "mcqzj38h4ilxc9 (taylor-voice-3)": "19 start tries, 17:43:12-18:14:36 UTC: same error",
+  "new pod": "create_pod (copy tools/create_pod11.py, name taylor-voice-4, same volume pzgwdzite9, EUR-IS-1) was DENIED by the session permission check before it ran; not retried, no other route tried",
+  "datacentre_availability_18:06_UTC": "EUR-IS-1: RTX PRO 6000 Blackwell Server Edition LOW; no H100/A100 listed",
+  "final_status_18:15_UTC": {
+   "2xflndcnslwqgy": "EXITED (not touched)",
+   "30uguitjn0lb2h": "EXITED",
+   "mcqzj38h4ilxc9": "EXITED",
+   "xtwd3p8rp74p0b": "EXITED (not touched)"
+  },
+  "gpu_cost_usd": 0.0,
+  "logs": [
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/logs/startretry_30u.log",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/logs/startretry_mcq.log",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/logs/startalt.log",
+   "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/logs/create_pod11.log (not created: denied)"
+  ]
+ },
+ "POD.txt": "not written (no pod). A later stage that reads it must start a pod first.",
+ "done_locally": {
+  "test_lines": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/lines10_him.json (sha256 d6e1e05f6ba45671a2ea99e546dd4f19f4f472da639a3a64aba5cd84f31968b9, identical to round 10); pod copy is in the bundle",
+  "A_recipe": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/prep/A_recipe.json",
+  "her_low_husky_clips": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/prep/her_low_husky_clips.json (INTERIM: 20 refs measured locally; 69 clips need the pod)",
+  "partner2": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/partner2/CANDIDATES.json (adult American list; nothing fetched)",
+  "pod_bundle": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/pod11.tgz (sha256 3d68ee7005c139e823a88979d4cac031710f16c8b69f4a54b8907bed3086e8b2), source dir /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/pod/"
+ },
+ "not_done_needs_pod": [
+  "installs (base, cbx, vox, help, dl) and smoke tests",
+  "run11.sh on the pod",
+  "integrity check of her 69 clips, p345 clips/sentences, stranger embeddings",
+  "husky measures on her 69 clips",
+  "A re-render confirmation",
+  "VCTK candidate screen and partner2 build",
+  "copy of lines10_him.json to /workspace/taylor/voice11/"
+ ],
+ "resume_when_a_pod_runs": [
+  "PD=<pod id>; echo $PD > /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/POD.txt",
+  "python3 /home/user/kyoko-agent/taylor/voice_pod/podio.py up $PD /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/pod11.tgz /workspace/taylor/voice11/pod11.tgz",
+  "podio.py exec $PD 'mkdir -p /workspace/taylor/voice11/logs && cd /workspace/taylor/voice11 && tar xzf pod11.tgz && sh inst/mk_inst11.sh'",
+  "podio.py exec $PD 'cd /workspace/taylor/voice11/inst && setsid nohup sh launch11.sh > ../logs/launch11.log 2>&1 < /dev/null &'",
+  "podio.py exec $PD 'cd /workspace/taylor/voice11/inst && setsid nohup sh chain11.sh > ../logs/chain11.log 2>&1 < /dev/null &'   (waits for each install; ends CHAIN11-DONE)",
+  "down prep/her69_husky.json, prep/partner2_screen.json, dl/vctk_meta/speaker-info.txt, prep/check11.json, smoke/res/*.json, a_check/rerender.json",
+  "local: python3 -I tools/mk_husky_list.py prep/her_low_husky_clips.json <her69_husky.json> prep/husky_refs20_local.json ; python3 -I tools/mk_p2_screen.py <partner2_screen.json> <speaker-info.txt> prep/partner2_screen_summary.json",
+  "if a pick: podio.py exec $PD 'cd /workspace/taylor/voice11 && setsid nohup sh inst/p2build.sh <spk> > logs/p2build.log 2>&1 < /dev/null &' then write partner2/PROVENANCE.json (URL, licence, member sha256 from dl/vctk_p2_<spk>/members_sha256.tsv, speaker-info line, update.txt notes)"
+ ],
+ "estimated_pod_time_for_prep": "about 20-25 min (installs ~2 min each in parallel, VCTK directory + 18 sentences ~3-5 min, smokes + re-render + checks ~8 min); partner2 build +5-10 min",
+ "venice_spend_usd": 0.0
+}

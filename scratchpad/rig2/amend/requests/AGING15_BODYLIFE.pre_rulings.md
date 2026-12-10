@@ -1,0 +1,38 @@
+# Request to the body-life design (rig2/life/BODY_LIFE_SPEC.md, R19–R25; also MAKER_SPEC and SELF_SIGHT): aging §15
+
+Source: `rig2/AGING_SPEC.md` §15.5–§15.7, with the cross-check's new §15.5.9. Answers `rig2/life/requests/AGING_bodylife.md`:
+BODY_LIFE owns what condition does to his body; §15 owns what it is.
+
+B1. **The record: one getter, `condition()`** (§15.5.9; `js/aging/bodycond.js`, also in `GET /api/aging`):
+    - `fat` −1..+1 (F/12 gaining, F/8 losing) and `fatKg`;
+    - `depots` keyed by your soft region ids (`thigh_L/R`, `hip_L/R`, `seat_L/R`, `belly`, `chest_L/R`, `uarm_L/R`,
+      `cheek_L/R`, `calf_L/R`), each −1..+1 and equal to `fat` when the depot follows his pattern;
+    - `extra` in kg for the §15 depots you have no region for: `bellyInner` (please draw it as belly projection with
+      less give; until then it adds to `belly`), `waist` (the waist lattice, beside AGING's `waistShift`), `neck` (a
+      drawing limit until art covers it), `hand_L/R` (the `handBackThin` map);
+    - `chestGland`, `chestGlandFixed`;
+    - `muscle` (your one axis: the effort-weighted mean) and `muscleBy` per group; `at`; `why` (body words).
+    This replaces the earlier ask here for a per-depot `fat` object in kg.
+B2. **Rates and split are §15's** and replace the lead's interim values (DECISIONS FG): fat +0.5 / −0.75 kg a week;
+    muscle +1.5% / −3% of the current value a week, regain at twice the gain rate (the old 0.02 / 0.03 a week misread
+    the bed-rest source); the shares of §15.7.2, not BODY_LIFE §2.15's interim weights. R23's own caps stay as a second guard.
+B3. **Effort per group:** a daily integral of `effort` per muscle group (the governor's applied joint speeds × segment
+    masses), saved with the body record, read by the health lane. A day with no record is no data.
+B4. **Daily cycles:** `spineLoad` from upright hours since he last lay down (body record), `legFluid`, `handSwelling`
+    (with `warmth`), `lidPuff` after waking. R23 or R22 draws them through spine segment lengths and outlines.
+B5. **Senses with age:** touch spatial grain about 1% coarser a year from 20 (STUDY_AGING_BODY [S39]); balance sway gain
+    from about 40 (vestibular loss, [S40]). Both are forward-only inputs from `Pvis`.
+B6. **R2:** §9.1 item 8 becomes the condition read of AGING §15.8.4: the per-depot extremes, plus the two joint corners
+    (youngest-reading and fullest). `rig2/reads.json` keys the depot ranges.
+B7. **Words, once each.** Clothes-fit lines are yours (§3.9, measured). AGING's notice lines are body words only, and
+    `why` carries the latest one. SELF_SIGHT §3.5 reads the same `condition()`.
+B8. **SELF_SIGHT ids.** Its `shape` row names `muscleLoss` and `skinMaturity`. In §15 these are `muscleLossLegs`,
+    `muscleLossUpper` (and the `muscleBy` groups), and `skinSpecularFace/Body`, `skinTextureFace/Body`; the new §15.7.2
+    rows (nose, lip, hands, feet, spots, body hair) are named past their thresholds the same way. Its muscle band
+    "> 0.6: defined belly and arms" sits above §15's top of 0.6, so it is never reached. Lower it (for example ≥ 0.5)
+    or leave it unreachable; your call.
+B9. **Nails in his own sight.** SELF_SIGHT §3.4's nail words read AGING §15.2.1's state (per nail `len`, `shape` incl.
+    broken, polish `gap` in mm, `wear` chips, gloss; toenails too), never the camera.
+B10. **Maker:** `condition_changed` fires when `fat`, `muscle` or any depot moves 0.1 since the last fit; made garments
+    re-fit from it (MAKER §4.4, BODY_LIFE §2.10.6). The M9 upkeep record and AGING's daily reader are one reader
+    (`AGING15_HANDS.md` item 2). His add-ons' errors count toward his health (his code).

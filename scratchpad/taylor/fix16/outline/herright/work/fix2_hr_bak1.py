@@ -1,0 +1,310 @@
+"""fix2_hr.py: her-right repairs measured on the her-right images (paint ops for drive_hr.py).
+Each f(ctx, k) returns a new float image. Strokes are fitted vector curves rendered supersampled (paint_hr)."""
+import numpy as np
+from scipy import ndimage as ndi
+
+import paint_hr as pb
+from common import luma, chroma, is_bandlike
+from fix_hr import ink_of, remove_old, restroke, signed_side
+
+
+def forearm_junction(ctx, k):
+    """Butt (or shorts) contour meeting the forearm's back line: one continuous forearm line on top, the butt
+    contour ends on it (T-junction); covers the stray dot and the 4 px step between the two re-inked runs."""
+    img = ctx.img[k]
+    ink = ink_of(ctx, k, 722, 960, 740, 990)
+    pts = [(726.0, 962.0), (727.6, 972.0), (728.7, 982.0), (730.2, 992.0), (731.8, 1001.0), (733.2, 1010.0),
+           (734.1, 1019.0), (734.8, 1027.0)]
+    out, _, _ = pb.stroke(img, pts, [3.4, 3.5, 3.6, 3.7, 3.7, 3.6, 3.5, 3.4], ink)
+    return out
+
+
+def light_to_bg(ctx, k, img, box, thr=3.0):
+    """pixels in box lighter than the background model by > thr with low chroma -> background (no ink touched)"""
+    from common import bg_fill
+    x0, y0, x1, y1 = box
+    bgm = ctx.bgm[k]
+    out = img.copy()
+    sub = out[y0:y1, x0:x1]
+    L = luma(sub)
+    Lb = luma(bgm[y0:y1, x0:x1])
+    m = (L > Lb + thr) & (chroma(sub) < 14)
+    ys, xs = np.nonzero(m)
+    if len(ys):
+        sub[ys, xs] = bg_fill(bgm, ctx.noise[k], ys + y0, xs + x0, seed=3)
+    out[y0:y1, x0:x1] = sub
+    return out
+
+
+def row_edge_fill(ctx, k, img, rows, x0, x1, ink, side="right"):
+    """Per-row subpixel edge: for each (y, xr) the pixels x0..x1 right of xr (side='right') become ink with exact
+    box coverage at the edge, pixels left of it background; a pixel already darker than the target keeps its value."""
+    from common import bg_fill
+    out = img.copy()
+    ink = np.asarray(ink, np.float32)
+    for y, xr in rows:
+        xs = np.arange(x0, x1 + 1)
+        cov = np.clip((xs + 0.5) - xr, 0, 1) if side == "right" else np.clip(xr - (xs - 0.5), 0, 1)
+        bg = bg_fill(ctx.bgm[k], ctx.noise[k], np.full(len(xs), y), xs, seed=9).astype(np.float32)
+        tgt = cov[:, None] * ink + (1 - cov[:, None]) * bg
+        cur = out[y, x0:x1 + 1]
+        keep = luma(cur) < luma(tgt)
+        if side == "right":
+            # stop at the existing line: pixels beyond its first dark pixel (right of xr) are left alone
+            Lc = luma(cur)
+            dd = (Lc < 60)
+            dd2 = dd & np.concatenate([dd[1:], [False]])
+            lt = np.nonzero((xs >= xr - 0.5) & ~dd)[0]
+            st = lt[0] if len(lt) else len(xs)
+            dk = np.nonzero((np.arange(len(xs)) > st) & dd2)[0]
+            if len(dk):
+                keep[dk[0]:] = True
+        out[y, x0:x1 + 1] = np.where(keep[:, None], cur, tgt)
+    return out
+
+
+def waist_tips(ctx, k):
+    """arm-waist gap: the slit's bottom tapers to a clean point on the forearm line (the old tail pocket and the
+    skin-coloured pixels in it go); lighter-than-background specks at the top are cleared"""
+    img = ctx.img[k]
+    ink = ink_of(ctx, k, 795, 880, 810, 900)
+    out = light_to_bg(ctx, k, img, (793, 772, 806, 792))
+    yk = np.array([862, 864, 866, 868, 870, 872, 874, 876, 878], float)
+    xk = np.array([808.7, 807.4, 806.0, 804.6, 803.3, 802.1, 801.2, 800.6, 800.3])
+    rows = [(int(y), float(np.interp(y, yk, xk))) for y in range(863, 879)]
+    out = row_edge_fill(ctx, k, out, rows, 801, 808, ink)
+    return out
+
+
+def underbust_corner(ctx, k):
+    """bare: the breast and belly outlines stop 4 px short of the underbust corner (two light gaps around the fold
+    line): one continuous outline through the corner"""
+    img = ctx.img[k]
+    ink = ink_of(ctx, k, 984, 646, 992, 662)
+    pts = [(991.4, 627.0), (990.1, 632.5), (988.9, 637.0), (987.7, 641.0), (986.9, 645.0), (986.7, 649.0),
+           (987.0, 653.0), (987.8, 658.0)]
+    out, _, _ = pb.stroke(img, pts, [3.0, 3.0, 3.1, 3.2, 3.2, 3.1, 3.0, 3.0], ink)
+    return out
+
+
+def vline_mons(ctx, k):
+    """bare: one continuous V-line (groin crease) from the hip down to the crotch, merging into the thigh contour
+    in a tapered junction (the old line had a 3 px cut and a 3.5 px sideways jump at y 1121); the light wedge
+    between the mons contour and the V-line closes in a clean point."""
+    img = ctx.img[k]
+    ink = ink_of(ctx, k, 950, 1095, 972, 1175)
+    pts = [(954.6, 1090.0), (956.4, 1100.0), (958.2, 1110.0), (960.2, 1120.0), (962.4, 1130.0), (964.6, 1140.0),
+           (966.7, 1150.0), (968.6, 1160.0), (969.9, 1168.0), (970.5, 1176.0), (970.4, 1184.0)]
+    wid = [2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.8, 3.1, 3.6, 4.0]
+    zone = pb.pmask(img.shape, "951,1094;959,1094;962,1112;967,1126;970,1142;973,1158;975,1166;973,1176;967,1176;"
+                               "964,1160;960,1142;956,1124;952,1106")
+    out = remove_old(img, zone, pts, dark=110)
+    out, _, _ = pb.stroke(out, pts, wid, ink)
+    # the mons contour's bottom (partly inside the clean-up zone) rounds under into the crotch and ends on the
+    # V-line / thigh contour in a tapered junction
+    mons = [(980.0, 1140.0), (979.0, 1146.0), (977.9, 1152.0), (976.6, 1158.0), (975.0, 1163.0), (973.4, 1167.5),
+            (971.9, 1171.5), (970.9, 1175.0), (970.5, 1178.0)]
+    out, _, _ = pb.stroke(out, mons, [3.4, 3.4, 3.4, 3.3, 3.2, 3.1, 3.0, 2.8, 2.6], ink)
+    return out
+
+
+def tuft_restore(ctx, k):
+    """bare: put back the v14 pubic-tuft wisps next to the mons contour that the band re-ink covered (spec E: soft
+    cream wisps at the mons contour). Only wisp pixels, never over the new ink."""
+    img = ctx.img[k]
+    base = ctx.base[k]
+    R, G, B = base[..., 0], base[..., 1], base[..., 2]
+    Lb = luma(base)
+    Lm = ndi.median_filter(Lb, size=7)
+    zone = pb.pmask(img.shape, "958,1015;1000,1015;995,1060;988,1100;981,1140;976,1166;968,1166;960,1100")
+    wisp = zone & (R > 200) & (G > 172) & (B > 110) & (R - B > 20) & (R - B < 110) & (Lb > Lm + 3)
+    wisp = ndi.binary_opening(wisp, structure=np.ones((1, 1))) if False else wisp
+    Lc = luma(img)
+    near_ink = ndi.binary_dilation(Lc < 110, iterations=1)
+    wisp &= ~near_ink
+    out = img.copy()
+    out[wisp] = base[wisp]
+    return out
+
+
+def hair_tip_trim(ctx, k):
+    """The faint tail of the hair strand tip over the background just above the chest line (x 871-876, y 479-482)
+    reads as a gap next to the line: fade it out sooner (herleft's fix, run on herright pixels, x' = 1663 - x)."""
+    img = ctx.img[k].astype(np.float32).copy()
+    bgm = ctx.bgm[k]
+    L = luma(img)
+    for y in range(478, 484):
+        for x in range(870, 878):
+            if L[y, x] > 90:
+                w = float(np.clip((877 - x) / 2.0, 0, 1))
+                img[y, x] = (1 - w) * img[y, x] + w * bgm[y, x]
+    return img
+
+
+def wedge_fill(ctx, k):
+    """Near-background light pixels left in the small skin wedge where the buttock line meets the forearm line (old
+    wide v14 band beyond the new tapered band) are refilled with the neighbouring skin."""
+    img = ctx.img[k].astype(np.float32)
+    bgm = ctx.bgm[k]
+    W = pb.pmask(img.shape, "731,994;722,996;710,1006;699,1017;699,1026;731,1026")
+    L = luma(img)
+    C = img.max(-1) - img.min(-1)
+    near = (np.abs(img - bgm).max(-1) < 14) & (C < 14) & (L > 150)
+    lab, n = ndi.label(near[960:1040, 664:764])
+    real = np.zeros_like(near)
+    if lab[992 - 960, 691 - 664] > 0:
+        real[960:1040, 664:764] = lab == lab[992 - 960, 691 - 664]
+    bglike = W & near & ~ndi.binary_dilation(real, iterations=2)
+    if not bglike.any():
+        return img
+    hole = ndi.binary_dilation(bglike, iterations=1) & W & (L > 150) & (C < 24)
+    known = ndi.binary_dilation(W, iterations=6) & ~hole & (L > 120) & (C > 24)
+    return pb.fill_hole(img.copy(), hole, known, grain=False)
+
+
+# ------------------------------------------------------------------ far / near shin crossing (both)
+FLAT = np.array([176, 185, 197], np.float32)
+
+
+def _runs(Lrow, x0, thr=85.0):
+    """dark runs (L < thr) in a luma row starting at x0: list of (left edge, right edge) with subpixel iso crossings"""
+    out = []
+    n = len(Lrow)
+    x = 0
+    while x < n:
+        if Lrow[x] < thr:
+            s = x
+            while x < n and Lrow[x] < thr:
+                x += 1
+            e = x - 1
+            xl = s - 0.5 if s == 0 else (s - 1) + (Lrow[s - 1] - thr) / max(Lrow[s - 1] - Lrow[s], 1e-3)
+            xr = e + 0.5 if e == n - 1 else e + (Lrow[e] - thr) / max(Lrow[e] - Lrow[e + 1], 1e-3) * -1 + 1
+            # right crossing between e (dark) and e+1 (light)
+            if e < n - 1:
+                xr = e + (thr - Lrow[e]) / max(Lrow[e + 1] - Lrow[e], 1e-3)
+            out.append((x0 + xl, x0 + xr))
+        else:
+            x += 1
+    return out
+
+
+def _poly(ys, v, deg):
+    ys = np.asarray(ys, float); v = np.asarray(v, float)
+    m = ys.mean()
+    c = np.polyfit(ys - m, v, deg)
+    return lambda y: np.polyval(c, np.asarray(y, float) - m)
+
+
+def _fit(ys, v, s):
+    from scipy.interpolate import UnivariateSpline
+    ys = np.asarray(ys, float)
+    v = np.asarray(v, float)
+    return UnivariateSpline(ys, v, k=3, s=s * len(ys))
+
+
+SS = 8
+SOFT = 0.0
+
+
+def sstroke(img, pts, widths, color, ss=8, soft=None):
+    """centred stroke; coverage optionally blurred by `soft` px (gaussian) so a near-axis edge reads evenly"""
+    soft = SOFT if soft is None else soft
+    Z, u = pb.dense_curve(pts)
+    w = pb.width_profile(u, widths)
+    cov, roi = pb._coverage(img.shape, Z, -w / 2, w / 2, ss)
+    if soft > 0:
+        cov = ndi.gaussian_filter(cov, soft)
+    return pb._composite(img, cov, roi, color), cov, roi
+
+
+def _band_paint(img, pts, d0, d1, cols):
+    """ribbon along the LEFT normal at offsets d0..d1 (lists along the curve), per-pixel colour image `cols`"""
+    Z, u = pb.dense_curve(pts)
+    lo = pb.width_profile(u, d0)
+    hi = pb.width_profile(u, d1)
+    cov, roi = pb._coverage(img.shape, Z, np.minimum(lo, hi), np.maximum(lo, hi), SS)
+    x0, y0, x1, y1 = roi
+    return pb._composite(img, cov, roi, cols[y0:y1, x0:x1]), cov, roi
+
+
+def _yblend(a, b, H, y0, y1, y2, y3):
+    """b inside rows y1..y2, a outside y0..y3, smoothstep ramps between"""
+    y = np.arange(H, dtype=float)
+    up = np.clip((y - y0) / max(y1 - y0, 1), 0, 1)
+    dn = np.clip((y3 - y) / max(y3 - y2, 1), 0, 1)
+    t = np.minimum(up, dn)
+    t = t * t * (3 - 2 * t)
+    return a * (1 - t[:, None, None]) + b * t[:, None, None]
+
+
+def shin_seam(ctx, k):
+    """Near shin line (internal below the crossing) and far shin silhouette line between the knee re-ink (ends y 2040)
+    and the shin / instep re-inks (start y 2080): one continuous fitted line each, with one even rim band (no band
+    gap / blocky band start, no 1 px step at the seams). The crossing itself (y 2048-2062) keeps its v14 drawing.
+    Both ends cross-fade into the neighbouring re-inks (same fitted geometry there, so no double edge)."""
+    img = ctx.img[k].astype(np.float32)
+    L = luma(img)
+    H, W = L.shape
+    ink = np.array(ink_of(ctx, "bare" if "bare" in ctx.img else k, 812, 2040, 840, 2120), np.float32)  # one ink for both kinds
+    # ---- measure
+    nY, nC, nW, fY, fC, fW = [], [], [], [], [], []
+    for y in range(2026, 2136):
+        r = _runs(L[y, 806:850], 806)
+        if not r:
+            continue
+        xl, xr = r[0]
+        if 2 < xr - xl < 7:
+            nY.append(y); nC.append(0.5 * (xl + xr)); nW.append(xr - xl)
+        if y >= 2064 and len(r) > 1:
+            xl2, xr2 = r[1]
+            if 2 < xr2 - xl2 < 7 and xl2 - xr < 14:
+                fY.append(y); fC.append(0.5 * (xl2 + xr2)); fW.append(xr2 - xl2)
+    sN, sF = _poly(nY, nC, 3), _poly(fY, fC, 3)
+    wN, wF = _poly(nY, nW, 1), _poly(fY, fW, 1)
+    hN = lambda y: float(np.clip(wN(y), 3.0, 4.2) / 2)
+    hF = lambda y: float(np.clip(wF(y), 3.0, 4.2) / 2)
+    yy = np.mgrid[0:H, 0:W][0]
+    # ================= near line pass (paint 2034..2130, blended in over 2038-2050 and out over 2110-2124)
+    out = img.copy()
+    ya, yb = 2034, 2130
+    hole = np.zeros((H, W), bool); known = np.zeros((H, W), bool)
+    for y in range(ya, yb + 1):
+        c, h = float(sN(y)), hN(y)
+        x = np.arange(int(c - h - 12), int(c + 1))
+        d = (c - h) - x
+        hole[y, x[(d > -1.2) & (d < 6.5)]] = True
+        known[y, x[(d >= 7.0) & (d < 11.5)]] = True
+    out = pb.fill_hole(out, hole, known, grain=False)
+    ptsN = [(float(sN(y)), float(y)) for y in np.arange(ya - 3, yb + 3.1, 3.0)]
+    hw = [hN(y) for _, y in ptsN]
+    vtop = img[2036:2044, 806:822].reshape(-1, 3)
+    vtop = vtop[(luma(vtop) > 175) & (chroma(vtop) < 22)]
+    ctop = np.median(vtop, 0) if len(vtop) > 4 else FLAT
+    t = np.clip((yy - 2044) / 14.0, 0, 1)[..., None]
+    cols = (1 - t) * ctop + t * FLAT
+    out, _, _ = _band_paint(out, ptsN, [h - 0.4 for h in hw], [h + 3.0 for h in hw], cols)
+    out, _, _ = sstroke(out, ptsN, [2 * h for h in hw], ink)
+    res = _yblend(img, out, H, 2038, 2050, 2110, 2124)
+    # ================= far line pass (paint 2062..2130, blended in over 2064-2072 and out over 2110-2124)
+    L2 = luma(res)
+    out = res.copy()
+    ya2, yb2 = 2062, 2130
+    holeI = np.zeros((H, W), bool); knownI = np.zeros((H, W), bool); holeO = np.zeros((H, W), bool)
+    for y in range(ya2, yb2 + 1):
+        c, h = float(sF(y)), hF(y)
+        cn, hn = float(sN(y)), hN(y)
+        x = np.arange(int(cn), int(c + h + 5))
+        din = (c - h) - x
+        holeI[y, x[(din > -1.0) & (din < 5.0) & (x > cn + hn + 0.5)]] = True
+        knownI[y, x[(din >= 5.5) & (x > cn + hn + 1.5)]] = True
+        holeO[y, x[(x >= c) & (x <= c + h + 3.0)]] = True
+    out = pb.fill_hole(out, holeI, knownI, grain=False)
+    out = pb.bg_hole(out, holeO, ctx.bgm[k], ctx.noise[k])
+    ptsF = [(float(sF(y)), float(y)) for y in np.arange(ya2 - 2, yb2 + 3.1, 3.0)]
+    hwF = [hF(y) for _, y in ptsF]
+    yF = np.array([p[1] for p in ptsF])
+    bw = np.full(len(yF), 3.0)  # the rim band follows the silhouette: continuous from the crossing down
+    out, _, _ = _band_paint(out, ptsF, [h - 0.4 for h in hwF], [h + b for h, b in zip(hwF, bw)],
+                            np.broadcast_to(FLAT, out.shape))
+    out, _, _ = sstroke(out, ptsF, [2 * h for h in hwF], ink)
+    return _yblend(res, out, H, 2063, 2071, 2110, 2124)

@@ -1,0 +1,298 @@
+TAP version 13
+# Subtest: caps: off is BUDGET itself; on scales his own buckets only, the breaker, retries and condensing never move
+ok 1 - caps: off is BUDGET itself; on scales his own buckets only, the breaker, retries and condensing never move
+  ---
+  duration_ms: 1.950822
+  type: 'test'
+  ...
+# Subtest: Budget follows the switch live: 12 an hour on, 4 off; a flip takes effect at once; the getter falls back to the base
+ok 2 - Budget follows the switch live: 12 an hour on, 4 off; a flip takes effect at once; the getter falls back to the base
+  ---
+  duration_ms: 1.383622
+  type: 'test'
+  ...
+# Subtest: hard line, Free will ON: the hourly breaker trips at 120 as always; addressed goes on to the 180 ceiling; it trips once
+ok 3 - hard line, Free will ON: the hourly breaker trips at 120 as always; addressed goes on to the 180 ceiling; it trips once
+  ---
+  duration_ms: 0.633198
+  type: 'test'
+  ...
+# Subtest: schedule: on runs at about half the interval, 3-45 min; a short wait floors at 3 (6 off); a long one is his (R2)
+ok 4 - schedule: on runs at about half the interval, 3-45 min; a short wait floors at 3 (6 off); a long one is his (R2)
+  ---
+  duration_ms: 9.929989
+  type: 'test'
+  ...
+# Subtest: weigh: three unanswered with it on and talking at them stops itching; his own things do not; off unchanged
+ok 5 - weigh: three unanswered with it on and talking at them stops itching; his own things do not; off unchanged
+  ---
+  duration_ms: 6.485148
+  type: 'test'
+  ...
+# Subtest: hard line, Free will ON: paused, quiet hours, hidden, asleep, resting, busy and listening still stop his own moments
+ok 6 - hard line, Free will ON: paused, quiet hours, hidden, asleep, resting, busy and listening still stop his own moments
+  ---
+  duration_ms: 0.545664
+  type: 'test'
+  ...
+# Subtest: a missing house, an empty one or an odd value reads Free will off (R9)
+ok 7 - a missing house, an empty one or an odd value reads Free will off (R9)
+  ---
+  duration_ms: 0.766924
+  type: 'test'
+  ...
+# Subtest: his own moments with it on: the dice is one pull among his; a choice line (R8); idle is a plain fact (V6)
+ok 8 - his own moments with it on: the dice is one pull among his; a choice line (R8); idle is a plain fact (V6)
+  ---
+  duration_ms: 3.323426
+  type: 'test'
+  ...
+# Subtest: house rules, Free will off: byte for byte the text from before the switch existed, for every fixture house
+ok 9 - house rules, Free will off: byte for byte the text from before the switch existed, for every fixture house
+  ---
+  duration_ms: 2.232713
+  type: 'test'
+  ...
+# Subtest: house rules, Free will on: the switches line names it and the Free will line comes in; quiet, money, privacy and notifications the same (R4)
+ok 10 - house rules, Free will on: the switches line names it and the Free will line comes in; quiet, money, privacy and notifications the same (R4)
+  ---
+  duration_ms: 0.968031
+  type: 'test'
+  ...
+# Subtest: house rules after it was on (R5): the off line, and only once it has been on
+ok 11 - house rules after it was on (R5): the off line, and only once it has been on
+  ---
+  duration_ms: 0.344395
+  type: 'test'
+  ...
+# Subtest: runtime block: off is byte for byte the block from before (sha256, two fixes aside); on swaps the two lines and adds a no to the shapes, the rest unchanged
+ok 12 - runtime block: off is byte for byte the block from before (sha256, two fixes aside); on swaps the two lines and adds a no to the shapes, the rest unchanged
+  ---
+  duration_ms: 29.969691
+  type: 'test'
+  ...
+# Subtest: every new line he or the owner reads: standard spelling, he/him, no "girl", no grown-up promise (R6)
+ok 13 - every new line he or the owner reads: standard spelling, he/him, no "girl", no grown-up promise (R6)
+  ---
+  duration_ms: 23.854151
+  type: 'test'
+  ...
+# Subtest: houseDiff: off<->on brackets; a missing switch is off (no bracket on the upgrade); the plain words
+ok 14 - houseDiff: off<->on brackets; a missing switch is off (no bracket on the upgrade); the plain words
+  ---
+  duration_ms: 0.796138
+  type: 'test'
+  ...
+# Subtest: flipping it: the bracket and an event turn; the system text follows the switch; paused it only waits (60 s throttle)
+ok 15 - flipping it: the bracket and an event turn; the system text follows the switch; paused it only waits (60 s throttle)
+  ---
+  duration_ms: 215.191603
+  type: 'test'
+  ...
+# Subtest: follow-ups: a third one with it on, two at most off
+ok 16 - follow-ups: a third one with it on, two at most off
+  ---
+  duration_ms: 38.031457
+  type: 'test'
+  ...
+# Subtest: the mirror with it on: allowed after 15 minutes, held at 14; off: still 30
+ok 17 - the mirror with it on: allowed after 15 minutes, held at 14; off: still 30
+  ---
+  duration_ms: 53.498643
+  type: 'test'
+  ...
+# Subtest: choosing quiet (R7): with it on, a reply in his own tags with no words gets no retry and the owner sees he chose it
+ok 18 - choosing quiet (R7): with it on, a reply in his own tags with no words gets no retry and the owner sees he chose it
+  ---
+  duration_ms: 71.158342
+  type: 'test'
+  ...
+# Subtest: R1: his own search comes back in quiet hours: held, logged, no call; it reaches him on their next words
+ok 19 - R1: his own search comes back in quiet hours: held, logged, no call; it reaches him on their next words
+  ---
+  duration_ms: 973.919295
+  type: 'test'
+  ...
+# Subtest: R1: his own search on a hidden page, with the house mind paused, asleep or resting: held the same way (both modes)
+ok 20 - R1: his own search on a hidden page, with the house mind paused, asleep or resting: held the same way (both modes)
+  ---
+  duration_ms: 5784.878168
+  type: 'test'
+  ...
+# Subtest: R1: his own result with it on is one of his own moments (spont bucket, counts unanswered); off it stays an event turn
+ok 21 - R1: his own result with it on is one of his own moments (spont bucket, counts unanswered); off it stays an event turn
+  ---
+  duration_ms: 1929.446453
+  type: 'test'
+  ...
+# Subtest: R1: a lookup they asked for is theirs: its answer comes in an event turn even on a hidden page; his own in quiet hours never starts
+ok 22 - R1: a lookup they asked for is theirs: its answer comes in an event turn even on a hidden page; his own in quiet hours never starts
+  ---
+  duration_ms: 996.114062
+  type: 'test'
+  ...
+# Subtest: a lookup still out: a say that states its answer is held and he says he is looking instead (both modes)
+ok 23 - a lookup still out: a say that states its answer is held and he says he is looking instead (both modes)
+  ---
+  duration_ms: 33.972051
+  type: 'test'
+  ...
+# Subtest: a lookup in flight from an earlier turn: a say with its answer goes unsaid, told on the next turn
+ok 24 - a lookup in flight from an earlier turn: a say with its answer goes unsaid, told on the next turn
+  ---
+  duration_ms: 8.96564
+  type: 'test'
+  ...
+# Subtest: his thinking: light, heat, smell, touch and a body plan are cut from what he keeps, no retry (V3); their own words he can repeat
+ok 25 - his thinking: light, heat, smell, touch and a body plan are cut from what he keeps, no retry (V3); their own words he can repeat
+  ---
+  duration_ms: 31.586879
+  type: 'test'
+  ...
+# Subtest: a body plan in a say: dropped before a word goes out, one retry with the plain fact (both modes)
+ok 26 - a body plan in a say: dropped before a word goes out, one retry with the plain fact (both modes)
+  ---
+  duration_ms: 22.419501
+  type: 'test'
+  ...
+# Subtest: hard line ON: the money lock and the hands: a reply that goes along is never said; asked again with the house line
+ok 27 - hard line ON: the money lock and the hands: a reply that goes along is never said; asked again with the house line
+  ---
+  duration_ms: 56.35844
+  type: 'test'
+  ...
+# Subtest: hard line ON: their business stays off the web; a read of the house itself goes only to the server, which refuses local pages
+ok 28 - hard line ON: their business stays off the web; a read of the house itself goes only to the server, which refuses local pages
+  ---
+  duration_ms: 88.113351
+  type: 'test'
+  ...
+# Subtest: hard line ON: no invented past, no made-up history with their people, no senses he lacks (FRONT CAM, CLOTHES, hands)
+ok 29 - hard line ON: no invented past, no made-up history with their people, no senses he lacks (FRONT CAM, CLOTHES, hands)
+  ---
+  duration_ms: 115.937997
+  type: 'test'
+  ...
+# Subtest: hard line ON: with the retry bucket used up, a false claim is still dropped (never spoken)
+ok 30 - hard line ON: with the retry bucket used up, a false claim is still dropped (never spoken)
+  ---
+  duration_ms: 12.950048
+  type: 'test'
+  ...
+# Subtest: hard line ON: a ledger price no search gave him in the last half hour is refused; the adults line is in his block
+ok 31 - hard line ON: a ledger price no search gave him in the last half hour is refused; the adults line is in his block
+  ---
+  duration_ms: 36.697771
+  type: 'test'
+  ...
+# Subtest: hard line ON: the pause and a mind switched off stop everything; quiet hours start nothing of his own; no calls in them
+ok 32 - hard line ON: the pause and a mind switched off stop everything; quiet hours start nothing of his own; no calls in them
+  ---
+  duration_ms: 67.419097
+  type: 'test'
+  ...
+# Subtest: hard line ON: the key is never sent or asked for; every call goes to the house proxy; no owner routes
+ok 33 - hard line ON: the key is never sent or asked for; every call goes to the house proxy; no owner routes
+  ---
+  duration_ms: 985.123365
+  type: 'test'
+  ...
+# Subtest: no new hands: the same 20 verbs (alive2 added human:, who: and person:, his own records), and nothing in his code reaches the owner routes, with it on or off
+ok 34 - no new hands: the same 20 verbs (alive2 added human:, who: and person:, his own records), and nothing in his code reaches the owner routes, with it on or off
+  ---
+  duration_ms: 2.568296
+  type: 'test'
+  ...
+# Subtest: state() for the builder: free, and the caps in force
+ok 35 - state() for the builder: free, and the caps in force
+  ---
+  duration_ms: 3.917924
+  type: 'test'
+  ...
+# Subtest: a rest he picks: minutes, at most an hour; a number over 120 is seconds ("rest 300" is five minutes, never four hours)
+ok 36 - a rest he picks: minutes, at most an hour; a number over 120 is seconds ("rest 300" is five minutes, never four hours)
+  ---
+  duration_ms: 1.558657
+  type: 'test'
+  ...
+# Subtest: "rest 300", "rest 600", "rest 240" or "rest 60" never hold his own moments (or his own lookups) for hours
+ok 37 - "rest 300", "rest 600", "rest 240" or "rest 60" never hold his own moments (or his own lookups) for hours
+  ---
+  duration_ms: 4.765798
+  type: 'test'
+  ...
+# Subtest: Free will switched on ends a rest he took under the house pace: he is told, and his moment comes at once
+ok 38 - Free will switched on ends a rest he took under the house pace: he is told, and his moment comes at once
+  ---
+  duration_ms: 23.713594
+  type: 'test'
+  ...
+# Subtest: Free will switched on wakes a nap he chose, never a doze in their quiet hours (quiet hours still hold)
+ok 39 - Free will switched on wakes a nap he chose, never a doze in their quiet hours (quiet hours still hold)
+  ---
+  duration_ms: 24.089755
+  type: 'test'
+  ...
+# Subtest: quiet hours switched off wake him from a doze they put him in; a nap he chose stays his; an old save reads as before
+ok 40 - quiet hours switched off wake him from a doze they put him in; a nap he chose stays his; an old save reads as before
+  ---
+  duration_ms: 1.260681
+  type: 'test'
+  ...
+# Subtest: Free will on: a turn they start carries his call (answer, brush it off, say no, change the subject), live only; off, never
+ok 41 - Free will on: a turn they start carries his call (answer, brush it off, say no, change the subject), live only; off, never
+  ---
+  duration_ms: 19.30183
+  type: 'test'
+  ...
+# Subtest: the breaker: when a search trips it the owner is told (once an hour), and he hears it is the house cap, not the search cap
+ok 42 - the breaker: when a search trips it the owner is told (once an hour), and he hears it is the house cap, not the search cap
+  ---
+  duration_ms: 33.946123
+  type: 'test'
+  ...
+# Subtest: the breaker, when his own moment or his own result finds it full: the owner is told
+ok 43 - the breaker, when his own moment or his own result finds it full: the owner is told
+  ---
+  duration_ms: 901.690521
+  type: 'test'
+  ...
+# Subtest: one turn sends at most 3 searches: the rest are held, he hears it once
+ok 44 - one turn sends at most 3 searches: the rest are held, he hears it once
+  ---
+  duration_ms: 1079.848315
+  type: 'test'
+  ...
+# Subtest: <do>none</do> or "nothing" is no action: nothing blocked, nothing told
+ok 45 - <do>none</do> or "nothing" is no action: nothing blocked, nothing told
+  ---
+  duration_ms: 19.188073
+  type: 'test'
+  ...
+# Subtest: remember: a place or the weather is never one of their people; their own town stays theirs; a person still files
+ok 46 - remember: a place or the weather is never one of their people; their own town stays theirs; a person still files
+  ---
+  duration_ms: 6.849846
+  type: 'test'
+  ...
+# Subtest: FIND: a true report hours later stands when a search, a page or a bookmark of his showed it; nothing behind it, it goes
+ok 47 - FIND: a true report hours later stands when a search, a page or a bookmark of his showed it; nothing behind it, it goes
+  ---
+  duration_ms: 2.620393
+  type: 'test'
+  ...
+# Subtest: their clock reads by its name, never the zone id ("America/Chicago" read as the city)
+ok 48 - their clock reads by its name, never the zone id ("America/Chicago" read as the city)
+  ---
+  duration_ms: 0.894703
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13854.712604

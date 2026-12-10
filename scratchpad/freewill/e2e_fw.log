@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+ok 1 - the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+  ---
+  duration_ms: 11287.810828
+  type: 'test'
+  ...
+# Subtest: the shade or another tab turns it on: the page follows at once and he is told
+ok 2 - the shade or another tab turns it on: the page follows at once and he is told
+  ---
+  duration_ms: 5652.408449
+  type: 'test'
+  ...
+# Subtest: with the server down: off holds and is sent again; on does not insist, and the server's off wins
+ok 3 - with the server down: off holds and is sent again; on does not insist, and the server's off wins
+  ---
+  duration_ms: 12004.063875
+  type: 'test'
+  ...
+# Subtest: an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+ok 4 - an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+  ---
+  duration_ms: 6181.616295
+  type: 'test'
+  ...
+# free will on: own turns 18, beats 13, usage {"spontHour":6,"spontDay":18,"eventHour":0,"retryHour":0,"searchHour":0,"condenseHour":0,"addressedHour":0,"allHour":6,"breaker":false,"free":true}
+# Subtest: three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+ok 5 - three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+  ---
+  duration_ms: 23920.525574
+  type: 'test'
+  ...
+# Subtest: quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+not ok 6 - quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+  ---
+  duration_ms: 14010.05432
+  type: 'test'
+  location: '/home/user/kyoko-agent/taylor/live/tests/e2e/freewill.e2e.mjs:225:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for his own search going out'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    until (file:///home/user/kyoko-agent/taylor/live/tests/e2e/lib/harness.mjs:161:42)
+    async TestContext.<anonymous> (file:///home/user/kyoko-agent/taylor/live/tests/e2e/freewill.e2e.mjs:247:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+ok 7 - with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+  ---
+  duration_ms: 32659.465441
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 6
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108310.3629

@@ -1,0 +1,93 @@
+{
+  "_note": "KEY for face round 1. Judges must not read this file. Work files are in r1/work/. Crop box for all edits: canon x 525-1165, y 40-680 (640x640), upscaled x2 to 1280 for the edit, edit output 2048x2048 downscaled to 640 and composited with a feathered mask (mask JSONs in work/, built by work/comp.py). Head crops C<n>_head.png = full image crop (495,20,1195,720). Outside x 656-1030 / y 255-605 every candidate is pixel-identical to the canon (verified: max diff 0 outside the head crop).",
+  "image_calls_this_round": 14,
+  "est_spend_usd": 0.714,
+  "balance_after_usd": 47.92,
+  "candidates": {
+    "C1": {
+      "strength": "moderate",
+      "chain": [
+        "o03: canon head crop + p_slight_b.txt",
+        "o07: (o03 composited, mask_face) + p_mod_c.txt",
+        "o12: (o07 composited, mask_face2) + p_adam2.txt  [Adam's apple]",
+        "o14: (o12 composited onto o07 base, mask_face4 / mask_face4_nostrap) + p_blush3.txt  [lighter blush]",
+        "post: freckle_restore.py -> low frequency (blush) from o14, high frequency (freckles) from o12 over cheeks and nose"
+      ],
+      "prompts": {
+        "p_slight_b.txt": "Same character, same drawing, a 22-year-old man. Change only his face, slightly: smaller, narrower almond eyes with heavier upper lids and a visible crease; a slightly longer lower face with a defined jaw angle and a firmer, squarer chin; narrower cheeks; much lighter blush; a subtle Adam's apple above the choker. Keep hair, all piercings, freckles, moles, eye makeup, brows, choker, deadpan expression, head tilt and art style exactly the same. Lips closed, no teeth, no fangs.",
+        "p_mod_c.txt": "Same drawing, same pose and head tilt. Make his face clearly a 22-year-old man: narrower heavy-lidded almond eyes, a longer jaw and chin with a clear jaw angle, a squarer chin, leaner cheeks, faint blush, a small Adam's apple above the choker. Keep everything else identical, same thin choker. Lips closed, no teeth, no fangs.",
+        "p_adam2.txt": "Same drawing. Give him a man's throat: a clearly visible Adam's apple bump in the middle of the neck between the chin and the choker, drawn with a small curved line and a short shadow, and a slightly thicker neck. Keep the face, hair, piercings, freckles, blush, choker and everything else identical. Lips closed.",
+        "p_blush3.txt": "Same drawing. Change only the blush: much lighter, a faint pink on the cheeks, almost none on the nose. Keep everything else identical. Lips closed, no teeth."
+      },
+      "measured": {"head_roll_deg": 6.6, "visible_iris_px_vs_canon": "170/170 vs 279/271", "choker_y_at_x845": [539, 559], "canon_choker_y": [519, 539]},
+      "known_defects": "Choker sits about 20 px lower than canon (longer chin and neck strip). Wide, squarish jaw. Adam's apple is only a subtle curved shading above the choker. Freckles slightly sparser on his left cheek than canon."
+    },
+    "C2": {
+      "strength": "slight (smallest change)",
+      "chain": [
+        "o01: canon head crop + p_slight_a.txt",
+        "composite mask_face4",
+        "post: blush_ratio.py -> multiplies cheeks by the smoothed blush ratio between the C1 pre-blush and post-blush versions (lighter blush, freckles kept)"
+      ],
+      "prompts": {
+        "p_slight_a.txt": "Same character, same drawing, a 22-year-old man. Change only his face slightly: eyes a little smaller and narrower almond shape with a heavier upper lid and visible crease; chin and jaw a little longer with a defined jaw angle and firmer chin; cheeks a little narrower; lighter blush. Keep hair, all piercings, freckles, moles, eye makeup, brows, choker, deadpan expression, pose and art style exactly the same. Lips closed, no teeth, no fangs."
+      },
+      "measured": {"head_roll_deg": 6.3, "visible_iris_px": "185/181", "choker_y_at_x845": [527, 546]},
+      "known_defects": "Softest of the five; may still read borderline. No Adam's apple. Choker about 8 px lower than canon."
+    },
+    "C3": {
+      "strength": "moderate (low end: two slight passes stacked)",
+      "chain": [
+        "o01: canon head crop + p_slight_a.txt",
+        "o05: (o01 composited, mask_big) + p_slight_b.txt",
+        "composite mask_face6 (keeps canon at the black-fringe edge over his right ear)",
+        "post: blush_ratio.py (lighter blush, freckles kept)"
+      ],
+      "prompts": {"p_slight_a.txt": "see C2", "p_slight_b.txt": "see C1"},
+      "measured": {"head_roll_deg": 6.3, "visible_iris_px": "115/123", "choker_y_at_x845": [524, 544]},
+      "known_defects": "No visible Adam's apple. His right ear and the white wisps beside it are slightly re-drawn (hoops still present). Eyes the heaviest-lidded of the set."
+    },
+    "C4": {
+      "strength": "slight",
+      "chain": [
+        "o03: canon head crop + p_slight_b.txt",
+        "o13: (o03 composited, mask_face2) + p_adam2.txt  [Adam's apple hint]",
+        "composite: o03 with mask_face4, then o13 on top with mask_face4_nostrap",
+        "post: blush_ratio.py (lighter blush, freckles kept)"
+      ],
+      "prompts": {"p_slight_b.txt": "see C1", "p_adam2.txt": "see C1"},
+      "measured": {"head_roll_deg": 6.5, "visible_iris_px": "190/194", "choker_y_at_x845": [539, 559]},
+      "known_defects": "Adam's apple is only a faint shading. Choker about 20 px lower than canon."
+    },
+    "C5": {
+      "strength": "moderate",
+      "chain": [
+        "o01: canon head crop + p_slight_a.txt",
+        "o05: (o01 composited, mask_big) + p_slight_b.txt",
+        "o08: (o05 composited, mask_face) + p_blush.txt  [lighter blush, leaner cheeks]",
+        "composite mask_face6",
+        "post: freckle_restore.py -> low frequency from o08, high frequency (freckles) from o05 over cheeks and nose (o08 had faded the freckles)"
+      ],
+      "prompts": {
+        "p_slight_a.txt": "see C2", "p_slight_b.txt": "see C1",
+        "p_blush.txt": "Same drawing. Change only: much lighter blush (a faint pink on the cheeks, none on the nose), slightly leaner lower cheeks, and a small Adam's apple on the throat just above the choker. Keep everything else identical: freckles, moles, piercings, eye makeup, same thin choker, deadpan expression. Lips closed, no teeth."
+      },
+      "measured": {"head_roll_deg": 6.3, "visible_iris_px": "113/123", "choker_y_at_x845": [524, 544]},
+      "known_defects": "No visible Adam's apple. His right ear re-drawn slightly, as in C3. Narrowest face of the set."
+    }
+  },
+  "rejected_outputs": {
+    "o02 (p_mod_a)": "Re-drew the whole head: face moved up about 40 px, head tilt lost, rose shadow faded. Cannot be composited onto the canon hair.",
+    "o04 (p_mod_b)": "Re-drew the hair; eyes and brows moved up 20-25 px; head tilt lost; slight smirk.",
+    "o06 (p_mod_c on canon)": "Face moved up; tilt lost; one snake bite and one mole dropped.",
+    "o09, o10 (p_blush2)": "Blush hardly changed; superseded.",
+    "o11 (p_adam on neck crop)": "No visible change.",
+    "w12 (o12 composite, heavy blush)": "Same face as C1 with the heavier blush; dropped as a near-duplicate (kept as work/w12_full.png)."
+  },
+  "lessons": [
+    "The edit model keeps the drawing aligned only with wording that starts 'Same drawing' or 'Same character, same drawing' and asks for small changes; bigger asks on the canon re-draw the whole head.",
+    "Stacking two or three short, aligned edits gives a moderate change that still composites cleanly.",
+    "It will not lighten blush while also told to keep the freckles; a blush-only pass plus a frequency-split freckle restore works.",
+    "An Adam's apple barely appears, because the high choker covers the throat; at most a curved shading above the choker."
+  ]
+}

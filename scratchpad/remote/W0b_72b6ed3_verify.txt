@@ -1,0 +1,104 @@
+VERIFIED W0b 72b6ed3 FIX
+    (The ac680b1 findings are folded in; every item below was re-checked on 72b6ed3.)
+    
+    Numbers
+    - Suite on 72b6ed3, run twice: 61 tests OK both times (823 s, 837 s). ac680b1 run once: 54 OK (880 s).
+    - I merged 72b6ed3 with W0a 261e251 locally (no text conflicts, nothing pushed) and ran the W0b suite twice: 59/61 both runs. The 2 failures are test_every_synthetic_rig_is_schema_true and test_good_passes_every_item. See item 1.
+    - Full readiness on the good figure (no --reduced; 2044 sweep frames, 6132 outfit frames): 353 s, and item 3 FAILS. See item 2.
+    - Scale: rig geometry scaled ×7.64 onto a 3872x5808 frame (28 pieces, textures not rescaled). Nude reduced sweep is 2.26 s/frame, peak RSS 1.27 GB. Full readiness here is ~8.2k frames, so at master size that is ≈ 5 h single-core with only 28 pieces. The dressed run at that size could not be measured: my scaled rig breaks the poke extras because texture and frame sizes differ, which is an artefact of my scaling.
+    
+    Faults I wrote myself (outside the repo), with the pose each was caught at:
+    - missing forearm_L shoulderFlex z-switch: zorder/wrong_order at shoulderFlex_L −5, −10, −55. Caught.
+    - z-switch at the wrong angle (thigh_L at 40 instead of 5): caught at hipFlex_L 40 and −5.
+    - two variants on at once (palmEdge band widened to [−40, 50]): switch/double_variant at forearmSup_R 25–55. Caught.
+    - hidden part shown at rest (armpit_L z 700): hidden/visible_at_rest plus art mismatch. Caught.
+    - pants leg sinking (pantsThigh_L switch moved to 40): poke skin_through and garment_sinks at hipFlex_L 5–40. Caught.
+    - library-only fault (pantsThigh_L extra switch at hipFlex_L 62, past the 45° carry; library pose hipFlex 80 / knee 60): the sweep cannot see it, the library pose catches it (zorder plus poke at highKnee_L). Caught.
+    - late gap (50/50 linear-blend elbow verts within 18 px): with no hooks, gap from 56° and tear at 140–145°, both caught. With 72b6ed3's default hooks the elbow stops at 88.9°, so the tear at 140° is never seen. See item 3.
+    - flicker (hysteresis 0.01): MISSED, the run PASSES. See item 4.
+    
+    MUST
+    1. The W0b synthetic rigs fail W0a 261e251's validator after the merge.
+       - synth.py writes pages as `page_body.png` and the base as `synth_nude.png`. 261e251 requires `^pages/…\.png$` and `^bases/…\.png$`.
+       - Once the paths are fixed, 261e251's ids-unique-across-collections rule gives 12 E_DUP_ID: pieces named like their bones (pelvis, head, thigh_R, …) and piece `tube` = garment `tube`.
+       - Fix (synth.py build/figure): write pages/ and bases/, and rename pieces to W0a's `skin.&lt;part&gt;` / `&lt;garment&gt;.&lt;part&gt;` scheme. Make sure nothing in ck_* assumes piece id == bone id.
+    2. At default settings the good figure fails readiness item 3.
+       - The finding is "thigh_L (−21 mm, z 210) over thigh_R, 868 px" at hipFlex_L = −5, and the mirror case at hipFlex_R = +5.
+       - Cause: thigh_L's 'below' switch (at −3, h 2) only fires below −5, but the thigh is already 21 mm back at −5. The pants have the same switch.
+       - The tests never see it: they use step_deg 15 (tests/common.py:22 FAST), and the readiness tests use --reduced.
+       - Fix:
+         - (a) the figure: at −1 or h 1, and the same for pantsThigh_L;
+         - (b) ck_sweep.sweep_values: always add each switch's firing points (at ± h ± 0.5) on that channel's path, so no step size can skip a switch window;
+         - (c) at least one test at the default step.
+    3. Check hooks hide most of the joint range, and the run still passes.
+       - With the default `--hooks auto`, several channels never reach their range:
+         - elbowFlex stops at 88.9 of 145 (armHip);
+         - hipAbd_L/R are frozen at 0 (feetPlanted, thighs, balance);
+         - pelvisShift reaches ±0.3 of ±110;
+         - trunkSide reaches ±26.8 of ±30.
+       - In sweeps these are `info` (ck_sweep.py:89), so the run PASSES. In my late-gap fault, the elbow tear at 140° is invisible with the hooks on.
+       - Also, combined-limit clamps (why 'governor', not 'check') are never reported:
+         - shoulderAbd stops at 120 of 175 (the overheadRoom constraint, which needs shoulderOut);
+         - library pose armsUp asks for 150, gets 120 and passes.
+       - Fix:
+         - run the joint, z-order and poke sweeps with `--hooks none` (they test paint, not balance), and keep hooks for reachability only;
+         - for each channel, fail `sweep/unreached` when the applied range falls short of the 2D range by more than step_deg, unless a coupled sweep covers it;
+         - sweep constrained channels again with the partner at its relieving value, taken from the constraint's derived terms (shoulderOut +30 → abd 175);
+         - in run_poses (ck_sweep.py ~158), fail any clamp of a library value, whatever its reason.
+    4. The flicker check is tautological.
+       - ck_checks.py ~348-361 dithers ±0.9·h inside the switch's own band, which a correct state machine never toggles on. A switch with h = 0.01° passes.
+       - Fix: a minimum hysteresis per unit (setting `min_hysteresis_deg`, e.g. 2°), plus a dither test at a fixed amplitude (setting `dither_deg`, e.g. the §5.13 sway or tremor amplitude). Fail if it toggles.
+    5. readiness.py:97,99 (item 4) keeps only `check == 'poke'`.
+       - Draw-order, joint and switch failures that occur only with garments on are dropped. Example: pantsThigh_L drawn over thigh_R and pantsThigh_R at hipFlex_L −5. run_sweep finds it with the pants stack, and readiness throws it away.
+       - Fix: keep every non-info finding from the dressed sweeps and poses.
+    6. The stencil format conflicts with W0a 261e251.
+       - W0a: `clip {stencil: eye_L|eye_R|mouth, invert}`, and `face.stencils[name] = {upper, lower}` spline names. Pieces have no `stencil` key (additionalProperties false).
+       - ck_render.stencil_mask (~211) reads mask pieces with `stencil: name` or `{bone, points}` polygons. Fed a W0a stencil dict, it raises KeyError 'points'.
+       - An undefined stencil is an info that says "treated as closed" (ck_checks.py ~390), so a clipped hidden piece passes at rest with no stencil at all, and is never drawn in any pose.
+       - Fix: build the mask from W0a's lidSplines/lipColumns (the region between the upper and lower splines, posed by their bones), honour `invert`, and make an undefined stencil a failure.
+    
+    SHOULD
+    7. Drive and carry disagreement reports (ck_rig.py ~395-415, ck_checks.py ~52-59). Checked with my own flips:
+       - These fire: bone (hand_L), method (toward), sign (−1), unknown axis.
+       - These do not:
+         - (a) gain 0.5 (and pos/neg splits): the comparison uses only (bone, mode, sign). Add gain and pos/neg.
+         - (b) the axis-junk drive is dropped and the inferred one is used silently. Fail closed instead: don't sweep the channel.
+         - (c) carry_disagree false-alarms. hipFlex_L's text "about 45–50°" parses to [−60, 45]: −60 is the invented ±60 default, and 45 takes the low end. Even a correct carry2dRange [−20, 45] is flagged. Compare only the sides the text states.
+         - (d) once any row declares drives, every undeclared channel is flagged (64 failures for a single declared row). During R0b's rollout, report one summary line instead.
+    8. The drive inference is a copied table (ck_rig.py ~274-299: _R0_BONE, _ROT_SIGN_R, _FORE_SIGN).
+       - Channel ids are read from limits.json, but which bone each moves and which way + goes is hard-coded.
+       - fingerSpread_L/R (draw R) get no drive and are never swept, silently. thumbCMCAbd has no sign entry and defaults to +1.
+       - Fix: list every draw R/F body channel with no drive or no explicit sign as a failure, until R0b's drives land.
+    9. Readiness fails open:
+       - item 1 with the base file missing is info (readiness.py ~51);
+       - items 0 and 6 are info when the modules are missing;
+       - `--reduced` and `--skip-file` still print PASS;
+       - the governor 'auto' falls back to lite silently when node or limits.js is missing.
+       - Fix: at stage final, all of these FAIL. Print the mode (reduced, step, hooks, governor) on the items header.
+    10. Tolerances are in px, set at 0.4 px/mm: joint_rmax 40, min_hole 2, poke_edge 1, min_overlap 6. At the master's 1.5 px/mm that is 3.75× tighter in physical size. Express them in mm × bodyPxPerMm.
+    11. The atlas caps conflict. readiness.py:195-196 defaults to 64/16 MB; W0a 261e251's ruling is 96/24, and atlas2.budget now has those defaults. Drop W0b's own defaults and pass none.
+    12. Library poses:
+        - `contrapposto` lost hipAbd_R 4. It is now only trunkSide 6, neckRoll −6, kneeFlex_L 12: no pelvis drop or weight shift, because the hooks freeze hipAbd and pelvisShift. It is not a contrapposto any more.
+        - `shrugPalms` has no clavElev, so it is palms up with the arms out, not a shrug.
+        - Fix: add pelvisDrop and clavElev_R/L, which are in the table, with hooks off for library poses. Or rename the poses.
+    13. landmarks_required.json. The test does re-read ART §2.2: I renamed "L brow" and dropped the "Choker top edge, centre" row, and test_required_names_are_the_spec_rows_verbatim FAILED both times.
+        - Conflict: W0b allows a landmark value to be a point list or an {L, R} object ("L brow" has 3 points; "Nasolabial fold path" is a path). W0a 261e251's schema allows only one [x, y] per landmark (`face.landmarks` additionalProperties = xy).
+        - One of them must change. The likely fix is W0a accepting xy | xy[] | {side: xy}.
+    14. gov_r0.mjs: the settle loop (2000 × 0.1 s) can end unsettled, and no note is given. Add `notSettled`. find_limits_js runs whatever limits.js sits beside the table before the app's copy. Prefer the app's copy and record its md5 in the report. (Here it is the snapshot copy, md5 identical.)
+    15. combos.py checks only wornWith. WARDROBE_V2 isn't in the repo, so I compared against app/js/wardrobe.js.
+        - No sided items: there is no way to put on one boot or one glove (feet and hands are sided zones).
+        - Garment `layer` order against z at the rest overlaps is not checked.
+        - Wardrobe `opts` (fly: shut/open) have no mapping to the rig's states (fastened/unfastened).
+        - Fix: allow `{id, style, side}`, check that a higher layer draws above a lower layer at rest, and map wardrobe ids and opts to garments and states.
+    
+    NOTE
+    16. governor/check_stop stays separate from draw-order findings: its own check kind. Correct, but see item 3 on severity.
+    17. The hidden-paint check catches visible-at-rest paint per piece. Paint that is hidden at rest and shows in a pose is allowed by design ("ride-up reveals"). If the lead wants that flagged for some pieces, add a per-piece `revealOk: false`.
+    18. Safety: no eval or exec on input; node is called with list arguments. Writes go only to --out and the synth out dir. Two exceptions: run_tests.sh pip-installs if something is missing (network), and readiness reads `reference` images from absolute paths. No images of a person, and no keys.
+    
+    For the builder's follow-ups: when R0b's drives and carry2dRange land, delete _R0_BONE, the sign tables and the carry text parsing, and fail on any body channel that lacks them.
+    
+    The W0a 261e251 report follows in a separate message.
+    
+    ---
+    _Generated by [Claude Code](https://claude.ai/code)_

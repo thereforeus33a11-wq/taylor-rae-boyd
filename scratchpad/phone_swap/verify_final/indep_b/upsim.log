@@ -1,0 +1,119 @@
+== 0. the earlier version, installed and used (her era) ==
+README.md css data icon-192.png icon-512.png index.html js manifest.webmanifest persona rig serve.py setup.py tests vendor 
+seeded her era; her doc sha e03b7d94dbb4
+2896bb1b63ed60a8a26e5503702b515b8c0f3725503bfe68ab55b36c4b57b23a  ./autobiography.jsonl
+f60aa8e6d87ae140ae68beef30f35fbefde4417415430b42a7ce3e8fc6d61d21  ./diary.jsonl
+34be2c015e4e659d043815c54619a914db626657e89fa517e019dd405554feed  ./events.jsonl
+e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114  ./identity/e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114.txt
+30bb0dac23b811110b15806e84ad5219b2aca76a4a4818cfb4691675290c2e32  ./memory.json
+06963f7a285a55c4284ca1d4337f125c28730034d25bdfcf695496b7818c9773  ./project.jsonl
+5d7e010e1cc82504042cc9c0932957099cff4db0d60ed6e65ae701662a6b88f9  ./self.json
+== README step 2: cd ~ && unzip -o /sdcard/Download/taylor-live.zip ==
+unzip rc=0
+cwd now: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home
+data/ untouched by unzip -o
+fd940e105f91abf0
+rig subject taylor-him
+== README step 3, literally (cwd is still ~): python serve.py ==
+python3: can't open file '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/serve.py': [Errno 2] No such file or directory
+rc=2
+== step 3 from the app folder: cd ~/taylor-live && python serve.py ==
+-- step 4: the page asks /api/boot --
+status mismatch | pendingSetAside True | recorded e03b7d94dbb4 | current fd940e105f91
+-- tap Accept him --
+accept keys ['house', 'identity', 'key', 'migrated', 'pendingSetAside', 'restoredFromPapers', 'setAside', 'setupDone', 'termux', 'time']
+setAside {"at": "2026-12-08T16:40:42.238Z", "from": "e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114", "to": "fd940e105f91abf0830a6cf5a22a563966ed5f01ad8283f67b1a913bc326d9c1", "era": "her", "folder": "data/set_aside/her-20261208-164042-e03b7d94", "moved": 5, "kept": {"name": true, "facts": 2, "people": 1}}
+after accept: status ok | pendingSetAside False
+== step 5: what went aside ==
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data:
+diary.jsonl
+identity
+memory.json
+self.json
+set_aside
+
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data/set_aside:
+her-20261208-164042-e03b7d94
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data/set_aside/her-20261208-164042-e03b7d94:
+total 44
+drwxr-xr-x 3 root root 4096 Dec  8 16:40 .
+drwxr-xr-x 3 root root 4096 Dec  8 16:40 ..
+-rw-r--r-- 1 root root 1317 Dec  8 16:40 README.txt
+-rw-r--r-- 1 root root 1946 Dec  8 16:40 SET_ASIDE.json
+-rw-r--r-- 1 root root  251 Dec  8 16:40 autobiography.jsonl
+-rw-r--r-- 1 root root   85 Dec  8 16:40 diary.jsonl
+-rw-r--r-- 1 root root  120 Dec  8 16:40 events.jsonl
+drwxr-xr-x 2 root root 4096 Dec  8 16:40 identity
+-rw-r--r-- 1 root root  943 Dec  8 16:40 memory.json
+-rw-r--r-- 1 root root   99 Dec  8 16:40 project.jsonl
+-rw-r--r-- 1 root root 1835 Dec  8 16:40 self.json
+
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data/set_aside/her-20261208-164042-e03b7d94/identity:
+total 64
+drwxr-xr-x 2 root root  4096 Dec  8 16:40 .
+drwxr-xr-x 3 root root  4096 Dec  8 16:40 ..
+-rw-r--r-- 1 root root 55597 Dec  8 16:40 e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b8114.txt
+-- README.txt --
+This folder holds one era of Taylor's records, set aside when a new identity file was accepted over it.
+Nothing here was deleted: the files were moved here as they were, and self.json and memory.json are byte copies
+of how they stood just before. The app never loads anything in data/set_aside/.
+
+SET_ASIDE.json lists what was moved (with checksums), what was kept for the new era, and which remembered facts were
+held back because they may be about the earlier Taylor rather than about you (both lists are below too). A held-back
+fact is still in the memory.json copy here; if it was about you, just tell him again.
+
+To bring this era back (stop serve.py first):
+    python serve.py --put-back data/set_aside/her-20261208-164042-e03b7d94
+That sets the current era aside the same way, puts these files back and the earlier identity file with them. The
+files come back as they were, except diary.jsonl, which gets one line added at its end recording the put-back.
+
+Kept for the new era (about you):
+  your name: Sam
+  - works nights at a hospital
+  - her sister lives in Austin
+  - Mia: their sister
+
+Held back (in this folder only, never loaded):
+  - Taylor promised to fix their bike
+  - I'm saving for a seat
+  - likes it when I call them sugar
+  - Mia: loves my pecan pie
+  - Taylor: x
+  - Dad: taught me to drive
+-- new memory.json (kept) --
+{"name": "Sam", "facts": ["works nights at a hospital", "her sister lives in Austin"]} {"Mia": ["their sister"]}
+-- any HER marker left in live data (outside set_aside)? --
+none
+== step 6: stop the server and run: python serve.py --put-back data/set_aside/<folder> ==
+Set the current records aside in data/set_aside/him-20261208-164042-fd940e10 (moved, not deleted).
+Moved the current identity file to persona/archive/Taylor_ID.replaced-fd940e10-1796748042.txt.
+Put back 5 files from data/set_aside/her-20261208-164042-e03b7d94 and its identity file (e03b7d94). The copies of self.json and memory.json stay in that folder.
+Running that era exactly as it was also needs the app version it ran on.
+rc=0
+-- after put-back --
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data:
+autobiography.jsonl
+diary.jsonl
+events.jsonl
+identity
+memory.json
+project.jsonl
+self.json
+set_aside
+
+/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/verify_final/indep_b/upsim/home/taylor-live/data/set_aside:
+her-20261208-164042-e03b7d94
+him-20261208-164042-fd940e10
+e03b7d94dbb44bb8
+Taylor_ID.replaced-fd940e10-1796748042.txt
+2c2
+< f60aa8e6d87ae140ae68beef30f35fbefde4417415430b42a7ce3e8fc6d61d21  ./diary.jsonl
+---
+> d0565961cb94535ad97ebf69e4e4d57b62c4e045240552ff5e093a4c11c2ad4c  ./diary.jsonl
+7c7
+< 5d7e010e1cc82504042cc9c0932957099cff4db0d60ed6e65ae701662a6b88f9  ./self.json
+---
+> 9d7a0428b108ac6648b2e00a40a7d379076bc1a348fdb97899df574da9672587  ./self.json
+-- diary.jsonl: her bytes an exact prefix? --
+prefix: True | extra lines: 1 | b'{"at": "2026-12-08T16:40:42.426Z", "kind": "put-back", "by": "house", "folder": "data/set_aside/her-20261208-164042-e03b7d94", "sha256": "e03b7d94dbb44bb8cd8855ea05c020f8e34badb6920f3f8619a42fb4d18b81'
+== done ==

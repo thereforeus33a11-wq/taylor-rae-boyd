@@ -1,0 +1,1048 @@
+// Wires her together, restore-first (build plan 3.8): the server's boot report -> the identity gate (first-time
+// setup, or a halt that gives the owner a plain choice) -> her identity doc, checksummed again here -> her memory and
+// records, and a dry run of her assembled self -> the house rules -> her body and clock -> her senses as the switches
+// allow -> the honest manifest -> her mind, mirror duty and the first bracket -> the frame loop and a 1 s tick.
+//
+// The owner always wins. Every switch acts here first, synchronously (eyes stop, ears release the mic, voice stops
+// and is muted, her mind pauses), then tells the server, then goes on the bus so she notices. Nothing of hers can
+// flip a switch back: the mind has no path to the house. Everything she does shows up in the builder view.
+
+import { Rig } from './rig.js';
+import { Body } from './body.js';
+import { Voice } from './voice.js';
+import { Ears } from './ears.js';
+import { Life, clock, DAYPART_WORDS } from './life.js';
+import { Store } from './store.js';
+import { Mind } from './mind.js';
+import { BRAIN, MODELS, IDENTITY } from './config.js';
+import { sha256Bytes, assemble, renderManifest, parseManifest, parseChecklist, currentFrom, Records, CHECKLIST_REACH,
+  fmtDayTime, fmtTime } from './self.js';
+import { Bus, Governor, probe, fromEyes, fromEars, PhoneSenses, houseDiff, MANIFEST_KEYS } from './senses.js';
+
+const $ = s => document.querySelector(s);
+const KOKORO = ['af_bella', 'af_heart', 'af_nicole', 'af_sarah', 'af_sky', 'af_jessica', 'af_river', 'af_nova', 'af_kore', 'af_aoede', 'af_alloy'];
+const VIEWS = { face: [640, 110, 440, 420], bust: [470, 30, 780, 1050], full: [0, 0, 1696, 2528] };
+// model '' = the default from js/config.js (the one place model defaults live); an owner's pick overrides it
+const DEFAULTS = { model: '', engine: 'phone', ears: 'phone', voice: 'af_bella', speed: 1.0, framing: 'bust', captions: true, builder: false };
+const OLD_DEFAULT_MODEL = 'venice-uncensored-role-play';   // the old built-in default, saved by older versions of this page
+const SW_EVENT = { eyes: { off: 'house.eyes_off', on: 'house.eyes_on' }, ears: { off: 'house.ears_off', on: 'house.ears_on' },
+  voice: { off: 'house.voice_off', on: 'house.voice_on' }, mind: { paused: 'house.paused', awake: 'house.resumed' } };
+
+// --- settings (the owner's conveniences, kept in this browser) --------------------------------------------------
+let settings = { ...DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem('taylor.settings') || '{}');
+  if (saved.model === OLD_DEFAULT_MODEL && !saved.modelPicked) delete saved.model;   // not a choice: the old default
+  for (const k of ['listen', 'camera', 'searchModel']) delete saved[k];               // the house switches own these now
+  settings = { ...DEFAULTS, ...saved };
+} catch (e) { /* private window: defaults */ }
+const saveSettings = () => { try { localStorage.setItem('taylor.settings', JSON.stringify(settings)); } catch (e) { /* fine */ } };
+
+// --- everything she is made of, in one place (tests and the builder view read it) ------------------------------
+let ctx = null, house = null, manifest = null, manifestKey = '';
+let eyesState = 'off', earsState = 'off';       // 'on' | 'off' | 'starting' | 'denied' | 'failed'
+let housePosts = 0, pendingServerHouse = null, lastLocalForget = null, looping = false, ticker = null;
+// switches the owner set here that the server hasn't confirmed yet (it was down): { name: { value, at } }. A kill
+// switch set here is never undone by the server's older state; it's sent again until the server has it.
+let unconfirmed = {}, serverSeen = 0, lastResend = 0, eyesGen = 0;
+const RESTRICT = { eyes: 'off', ears: 'off', voice: 'off', mind: 'paused' };
+const T = {
+  bus: null, governor: null, mind: null, body: null, life: null, records: null, voice: null, eyes: null, ears: null,
+  store: null, rig: null, phone: null, boot: null, doc: null, status: null, grants: {}, ui: null,
+  metrics: { kill: [], wake: {} },
+};
+Object.defineProperty(T, 'house', { get: () => house, enumerable: true });
+Object.defineProperty(T, 'manifest', { get: () => manifest, enumerable: true });
+window.__taylor = T;
+
+// --- ui: what the mind (and everything else) shows the owner (build plan 3.4) -----------------------------------
+const ui = T.ui = {};
+const logs = { thoughts: [], speech: [], actions: [], body: [], alerts: [] };
+T.logs = logs;   // what the builder view shows (tests read it too)
+const push = (list, x, max = 40) => { list.push(x); if (list.length > max) list.shift(); };
+let capT = 0, heardT = 0, toastT = 0, forceCaptions = false;
+const voiceOff = () => !!(house && house.switches && house.switches.voice === 'off');
+let capText = '', capTextAt = 0;
+function showCaption(text, { asText = false } = {}) {
+  const el = $('#caption');
+  if (asText) {
+    // with her voice off a reply arrives as several phrases at once: keep them together so none flashes past
+    const now = Date.now();
+    if (now - capTextAt < 2500 && capText) {
+      text = capText + ' ' + text;
+      if (text.length > 240) text = '…' + text.slice(-240).replace(/^\S*\s/, '');
+    }
+    capText = text; capTextAt = now;
+  } else capText = '';
+  el.classList.toggle('text', asText);
+  el.replaceChildren(Object.assign(document.createElement('span'), { textContent: text }));
+  el.style.opacity = 1;
+  clearTimeout(capT);
+  capT = setTimeout(() => { if (!T.voice || !T.voice.speaking) el.style.opacity = 0; }, asText ? 8000 : 4500);
+}
+ui.caption = (text) => { if (settings.captions || voiceOff() || forceCaptions) showCaption(text, { asText: voiceOff() }); };
+ui.heard = (text) => {
+  const el = $('#heard');
+  el.textContent = '“' + text + '”';
+  el.style.opacity = 1;
+  clearTimeout(heardT);
+  heardT = setTimeout(() => { el.style.opacity = 0; }, 3500);
+};
+ui.toast = (text, ms = 3500) => {
+  const el = $('#toast');
+  el.textContent = text; el.style.opacity = 1;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { el.style.opacity = 0; }, ms);
+};
+ui.error = (msg) => { push(logs.alerts, { at: Date.now(), kind: 'error', text: String(msg) }); ui.toast(String(msg).length > 140 ? String(msg).slice(0, 140) + '…' : String(msg), 6000); };
+ui.thought = (t) => { push(logs.thoughts, { at: Date.now(), ...t }, 30); builderSoon(); };
+ui.action = (verb, arg, { blocked = null } = {}) => { push(logs.actions, { at: Date.now(), verb, arg, blocked }); builderSoon(); };
+ui.speech = ({ text, spoken, shownAsText, violations = [] }) => {
+  push(logs.speech, { at: Date.now(), text, spoken, shownAsText, violations });
+  // delivery is guaranteed: while her voice is still loading, her words show as text at once
+  if (spoken && !voiceReady()) showCaption(text);
+  builderSoon();
+};
+ui.alert = (kind, text) => {
+  push(logs.alerts, { at: Date.now(), kind, text });
+  if (kind === 'identity') { haltMidSession(text); return; }
+  ui.toast(text, 9000);
+  builderSoon();
+};
+ui.refresh = () => { renderHud(); builderSoon(); };
+
+function voiceReady() {
+  const v = T.voice;
+  if (!v || voiceOff()) return true;
+  if (v.opts.engine === 'cloud') return true;
+  return !!(v.local && v.local.ready);
+}
+
+// --- small helpers -----------------------------------------------------------------------------------------------
+const msg = (t) => { $('#startmsg').textContent = t || ''; };
+const progress = (f, text) => {
+  $('#progress').hidden = false;
+  if (f != null) $('#progress i').style.width = Math.round(f * 100) + '%';
+  if (text) $('#progressText').textContent = text;
+};
+const sha8 = (s) => String(s || '').slice(0, 8);
+const when = (t) => { if (!t) return '?'; try { return fmtDayTime(t); } catch (e) { return String(t); } };
+async function api(path, body, method = body === undefined ? 'GET' : 'POST') {
+  const r = await fetch(path, method === 'GET' ? {} : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let data = null;
+  try { data = await r.json(); } catch (e) { /* not json */ }
+  return { ok: r.ok, status: r.status, data };
+}
+async function getBoot() { try { const r = await api('/api/boot'); return r.ok ? r.data : null; } catch (e) { return null; } }
+function sheet(id) {
+  for (const s of ['#start', '#setup', '#halt']) $(s).hidden = s !== id;
+  if (id) $('#hud').hidden = true;
+}
+
+// =================================================================================================================
+// WAKE, restore-first
+// =================================================================================================================
+
+async function wake() {
+  $('#wake').hidden = true;
+  msg('');
+  progress(0.02, "checkin' her papers…");
+  try {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    try { await ctx.resume(); } catch (e) { /* resumes on the next gesture */ }
+    T.metrics.wake.t0 = performance.now();
+    const boot = await getBoot();                                                          // 1. boot report
+    if (!boot) throw new Error("The local server isn't answering. Start it in Termux with: python serve.py");
+    await gate(boot);
+  } catch (e) {
+    console.error(e);
+    sheet('#start');
+    msg(String(e.message || e));
+    $('#wake').hidden = false;
+    $('#progress').hidden = true;
+  }
+}
+
+// her identity file exactly as the server sent it: the checksum is of the bytes (as the server's is), and the text
+// must be plain UTF-8 (a byte-order mark is kept, never silently dropped)
+async function readDoc(r) {
+  const buf = await r.arrayBuffer();
+  const sha = await sha256Bytes(buf);
+  try { return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), sha, bytes: buf.byteLength }; }
+  catch (e) { return { error: "it isn't plain UTF-8 text", sha, bytes: buf.byteLength }; }
+}
+
+// 2. the identity gate: only 'ok' (with setup done) goes on; nothing of hers has started yet
+async function gate(boot) {
+  T.boot = boot;
+  const st = boot.identity && boot.identity.status;
+  if (st === 'setup' || (st === 'ok' && !boot.setupDone)) return runSetup(boot);
+  if (st !== 'ok') return showHalt(boot);
+  return rise(boot);
+}
+
+async function rise(boot) {
+  sheet('#start');
+  $('#wake').hidden = true;
+  // 3. her identity doc, checksummed again in this browser against the record
+  progress(0.05, "readin' who she is…");
+  const r = await fetch('/api/identity/doc');
+  if (!r.ok) return showHalt((await getBoot()) || boot);
+  const doc = await readDoc(r);
+  const rec = boot.identity.recorded;
+  if (doc.error) return showHalt({ ...boot, identity: { ...boot.identity, status: 'broken', error: doc.error } });
+  const { text, sha } = doc;
+  if (!rec || sha !== rec.sha256) {
+    return showHalt({ ...boot, identity: { ...boot.identity, status: 'mismatch',
+      current: { ...(boot.identity.current || {}), sha256: sha, bytes: doc.bytes } } });
+  }
+  T.doc = { text, sha256: sha };
+  // 4. her memory and records, then a dry run of the whole assembled self (throws if the doc doesn't rebuild)
+  progress(0.1, "gettin' her records…");
+  const store = T.store = new Store();
+  await store.load();
+  const records = T.records = new Records({ checklist: parseChecklist(text) });
+  await records.load();
+  T.status = { key: !!boot.key };
+  house = boot.house;
+  noteServer(house);
+  try {
+    assemble({ doc: text, manifestText: renderManifest(text, { at: Date.now(), lines: {} }), house,
+      current: currentFrom({ clock: clock(), daypartWords: DAYPART_WORDS, energyBand: 'fine', records, sha256: sha }),
+      records, memory: store.data });
+  } catch (e) {
+    return showHalt({ ...boot, identity: { ...boot.identity, status: 'broken', error: String(e.message || e) } });
+  }
+  // 5. the house (rules and switches) as the server has them
+  T.grants = (records.self && records.self.setup && records.self.setup.grants) || {};
+  // 6. her body and her clock
+  progress(0.15, "loadin' her…");
+  const bus = T.bus = new Bus();
+  const rig = T.rig = new Rig($('#gl'), 'rig/');
+  await rig.load(f => progress(0.15 + f * 0.6));
+  rig.setView(VIEWS[settings.framing] || VIEWS.bust, true);
+  const body = T.body = new Body(rig, { bus });
+  const life = T.life = new Life(store.data.life, { house: () => house });
+  store.data.life = life.s;
+  life.tick();
+  body.setAsleep(life.s.asleep);
+  // 7. her senses, as the switches allow
+  progress(0.8, "wakin' her senses…");
+  T.governor = new Governor(bus, { state: governorState, persist: persistEvents });
+  const voice = T.voice = new Voice(ctx, { engine: settings.engine, voice: settings.voice, speed: settings.speed });
+  voice.muted = voiceOff();
+  voice.onError = (e) => ui.error('Her voice: ' + e.message);
+  await startEars();
+  await startEyes();
+  T.phone = new PhoneSenses(bus, { house: () => house, onHouse: serverHouse, onForget: serverForget }).start();
+  // 8. the honest manifest
+  reprobe(true);
+  // 9. her mind, mirror duty and the first bracket
+  progress(0.95, 'there she is…');
+  const mind = T.mind = new Mind({ store, records, life, voice, body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
+    bus, governor: T.governor, house: () => house, manifest: () => manifest });
+  T.governor.onAttend(ev => mind.notice(ev));
+  body.bindTouch($('#gl'));
+  wireHud();
+  sheet(null);
+  $('#hud').hidden = false;
+  $('#builder').hidden = !settings.builder;
+  try { await navigator.wakeLock?.request('screen'); } catch (e) { /* not on this phone */ }
+  // 10. the frame loop and her 1 s tick
+  if (!looping) { looping = true; requestAnimationFrame(loop); }
+  clearInterval(ticker);
+  ticker = setInterval(tick, 1000);
+  T.metrics.wake.ms = Math.round(performance.now() - T.metrics.wake.t0);
+  const first = !(records.self && records.self.firstWords);
+  if (first) forceCaptions = true;      // her first words reach them even if her voice isn't loaded yet
+  const started = mind.start();
+  if (first && started && started.then) started.then(() => { forceCaptions = false; }, () => { forceCaptions = false; });
+  renderHud();
+}
+
+// her senses -------------------------------------------------------------------------------------------------------
+async function startEars() {
+  const sw = house.switches.ears;
+  if (!T.ears) {
+    if (T.grants.microphone === false && sw === 'on' && !T._earsTried) { earsState = 'denied'; return; }
+    const ears = T.ears = new Ears(ctx, { where: settings.ears });
+    fromEars(T.bus, ears);
+    const dot = $('#mic .dot');
+    ears.onLevel = (db) => {
+      const v = Math.max(0, Math.min(1, (db - ears.floor - 6) / 24));
+      dot.style.opacity = ears.on ? v : 0;
+      dot.style.transform = `scale(${0.85 + v * 0.2})`;
+    };
+    if (sw === 'off') { ears.paused = true; earsState = 'off'; return; }
+    earsState = 'starting';
+    try { await ears.start(); earsState = house.switches.ears === 'off' ? 'off' : 'on'; }
+    catch (e) { earsState = e && e.name === 'NotAllowedError' ? 'denied' : 'failed'; ears.paused = true; ui.toast("No mic: she can't hear you. You can still text her.", 6000); }
+  } else if (sw === 'on') {
+    earsState = 'starting';
+    try { await T.ears.resume(); earsState = house.switches.ears === 'off' ? 'off' : T.ears.paused ? 'failed' : 'on'; }
+    catch (e) { earsState = e && e.name === 'NotAllowedError' ? 'denied' : 'failed'; T.ears.paused = true; }
+  }
+  if (T.mind) T.mind.ears = T.ears;
+  reprobe();
+}
+
+async function startEyes() {
+  if (house.switches.eyes === 'off') { eyesState = 'off'; return; }
+  if (!T.eyes && T.grants.camera === false && !T._eyesTried) { eyesState = 'denied'; return; }
+  // every await below can be overtaken by the owner's switch: off means off, whatever was still loading
+  const g = ++eyesGen;
+  const stale = () => g !== eyesGen || house.switches.eyes === 'off';
+  eyesState = 'starting';
+  try {
+    if (!T.eyes) {
+      const { Eyes } = await import('./eyes.js');
+      if (!T.eyes) { T.eyes = new Eyes($('#cam')); fromEyes(T.bus, T.eyes); }
+      if (stale()) return settleEyes(g);
+    }
+    await T.eyes.start();
+    if (stale()) return settleEyes(g);
+    eyesState = T.eyes.on ? 'on' : 'failed';
+  } catch (e) {
+    if (stale()) return settleEyes(g);
+    console.warn('camera', e);
+    eyesState = e && e.name === 'NotAllowedError' ? 'denied' : 'failed';
+    if (T.life) ui.toast("Camera didn't start: she can't see you.", 5000);
+  }
+  if (T.mind) T.mind.setEyes(eyesState === 'denied' ? null : T.eyes);
+  reprobe();
+}
+
+// a camera start the owner overtook: with the switch off the camera stops now (a newer start, if any, carries on)
+function settleEyes(g) {
+  if (house.switches.eyes === 'off') { if (T.eyes) T.eyes.stop(); eyesState = 'off'; }
+  else if (g !== eyesGen) return;
+  if (T.mind) T.mind.setEyes(T.eyes);
+  reprobe(); renderHud(); renderSwitches();
+}
+
+function reprobe(force = false) {
+  if (!T.rig || !T.records) return manifest;
+  const m = probe({ eyes: eyesState === 'denied' ? null : T.eyes, ears: earsState === 'denied' ? null : T.ears, voice: T.voice,
+    rig: T.rig, house, status: T.status, online: navigator.onLine,
+    records: { lastWriteOk: T.records.writable !== false }, visible: document.visibilityState === 'visible' });
+  const key = JSON.stringify(m.lines);
+  if (force || key !== manifestKey) {
+    manifest = m; manifestKey = key;
+    T.records.setManifest(m);
+    renderHud();
+  }
+  return manifest;
+}
+
+function governorState() {
+  const L = T.life, M = T.mind, snap = L ? L.snapshot() : {};
+  return { busy: !!(M && M.busy), speaking: !!(T.voice && T.voice.speaking), reading: !!(L && L.s.activity === 'reading'),
+    boredom: snap.boredom || 0, energyBand: snap.energyBand, asleep: !!snap.asleep, quietHours: !!snap.quiet,
+    paused: M ? M.paused : !!(house && house.switches.mind === 'paused'),
+    facePresent: !!(T.eyes && T.eyes.on && T.eyes.face && T.eyes.face.present && house.switches.eyes !== 'off') };
+}
+
+function persistEvents(evs) {
+  const clean = evs.map(e => ({ id: e.id, ts: e.ts, source: e.source, kind: e.kind, stream: e.stream, salience: e.salience,
+    summary: e.summary, entities: e.entities, ttlClass: e.ttlClass, count: e.count, data: e.data }));
+  return fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ events: clean }) }).catch(() => {});
+}
+
+// the frame loop and the tick ---------------------------------------------------------------------------------------
+let last = performance.now();
+function loop() {
+  const now = performance.now();
+  const dt = (now - last) / 1000;
+  last = now;
+  const v = T.voice, m = v.mouth(now);
+  if (T.ears) T.ears.herSpeaking = v.speaking;
+  T.body.update(dt, { mouth: m, face: T.eyes && T.eyes.on ? T.eyes.face : null });
+  T.rig.draw(dt);
+  requestAnimationFrame(loop);
+}
+
+function tick() {
+  const M = T.mind;
+  if (!M) return;
+  if (Object.keys(unconfirmed).length && Date.now() - lastResend > 5000) resendUnconfirmed();
+  if (document.visibilityState === 'visible') M.tick(); else T.life.tick();
+  reprobe();
+  renderHud();
+  if (settings.builder && !$('#builder').hidden) renderBuilder();
+  if (!$('#settings').hidden) renderSettingsLive();
+}
+
+// =================================================================================================================
+// THE OWNER'S SWITCHES: local first (synchronous), then the server, then the bus so she notices
+// =================================================================================================================
+
+// the synchronous part of a switch; returns what changed (or null)
+function applyLocal(name, value) {
+  if (!house || house.switches[name] === value) return null;
+  const at = Date.now(), pausedAt = house.pausedAt;
+  house = { ...house, switches: { ...house.switches, [name]: value }, updatedAt: at };
+  if (name === 'mind') house.pausedAt = value === 'paused' ? at : null;
+  const M = T.mind, V = T.voice;
+  switch (name) {
+    case 'eyes':
+      if (value === 'off') { eyesGen++; if (T.eyes) T.eyes.stop(); eyesState = 'off'; }
+      else { T._eyesTried = true; startEyes(); }
+      break;
+    case 'ears':
+      if (value === 'off') { if (T.ears) T.ears.pause(); earsState = 'off'; if (T.body) T.body.setListening(false); }
+      else { T._earsTried = true; startEars(); }
+      break;
+    case 'voice':
+      if (V) V.muted = value === 'off';
+      if (value === 'off' && V) {
+        // the sound stops now; what she hadn't said yet still reaches them, as text (her turn goes on in text)
+        const c = V.stop();
+        if (c.rest) showCaption(c.rest, { asText: true });
+      }
+      break;
+    case 'mind':
+      if (value === 'paused') { if (M) M.pause('house'); if (V) V.stop(); }
+      break;
+  }
+  reprobe();
+  renderHud();
+  renderSwitches();
+  return { at, pausedAt };
+}
+
+async function flip(name, value) {
+  const t0 = performance.now();
+  const r = applyLocal(name, value);
+  if (!r) return;
+  T.metrics.kill.push({ switch: `${name}_${value}`, ms: Math.round((performance.now() - t0) * 10) / 10, at: Date.now() });
+  unconfirmed[name] = { value, at: Date.now() };
+  housePosts++;
+  const posted = postHouse({ switches: { [name]: value } });
+  const data = { by: 'owner', at: r.at };
+  if (name === 'mind' && value === 'awake') { data.pausedAt = r.pausedAt; data.pausedMs = r.pausedAt ? r.at - r.pausedAt : 0; }
+  T.bus.emit({ source: 'house', kind: SW_EVENT[name][value], data });
+  await posted;
+}
+
+async function postHouse(patch) {
+  try {
+    const r = await api('/api/house', { patch });
+    if (!r.ok) ui.error('The house didn\'t take that: ' + ((r.data && r.data.error) || r.status));
+    else confirmHouse(r.data);
+    return r.ok ? r.data : null;
+  } catch (e) {
+    ui.error("The server didn't answer. The switch holds on this page, and it's sent again once the server is back.");
+    return null;
+  } finally {
+    housePosts = Math.max(0, housePosts - 1);
+    if (!housePosts && pendingServerHouse) { const h = pendingServerHouse; pendingServerHouse = null; serverHouse(h); }
+  }
+}
+
+function noteServer(h) { if (h && Number.isFinite(h.updatedAt)) serverSeen = Math.max(serverSeen, h.updatedAt); }
+// the server has the house as the page set it: those switches are confirmed
+function confirmHouse(h) {
+  if (!h || !h.switches) return;
+  noteServer(h);
+  for (const [k, u] of Object.entries(unconfirmed)) if (h.switches[k] === u.value) delete unconfirmed[k];
+}
+// a kill switch the server hasn't got yet goes again (the server came back, or the last try failed)
+function resendUnconfirmed(force = false) {
+  const sw = {};
+  for (const [k, u] of Object.entries(unconfirmed)) if (u.value === RESTRICT[k]) sw[k] = u.value;
+  if (!Object.keys(sw).length || (housePosts > 0 && !force)) return;
+  lastResend = Date.now();
+  housePosts++;
+  postHouse({ switches: sw });
+}
+
+// a house change that came from the server (SSE: the notification shade, another tab, our own POST's echo, or the
+// server's state when the page reconnects). An echo older than what the server already told us is ignored; a kill
+// switch set on this page that the server doesn't have yet holds, and is sent again.
+function serverHouse(h) {
+  if (!h || !h.switches || !house) return;
+  if (housePosts > 0) { pendingServerHouse = h; return; }
+  if (Number.isFinite(h.updatedAt) && h.updatedAt < serverSeen) return;
+  noteServer(h);
+  const want = { ...h.switches };
+  let resend = false;
+  for (const [k, u] of Object.entries(unconfirmed)) {
+    if (want[k] === u.value) { delete unconfirmed[k]; continue; }
+    if (u.value === RESTRICT[k]) { want[k] = u.value; resend = true; }   // the owner's kill switch on this page holds
+    else delete unconfirmed[k];                                          // the server's stricter value wins
+  }
+  const next = { ...h, switches: want,
+    pausedAt: want.mind === 'paused' ? (house.switches.mind === 'paused' ? house.pausedAt : h.pausedAt) : null };
+  const evs = houseDiff(house, next, Date.now());
+  for (const name of ['eyes', 'ears', 'voice', 'mind']) {
+    if (next.switches[name] !== house.switches[name]) {
+      const t0 = performance.now();
+      applyLocal(name, next.switches[name]);
+      T.metrics.kill.push({ switch: `${name}_${next.switches[name]}`, ms: Math.round((performance.now() - t0) * 10) / 10, at: Date.now(), from: 'server' });
+    }
+  }
+  house = next;
+  if (T.voice) T.voice.muted = voiceOff();
+  reprobe();
+  for (const e of evs) T.bus.emit({ source: 'house', ...e });
+  renderSwitches(); renderRules(); renderHud();
+  if (resend) resendUnconfirmed(true);
+}
+
+// forget (owner only, instant): the page drops what it holds first, then the server, then she notices
+async function forget(scope) {
+  const t0 = performance.now();
+  const M = T.mind;
+  if (M && (M.busy || T.voice.speaking)) M.interrupt(); else if (T.voice) T.voice.stop();
+  if (T.store) T.store.reset();
+  if (T.records) T.records.reset(scope);
+  if (T.governor) { T.governor._pending.splice(0); T.governor._periph.splice(0); }   // nothing from before goes to disk again
+  for (const k of Object.keys(logs)) if (k !== 'alerts') logs[k].length = 0;
+  lastLocalForget = { scope, at: Date.now() };
+  const localMs = performance.now() - t0;
+  let ok = false;
+  try { ok = (await api('/api/forget', { scope })).ok; } catch (e) { /* below */ }
+  T.metrics.kill.push({ switch: `forget_${scope}`, ms: Math.round(localMs * 10) / 10, serverMs: Math.round(performance.now() - t0), at: Date.now() });
+  T.bus.emit({ source: 'house', kind: 'house.forget', data: { by: 'owner', at: Date.now(), scope } });
+  ui.toast(ok ? (scope === 'all' ? 'Her records are cleared. Her identity and your house rules stay.' : "She doesn't remember you now.")
+    : "The server didn't confirm; try again.", 5000);
+  renderBuilder();
+}
+
+function serverForget(d) {
+  if (lastLocalForget && lastLocalForget.scope === d.scope && Date.now() - lastLocalForget.at < 10000) return;   // ours
+  lastLocalForget = { scope: d.scope, at: Date.now() };
+  const M = T.mind;
+  if (M && (M.busy || T.voice.speaking)) M.interrupt();
+  if (T.store) T.store.reset();
+  if (T.records) T.records.reset(d.scope);
+  if (T.governor) { T.governor._pending.splice(0); T.governor._periph.splice(0); }
+  T.bus.emit({ source: 'house', kind: 'house.forget', data: { by: 'owner', at: Date.now(), scope: d.scope } });
+}
+
+// =================================================================================================================
+// FIRST-TIME SETUP (spec §10)
+// =================================================================================================================
+
+const SETUP = { boot: null, grants: { camera: null, microphone: null, notifications: false, accessibility: false, usage: false, overlay: false },
+  switches: { eyes: 'on', ears: 'on', voice: 'on', mind: 'awake' }, manifest: null, rules: null };
+
+function setupStep(name) {
+  for (const el of document.querySelectorAll('#setup .step')) el.hidden = el.dataset.step !== name;
+  let past = true;
+  for (const li of document.querySelectorAll('#setup .steps li')) {
+    const on = li.dataset.for === name;
+    if (on) past = false;
+    li.classList.toggle('on', on); li.classList.toggle('done', past && !on);
+  }
+  $('#setup').scrollTop = 0;
+}
+
+async function runSetup(boot) {
+  SETUP.boot = boot;
+  sheet('#setup');
+  const caps = boot.termux || {};
+  const grant = (id, key, ask) => {
+    const box = $(id), res = box.querySelector('.result');
+    const done = (v, text) => {
+      SETUP.grants[key] = v; res.textContent = text; res.className = 'result ' + (v ? 'ok' : '');
+      box.classList.add('answered');
+      $('#gNext').disabled = SETUP.grants.camera === null || SETUP.grants.microphone === null;
+    };
+    box.querySelector('[data-allow]').onclick = async () => {
+      try { await ask(); done(true, 'Allowed.'); }
+      catch (e) { done(false, "Chrome didn't allow it, so that sense stays off. You can allow it later in Chrome's site settings."); }
+    };
+    box.querySelector('[data-no]').onclick = () => done(false, 'Not now. That sense stays off, and she\'ll be told so.');
+  };
+  const media = async (c) => { const s = await navigator.mediaDevices.getUserMedia(c); s.getTracks().forEach(t => t.stop()); };
+  grant('#gCamera', 'camera', () => media({ video: { facingMode: 'user' }, audio: false }));
+  grant('#gMic', 'microphone', () => media({ audio: true, video: false }));
+  if (caps.notifications) grant('#gNotif', 'notifications', async () => {});
+  else {
+    for (const b of document.querySelectorAll('#gNotif button')) b.disabled = true;
+    $('#gNotif .result').textContent = "Not on this phone: it needs the Termux:API app with notification access. They stay off.";
+  }
+  $('#gNext').onclick = () => setupIdentity();
+  $('#setupPapers').onchange = (e) => restorePapers(e.target.files && e.target.files[0], $('#setupPapersMsg'), { inSetup: true });
+  setupStep('grants');
+}
+
+async function setupIdentity() {
+  const boot = SETUP.boot, id = boot.identity;
+  setupStep('identity');
+  $('#idFile').textContent = id.file || IDENTITY.file;
+  $('#idResult').textContent = '';
+  const r = await fetch('/api/identity/doc');
+  if (!r.ok) { $('#idResult').textContent = "The server won't hand over her identity file."; $('#idResult').className = 'result bad'; return; }
+  const doc = await readDoc(r);
+  const { sha, bytes } = doc, text = doc.text || '';
+  $('#idBytes').textContent = `${bytes.toLocaleString()} bytes`;
+  $('#idSha').textContent = sha;
+  if (doc.error) {
+    $('#idResult').textContent = `This file can't be her identity: ${doc.error}. Save it as UTF-8 text and open this page again.`;
+    $('#idResult').className = 'result bad';
+    $('#idInstall').disabled = true;
+    return;
+  }
+  const same = id.current && id.current.sha256 === sha;
+  const expected = sha === IDENTITY.expectedSha256;
+  $('#idMatch').textContent = (same ? 'This page got the same file the server sees. ' : 'This page got a different file than the server reports. ')
+    + (expected ? `It matches the expected ${sha8(IDENTITY.expectedSha256)}… exactly.` : `It differs from the expected ${sha8(IDENTITY.expectedSha256)}… (installin' it records it as her identity anyway).`);
+  $('#idDoc').textContent = text;
+  const mig = boot.migrated;
+  const note = $('#idMigrated');
+  if (mig) {
+    note.hidden = false;
+    note.textContent = `Replaces the earlier persona (archived, not loaded). Her memories of you were kept: ${mig.kept.facts} facts about you, `
+      + `${mig.kept.people} other people. Her old self-notes are kept in ${(mig.archived || []).join(' and ')} and never loaded.`;
+  }
+  const btn = $('#idInstall');
+  if (id.status === 'ok') {
+    btn.textContent = 'Installed. Next';
+    btn.onclick = () => setupManifest();
+    return;
+  }
+  btn.textContent = 'Install as her identity';
+  btn.disabled = !same;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const a = await api('/api/identity/accept', { sha256: sha });
+    if (!a.ok) { $('#idResult').textContent = 'Not installed: ' + ((a.data && a.data.error) || a.status); $('#idResult').className = 'result bad'; btn.disabled = false; return; }
+    SETUP.boot = a.data;
+    const self = (await api('/api/self')).data || {};
+    const h = self.identity && self.identity.history ? self.identity.history[self.identity.history.length - 1] : null;
+    $('#idResult').textContent = `Installed as a ${h ? h.how : 'house-installed upgrade'} (${sha8(sha)}…)` + (h && h.replaces && h.replaces.name ? `, replacing ${h.replaces.name}.` : '.');
+    $('#idResult').className = 'result ok';
+    btn.textContent = 'Next';
+    btn.disabled = false;
+    btn.onclick = () => setupManifest();
+  };
+}
+
+// the live check for the manifest: real permission answers, the real key and network, her body files and records
+async function setupProbe() {
+  if (SETUP._rig === undefined) {
+    try { SETUP._rig = (await fetch('rig/rig.json')).ok ? {} : null; } catch (e) { SETUP._rig = null; }
+    try { SETUP._rec = (await fetch('/api/self')).ok; } catch (e) { SETUP._rec = false; }
+  }
+  const g = SETUP.grants;
+  const h = { switches: SETUP.switches };
+  return probe({ eyes: g.camera ? { on: true } : null, ears: g.microphone ? { on: true, paused: false } : null,
+    voice: typeof AudioContext !== 'undefined' || typeof webkitAudioContext !== 'undefined' ? {} : null, rig: SETUP._rig,
+    house: h, status: { key: !!SETUP.boot.key }, online: navigator.onLine, records: SETUP._rec ? { lastWriteOk: true } : null, visible: true });
+}
+
+async function setupManifest() {
+  setupStep('manifest');
+  const items = parseManifest((await (await fetch('/api/identity/doc')).text()));
+  const render = async () => {
+    const m = SETUP.manifest = await setupProbe();
+    const ul = $('#manList');
+    ul.replaceChildren();
+    let group = null;
+    for (const it of items) {
+      if (it.group !== group) { group = it.group; ul.append(Object.assign(document.createElement('li'), { className: 'group', textContent: group })); }
+      const l = m.lines[it.key];
+      const li = document.createElement('li');
+      li.className = l.on ? 'on' : 'off';
+      li.dataset.key = it.key;
+      const text = it.text.replace(/^\[ \] /, '').replace(/\s+/g, ' ');
+      const rest = text.slice(it.key.length).replace(/^[\s:.-]+/, '');
+      li.innerHTML = `<span class="box">${l.on ? '[x]' : '[ ]'}</span><span><span class="key"></span> <span class="desc"></span><span class="why"></span></span>`;
+      li.querySelector('.key').textContent = it.key;
+      li.querySelector('.desc').textContent = rest;
+      li.querySelector('.why').textContent = l.why;
+      const sw = { 'FRONT CAM': 'eyes', 'CONTINUOUS MIC': 'ears', 'AUDIBLE SPEECH': 'voice' }[it.key];
+      if (sw && (l.on || SETUP.switches[sw] === 'off')) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = SETUP.switches[sw] === 'off' ? 'Switch on' : 'Switch off';
+        b.onclick = () => { SETUP.switches[sw] = SETUP.switches[sw] === 'off' ? 'on' : 'off'; render(); };
+        li.append(b);
+      } else li.append(document.createElement('span'));
+      ul.append(li);
+    }
+  };
+  await render();
+  $('#manNext').onclick = () => setupHouse();
+}
+
+function setupHouse() {
+  setupStep('house');
+  const caps = SETUP.boot.termux || {};
+  SETUP.rules = rulesForm($('#setupRules'), SETUP.boot.house, { notifAvailable: !!caps.notifications && SETUP.grants.notifications === true,
+    notifDefault: SETUP.grants.notifications === true });
+  $('#houseResult').textContent = '';
+  $('#houseSave').disabled = false;
+  $('#houseSave').onclick = async () => {
+    $('#houseSave').disabled = true;
+    const rules = SETUP.rules.read();
+    const r = await api('/api/setup', { grants: SETUP.grants, house: { ...rules, switches: SETUP.switches }, manifest: SETUP.manifest });
+    if (!r.ok) { $('#houseResult').textContent = 'Not saved: ' + ((r.data && r.data.error) || r.status); $('#houseResult').className = 'result bad'; $('#houseSave').disabled = false; return; }
+    SETUP.boot = r.data;
+    setupStep('wake');
+    $('#setupWake').onclick = async () => {
+      $('#setupWake').disabled = true;
+      try { if (ctx) await ctx.resume(); } catch (e) { /* fine */ }
+      await gate((await getBoot()) || SETUP.boot).catch(e => { sheet('#start'); msg(String(e.message || e)); $('#wake').hidden = false; });
+    };
+  };
+}
+
+// the house rules form (setup and settings share it) ----------------------------------------------------------------
+function rulesForm(el, h, { notifAvailable = false, notifDefault = null } = {}) {
+  const q = (h && h.quietHours) || { on: true, start: '23:00', end: '07:00' };
+  const privacy = (h && h.privacy) || 'light';
+  const notifOn = notifDefault != null ? notifDefault && notifAvailable : !!(h && h.notifications && h.notifications.enabled);
+  el.innerHTML = `
+    <fieldset><legend>Quiet hours</legend>
+      <label><input type="checkbox" data-r="qOn"> On: she starts nothing in these hours, and dozes once it's quiet</label>
+      <div class="times"><label>From <input type="time" data-r="qStart"></label><label>to <input type="time" data-r="qEnd"></label></div>
+    </fieldset>
+    <fieldset><legend>Money</legend>
+      <div class="money"><span class="lock" aria-hidden="true"></span><span><b>Locked.</b> There is no way for her to buy anything in this app.</span></div>
+    </fieldset>
+    <fieldset><legend>Privacy</legend>
+      <label class="opt"><input type="radio" name="${el.id}-p" value="light" data-r="p"><span>Light<small>Notifications, if on, say only which app.</small></span></label>
+      <label class="opt"><input type="radio" name="${el.id}-p" value="standard" data-r="p"><span>Standard<small>The app and a few words of the title.</small></span></label>
+      <label class="opt"><input type="radio" name="${el.id}-p" value="close" data-r="p"><span>Close<small>The app, the title and a few words more.</small></span></label>
+    </fieldset>
+    <fieldset><legend>Notifications</legend>
+      <label><input type="checkbox" data-r="n"> Let her see short summaries (gone after 24 hours)</label>
+      <small class="nnote"></small>
+    </fieldset>`;
+  const f = (k) => el.querySelector(`[data-r="${k}"]`);
+  f('qOn').checked = !!q.on; f('qStart').value = q.start || '23:00'; f('qEnd').value = q.end || '07:00';
+  for (const r of el.querySelectorAll('[data-r="p"]')) r.checked = r.value === privacy;
+  f('n').checked = notifOn; f('n').disabled = !notifAvailable;
+  el.querySelector('.nnote').textContent = notifAvailable ? 'Off by default. Only short summaries reach her.'
+    : "Not available on this phone (needs the Termux:API app with notification access).";
+  return {
+    read() {
+      const p = [...el.querySelectorAll('[data-r="p"]')].find(r => r.checked);
+      return { quietHours: { on: f('qOn').checked, start: f('qStart').value || '23:00', end: f('qEnd').value || '07:00' },
+        privacy: p ? p.value : 'light', notifications: { enabled: f('n').checked && !f('n').disabled } };
+    },
+  };
+}
+
+// =================================================================================================================
+// IDENTITY HALT: a plain choice for the owner
+// =================================================================================================================
+
+function showHalt(boot, { midSession = false, why = '' } = {}) {
+  sheet('#halt');
+  for (const id of ['#settings', '#builder', '#forgetSheet']) $(id).hidden = true;
+  T.boot = boot;
+  const id = boot.identity || {}, rec = id.recorded, cur = id.current;
+  const facts = $('#haltFacts');
+  facts.replaceChildren();
+  const fact = (k, v) => { facts.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); };
+  const accept = $('#haltAccept'), restore = $('#haltRestore');
+  accept.hidden = false; restore.hidden = false; accept.disabled = false; restore.disabled = false;
+  if (id.status === 'missing') {
+    $('#haltTitle').textContent = 'Her identity file is missing';
+    $('#haltText').textContent = `${id.file || IDENTITY.file} isn't there. She stays asleep until it's back.`;
+    accept.hidden = true;
+    restore.hidden = !rec;
+    $('#haltFine').textContent = rec ? 'Restore puts back the copy recorded on this phone (data/identity/).'
+      : 'Copy Taylor_ID.txt back into the persona folder next to serve.py, then wake her again.';
+  } else if (id.status === 'broken') {
+    $('#haltTitle').textContent = "Her identity file doesn't hold together";
+    $('#haltText').textContent = `It matches the record, but it can't be put together whole (${id.error}). She stays asleep until it's fixed.`;
+    accept.hidden = true; restore.hidden = true;
+    $('#haltFine').textContent = 'Put back a good copy of Taylor_ID.txt, or restore her papers from settings on another wake.';
+  } else {
+    $('#haltTitle').textContent = 'Her identity file changed';
+    $('#haltText').textContent = `${why ? why + ' ' : ''}She stays asleep until you choose.`;
+    $('#haltFine').textContent = 'Accept records the file on disk as her identity from now on. Restore puts the recorded copy back and moves the changed file to persona/archive/. Either way nothing is lost.';
+  }
+  if (rec) fact('On record', `${sha8(rec.sha256)} (installed ${when(rec.at)}${rec.how ? ', ' + rec.how : ''})`);
+  if (cur) fact('On disk now', `${sha8(cur.sha256)} (${(cur.bytes || 0).toLocaleString()} bytes${cur.mtime ? ', changed ' + when(cur.mtime) : ''})`);
+  fact('File', id.file || IDENTITY.file);
+  const after = async (r) => {
+    if (!r.ok) { $('#haltFine').textContent = 'That didn\'t work: ' + ((r.data && r.data.error) || r.status); accept.disabled = false; restore.disabled = false; return; }
+    if (midSession || T.mind) { location.reload(); return; }
+    await gate(r.data);
+  };
+  accept.onclick = async () => { accept.disabled = restore.disabled = true; after(await api('/api/identity/accept', { sha256: cur && cur.sha256 })); };
+  restore.onclick = async () => { accept.disabled = restore.disabled = true; after(await api('/api/identity/restore', { sha256: rec && rec.sha256 })); };
+  // any earlier identity this phone has a saved copy of can be put back too
+  const more = $('#haltEarlier');
+  more.replaceChildren();
+  for (const h of (id.saved || []).filter(x => x && x.sha256 && (!rec || x.sha256 !== rec.sha256)).slice(-4).reverse()) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'big alt',
+      textContent: `Restore the one from ${when(h.at)} (${sha8(h.sha256)}…)` });
+    b.onclick = async () => { b.disabled = accept.disabled = restore.disabled = true; after(await api('/api/identity/restore', { sha256: h.sha256 })); };
+    more.append(b);
+  }
+  more.hidden = !more.children.length;
+}
+
+async function haltMidSession(text) {
+  // her mind already stopped itself; the owner gets the choice
+  if (T.voice) T.voice.stop();
+  if (T.eyes) T.eyes.stop();
+  if (T.ears) T.ears.pause();
+  const boot = await getBoot();
+  if (boot) showHalt(boot, { midSession: true, why: text });
+}
+
+// =================================================================================================================
+// PAPERS
+// =================================================================================================================
+
+async function restorePapers(file, out, { inSetup = false } = {}) {
+  if (!file) return;
+  out.className = 'result';
+  out.textContent = "Readin' her papers…";
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); } catch (e) { out.textContent = "That file isn't her papers."; out.className = 'result bad'; return; }
+  const r = await api('/api/papers/restore', { bundle });
+  if (r.status === 409) {
+    const d = r.data || {};
+    out.className = 'result bad';
+    out.textContent = `Her papers were made with identity ${sha8(d.recorded)}…, and the file on this phone is ${sha8(d.current)}…. Put the matching Taylor_ID.txt in place first; nothing was changed.`;
+    return;
+  }
+  if (!r.ok) { out.className = 'result bad'; out.textContent = 'Not restored: ' + ((r.data && r.data.error) || r.status); return; }
+  out.className = 'result ok';
+  out.textContent = `Restored: ${r.data.entries} entries in her own hand. She'll wake with them.`;
+  if (inSetup) {
+    const boot = await getBoot();
+    if (boot) setTimeout(() => gate(boot), 600);
+  } else setTimeout(() => location.reload(), 1200);
+}
+
+// =================================================================================================================
+// HUD, SETTINGS, BUILDER VIEW
+// =================================================================================================================
+
+let hudWired = false;
+function wireHud() {
+  if (hudWired) return;
+  hudWired = true;
+  $('#bar').onsubmit = (ev) => {
+    ev.preventDefault();
+    const t = $('#text').value.trim();
+    if (!t) return;
+    $('#text').value = '';
+    // what they type is a perception like any other: it goes through the bus and the governor to her
+    T.bus.emit({ source: 'keyboard', kind: 'typed.text', data: { text: t } });
+  };
+  $('#mic').onclick = () => flip('ears', house.switches.ears === 'off' ? 'on' : 'off');
+  $('#camBtn').onclick = () => flip('eyes', house.switches.eyes === 'off' ? 'on' : 'off');
+  $('#menu').onclick = () => { const s = $('#settings'); s.hidden = !s.hidden; if (!s.hidden) openSettings(); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (ctx) ctx.resume().catch(() => {}); T.store.save(); }
+    else T.store.save(true);
+    reprobe();
+  });
+  window.addEventListener('online', () => reprobe());
+  window.addEventListener('offline', () => reprobe());
+  window.addEventListener('pagehide', () => { try { T.store.save(true); T.records.flush(); } catch (e) { /* closing */ } });
+}
+
+function renderHud() {
+  if (!T.mind || !house) return;
+  const M = T.mind, L = T.life;
+  let s = 'here';
+  if (M.halted) s = 'asleep: identity check';
+  else if (M.paused) s = 'paused by you';
+  else if (L.s.asleep) s = 'asleep';
+  else if (T.ears && T.ears.state === 'speech') s = 'listening';
+  else if (T.voice.speaking) s = 'talking';
+  else if (M.busy) s = 'thinking';
+  else if (L.isResting()) s = "lyin' low";
+  else if (L.inQuietHours()) s = 'quiet hours';
+  $('#state').textContent = s;
+  const sw = house.switches, f = [];
+  if (sw.eyes === 'off') f.push('eyes off');
+  if (sw.ears === 'off') f.push('ears off');
+  if (sw.voice === 'off') f.push('voice off');
+  $('#flags').hidden = !f.length;
+  $('#flags').textContent = f.join(' · ');
+  $('#mic').setAttribute('aria-pressed', String(sw.ears !== 'off' && earsState === 'on'));
+  $('#camBtn').setAttribute('aria-pressed', String(sw.eyes !== 'off' && eyesState === 'on'));
+}
+
+let settingsWired = false;
+function openSettings() {
+  if (!settingsWired) {
+    settingsWired = true;
+    const sv = $('#sVoice');
+    for (const v of KOKORO) sv.append(new Option(v.replace('af_', '').replace(/^./, c => c.toUpperCase()), v));
+    sv.value = settings.voice;
+    $('#sEngine').value = settings.engine;
+    $('#sEars').value = settings.ears;
+    $('#sEars').onchange = (e) => { settings.ears = e.target.value; if (T.ears) T.ears.setWhere(settings.ears); saveSettings(); };
+    $('#sEngine').onchange = (e) => { settings.engine = e.target.value; if (T.voice) T.voice.setEngine(settings.engine); saveSettings(); };
+    $('#sSpeed').value = settings.speed;
+    $('#sSpeed').oninput = (e) => { settings.speed = parseFloat(e.target.value); if (T.voice) T.voice.opts.speed = settings.speed; saveSettings(); };
+    sv.onchange = () => { settings.voice = sv.value; if (T.voice) T.voice.opts.voice = sv.value; saveSettings(); };
+    const sm = $('#sModel');
+    const def = MODELS.find(m => m.id === BRAIN.model);
+    sm.append(new Option(`Default: ${def ? def.label : BRAIN.model}`, ''));
+    for (const m of MODELS) sm.append(new Option(m.label, m.id));
+    sm.value = settings.model || '';
+    sm.onchange = () => { settings.model = sm.value; settings.modelPicked = !!sm.value; saveSettings(); renderSettingsLive(); };
+    $('#sFrame').value = settings.framing;
+    $('#sFrame').onchange = (e) => { settings.framing = e.target.value; if (T.rig) T.rig.setView(VIEWS[settings.framing]); saveSettings(); };
+    $('#sCaptions').checked = settings.captions;
+    $('#sCaptions').onchange = (e) => { settings.captions = e.target.checked; if (!settings.captions && !voiceOff()) $('#caption').style.opacity = 0; saveSettings(); };
+    $('#sBuilder').checked = settings.builder;
+    $('#sBuilder').onchange = (e) => { settings.builder = e.target.checked; $('#builder').hidden = !settings.builder; renderBuilder(); saveSettings(); };
+    $('#sClose').onclick = () => { $('#settings').hidden = true; };
+    $('#swEyes').onclick = () => flip('eyes', house.switches.eyes === 'off' ? 'on' : 'off');
+    $('#swEars').onclick = () => flip('ears', house.switches.ears === 'off' ? 'on' : 'off');
+    $('#swVoice').onclick = () => flip('voice', house.switches.voice === 'off' ? 'on' : 'off');
+    $('#swMind').onclick = () => flip('mind', house.switches.mind === 'paused' ? 'awake' : 'paused');
+    $('#sForget').onclick = () => { $('#forgetSheet').hidden = false; };
+    $('#fCancel').onclick = () => { $('#forgetSheet').hidden = true; };
+    $('#fPerson').onclick = () => { $('#forgetSheet').hidden = true; forget('person'); };
+    $('#fAll').onclick = () => { $('#forgetSheet').hidden = true; forget('all'); };
+    $('#papersFile').onchange = (e) => restorePapers(e.target.files && e.target.files[0], $('#papersMsg'));
+    $('#rulesSave').onclick = saveRules;
+  }
+  renderSwitches();
+  renderRules();
+  renderSettingsLive();
+}
+
+function renderSwitches() {
+  if (!house) return;
+  const sw = house.switches;
+  const set = (id, on, why) => { $(id).setAttribute('aria-checked', String(on)); $(id + 'Why').textContent = why; };
+  set('#swEyes', sw.eyes !== 'off', sw.eyes === 'off' ? 'off: she can\'t see' : eyesState === 'on' ? 'on: front camera' : eyesState === 'denied' ? 'on, but Chrome won\'t allow the camera' : eyesState === 'starting' ? 'startin\'…' : 'on, but the camera didn\'t start');
+  set('#swEars', sw.ears !== 'off', sw.ears === 'off' ? 'off: the mic is released' : earsState === 'on' ? 'on: listening' : earsState === 'denied' ? 'on, but Chrome won\'t allow the mic' : earsState === 'starting' ? 'startin\'…' : 'on, but the mic didn\'t start');
+  set('#swVoice', sw.voice !== 'off', sw.voice === 'off' ? 'off: her words show as text' : 'on: she talks out loud');
+  set('#swMind', sw.mind !== 'paused', sw.mind === 'paused' ? `paused since ${house.pausedAt ? fmtTime(house.pausedAt) : '?'}` : 'awake');
+}
+
+let rulesEditor = null;
+function renderRules() {
+  if (!house || $('#settings').hidden) return;
+  const caps = (T.boot && T.boot.termux) || {};
+  rulesEditor = rulesForm($('#settingsRules'), house, { notifAvailable: !!caps.notifications });
+}
+
+async function saveRules() {
+  if (!rulesEditor) return;
+  const patch = rulesEditor.read();
+  const before = house;
+  house = { ...house, ...patch, quietHours: { ...patch.quietHours }, notifications: { ...patch.notifications }, updatedAt: Date.now() };
+  housePosts++;
+  const h = await postHouse(patch);
+  if (h && h.switches) house = { ...h, switches: house.switches, pausedAt: house.pausedAt };   // switches stay the page's
+  const ev = houseDiff(before, house, Date.now()).filter(e => e.kind === 'house.rules');
+  for (const e of ev) T.bus.emit({ source: 'house', ...e });
+  ui.toast(ev.length ? 'House rules saved. She knows.' : 'Nothing changed.');
+  renderRules();
+}
+
+function renderSettingsLive() {
+  if (!T.voice) return;
+  $('#sVoiceState').textContent = T.voice.describe();
+  $('#sEarsState').textContent = T.ears ? T.ears.describe() : "No ears: the mic isn't allowed.";
+  const chosen = settings.model || BRAIN.model;
+  $('#sModelHint').textContent = `Now thinking with ${chosen}${settings.model ? ' (your pick)' : ' (the default)'}.`
+    + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${BRAIN.fallbackModel}.` : '');
+  const R = T.records, id = (R && R.self && R.self.identity) || {};
+  const hist = (id.history || []).slice(-4).map(h => `  ${when(h.at)} · ${h.how}${h.replaces && h.replaces.name ? ` (replaced ${h.replaces.name})` : ''} · ${sha8(h.sha256)}`);
+  $('#papersInfo').textContent = [`identity ${sha8(T.doc && T.doc.sha256)}… · ${T.boot ? T.boot.identity.status : '?'} · checked at wake`,
+    hist.length ? 'installs:\n' + hist.join('\n') : 'installs: none recorded',
+    `${(R && R.abCount) || 0} entries in her memory log`].join('\n');
+  renderSwitches();
+}
+
+// --- builder view ---------------------------------------------------------------------------------------------------
+let builderT = 0;
+function builderSoon() { if (!settings.builder || builderT) return; builderT = setTimeout(() => { builderT = 0; renderBuilder(); }, 120); }
+const li = (html) => { const el = document.createElement('li'); el.innerHTML = html; return el; };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const tm = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const bar = (n) => '█'.repeat(Math.round(Math.max(0, Math.min(100, n)) / 10)).padEnd(10, '·');
+
+function marks(f = {}) {
+  const m = (ok, name) => ok ? `<i>✓ ${name}</i>` : `<b>✗ ${name}</b>`;
+  return [m(!f.restated, '1 restate'), m(!(f.banned && f.banned.length) && !(f.substrate && f.substrate.length), '2 banned'),
+    m(!f.formatted, '3 format'), m(!f.tidy, '4 tidy'), m(!f.meta, '5 opener'), f.empty ? '<b>empty</b>' : '',
+    f.wallLeak && f.wallLeak.length ? `<b>✗ wall: ${esc(f.wallLeak.join(', '))}</b>` : ''].join(' ');
+}
+
+function renderBuilder() {
+  const M = T.mind, L = T.life;
+  if (!M || !L || $('#builder').hidden) return;
+  const st = M.state(), n = L.s.needs, snap = L.snapshot();
+  const badges = [];
+  if (st.driftAlerts && st.driftAlerts.length) badges.push('<span class="badge">drift</span>');
+  if (st.budget && st.budget.breaker) badges.push('<span class="badge">budget</span>');
+  if (M.halted) badges.push('<span class="badge">halted</span>');
+  $('#bBadges').innerHTML = badges.join('');
+  $('#bState').textContent = [
+    L.context(),
+    `energy     ${bar(n.energy)} ${n.energy | 0}  (${snap.energyBand})`,
+    `boredom    ${bar(n.boredom)} ${n.boredom | 0}`,
+    `attention  ${bar(n.attention)} ${n.attention | 0}`,
+    `competence ${bar(n.competence)} ${n.competence | 0}`,
+    `whim       ${bar(n.whim)} ${n.whim | 0}`,
+    `mood ${st.mood.valence}${st.mood.feel ? ' (' + st.mood.feel + ')' : ''} · wall ${st.wall ? 'UP' : 'down'} · ${st.paused ? 'PAUSED' : st.asleep ? 'asleep' : 'awake'}${snap.quiet ? ' · quiet hours' : ''}`,
+    `brain ${st.model} · prefill ${st.prefill.mode}${st.prefill.ignored ? ` (ignored ${st.prefill.ignored})` : ''} · turns ${T.store.data.stats.turns}`,
+    `pending lines ${st.pending} · open: ${st.openIntents.join('; ') || 'none'}`,
+  ].join('\n');
+  $('#bThoughts').replaceChildren(...logs.thoughts.slice(-14).reverse().map(t => li(
+    `<span class="meta">${tm(t.at)} · attempt ${t.attempt || 0}${t.aborted ? ` · <b>aborted (${esc(t.aborted)}), regenerated</b>` : ''}${t.source ? ' · ' + esc(t.source) : ''}</span><br>`
+    + `<span class="marks">${marks(t.flags)}</span><br>`
+    + (t.final != null && t.final !== t.raw ? `<span class="raw">raw: ${esc(t.raw)}</span><br>final: ${esc(t.final)}` : esc(t.raw || '(no think)')))));
+  $('#bSpeech').replaceChildren(...logs.speech.slice(-14).reverse().map(s => li(
+    `<span class="meta">${tm(s.at)} · ${s.spoken ? 'spoken' : s.shownAsText ? 'shown as text' : '<b>dropped</b>'}</span> ${esc(s.text)}`
+    + (s.violations && s.violations.length ? `<br><span class="marks">${s.violations.map(v => `<b>${esc(v.kind)}</b>: ${esc(v.match || '')}${v.claimKey ? ' [' + esc(v.claimKey) + ']' : ''}`).join(' · ')}</span>` : ''))));
+  $('#bActions').replaceChildren(...logs.actions.slice(-14).reverse().map(a => li(
+    `<span class="meta">${tm(a.at)}</span> ${esc(a.verb)}: ${esc(a.arg)}${a.blocked ? ` <b>(blocked: ${esc(a.blocked)})</b>` : ''}`)));
+  const bodyEv = T.bus.recent(200).filter(e => e.kind === 'body.wall' || e.kind === 'touch.snap' || e.kind === 'touch.poke').slice(-12).reverse();
+  $('#bBody').replaceChildren(...bodyEv.map(e => li(`<span class="meta">${tm(e.ts)}</span> ${esc(e.kind)} ${esc(JSON.stringify(e.data))}`)));
+  const g = T.governor.info();
+  const per = T.governor.peripheral(Date.now() - 6 * 3.6e6).slice(-8).reverse();
+  $('#bAttention').textContent = [`focus: ${g.focus.join(', ')} · threshold ${g.threshold}`,
+    `seen ${g.stats.seen} · attended ${g.stats.attended} · peripheral ${g.stats.peripheral} · merged ${g.stats.merged} · dropped ${g.stats.dropped}`,
+    `edge of her attention (${g.peripheral}):`, ...per.map(p => `  ${tm(p.ts)} ${p.summary} (${p.strength}${p.count > 1 ? ' ×' + p.count : ''})`)].join('\n');
+  const sp = st.spont || {}, w = sp.weights || {}, b = st.budget || {};
+  $('#bSched').textContent = [
+    `next on her own: ${st.next ? `${tm(st.next)} (in ${Math.max(0, Math.round((st.next - Date.now()) / 1000))} s)` : 'not scheduled'}`
+      + (M.spont.off ? ` · ${M.spont.off(Date.now()) || 'on'}` : ''),
+    `last itch: ${sp.lastDesire || '-'} · unanswered ${st.unanswered} · follow-ups ${st.followups}`,
+    `weights: ${Object.entries(w).map(([k, v]) => `${k} ${(+v).toFixed(2)}`).join(', ') || '-'}`,
+    `budget this hour: own ${b.spontHour} (today ${b.spontDay}) · events ${b.eventHour} · retries ${b.retryHour} · searches ${b.searchHour} · all calls ${b.allHour}${b.breaker ? ' · BREAKER' : ''}`,
+  ].join('\n');
+  const d = st.drift || {};
+  $('#bDrift').textContent = [`last ${d.n || 0} traces, per 100: restated ${d.restated} · banned ${d.banned} · substrate ${d.substrate} · formatted ${d.formatted} · tidy ${d.tidy} · opener ${d.meta} · empty ${d.empty} · retried ${d.retried} · wall leaks ${d.wallLeak || 0} · with a bit ${d.on} (run ${d.flatRun})`,
+    ...(st.driftAlerts || []).map(a => `ALERT ${tm(a.at)}: ${a.text}`),
+    ...logs.alerts.slice(-5).map(a => `${a.kind} ${tm(a.at)}: ${a.text}`)].join('\n');
+  const sw = house.switches;
+  $('#bIdentity').textContent = [`identity ${T.doc.sha256} · on record and checked at wake`,
+    `eyes ${sw.eyes} (${eyesState}) · ears ${sw.ears} (${earsState}) · voice ${sw.voice}${T.voice.muted ? ' (muted)' : ''} · mind ${sw.mind}`,
+    `manifest: ${MANIFEST_KEYS.filter(k => manifest.lines[k].on).join(', ')}`,
+    `switch timings: ${T.metrics.kill.slice(-6).map(k => `${k.switch} ${k.ms} ms${k.serverMs ? ` (server ${k.serverMs} ms)` : ''}`).join(' · ') || '-'}`].join('\n');
+  const R = T.records, self = R.self || {}, p = R.project || {};
+  const done = Object.entries(self.checklist || {}).filter(([, v]) => v && v.done);
+  const prefs = Object.values(self.prefs || {}).sort((a, b) => (b.w || 0) - (a.w || 0)).slice(0, 6);
+  const mem = T.store.data;
+  $('#bRecords').textContent = [
+    `memory log (${R.abCount}):`, ...R.autobiography.slice(-5).map(e => `  ${when(e.at)} [${e.kind}] ${e.text.slice(0, 160)}`),
+    `project: big question ${p.bigQuestion ? `"${p.bigQuestion.text}"` : 'none'} · watch ${(p.watchlist || []).length} · experiments ${(p.experiments || []).length} · dead ends ${(p.deadEnds || []).length} · notes ${(p.notes || []).length}`,
+    `finishing school: ${done.length} done of ${R.checklist.length} (${R.checklist.filter(i => CHECKLIST_REACH[i.id] && CHECKLIST_REACH[i.id].reach !== false).length} in reach)`,
+    `tastes: ${prefs.map(x => `${x.kind} ${x.text} (${(+x.w).toFixed(2)})`).join('; ') || 'none yet'}`,
+    `notes page: ${(self.notes || []).slice(-3).map(x => x.line).join(' · ') || 'empty'}`,
+    `about them: ${mem.them.name ? mem.them.name + '; ' : ''}${mem.them.facts.slice(-6).join('; ') || 'nothin\' yet'}`,
+    `people: ${Object.keys(mem.people).join(', ') || 'none'} · history ${mem.history.length} msgs · summaries ${mem.summaries.length}`,
+  ].join('\n');
+  const notifOn = !!(house.notifications && house.notifications.enabled);
+  $('#bNotifWrap').hidden = !notifOn;
+  if (notifOn) {
+    const ns = T.bus.recent(200).filter(e => e.kind === 'phone.notification').slice(-8).reverse();
+    $('#bNotif').replaceChildren(...ns.map(e => li(`<span class="meta">${tm(e.ts)}</span> ${esc(e.data.app)}: ${esc(e.data.summary)}`)));
+  }
+}
+
+$('#wake').onclick = wake;

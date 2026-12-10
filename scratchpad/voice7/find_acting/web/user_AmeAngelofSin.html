@@ -1,0 +1,2622 @@
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=0">
+    <meta name="theme-color" content="#000000">
+    <title>Freesound - AmeAngelofSin</title>
+    <meta name="description" content="Freesound: collaborative database of creative-commons licensed sound for musicians and sound lovers. Have you freed your sound today?">
+    <meta name="keywords" content="free, sound">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#fd5b65">
+    <meta name="theme-color" content="#fd5b65">
+    <meta name="msapplication-config" content="none" />
+    
+    
+    
+    
+    <link id="style" rel="stylesheet" href="/static/bw-frontend/dist/index.9311b4316e27.css">
+    
+    
+</head>
+<body>
+    <noscript>
+        You need to enable JavaScript to run this app.
+    </noscript>
+    
+
+<div class="modal " id="loginModal" tabindex="-1" role="dialog" aria-label="Login modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Log in to Freesound</h4>
+        <form id="loginForm" class="bw-form bw-form-less-spacing" method="post" action="/home/login/"><input type="hidden" name="csrfmiddlewaretoken" value="oiDGrqPa9BVwbgCXLEn54ViKYvx5wXNZKo3iJwBSdxRCOzgyWC26MM59JhpAHntD">
+            <p>
+    <label for="id_username">Username:</label>
+    <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" placeholder="Enter your email or username" required id="id_username">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_password">Password:</label>
+    <input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required id="id_password">
+    
+    
+      
+    
+  </p>
+            <input type="hidden" name="next" value="/people/AmeAngelofSin/" />
+            <button type="submit" class="btn-primary v-spacing-top-2">Log in</button>
+        </form>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+    <a class="v-spacing-top-3" data-toggle="problems-logging-in-modal">Problems logging in?</a>
+
+                </div>
+                <div class="modal-extra-info">
+                    
+    <a data-toggle="registration-modal">Don't have an account? Join now</a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal " id="problemsLoggingInModal" tabindex="-1" role="dialog" aria-label="Problems logging in modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Problems logging in?</h4>
+        <div class="text-grey v-spacing-top-negative-1 v-spacing-4">
+            Enter your email or username below and we'll send you a link to help you login into your account.
+        </div>
+        <form id="problemsLoggingInModalForm" class="bw-form bw-form-less-spacing" method="post" action="/home/problems/"><input type="hidden" name="csrfmiddlewaretoken" value="oiDGrqPa9BVwbgCXLEn54ViKYvx5wXNZKo3iJwBSdxRCOzgyWC26MM59JhpAHntD">
+            <p>
+    
+    <input type="text" name="username_or_email" maxlength="254" placeholder="Your email or username" required id="id_username_or_email">
+    
+    
+      
+    
+  </p>
+            <button id="recovery-account" type="submit" class="btn-primary v-spacing-top-2">Send me a link</button>
+        </form>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+    <a class="v-spacing-top-3" data-link="loginModal"><span class="bw-icon-chevron bw-icon__chevron_left">
+    
+</span> Back to log in</a>
+
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal " id="feedbackRegistration" tabindex="-1" role="dialog" aria-label="Registration complete modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Almost there!</h4>
+        <p class="main-text">We've sent a verification link by email</p>
+        <p class="secondary-text">Didn't receive the email? Check your Spam folder, it may have been caught by a filter. If you still don't see it, you can <a href="/home/reactivate/">resend the verification email</a>.</p>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal zindex2000" id="confirmationModal" tabindex="-1" role="dialog" aria-label="Confirmation modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+    <div class="text-center">
+        <h4 id="confirmationModalTitle">Default title</h4>
+        <div id="confirmationModalHelpText" class="v-spacing-top-2"></div>
+        <div class="row v-spacing-top-4 v-spacing-3">
+            <div class="col-4 offset-2">
+                <form id="confirmationModalAcceptSubmitForm" method="post" action=""><input type="hidden" name="csrfmiddlewaretoken" value="oiDGrqPa9BVwbgCXLEn54ViKYvx5wXNZKo3iJwBSdxRCOzgyWC26MM59JhpAHntD">
+                    <button type="submit" class="btn-primary">Yes</button>
+                </form>
+            </div>
+            <div class="col-4">
+                <button class="btn-secondary" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+                </div>
+                <div class="modal-footer">
+                    
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div id="genericModalWrapper"></div>
+    <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-body"></div>
+</div>
+    <div class="notifications-wrapper"></div>
+    
+    <div class="bw-page" aria-hidden="false">
+        
+        
+        
+<nav class="bw-nav">
+    <div class="container bw-nav__container">
+        <form method="get" action="/search/">
+        <div class="bw-nav__logo-search-container">
+            <div class="bw-nav__logo">
+                <a href="/" class="no-hover"></a>
+            </div>
+            <div class="input-wrapper">
+                <input name="q" type="search" placeholder="Search sounds..." autocomplete="off" />
+            </div>
+        </div>
+        </form>
+        <ul class="bw-nav__actions" role="menu">
+            <li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/" role="menuitem">Sounds</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/tags/" role="menuitem">Tags</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/forum/" role="menuitem">Forum</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/geotags/" role="menuitem">Map</a>
+</li>
+<li class="bw-nav__action dropdown">
+    <a class="bw-link--grey bw-nav__menu dropdown-toggle no-hover bw-icon-ellipsis" id="three-dots-menu" aria-label="Menu"
+       data-toggle="dropdown" tabindex="0"></a>
+    <ul class="dropdown-menu" aria-labelledby="three-dots-menu">
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/">Sounds</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/browse/packs/">Packs</a>
+        </li>
+        
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/collections/">Collections</a>
+        </li>
+        
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/forum/">Forum</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/geotags/">Map</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/tags/">Tags</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/browse/random/">Random sound</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/charts/">Charts</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/donations/donate/">Donate</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--grey" href="/help/faq/">Help</a>
+        </li>
+                
+    </ul>
+</li>
+
+            
+
+
+    <li class="bw-nav__action">
+        <button class="btn-secondary" data-toggle="login-modal" data-target="#loginModal" role="menuitem">Log in</button>
+    </li>
+    <li class="bw-nav__action d-none d-lg-flex">
+        <button class="btn-primary" data-toggle="registration-modal" data-target="#registerModal" role="menuitem">Join</button>
+    </li>
+
+
+        </ul>
+    </div>
+</nav>
+        
+        
+    <div class="container">
+        <div class="row navbar-space-filler v-spacing-top-6 v-spacing-2 bw-profile__hero">
+            <div>
+                
+    <div class="no-avatar text-white opacity-080 " style="background-color:rgb(84, 213, 72);width:100px;height:100px;line-height:100px;font-size:40px;">
+        A
+    </div>
+
+            </div>
+            <div class="bw-profile__username v-spacing-top-2 ">
+                <h1>AmeAngelofSin</h1>
+            </div>
+            
+            <div class="v-spacing-top-4 v-spacing-2 middle padding-left-2 padding-right-2 center wrap">
+                
+                    
+                        <a class="no-hover text-center btn-inverse btn-profile-adapt v-spacing-2" href="/follow/follow_user/AmeAngelofSin/?next=/people/AmeAngelofSin/">Follow</a>
+                    
+                    <a class="no-hover text-center btn-inverse h-spacing-left-2 btn-profile-adapt v-spacing-2" href="/home/messages/new/AmeAngelofSin/">Message</a>
+                
+                
+            </div>
+            <div class="v-spacing-2">
+                <div class="bw-profile__stats padding-left-4 padding-right-4">
+                    <div class="text-grey">Has been a user for 14 years, 9 months</div>
+                    <div><a id="user-followers-button" data-modal-activation-param="followers" data-modal-content-url="/people/AmeAngelofSin/followers/?ajax=1&page=1" href="javascript:void(0);">1,540 followers</a></div>
+                    <div><a id="user-following-users-button" data-modal-activation-param="following" data-modal-content-url="/people/AmeAngelofSin/following_users/?ajax=1&page=1" href="javascript:void(0);">0 following</a></div>
+                    <div><a id="user-following-tags-button" data-modal-activation-param="followingTags" data-modal-content-url="/people/AmeAngelofSin/following_tags/?ajax=1&page=1" href="javascript:void(0);">0 tags following</a></div>
+                </div>
+                
+                
+                <div class="bw-profile__stats v-spacing-top-1 padding-left-4 padding-right-4">
+                    <div><a data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/downloaded_sounds/?ajax=1" data-modal-activation-param="downloaded_sounds" href="javascript:void(0);" >2352 sounds downloaded</a></div>
+                    <div><a data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/downloaded_packs/?ajax=1" data-modal-activation-param="downloaded_packs" href="javascript:void(0);" >0 packs downloaded</a></div>
+                </div>
+            </div>
+            
+            
+            
+        </div>
+        <div class="divider-light"></div>
+        <div class="row bw-profile__taps_nav">
+            <ol>
+                <li class="active" data-toggle="tap" data-target="#sounds">Latest sounds</li>
+                <li data-toggle="tap" data-target="#packs">Latest packs</li>
+                
+            </ol>
+        </div>
+        <div class="divider-light"></div>
+        <div class="row">
+            <div class="col-md-8 v-spacing-top-4">
+                <div class="bw-profile__tap_container bw-profile__tap_container__active" id="sounds">
+                    
+                        <div class="row">
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Spiting Blood &amp; Heavy Breathing by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="761072"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/761072/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/761072/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/761072/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/761/761072_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/761/761072_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/761/761072_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/761/761072_2631614_spec_bw_M.jpg"
+    data-title="Spiting Blood &amp; Heavy Breathing"
+    data-duration="34.4471"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="271" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.3">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-761072" data-rate-url="/people/AmeAngelofSin/sounds/761072/rate/5/" id="rate-761072-5" value="5">
+            <label for="rate-761072-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-761072" data-rate-url="/people/AmeAngelofSin/sounds/761072/rate/4/" id="rate-761072-4" value="4">
+            <label for="rate-761072-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-761072" data-rate-url="/people/AmeAngelofSin/sounds/761072/rate/3/" id="rate-761072-3" value="3">
+            <label for="rate-761072-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-761072" data-rate-url="/people/AmeAngelofSin/sounds/761072/rate/2/" id="rate-761072-2" value="2">
+            <label for="rate-761072-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-761072" data-rate-url="/people/AmeAngelofSin/sounds/761072/rate/1/" id="rate-761072-1" value="1">
+            <label for="rate-761072-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/761072/" title="Spiting Blood &amp; Heavy Breathing">Spiting Blood &amp; Heavy Breathing</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="271 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/761072/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 271
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/761072/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (10 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.3</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">October 22nd, 2024</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Some Legends Never Die Request by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="396855"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/396855/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/396855/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/396855/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/396/396855_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/396/396855_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/396/396855_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/396/396855_2631614_spec_bw_M.jpg"
+    data-title="Some Legends Never Die Request"
+    data-duration="55.3265"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="5" 
+    data-num-downloads="418" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.6">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-396855" data-rate-url="/people/AmeAngelofSin/sounds/396855/rate/5/" id="rate-396855-5" value="5">
+            <label for="rate-396855-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-396855" data-rate-url="/people/AmeAngelofSin/sounds/396855/rate/4/" id="rate-396855-4" value="4">
+            <label for="rate-396855-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-396855" data-rate-url="/people/AmeAngelofSin/sounds/396855/rate/3/" id="rate-396855-3" value="3">
+            <label for="rate-396855-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-396855" data-rate-url="/people/AmeAngelofSin/sounds/396855/rate/2/" id="rate-396855-2" value="2">
+            <label for="rate-396855-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-396855" data-rate-url="/people/AmeAngelofSin/sounds/396855/rate/1/" id="rate-396855-1" value="1">
+            <label for="rate-396855-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/396855/" title="Some Legends Never Die Request">Some Legends Never Die Request</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="418 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/396855/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 418
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="5 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/396855/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 5
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (13 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.6</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">July 4th, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Request: jtsmusic1 If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    Request: jtsmusic1
+
+If you use my samples please be su…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: crying mom by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394611"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394611/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394611/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394611/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394611_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394611_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394611_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394611_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: crying mom"
+    data-duration="46.5755"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="4" 
+    data-num-downloads="1391" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.6">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394611" data-rate-url="/people/AmeAngelofSin/sounds/394611/rate/5/" id="rate-394611-5" value="5">
+            <label for="rate-394611-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394611" data-rate-url="/people/AmeAngelofSin/sounds/394611/rate/4/" id="rate-394611-4" value="4">
+            <label for="rate-394611-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394611" data-rate-url="/people/AmeAngelofSin/sounds/394611/rate/3/" id="rate-394611-3" value="3">
+            <label for="rate-394611-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394611" data-rate-url="/people/AmeAngelofSin/sounds/394611/rate/2/" id="rate-394611-2" value="2">
+            <label for="rate-394611-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394611" data-rate-url="/people/AmeAngelofSin/sounds/394611/rate/1/" id="rate-394611-1" value="1">
+            <label for="rate-394611-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394611/" title="Female horror cries: crying mom">Female horror cries: crying mom</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="1391 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394611/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 1.4K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="4 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394611/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 4
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (25 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.6</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound female dying scream by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394610"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394610/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394610/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394610/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394610_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394610_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394610_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394610_2631614_spec_bw_M.jpg"
+    data-title="female dying scream"
+    data-duration="30.5778"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="1914" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.2">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394610" data-rate-url="/people/AmeAngelofSin/sounds/394610/rate/5/" id="rate-394610-5" value="5">
+            <label for="rate-394610-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394610" data-rate-url="/people/AmeAngelofSin/sounds/394610/rate/4/" id="rate-394610-4" value="4">
+            <label for="rate-394610-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394610" data-rate-url="/people/AmeAngelofSin/sounds/394610/rate/3/" id="rate-394610-3" value="3">
+            <label for="rate-394610-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394610" data-rate-url="/people/AmeAngelofSin/sounds/394610/rate/2/" id="rate-394610-2" value="2">
+            <label for="rate-394610-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394610" data-rate-url="/people/AmeAngelofSin/sounds/394610/rate/1/" id="rate-394610-1" value="1">
+            <label for="rate-394610-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394610/" title="female dying scream">female dying scream</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="1914 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394610/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 1.9K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394610/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (46 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.2</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Oh my gosh by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394609"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394609/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394609/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394609/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394609_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394609_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394609_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394609_2631614_spec_bw_M.jpg"
+    data-title="Oh my gosh"
+    data-duration="30.5778"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="694" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.4">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394609" data-rate-url="/people/AmeAngelofSin/sounds/394609/rate/5/" id="rate-394609-5" value="5">
+            <label for="rate-394609-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394609" data-rate-url="/people/AmeAngelofSin/sounds/394609/rate/4/" id="rate-394609-4" value="4">
+            <label for="rate-394609-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394609" data-rate-url="/people/AmeAngelofSin/sounds/394609/rate/3/" id="rate-394609-3" value="3">
+            <label for="rate-394609-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394609" data-rate-url="/people/AmeAngelofSin/sounds/394609/rate/2/" id="rate-394609-2" value="2">
+            <label for="rate-394609-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394609" data-rate-url="/people/AmeAngelofSin/sounds/394609/rate/1/" id="rate-394609-1" value="1">
+            <label for="rate-394609-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394609/" title="Oh my gosh">Oh my gosh</a>
+                </h5>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="694 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394609/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 694
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394609/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (17 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.4</span>
+    </div>
+    
+</div>
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: Omg by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394608"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394608/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394608/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394608/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394608_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394608_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394608_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394608_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: Omg"
+    data-duration="17.8364"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="1" 
+    data-num-downloads="2553" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.7">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394608" data-rate-url="/people/AmeAngelofSin/sounds/394608/rate/5/" id="rate-394608-5" value="5">
+            <label for="rate-394608-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394608" data-rate-url="/people/AmeAngelofSin/sounds/394608/rate/4/" id="rate-394608-4" value="4">
+            <label for="rate-394608-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394608" data-rate-url="/people/AmeAngelofSin/sounds/394608/rate/3/" id="rate-394608-3" value="3">
+            <label for="rate-394608-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394608" data-rate-url="/people/AmeAngelofSin/sounds/394608/rate/2/" id="rate-394608-2" value="2">
+            <label for="rate-394608-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394608" data-rate-url="/people/AmeAngelofSin/sounds/394608/rate/1/" id="rate-394608-1" value="1">
+            <label for="rate-394608-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394608/" title="Female horror cries: Omg">Female horror cries: Omg</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="2553 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394608/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 2.6K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="1 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394608/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 1
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (34 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.7</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries:What are you going on about Help me by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394607"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394607/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394607/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394607/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394607_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394607_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394607_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394607_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries:What are you going on about Help me"
+    data-duration="41.6482"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="1517" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.6">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394607" data-rate-url="/people/AmeAngelofSin/sounds/394607/rate/5/" id="rate-394607-5" value="5">
+            <label for="rate-394607-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394607" data-rate-url="/people/AmeAngelofSin/sounds/394607/rate/4/" id="rate-394607-4" value="4">
+            <label for="rate-394607-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394607" data-rate-url="/people/AmeAngelofSin/sounds/394607/rate/3/" id="rate-394607-3" value="3">
+            <label for="rate-394607-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394607" data-rate-url="/people/AmeAngelofSin/sounds/394607/rate/2/" id="rate-394607-2" value="2">
+            <label for="rate-394607-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394607" data-rate-url="/people/AmeAngelofSin/sounds/394607/rate/1/" id="rate-394607-1" value="1">
+            <label for="rate-394607-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394607/" title="Female horror cries:What are you going on about Help me">Female horror cries:What are you going on about Help me</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="1517 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394607/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 1.5K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394607/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (25 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.6</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: Who are you get away from me no by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394606"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394606/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394606/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394606/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394606_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394606_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394606_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394606_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: Who are you get away from me no"
+    data-duration="50.5114"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="4" 
+    data-num-downloads="1182" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.9">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394606" data-rate-url="/people/AmeAngelofSin/sounds/394606/rate/5/" id="rate-394606-5" value="5">
+            <label for="rate-394606-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394606" data-rate-url="/people/AmeAngelofSin/sounds/394606/rate/4/" id="rate-394606-4" value="4">
+            <label for="rate-394606-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394606" data-rate-url="/people/AmeAngelofSin/sounds/394606/rate/3/" id="rate-394606-3" value="3">
+            <label for="rate-394606-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394606" data-rate-url="/people/AmeAngelofSin/sounds/394606/rate/2/" id="rate-394606-2" value="2">
+            <label for="rate-394606-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394606" data-rate-url="/people/AmeAngelofSin/sounds/394606/rate/1/" id="rate-394606-1" value="1">
+            <label for="rate-394606-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394606/" title="Female horror cries: Who are you get away from me no">Female horror cries: Who are you get away from me no</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="1182 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394606/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 1.2K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="4 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394606/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 4
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (21 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.9</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Request: jtsmusic1 If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    Request: jtsmusic1
+
+If you use my samples please be su…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: Help by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394605"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394605/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394605/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394605/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394605_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394605_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394605_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394605_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: Help"
+    data-duration="30.8251"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="11" 
+    data-num-downloads="3783" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.7">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394605" data-rate-url="/people/AmeAngelofSin/sounds/394605/rate/5/" id="rate-394605-5" value="5">
+            <label for="rate-394605-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394605" data-rate-url="/people/AmeAngelofSin/sounds/394605/rate/4/" id="rate-394605-4" value="4">
+            <label for="rate-394605-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394605" data-rate-url="/people/AmeAngelofSin/sounds/394605/rate/3/" id="rate-394605-3" value="3">
+            <label for="rate-394605-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394605" data-rate-url="/people/AmeAngelofSin/sounds/394605/rate/2/" id="rate-394605-2" value="2">
+            <label for="rate-394605-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394605" data-rate-url="/people/AmeAngelofSin/sounds/394605/rate/1/" id="rate-394605-1" value="1">
+            <label for="rate-394605-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394605/" title="Female horror cries: Help">Female horror cries: Help</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="3783 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394605/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 3.8K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="11 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394605/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 11
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (49 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.7</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Request: jtsmusic1 If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    Request: jtsmusic1
+
+If you use my samples please be su…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: I didn&#x27;t no I didn&#x27;t no no no by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394604"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394604/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394604/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394604/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394604_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394604_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394604_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394604_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: I didn&#x27;t no I didn&#x27;t no no no"
+    data-duration="56.6518"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="973" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 5.0">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394604" data-rate-url="/people/AmeAngelofSin/sounds/394604/rate/5/" id="rate-394604-5" value="5">
+            <label for="rate-394604-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394604" data-rate-url="/people/AmeAngelofSin/sounds/394604/rate/4/" id="rate-394604-4" value="4">
+            <label for="rate-394604-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394604" data-rate-url="/people/AmeAngelofSin/sounds/394604/rate/3/" id="rate-394604-3" value="3">
+            <label for="rate-394604-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394604" data-rate-url="/people/AmeAngelofSin/sounds/394604/rate/2/" id="rate-394604-2" value="2">
+            <label for="rate-394604-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394604" data-rate-url="/people/AmeAngelofSin/sounds/394604/rate/1/" id="rate-394604-1" value="1">
+            <label for="rate-394604-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394604/" title="Female horror cries: I didn&#x27;t no I didn&#x27;t no no no">Female horror cries: I didn&#x27;t no I didn&#x27;t no no no</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="973 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394604/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 973
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394604/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (21 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 5.0</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Request: jtsmusic1 If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    Request: jtsmusic1
+
+If you use my samples please be su…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: Mom no please wake up please by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394603"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394603/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394603/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394603/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394603_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394603_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394603_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394603_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: Mom no please wake up please"
+    data-duration="63.8112"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="884" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.9">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394603" data-rate-url="/people/AmeAngelofSin/sounds/394603/rate/5/" id="rate-394603-5" value="5">
+            <label for="rate-394603-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394603" data-rate-url="/people/AmeAngelofSin/sounds/394603/rate/4/" id="rate-394603-4" value="4">
+            <label for="rate-394603-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394603" data-rate-url="/people/AmeAngelofSin/sounds/394603/rate/3/" id="rate-394603-3" value="3">
+            <label for="rate-394603-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394603" data-rate-url="/people/AmeAngelofSin/sounds/394603/rate/2/" id="rate-394603-2" value="2">
+            <label for="rate-394603-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394603" data-rate-url="/people/AmeAngelofSin/sounds/394603/rate/1/" id="rate-394603-1" value="1">
+            <label for="rate-394603-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394603/" title="Female horror cries: Mom no please wake up please">Female horror cries: Mom no please wake up please</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="884 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394603/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 884
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394603/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (16 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.9</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Request: jtsmusic1 If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? www.fiverr.com/amecommissions">
+                    Request: jtsmusic1
+
+If you use my samples please be su…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female horror cries: No wake up wake up by AmeAngelofSin">
+            <div
+    class="bw-player"
+    data-sound-id="394602"
+    data-username="AmeAngelofSin"
+    data-user-id="2631614"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/394602/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/AmeAngelofSin/sounds/394602/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/AmeAngelofSin/sounds/394602/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/394/394602_2631614-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/394/394602_2631614-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/394/394602_2631614_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/394/394602_2631614_spec_bw_M.jpg"
+    data-title="Female horror cries: No wake up wake up"
+    data-duration="56.2447"
+    data-samplerate="44100.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="1" 
+    data-num-downloads="1210" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.6">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394602" data-rate-url="/people/AmeAngelofSin/sounds/394602/rate/5/" id="rate-394602-5" value="5">
+            <label for="rate-394602-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394602" data-rate-url="/people/AmeAngelofSin/sounds/394602/rate/4/" id="rate-394602-4" value="4">
+            <label for="rate-394602-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394602" data-rate-url="/people/AmeAngelofSin/sounds/394602/rate/3/" id="rate-394602-3" value="3">
+            <label for="rate-394602-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394602" data-rate-url="/people/AmeAngelofSin/sounds/394602/rate/2/" id="rate-394602-2" value="2">
+            <label for="rate-394602-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-394602" data-rate-url="/people/AmeAngelofSin/sounds/394602/rate/1/" id="rate-394602-1" value="1">
+            <label for="rate-394602-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/AmeAngelofSin/sounds/394602/" title="Female horror cries: No wake up wake up">Female horror cries: No wake up wake up</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/AmeAngelofSin/" title="Username: AmeAngelofSin">AmeAngelofSin</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="1210 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394602/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 1.2K
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="1 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/AmeAngelofSin/sounds/394602/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 1
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Female Horror Vocals">
+        <a href="/people/AmeAngelofSin/packs/22175/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Attribution">
+        <span class="bw-icon-by"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (22 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.6</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">June 1st, 2017</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="If you use my samples please be sure to credit me as well as give a link to either the sample used or my freesound.org profile, thank you in advance! Want to commission me? https://www.fiverr.com/ameangelofsin">
+                    If you use my samples please be sure to credit me as w…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                        </div>
+                        <div class="v-spacing-top-4 text-center">
+                            <a class="no-hover btn-primary" href="/search/?f=username:&quot;AmeAngelofSin&quot;&amp;s=Date+added+(newest+first)&amp;g=0">See all sounds by AmeAngelofSin</a>
+                        </div>
+                    
+                </div>
+                <div class="bw-profile__tap_container" id="packs">
+                    <div class="async-section"
+                        data-async-section-content-url="/people/AmeAngelofSin/section/latest_packs/?ajax=1">
+                        <img width="12px" height="12px" src="/static/bw-frontend/public/bw_indicator.a51c5608d01a.gif">
+                    </div>
+                </div>
+                <div class="bw-profile__tap_container" id="tapDownloaded">
+                    downloaded
+                </div>
+            </div>
+            <aside class="col-md-4 col-extra-left-padding-middle-md bw-profile__sections">
+                <div class="divider-light v-spacing-top-6 v-spacing-5 d-md-none"></div>
+                <section class="bw-profile__section_stats v-spacing-top-4 async-section"
+                    data-async-section-content-url="/people/AmeAngelofSin/section/stats/?ajax=1">
+                    <img width="12px" height="12px" src="/static/bw-frontend/public/bw_indicator.a51c5608d01a.gif">
+                </section>
+                
+                
+                
+                
+                
+                
+            </aside>
+        </div>
+    </div>
+
+        
+
+<footer class="bw-footer padding-7 v-spacing-top-6">
+  <div class="center">
+    <div class="footer-logo-container">
+        <div class="row">
+            <div class="col-sm-8">
+                <a href="https://www.upf.edu/web/mtg" class="no-hover">
+                    <img class="w-100" src="/static/bw-frontend/public/upf_logo.06e9f326ce68.png" />
+                </a>
+            </div>
+            <div class="col-sm-4">
+                <a href="https://www.upf.edu/web/phonos/" class="no-hover">
+                    <img class="w-100" src="/static/bw-frontend/public/phonos_logo.7c586cfd83d2.png" />
+                </a>
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="row v-spacing-top-3 center">
+    <a class="bw-link--grey h-spacing-1" href="/help/faq/#about-freesound">About Freesound</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/tos_web/">Terms of use</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/privacy/">Privacy</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/cookies_policy/">Cookies</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/developers/">Developers</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/faq/">Help</a>
+    <a class="bw-link--grey h-spacing-1" href="/donations/donors/">Donations</a>
+    <a class="bw-link--grey h-spacing-1" href="https://blog.freesound.org">Blog</a>
+    <a class="bw-link--grey h-spacing-1" href="https://labs.freesound.org">Freesound Labs</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/tshirt/">Get your t-shirt!</a>
+  </div>
+  <div class="center v-spacing-top-3">
+    <span>© 2026 Universitat Pompeu Fabra</span>
+  </div>
+</footer>
+    </div>
+    
+<script defer data-domain="freesound.org" src="https://analytics.freesound.org/js/plausible.manual.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+<script>
+    let redactedUrl = window.location.href.replace(/\/\d+\//g, "/_ID_/"); // Replace numberic IDs
+    redactedUrl = redactedUrl.replace(/people\/([^/]+)\//ig, "people/_USERNAME_/");  // Replace usernames
+    redactedUrl = redactedUrl.replace(/browse\/geotags\/(\w+)\//ig, "browse/geotags/_TAG_/");  // Replace tag from geotags
+    redactedUrl = redactedUrl.replace(/browse\/tags\/.*/ig, "browse/tags/_TAGS_/");  // Replace multiple tags from tags page
+    if (redactedUrl.includes("/forum/")){  // Replace forum names, be careful with some hard coded URLs
+        if (!(redactedUrl.includes("/moderate/") || redactedUrl.includes("/forums-search/") || redactedUrl.includes("/hot-treads/"))){
+            redactedUrl = redactedUrl.replace(/forum\/([^/]+)\//ig, "forum/_FORUM_NAME_/");  // Replace forum name
+        }
+    }
+    redactedUrl = redactedUrl.replace(/activate\/([^/]+)\/([^/]+)\//ig, "activate/_USERNAME_/_CODE_/");  // Replace activation urls
+    redactedUrl = redactedUrl.replace(/reset\/([^/]+)\//ig, "reset/_CODE_/");  // Replace password reset
+    redactedUrl = redactedUrl.replace(/tickets\/([^/]+)\//ig, "tickets/_ID_/");  // Replace moderation tickets
+    plausible('pageview', { u: redactedUrl });
+</script>
+
+    
+
+<script src='https://api.tiles.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.js'></script>
+<link href='https://api.tiles.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.css' rel='stylesheet' />
+<script src='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.min.js'></script>
+<link rel='stylesheet' href='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.css' type='text/css' />
+<script type="text/javascript">
+    mapboxgl.accessToken = 'pk.eyJ1IjoiZnJlZXNvdW5kIiwiYSI6ImNtdzNoZWJ2ZDAxamcyeHMzdjFyeXhwbHoifQ.VDehmddbkFHnVq5tMilZFA';
+</script>
+    <script>
+        
+        document.cookie = "preferSpectrogram=no;path=/";
+        document.cookie = "disallowSimultaneousAudioPlayback=no;path=/"
+        
+        const userIsAuthenticated = false;
+    </script>
+    <script src="/static/bw-frontend/dist/index.5fa36f3efcee.js"></script>
+    
+    <script src="/static/bw-frontend/dist/pages/profile.8d018757f5b6.js"></script>
+
+</body>
+</html>

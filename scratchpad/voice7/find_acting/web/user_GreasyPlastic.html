@@ -1,0 +1,1702 @@
+
+
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=0">
+    <meta name="theme-color" content="#000000">
+    <title>Freesound - GreasyPlastic</title>
+    <meta name="description" content="Freesound: collaborative database of creative-commons licensed sound for musicians and sound lovers. Have you freed your sound today?">
+    <meta name="keywords" content="free, sound">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#fd5b65">
+    <meta name="theme-color" content="#fd5b65">
+    <meta name="msapplication-config" content="none" />
+    
+    
+    
+    
+    <link id="style" rel="stylesheet" href="/static/bw-frontend/dist/index.9311b4316e27.css">
+    
+    
+</head>
+<body>
+    <noscript>
+        You need to enable JavaScript to run this app.
+    </noscript>
+    
+
+<div class="modal " id="loginModal" tabindex="-1" role="dialog" aria-label="Login modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Log in to Freesound</h4>
+        <form id="loginForm" class="bw-form bw-form-less-spacing" method="post" action="/home/login/"><input type="hidden" name="csrfmiddlewaretoken" value="P9ArNwHAddjYguHLQA8hIfyuchI1NyT2fP1ePBu7ylFY8DmZJVNqgqnpuy5uRb5A">
+            <p>
+    <label for="id_username">Username:</label>
+    <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" placeholder="Enter your email or username" required id="id_username">
+    
+    
+  </p>
+
+  
+  <p>
+    <label for="id_password">Password:</label>
+    <input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required id="id_password">
+    
+    
+      
+    
+  </p>
+            <input type="hidden" name="next" value="/people/GreasyPlastic/" />
+            <button type="submit" class="btn-primary v-spacing-top-2">Log in</button>
+        </form>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+    <a class="v-spacing-top-3" data-toggle="problems-logging-in-modal">Problems logging in?</a>
+
+                </div>
+                <div class="modal-extra-info">
+                    
+    <a data-toggle="registration-modal">Don't have an account? Join now</a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal " id="problemsLoggingInModal" tabindex="-1" role="dialog" aria-label="Problems logging in modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Problems logging in?</h4>
+        <div class="text-grey v-spacing-top-negative-1 v-spacing-4">
+            Enter your email or username below and we'll send you a link to help you login into your account.
+        </div>
+        <form id="problemsLoggingInModalForm" class="bw-form bw-form-less-spacing" method="post" action="/home/problems/"><input type="hidden" name="csrfmiddlewaretoken" value="P9ArNwHAddjYguHLQA8hIfyuchI1NyT2fP1ePBu7ylFY8DmZJVNqgqnpuy5uRb5A">
+            <p>
+    
+    <input type="text" name="username_or_email" maxlength="254" placeholder="Your email or username" required id="id_username_or_email">
+    
+    
+      
+    
+  </p>
+            <button id="recovery-account" type="submit" class="btn-primary v-spacing-top-2">Send me a link</button>
+        </form>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+    <a class="v-spacing-top-3" data-link="loginModal"><span class="bw-icon-chevron bw-icon__chevron_left">
+    
+</span> Back to log in</a>
+
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal " id="feedbackRegistration" tabindex="-1" role="dialog" aria-label="Registration complete modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+<div class="col-12">
+    <div class="text-center">
+        <h4 class="v-spacing-5">Almost there!</h4>
+        <p class="main-text">We've sent a verification link by email</p>
+        <p class="secondary-text">Didn't receive the email? Check your Spam folder, it may have been caught by a filter. If you still don't see it, you can <a href="/home/reactivate/">resend the verification email</a>.</p>
+    </div>
+</div>
+
+                </div>
+                <div class="modal-footer">
+                    
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+
+<div class="modal zindex2000" id="confirmationModal" tabindex="-1" role="dialog" aria-label="Confirmation modal" aria-hidden="true">
+    <div class="modal-wrapper">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="close" data-dismiss="modal" aria-label="Close">
+                        <span class="bw-icon-close ">
+    
+</span>
+                    </span>
+                </div>
+                <div class="modal-body">
+                    
+    <div class="text-center">
+        <h4 id="confirmationModalTitle">Default title</h4>
+        <div id="confirmationModalHelpText" class="v-spacing-top-2"></div>
+        <div class="row v-spacing-top-4 v-spacing-3">
+            <div class="col-4 offset-2">
+                <form id="confirmationModalAcceptSubmitForm" method="post" action=""><input type="hidden" name="csrfmiddlewaretoken" value="P9ArNwHAddjYguHLQA8hIfyuchI1NyT2fP1ePBu7ylFY8DmZJVNqgqnpuy5uRb5A">
+                    <button type="submit" class="btn-primary">Yes</button>
+                </form>
+            </div>
+            <div class="col-4">
+                <button class="btn-secondary" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+                </div>
+                <div class="modal-footer">
+                    
+                </div>
+                <div class="modal-extra-info">
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <div id="genericModalWrapper"></div>
+    <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="toast-body"></div>
+</div>
+    <div class="notifications-wrapper"></div>
+    
+    <div class="bw-page" aria-hidden="false">
+        
+        
+        
+<nav class="bw-nav">
+    <div class="container bw-nav__container">
+        <form method="get" action="/search/">
+        <div class="bw-nav__logo-search-container">
+            <div class="bw-nav__logo">
+                <a href="/" class="no-hover"></a>
+            </div>
+            <div class="input-wrapper">
+                <input name="q" type="search" placeholder="Search sounds..." autocomplete="off" />
+            </div>
+        </div>
+        </form>
+        <ul class="bw-nav__actions" role="menu">
+            <li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/" role="menuitem">Sounds</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/tags/" role="menuitem">Tags</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/forum/" role="menuitem">Forum</a>
+</li>
+<li class="bw-nav__action d-none d-lg-flex">
+    <a class="bw-link--grey font-weight-bold" href="/browse/geotags/" role="menuitem">Map</a>
+</li>
+<li class="bw-nav__action dropdown">
+    <a class="bw-link--grey bw-nav__menu dropdown-toggle no-hover bw-icon-ellipsis" id="three-dots-menu" aria-label="Menu"
+       data-toggle="dropdown" tabindex="0"></a>
+    <ul class="dropdown-menu" aria-labelledby="three-dots-menu">
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/">Sounds</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/browse/packs/">Packs</a>
+        </li>
+        
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/collections/">Collections</a>
+        </li>
+        
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/forum/">Forum</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/geotags/">Map</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/browse/tags/">Tags</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/browse/random/">Random sound</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--black" href="/charts/">Charts</a>
+        </li>
+        <li class="bw-nav__action dropdown-item d-lg-none">
+            <a class="bw-link--black" href="/donations/donate/">Donate</a>
+        </li>
+        <li class="bw-nav__action dropdown-item">
+            <a class="bw-link--grey" href="/help/faq/">Help</a>
+        </li>
+                
+    </ul>
+</li>
+
+            
+
+
+    <li class="bw-nav__action">
+        <button class="btn-secondary" data-toggle="login-modal" data-target="#loginModal" role="menuitem">Log in</button>
+    </li>
+    <li class="bw-nav__action d-none d-lg-flex">
+        <button class="btn-primary" data-toggle="registration-modal" data-target="#registerModal" role="menuitem">Join</button>
+    </li>
+
+
+        </ul>
+    </div>
+</nav>
+        
+        
+    <div class="container">
+        <div class="row navbar-space-filler v-spacing-top-6 v-spacing-2 bw-profile__hero">
+            <div>
+                
+    <div class="no-avatar text-white opacity-080 " style="background-color:rgb(170, 206, 65);width:100px;height:100px;line-height:100px;font-size:40px;">
+        G
+    </div>
+
+            </div>
+            <div class="bw-profile__username v-spacing-top-2 ">
+                <h1>GreasyPlastic</h1>
+            </div>
+            
+            <div class="v-spacing-top-4 v-spacing-2 middle padding-left-2 padding-right-2 center wrap">
+                
+                    
+                        <a class="no-hover text-center btn-inverse btn-profile-adapt v-spacing-2" href="/follow/follow_user/GreasyPlastic/?next=/people/GreasyPlastic/">Follow</a>
+                    
+                    <a class="no-hover text-center btn-inverse h-spacing-left-2 btn-profile-adapt v-spacing-2" href="/home/messages/new/GreasyPlastic/">Message</a>
+                
+                
+            </div>
+            <div class="v-spacing-2">
+                <div class="bw-profile__stats padding-left-4 padding-right-4">
+                    <div class="text-grey">Has been a user for 2 years, 2 months</div>
+                    <div><a id="user-followers-button" data-modal-activation-param="followers" data-modal-content-url="/people/GreasyPlastic/followers/?ajax=1&page=1" href="javascript:void(0);">15 followers</a></div>
+                    <div><a id="user-following-users-button" data-modal-activation-param="following" data-modal-content-url="/people/GreasyPlastic/following_users/?ajax=1&page=1" href="javascript:void(0);">2 following</a></div>
+                    <div><a id="user-following-tags-button" data-modal-activation-param="followingTags" data-modal-content-url="/people/GreasyPlastic/following_tags/?ajax=1&page=1" href="javascript:void(0);">0 tags following</a></div>
+                </div>
+                
+                
+                <div class="bw-profile__stats v-spacing-top-1 padding-left-4 padding-right-4">
+                    <div><a data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/downloaded_sounds/?ajax=1" data-modal-activation-param="downloaded_sounds" href="javascript:void(0);" >16 sounds downloaded</a></div>
+                    <div><a data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/downloaded_packs/?ajax=1" data-modal-activation-param="downloaded_packs" href="javascript:void(0);" >6 packs downloaded</a></div>
+                </div>
+            </div>
+            
+            <div class="bw-profile__description v-spacing-top-2 v-spacing-2">
+                
+                    <div class="col-md-8 offset-md-2">
+                        <p>sounds previously used for projects along with current stuff hoping to share bunches of it here for any who might need some extra talkings, walla walla utterances. Thank you for stopping by.</p>
+                    </div>
+                
+                
+                    <div class="v-spacing-top-3 text-center">
+                        <a href="https://www.youtube.com/@greasy-plastic" rel="nofollow">https://www.youtube.com/@greasy-plastic</a>
+                    </div>
+                
+            </div>
+            
+            
+            
+        </div>
+        <div class="divider-light"></div>
+        <div class="row bw-profile__taps_nav">
+            <ol>
+                <li class="active" data-toggle="tap" data-target="#sounds">Latest sounds</li>
+                <li data-toggle="tap" data-target="#packs">Latest packs</li>
+                
+            </ol>
+        </div>
+        <div class="divider-light"></div>
+        <div class="row">
+            <div class="col-md-8 v-spacing-top-4">
+                <div class="bw-profile__tap_container bw-profile__tap_container__active" id="sounds">
+                    
+                        <div class="row">
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Stay away from those Perv Boys - Female Vocal - Woman Warns People by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790542"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790542/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790542/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790542/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790542_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790542_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790542_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790542_16393410_spec_bw_M.jpg"
+    data-title="Stay away from those Perv Boys - Female Vocal - Woman Warns People"
+    data-duration="62.6626"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="0" 
+    data-num-downloads="405" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.6">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790542" data-rate-url="/people/GreasyPlastic/sounds/790542/rate/5/" id="rate-790542-5" value="5">
+            <label for="rate-790542-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790542" data-rate-url="/people/GreasyPlastic/sounds/790542/rate/4/" id="rate-790542-4" value="4">
+            <label for="rate-790542-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790542" data-rate-url="/people/GreasyPlastic/sounds/790542/rate/3/" id="rate-790542-3" value="3">
+            <label for="rate-790542-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790542" data-rate-url="/people/GreasyPlastic/sounds/790542/rate/2/" id="rate-790542-2" value="2">
+            <label for="rate-790542-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790542" data-rate-url="/people/GreasyPlastic/sounds/790542/rate/1/" id="rate-790542-1" value="1">
+            <label for="rate-790542-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790542/" title="Stay away from those Perv Boys - Female Vocal - Woman Warns People">Stay away from those Perv Boys - Female Vocal - Woman Warns People</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="405 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790542/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 405
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Side Character Dialogue - Filler Lines - Male &amp; Female Vocal">
+        <a href="/people/GreasyPlastic/packs/42927/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (10 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.6</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">March 1st, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Senior woman adamantly warns people to stay away from the nasty perv boys. Could drop this character anywhere you need some extra audio antics. Or in a song :-) • 3 different takes on the line, this Track repeats 3times with 2 different processes on vocals. #1 is raw vox, nothing added / #2 is &amp;quot;from the radio or loudspeaker&amp;quot; EQ vocal enhancer w/ &amp;quot;warm room&amp;quot; reverb / #3 is &amp;quot;in a large room&amp;quot; &amp;quot;high tone boost&amp;quot; EQ enhancer with &amp;quot;large reflective room&amp;quot; reverb. This lady may be onto something nefarious, or she might just be a busybody nutter. But maybe stay away from those nasty boys... just in case. ~eeks!">
+                    Senior woman adamantly warns people to stay away from …
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound French Accent Woman Vocal - Therapy Session by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790476"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790476/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790476/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790476/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790476_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790476_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790476_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790476_16393410_spec_bw_M.jpg"
+    data-title="French Accent Woman Vocal - Therapy Session"
+    data-duration="13.9806"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="0" 
+    data-num-downloads="373" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 5.0">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790476" data-rate-url="/people/GreasyPlastic/sounds/790476/rate/5/" id="rate-790476-5" value="5">
+            <label for="rate-790476-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790476" data-rate-url="/people/GreasyPlastic/sounds/790476/rate/4/" id="rate-790476-4" value="4">
+            <label for="rate-790476-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790476" data-rate-url="/people/GreasyPlastic/sounds/790476/rate/3/" id="rate-790476-3" value="3">
+            <label for="rate-790476-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790476" data-rate-url="/people/GreasyPlastic/sounds/790476/rate/2/" id="rate-790476-2" value="2">
+            <label for="rate-790476-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790476" data-rate-url="/people/GreasyPlastic/sounds/790476/rate/1/" id="rate-790476-1" value="1">
+            <label for="rate-790476-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790476/" title="French Accent Woman Vocal - Therapy Session">French Accent Woman Vocal - Therapy Session</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="373 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790476/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 373
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Therapy - Adult Patient Dialogue">
+        <a href="/people/GreasyPlastic/packs/42966/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (14 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 5.0</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">March 1st, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Woman with heavy French accent speaking in English and French. 1st is raw audio, 2nd is repeat but with a &amp;quot;close-up&amp;quot; EQ &amp;amp; minimal reverb. 3rd includes French (translates to English as: Are you smart enough to be my therapist?) FULL LINE: Êtes-vous assez intelligent pour être mon thérapeute? Seriously! Why do I bother... There&amp;#x27;s no fixing me. it has a &amp;quot;small room&amp;quot; eq and reverb setting.">
+                    Woman with heavy French accent speaking in English and…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Female Whisper: You better run, run for your life, do not stop by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790475"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790475/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790475/similar/?ajax=1"
+    data-remix-group="true"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790475/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790475_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790475_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790475_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790475_16393410_spec_bw_M.jpg"
+    data-title="Female Whisper: You better run, run for your life, do not stop"
+    data-duration="28.2949"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="0" 
+    data-num-downloads="716" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.3">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790475" data-rate-url="/people/GreasyPlastic/sounds/790475/rate/5/" id="rate-790475-5" value="5">
+            <label for="rate-790475-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790475" data-rate-url="/people/GreasyPlastic/sounds/790475/rate/4/" id="rate-790475-4" value="4">
+            <label for="rate-790475-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790475" data-rate-url="/people/GreasyPlastic/sounds/790475/rate/3/" id="rate-790475-3" value="3">
+            <label for="rate-790475-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790475" data-rate-url="/people/GreasyPlastic/sounds/790475/rate/2/" id="rate-790475-2" value="2">
+            <label for="rate-790475-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790475" data-rate-url="/people/GreasyPlastic/sounds/790475/rate/1/" id="rate-790475-1" value="1">
+            <label for="rate-790475-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790475/" title="Female Whisper: You better run, run for your life, do not stop">Female Whisper: You better run, run for your life, do not stop</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="716 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790475/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 716
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Side Character Dialogue - Filler Lines - Male &amp; Female Vocal">
+        <a href="/people/GreasyPlastic/packs/42927/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (18 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.3</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">February 28th, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Whispering woman with a warning / advice, or whatever you choose. The 1st is bare, the repeat (#2)has a &amp;quot;on Voicemail/Phone&amp;quot; EQ and &amp;quot;small room&amp;quot; reverb The full repeated audio is &amp;quot;You better run, run for your life, do not stop... watch out... watch out, run&amp;quot;">
+                    Whispering woman with a warning / advice, or whatever …
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Oooh Aaah Errr  - Male Vocal Utterances - Playful Comedic asides by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790337"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790337/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790337/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790337/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790337_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790337_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790337_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790337_16393410_spec_bw_M.jpg"
+    data-title="Oooh Aaah Errr  - Male Vocal Utterances - Playful Comedic asides"
+    data-duration="19.386"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="2" 
+    data-num-downloads="210" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.9">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790337" data-rate-url="/people/GreasyPlastic/sounds/790337/rate/5/" id="rate-790337-5" value="5">
+            <label for="rate-790337-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790337" data-rate-url="/people/GreasyPlastic/sounds/790337/rate/4/" id="rate-790337-4" value="4">
+            <label for="rate-790337-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790337" data-rate-url="/people/GreasyPlastic/sounds/790337/rate/3/" id="rate-790337-3" value="3">
+            <label for="rate-790337-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790337" data-rate-url="/people/GreasyPlastic/sounds/790337/rate/2/" id="rate-790337-2" value="2">
+            <label for="rate-790337-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790337" data-rate-url="/people/GreasyPlastic/sounds/790337/rate/1/" id="rate-790337-1" value="1">
+            <label for="rate-790337-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790337/" title="Oooh Aaah Errr  - Male Vocal Utterances - Playful Comedic asides">Oooh Aaah Errr  - Male Vocal Utterances - Playful Comedic asides</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="210 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790337/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 210
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="2 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790337/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 2
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (9 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.9</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">February 28th, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="Male voice babbling. Playful asides. EQ and minimal reverb.">
+                    Male voice babbling. Playful asides. EQ and minimal re…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound &quot;If you go inside, you&#x27;ll DIE&quot; - Male Voice by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790148"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790148/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790148/similar/?ajax=1"
+    data-remix-group="true"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790148/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790148_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790148_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790148_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790148_16393410_spec_bw_M.jpg"
+    data-title="&quot;If you go inside, you&#x27;ll DIE&quot; - Male Voice"
+    data-duration="12.379"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="0" 
+    data-num-downloads="123" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 2.8">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790148" data-rate-url="/people/GreasyPlastic/sounds/790148/rate/5/" id="rate-790148-5" value="5">
+            <label for="rate-790148-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790148" data-rate-url="/people/GreasyPlastic/sounds/790148/rate/4/" id="rate-790148-4" value="4">
+            <label for="rate-790148-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790148" data-rate-url="/people/GreasyPlastic/sounds/790148/rate/3/" id="rate-790148-3" value="3">
+            <label for="rate-790148-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790148" data-rate-url="/people/GreasyPlastic/sounds/790148/rate/2/" id="rate-790148-2" value="2">
+            <label for="rate-790148-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790148" data-rate-url="/people/GreasyPlastic/sounds/790148/rate/1/" id="rate-790148-1" value="1">
+            <label for="rate-790148-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790148/" title="&quot;If you go inside, you&#x27;ll DIE&quot; - Male Voice">&quot;If you go inside, you&#x27;ll DIE&quot; - Male Voice</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="123 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790148/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 123
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Side Character Dialogue - Filler Lines - Male &amp; Female Vocal">
+        <a href="/people/GreasyPlastic/packs/42927/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (9 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 2.8</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">February 26th, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="On this track: 3 different takes of &amp;quot;If you go inside, You&amp;#x27;ll Die&amp;quot; and 1 colorfully said of just &amp;quot;You&amp;#x27;ll Die&amp;quot; / all have EQ and minor reverb.">
+                    On this track: 3 different takes of &quot;If you go inside,…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound Says to hero &quot;Thank you for saving us&quot; - Southern Female Vocal by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="790133"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/790133/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/790133/similar/?ajax=1"
+    data-remix-group="false"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/790133/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/790/790133_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/790/790133_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/790/790133_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/790/790133_16393410_spec_bw_M.jpg"
+    data-title="Says to hero &quot;Thank you for saving us&quot; - Southern Female Vocal"
+    data-duration="12.7794"
+    data-samplerate="48000.0"
+    data-show-milliseconds="false"
+    data-favorite="false"
+    data-num-comments="3" 
+    data-num-downloads="222" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.8">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790133" data-rate-url="/people/GreasyPlastic/sounds/790133/rate/5/" id="rate-790133-5" value="5">
+            <label for="rate-790133-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-half-star text-red">
+    
+        <span class="path1"></span><span class="path2"></span>
+        
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790133" data-rate-url="/people/GreasyPlastic/sounds/790133/rate/4/" id="rate-790133-4" value="4">
+            <label for="rate-790133-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790133" data-rate-url="/people/GreasyPlastic/sounds/790133/rate/3/" id="rate-790133-3" value="3">
+            <label for="rate-790133-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790133" data-rate-url="/people/GreasyPlastic/sounds/790133/rate/2/" id="rate-790133-2" value="2">
+            <label for="rate-790133-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-790133" data-rate-url="/people/GreasyPlastic/sounds/790133/rate/1/" id="rate-790133-1" value="1">
+            <label for="rate-790133-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/790133/" title="Says to hero &quot;Thank you for saving us&quot; - Southern Female Vocal">Says to hero &quot;Thank you for saving us&quot; - Southern Female Vocal</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="222 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790133/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 222
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="3 comments">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/790133/comments/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-comments" style="font-size:90%;"></span> 3
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Side Character Dialogue - Filler Lines - Male &amp; Female Vocal">
+        <a href="/people/GreasyPlastic/packs/42927/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (8 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.8</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">February 26th, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="3 different takes from American woman with Southern accent &amp;quot;Wow, thank you for saving us&amp;quot; and #4 is just &amp;quot;Wow, thank you.&amp;quot; EQ and reverb applied.">
+                    3 different takes from American woman with Southern ac…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                                <div class="col-6 col-lg-4">
+                                    
+
+
+
+
+    
+        
+        
+        <div class="v-spacing-3 overflow-hidden " aria-label="Sound &quot;Those things aren&#x27;t human. We gotta get outta here&quot; - Female Voice by GreasyPlastic">
+            <div
+    class="bw-player"
+    data-sound-id="789880"
+    data-username="GreasyPlastic"
+    data-user-id="16393410"
+    data-size="small"
+    data-collection="true"
+    data-collection-modal-content-url="/collections/789880/add/?ajax=1"
+    data-bookmark="false"
+    data-bookmark-modal-url=""
+    data-add-bookmark-url=""
+    data-similar-sounds="true"
+    data-similar-sounds-modal-url="/people/GreasyPlastic/sounds/789880/similar/?ajax=1"
+    data-remix-group="true"
+    data-remix-group-modal-url="/people/GreasyPlastic/sounds/789880/remixes/?ajax=1"
+    data-mp3="https://cdn.freesound.org/previews/789/789880_16393410-lq.mp3"
+    data-ogg="https://cdn.freesound.org/previews/789/789880_16393410-lq.ogg"
+    data-waveform="https://cdn.freesound.org/displays/789/789880_16393410_wave_bw_M.png"
+    data-spectrum="https://cdn.freesound.org/displays/789/789880_16393410_spec_bw_M.jpg"
+    data-title="&quot;Those things aren&#x27;t human. We gotta get outta here&quot; - Female Voice"
+    data-duration="6.70671"
+    data-samplerate="48000.0"
+    data-show-milliseconds="true"
+    data-favorite="false"
+    data-num-comments="0" 
+    data-num-downloads="89" 
+    
+    tabindex="0">  
+</div>
+            <div class="display-none bw-player__rate__widget">
+<div class="bw-rating__container" 
+    data-show-added-rating-on-save="false" 
+    
+    aria-label="Average rating of 4.1">
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-789880" data-rate-url="/people/GreasyPlastic/sounds/789880/rate/5/" id="rate-789880-5" value="5">
+            <label for="rate-789880-5" data-value="5" aria-label="Rate sound 5 stars">
+        
+            
+                <span class="bw-icon-star text-light-grey">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-789880" data-rate-url="/people/GreasyPlastic/sounds/789880/rate/4/" id="rate-789880-4" value="4">
+            <label for="rate-789880-4" data-value="4" aria-label="Rate sound 4 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-789880" data-rate-url="/people/GreasyPlastic/sounds/789880/rate/3/" id="rate-789880-3" value="3">
+            <label for="rate-789880-3" data-value="3" aria-label="Rate sound 3 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-789880" data-rate-url="/people/GreasyPlastic/sounds/789880/rate/2/" id="rate-789880-2" value="2">
+            <label for="rate-789880-2" data-value="2" aria-label="Rate sound 2 stars">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+        
+            <input class="bw-rating__input" type="radio" name="rate-789880" data-rate-url="/people/GreasyPlastic/sounds/789880/rate/1/" id="rate-789880-1" value="1">
+            <label for="rate-789880-1" data-value="1" aria-label="Rate sound 1 star">
+        
+            
+                <span class="bw-icon-star text-red">
+    
+</span>
+            
+        
+            </label>
+        
+    
+</div></div>
+            
+            <div class="between line-height-percentage-150 v-spacing-top-1">
+                <h5 class="ellipsis">
+                    <a class="bw-link--black" href="/people/GreasyPlastic/sounds/789880/" title="&quot;Those things aren&#x27;t human. We gotta get outta here&quot; - Female Voice">&quot;Those things aren&#x27;t human. We gotta get outta here&quot; - Female Voice</a>
+                </h5>
+                
+            </div>
+            <div class="between">
+                <div class="ellipsis">
+                    <a href="/people/GreasyPlastic/" title="Username: GreasyPlastic">GreasyPlastic</a>
+                </div>
+                
+
+<div class="right text-light-grey col-auto" style="max-height: 22px;overflow: hidden;padding-right:0px!important;padding-left:0px!important;">                    
+    
+    <div class="h-spacing-left-1" title="89 downloads">
+        <a href="javascript:void(0)" data-toggle="modal-default" data-modal-content-url="/people/GreasyPlastic/sounds/789880/downloaders/?ajax=1" class="bw-link--grey-light">
+            <span class="bw-icon-download" style="font-size:90%;"></span> 89
+        </a>
+    </div>
+    
+    
+    
+    <div class="h-spacing-left-1" title="Pack: Side Character Dialogue - Filler Lines - Male &amp; Female Vocal">
+        <a href="/people/GreasyPlastic/packs/42927/" class="bw-link--grey-light">
+            <span class="bw-icon-stack"></span>
+        </a>
+    </div>
+    
+    
+    <div class="h-spacing-left-1" title="License: Creative Commons 0">
+        <span class="bw-icon-zero"></span>
+    </div>
+    
+    <div class="h-spacing-left-1" title="Overall rating (7 ratings)">
+        <span class="bw-icon-star"></span><span class="bw-rating__avg"> 4.1</span>
+    </div>
+    
+</div>
+            </div>
+            <div>
+                <span class="text-grey timesince-target">February 24th, 2025</span>
+            </div>
+            
+                
+                <div class="v-spacing-top-1 bw-player__description-height" title="This is one line repeated twice: #1 is w/EQ, no reverb / #2 is with reverb added.">
+                    This is one line repeated twice: #1 is w/EQ, no reverb…
+                </div>
+                
+            
+            
+        </div>
+        
+        
+        
+        
+
+    
+
+                                </div>
+                            
+                        </div>
+                        <div class="v-spacing-top-4 text-center">
+                            <a class="no-hover btn-primary" href="/search/?f=username:&quot;GreasyPlastic&quot;&amp;s=Date+added+(newest+first)&amp;g=0">See all sounds by GreasyPlastic</a>
+                        </div>
+                    
+                </div>
+                <div class="bw-profile__tap_container" id="packs">
+                    <div class="async-section"
+                        data-async-section-content-url="/people/GreasyPlastic/section/latest_packs/?ajax=1">
+                        <img width="12px" height="12px" src="/static/bw-frontend/public/bw_indicator.a51c5608d01a.gif">
+                    </div>
+                </div>
+                <div class="bw-profile__tap_container" id="tapDownloaded">
+                    downloaded
+                </div>
+            </div>
+            <aside class="col-md-4 col-extra-left-padding-middle-md bw-profile__sections">
+                <div class="divider-light v-spacing-top-6 v-spacing-5 d-md-none"></div>
+                <section class="bw-profile__section_stats v-spacing-top-4 async-section"
+                    data-async-section-content-url="/people/GreasyPlastic/section/stats/?ajax=1">
+                    <img width="12px" height="12px" src="/static/bw-frontend/public/bw_indicator.a51c5608d01a.gif">
+                </section>
+                
+                
+                
+                
+                
+                
+            </aside>
+        </div>
+    </div>
+
+        
+
+<footer class="bw-footer padding-7 v-spacing-top-6">
+  <div class="center">
+    <div class="footer-logo-container">
+        <div class="row">
+            <div class="col-sm-8">
+                <a href="https://www.upf.edu/web/mtg" class="no-hover">
+                    <img class="w-100" src="/static/bw-frontend/public/upf_logo.06e9f326ce68.png" />
+                </a>
+            </div>
+            <div class="col-sm-4">
+                <a href="https://www.upf.edu/web/phonos/" class="no-hover">
+                    <img class="w-100" src="/static/bw-frontend/public/phonos_logo.7c586cfd83d2.png" />
+                </a>
+            </div>
+        </div>
+    </div>
+  </div>
+  <div class="row v-spacing-top-3 center">
+    <a class="bw-link--grey h-spacing-1" href="/help/faq/#about-freesound">About Freesound</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/tos_web/">Terms of use</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/privacy/">Privacy</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/cookies_policy/">Cookies</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/developers/">Developers</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/faq/">Help</a>
+    <a class="bw-link--grey h-spacing-1" href="/donations/donors/">Donations</a>
+    <a class="bw-link--grey h-spacing-1" href="https://blog.freesound.org">Blog</a>
+    <a class="bw-link--grey h-spacing-1" href="https://labs.freesound.org">Freesound Labs</a>
+    <a class="bw-link--grey h-spacing-1" href="/help/tshirt/">Get your t-shirt!</a>
+  </div>
+  <div class="center v-spacing-top-3">
+    <span>© 2026 Universitat Pompeu Fabra</span>
+  </div>
+</footer>
+    </div>
+    
+<script defer data-domain="freesound.org" src="https://analytics.freesound.org/js/plausible.manual.js"></script>
+<script>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+<script>
+    let redactedUrl = window.location.href.replace(/\/\d+\//g, "/_ID_/"); // Replace numberic IDs
+    redactedUrl = redactedUrl.replace(/people\/([^/]+)\//ig, "people/_USERNAME_/");  // Replace usernames
+    redactedUrl = redactedUrl.replace(/browse\/geotags\/(\w+)\//ig, "browse/geotags/_TAG_/");  // Replace tag from geotags
+    redactedUrl = redactedUrl.replace(/browse\/tags\/.*/ig, "browse/tags/_TAGS_/");  // Replace multiple tags from tags page
+    if (redactedUrl.includes("/forum/")){  // Replace forum names, be careful with some hard coded URLs
+        if (!(redactedUrl.includes("/moderate/") || redactedUrl.includes("/forums-search/") || redactedUrl.includes("/hot-treads/"))){
+            redactedUrl = redactedUrl.replace(/forum\/([^/]+)\//ig, "forum/_FORUM_NAME_/");  // Replace forum name
+        }
+    }
+    redactedUrl = redactedUrl.replace(/activate\/([^/]+)\/([^/]+)\//ig, "activate/_USERNAME_/_CODE_/");  // Replace activation urls
+    redactedUrl = redactedUrl.replace(/reset\/([^/]+)\//ig, "reset/_CODE_/");  // Replace password reset
+    redactedUrl = redactedUrl.replace(/tickets\/([^/]+)\//ig, "tickets/_ID_/");  // Replace moderation tickets
+    plausible('pageview', { u: redactedUrl });
+</script>
+
+    
+
+<script src='https://api.tiles.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.js'></script>
+<link href='https://api.tiles.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.css' rel='stylesheet' />
+<script src='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.min.js'></script>
+<link rel='stylesheet' href='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-geocoder/v4.7.2/mapbox-gl-geocoder.css' type='text/css' />
+<script type="text/javascript">
+    mapboxgl.accessToken = 'pk.eyJ1IjoiZnJlZXNvdW5kIiwiYSI6ImNtdzNoZWJ2ZDAxamcyeHMzdjFyeXhwbHoifQ.VDehmddbkFHnVq5tMilZFA';
+</script>
+    <script>
+        
+        document.cookie = "preferSpectrogram=no;path=/";
+        document.cookie = "disallowSimultaneousAudioPlayback=no;path=/"
+        
+        const userIsAuthenticated = false;
+    </script>
+    <script src="/static/bw-frontend/dist/index.5fa36f3efcee.js"></script>
+    
+    <script src="/static/bw-frontend/dist/pages/profile.8d018757f5b6.js"></script>
+
+</body>
+</html>

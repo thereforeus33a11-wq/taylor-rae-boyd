@@ -1,0 +1,84 @@
+package app.taylor
+
+import app.taylor.keyboard.KeyboardLayout
+import app.taylor.setup.Grant
+import app.taylor.setup.GrantFlow
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/** Rules checked over the source itself. */
+class RulesTest {
+    private val main = File("src/main").also { assertTrue("run from the app module", it.isDirectory) }
+    private val kotlin = main.walkTopDown().filter { it.extension == "kt" }.toList()
+    private fun text(f: File) = f.readText()
+
+    @Test fun onlyServiceInfoApplierSetsTheFilter() {
+        val setters = kotlin.filter { Regex("""serviceInfo\s*=|setServiceInfo\s*\(""").containsMatchIn(text(it)) }
+        assertEquals(listOf("ServiceInfoApplier.kt"), setters.map { it.name })
+        // and it only ever applies a FilterSpec, which can't be empty
+        assertTrue(text(setters.single()).contains("fun apply(service: AccessibilityService, spec: FilterSpec)"))
+    }
+
+    @Test fun neverPullsTheOwnersScreenHimself() {
+        for (f in kotlin) {
+            val t = text(f)
+            assertFalse(f.name, t.contains("SHOW_WITH_ASSIST") || t.contains("SHOW_WITH_SCREENSHOT"))
+        }
+    }
+
+    @Test fun keyNeverInEitherDirection() {
+        for (f in main.walkTopDown().filter { it.isFile }) {
+            val t = f.readText(Charsets.ISO_8859_1).lowercase()
+            assertFalse(f.path, t.contains("venice") || t.contains("api_key") || t.contains("apikey"))
+        }
+    }
+
+    @Test fun assistContentIsNeverLoggedOrWritten() {
+        for (f in kotlin) {
+            val t = text(f)
+            assertFalse(f.name, Regex("""\bLog\.[vdiwe]\(""").containsMatchIn(t) || t.contains("println("))
+        }
+        for (f in kotlin.filter { it.path.contains("/assist/") }) {
+            val t = text(f)
+            assertFalse(f.name, t.contains("FileOutputStream") || t.contains("openFileOutput") || t.contains("writeText"))
+        }
+    }
+
+    @Test fun grantOrderHandsBeforeTheLongPress() {
+        val o = GrantFlow.ORDER
+        assertTrue(o.indexOf(Grant.HANDS) < o.indexOf(Grant.ROLE))
+        assertEquals(Grant.NOTIFICATIONS, GrantFlow.next(emptySet()))
+        assertEquals(Grant.HANDS, GrantFlow.nextSkippingPair(setOf(Grant.NOTIFICATIONS, Grant.BATTERY)))
+        assertEquals(Grant.PAIR, GrantFlow.next(setOf(Grant.NOTIFICATIONS, Grant.BATTERY)))
+        assertNull(GrantFlow.next(Grant.entries.toSet()))
+        for (g in Grant.entries) assertFalse(g.how.lowercase().contains("venice"))
+    }
+
+    @Test fun keyboardLayout() {
+        val letters = KeyboardLayout.ROWS.flatten().map { it.code }.filter { it.length == 1 && it[0].isLetter() }
+        assertEquals(('a'..'z').map { it.toString() }.toSet(), letters.toSet())
+        assertEquals(4, KeyboardLayout.ROWS.size)
+    }
+
+    @Test fun stopRunsLocalFirstThenPageThenServer() {
+        val seen = mutableListOf<String>()
+        val a = object : Taylor.Stoppable { override fun stopNow(source: String) { seen += "hands" } }
+        val bad = object : Taylor.Stoppable { override fun stopNow(source: String) { throw IllegalStateException() } }
+        val b = object : Taylor.Stoppable { override fun stopNow(source: String) { seen += "session" } }
+        val order = Stopper(listOf(a, bad, b), { seen += "page" }, { seen += "server" }).stop("tile")
+        assertEquals(listOf("hands", "session", "page", "server"), seen)
+        assertEquals(listOf("local", "local", "local", "page", "server"), order)
+    }
+}
+
+class FgsTypeTest {
+    @org.junit.Test fun specialUseOnlyFromAndroid14() {
+        val su = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        val mic = android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+        org.junit.Assert.assertEquals(su or mic, app.taylor.service.FgsType.types(true, 34))
+        org.junit.Assert.assertEquals(su, app.taylor.service.FgsType.types(false, 36))
+        org.junit.Assert.assertEquals(mic, app.taylor.service.FgsType.types(true, 33))
+        org.junit.Assert.assertEquals(0, app.taylor.service.FgsType.types(false, 30))
+    }
+}

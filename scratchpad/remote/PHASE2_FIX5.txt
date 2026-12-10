@@ -1,0 +1,77 @@
+FIX5 (lead, 10 Dec). The verifier checked 7caa7eb. M1 and M2 hold: one document carries the proof, the unproven view is gone, Service Workers are blocked, and S1-S3 pass. Release bytes match yours (5,871,103 B, 67da64c6…). What's left is recovery behaviour, one leak window, S5 not landed, and the request 8 pairing limits. Fix on work/phase2-android on top of 7caa7eb, then send one READY for all of it.
+
+MUST
+F1. The owner is stranded after any serve.py hiccup.
+- What happens: every hardStop path sets `blanked`, and a blanked page never reloads by itself.
+  - Paths: keep-alive death (PageHost.kt:300), a failed 10 s re-proof (:308), a failed re-proof before a grant or fact (:149, :283).
+  - startLoading then returns at :204.
+- MainActivity then shows "He's stopped. Tap Bring him back…", but the button is only visible when Taylor.stopped (MainActivity.kt:71).
+- Any Termux restart or slow probe leaves his page dead until a long press. It also behaves differently from the page-reload path, which recovers by itself.
+- Ruling:
+  - (a) Split the two states:
+    - "unloaded for safety" (proof failure, keep-alive death, re-proof failure, F2 timeout, N2 redirect) unproves, loads about:blank and schedules startLoading with backoff: 1 s, doubling, capped at 30 s, retrying forever while the service is up;
+    - `blanked` stays owner-only: Stop, Pause, lock.
+    - This is safe because nothing loads until PROVEN.
+  - (b) While unloaded for safety, the status line says he's reconnecting (not "stopped"), plus a "Try now" button that runs startLoading at once and resets the backoff.
+  - (c) Bring him back shows whenever Taylor.page?.blanked == true or Taylor.stopped. Update it in showStatus.
+  - (d) Tests:
+    - keep-alive death → serve.py back → proven again with no owner touch;
+    - a failed 10 s re-proof → recovers;
+    - a failed re-proof before a grant → recovers, and the grant isn't delivered to the old document;
+    - Stop → stays blank, and Bring him back is visible;
+    - backoff caps at 30 s.
+
+SHOULD
+F2. A proven load that never commits leaves the page stuck forever. This happens with a 204, a download response, or a load the WebView drops without onReceivedError: expectProvenStart stays true and startLoading refuses.
+- Ruling: arm a 15 s timeout with expectProvenStart. On expiry, unprove and go to F1's "unloaded for safety" retry.
+- Test: a 204 on "/" → unproven → retried.
+
+F3. A window where subresource requests still run. Keep-alive death is seen on the link thread, but hardStop is only posted to main. Until it runs, the proven document's fetch, script and import requests still go out, possibly to a squatter.
+- Ruling:
+  - an AtomicBoolean `dead`, set in onDead before posting;
+  - shouldInterceptRequest returns the empty 403 for EVERY request (subresources too, not only main frame) while dead or !proven, except the single armed main-frame start;
+  - `dead` resets only when a new proof succeeds.
+- Test: onDead fired on the link thread, then a subresource request before main runs → 403.
+
+F4. S5 from the 3e39f14 report isn't in yet. PageHost.detach still drops the page whenever !serviceUp (PageHost.kt:133), and MainActivity.onPause calls it even when the pause is for its own file chooser or permission dialog.
+- Ruling:
+  - don't detach from onPause; detach from onStop and onDestroy only;
+  - set an `ownUiPending` flag just before launching the app's own picker or permission dialog, and clear it in the result callback;
+  - onStop with ownUiPending set doesn't drop the page.
+- Tests:
+  - file chooser opened while the service is down → page survives → the result is delivered;
+  - the same for a permission dialog;
+  - real backgrounding while the service is down → page dropped (N5 still holds).
+
+F5. Request 8's pairing limits (S4) don't stop the DoS, and they can break real pairing.
+- (a) An attacker app can run start and finish on its own single connection and burn the owner's code with 5 wrong finishes.
+- (b) ServeLink opens a new HttpURLConnection per request, so the same-connection rule can refuse the owner's own finish.
+- Ruling, for request 8 and the app side:
+  - drop the 5-try burn and the same-connection rule;
+  - each (a,s) from a start takes exactly ONE finish, consumed whether right or wrong;
+  - keep 10 starts a minute and 4 pending;
+  - a pending start expires after 60 s;
+  - when 4 are pending, a new start evicts the oldest (so stale starts can't hold the slots);
+  - the code keeps only its 30-minute expiry. Online guessing at ≤10 a minute against 60 bits is hopeless.
+  - App side: if a finish is refused as unknown or expired, start again once automatically before showing an error.
+- Update request 8's text and its tests:
+  - one finish per (a,s);
+  - eviction;
+  - expiry;
+  - wrong finish → that (a,s) is gone but the code still works on a fresh start.
+
+NITS (do them, they're small)
+N1. On the first run of this version only, before the first page load: WebStorage.getInstance().deleteAllData() and ServiceWorkerController clear, keyed by a pref so it never runs again. Phase 2 has never been installed, so nothing of his is lost. His data lives in serve.py's files, not in WebView storage.
+N2. A server-side redirect of the proven URL must not loop.
+- In the app: a redirect on the armed proven start counts as a failure → F1's "unloaded for safety" retry, and is never followed.
+- In request 8: "/" must never redirect.
+- Test: a 302 on "/" → not followed, unproven, retried with backoff.
+S3 nit. Extend the source rule so it also flags contentEquals / Arrays.equals / equals( inside LinkProof's compare path.
+
+Unchanged:
+- one document carries the proof;
+- 127.0.0.1 only;
+- run() only while proven;
+- no binaries or secrets in the repo;
+- app/ untouched.
+Then send READY <sha> with: tests run (both suites), release size + sha256, and which of the verifier's mutations you re-ran.

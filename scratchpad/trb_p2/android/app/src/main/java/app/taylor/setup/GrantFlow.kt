@@ -1,0 +1,28 @@
+package app.taylor.setup
+
+/** The owner's setup steps, in the order of PHASE2_ASSISTANT 7 (decision 10: his hands before the long press). */
+enum class Grant(val title: String, val how: String) {
+    NOTIFICATIONS("Notifications", "Allow notifications, so his Stop button is always in your shade."),
+    BATTERY("Battery: Unrestricted", "Lets his service keep running and start again after a restart."),
+    PAIR("Pair this app", "In Termux run: python serve.py --pair-app, then type the six words here."),
+    HANDS("Set up his hands", "Accessibility, Downloaded apps (or Installed apps), Taylor's hands, on, Allow. " +
+        "If the switch is greyed out: tap it once, then Restricted settings below, Allow restricted settings, " +
+        "confirm, and come back."),
+    ROLE("Digital assistant app", "Pick Taylor (on Samsung: Device assistance app, Taylor). On that page, " +
+        "Use text from screen and Use screenshot decide whether he sees the screen you call him over."),
+    OVERLAY("Display over other apps", "Lets his marker and face bubble sit over your apps."),
+    MIC("Microphone", "For his Ears. His page's Ears switch still decides."),
+    CAMERA("Camera", "For his Eyes. His page's Eyes switch still decides."),
+    KEYBOARD("His keyboard", "Settings, Keyboard (or Languages and input): enable Taylor's keyboard. Keep yours " +
+        "as your own; he switches his in only while he drives."),
+}
+
+object GrantFlow {
+    val ORDER: List<Grant> = Grant.entries.toList()
+
+    /** The first step not done, or null when all are. */
+    fun next(done: Set<Grant>): Grant? = ORDER.firstOrNull { it !in done }
+
+    /** Pairing needs hands slice 2; the steps after it don't wait for it. */
+    fun nextSkippingPair(done: Set<Grant>): Grant? = ORDER.firstOrNull { it !in done && it != Grant.PAIR }
+}

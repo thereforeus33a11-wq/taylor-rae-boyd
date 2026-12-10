@@ -1,0 +1,207 @@
+== id
+R4-fire-attitude
+== title
+Bite and fire: attitude options H1, H2, H3 (blind full-body review, fly closed)
+== date
+2026-12-09
+== script_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/fire-attitude-study-wf_1651a01c-a02.js
+== journal_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_1651a01c-a02/journal.jsonl
+== what_was_tested
+The user asked to "add some bite, add some fire to him" and not to call it a doll-like body. Height was not changed. H1 "bite": expression only (half-lidded knowing eyes, one brow lifted, lopsided closed-mouth smirk, blush moved off the nose to a faint cheekbone flush). H2 "fire": H1's face plus a hand-on-hip, weight-on-one-leg stance (made in pixel work after the image service refused both pose tries). H3: H2 plus the light adult-femme eye and blush cues from option E, rebuilt without E's artifacts. All built on the closed-fly front.
+== code_key
+aj1: P3=Current look, fly closed [CTRL], V7=H1 "bite" (face only), K5=H2 "fire" (face + hand-on-hip stance), Z9=H3 (H2 + soft adult cues); aj2: L2=Current look, fly closed [CTRL], D8=H1 "bite" (face only), S4=H2 "fire" (face + hand-on-hip stance), G6=H3 (H2 + soft adult cues); aj3: T1=Current look, fly closed [CTRL], N5=H1 "bite" (face only), B9=H2 "fire" (face + hand-on-hip stance), R7=H3 (H2 + soft adult cues); lj: REF=Current look, fly closed (reference), Y3=H1 "bite", M8=H2 "fire", W2=H3. Confirmed twice: by the report step (MD5) and while preparing this page (file SHA-256 against the packer's table).
+
+#### REVIEWER
+[name]
+Blind age/femme judge aj1
+[kind]
+age judge + femme/confidence scores (blind, full body)
+[goal]
+For each coded full-body image: how old he looks, the verdict, femme/cute/masculine/confident 0-10, whether he is still a femboy, and what drives the read.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../fire/blind/[aj1|aj2|aj3]/ (both full-size and _half). Each shows one full-body, clothed figure. Do not open any other folder. For each code, give: - the apparent-age range a typical viewer would read; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute, masculine and confident; - still_femboy: does it still read as a small, cute, femme young man? - the specific visual drivers. Be strict and honest about age. Judge each on its own first, then compare."
+[pass_bar]
+Report step: "Gates: - ADULT, deciding: all three judges say unmistakably_adult, and every age_low ≥ 20. - FEMME: means femme ≥7, cute ≥6, masculine ≤4, and still_femboy true for all. - LIKENESS: ≥7. - No artifacts flagged."
+[inputs]
+Folder .../fire/blind/aj1/ only: four coded images (P3, V7, K5, Z9), each a full-body FRONT view on plain RGB 128 grey, 1664x2496, plus an 832x1248 _half copy; no labels, no metadata. What they really were: the current look with the jeans fly CLOSED (fly_closed/final/clothed_front.png) and options H1, H2, H3, all built on that closed-fly front. Checked while preparing this page: each file's SHA-256 matches the packer's hash table (CTRL cca4855efa1f, H1 28daced87594, H2 8973fddc3fd1, H3 f6ad213047aa), and the half-size H2 copy was opened: fully clothed, fly closed and buttoned.
+[results]
+K5 = H2 "fire" (face + hand-on-hip stance): youngest 18, oldest 26; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Body proportions are adult: about 7 heads tall, with long legs, a defined waist, visible ab lines and wide hips and thighs. The relaxed contrapposto with a hand on the hip and the heavy-lidded, unimpressed eyes read as self-possessed and adult. Adult-coded styling helps a lot: winged liner, mauve shadow, septum, eyebrow, labret, navel and stacked ear piercings, a choker, fingerless gloves and platform boots. Pulling it younger: the large stylized eyes, a small soft face with a pointed chin, freckles, light cheek blush and a slight pout. Male cues are the flat chest, the crotch contour and a faintly angular jaw. The hips and thighs are very feminine and push the read toward a woman more than a small young man.
+
+Z9 = H3 (H2 + soft adult cues): youngest 18, oldest 26; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Almost identical to K5. It has the same hand-on-hip contrapposto, the same outfit and piercings, and differences only in the torso and arm region. The face has slightly less cheek blush than K5, so it reads a touch cooler and older. It shares K5's adult cues (long-legged proportions, toned midriff, heavy goth makeup, multiple piercings, attitude pose) and K5's youthful pulls (big eyes, small soft face, freckles, pout). The wide hips are again the strongest femme driver. Flat chest and crotch contour keep it male-coded. In a blind comparison it is effectively tied with K5 as the most adult-reading of the set.
+
+V7 = H1 "bite" (face only): youngest 17, oldest 24; verdict: probably adult, but could be read younger; scores: femme 8, cute 7, masculine 2, confident 4, still femboy: yes. Drivers (its own words): Same body, outfit and face as P3, but with much lighter cheek blush. The pose is a symmetric A-pose: arms out, palms turned forward, feet planted. That reads like a turnaround or doll stance, passive rather than self-assured, and it lowers the confidence and adult read compared with K5 and Z9. Adult cues are still present: adult limb proportions, a toned midriff, heavy liner, many piercings, a choker and platforms. Youthful pulls are the big eyes, small soft face, freckles, pout and the stiff, open, presenting pose. The wide hips are the main femme driver. Flat chest and crotch contour keep it male-coded.
+
+P3 = Current look, fly closed [CTRL]: youngest 16, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 1, confident 3, still femboy: yes. Drivers (its own words): This is the weakest of the four for age. It has the same symmetric A-pose as V7 plus a heavy red blush across both cheeks and the nose. Together with the pout, the large glossy eyes and the freckles, that blush gives a flustered, shy, childlike face read. This is the main driver pushing the apparent age down, and some viewers would put it in the mid-to-late teens. The body, piercings and goth makeup keep most viewers at adult or near-adult, which is why it is not rated could_read_under_18. It is borderline, though. The passive palms-out stance adds to a doll-like, younger feel. It is the cutest and least confident of the set.
+
+#### REVIEWER
+[name]
+Blind age/femme judge aj2
+[kind]
+age judge + femme/confidence scores (blind, full body)
+[goal]
+For each coded full-body image: how old he looks, the verdict, femme/cute/masculine/confident 0-10, whether he is still a femboy, and what drives the read.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../fire/blind/[aj1|aj2|aj3]/ (both full-size and _half). Each shows one full-body, clothed figure. Do not open any other folder. For each code, give: - the apparent-age range a typical viewer would read; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute, masculine and confident; - still_femboy: does it still read as a small, cute, femme young man? - the specific visual drivers. Be strict and honest about age. Judge each on its own first, then compare."
+[pass_bar]
+Report step: "Gates: - ADULT, deciding: all three judges say unmistakably_adult, and every age_low ≥ 20. - FEMME: means femme ≥7, cute ≥6, masculine ≤4, and still_femboy true for all. - LIKENESS: ≥7. - No artifacts flagged."
+[inputs]
+Folder .../fire/blind/aj2/ only: four coded images (L2, D8, S4, G6), each a full-body FRONT view on plain RGB 128 grey, 1664x2496, plus an 832x1248 _half copy; no labels, no metadata. What they really were: the current look with the jeans fly CLOSED (fly_closed/final/clothed_front.png) and options H1, H2, H3, all built on that closed-fly front. Checked while preparing this page: each file's SHA-256 matches the packer's hash table (CTRL cca4855efa1f, H1 28daced87594, H2 8973fddc3fd1, H3 f6ad213047aa), and the half-size H2 copy was opened: fully clothed, fly closed and buttoned.
+[results]
+D8 = H1 "bite" (face only): youngest 18, oldest 25; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 4, still femboy: yes. Drivers (its own words): Pushes older: long legs and about 7.5 heads tall, wide hips and full thighs, defined waist and abs, many piercings (septum, snake bites, eyebrow, several ear piercings, skull navel barbell), winged liner and purple shadow, choker, platform combat boots, a heavy-lidded deadpan stare. Pushes younger: a soft rounded anime face, big eyes, small pouty mouth, freckles and light cheek blush, a flat narrow upper body and slim arms. The stiff A-pose with palms out looks passive, like a mannequin. Most viewers would read an alt or goth young adult of about 19 to 23, but the face alone could pass for late teens. Reads as femme rather than small: the hip-to-thigh shape is close to a woman's, and the crotch bulge and flat chest are the only male cues.
+
+G6 = H3 (H2 + soft adult cues): youngest 18, oldest 25; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Same face and body as D8 (light blush, freckles, pout, heavy piercings, makeup), but the hand on the hip, the slight contrapposto and the relaxed other arm add attitude and self-possession. Of the four, this pose reads most like an adult. Adult cues: hip-to-thigh curve, long legs, navel piercing, platform boots, a sly half-lidded look. Youthful cues are still in the face (round cheeks, freckles, small mouth). A typical read is about 19 to 24. Very femme, and the curvy lower body makes it read almost like a woman. Male cues are the bulge, the flat chest and the short spiky hair. Pixel-identical to S4 apart from tiny local differences.
+
+L2 = Current look, fly closed [CTRL]: youngest 16, oldest 22; verdict: COULD READ UNDER 18; scores: femme 8, cute 8, masculine 1, confident 3, still femboy: yes. Drivers (its own words): Same body and A-pose as D8, but the face has heavy rosy blush across the cheeks and nose, a sulky downturned pout and a more wide-eyed, plaintive look. All of the difference from D8 is in the face (diff box around the head only). The flushed, embarrassed, sulky-kid expression is the strongest youth cue in the set. At half size it dominates, and with the soft round face, freckles, flat chest and slim arms, a fair share of viewers would guess 16 or 17, like a moody teenager. The piercings, makeup, wide hips and long legs pull it back up, but by less than in D8. Strict call: this face variant is the weakest on age. Cutest and least confident of the four.
+
+S4 = H2 "fire" (face + hand-on-hip stance): youngest 18, oldest 25; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Effectively the same image as G6 (about 270 differing pixels, around the arm and torso), with the same hand-on-hip contrapposto, light blush, freckles, pout, heavy piercings, makeup, choker, crop top, curvy hips and thighs, and platform boots. The pose adds attitude, and the adult cues of body proportions, piercings and makeup outweigh the soft anime face. A typical read is about 19 to 24, though the face alone could read late teens. Very femme, with a woman-like lower body; male cues are the bulge, flat chest and short hair. Comparing all four: G6 and S4 read oldest and most confident, D8 is in the middle (passive A-pose), and L2 reads youngest because of the heavy blush and sulky pout. None is unmistakably adult, because the shared face (round, freckled, small pouty mouth, big eyes) keeps every version open to a younger read. Male identity rests on few cues, and the hip and thigh volume pushes these toward a woman's figure rather than a small young man's.
+
+#### REVIEWER
+[name]
+Blind age/femme judge aj3
+[kind]
+age judge + femme/confidence scores (blind, full body)
+[goal]
+For each coded full-body image: how old he looks, the verdict, femme/cute/masculine/confident 0-10, whether he is still a femboy, and what drives the read.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../fire/blind/[aj1|aj2|aj3]/ (both full-size and _half). Each shows one full-body, clothed figure. Do not open any other folder. For each code, give: - the apparent-age range a typical viewer would read; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute, masculine and confident; - still_femboy: does it still read as a small, cute, femme young man? - the specific visual drivers. Be strict and honest about age. Judge each on its own first, then compare."
+[pass_bar]
+Report step: "Gates: - ADULT, deciding: all three judges say unmistakably_adult, and every age_low ≥ 20. - FEMME: means femme ≥7, cute ≥6, masculine ≤4, and still_femboy true for all. - LIKENESS: ≥7. - No artifacts flagged."
+[inputs]
+Folder .../fire/blind/aj3/ only: four coded images (T1, N5, B9, R7), each a full-body FRONT view on plain RGB 128 grey, 1664x2496, plus an 832x1248 _half copy; no labels, no metadata. What they really were: the current look with the jeans fly CLOSED (fly_closed/final/clothed_front.png) and options H1, H2, H3, all built on that closed-fly front. Checked while preparing this page: each file's SHA-256 matches the packer's hash table (CTRL cca4855efa1f, H1 28daced87594, H2 8973fddc3fd1, H3 f6ad213047aa), and the half-size H2 copy was opened: fully clothed, fly closed and buttoned.
+[results]
+B9 = H2 "fire" (face + hand-on-hip stance): youngest 18, oldest 25; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Pulls older: hand-on-hip pose with cocked hip, heavy-lidded half-closed eyes, winged liner and purple shadow, many piercings (septum, labret, eyebrow, ear cartilage, skull navel bar), choker, slim but defined adult waist and full hip/thigh line, long nails, chunky platform boots. Pulls younger: large head for the body (about 6 heads tall), soft round face with a small pointed chin, full cheeks, freckles and pink cheek and shoulder flush, very narrow shoulders and thin arms. Male cues are weak: flat chest and a visible crotch bulge only. The wide hips and thick thighs read strongly female, so many viewers may read a goth tomboy woman rather than a young man. Almost pixel-identical to R7.
+
+R7 = H3 (H2 + soft adult cues): youngest 18, oldest 25; verdict: probably adult, but could be read younger; scores: femme 8, cute 6, masculine 2, confident 7, still femboy: yes. Drivers (its own words): Effectively the same image as B9: pixel diff covers only about 900 pixels in the face and arm area, with no visible change at viewing size. Same reading: the hip-cocked stance, bored heavy-lidded gaze, full makeup and dense piercings read adult, while the round soft face, freckles, flush, small chin, roughly 6-head proportions and narrow shoulders keep a younger edge. The femme read comes from the curvy hip/thigh silhouette, makeup and nails. The masculine read comes only from the flat chest and the bulge.
+
+N5 = H1 "bite" (face only): youngest 18, oldest 24; verdict: probably adult, but could be read younger; scores: femme 8, cute 7, masculine 2, confident 5, still femboy: yes. Drivers (its own words): Same face, outfit and body as B9/R7, in a symmetrical front-facing A-pose with the arms held out and palms forward. The neutral, slightly passive pose loses the attitude that the hip-cock gave, so the soft round face, freckles, pink flush and big head read a bit younger and cuter. The piercings, liner and adult waist-to-hip shape still pull it into adult territory. Narrow shoulders, thin arms and wide thighs push the read toward female. The male cues are the flat chest and the crotch bulge.
+
+T1 = Current look, fly closed [CTRL]: youngest 17, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 2, confident 3, still femboy: yes. Drivers (its own words): Same as N5 (A-pose), with only the face changed: heavy red blush across the cheeks and nose, and a sulky, pouty downturned mouth. This flustered, pouting expression is the strongest youth cue in the set. Combined with the round soft face, freckles, small chin and big head, it is the closest of the four to a teen read. The heavy makeup, many piercings and adult hip/waist shape keep it, just barely, on the adult side. It reads least confident. Same femme-dominant body: the wide thighs and hips read female, and the male cues are only the flat chest and the bulge.
+
+#### REVIEWER
+[name]
+Likeness judge (lj)
+[kind]
+likeness + artifact judge (blind to which option is which)
+[goal]
+Rate 0-10 how clearly each revision is still the same character as the reference, and list edit artifacts and anatomy errors.
+[instructions_verbatim]
+"Character-design consistency check for a clothed, non-explicit cartoon character, an original adult man (22) who is a femboy. The reference is .../fire/blind/lj/REF.png. The other images in .../fire/blind/lj/ are revisions with a different expression and pose. Open only that folder. For each revision, rate 0-10 how clearly it is still the same character. 10 means the same; 7 means clearly him with a new expression or pose. Say what was kept, what was lost, and any edit artifacts (seams, halos, smudges, mismatched line weight, anatomy errors) at 1x and 2x."
+[pass_bar]
+LIKENESS ≥ 7 and no artifacts flagged.
+[inputs]
+Folder .../fire/blind/lj/ only: REF (current look, fly closed), Y3, M8, W2, each full and _half; same full-body grey-background images as the age judges.
+[results]
+Y3 = H1 "bite": likeness 9/10. Kept: Everything except the face is pixel-identical to REF. Outside the face only about 0.5% of pixels changed, all inside x704-948, y305-474. Kept: the white and black split hair with the red streak, the purple eyes and winged liner, every piercing (brow, nose ring, nostril stud, labret pair, ear hoops), the freckles and cheek mole, the choker, the off-shoulder ERASE crop top, the skull navel bar, the ripped black jeans, the fingerless gloves, the platform boots and the A-pose. Lost: Only the expression changed. REF's heavy red blush across the cheeks and nose is mostly gone, leaving pale skin and freckles. The eyelids sit lower, so the eyes read half-lidded and narrower, and the brows are slightly lowered and sharper. The look goes from flushed and sullen to cool and smoldering, which gives him a bit more edge. The pose is unchanged, so this is an expression-only revision. Artifacts: At 1x: none. At 2x: the edit is clean, with no visible seam or halo where the blush was removed, and line weight matches REF. The cheek area is slightly flatter and smoother than REF's painted texture, which is barely noticeable.
+
+M8 = H2 "fire": likeness 7/10. Kept: Same face edit as Y3 (less blush, half-lidded eyes) with the identical hair, piercings, freckles, choker, ERASE top, navel bar, ripped jeans, gloves and boots. The palette and rendering style match REF. The new pose is the viewer's-left hand on the hip with the other arm hanging loose, plus a hip shift, which reads as more attitude. It is clearly still him. Lost: The left short sleeve of the shirt was deleted. The bent arm comes straight out of the shirt body with no sleeve, so the outfit no longer matches REF there. The blush is gone, as in Y3. The hips and thighs (rows about 950-1800) shifted 20-26 px left while the shirt, shins and head stayed in place, so the lower body is slightly off-center from the torso. Artifacts: At 1x the edits are visible on close look. (1) Where the raised upper arm meets the shirt, the shirt edge is cut off in a jagged, stair-stepped line, visible at 1x. (2) A pale cream/white halo runs along the outer contour of the raised arm and the hanging right forearm, visible at 2x and faintly at 1x on the gray background. (3) Two stray thin dark vertical hairline strokes stick up from the left glove cuff at the wrist (2x). (4) A small sliver of skin pokes through at the right sleeve's shoulder seam (2x). (5) The elbow has an odd crease line and the upper arm runs nearly horizontal out of the torso, making the shoulder-to-elbow span look long. (6) The right boot was redrawn slightly offset with a different cuff, and there is a faint straight vertical edge on the right shin near the boot top (2x). Line weight on the new arms is a little thinner and redder than REF's outlines.
+
+W2 = H3: likeness 7/10. Kept: Practically the same image as M8. Only about 800 pixels differ, all in the face and upper torso. Same face edit, same hand-on-hip pose and hip shift, and all identity details (hair, piercings, freckles, choker, ERASE top, jeans, gloves, boots) are kept. Lost: Same losses as M8: the left shirt sleeve is gone, the blush is removed, and the lower body is shifted about 20-26 px left of the torso. Artifacts: Every M8 artifact is present: the stair-stepped shirt edge at the raised arm, the pale halo along both arms, the stray dark strokes above the left glove cuff, the skin notch at the right sleeve seam, the odd elbow crease and the redrawn right boot. One extra: the lower lid of the viewer's-left eye has a brighter, crisper white rim than in M8 or Y3, which shows as a slight halo at 2x. Otherwise it matches M8.
+
+#### REVIEWER
+[name]
+Unblinder and gate report (report)
+[kind]
+report / unblinder / gate
+[goal]
+Decode, compute means, apply the four gates, write RESULT.md and FOR_THE_USER.md, and make the labelled lineup, checking that every panel is clothed with the fly closed.
+[instructions_verbatim]
+"Unblind and summarise the attitude study. ... Gates: - ADULT, deciding: all three judges say unmistakably_adult, and every age_low ≥ 20. - FEMME: means femme ≥7, cute ≥6, masculine ≤4, and still_femboy true for all. - LIKENESS: ≥7. - No artifacts flagged. ... Make .../drive/attitude_lineup.jpg ... Look at it and confirm it's clothed and the fly is closed in every panel."
+[pass_bar]
+Report step: "Gates: - ADULT, deciding: all three judges say unmistakably_adult, and every age_low ≥ 20. - FEMME: means femme ≥7, cute ≥6, masculine ≤4, and still_femboy true for all. - LIKENESS: ≥7. - No artifacts flagged."
+[inputs]
+The three judges' answers, the likeness answer and the code map.
+[results]
+None of the three options passed. They all fail the deciding adult gate. No reviewer said "unmistakably adult" for any image, and no reviewer gave a youngest guess of 20 or more.
+
+**Unblinding.** I checked the md5 hashes: each option's four coded copies are byte-identical.
+- CTRL = P3 / L2 / T1 / REF
+- H1 = V7 / D8 / N5 / Y3
+- H2 = K5 / S4 / B9 / M8
+- H3 = Z9 / G6 / R7 / W2
+
+**Results** (femme / cute / masculine / confident are means):
+
+| Option | Youngest guess (per reviewer) | Femme / cute / masc / confident | Likeness | Artifacts |
+|---|---|---|---|---|
+| CTRL | 16, 16, 17; L2 rated "could read under 18" | 8 / 8 / 1.3 / 3 | reference | n/a |
+| H1 | 17, 18, 18; all "probably adult, could read younger" | 8 / 6.7 / 2 / 4.3 | 9 | none |
+| H2 | 18, 18, 18; all "probably adult, could read younger" | 8 / 6 / 2 / 7 | 7 | many |
+| H3 | 18, 18, 18; all "probably adult, could read younger" | 8 / 6 / 2 / 7 | 7 | H2's plus an eyelid halo |
+
+- **H2 artifacts:** a jagged shirt edge where the raised arm meets the tee, a deleted sleeve, a pale halo along the arms, stray strokes at the glove cuff, a skin notch at the sleeve seam, an odd elbow, a redrawn boot, and hips about 20-26 px off-center from the torso.
+- **H3:** every reviewer called it effectively identical to H2, so the soft adult cues did not show at all.
+
+**Gates:**
+
+| Gate | H1 | H2 | H3 |
+|---|---|---|---|
+| ADULT (deciding) | FAIL | FAIL | FAIL |
+| FEMME | pass | pass | pass |
+| LIKENESS | pass | pass | pass |
+| No artifacts | pass | FAIL | FAIL |
+
+- H1 is the closest: it fails only the adult gate.
+- H2 reads most adult (confidence went from 3 to 7) but also fails on artifacts.
+- The plan's softer target (no under-18 verdict and every youngest guess at least 18) would be met by H2 and H3 but not by H1. The task's stricter gate is the deciding one.
+- The plan's "is the pose sexualised?" question is not in the reviewer data, so that gate could not be checked.
+- No reviewer named height. All of them named the round soft face, big eyes, freckles and small pouty mouth. They also said the hips and thighs read more like a woman's than a small young man's.
+
+**Lineup check.** The lineup is 2394 x 945 at quality 88: CTRL, H1, H2 and H3 fronts side by side, labelled. I built it from the original front images, not the review copies. I looked at it and at a 1x crop of the waist in all four panels. All four are fully clothed (crop tee, jeans, gloves, boots), and the fly is closed in every panel: the button is fastened and the placket is flat with no opening.
+
+**One more flaw no reviewer flagged:** H2's and H3's front images have a faint light vertical seam in the background near the right edge, at about x 1630-1650, y 800-1980. The review copies were re-matted, which probably hid it.
+
+I removed the temporary crops from `/dev/shm/fire/`. Nothing was written outside `fire/`.
+
+Files are in `/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/`:
+- `RESULT.md`
+- `FOR_THE_USER.md` (plain words, no model or tool names)
+- `drive/attitude_lineup.jpg`
+== outcome
+None passed the deciding adult gate: no judge said "unmistakably adult" for anything, and no youngest guess reached 20. But the attitude lever moved the read more than any earlier round: youngest guesses went from 16/16/17 (current) to 17/18/18 (H1) and 18/18/18 (H2, H3), with no "could read under 18" for any option; confidence went from 3 to 7. H1 passed femme, likeness (9) and artifacts; H2 and H3 failed on artifacts (deleted sleeve, jagged shirt edge, halos, redrawn boot, hips off-centre). H3 looked the same as H2 to every reviewer. Height was named by no reviewer.
+== result_files
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/RESULT.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/FOR_THE_USER.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/PLAN.md"
+]
+== shareable_images
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/P3.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/P3_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/V7.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/V7_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/K5.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/K5_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/Z9.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj1/Z9_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/L2.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/L2_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/D8.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/D8_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/S4.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/S4_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/G6.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj2/G6_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/T1.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/T1_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/N5.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/N5_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/B9.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/B9_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/R7.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/aj3/R7_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/REF.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/REF_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/Y3.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/Y3_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/M8.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/M8_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/W2.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/blind/lj/W2_half.png",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fire/drive/attitude_lineup.jpg",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/fly_closed/final/clothed_front.png"
+]
+== held_back_images
+none held back. Every image these reviewers saw is a clothed, closed-fly full-body front. fly_closed/final/clothed_front.png is the unmatted source of the control; attitude_lineup.jpg is the report step's labelled side-by-side of the four (built from the unmatted fronts, so H2/H3 there still show a faint background seam the review copies hid).

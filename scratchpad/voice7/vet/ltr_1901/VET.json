@@ -1,0 +1,74 @@
+{
+  "id": "ltr_1901",
+  "vetted": "2026-12-05",
+  "verdict": "doubtful",
+  "summary": "The licence is fine (CC BY 4.0 over public-domain LibriVox audio) and the speaker is fine. Two weak points. (a) The Hugging Face parquet is a third-party mirror, not Google's own release, and I could not check it byte for byte against OpenSLR. (b) All LibriTTS-R audio is re-made by a neural vocoder (Miipher speech restoration). Every word is her real reading, but the waveform itself is machine output. Better plan: use the raw LibriVox files (lv_hester) as the source and as the speaker-check reference. Use LibriTTS-R only for its transcripts, or as extra training data with attribution. Do not count it twice with lv_hester.",
+  "checks": {
+    "1_licence": {
+      "result": "pass",
+      "evidence": [
+        "Official OpenSLR SLR141 page (fetched on the pod via the Wayback snapshot 20261109120607 of https://www.openslr.org/141/; sha256 of the page text 6b0262043e82cadfce2bdb514b09f17d04a20895f0deb4eae8a74e9ade83ba60): 'Identifier: SLR141 ... License: CC BY 4.0'.",
+        "HF card https://huggingface.co/datasets/mythicinfinity/libritts_r: YAML 'license: cc-by-4.0' and '- **License:** CC BY 4.0'. API: gated false, tag license:cc-by-4.0. No extra terms, and no clause about commercial use, cloning, TTS or AI training anywhere in the card.",
+        "The card's bibtex line 'copyright = http://creativecommons.org/licenses/by-nc-nd/4.0/' is the licence of the arXiv paper, not of the data. The arXiv abstract page https://arxiv.org/abs/2305.18802 links creativecommons.org/licenses/by-nc-nd/4.0 under 'view license'. That covers the paper text only.",
+        "The underlying audio is public domain. LibriVox says recordings are donated to the public domain (see lv_hester VET). The archive.org items behind the 3 chapters were uploaded by info@librivox.org: dog_crusoe_ah_librivox (licenseurl creativecommons.org/licenses/publicdomain/), rick_and_ruddy_1105_librivox (licenseurl publicdomain/zero/1.0/), sinking_of_the_titanic_librivox (no licenseurl; covered by the LibriVox blanket public-domain dedication).",
+        "No NC, ND or SA."
+      ]
+    },
+    "2_uploader": {
+      "result": "partly confirmed",
+      "evidence": [
+        "mythicinfinity/libritts_r (created 2024-02-03; the old name blabble-io/libritts_r redirects to it) is a third-party re-upload of Google's OpenSLR corpus. It is not the rights holder. CC BY 4.0 allows this kind of redistribution.",
+        "Not confirmed: byte identity with the official OpenSLR train_other_500.tar.gz. That file is 46 GB, and openslr.org cannot be reached from here or from the pod.",
+        "Confirmed: the content is the official LibriVox release. Row group 0 of train.other.500-00090-of-00103.parquet (546,993,318 bytes, 20 row groups) holds 100 rows, all speaker_id 1901, from chapters 146686 (47), 60017 (40) and 147822 (13). In the LibriVox API these chapter ids are Titanic ch 1, Rick and Ruddy section 17 and Dog Crusoe ch 14. The archive.org description for each book says 'Read by Allyson Hester'.",
+        "Two LibriTTS-R lines were matched against the official LibriVox mp3 dogcrusoeandmaster_14_ballantyne_64kb.mp3 (md5 4b531cff6ba6e0d053119b01ddede2e9 matches the archive.org metadata). They sit in order at 290.29 s and 299.76 s. Their loudness envelopes correlate at r = 0.74 and 0.71, against a random-offset 99th percentile of 0.19 and 0.26. So they are the same human performance.",
+        "Not ripped from TV, film, games or YouTube."
+      ]
+    },
+    "3_speaker": {
+      "result": "pass",
+      "evidence": [
+        "Published name: Allyson Hester, LibriVox reader 1901 (forum name ally99). She is not anonymous, so a search by name is allowed.",
+        "A web search for \"Allyson Hester\" found no public figure, actor, voice actor, streamer or YouTuber. The only other trace is a hiking-blog author page (thetrek.co/author/allyson-hester, byline 'Clarity'), which fits the AppalachianTrailClarity.com link on her reader page. That is a small niche blogger, not a famous person. The judges named no famous person.",
+        "Adult: the recordings date from 2007-10 to 2011-05, she coordinated LibriVox books in 2007-2008, and the judges put her age at 28, 32 and 30. No birth date is published. Adulthood rests on these indirect signs, which all agree."
+      ]
+    },
+    "4_one_human_not_ai": {
+      "result": "pass with caveat",
+      "evidence": [
+        "One speaker: a solo LibriVox reader, recorded 2007-2011 (before neural TTS). The judges counted 1 speaker.",
+        "Caveat: LibriTTS-R audio is neural resynthesis. The OpenSLR page says 'a speech restoration model, Miipher ... was used'. Miipher predicts clean w2v-BERT features, conditioned on the text, and then a WaveFit neural vocoder makes a new 24 kHz waveform. My own check fits this: against the official LibriVox chapter, the raw waveform correlation is only 0.16 and 0.10, while the loudness envelope matches well (0.74 and 0.71). For comparison, the lv_hester sample matches its LibriVox original at r = 0.9994.",
+        "So the words and the delivery are hers, but the audio is machine-made. It may have small timbre shifts and some pronunciation smoothing toward the text, which matters for a Southern accent. Do not use it as the speaker-verification reference; use the raw LibriVox audio for that."
+      ]
+    }
+  },
+  "sample_check": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_datasets/samples/ltr_1901.wav (sha256 b0a8365c5a2b8e82ab53f786eaaf593dbbbb25e00d7eedafe5b09f28f10ccef5, 35.26 s, 16 kHz mono PCM16) is exactly the 4 parquet rows, resampled from 24 kHz, at offsets 0.00, 8.98, 17.24 and 27.14 s (r 0.999 to 0.9997). The sha256 of each row's audio bytes matches the finder's record.",
+  "provenance": {
+    "url": "https://huggingface.co/datasets/mythicinfinity/libritts_r/resolve/main/data/train.other.500/train.other.500-00090-of-00103.parquet",
+    "row_group": 0,
+    "official_release": "https://www.openslr.org/141/ (LibriTTS-R, SLR141)",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) over public-domain LibriVox recordings",
+    "speaker_label": "1901 (LibriVox reader 'Allyson Hester', https://librivox.org/reader/1901)",
+    "retrieved": "2026-12-05",
+    "utterances": {
+      "1901_146686_000026_000005": {"sha256": "0534fded5ecb1213dfefb28282bc88e866bb7284a3ba8b3339622d08df64df74", "duration_s": 9.6},
+      "1901_147822_000009_000005": {"sha256": "00d5cba1f5363d7cfe3d575f75e5163f90f16d514a8be4f083b30f0f20b61b75", "duration_s": 8.68},
+      "1901_147822_000010_000000": {"sha256": "b1f89d234ff89cfe568838191183331219c42dbb31ac08c56672b24f85e4d451", "duration_s": 7.96},
+      "1901_60017_000022_000000": {"sha256": "c75360095bcf039af6dab8621a37f28b6563a7e38e01a815195f3d2b6ffef906", "duration_s": 8.12}
+    },
+    "librivox_cross_check": {
+      "url": "https://archive.org/download/dog_crusoe_ah_librivox/dogcrusoeandmaster_14_ballantyne_64kb.mp3",
+      "md5": "4b531cff6ba6e0d053119b01ddede2e9",
+      "sha256": "39aa1cfb1e2e1de36a111b18ab2d68e79c268aa5e3f7623bb8aed71d801c89f0",
+      "duration_s": 725.71
+    }
+  },
+  "attribution": "Contains audio from LibriTTS-R (speaker 1901) by Yuma Koizumi, Heiga Zen, Shigeki Karita, Yifan Ding, Kohei Yatabe, Nobuyuki Morioka, Michiel Bacchiani, Yu Zhang, Wei Han and Ankur Bapna (Google), https://www.openslr.org/141/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); obtained from the Hugging Face mirror mythicinfinity/libritts_r. Underlying recordings read by LibriVox volunteer Allyson Hester (https://librivox.org/reader/1901), public domain. Changes: resampled, segmented, and used to train or convert a new voice.",
+  "not_checked_here": [
+    "MLS English (parler-tts/mls_eng) and HiFiTTS-2 (nvidia/hifitts-2). Both show the HF tag license:cc-by-4.0, but I did not check that MLS / HiFiTTS-2 speaker ids map to LibriVox reader 1901, and I did not read their full terms. Vet them separately before use. Unlike LibriTTS-R, MLS is not restored by Miipher."
+  ],
+  "local_files": {
+    "tools": "vet/ltr_1901/tools/ (pq_check.py, xcorr.py, envcheck.py)",
+    "data": "vet/ltr_1901/data/ (4 utterance wavs as .bin), vet/ltr_1901/ia/ (LibriVox chapter 14 mp3 and 16 kHz wav)",
+    "pod": "/workspace/taylor/voice7/dl/vet_ltr_1901/ (OpenSLR Wayback page, arXiv abstract page, thetrek author page, chapter mp3)"
+  }
+}

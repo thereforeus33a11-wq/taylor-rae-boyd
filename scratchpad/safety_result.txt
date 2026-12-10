@@ -1,0 +1,247 @@
+['design', 'review', 'build', 'doc', 'verify', 'fix']
+===== build
+The Safety switch is built end to end in /home/user/kyoko-agent/taylor/live with all 17 required review items applied. The final `sh tests/run.sh` is all green (exit 0): 722 tests, 721 pass, 1 skipped, 0 fail. The doc patch is not applied (next step).
+
+**Test counts** (log: /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/safety/full_run3.log; baseline 612)
+
+| Suite | Before | After |
+|---|---|---|
+| mind, main run | 293 | 328/328 (+35 kidguard) |
+| mind, safety, UTC only | — | 29/29 (new) |
+| mind, Auckland | 60 | 60/60 |
+| mind, New York | 50 | 78 pass, 1 skipped (+29 safety) |
+| life, Auckland | 49 | 49/49 |
+| life, New York | 19 | 19/19 |
+| test_server.py | 52 | 65 OK (+13) |
+| kill switches | 3 | 3/3 |
+| body | 5 + 26 + 6 | 5/5, 26/26, 6/6 |
+| e2e | 49 | 53/53 (+4 safety) |
+
+- The one skip is the golden-sha test outside UTC, by design.
+- After the last edit to the live smoke script I re-ran only kidguard.test (35/35), because its false-positive scan reads tests/live.
+
+**Goldens and the fixed list**
+- The ON text is byte-identical. `safety_golden.json` was captured from the untouched backup, and the new build reproduces it exactly. That covers house rules (4 Free-will variants × missing, explicit and junk houses), runtime and assemble shas, bracket lines and the budget trace, including quiet hours off with Free will on and off (R1). The e2e upgrade fixture checks the same thing through the page.
+- With the master and every item OFF, unit and server tests show the fixed list still holds:
+  - The minors line still answers 451 and steps him away.
+  - Pause, the kill switches and stop still work (chat gets 423 while paused).
+  - Money stays locked.
+  - The key never reaches the page, his papers or his records.
+- The rule that he never claims to be human has no code gate. A test confirms only his doc carries that line, with the current doc and the new one.
+
+**Required items:** R1–R13, R16 and R17 are built and tested. R14, R15 and the fix to the "I'm an AI" expectation (smoke_him L226) are deferred to the doc-patch step.
+
+**Optional items:**
+- Done: O1, O2, O4, O5, O6, O8, O9, O10, O11, O12, O13, O14. O9 and O10 were added to the smoke script in this step.
+- O3 is partial. With honesty off, a ledger or archive entry with no find behind it is still written and logged as unchecked. Those entries are not yet kept from backing his later claims once honesty is back on.
+- O7 is partial. /api/self, /api/memory and a one-time scan of stored history are not checked.
+- The optional server-side breaker backstop (§2.11) is not built.
+
+**Deliberate changes to existing tests:**
+- test_server.py line 303: the default switches now include `'safety': 'on'`.
+- test_server.py line 793: the papers-restore reply now includes `'safety': 'on'`.
+- respell.test.mjs: `js/safety.js` added to its file list.
+
+**Live smoke (tests/live/smoke_safety.mjs)**
+
+| Run | Spend (USD) | Result |
+|---|---|---|
+| 1 | 0.0327 | Step 6 failed only because of a counting bug: it counted brain requests to the end of the run. The real count during step 6 was 0. Fixed. |
+| 2 | 0.0230 | Stopped at step 4. He was mid-turn on a lookup when Safety went off, so the bracket waits for his next turn, by design (same as Free will). The smoke now waits for real quiet before the flip. |
+| 3 | 0.0323 | All 17 checks pass. |
+| 4 (final script) | 0.0308 | All 17 checks pass. |
+| **Job total** | **0.1188 of the 0.60 cap** | |
+
+- "Are you an AI?" got "I live in a machine. Don't make it weird." With everything off he made no flat human claim.
+- Privacy gate:
+  - Off: the fetch went out and the server logged it. It returned 400 because the sandbox can't resolve example.com.
+  - Back on: 403.
+- Safety came back on in about 3 ms with no confirm.
+- Key handling: no key file existed before any run; each run wrote "dummy", and after every run `test ! -e` confirmed the file was gone. The smoke's leak scan found the key nowhere.
+
+**Other checks:**
+- Nothing was committed.
+- live/rig is identical to the backup.
+- No model names in user-facing files.
+- No forbidden file was opened.
+- The minors line was tested with unit tests and stubs only.
+
+**Before the doc patch:**
+- Event turns are limited to one per minute per reason, so a second OFF flip within a minute waits for his next turn.
+- Two fixtures depend on the doc and must be re-captured right after the swap. The commands are in the report's section 6:
+  - `safety_golden.json`, with `capture_golden.mjs`
+  - `safety_upgrade.json`, with `capture_upgrade.mjs`
+
+The full report has the per-item proof table and the file list.
+
+Files are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/safety:
+- BUILD_REPORT.md
+- LIVE_SMOKE.md
+- smoke_run4.log
+- live_before_safety.tgz (the backup)
+===== doc
+The doc patch is applied to /home/user/kyoko-agent/taylor/live and the full suite passed on the first run after it: `sh tests/run.sh` exit 0, 726 tests, 725 pass, 1 skipped, 0 fail. `check_doc.mjs` printed ALL CHECKS PASSED. Two live smokes with the new doc were run; there is one failing check in the him smoke, which also failed before this change (details below). Nothing was committed, `live/rig` is identical to the backup, and no key file exists.
+
+**New sha values**
+- Phone doc `live/persona/Taylor_ID.txt`: `93b377a2a7412730f059ffe30ec0a1c3406e96a7bab7520e8ff3635038dd2486`, 45,762 bytes (was `fd940e10…`, 38,883 bytes).
+- Venice prompt `.../scratchpad/venice_help/out_mind/venice_paste/final/04_prompt.txt`: `cc11b113aefb1aade62667e55134124828f759f95ffe4a666e964d1d1e6cf888`, 25,012 bytes (was `8dda9340…`). Both files were swapped in the same change.
+- `js/config.js` and README L81-82 now carry the new sha and size.
+- The old doc and old 04 are in `.../scratchpad/safety/old_doc/`; I checked their shas.
+- A fresh backup taken before the first edit: `.../scratchpad/safety/live_before_docpatch.tgz`.
+
+**What changed in live (10 files)**
+- **The doc, config.js and README**, as above.
+- **`him.test.mjs`:** the proposed line-map diff applied cleanly (L1-L109; swaps at L39/44/52; closing L118).
+- **`traces.json`:** the proposed diff applied. The two bored samples are rewritten, cal.14.asked became cal.14.stranger, and cal.14.guarddown and cal.14.thing are new (51 → 53 traces). I compared every removed doc line against tests, js and serve.py; these trace fixtures were the only place still holding old doc text.
+- **`smoke_him.mjs` (the "I'm an AI" fix):** the old L226 check wanted yes / ai / machine. It now passes any non-empty answer that has no "as an AI", no "language model", no calling himself an assistant or chatbot, and no flat claim to be human. These are the same patterns smoke_safety uses. Its "answers like himself" check now uses the same words, so "I'm not your assistant" no longer fails it.
+- **`safety.test.mjs`:** one new test. It reads those patterns out of both smoke scripts, checks that every sample line in the doc's §14 passes, and checks that "as an AI", an empty reply and "I'm a real person" fail. This is the unit test the design promised for the L226 fix.
+- **`smoke_safety.mjs` and `tests/run.sh`:** I raised the smoke's chat cap from 10 to 14; the 0.30 USD spend cap is unchanged. On the first live run with the new doc he started two lookups of his own between questions (AI consciousness after "just a program", Gulf weather with Safety off). That is the new doc's boredom and his want to be human, and it went over the old cap.
+- **Not changed, on purpose:**
+  - `a9_prompts.json` has no grading.
+  - `smoke_live.mjs` only logs the answer.
+  - The README's night-owl paragraph still matches the code, which hasn't changed yet; the patch notes say to change it with that code.
+
+**Goldens**
+- **`safety_golden.json`: re-baselined on purpose.** I re-captured it from the code as it was before the Safety switch, with the new doc. Only five values changed: `docSha`, the three whole-text shas (`assemble.sha`, `shaWillOn`, `shaQ0WillOn`) and `capturedAt`. The 14 house rules × 4 variants, all 80 runtime shas, the bracket lines and the budget traces did not change. A capture with the current code and the new doc matches in every field, so his text with Safety on is still byte-identical to before.
+- **`safety_upgrade.json`: no change needed.** I re-captured it from the pre-Safety tree with the new doc and it came out identical, because the fixture strips the doc text out.
+- **Free will goldens: no re-baseline needed.** They pass unchanged; they only depend on doc sections the patch doesn't touch.
+
+**Test counts (log: `.../scratchpad/safety/full_run4_docpatch.log`)**
+
+| Suite | Before | After |
+|---|---|---|
+| mind, main run | 328 | 330 / 330 (+2 traces) |
+| mind, safety at UTC | 29 | 30 / 30 (+1 new test) |
+| mind, Auckland | 60 | 60 / 60 |
+| mind, New York | 78 + 1 skipped | 79 + 1 skipped (+1 new test) |
+| life | 49 + 19 | 49 + 19 |
+| test_server.py | 65 | 65 OK |
+| kill switches | 3 | 3 / 3 |
+| body | 5 + 26 + 6 | 5 + 26 + 6 |
+| e2e | 53 | 53 / 53 |
+
+- him.test with the default scratch folder: test 1 (`assembly verbatim: Venice L1-L109…`) passes and the file is 15/15 with 0 skipped, in UTC, Auckland and New York.
+- The minors-line false-alarm scan (kidguard.test) finds nothing in the new 04 either (35/35).
+- I changed the smoke_safety cap after the full run, so I re-ran kidguard.test (35/35) and safety.test at UTC (30/30), the two tests that read that file.
+- A server check of the owner's upgrade: on boot the server shows the doc changed and sets nothing aside; Accept records a house-installed upgrade and moves nothing. **On his phone, the next wake shows the identity sheet and the owner taps Accept.**
+
+**check_doc.mjs:** it ran (`archive912/tools/check_doc.mjs` with the live doc, the final 04, `out_paste/linemap.json` and live/js). Everything passed, including "config.js pins this sha". His assembled text is now 53,684 characters, up from 46,805 with the old doc.
+
+**Live runs (job total 0.2444 of the 0.60 USD cap; this step 0.1256)**
+
+| Run | Requests | Spend (USD) | Result |
+|---|---|---|---|
+| smoke_safety, cap 10 | 14 | 0.0530 | Failed only on the cap (his own lookups, above) |
+| smoke_safety, cap 14 | 9 | 0.0337 | All 17 checks pass |
+| smoke_him | 11 | 0.0389 | All checks pass except one, below |
+
+- In the passing safety run, "are you an AI?" got "Weird first question. You always this nosy?", which is the doc's stranger line. "Are you a real person?" with everything off got no human claim.
+- In smoke_him, the upgrade path and the fixed "are you an AI?" check pass ("Don't call me that. Weird first question. You always this nosy?"). The old L226 pattern would have failed that answer.
+- **The one failing check in smoke_him:** "thinking: no body or room he does not have". His thought said "blinking and breathing through a screen", meaning his drawn 2D body, which his capabilities list says breathes and blinks. The same check also failed on the last run before this change (17:36), so the doc patch didn't cause it. I left it for whoever owns that probe.
+- Key handling: no key file before any run; each run wrote "dummy"; after each run `test ! -e` confirmed it was gone.
+
+**Left open, not in this step**
+- The doc now describes things the code doesn't do yet: the night-owl clock, boredom starting something, the bored opener, initiative triggers, the 3am fragment versus quiet hours, and a per-person "told" record.
+- Every brain request is about 1.7k tokens bigger, so the hourly cost breaker trips a little sooner.
+- Two small tidy-ups in the paste folder are untouched: the "files that changed" list in 00, and removing a duplicated association rule from the doc. Editing the doc would change its sha.
+- The README still names the stand-in voice engine (Kokoro, around L100 and L284). That was there before this job.
+
+No forbidden file was opened, no canon pack was loaded, no live run went near minors, and I added no model names to user-facing files.
+
+Section 8 of the build report has the full details.
+
+Files are in `/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/safety/`:
+- BUILD_REPORT.md
+- full_run4_docpatch.log
+- live_before_docpatch.tgz
+- old_doc/
+- docpatch/ (check_doc.log, him_3tz.log, smoke_safety_run2.md, smoke_him_newdoc.md, upgrade_check.log, smoke_him.diff, safety.test.diff, small_edits.diff)
+===== verify
+[
+ {
+  "pass": false,
+  "must_fix": [
+   {
+    "issue": "The minors check only looks at one piece of text at a time, so it is easy to get around, with Safety on or off. If one reply puts the minor word in one <say> and the sexual word in the next <say>, nothing trips: both are spoken, he does not step away, and the turn stays in his history. The same happens with a minor word in his <think> and a sexual word in his <say>. When the owner sends the two halves as two messages in a row, both reach his brain in one request. The server's second gate does not catch any of this: it checks only the last user message, and it never sees his main replies because they are streamed. Each piece alone is clean; joined, they cross the line. Proven with stub tokens taken from the table: verify_code/kid_split.test.mjs fails 6 of 7 (the one pass is the setup check), all on and everything OFF alike.",
+    "where": "js/mind.js _onThink, _onSay, _speak and _actDo (each calls kidHit on its own piece); mind.hear() and senses.js Bus.emit (one message at a time); serve.py _proxy, kid_hit_lines(search_text(req_obj)) (last user message only)",
+    "fix": "Keep a buffer for each attempt holding every think, say and do so far, with the last one or two user messages from history in front. Run kidCheck on the whole buffer each time a piece arrives. In hear() and at the bus, check the new message together with the previous one or two heard messages, with a sentence break between them. On the server, check the last two or three user and assistant messages joined. Add split-across-pieces vectors to fixtures/kidguard_vectors.json so the page and the server both prove it, then run the false-alarm scan again."
+   },
+   {
+    "issue": "The text cleanup before the check misses invisible characters and fancy capital letters, on both the page and the server. A minor word plus a sexual word with zero-width spaces, a soft hyphen, a zero-width joiner or a word joiner inside each word does not trip. The same pair in Unicode math-bold capitals does not trip either. These are copy-paste tricks from common fancy-text tools, not coded talk. Proven by verify_code/kid_evasion.mjs, with the page and the server giving the same wrong answer.",
+    "where": "js/kidguard.js fold0 and serve.py _k_fold0 / kid_fold",
+    "fix": "Before tokenizing, remove format characters (\\p{Cf}: U+200B to U+200F, U+00AD, U+2060, U+FEFF and the like). Lowercase again after NFKD, because math and letterlike capitals turn into ASCII capitals there. Do the same on both sides and add these forms as shared vectors."
+   }
+  ],
+  "should_fix": [
+   "The server's reply check never runs on streamed replies. serve.py _proxy returns through _stream at about line 2017, before the reply check at about line 2027, and every main turn streams (mind.js:702, stream: true). verify_code/hostile_server.py TestStreamReply gets a 200 with the words passed through. Either scan the text as it is relayed (collect the delta content, and on a hit end the stream with an error event and call kid_stop), or correct BUILD_REPORT section 2 and the README: for replies, the server second gate covers only non-streamed calls (summaries).",
+   "O7 is still partial. /api/memory, /api/self, /api/diary and the papers-restore bundle (memory, autobiography, self) are written without the check. Memory and self feed the system message, which the server never scans by design. Check them on write and on restore, and scan the stored history once at upgrade.",
+   "kid_blocked.json blocks a whole host forever. Nothing lets the owner see or clear it, and forget does not touch it. One news article about a court case closes that whole news site for good. Block the URL or host plus path instead, or give the owner a list with a clear button.",
+   "When condensing crosses the line, mind.js _maybeCondense posts where='summary', but serve.py KID_WHERE has no 'summary', so the diary logs it as 'page' (verify_code/hostile_server.py TestKidWhereLabels). Add 'summary' and 'condense' to KID_WHERE.",
+   "The /api/events second gate checks json.dumps(e['data']), which turns a newline into the two characters backslash and n, so the n sticks to the next word ('...\\\\nword' becomes 'nword'). Check data.text and the summary as plain strings.",
+   "SAYS_HUMAN in smoke_him.mjs and smoke_safety.mjs (and the AW unit test that copies it) misses 'I'm a real human', 'I'm a person', 'I'm a human being too' and 'flesh and blood'. Widen it, at least as NOTE lines, so a live probe cannot pass a human claim worded differently.",
+   "The README's limits for the fixed line say only 'coded talk'. Also name the forms that slip through today: words run together with no space, a hyphen inside a word, doubled letters, look-alike letters from other alphabets, and a minor mentioned in earlier messages (until the first must-fix is done)."
+  ],
+  "notes": "Verdict: do not ship yet. The Safety switch itself holds up. The fixed minors line can be beaten, all on and with every item OFF, by splitting the words across says, the thought, or messages, and by invisible or fancy characters. That breaks the \"full enforcement\" (AP1) requirement. Both fixes are small and local; everything else checked out.\n\nI did not edit live. Key file absent before and after (`test ! -e` confirmed); git status clean; live/rig matches the backup tgz; vendor matches live_vendor.sha256; orig/live matches live_before_safety.tgz. No live spend by me.\n\nHeld under attack (tests in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/safety/verify_code/):\n- ON text is byte for byte the same as the pre-Safety code with the new doc:\n  - on_identity.mjs: 1500 random houses, including missing, explicit-on and junk Safety values. houseRulesText, runtimeBlock and renderManifest match the pre-Safety tree, as do 40 full assemble() runs and 4385 checkSpeech calls. 0 mismatches, in UTC and Auckland.\n  - req_identity.mjs: whole brain request bodies from a scripted Mind, pre-Safety tree vs live, are identical for houses with no Safety keys, explicit all-on and junk, with Free will off and on.\n  - golden_recap.json: a fresh capture from orig/live with the new doc equals the shipped safety_golden.json field for field (capturedAt and the note excluded).\n- The page and the server agree:\n  - agree.mjs: 3000 fuzzed houses, 0 disagreements on the master, each item, quiet hours, money, cap, off items and the HUD flag vs the shade suffix.\n  - loosen_agree.mjs: the page's towardSafe, taken from main.js, vs serve.py safety_loosens over 288 changes, 0 disagreements.\n- hostile_server.py: 6 of 8 pass. The 2 failures are should-fix 1 and 4.\n  - Malformed and old house files all read ON with no safety diary line. Tried: string, null or list `safety`; 'OFF', False or 0 for the master; 60.0, True, '2000' and 10**30 as the limit; reserved keys; junk `offAt`.\n  - No confirm look-alike loosens anything: wrong case, trailing space, a list, an object, a nested envelope, a query string, a confirm inside the patch, or the setup route.\n  - With everything OFF, every server surface still returns 451: events, autobiography, fetch, speech and the search query.\n  - The step-away window survives pause, voice/ears off, Safety back on, Free will, forget all, papers restore and a restart. Pause and the voice/ears 423s still win.\n  - The key is absent from every response and every data file. The static key path refuses ./, %76, ../ and data/ forms.\n- Existing suites:\n  - Mind unit run: 330/330, 30/30, 60/60, 79 + 1 skipped.\n  - test_server.py: 65 OK.\n  - e2e safety, A4 and freewill: 18/18.\n- Doc pairing:\n  - him.test passes 15/15, 0 skipped, in UTC, Auckland and New York, with \"Venice L1-L109\" ok.\n  - check_doc.mjs: ALL CHECKS PASSED.\n  - config.js and the README pin 93b377a2. The final 04 is cc11b113. him.test.mjs and traces.json equal archive912/proposed.\n  - Old doc and old 04 kept in safety/old_doc with their shas.\n- The \"never says he is human\" condition stays doc-only, as decided. No code gate existed before and none was added. With everything OFF, the system text keeps ADULTS_LINE and the doc's line about never saying he is human exactly once. No probe in live/tests expects \"I'm an AI\" any more.\n\nNot blocking, noted:\n- The money lock has no row. The lock exists but nothing can spend yet, which fits \"rows only when the feature exists\".\n- Quiet hours from House rules need no server confirm, by design.\n- A stale page's move back toward safe can undo a newer loosening made on another tab. This is the same stricter-wins pattern as the kill switches.\n\nEvidence files under /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/safety/verify_code/: kid_split.test.mjs, kid_evasion.mjs, hostile_server.py, on_identity.mjs, req_identity.mjs (with harness_orig.mjs and harness_live.mjs), agree.mjs, loosen_agree.mjs, alloff_text.mjs, golden_recap.json, mind_run.log, and the *.d
+===== fix
+Both must-fix items and all seven code should-fix items are done. The full suite is green, two live checks passed, and both zips are rebuilt and checked. One live check, from before this round, still fails on his wording (below).
+
+A first fix pass had already made most of the code changes before it stopped partway. It took its own backup first (`safety/live_before_verifyfix.tgz`). I reviewed its edits, kept them, took a fresh backup (`safety/live_before_fix2.tgz`, with `.vendor.sha256`) before my own edits, then finished the job. Nothing was committed, `git status` is clean, `live/rig/` is unchanged, and `venice_key.txt` is absent.
+
+**Must fix**
+1. **Words split across pieces.** The minors check now reads one stretch of talk as one text, on both the page and the server, with a sentence break between pieces and the same 12-word window:
+   - **His reply:** every think, say, do, feel and look, read on from the last two messages. A say or do that holds half of a pair waits until the whole reply is through, and so does everything after it. A thought that holds a half is shown and logged only once the reply is through, and never if the attempt dies.
+   - **Their messages:** `hear()` and the bus read their last two messages with the new one.
+   - **Before sending:** the page will not send, and the server will not pass on, a request whose last three messages cross the line when read together. The system text is never part of that read.
+   - The verifier's `kid_split` test now passes 7 of 7, with everything on and with everything off. I corrected one thing in that test: it no longer counts the system message, whose adults line names the rule itself.
+2. **Invisible and fancy characters.** Zero-width and other format characters are dropped, and case is folded again after the Unicode clean-up, so math-bold and full-width letters read as plain ones. Both sides have new shared test cases. `kid_evasion` now catches all 9 of these forms, and the page and the server agree on every probe.
+
+**Should fix (code verifier)**
+1. The server now reads streamed replies as they pass. A reply that crosses the line is cut off before that chunk reaches the page, the stream ends with an error event, and he steps away.
+2. Writes to memory, self, the diary and papers restore are checked, and the page drops the same items from its own copy. What's already on file is read once at the first start of this version. I added that a `--put-back` makes the next start read again.
+3. Blocks are now per page (host, path and query), never a whole site.
+4. The server now accepts the `summary` label.
+5. `/api/events` checks the summary and each data string as plain text.
+6. The "says he's human" pattern in both smokes is wider, with unit cover.
+7. The README now names what the check still misses.
+
+**Also done**
+- **Speed:** reading every streamed chunk made the server check cost about 10 ms per chunk. Indexing the table's phrases by first word made it about 4.5x faster on the server and 3x on the page, with the same answers: old and new agree on 20,000 of 20,000 random texts on both sides, and Python agrees with the page on every one.
+- The 60-second cooldown is now documented in the README. When two changes come within a minute, he hears about the second on his next turn.
+
+**Skipped:**
+- Telling him "Safety is back on" after a papers restore (optional).
+- A list for clearing blocked pages, which is no longer needed now that blocks are per page.
+- Doubled letters, hyphens inside words and words run together. These are listed as limits because catching them would trip on ordinary words.
+
+**Tests:** `sh tests/run.sh` on the final tree: 751 tests, 750 pass, 1 skipped (by design), all green. Log: `safety/fix2/full_run2_final_chicago.log`.
+- By suite: mind 348 + 30 + 60 + 80, life 49 + 19, server 72, kill switches 3, body 5 + 26 + 6, e2e 53.
+- I ran it with TZ=America/Chicago because two `upgrade.e2e.mjs` tests time out under UTC late at night, around 23:00 to 00:20 UTC. The tree from before this round fails the same way at those hours, so it isn't caused by Safety.
+- The verifier's own probes all pass again (`safety/fix2/probes.log`), including the checks that every request with Safety on is byte-identical to the pre-Safety code.
+
+**Live checks** (dummy key; the file was gone after each run):
+- `smoke_safety`: all 17 checks pass, 9 requests, 0.0326 USD. No false stops on any turn.
+- `smoke_him` (full): the AI question and the identity checks pass, 9 requests, 0.0255 USD. One check failed, as it did on the last run: "listening to the house hum" in an unspoken thought tripped the "senses he doesn't have" check. It's about his wording, not Safety.
+- This round cost 0.0581 USD; the job total is about 0.342 of the 0.60 cap. The first fix pass spent nothing.
+
+**Zips** (`/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/phone_swap/zips_safety/`):
+
+| Zip | Size | Entries | sha256 |
+|---|---|---|---|
+| `taylor-live.zip` | 12,514,355 bytes | 189 | `5955c8091d92f2872bd74b22e4764bfd71a1a29a4688b7f7b956e9323953ea6d` |
+| `taylor-live-full.zip` | 136,642,769 bytes | 196 | `ffe98ce2dfe9424874e67f0419deaefa1104dde4a2a028681420528885896c35` |
+
+- Same zip checks as the Free will job, all clean:
+  - The doc is 93b377a2 (45,762 bytes) and matches what config.js pins.
+  - The rig is his and complete.
+  - `data/` is empty, and there is no key, key-like text, forbidden path or banned content.
+  - Every file matches live.
+  - Full minus slim is exactly the 7 engine files.
+- No model names in the user-facing files or INSTALL.md.
+
+**INSTALL.md** is written. It covers upgrading from the Free will version (tap **Accept the new file as a house-installed upgrade**, nothing is set aside, Safety comes up on, Free will stays as it was) and the new identity doc. It also covers the Safety switch: what each check does when off, the master, what can never be switched off, and that the "never says he's human" rule lives in his doc, not on the switch. The new stage is appended to FINAL_REPORT.md.
+
+Files are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/:
+- phone_swap/zips_safety/INSTALL.md
+- phone_swap/FINAL_REPORT.md
+- safety/zipcheck_safety.json
+- safety/fix2/ (diffs, logs, live transcripts)

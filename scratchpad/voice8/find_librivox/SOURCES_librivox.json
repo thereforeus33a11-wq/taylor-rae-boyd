@@ -1,0 +1,997 @@
+{
+ "finder": "voice8 find_librivox (LibriVox / LibriTTS-R)",
+ "retrieved": "2026-12-08",
+ "licence": {
+  "name": "Public domain (LibriVox)",
+  "url": "https://librivox.org/pages/public-domain/",
+  "quotes": [
+   {
+    "url": "https://librivox.org/pages/public-domain/",
+    "quote": "LibriVox recordings are in the public domain, which means people can do anything they like with them."
+   },
+   {
+    "url": "https://librivox.org/pages/public-domain/",
+    "quote": "LibriVox records only texts that are in the public domain (in the USA – see below for why ), and all our recordings are public domain (definitely in the USA, and maybe in your country as well, see below )."
+   },
+   {
+    "url": "https://librivox.org/pages/about-librivox/",
+    "quote": "All our audio is in the public domain, so you may use it for whatever purpose you wish."
+   },
+   {
+    "url": "archive.org item metadata (each source_file below)",
+    "quote": "licenseurl: http://creativecommons.org/publicdomain/mark/1.0/ (Kristin G. item: https://creativecommons.org/publicdomain/zero/1.0/)"
+   }
+  ],
+  "caveat": "Public domain in the USA; the underlying texts used in the samples are by authors who died in 1955 or earlier (or are anonymous/1900 magazine pieces), so they are also out of copyright under life+70."
+ },
+ "method": {
+  "pool": "Cached LibriVox API catalog (22,537 projects, voice7/find_librivox/web/catalog). Women with at least 8-20 min of solo English audio recorded >= 8 years after their first published LibriVox recording (YYMM code in the archive.org identifier). About 195 women screened.",
+  "youth_meter": "voice8/meter/youth_meter.py 1.0 (age model + HNR + H1-H2; calibrated so round-7 voices are old). 45 s of her latest solo section, then 2 more late clips, her earliest recording and the final sample. Audio streamed by HTTP range into memory; only tiny temp WAVs, deleted after scoring.",
+  "judges": "Venice gemini-3-5-flash, 2 blind calls per final sample: voice7/tools/screen_judge.py PROMPT (via tools/judge_flash.py) and voice8/find_commonvoice/tools/minor_check.py PROMPT. 8 samples x 2 = 16 calls.",
+  "judge_usd_estimate": 0.2,
+  "judge_usd_basis": "about 0.0123 USD per flash call on a 22-25 s clip (find_vctk measured 13 calls = 0.1596 USD)",
+  "bug_fixed": "Pass-2 meter runs had a temp-file name collision between parallel shards; all finalists were re-measured with the fixed script (work/fix2_*.jsonl). Only Lipshaw's Princess Pourquoi clip changed (8.6 -> 7.0)."
+ },
+ "candidates": [
+  {
+   "id": "lv8_iyer",
+   "status": "lineup",
+   "speaker": "Anusha Iyer",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/publicdomain/mark/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/9063",
+   "librivox_reader_id": "9063",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2014-03",
+     "item": "https://archive.org/details/collectedpoems_1403_librivox",
+     "title": "Collected Poems 1901-1918"
+    },
+    "sample_recorded": "2026-02-06 16:40:12",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2014.21,
+      "file": "collectedpoems_20_delamare_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 9.38,
+      "verdict": "young",
+      "model_age": 21.36,
+      "p_child_max": 0.0548,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2014-03; sample recorded 2026-02 (11.9 years later). To be under 20 at the sample she would have had to publish her first recording at about age 8 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 61.2,
+   "age_evidenced_from": "2022-03",
+   "age_evidenced_works": {
+    "Anthology of Modern Indian Poetry (2025-07)": 45.8,
+    "Myths of the North American Indians (2026-02)": 15.5
+   },
+   "minutes_available": 61.2,
+   "accent": "Indian English (judge); not Southern",
+   "delivery": "read (narrative non-fiction: Myths of the North American Indians); calm, clear",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples/lv8_iyer.wav",
+   "sample": {
+    "sha256": "f7066b2e26d1b6634be906d144ebc37a60911a8c8ce368df36da47f660df3728",
+    "duration_s": 22.1,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I: -18.0 LUFS",
+    "cut_from_s": 360.28,
+    "cut_to_s": 382.38,
+    "transcript_asr": "The Navajos possess a similar belief and say that the soul has none of the vital force which animates the body, nor any of the faculties of the mind, but a kind of third quality or personality, like the Ka of the ancient Egyptians, which may leave its owner and become lost.",
+    "source_bytes_fetched": 9460177,
+    "source_range_sha256": "e61946480470d703a8bbbfccf399dadfb2f7b87e517a2509bcbada9c8c3439c0",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/mythsofthenorthamericanindians_2602_librivox/mythsofthenorthamericanindians_18_spence_128kb.mp3",
+    "archive_item": "https://archive.org/details/mythsofthenorthamericanindians_2602_librivox",
+    "file": "mythsofthenorthamericanindians_18_spence_128kb.mp3",
+    "librivox_project": "https://librivox.org/the-myths-of-the-north-american-indians-by-lewis-spence/",
+    "title": "Myths of the North American Indians",
+    "authors": [
+     "Lewis Spence (d. 1955)"
+    ],
+    "ia_publicdate": "2026-02-06 16:40:12",
+    "ia_licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "ia_md5": "8d2795229336f65a6c3ad236f6cd8cf9",
+    "ia_sha1": "4fed28e56c95bcf80be4e66af215241e14f6a9fc",
+    "ia_size": "9460177",
+    "ia_length_s": "590.97"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 9.65,
+     "verdict": "young",
+     "model_age": 24.74,
+     "p_child_max": 0.0037,
+     "f0_median": 230.6,
+     "hnr_db": 19.6,
+     "snr_db": 45.1,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2014.21,
+      "file": "collectedpoems_20_delamare_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 9.38,
+      "verdict": "young",
+      "model_age": 21.36,
+      "p_child_max": 0.0548,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.54,
+      "file": "modernindianpoetry_25_goodwin_64kb.mp3",
+      "start_s": 150,
+      "youth_score": 9.82,
+      "verdict": "young",
+      "model_age": 24.38,
+      "p_child_max": 0.0112,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.54,
+      "file": "modernindianpoetry_14_goodwin_64kb.mp3",
+      "start_s": 60.8,
+      "youth_score": 9.95,
+      "verdict": "young",
+      "model_age": 24.11,
+      "p_child_max": 0.0046,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2026.12,
+      "file": "mythsofthenorthamericanindians_02_spence_64kb.mp3",
+      "start_s": 101.7,
+      "youth_score": 8.69,
+      "verdict": "young",
+      "model_age": 26.78,
+      "p_child_max": 0.0066,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 25,
+     "accent_heard": "Indian English",
+     "liveliness": 5.0,
+     "natural_talking": 5.0,
+     "expressiveness": 4.0,
+     "recording_quality": 9.0,
+     "put_on": "no",
+     "girlish": "no",
+     "breathy": "no",
+     "famous_person": "none",
+     "voice_description": "A clear and smooth female voice with a mid-range pitch and a gentle, warm timbre.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 20,
+     "age_best": 26,
+     "age_high": 35,
+     "could_be_under_18": "no",
+     "under_18_confidence": 1,
+     "sounds_childlike": "no",
+     "why": "The speaker has a clear, mature, and articulate adult female voice."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Youngest-measuring voice here; clean studio-like recording. Calm rather than bubbly."
+  },
+  {
+   "id": "lv8_hale",
+   "status": "lineup",
+   "speaker": "SaraHale",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/publicdomain/mark/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/10956",
+   "librivox_reader_id": "10956",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2016-06",
+     "item": "https://archive.org/details/she_comes_not_1606.poem_librivox",
+     "title": "She Comes Not"
+    },
+    "sample_recorded": "2025-11-17 16:42:45",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2016.88,
+      "file": "colouroflife_10_meynell_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 7.57,
+      "verdict": "young",
+      "model_age": 28.16,
+      "p_child_max": 0.0046,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2016-06; sample recorded 2025-11 (9.4 years later). To be under 20 at the sample she would have had to publish her first recording at about age 11 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 26.1,
+   "age_evidenced_from": "2024-06",
+   "age_evidenced_works": {
+    "Black Cat Vol. 05 No. 08 May 1900 (2025-11)": 25.3,
+    "Bed-Time Stories: A collection in verse and in pro (2025-11)": 0.8
+   },
+   "minutes_available": 26.1,
+   "accent": "judge heard \"non-native English\"; not Southern",
+   "delivery": "read fiction with dialogue (Black Cat magazine story, 1900); dramatic, theatrical",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples/lv8_hale.wav",
+   "sample": {
+    "sha256": "57dddaa3665aaa5e7a17b938e58cbd0b1fbe80f7470ce12bfef4f0c08c0e0d06",
+    "duration_s": 22.41,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I:         -18.0 LUFS",
+    "cut_from_s": 624.96,
+    "cut_to_s": 647.36,
+    "transcript_asr": "Kallahan. Father!\" cried Ellen, falling into his arms with a burst of hysterical sobbing. He soosed her without a word. Father! she said when she could speak, Have you come home for good? No, said Kallahan.",
+    "source_bytes_fetched": 17952001,
+    "source_range_sha256": "a8cc32fe83025d4c4e82f3d0cbca64ecbdb30a40ab70c412baa4159e8bb2ab4e",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/blackcat0508_2511_librivox/blackcat0508may1900_4_various_128kb.mp3",
+    "archive_item": "https://archive.org/details/blackcat0508_2511_librivox",
+    "file": "blackcat0508may1900_4_various_128kb.mp3",
+    "librivox_project": "https://librivox.org/blackcat0508may1900-by-various/",
+    "title": "Black Cat Vol. 05 No. 08 May 1900",
+    "authors": [
+     "Various"
+    ],
+    "ia_publicdate": "2025-11-17 16:42:45",
+    "ia_licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "ia_md5": "9c9862cc39ffa5ae1a4fde4478fb6a50",
+    "ia_sha1": "bb70dad65165ee848c919906cc091e82b4ee9db9",
+    "ia_size": "24305669",
+    "ia_length_s": "1518.81"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 8.93,
+     "verdict": "young",
+     "model_age": 25.75,
+     "p_child_max": 0.0031,
+     "f0_median": 209.0,
+     "hnr_db": 17.4,
+     "snr_db": 48.1,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2016.88,
+      "file": "colouroflife_10_meynell_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 7.57,
+      "verdict": "young",
+      "model_age": 28.16,
+      "p_child_max": 0.0046,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.88,
+      "file": "blackcat0508may1900_4_various_64kb.mp3",
+      "start_s": 120,
+      "youth_score": 8.34,
+      "verdict": "young",
+      "model_age": 27.52,
+      "p_child_max": 0.002,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.88,
+      "file": "blackcat0508may1900_4_various_64kb.mp3",
+      "start_s": 700,
+      "youth_score": 7.11,
+      "verdict": "young",
+      "model_age": 29.96,
+      "p_child_max": 0.0008,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 25,
+     "accent_heard": "non-native English",
+     "liveliness": 6.0,
+     "natural_talking": 2.0,
+     "expressiveness": 7.0,
+     "recording_quality": 8.0,
+     "put_on": "no",
+     "girlish": "yes",
+     "breathy": "yes",
+     "famous_person": "none",
+     "voice_description": "A youthful, clear female voice with a light, breathy quality and a highly dramatic, theatrical delivery.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 18,
+     "age_best": 25,
+     "age_high": 35,
+     "could_be_under_18": "no",
+     "under_18_confidence": 2,
+     "sounds_childlike": "no",
+     "why": "The speaker has a mature, resonant adult female voice with clear articulation and dramatic expression."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Judge: girlish=yes and breathy=yes, but its targeted under-18 check said no (confidence 2/10) and the meter shows no minor flag. Only 26 min of age-evidenced solo audio."
+  },
+  {
+   "id": "lv8_lipshaw",
+   "status": "lineup",
+   "speaker": "Arielle Lipshaw",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/publicdomain/mark/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/3536",
+   "librivox_reader_id": "3536",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2009-03",
+     "item": "https://archive.org/details/goodwives_0903_librivox",
+     "title": "Good Wives"
+    },
+    "sample_recorded": "2021-01-07 01:19:26",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2009.21,
+      "file": "goodwives_01_alcott_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 8.61,
+      "verdict": "young",
+      "model_age": 26.95,
+      "p_child_max": 0.0117,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2009-03; sample recorded 2021-01 (11.8 years later). To be under 20 at the sample she would have had to publish her first recording at about age 8 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 242.4,
+   "age_evidenced_from": "2017-03",
+   "age_evidenced_works": {
+    "My Actor-Husband (2021-01)": 213.2,
+    "Princess Pourquoi (2017-05)": 29.2
+   },
+   "minutes_available": 242.4,
+   "accent": "American / \"Transatlantic\" (judge heard a performed voice); not Southern",
+   "delivery": "read first-person slangy fiction (My Actor-Husband, 1912): lively, conversational",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples/lv8_lipshaw.wav",
+   "sample": {
+    "sha256": "0ad16b580383591fe05c50a3314a8d359dda2cf251dc05ae92e9877cdad76e01",
+    "duration_s": 23.39,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I:         -18.0 LUFS",
+    "cut_from_s": 516.61,
+    "cut_to_s": 540.0,
+    "transcript_asr": "It broke me all up to have him throw me down for a second rate subret like that. I wish you could have seen it. One of these, I'm so temperamental, kind of dopes. She threw him down as soon as she'd used him for what he was worth. I took to the booze. Whoa! I did go at hard for a while. That's what queered me with CF. Then, what do you think I did?",
+    "source_bytes_fetched": 12672001,
+    "source_range_sha256": "f5760b27288e22914a7a2782602b03ed5345efab1c472bfd1682be24f916cf9a",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/my_actor_husband_2101_librivox/myactorhusband_02_anonymous_128kb.mp3",
+    "archive_item": "https://archive.org/details/my_actor_husband_2101_librivox",
+    "file": "myactorhusband_02_anonymous_128kb.mp3",
+    "librivox_project": "https://librivox.org/my-actor-husband-by-anonymous/",
+    "title": "My Actor-Husband",
+    "authors": [
+     "Anonymous"
+    ],
+    "ia_publicdate": "2021-01-07 01:19:26",
+    "ia_licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "ia_md5": "bdd137c4ce8321a5aebef631ea0db3b5",
+    "ia_sha1": "8202c5447ce83e60b44bd89e81c5c805b05c9575",
+    "ia_size": "32053797",
+    "ia_length_s": "2003.07"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 8.0,
+     "verdict": "young",
+     "model_age": 26.19,
+     "p_child_max": 0.0229,
+     "f0_median": 216.2,
+     "hnr_db": 15.5,
+     "snr_db": 43.6,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2009.21,
+      "file": "goodwives_01_alcott_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 8.61,
+      "verdict": "young",
+      "model_age": 26.95,
+      "p_child_max": 0.0117,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2017.38,
+      "file": "princesspourquoi_01_sherwood_64kb.mp3",
+      "start_s": 150,
+      "youth_score": 7.02,
+      "verdict": "young",
+      "model_age": 28.26,
+      "p_child_max": 0.0095,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2021.04,
+      "file": "myactorhusband_01_anonymous_64kb.mp3",
+      "start_s": 120,
+      "youth_score": 7.26,
+      "verdict": "young",
+      "model_age": 29.81,
+      "p_child_max": 0.0311,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 28,
+     "accent_heard": "Transatlantic",
+     "liveliness": 8.0,
+     "natural_talking": 3.0,
+     "expressiveness": 7.0,
+     "recording_quality": 8.0,
+     "put_on": "yes",
+     "girlish": "no",
+     "breathy": "no",
+     "famous_person": "none",
+     "voice_description": "A bright, crisp, and theatrical female voice with clear articulation, a mid-to-high pitch, and a dramatic flair.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 20,
+     "age_best": 26,
+     "age_high": 35,
+     "could_be_under_18": "no",
+     "under_18_confidence": 1,
+     "sounds_childlike": "no",
+     "why": "The speaker has a mature, resonant adult female voice with a theatrical and expressive delivery."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Liveliest of the four (judge liveliness 8/10) and the most material (242 min age-evidenced). Judges put her at 26-28, slightly above the 20-25 target; meter young (7.0-8.0 over 4 clips)."
+  },
+  {
+   "id": "lv8_morabe",
+   "status": "lineup",
+   "speaker": "Maria Morabe",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/publicdomain/mark/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/199",
+   "librivox_reader_id": "199",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2008-04",
+     "item": "https://archive.org/details/1henryIV_0804_librivox",
+     "title": "King Henry IV, Part 1"
+    },
+    "sample_recorded": "2020-09-24 18:25:56",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2008.29,
+      "file": "useful_phrases_001_kleiser_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 6.79,
+      "verdict": "young",
+      "model_age": 25.63,
+      "p_child_max": 0.0142,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2008-04; sample recorded 2020-09 (12.4 years later). To be under 20 at the sample she would have had to publish her first recording at about age 8 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 39.4,
+   "age_evidenced_from": "2016-04",
+   "age_evidenced_works": {
+    "Romance of the Romanoffs (2021-01)": 22.8,
+    "Short Poetry Collection 209 (2020-11)": 5.6,
+    "Short Ghost and Horror Collection 043 (2020-09)": 5.5,
+    "Short Poetry Collection 208 (2020-10)": 4.0,
+    "Letter (2020-09)": 0.9,
+    "Duty (2020-10)": 0.6
+   },
+   "minutes_available": 39.4,
+   "accent": "Southern British (judge); not Southern US",
+   "delivery": "read literary fiction (Woolf, A Haunted House); soft, gentle",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples/lv8_morabe.wav",
+   "sample": {
+    "sha256": "45a29d8001cf4e624114d1d756bdae5bba167454d75351fbbcce86806c6f2c2a",
+    "duration_s": 22.23,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I:         -17.9 LUFS",
+    "cut_from_s": 158.09,
+    "cut_to_s": 180.33,
+    "transcript_asr": "Coming to the woman first hundreds of years ago, leaving the house, sealing all the windows. The rooms were darkened. He left it, left her, went north, went east, saw the stars turned in the southern sky, saw the house, found it dropped beneath the downs. Safe, safe, safe.",
+    "source_bytes_fetched": 5317366,
+    "source_range_sha256": "8ee68628ea23598a62aa6af00a3104d70d8a65d5984324e60bbb3b58ad77c473",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/ghohor043_2009_librivox/ghohor043_hauntedhouse_woolf_mlm_128kb.mp3",
+    "archive_item": "https://archive.org/details/ghohor043_2009_librivox",
+    "file": "ghohor043_hauntedhouse_woolf_mlm_128kb.mp3",
+    "librivox_project": "https://librivox.org/short-ghost-and-horror-collection-043-by-various/",
+    "title": "Short Ghost and Horror Collection 043",
+    "authors": [
+     "Various"
+    ],
+    "ia_publicdate": "2020-09-24 18:25:56",
+    "ia_licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "ia_md5": "385da1e8bcf9a0f197856157603d6436",
+    "ia_sha1": "d1e6b288a7454c911db39619bbf29f1d7556cb2c",
+    "ia_size": "5317366",
+    "ia_length_s": "332.04"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 7.55,
+     "verdict": "young",
+     "model_age": 21.67,
+     "p_child_max": 0.0277,
+     "f0_median": 160.2,
+     "hnr_db": 15.1,
+     "snr_db": 66.1,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2008.29,
+      "file": "useful_phrases_001_kleiser_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 6.79,
+      "verdict": "young",
+      "model_age": 25.63,
+      "p_child_max": 0.0142,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2020.71,
+      "file": "ghohor043_hauntedhouse_woolf_mlm_64kb.mp3",
+      "start_s": 116.2,
+      "youth_score": 7.91,
+      "verdict": "young",
+      "model_age": 22.06,
+      "p_child_max": 0.2213,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2020.71,
+      "file": "ghohor043_hauntedhouse_woolf_mlm_64kb.mp3",
+      "start_s": 132.8,
+      "youth_score": 7.8,
+      "verdict": "young",
+      "model_age": 21.75,
+      "p_child_max": 0.0344,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2021.04,
+      "file": "romanceromanoffs_01_mccabe_64kb.mp3",
+      "start_s": 120,
+      "youth_score": 6.45,
+      "verdict": "borderline",
+      "model_age": 26.33,
+      "p_child_max": 0.0071,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 28,
+     "accent_heard": "Standard Southern British",
+     "liveliness": 5.0,
+     "natural_talking": 4.0,
+     "expressiveness": 6.0,
+     "recording_quality": 9.0,
+     "put_on": "no",
+     "girlish": "no",
+     "breathy": "yes",
+     "famous_person": "none",
+     "voice_description": "A soft, clear, and warm mid-pitched female voice with a gentle, slightly breathy quality.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 18,
+     "age_best": 24,
+     "age_high": 32,
+     "could_be_under_18": "no",
+     "under_18_confidence": 2,
+     "sounds_childlike": "no",
+     "why": "The speaker has a mature, clear, and well-modulated voice typical of a young adult female."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Lower pitch than the others (median F0 about 160 Hz) but the age model hears her as 22. Soft and breathy, not bubbly. 39 min age-evidenced."
+  },
+  {
+   "id": "lv8_kristing",
+   "status": "reserve (fails the judge-agreement rule)",
+   "speaker": "Kristin G.",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl https://creativecommons.org/publicdomain/zero/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/6548",
+   "librivox_reader_id": "6548",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2011-07",
+     "item": "https://archive.org/details/twilightland_1107_librivox",
+     "title": "Twilight Land"
+    },
+    "sample_recorded": "2022-08-15 12:05:44",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2011.54,
+      "file": "twilightland_10_pyle_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 8.4,
+      "verdict": "young",
+      "model_age": 24.26,
+      "p_child_max": 0.0039,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2011-07; sample recorded 2022-08 (11.1 years later). To be under 20 at the sample she would have had to publish her first recording at about age 9 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 45.3,
+   "age_evidenced_from": "2019-07",
+   "age_evidenced_works": {
+    "Outdoor Girls in the Saddle (2022-08)": 26.6,
+    "Ukraine (2022-08)": 14.5,
+    "Count of Monte Cristo (Version 4 Dramatic Reading) (2026-11)": 4.2
+   },
+   "minutes_available": 45.3,
+   "accent": "British RP (judge)",
+   "delivery": "read children's fiction with dialogue (Outdoor Girls in the Saddle)",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples_reserve/lv8_kristing.wav",
+   "sample": {
+    "sha256": "d1ed070bb4d05c0133d0762118b64401a7957f28a542a66d3b7e7517e1a6ac8c",
+    "duration_s": 23.05,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I:         -17.9 LUFS",
+    "cut_from_s": 174.41,
+    "cut_to_s": 197.47,
+    "transcript_asr": "Mrs. Nelson thinks there is some of it about there. Oh, are you still talking about that silly old vamp-sh? Grace broke in petulently. I don't know why you're getting so excited about it, when there is more than a chance that we shan't go at all. Hooray!' cried Frank, and stepped on the accelerator. Molly, beside him, turned to look at him coldly.",
+    "source_bytes_fetched": 13637261,
+    "source_range_sha256": "55c0af2957e7efc9a037b6261afcceeddf2b8b1e176f605e7211d7a3d27cb96e",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/outdoorgirlssaddle_2208_librivox/outdoorgirlssaddle_03_hope_128kb.mp3",
+    "archive_item": "https://archive.org/details/outdoorgirlssaddle_2208_librivox",
+    "file": "outdoorgirlssaddle_03_hope_128kb.mp3",
+    "librivox_project": "https://librivox.org/the-outdoor-girls-in-the-saddle-by-laura-lee-hope/",
+    "title": "Outdoor Girls in the Saddle",
+    "authors": [
+     "Laura Lee Hope"
+    ],
+    "ia_publicdate": "2022-08-15 12:05:44",
+    "ia_licenseurl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "ia_md5": "5e41fae81eedf43bef3e45441ca4cdc2",
+    "ia_sha1": "4130443765acf4b00681119ce7dce81e3e7b264f",
+    "ia_size": "13637261",
+    "ia_length_s": "852.04"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 7.58,
+     "verdict": "young",
+     "model_age": 28.82,
+     "p_child_max": 0.0022,
+     "f0_median": 228.1,
+     "hnr_db": 17.7,
+     "snr_db": 43.0,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2011.54,
+      "file": "twilightland_10_pyle_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 8.4,
+      "verdict": "young",
+      "model_age": 24.26,
+      "p_child_max": 0.0039,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2022.62,
+      "file": "ukraine_05_raffalovich_64kb.mp3",
+      "start_s": 150,
+      "youth_score": 6.93,
+      "verdict": "young",
+      "model_age": 30.5,
+      "p_child_max": 0.016,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2022.62,
+      "file": "outdoorgirlssaddle_03_hope_64kb.mp3",
+      "start_s": 120,
+      "youth_score": 7.48,
+      "verdict": "young",
+      "model_age": 27.7,
+      "p_child_max": 0.0023,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 30,
+     "accent_heard": "Received Pronunciation",
+     "liveliness": 7.0,
+     "natural_talking": 5.0,
+     "expressiveness": 7.0,
+     "recording_quality": 9.0,
+     "put_on": "no",
+     "girlish": "no",
+     "breathy": "no",
+     "famous_person": "none",
+     "voice_description": "A clear, bright, and articulate British voice with a warm and polished tone.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 22,
+     "age_best": 30,
+     "age_high": 40,
+     "could_be_under_18": "no",
+     "under_18_confidence": 1,
+     "sounds_childlike": "no",
+     "why": "The speaker has a mature, clear, and well-modulated adult female voice."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Meter young (6.9-7.6) but both judge calls put her at 30. Not recommended under the brief; kept in samples_reserve/ only for comparison."
+  },
+  {
+   "id": "lv8_ksr",
+   "status": "reserve (fails the judge-agreement rule)",
+   "speaker": "Crln Yldz Ksr",
+   "source": "LibriVox (public domain), audio served by archive.org",
+   "licence": "Public domain (LibriVox public-domain dedication; archive.org licenseurl http://creativecommons.org/publicdomain/mark/1.0/)",
+   "licence_url": "https://librivox.org/pages/public-domain/",
+   "reader_page": "https://librivox.org/reader/5244",
+   "librivox_reader_id": "5244",
+   "age_evidence": {
+    "type": "LibriVox career span (indirect; no stated age exists for this reader)",
+    "first_published_recording": {
+     "yymm": "2010-12",
+     "item": "https://archive.org/details/weltwanderer_1012_librivox",
+     "title": "Weltwanderer"
+    },
+    "sample_recorded": "2025-04-02 18:40:31",
+    "rule": "sample and the counted minutes were recorded >= 8 years after her first published LibriVox recording, and that first-year recording itself shows no possible-minor flag on the youth meter",
+    "earliest_recording_meter": [
+     {
+      "recorded": 2010.46,
+      "file": "bestmysterystories3_08_hawthorne_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 6.98,
+      "verdict": "young",
+      "model_age": 26.42,
+      "p_child_max": 0.0037,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2010.96,
+      "file": "weltwanderer_29_gjellerup_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 7.55,
+      "verdict": "young",
+      "model_age": 20.8,
+      "p_child_max": 0.0053,
+      "minor_flag": false
+     }
+    ],
+    "summary": "First published LibriVox recording 2010-12; sample recorded 2025-04 (14.3 years later). To be under 20 at the sample she would have had to publish her first recording at about age 6 or younger, and that first-year recording measures as an adult voice with no minor flag."
+   },
+   "age_evidenced_minutes": 506.9,
+   "age_evidenced_from": "2018-12",
+   "age_evidenced_works": {
+    "Imperial Marriage (2025-04)": 498.4,
+    "Love Songs (2018-12)": 8.6
+   },
+   "minutes_available": 506.9,
+   "accent": "British RP (judge)",
+   "delivery": "read romance fiction with dialogue (The Imperial Marriage)",
+   "sample_wav": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_librivox/samples_reserve/lv8_ksr.wav",
+   "sample": {
+    "sha256": "962308a854d408510cc44afb2628f671bdc840b0e0c92bbc9b7da19f1f5fa435",
+    "duration_s": 23.95,
+    "format": "WAV mono 24 kHz 16-bit PCM",
+    "loudness": "I:         -17.9 LUFS",
+    "cut_from_s": 101.96,
+    "cut_to_s": 125.91,
+    "transcript_asr": "He described her as a dark girl. And you thought I had misled him, eh? Frola and Altia is dark, he replied significantly. It didn't occur to you, I suppose, that I might have been doing a good tan for any other dark girl, a Jewess, for instance. I don't know what you mean.",
+    "source_bytes_fetched": 14432001,
+    "source_range_sha256": "5d7d94f350e6e9dcf1bd93cb284993fcdd2920f708e7dac342b35c6776522330",
+    "processing": "decoded from the original 128 kb/s MP3 (byte range from file start), mono, 24 kHz, 20 ms fades, two-pass ffmpeg loudnorm I=-18 LUFS TP=-1.5 linear; no other processing"
+   },
+   "source_file": {
+    "url": "https://archive.org/download/imperialmarriage_2504_librivox/imperialmarriage_05_marchmont_128kb.mp3",
+    "archive_item": "https://archive.org/details/imperialmarriage_2504_librivox",
+    "file": "imperialmarriage_05_marchmont_128kb.mp3",
+    "librivox_project": "https://librivox.org/imperial-marriage-by-arthur-marchmont/",
+    "title": "Imperial Marriage",
+    "authors": [
+     "Arthur W. Marchmont (d. 1923)"
+    ],
+    "ia_publicdate": "2025-04-02 18:40:31",
+    "ia_licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "ia_md5": "bbeb541837f9b6c8238a81a775eca0c0",
+    "ia_sha1": "9941049c408946bd8a9e68fac0b8204ea1ed4558",
+    "ia_size": "20119422",
+    "ia_length_s": "1257.17"
+   },
+   "youth_meter": {
+    "sample": {
+     "score": 7.58,
+     "verdict": "young",
+     "model_age": 27.51,
+     "p_child_max": 0.0157,
+     "f0_median": 197.7,
+     "hnr_db": 16.2,
+     "snr_db": 50.2,
+     "flags": []
+    },
+    "other_clips": [
+     {
+      "recorded": 2010.46,
+      "file": "bestmysterystories3_08_hawthorne_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 6.98,
+      "verdict": "young",
+      "model_age": 26.42,
+      "p_child_max": 0.0037,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2010.96,
+      "file": "weltwanderer_29_gjellerup_64kb.mp3",
+      "start_s": 60,
+      "youth_score": 7.55,
+      "verdict": "young",
+      "model_age": 20.8,
+      "p_child_max": 0.0053,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.29,
+      "file": "imperialmarriage_01_marchmont_64kb.mp3",
+      "start_s": 120,
+      "youth_score": 7.76,
+      "verdict": "young",
+      "model_age": 28.75,
+      "p_child_max": 0.0181,
+      "minor_flag": false
+     },
+     {
+      "recorded": 2025.29,
+      "file": "imperialmarriage_12_marchmont_64kb.mp3",
+      "start_s": 200,
+      "youth_score": 6.37,
+      "verdict": "borderline",
+      "model_age": 30.24,
+      "p_child_max": 0.0135,
+      "minor_flag": false
+     }
+    ]
+   },
+   "judges": {
+    "model": "gemini-3-5-flash via Venice",
+    "screen_judge": {
+     "age": 35,
+     "accent_heard": "Received Pronunciation",
+     "liveliness": 6.0,
+     "natural_talking": 4.0,
+     "expressiveness": 7.0,
+     "recording_quality": 9.0,
+     "put_on": "no",
+     "girlish": "no",
+     "breathy": "no",
+     "famous_person": "none",
+     "voice_description": "A clear, mid-pitched female voice with a warm, smooth timbre and precise, crisp British diction.",
+     "speakers": 1
+    },
+    "minor_check": {
+     "age_low": 25,
+     "age_best": 35,
+     "age_high": 45,
+     "could_be_under_18": "no",
+     "under_18_confidence": 1,
+     "sounds_childlike": "no",
+     "why": "The speaker has a mature, clear, and articulate adult female voice with a measured, professional delivery."
+    }
+   },
+   "retrieved": "2026-12-08",
+   "notes": "Meter young (6.4-7.8) but both judge calls put her at 35. Not recommended; kept in samples_reserve/ only for comparison. 507 min age-evidenced."
+  }
+ ],
+ "excluded": {
+  "judge_flagged_possible_minor (sample deleted)": [
+   {
+    "speaker": "Jane Park",
+    "reader_id": "7262",
+    "why": "minor-check judge: could_be_under_18 = yes (confidence 4/10, best guess 21) although meter young 7.0-8.1 and career span 12 years (first published 2012-08, sample 2024-09)",
+    "deleted_sample_sha256": "4ef4bbddeb417afc326029e4c8093b0526eea8fecd0d6cf919ed5b0c07eacdc2"
+   },
+   {
+    "speaker": "Joanna Dębicka",
+    "reader_id": "10611",
+    "why": "minor-check judge: could_be_under_18 = yes (confidence 3/10); screen judge heard 45 and flat; meter borderline 6.35 on the sample",
+    "deleted_sample_sha256": "ba8a87429a7040e2c48f112295578e8028fdfda059523d9b6c67efe831f08201"
+   }
+  ],
+  "meter_flagged_possible_minor": [
+   "Jennie Hughes (1977)",
+   "Rachel (7356)",
+   "skoval (3848)",
+   "Rosslyn Carlyle (9331)",
+   "Esther ben Simonid (8886)",
+   "Miriam Esther Gold (3994)",
+   "Woolly Bee (8012)",
+   "Jessie Yun (9508, on her earliest recording)"
+  ],
+  "age_evidence_too_short (first published recording < 8 years before her young-sounding recordings)": [
+   {
+    "speaker": "MaybeCordelia",
+    "reader_id": "14580",
+    "why": "first published 2020-06; meter young 7.2-8.6 on children's fiction (673 min 2022-2026). A 2014 section claim exists only in an unfinished project, which can be claimed at any time, so it is not dated evidence. Strongest lively voice found, but held back under \"when in doubt, exclude\"."
+   },
+   {
+    "speaker": "Elsie Selwyn",
+    "reader_id": "13257",
+    "why": "first published 2019-04; meter young 6.8-7.9; same unfinished-project issue"
+   },
+   {
+    "speaker": "Helen Cole",
+    "reader_id": "17863",
+    "why": "first published 2023-01 (an earlier date was a catalog artefact); meter 4.7-7.4"
+   },
+   {
+    "speaker": "Annie Hendren",
+    "reader_id": "18759",
+    "why": "RE-CHECKED as asked: 6 clips of her Black-Eyed Susan dialogue sections (2023) score 3.8-7.5, median about 4.8 (old/borderline), model age 29-36. She does not clearly sound young-adult, and her whole LibriVox career is two months (2023-09/10), so there is no age evidence either. Excluded."
+   },
+   {
+    "speaker": "Savannah (7708), Emily Jarmard (3083), lv_andi",
+    "why": "meter young in round 7 but careers of 0-3 years and no stated age: no age evidence"
+   }
+  ],
+  "meter_old_or_borderline": "about 140 other women with long careers scored old or borderline on their latest recording (work/screen1_*.jsonl, screen5_*, screen7_*), e.g. Hester and Castille were not re-screened (rejected by the user).",
+  "not_used": [
+   "LibriTTS-R (CC BY 4.0): its audio comes from LibriSpeech, i.e. LibriVox recordings made before about 2014, and it has no age labels. For every candidate here the age-evidenced recordings are from 2016 or later, so LibriTTS-R cannot supply age-evidenced audio for them; its per-speaker gender list (SPEAKERS.txt on openslr.org) was also unreachable (host blocked).",
+   "Very prolific or widely known LibriVox narrators (over about 20,000 solo minutes, plus well-known names such as Kara Shallenberg, Karen Savage, Cori Samuel, Ruth Golding, Annie Coleman Rothenberg) were not screened."
+  ]
+ }
+}

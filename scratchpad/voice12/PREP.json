@@ -1,0 +1,806 @@
+{
+ "stage": "voice12 PREP",
+ "written_utc": "2026-12-08T20:31:31Z",
+ "result": "DONE. Installs, smoke tests and recipe checks all OK. Pod left RUNNING for the build stages (Pack must stop it).",
+ "pod": {
+  "id": "30uguitjn0lb2h",
+  "name": "taylor-voice-2",
+  "status_at_end": "RUNNING (GraphQL check 20:30:18 UTC)",
+  "cost_per_hr_usd": 2.69,
+  "why_not_8qzmd1xtpmuebs": "THE pod (taylor-voice-4) failed 5 start tries 20:11:33-20:15:22 UTC: 'not enough free GPUs on the host machine'. The allowed fallback 30uguitjn0lb2h started on its first retry at 20:15:31 (start_any.py stops at the first success, so only one pod was started). 8qzmd1xtpmuebs stays EXITED. Same network volume (/workspace), same GPU type.",
+  "gpu": "RTX PRO 6000 Blackwell Server Edition (96 GB)",
+  "started_utc": "20:15:31",
+  "exec_ok_from_utc": "20:19:14",
+  "pod_time_so_far_h": 0.25,
+  "approx_cost_so_far_usd": 0.67,
+  "pod_id_file": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/POD.txt",
+  "stop_command": "python3 -I /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/stop_pod12.py  (reads POD.txt, only our 3 pods allowed, stop never terminate); status: python3 -I /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/tools/pod_status.py",
+  "other_pods": "2xflndcnslwqgy, 8qzmd1xtpmuebs, mcqzj38h4ilxc9, xtwd3p8rp74p0b all EXITED and untouched (apart from the failed start tries on 8qzmd1xtpmuebs / mcqzj38h4ilxc9, which changed nothing)",
+  "pod_processes_left": "none (GPU 0 MiB used, no python running at 20:30)"
+ },
+ "installs": {
+  "scripts": "/workspace/taylor/voice12/inst/inst_{base,cbx,vox,help,dl}.sh = round-11 scripts with only the env path switched to env12.sh (mk_inst12.sh; checked: no voice11 path left)",
+  "base": "BASE-DONE ~20:19:4x",
+  "help (Whisper large-v3, ECAPA, WavLM-SV, Praat, pyworld)": "INSTALL-DONE 20:22:58",
+  "dl": "INSTALL-DONE",
+  "vox (speech engine 2)": "INSTALL-DONE 20:23:20",
+  "cbx (speech engine 1 + voice-conversion engine)": "INSTALL-DONE 20:25:21",
+  "run12.sh": "/workspace/taylor/voice12/inst/run12.sh <cbx|vox|help|dl> <script|-c> [args]  (same venvs + env as run11.sh; cwd /workspace/taylor/voice12; env V12 V11 V10 V9)",
+  "launch": "/workspace/taylor/voice12/inst/launch12.sh (base, then 4 envs in parallel); logs in /workspace/taylor/voice12/logs",
+  "ffmpeg_on_pod": true
+ },
+ "test_lines": {
+  "local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/lines10_him.json",
+  "pod": "/workspace/taylor/voice12/lines10_him.json",
+  "sha256": "d6e1e05f6ba45671a2ea99e546dd4f19f4f472da639a3a64aba5cd84f31968b9 (both; = rounds 10-11)"
+ },
+ "pod_tools": {
+  "c12.py": "paths, lines, NOTES (G/P/B style notes), PERF_G drive map, MX_CFG, mx_ref(), seed_mx(), c10_ref(), seed_c10(), C10_PRE/C10_POST, world_analyse/world_apply (round-10 bs.py), save_take, log_meta, wait_gpu",
+  "flat12.py": "flatten(x, fs, keep, mode='all'|'slow') WORLD F0 compression around the line median; shelf(x, fs, gain_db, f_lo, f_hi) zero-phase high shelf; f0_stats(); CLI: run12.sh help -I tools/flat12.py IN OUT KEEP [MODE] [SHELF_DB]",
+  "acoustics12.py": "round-11 verify acoustics.py (importable measure()): F0 micro-jitter cents, jitter %, shimmer %, HNR, CPPS, 4-8 kHz rel 0-4 kHz dB, 4-8 kHz flatness, pauses, clicks",
+  "sv12.py": "gate 1 (round-11 sv11m.py; 57 strangers only for z; her, p345, p301 bounds). run12.sh help -I tools/sv12.py name=glob ... ; env SV_SEED (default 20261208); writes /workspace/taylor/voice12/res/sv_<name>.json",
+  "smoke_vox12.py / smoke_help12.py / recipes12.py / repro_cbx12.py / repro_ref12.py": "this stage's checks (results in /workspace/taylor/voice12/smoke/res)",
+  "local_bundle": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pod (tools + inst; tarred as inst12.tgz, tools12.tgz)",
+  "reuse_from_round11": "/workspace/taylor/voice11/build_mix/scripts/screen11m.py (WER, F0, liveliness, take pick + pack), world11m.py, mkmix11.py, render11m.py; /workspace/taylor/voice11/tools/husky.py. They write into voice11/build_mix, so copy them into voice12 before running (only paths change)."
+ },
+ "smoke": {
+  "speech_engine_2_style_note": {
+   "what": "his line 2 ('Go on, keep looking...') from MX6's converted reference for the tease drive (v9r_026 via t50_a145f102), cfg 2.0, 10 steps, seeds 120000-120004; controllable clone = '(NOTE)' + line with reference_wav only",
+   "notes": {
+    "G": "low, rough, a little hoarse, unhurried",
+    "P": "smooth, honeyed, deliberate, a performed Southern drawl, playful",
+    "B": "low and a little rough, smooth and deliberate delivery"
+   },
+   "results": {
+    "U": {
+     "mode": "ultimate",
+     "dur_s": 5.92,
+     "gen_s": 5.83,
+     "wer": 0.0,
+     "f0_median_hz": 151.6,
+     "f0_range_st_p10_p90": 6.81,
+     "micro_jitter_cents": 21.9,
+     "jitter_pct": 1.85,
+     "shimmer_pct": 9.114,
+     "hiband_4_8k_db": -38.9,
+     "ecapa_vs_her_centroid_single": 0.2653,
+     "wavlm_vs_her_centroid_single": 0.734
+    },
+    "C_G": {
+     "mode": "controllable",
+     "dur_s": 6.72,
+     "gen_s": 3.33,
+     "wer": 0.0,
+     "f0_median_hz": 144.8,
+     "f0_range_st_p10_p90": 5.5,
+     "micro_jitter_cents": 16.3,
+     "jitter_pct": 1.703,
+     "shimmer_pct": 7.556,
+     "hiband_4_8k_db": -38.4,
+     "ecapa_vs_her_centroid_single": 0.1943,
+     "wavlm_vs_her_centroid_single": 0.657
+    },
+    "C_P": {
+     "mode": "controllable",
+     "dur_s": 8.32,
+     "gen_s": 4.15,
+     "wer": 0.0,
+     "f0_median_hz": 202.0,
+     "f0_range_st_p10_p90": 13.71,
+     "micro_jitter_cents": 25.4,
+     "jitter_pct": 4.599,
+     "shimmer_pct": 17.591,
+     "hiband_4_8k_db": -35.3,
+     "ecapa_vs_her_centroid_single": 0.2388,
+     "wavlm_vs_her_centroid_single": 0.6627
+    },
+    "C_B": {
+     "mode": "controllable",
+     "dur_s": 4.8,
+     "gen_s": 2.37,
+     "wer": 0.0,
+     "f0_median_hz": 145.4,
+     "f0_range_st_p10_p90": 7.61,
+     "micro_jitter_cents": 22.3,
+     "jitter_pct": 2.686,
+     "shimmer_pct": 10.375,
+     "hiband_4_8k_db": -41.4,
+     "ecapa_vs_her_centroid_single": 0.2494,
+     "wavlm_vs_her_centroid_single": 0.5953
+    },
+    "UN_B": {
+     "mode": "ultimate",
+     "dur_s": 12.96,
+     "gen_s": 6.6,
+     "wer": 0.722,
+     "f0_median_hz": 147.9,
+     "f0_range_st_p10_p90": 5.64,
+     "micro_jitter_cents": 18.3,
+     "jitter_pct": 1.547,
+     "shimmer_pct": 9.82,
+     "hiband_4_8k_db": -41.7,
+     "ecapa_vs_her_centroid_single": 0.2773,
+     "wavlm_vs_her_centroid_single": 0.682
+    }
+   },
+   "findings": [
+    "The style note works only in the controllable clone: G, P, B all WER 0.0.",
+    "UN_B (note prefixed while continuing her clip) makes the engine SPEAK the note ('The low and a little rough, smooth and deliberate, deliberate...', WER 0.72): never put the note in prompt-continuation mode.",
+    "C_P (smooth/honeyed/performed) jumped into her register: 202 Hz median, 13.7 st range, jitter 4.6 %, shimmer 17.6 % (all the highest). P needs pitch control: a lower reference (MX8 refs), a post-WORLD lowering, and/or melody flattening; and screen P takes hard on F0.",
+    "C_G (low/rough/hoarse) came out 145 Hz with a NARROW melody (5.5 st p10-p90 vs 6.8 for U) and the most natural-looking proxies of the set (micro-jitter 16.3 cents, shimmer 7.6 %, HNR 16.2 dB; her own ref: 18.6 cents, 7.2 %).",
+    "C_B 145 Hz, 7.6 st, shimmer 10.4 %. One take each: take-to-take spread not yet known (the builders render 3+ takes)."
+   ],
+   "local_listen_copies_24k": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/smoke_audio/l24 (U, C_G, C_P, C_B, MX6l1_k100_all, MX6l1_k060_all, CB_k060_all)"
+  },
+  "melody_flattening": {
+   "tool": "flat12.py flatten(): WORLD harvest/CheapTrick/D4C 5 ms; log-F0 deviation from the line median x KEEP; envelope + aperiodicity untouched; RMS matched",
+   "MX6_judged_line2": {
+    "src": "/workspace/taylor/voice11/build_mix/pack/MX6/l1.wav (24 kHz)",
+    "before_praat": {
+     "f0_median_hz": 140.4,
+     "range_st_p10_p90": 8.2,
+     "range_st_p5_p95": 9.58,
+     "sd_st": 3.25
+    },
+    "after": {
+     "MX6l1_k100_all.wav": {
+      "praat_p10_p90_st": 7.79,
+      "praat_p5_p95_st": 9.37,
+      "f0_median_hz": 140.6,
+      "world_p10_p90_st": [
+       9.02,
+       9.02
+      ],
+      "wer": 0.0,
+      "micro_jitter_cents": 33.4,
+      "shimmer_pct": 9.101
+     },
+     "MX6l1_k070_all.wav": {
+      "praat_p10_p90_st": 5.49,
+      "praat_p5_p95_st": 6.48,
+      "f0_median_hz": 142.4,
+      "world_p10_p90_st": [
+       9.02,
+       6.32
+      ],
+      "wer": 0.0,
+      "micro_jitter_cents": 25.9,
+      "shimmer_pct": 9.221
+     },
+     "MX6l1_k060_all.wav": {
+      "praat_p10_p90_st": 4.71,
+      "praat_p5_p95_st": 5.58,
+      "f0_median_hz": 142.8,
+      "world_p10_p90_st": [
+       9.02,
+       5.41
+      ],
+      "wer": 0.0,
+      "micro_jitter_cents": 22.0,
+      "shimmer_pct": 9.276
+     },
+     "MX6l1_k050_all.wav": {
+      "praat_p10_p90_st": 3.86,
+      "praat_p5_p95_st": 4.56,
+      "f0_median_hz": 143.4,
+      "world_p10_p90_st": [
+       9.02,
+       4.51
+      ],
+      "wer": 0.0,
+      "micro_jitter_cents": 20.1,
+      "shimmer_pct": 9.637
+     },
+     "MX6l1_k060_slow.wav": {
+      "praat_p10_p90_st": 5.87,
+      "praat_p5_p95_st": 7.21,
+      "f0_median_hz": 141.1,
+      "world_p10_p90_st": [
+       9.02,
+       7.18
+      ],
+      "wer": 0.0,
+      "micro_jitter_cents": 32.3,
+      "shimmer_pct": 9.314
+     }
+    }
+   },
+   "C_B_style_take": {
+    "src": "smoke/out/C_B.wav (48 kHz)",
+    "before_praat": {
+     "f0_median_hz": 145.2,
+     "range_st_p10_p90": 6.96,
+     "range_st_p5_p95": 11.13,
+     "sd_st": 4.34
+    },
+    "after": {
+     "CB_k100_all.wav": {
+      "praat_p10_p90_st": 6.82,
+      "praat_p5_p95_st": 9.13,
+      "f0_median_hz": 145.0,
+      "wer": 0.0
+     },
+     "CB_k070_all.wav": {
+      "praat_p10_p90_st": 4.88,
+      "praat_p5_p95_st": 6.51,
+      "f0_median_hz": 145.1,
+      "wer": 0.0
+     },
+     "CB_k060_all.wav": {
+      "praat_p10_p90_st": 4.11,
+      "praat_p5_p95_st": 5.57,
+      "f0_median_hz": 144.4,
+      "wer": 0.0
+     },
+     "CB_k050_all.wav": {
+      "praat_p10_p90_st": 3.6,
+      "praat_p5_p95_st": 4.84,
+      "f0_median_hz": 144.6,
+      "wer": 0.0
+     },
+     "CB_k060_slow.wav": {
+      "praat_p10_p90_st": 5.25,
+      "praat_p5_p95_st": 6.59,
+      "f0_median_hz": 144.0,
+      "wer": 0.0
+     }
+    }
+   },
+   "findings": [
+    "Works as intended: MX6 line 2 p10-p90 range 8.2 st -> 7.8 (WORLD round trip only) -> 5.5 (keep 0.7) -> 4.7 (keep 0.6) -> 3.9 (keep 0.5); WER 0.0 at every level; median moves only +0.2..+3 Hz.",
+    "The WORLD round trip alone (keep 1.0) leaves the artifact proxies almost unchanged (micro-jitter 33.4 vs 32.3 cents, shimmer 9.1 vs 9.4 %, 4-8 kHz -39.2 vs -38.9 dB).",
+    "Mode 'all' also shrinks frame-to-frame F0 micro-jitter (33 -> 22 cents at keep 0.6), which may help the 'synthetic warble' read; mode 'slow' keeps the micro-prosody (32 cents) and narrows only the contour (5.9 st at keep 0.6).",
+    "Not judged by ear yet: too much flattening can read monotone/robotic; the judges decide (suggest keep 0.6 and 0.7 as the two levels)."
+   ]
+  },
+  "high_shelf": {
+   "what": "+3 dB zero-phase shelf, raised-cosine 3->6 kHz, on the keep-0.6 files",
+   "MX6l1_k060": {
+    "hiband_4_8k_db_before": -39.3,
+    "after": -38.1,
+    "wer_after": 0.0
+   },
+   "CB_k060": {
+    "hiband_4_8k_db_before": -41.6,
+    "after": -40.1,
+    "wer_after": 0.0
+   },
+   "findings": [
+    "Her clean ref sits at -28.4 dB (4-8 kHz rel 0-4 kHz); round-10 C's judged line -31.8; MX6 -38.9; MX8 -38.9; the style-note takes from MX6's ref -35 to -41. A +3 dB shelf only moves it ~1.2-1.5 dB, so closing the gap would take +6 to +10 dB (risk: hiss on fricatives).",
+    "Where the roll-off comes from: the voice-conversion engine's output (re-made t50 ref -40.6 dB) passes its dull top end to the speech engine; the speech engine rendering from her WORLD-shifted ref (C's 'lite' take) keeps -29.2 dB. So a shelf on the MX REFERENCES before rendering (or using C-style refs) is likely a better fix than shelving the output; the builders can test both."
+   ]
+  },
+  "whisper": "large-v3 (round-11 dialect normaliser) on all 24 smoke files: every intended render WER 0.0 except the C re-render (0.056, an extra 'So' at the start, the same as the stored take) and UN_B (0.72, the note spoken)",
+  "speaker_models": {
+   "gate1_reproduction": {
+    "what": "sv12.py on round-11's MX6 pack with round-11's seed and argument order",
+    "ecapa": 0.2861,
+    "ecapa_z_her": 2.64,
+    "wavlm": 0.6948,
+    "wavlm_z_her": -0.46,
+    "p345_ecapa_z": 2.09,
+    "p301_ecapa_z": -0.34,
+    "matches_round11_recipe_json": "exactly (0.2861 / 2.64 / 0.6948 / -0.46 / 2.09 / -0.34)",
+    "strangers": 57
+   },
+   "single_file_cos_vs_her_69clip_centroid": {
+    "her_clips_cached": 69,
+    "C_B.wav": {
+     "ecapa": 0.2494,
+     "wavlm": 0.5953
+    },
+    "C_G.wav": {
+     "ecapa": 0.1943,
+     "wavlm": 0.657
+    },
+    "C_P.wav": {
+     "ecapa": 0.2388,
+     "wavlm": 0.6627
+    },
+    "U.wav": {
+     "ecapa": 0.2653,
+     "wavlm": 0.734
+    },
+    "UN_B.wav": {
+     "ecapa": 0.2773,
+     "wavlm": 0.682
+    },
+    "C10lite_l1_t0.wav": {
+     "ecapa": 0.5403,
+     "wavlm": 0.8597
+    },
+    "C10post_from_rerendered_lite_l1_t0.wav": {
+     "ecapa": 0.2916,
+     "wavlm": 0.6407
+    },
+    "C10post_from_stored_lite_l1_t0.wav": {
+     "ecapa": 0.2916,
+     "wavlm": 0.6407
+    },
+    "MX6_l1_t2.wav": {
+     "ecapa": 0.2904,
+     "wavlm": 0.6702
+    },
+    "MX8_l1_t0.wav": {
+     "ecapa": 0.2375,
+     "wavlm": 0.6253
+    },
+    "t50_v9r_026.wav": {
+     "ecapa": 0.2831,
+     "wavlm": 0.5962
+    },
+    "l1.wav": {
+     "ecapa": 0.2902,
+     "wavlm": 0.6706
+    },
+    "MX6l1_k060_all.wav": {
+     "ecapa": 0.2459,
+     "wavlm": 0.6386
+    },
+    "CB_k060_all.wav": {
+     "ecapa": 0.1793,
+     "wavlm": 0.576
+    }
+   }
+  },
+  "artifact_proxies": {
+   "keys": [
+    "f0_median_hz",
+    "f0_range_st_p10_p90",
+    "f0_micro_jitter_cents_median",
+    "jitter_local_pct",
+    "shimmer_local_pct",
+    "hnr_db_mean",
+    "cpps_db",
+    "hiband_4_8k_rel_0_4k_db_voiced",
+    "flatness_4_8k_voiced"
+   ],
+   "values": {
+    "her_ref_tease_v9r_026": {
+     "f0_median_hz": 213.3,
+     "f0_range_st_p10_p90": 6.09,
+     "f0_micro_jitter_cents_median": 18.6,
+     "jitter_local_pct": 1.967,
+     "shimmer_local_pct": 7.203,
+     "hnr_db_mean": 12.82,
+     "cpps_db": 8.79,
+     "hiband_4_8k_rel_0_4k_db_voiced": -28.4,
+     "flatness_4_8k_voiced": 0.053
+    },
+    "C10_judged_l02": {
+     "f0_median_hz": 129.6,
+     "f0_range_st_p10_p90": 6.96,
+     "f0_micro_jitter_cents_median": 22.2,
+     "jitter_local_pct": 2.038,
+     "shimmer_local_pct": 8.346,
+     "hnr_db_mean": 13.67,
+     "cpps_db": 10.48,
+     "hiband_4_8k_rel_0_4k_db_voiced": -31.8,
+     "flatness_4_8k_voiced": 0.134
+    },
+    "smoke/out/C_B.wav": {
+     "f0_median_hz": 145.4,
+     "f0_range_st_p10_p90": 7.61,
+     "f0_micro_jitter_cents_median": 22.3,
+     "jitter_local_pct": 2.686,
+     "shimmer_local_pct": 10.375,
+     "hnr_db_mean": 12.24,
+     "cpps_db": 11.43,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.4,
+     "flatness_4_8k_voiced": 0.085
+    },
+    "smoke/out/C_G.wav": {
+     "f0_median_hz": 144.8,
+     "f0_range_st_p10_p90": 5.5,
+     "f0_micro_jitter_cents_median": 16.3,
+     "jitter_local_pct": 1.703,
+     "shimmer_local_pct": 7.556,
+     "hnr_db_mean": 16.19,
+     "cpps_db": 13.74,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.4,
+     "flatness_4_8k_voiced": 0.063
+    },
+    "smoke/out/C_P.wav": {
+     "f0_median_hz": 202.0,
+     "f0_range_st_p10_p90": 13.71,
+     "f0_micro_jitter_cents_median": 25.4,
+     "jitter_local_pct": 4.599,
+     "shimmer_local_pct": 17.591,
+     "hnr_db_mean": 6.25,
+     "cpps_db": 7.27,
+     "hiband_4_8k_rel_0_4k_db_voiced": -35.3,
+     "flatness_4_8k_voiced": 0.054
+    },
+    "smoke/out/U.wav": {
+     "f0_median_hz": 151.6,
+     "f0_range_st_p10_p90": 6.81,
+     "f0_micro_jitter_cents_median": 21.9,
+     "jitter_local_pct": 1.85,
+     "shimmer_local_pct": 9.114,
+     "hnr_db_mean": 15.34,
+     "cpps_db": 11.61,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.9,
+     "flatness_4_8k_voiced": 0.046
+    },
+    "smoke/out/UN_B.wav": {
+     "f0_median_hz": 147.9,
+     "f0_range_st_p10_p90": 5.64,
+     "f0_micro_jitter_cents_median": 18.3,
+     "jitter_local_pct": 1.547,
+     "shimmer_local_pct": 9.82,
+     "hnr_db_mean": 16.65,
+     "cpps_db": 11.27,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.7,
+     "flatness_4_8k_voiced": 0.07
+    },
+    "smoke/repro/C10lite_l1_t0.wav": {
+     "f0_median_hz": 174.0,
+     "f0_range_st_p10_p90": 6.81,
+     "f0_micro_jitter_cents_median": 19.3,
+     "jitter_local_pct": 1.92,
+     "shimmer_local_pct": 7.633,
+     "hnr_db_mean": 14.64,
+     "cpps_db": 10.26,
+     "hiband_4_8k_rel_0_4k_db_voiced": -29.2,
+     "flatness_4_8k_voiced": 0.109
+    },
+    "smoke/repro/C10post_from_rerendered_lite_l1_t0.wav": {
+     "f0_median_hz": 129.6,
+     "f0_range_st_p10_p90": 6.92,
+     "f0_micro_jitter_cents_median": 22.2,
+     "jitter_local_pct": 2.038,
+     "shimmer_local_pct": 8.346,
+     "hnr_db_mean": 13.67,
+     "cpps_db": 10.48,
+     "hiband_4_8k_rel_0_4k_db_voiced": -31.8,
+     "flatness_4_8k_voiced": 0.135
+    },
+    "smoke/repro/C10post_from_stored_lite_l1_t0.wav": {
+     "f0_median_hz": 129.6,
+     "f0_range_st_p10_p90": 6.92,
+     "f0_micro_jitter_cents_median": 22.2,
+     "jitter_local_pct": 2.038,
+     "shimmer_local_pct": 8.346,
+     "hnr_db_mean": 13.67,
+     "cpps_db": 10.48,
+     "hiband_4_8k_rel_0_4k_db_voiced": -31.8,
+     "flatness_4_8k_voiced": 0.135
+    },
+    "smoke/repro/MX6_l1_t2.wav": {
+     "f0_median_hz": 141.0,
+     "f0_range_st_p10_p90": 8.25,
+     "f0_micro_jitter_cents_median": 32.2,
+     "jitter_local_pct": 2.477,
+     "shimmer_local_pct": 9.394,
+     "hnr_db_mean": 13.56,
+     "cpps_db": 11.62,
+     "hiband_4_8k_rel_0_4k_db_voiced": -39.0,
+     "flatness_4_8k_voiced": 0.048
+    },
+    "smoke/repro/MX8_l1_t0.wav": {
+     "f0_median_hz": 144.3,
+     "f0_range_st_p10_p90": 7.24,
+     "f0_micro_jitter_cents_median": 21.5,
+     "jitter_local_pct": 2.25,
+     "shimmer_local_pct": 9.108,
+     "hnr_db_mean": 13.91,
+     "cpps_db": 9.62,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.9,
+     "flatness_4_8k_voiced": 0.088
+    },
+    "smoke/repro/t50_v9r_026.wav": {
+     "f0_median_hz": 116.8,
+     "f0_range_st_p10_p90": 5.9,
+     "f0_micro_jitter_cents_median": 19.5,
+     "jitter_local_pct": 2.541,
+     "shimmer_local_pct": 7.888,
+     "hnr_db_mean": 13.67,
+     "cpps_db": 9.26,
+     "hiband_4_8k_rel_0_4k_db_voiced": -40.6,
+     "flatness_4_8k_voiced": 0.148
+    },
+    "smoke/flat/CB_k050_all.wav": {
+     "f0_median_hz": 144.4,
+     "f0_range_st_p10_p90": 3.58,
+     "f0_micro_jitter_cents_median": 14.6,
+     "jitter_local_pct": 1.406,
+     "shimmer_local_pct": 9.789,
+     "hnr_db_mean": 14.37,
+     "cpps_db": 13.15,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.8,
+     "flatness_4_8k_voiced": 0.079
+    },
+    "smoke/flat/CB_k060_all.wav": {
+     "f0_median_hz": 144.4,
+     "f0_range_st_p10_p90": 4.13,
+     "f0_micro_jitter_cents_median": 16.6,
+     "jitter_local_pct": 1.582,
+     "shimmer_local_pct": 10.317,
+     "hnr_db_mean": 14.21,
+     "cpps_db": 12.96,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.6,
+     "flatness_4_8k_voiced": 0.071
+    },
+    "smoke/flat/CB_k060_all_sh3.wav": {
+     "f0_median_hz": 144.4,
+     "f0_range_st_p10_p90": 4.13,
+     "f0_micro_jitter_cents_median": 16.7,
+     "jitter_local_pct": 1.583,
+     "shimmer_local_pct": 10.321,
+     "hnr_db_mean": 14.17,
+     "cpps_db": 12.91,
+     "hiband_4_8k_rel_0_4k_db_voiced": -40.1,
+     "flatness_4_8k_voiced": 0.095
+    },
+    "smoke/flat/CB_k060_slow.wav": {
+     "f0_median_hz": 143.8,
+     "f0_range_st_p10_p90": 5.34,
+     "f0_micro_jitter_cents_median": 22.2,
+     "jitter_local_pct": 2.052,
+     "shimmer_local_pct": 10.062,
+     "hnr_db_mean": 13.34,
+     "cpps_db": 12.28,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.7,
+     "flatness_4_8k_voiced": 0.08
+    },
+    "smoke/flat/CB_k070_all.wav": {
+     "f0_median_hz": 144.7,
+     "f0_range_st_p10_p90": 4.87,
+     "f0_micro_jitter_cents_median": 19.2,
+     "jitter_local_pct": 1.667,
+     "shimmer_local_pct": 10.256,
+     "hnr_db_mean": 13.96,
+     "cpps_db": 12.74,
+     "hiband_4_8k_rel_0_4k_db_voiced": -41.5,
+     "flatness_4_8k_voiced": 0.08
+    },
+    "smoke/flat/CB_k100_all.wav": {
+     "f0_median_hz": 144.8,
+     "f0_range_st_p10_p90": 6.7,
+     "f0_micro_jitter_cents_median": 25.1,
+     "jitter_local_pct": 1.986,
+     "shimmer_local_pct": 10.13,
+     "hnr_db_mean": 13.29,
+     "cpps_db": 12.15,
+     "hiband_4_8k_rel_0_4k_db_voiced": -42.3,
+     "flatness_4_8k_voiced": 0.079
+    },
+    "smoke/flat/MX6l1_k050_all.wav": {
+     "f0_median_hz": 143.8,
+     "f0_range_st_p10_p90": 3.99,
+     "f0_micro_jitter_cents_median": 20.1,
+     "jitter_local_pct": 1.369,
+     "shimmer_local_pct": 9.637,
+     "hnr_db_mean": 15.82,
+     "cpps_db": 13.73,
+     "hiband_4_8k_rel_0_4k_db_voiced": -39.0,
+     "flatness_4_8k_voiced": 0.045
+    },
+    "smoke/flat/MX6l1_k060_all.wav": {
+     "f0_median_hz": 143.1,
+     "f0_range_st_p10_p90": 4.71,
+     "f0_micro_jitter_cents_median": 22.0,
+     "jitter_local_pct": 1.507,
+     "shimmer_local_pct": 9.276,
+     "hnr_db_mean": 15.67,
+     "cpps_db": 13.46,
+     "hiband_4_8k_rel_0_4k_db_voiced": -39.3,
+     "flatness_4_8k_voiced": 0.049
+    },
+    "smoke/flat/MX6l1_k060_all_sh3.wav": {
+     "f0_median_hz": 143.1,
+     "f0_range_st_p10_p90": 4.75,
+     "f0_micro_jitter_cents_median": 21.6,
+     "jitter_local_pct": 1.651,
+     "shimmer_local_pct": 9.29,
+     "hnr_db_mean": 15.6,
+     "cpps_db": 13.45,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.1,
+     "flatness_4_8k_voiced": 0.068
+    },
+    "smoke/flat/MX6l1_k060_slow.wav": {
+     "f0_median_hz": 141.2,
+     "f0_range_st_p10_p90": 5.88,
+     "f0_micro_jitter_cents_median": 32.3,
+     "jitter_local_pct": 2.145,
+     "shimmer_local_pct": 9.314,
+     "hnr_db_mean": 14.53,
+     "cpps_db": 12.61,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.7,
+     "flatness_4_8k_voiced": 0.046
+    },
+    "smoke/flat/MX6l1_k070_all.wav": {
+     "f0_median_hz": 142.8,
+     "f0_range_st_p10_p90": 5.5,
+     "f0_micro_jitter_cents_median": 25.9,
+     "jitter_local_pct": 1.841,
+     "shimmer_local_pct": 9.221,
+     "hnr_db_mean": 15.15,
+     "cpps_db": 13.29,
+     "hiband_4_8k_rel_0_4k_db_voiced": -39.4,
+     "flatness_4_8k_voiced": 0.049
+    },
+    "smoke/flat/MX6l1_k100_all.wav": {
+     "f0_median_hz": 140.9,
+     "f0_range_st_p10_p90": 7.97,
+     "f0_micro_jitter_cents_median": 33.4,
+     "jitter_local_pct": 2.233,
+     "shimmer_local_pct": 9.101,
+     "hnr_db_mean": 14.08,
+     "cpps_db": 12.53,
+     "hiband_4_8k_rel_0_4k_db_voiced": -39.2,
+     "flatness_4_8k_voiced": 0.045
+    },
+    "MX6_judged_l1": {
+     "f0_median_hz": 140.9,
+     "f0_range_st_p10_p90": 8.27,
+     "f0_micro_jitter_cents_median": 32.3,
+     "jitter_local_pct": 2.491,
+     "shimmer_local_pct": 9.406,
+     "hnr_db_mean": 13.55,
+     "cpps_db": 11.62,
+     "hiband_4_8k_rel_0_4k_db_voiced": -38.9,
+     "flatness_4_8k_voiced": 0.048
+    }
+   },
+   "round11_pack_medians_for_reference (verify_gates)": {
+    "her_lineup": {
+     "micro_jitter_cents": 17.2,
+     "jitter_pct": 2.15,
+     "shimmer_pct": 8.16,
+     "hiband_4_8k_db": -26.7
+    },
+    "A=MX6": {
+     "micro_jitter_cents": 30.2,
+     "jitter_pct": 2.41,
+     "shimmer_pct": 11.44,
+     "hiband_4_8k_db": -40.9
+    },
+    "B=MX8": {
+     "micro_jitter_cents": 27.6,
+     "jitter_pct": 2.44,
+     "shimmer_pct": 11.22,
+     "hiband_4_8k_db": -40.9
+    },
+    "C=r10C": {
+     "micro_jitter_cents": 22.7,
+     "jitter_pct": 2.22,
+     "shimmer_pct": 9.15,
+     "hiband_4_8k_db": -29.8
+    }
+   },
+   "suggested_take_screen": "prefer takes with micro-jitter <= 25 cents, shimmer <= 10 %, 4-8 kHz >= -36 dB (her/C side of the round-11 numbers); use as a tie-breaker after WER and F0, not a hard gate"
+  }
+ },
+ "recipes_reproducible": {
+  "summary": "YES for all three. Every input is on the volume; all 90 stored takes' seeds, references, words, cfg and steps match the c12.py formulas (0 mismatches); re-rendering the packed line-2 take of MX6, MX8 and C with its stored seed gave BIT-IDENTICAL audio (sha256 equal) on this pod; C's post WORLD step re-applied gives a bit-identical file; MX6's gate-1 numbers reproduce exactly; all 30 judged line files (MX6, MX8, C pack) match the local copies' sha256; her 12 used refs match the provenance sha256.",
+  "MX6": {
+   "refs": "/workspace/taylor/voice11/build_mix/refs/t50_a145f102 (20 refs + blend.pt + meta.json)",
+   "source_mix": "/workspace/taylor/voice11/build_mix/refs/t50 (her 0.5 / p345 0.25 / p301 0.25, voice-conversion engine, prompt /workspace/taylor/voice10/build_blend/refs_blend/prompts/p_hi_w20.wav, vectors /workspace/taylor/voice10/build_blend/refs_blend/vectors.pt + /workspace/taylor/voice11/build_mix/refs/vectors_p301.pt)",
+   "world_on_refs": {
+    "tool": "pyworld (harvest, CheapTrick, D4C, synthesize), 5 ms",
+    "formant": 1.02,
+    "pitch_st": 4.5,
+    "range": 1.0,
+    "breath_H": 0.0,
+    "aperiodicity": "unchanged"
+   },
+   "drive_map": "g: [\"v9r_054\", \"v9r_026\", \"v9r_033\", \"v9r_002\", \"v9r_008\", \"v9r_044\", \"v9r_054\", \"v9r_008\", \"v9r_002\", \"v9r_053\"]",
+   "engine": "speech engine 2 ultimate clone (prompt = ref + its words, reference_wav = ref), cfg 2.0, 10 steps, 48 kHz",
+   "seed_formula": "100000 + 1000*(400 + sum(map(ord,'MX6')) % 97) + 10*line + take  (line 2 take 2 = 525012)",
+   "takes": "/workspace/taylor/voice11/build_mix/takes/MX6/vox (30 + meta.json)",
+   "picked": {
+    "0": "MX6/vox/l0_t1.wav",
+    "1": "MX6/vox/l1_t2.wav",
+    "2": "MX6/vox/l2_t2.wav",
+    "3": "MX6/vox/l3_t0.wav",
+    "4": "MX6/vox/l4_t0.wav",
+    "5": "MX6/vox/l5_t0.wav",
+    "6": "MX6/vox/l6_t1.wav",
+    "7": "MX6/vox/l7_t1.wav",
+    "8": "MX6/vox/l8_t0.wav",
+    "9": "MX6/vox/l9_t0.wav"
+   },
+   "pack": "/workspace/taylor/voice11/build_mix/pack/MX6/l0..l9.wav (24 kHz, -20 LUFS)",
+   "scripts": "/workspace/taylor/voice11/build_mix/scripts (mkmix11, world11m, render11m, screen11m, sv11m, c11m), stage s3.sh"
+  },
+  "MX8": {
+   "refs": "/workspace/taylor/voice11/build_mix/refs/t50_a130",
+   "world_on_refs": {
+    "tool": "pyworld (harvest, CheapTrick, D4C, synthesize), 5 ms",
+    "formant": 1.0,
+    "pitch_st": 3.12,
+    "range": 1.0,
+    "breath_H": 0.0,
+    "aperiodicity": "unchanged"
+   },
+   "drive_map": "g (same as MX6)",
+   "engine": "same as MX6",
+   "seed_formula": "same formula with 'MX8' (line 2 take 0 = 527010)",
+   "takes": "/workspace/taylor/voice11/build_mix/takes/MX8/vox",
+   "picked": {
+    "0": "MX8/vox/l0_t2.wav",
+    "1": "MX8/vox/l1_t0.wav",
+    "2": "MX8/vox/l2_t2.wav",
+    "3": "MX8/vox/l3_t2.wav",
+    "4": "MX8/vox/l4_t2.wav",
+    "5": "MX8/vox/l5_t0.wav",
+    "6": "MX8/vox/l6_t1.wav",
+    "7": "MX8/vox/l7_t2.wav",
+    "8": "MX8/vox/l8_t0.wav",
+    "9": "MX8/vox/l9_t0.wav"
+   },
+   "pack": "/workspace/taylor/voice11/build_mix/pack/MX8"
+  },
+  "C10": {
+   "refs": "/workspace/taylor/voice10/build_shift/refs/lite (her 10 line refs, WORLD -2 st, formants x0.93, range 1.0, aperiodicity unchanged)",
+   "line_refs": [
+    "v9r_054",
+    "v9r_026",
+    "v9r_014",
+    "v9r_002",
+    "v9r_008",
+    "v9r_053",
+    "v9r_019",
+    "v9r_007",
+    "v9r_036",
+    "v9r_041"
+   ],
+   "engine": "speech engine 2 ultimate clone, cfg 2.0, 10 steps, 48 kHz",
+   "seed_formula": "100000 + 1000*21 + 500 + 10*line + take (line 2 take 0 = 121510)",
+   "post": "WORLD on the engine output after soxr resample to 24 kHz: -5 st, formants x0.925 (total -7 st, x0.86), RMS matched",
+   "takes_lite": "/workspace/taylor/voice10/build_shift/takes/lite/vox_full",
+   "takes_post": "/workspace/taylor/voice10/build_shift/takes/post_shift_post7f86/vox_full",
+   "picked": {
+    "1": "l0_t1",
+    "2": "l1_t0",
+    "3": "l2_t1",
+    "4": "l3_t2",
+    "5": "l4_t1",
+    "6": "l5_t2",
+    "7": "l6_t0",
+    "8": "l7_t1",
+    "9": "l8_t0",
+    "10": "l9_t1"
+   },
+   "pack": "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l01..l10.wav (-18 LUFS)",
+   "scripts": "/workspace/taylor/voice10/build_shift/pod (bs.py, render_vox_shift.py, post_world.py, pack_shift.py)"
+  },
+  "voice_conversion_step": {
+   "what": "re-made MX's t50 ref for v9r_026 with the round-11 method",
+   "xvec_blend_cos_vs_stored": 1.0,
+   "t50_remade_vs_stored": {
+    "ecapa_remade_vs_stored": 0.938,
+    "wavlm_remade_vs_stored": 0.9922,
+    "f0_remade": 116.7,
+    "f0_stored": 115.8,
+    "dur_remade": 9.44,
+    "dur_stored": 9.44
+   },
+   "t50_a145f102_remade_vs_stored": {
+    "ecapa_remade_vs_stored": 0.9205,
+    "wavlm_remade_vs_stored": 0.9887,
+    "f0_remade": 152.5,
+    "f0_stored": 150.5,
+    "dur_remade": 9.45,
+    "dur_stored": 9.45
+   },
+   "note": "not bit-exact (round 11 did not seed this step) but the same voice (ECAPA 0.92-0.94, WavLM 0.99, F0 within 2 Hz). The stored refs exist, so no re-conversion is needed."
+  },
+  "full": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/pulled/recipes.json"
+ },
+ "for_the_builders": [
+  "Delivery notes go ONLY in the controllable clone ('(NOTE)' + line, reference_wav = a ref). Never in prompt-continuation mode.",
+  "Controllable clone does not continue her clip, so her melody carries over less (C_G's range was the narrowest); but in round 10 it read young and in round 11 X1-X3 it failed natural; screen adult + natural.",
+  "P is the risky one: watch F0 (C_P went to 202 Hz). Use MX8's lower refs and/or a WORLD pitch step and flattening for P.",
+  "Flattening: keep 0.6-0.7, mode 'all' (or 'slow' if 'all' reads robotic); apply after rendering, before packing; re-measure F0 and WER after.",
+  "Artifacts: shelf the MX references (not just the output) to fight the 4-8 kHz roll-off, and screen takes with the proxies above.",
+  "Write only under /workspace/taylor/voice12 (copy round-11 scripts there first: they write into voice11/build_mix)."
+ ],
+ "venice_spend_usd": 0.0,
+ "local_disk": "1.9 GB free on / after this stage (98 % used); only small files pulled",
+ "logs": {
+  "start": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice12/logs/start_any.log",
+  "pod": "/workspace/taylor/voice12/logs (inst_*.log, smoke12.log, smoke_vox12.log, smoke_help12.log, recipes12.log, repro_*.log, sv12_mx6.log)"
+ }
+}

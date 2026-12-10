@@ -1,0 +1,2298 @@
+== unit: life + senses (clock, governor, probe, server, kill switches in Chromium) ==
+TAP version 13
+# Subtest: bus normalizes events from KINDS and dispatches in order, * first
+ok 1 - bus normalizes events from KINDS and dispatches in order, * first
+  ---
+  duration_ms: 3.627172
+  type: 'test'
+  ...
+# Subtest: KINDS covers the agreed kinds; house.* is one entry
+ok 2 - KINDS covers the agreed kinds; house.* is one entry
+  ---
+  duration_ms: 0.150282
+  type: 'test'
+  ...
+# Subtest: summaries are plain and never use the words he must not see
+ok 3 - summaries are plain and never use the words he must not see
+  ---
+  duration_ms: 0.421307
+  type: 'test'
+  ...
+# Subtest: interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+ok 4 - interrupts and the owner's switches are attended synchronously inside emit (< 5 ms)
+  ---
+  duration_ms: 1.348191
+  type: 'test'
+  ...
+# Subtest: paused drops everything but house.* (nothing peripheral, nothing persisted)
+ok 5 - paused drops everything but house.* (nothing peripheral, nothing persisted)
+  ---
+  duration_ms: 0.236971
+  type: 'test'
+  ...
+# Subtest: salience against the threshold, focus, and mood coupling
+ok 6 - salience against the threshold, focus, and mood coupling
+  ---
+  duration_ms: 0.43411
+  type: 'test'
+  ...
+# Subtest: setFocus keeps the always-on streams and at most 3 more
+ok 7 - setFocus keeps the always-on streams and at most 3 more
+  ---
+  duration_ms: 0.211498
+  type: 'test'
+  ...
+# Subtest: the same dog is one dog: repeats inside the window merge, no second attend
+ok 8 - the same dog is one dog: repeats inside the window merge, no second attend
+  ---
+  duration_ms: 0.747758
+  type: 'test'
+  ...
+# Subtest: peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+ok 9 - peripheral decays with a 30-minute half-life, drops below 0.08; recall still reaches it for 6 h
+  ---
+  duration_ms: 1.181382
+  type: 'test'
+  ...
+# Subtest: peripheral(since) filters by time and lists newest last
+ok 10 - peripheral(since) filters by time and lists newest last
+  ---
+  duration_ms: 0.401487
+  type: 'test'
+  ...
+# Subtest: recall windows read his time words on the phone clock
+ok 11 - recall windows read his time words on the phone clock
+  ---
+  duration_ms: 0.340862
+  type: 'test'
+  ...
+# Subtest: persist is batched: only events with a TTL class and persist !== false
+ok 12 - persist is batched: only events with a TTL class and persist !== false
+  ---
+  duration_ms: 0.252146
+  type: 'test'
+  ...
+# Subtest: the batch timer calls persist on its own
+ok 13 - the batch timer calls persist on its own
+  ---
+  duration_ms: 60.619391
+  type: 'test'
+  ...
+# Subtest: fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+ok 14 - fromEyes / fromEars put the existing senses on the bus and keep earlier handlers
+  ---
+  duration_ms: 0.927976
+  type: 'test'
+  ...
+# Subtest: houseDiff names what the owner changed
+ok 15 - houseDiff names what the owner changed
+  ---
+  duration_ms: 0.839156
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+ok 16 - PhoneSenses: battery, screen, network, clock, server pushes (with fakes)
+  ---
+  duration_ms: 22.583555
+  type: 'test'
+  ...
+# Subtest: PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+ok 17 - PhoneSenses without the Battery API polls /api/phone (Termux battery) and degrades without it
+  ---
+  duration_ms: 11.975608
+  type: 'test'
+  ...
+# Subtest: PhoneSenses: the page can wire its own clean-up for a forget push
+ok 18 - PhoneSenses: the page can wire its own clean-up for a forget push
+  ---
+  duration_ms: 17.362296
+  type: 'test'
+  ...
+# Subtest: clock uses the phone zone (forced TZ) with the exact label shape
+ok 19 - clock uses the phone zone (forced TZ) with the exact label shape
+  ---
+  duration_ms: 16.424347
+  type: 'test'
+  ...
+# Subtest: the same instant reads differently in two phone zones (no fixed zone anywhere)
+ok 20 - the same instant reads differently in two phone zones (no fixed zone anywhere)
+  ---
+  duration_ms: 103.901599
+  type: 'test'
+  ...
+# Subtest: day parts and their words
+ok 21 - day parts and their words
+  ---
+  duration_ms: 0.935738
+  type: 'test'
+  ...
+# Subtest: his clock: Texas time whatever the phone zone; same zone noticed
+ok 22 - his clock: Texas time whatever the phone zone; same zone noticed
+  ---
+  duration_ms: 111.454916
+  type: 'test'
+  ...
+# Subtest: energy curve goes through its knots and interpolates
+ok 23 - energy curve goes through its knots and interpolates
+  ---
+  duration_ms: 0.806373
+  type: 'test'
+  ...
+# Subtest: quiet hours wrap midnight, can be off, and ignore nonsense
+ok 24 - quiet hours wrap midnight, can be off, and ignore nonsense
+  ---
+  duration_ms: 0.719119
+  type: 'test'
+  ...
+# Subtest: defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+ok 25 - defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+  ---
+  duration_ms: 1.049196
+  type: 'test'
+  ...
+# Subtest: an old saved life loads clean (old keys dropped, numbers clamped)
+ok 26 - an old saved life loads clean (old keys dropped, numbers clamped)
+  ---
+  duration_ms: 0.890598
+  type: 'test'
+  ...
+# Subtest: needs drift by the hour: boredom when nothing happens, attention when not looked at
+ok 27 - needs drift by the hour: boredom when nothing happens, attention when not looked at
+  ---
+  duration_ms: 1.332376
+  type: 'test'
+  ...
+# Subtest: energy follows the clock minus talk fatigue, which recovers
+ok 28 - energy follows the clock minus talk fatigue, which recovers
+  ---
+  duration_ms: 2.734156
+  type: 'test'
+  ...
+# Subtest: he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+ok 29 - he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+  ---
+  duration_ms: 2.94982
+  type: 'test'
+  ...
+# Subtest: no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+ok 30 - no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+  ---
+  duration_ms: 1.809563
+  type: 'test'
+  ...
+# Subtest: rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+ok 31 - rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+  ---
+  duration_ms: 0.630768
+  type: 'test'
+  ...
+# Subtest: activity text is only what he is really doing
+ok 32 - activity text is only what he is really doing
+  ---
+  duration_ms: 0.461462
+  type: 'test'
+  ...
+# Subtest: energy bands and feelings
+ok 33 - energy bands and feelings
+  ---
+  duration_ms: 0.669285
+  type: 'test'
+  ...
+# Subtest: context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+ok 34 - context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+  ---
+  duration_ms: 1.08384
+  type: 'test'
+  ...
+# Subtest: onHeard / onResult / onSelfStep move the wants as specified
+ok 35 - onHeard / onResult / onSelfStep move the wants as specified
+  ---
+  duration_ms: 0.47411
+  type: 'test'
+  ...
+# Subtest: snapshot() for the governor and the builder view
+ok 36 - snapshot() for the governor and the builder view
+  ---
+  duration_ms: 0.576207
+  type: 'test'
+  ...
+# Subtest: none of the old identity's assumptions remain in the life/senses files
+ok 37 - none of the old identity's assumptions remain in the life/senses files
+  ---
+  duration_ms: 5.497661
+  type: 'test'
+  ...
+# Subtest: the manifest has exactly the doc's 26 lines, in doc order
+ok 38 - the manifest has exactly the doc's 26 lines, in doc order
+  ---
+  duration_ms: 2.403905
+  type: 'test'
+  ...
+# Subtest: everything running and switched on
+ok 39 - everything running and switched on
+  ---
+  duration_ms: 0.475307
+  type: 'test'
+  ...
+# Subtest: lines with no wiring in this house are false whatever else is on
+ok 40 - lines with no wiring in this house are false whatever else is on
+  ---
+  duration_ms: 0.323252
+  type: 'test'
+  ...
+# Subtest: truth table over the four owner switches (eyes, ears, voice, mind)
+ok 41 - truth table over the four owner switches (eyes, ears, voice, mind)
+  ---
+  duration_ms: 0.647063
+  type: 'test'
+  ...
+# Subtest: front cam: not allowed vs failed vs switched off
+ok 42 - front cam: not allowed vs failed vs switched off
+  ---
+  duration_ms: 0.19201
+  type: 'test'
+  ...
+# Subtest: mic: not allowed, paused by the house, listening switched off
+ok 43 - mic: not allowed, paused by the house, listening switched off
+  ---
+  duration_ms: 0.11561
+  type: 'test'
+  ...
+# Subtest: browsing needs the key on the phone and the network
+ok 44 - browsing needs the key on the phone and the network
+  ---
+  duration_ms: 0.161128
+  type: 'test'
+  ...
+# Subtest: files/media follows whether his records can be written
+ok 45 - files/media follows whether his records can be written
+  ---
+  duration_ms: 0.153367
+  type: 'test'
+  ...
+# Subtest: voice: no voice engine at all is text only
+ok 46 - voice: no voice engine at all is text only
+  ---
+  duration_ms: 0.519693
+  type: 'test'
+  ...
+# Subtest: body lines need the rig; visible needs the page on screen
+ok 47 - body lines need the rig; visible needs the page on screen
+  ---
+  duration_ms: 0.948396
+  type: 'test'
+  ...
+# Subtest: house may be passed as a getter; no house means switches count as on
+ok 48 - house may be passed as a getter; no house means switches count as on
+  ---
+  duration_ms: 0.240537
+  type: 'test'
+  ...
+# Subtest: the reasons he reads never use the words he must not see, nor the old spelling
+ok 49 - the reasons he reads never use the words he must not see, nor the old spelling
+  ---
+  duration_ms: 1.236099
+  type: 'test'
+  ...
+# Subtest: FIT CHECK (V4): ticked only with the fit switch on, eyes on and eyes running
+ok 50 - FIT CHECK (V4): ticked only with the fit switch on, eyes on and eyes running
+  ---
+  duration_ms: 0.406954
+  type: 'test'
+  ...
+1..50
+# tests 50
+# suites 0
+# pass 50
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 342.581615
+TAP version 13
+# Subtest: clock uses the phone zone (forced TZ) with the exact label shape
+ok 1 - clock uses the phone zone (forced TZ) with the exact label shape
+  ---
+  duration_ms: 22.869699
+  type: 'test'
+  ...
+# Subtest: the same instant reads differently in two phone zones (no fixed zone anywhere)
+ok 2 - the same instant reads differently in two phone zones (no fixed zone anywhere)
+  ---
+  duration_ms: 93.331443
+  type: 'test'
+  ...
+# Subtest: day parts and their words
+ok 3 - day parts and their words
+  ---
+  duration_ms: 1.174012
+  type: 'test'
+  ...
+# Subtest: his clock: Texas time whatever the phone zone; same zone noticed
+ok 4 - his clock: Texas time whatever the phone zone; same zone noticed
+  ---
+  duration_ms: 91.361714
+  type: 'test'
+  ...
+# Subtest: energy curve goes through its knots and interpolates
+ok 5 - energy curve goes through its knots and interpolates
+  ---
+  duration_ms: 0.541507
+  type: 'test'
+  ...
+# Subtest: quiet hours wrap midnight, can be off, and ignore nonsense
+ok 6 - quiet hours wrap midnight, can be off, and ignore nonsense
+  ---
+  duration_ms: 0.526235
+  type: 'test'
+  ...
+# Subtest: defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+ok 7 - defaultLife has exactly the new wants (alive3 V11: lust) and nothing from the old life
+  ---
+  duration_ms: 0.880918
+  type: 'test'
+  ...
+# Subtest: an old saved life loads clean (old keys dropped, numbers clamped)
+ok 8 - an old saved life loads clean (old keys dropped, numbers clamped)
+  ---
+  duration_ms: 1.316195
+  type: 'test'
+  ...
+# Subtest: needs drift by the hour: boredom when nothing happens, attention when not looked at
+ok 9 - needs drift by the hour: boredom when nothing happens, attention when not looked at
+  ---
+  duration_ms: 1.758218
+  type: 'test'
+  ...
+# Subtest: energy follows the clock minus talk fatigue, which recovers
+ok 10 - energy follows the clock minus talk fatigue, which recovers
+  ---
+  duration_ms: 2.503839
+  type: 'test'
+  ...
+# Subtest: he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+ok 11 - he dozes only in the house quiet hours after 20 quiet minutes; talking wakes him
+  ---
+  duration_ms: 2.625936
+  type: 'test'
+  ...
+# Subtest: no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+ok 12 - no house (or quiet hours off) means no automatic sleep; a nap she chose ends on its own
+  ---
+  duration_ms: 1.26467
+  type: 'test'
+  ...
+# Subtest: rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+ok 13 - rest is his own choice: minutes, 1..60 (a number over 120 is seconds: his <wait> runs in seconds)
+  ---
+  duration_ms: 0.570443
+  type: 'test'
+  ...
+# Subtest: activity text is only what he is really doing
+ok 14 - activity text is only what he is really doing
+  ---
+  duration_ms: 0.330711
+  type: 'test'
+  ...
+# Subtest: energy bands and feelings
+ok 15 - energy bands and feelings
+  ---
+  duration_ms: 0.525028
+  type: 'test'
+  ...
+# Subtest: context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+ok 16 - context() is the clock label only (alive3 V6: no machine words on his day); nothing with the owner's time sense off
+  ---
+  duration_ms: 1.138031
+  type: 'test'
+  ...
+# Subtest: onHeard / onResult / onSelfStep move the wants as specified
+ok 17 - onHeard / onResult / onSelfStep move the wants as specified
+  ---
+  duration_ms: 0.501827
+  type: 'test'
+  ...
+# Subtest: snapshot() for the governor and the builder view
+ok 18 - snapshot() for the governor and the builder view
+  ---
+  duration_ms: 0.761227
+  type: 'test'
+  ...
+# Subtest: none of the old identity's assumptions remain in the life/senses files
+ok 19 - none of the old identity's assumptions remain in the life/senses files
+  ---
+  duration_ms: 4.408799
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 315.912057
+test_born_never_from_her_first_words_and_her_copy_left_as_she_left_it (__main__.TestAlive2.test_born_never_from_her_first_words_and_her_copy_left_as_she_left_it) ... ok
+test_born_never_from_her_history (__main__.TestAlive2.test_born_never_from_her_history) ... ok
+test_born_on_a_phone_already_running_him_is_his_first_words (__main__.TestAlive2.test_born_on_a_phone_already_running_him_is_his_first_words) ... ok
+test_born_set_once_from_first_words_never_patched_and_kept_by_forget (__main__.TestAlive2.test_born_set_once_from_first_words_never_patched_and_kept_by_forget) ... ok
+test_clock_is_bounded_and_never_goes_back (__main__.TestAlive2.test_clock_is_bounded_and_never_goes_back) ... ok
+test_papers_carry_born_clock_and_human (__main__.TestAlive2.test_papers_carry_born_clock_and_human) ... ok
+test_unseed_drops_what_was_never_said_again_and_keeps_a_retold_name (__main__.TestAlive2.test_unseed_drops_what_was_never_said_again_and_keeps_a_retold_name) ... ok
+test_events_ttl_by_class_with_a_faked_clock (__main__.TestEvents.test_events_ttl_by_class_with_a_faked_clock) ... ok
+test_an_old_house_without_the_switch_reads_off (__main__.TestFreeWill.test_an_old_house_without_the_switch_reads_off) ... ok
+test_default_off_validated_persisted_and_turned_off_on_record (__main__.TestFreeWill.test_default_off_validated_persisted_and_turned_off_on_record) ... ok
+test_hard_lines_hold_with_free_will_on (__main__.TestFreeWill.test_hard_lines_hold_with_free_will_on) ... ok
+test_papers_restore_brings_free_will_back_off (__main__.TestFreeWill.test_papers_restore_brings_free_will_back_off) ... ok
+test_the_shade_says_free_will_on_and_keeps_three_buttons (__main__.TestFreeWill.test_the_shade_says_free_will_on_and_keeps_three_buttons) ... ok
+test_forget_all (__main__.TestHouse.test_forget_all) ... ok
+test_forget_person (__main__.TestHouse.test_forget_person) ... ok
+test_forget_reaches_every_open_page (__main__.TestHouse.test_forget_reaches_every_open_page) ... ok
+test_house_rules_validation_money_lock_and_pause (__main__.TestHouse.test_house_rules_validation_money_lock_and_pause) ... ok
+test_sse_pushes_house_changes_fast_to_every_listener (__main__.TestHouse.test_sse_pushes_house_changes_fast_to_every_listener) ... ok
+test_accept_records_house_installed_upgrade_and_keeps_a_copy (__main__.TestIdentity.test_accept_records_house_installed_upgrade_and_keeps_a_copy) ... ok
+test_accept_refuses_a_file_that_is_not_utf8_and_takes_one_with_a_bom (__main__.TestIdentity.test_accept_refuses_a_file_that_is_not_utf8_and_takes_one_with_a_bom) ... ok
+test_accept_replaces_the_old_persona_when_it_was_there (__main__.TestIdentity.test_accept_replaces_the_old_persona_when_it_was_there) ... ok
+test_boot_lists_every_recorded_identity_with_a_saved_copy (__main__.TestIdentity.test_boot_lists_every_recorded_identity_with_a_saved_copy) ... ok
+test_boot_statuses_setup_ok_mismatch_missing (__main__.TestIdentity.test_boot_statuses_setup_ok_mismatch_missing) ... ok
+test_chat_423_without_any_outbound_call (__main__.TestIdentity.test_chat_423_without_any_outbound_call) ... ok
+test_identity_doc_served_only_when_ok_or_setup (__main__.TestIdentity.test_identity_doc_served_only_when_ok_or_setup) ... ok
+test_restore_recorded_and_accept_new_as_upgrade (__main__.TestIdentity.test_restore_recorded_and_accept_new_as_upgrade) ... ok
+test_a_link_a_page_the_page_caught_and_a_blocked_site (__main__.TestKidLine.test_a_link_a_page_the_page_caught_and_a_blocked_site) ... ok
+test_chat_speech_and_a_search_query_are_never_sent_and_he_steps_away (__main__.TestKidLine.test_chat_speech_and_a_search_query_are_never_sent_and_he_steps_away) ... ok
+test_events_and_his_log_drop_it_and_forget_does_not_end_the_stop (__main__.TestKidLine.test_events_and_his_log_drop_it_and_forget_does_not_end_the_stop) ... ok
+test_the_shared_vectors_same_answers_as_the_page (__main__.TestKidLine.test_the_shared_vectors_same_answers_as_the_page) ... ok
+test_a_notification_that_crosses_it_is_only_something_landed (__main__.TestKidNotification.test_a_notification_that_crosses_it_is_only_something_landed) ... ok
+test_a_streamed_reply_is_read_as_it_passes (__main__.TestKidSplit.test_a_streamed_reply_is_read_as_it_passes) ... 07:42:40  "POST /api/identity/accept HTTP/1.1" 200 -
+07:42:40  "POST /api/setup HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 205 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 94 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 80 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 78 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 75 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 0 bytes in 0.0s
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 0 bytes in 0.0s
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 134 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+07:42:40  "POST /api/chat HTTP/1.1" 200 -
+07:42:40  /api/chat (stream) 58 bytes in 0.0s
+07:42:40  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_minor_said_vectors_same_answers_as_the_page (__main__.TestKidSplit.test_minor_said_vectors_same_answers_as_the_page) ... ok
+test_the_last_three_messages_are_read_as_one_before_anything_is_sent (__main__.TestKidSplit.test_the_last_three_messages_are_read_as_one_before_anything_is_sent) ... 07:42:41  "POST /api/identity/accept HTTP/1.1" 200 -
+07:42:41  "POST /api/setup HTTP/1.1" 200 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 200 -
+07:42:41  /api/chat (stream) 83 bytes in 0.0s
+ok
+test_the_minor_flag_is_the_other_half (__main__.TestKidSplit.test_the_minor_flag_is_the_other_half)
+Somebody said they're under 18 (in the last three messages, or on record in people.json): a sexual term on its ... 07:42:41  "POST /api/identity/accept HTTP/1.1" 200 -
+07:42:41  "POST /api/setup HTTP/1.1" 200 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 200 -
+07:42:41  /api/chat (stream) 82 bytes in 0.0s
+07:42:41  "GET /api/boot HTTP/1.1" 200 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 200 -
+07:42:41  /api/chat (stream) 82 bytes in 0.0s
+07:42:41  "GET /api/boot HTTP/1.1" 200 -
+07:42:41  "GET /api/people HTTP/1.1" 200 -
+07:42:41  "POST /api/people HTTP/1.1" 200 -
+07:42:41  "POST /api/chat HTTP/1.1" 451 -
+07:42:41  "POST /api/chat HTTP/1.1" 200 -
+07:42:41  /api/chat (stream) 81 bytes in 0.0s
+ok
+test_the_shared_split_and_raw_vectors_same_answers_as_the_page (__main__.TestKidSplit.test_the_shared_split_and_raw_vectors_same_answers_as_the_page) ... ok
+test_a_fresh_phone_has_nothing_to_read (__main__.TestKidStores.test_a_fresh_phone_has_nothing_to_read) ... ok
+test_memory_self_diary_and_events_drop_what_crosses_it (__main__.TestKidStores.test_memory_self_diary_and_events_drop_what_crosses_it) ... ok
+test_papers_restore_drops_what_crosses_it (__main__.TestKidStores.test_papers_restore_drops_what_crosses_it) ... ok
+test_what_was_on_file_is_read_once_at_the_first_start (__main__.TestKidStores.test_what_was_on_file_is_read_once_at_the_first_start) ... ok
+test_a_reply_a_search_result_and_a_page_that_cross_it (__main__.TestKidUpstream.test_a_reply_a_search_result_and_a_page_that_cross_it) ... 07:42:44  "POST /api/identity/accept HTTP/1.1" 200 -
+07:42:44  "POST /api/setup HTTP/1.1" 200 -
+07:42:44  /api/chat -> 200 in 0.0s (48 bytes)
+07:42:44  "POST /api/chat HTTP/1.1" 200 -
+07:42:44  /api/chat -> 200 in 0.0s (56 bytes)
+07:42:44  "POST /api/chat HTTP/1.1" 451 -
+07:42:44  "GET /api/boot HTTP/1.1" 200 -
+07:42:44  /api/chat -> 200 in 0.0s (56 bytes)
+07:42:44  "POST /api/chat HTTP/1.1" 451 -
+07:42:44  "GET /api/boot HTTP/1.1" 200 -
+07:42:44  "POST /api/fetch HTTP/1.1" 451 -
+07:42:44  "GET /api/boot HTTP/1.1" 200 -
+07:42:44  "POST /api/fetch HTTP/1.1" 451 -
+07:42:44  "GET /api/boot HTTP/1.1" 200 -
+07:42:44  "POST /api/fetch HTTP/1.1" 200 -
+07:42:44  "POST /api/fetch HTTP/1.1" 200 -
+ok
+test_foreign_origin_host_and_cross_site_are_refused (__main__.TestLocalOnly.test_foreign_origin_host_and_cross_site_are_refused) ... ok
+test_house_updated_at_only_moves_forward (__main__.TestLocalOnly.test_house_updated_at_only_moves_forward) ... ok
+test_fresh_data_dir_starts_clean (__main__.TestMigration.test_fresh_data_dir_starts_clean) ... ok
+test_v1_memory_migrates_once_with_archives (__main__.TestMigration.test_v1_memory_migrates_once_with_archives) ... ok
+test_termux_absent_degrades_cleanly (__main__.TestNoTermux.test_termux_absent_degrades_cleanly) ... ok
+test_off_by_default_opt_in_summaries_by_privacy_and_24h (__main__.TestNotifications.test_off_by_default_opt_in_summaries_by_privacy_and_24h) ... ok
+test_termux_battery_and_a_hanging_command (__main__.TestNotifications.test_termux_battery_and_a_hanging_command) ... ok
+test_papers_export_restore_round_trip_and_union_merge (__main__.TestPapers.test_papers_export_restore_round_trip_and_union_merge) ... ok
+test_restore_refuses_a_different_identity_and_rewrites_a_missing_one (__main__.TestPapers.test_restore_refuses_a_different_identity_and_rewrites_a_missing_one) ... ok
+test_build_fence_and_stale_identity_fence_on_people (__main__.TestPeople.test_build_fence_and_stale_identity_fence_on_people) ... ok
+test_forget_one_and_what_survives (__main__.TestPeople.test_forget_one_and_what_survives) ... ok
+test_maker_stub_and_validation (__main__.TestPeople.test_maker_stub_and_validation) ... ok
+test_minor_flag_is_not_cleared_by_the_page (__main__.TestPeople.test_minor_flag_is_not_cleared_by_the_page) ... ok
+test_not_a_name_words_and_standing_match_the_page (__main__.TestPeople.test_not_a_name_words_and_standing_match_the_page) ... ok
+test_owner_view_words_guest_toggle_and_not_me (__main__.TestPeople.test_owner_view_words_guest_toggle_and_not_me) ... ok
+test_papers_round_trip_carries_people (__main__.TestPeople.test_papers_round_trip_carries_people) ... ok
+test_private_check_per_person (__main__.TestPeople.test_private_check_per_person) ... ok
+test_v2_memory_moves_to_people_once (__main__.TestPeople.test_v2_memory_moves_to_people_once) ... ok
+test_minor_flag_kept_on_any_change_of_who_is_here_within_30_minutes (__main__.TestPeopleFixRound.test_minor_flag_kept_on_any_change_of_who_is_here_within_30_minutes) ... ok
+test_owner_routes_stamp_people_from_the_one_clock (__main__.TestPeopleFixRound.test_owner_routes_stamp_people_from_the_one_clock) ... ok
+test_page_cannot_write_the_owner_chip (__main__.TestPeopleFixRound.test_page_cannot_write_the_owner_chip) ... ok
+test_a_leaky_search_or_link_is_refused_before_anything_leaves (__main__.TestPrivacy.test_a_leaky_search_or_link_is_refused_before_anything_leaves) ... ok
+test_same_answers_as_the_page (__main__.TestPrivacy.test_same_answers_as_the_page) ... ok
+test_their_own_words_hold_their_business_before_anything_is_filed (__main__.TestPrivacy.test_their_own_words_hold_their_business_before_anything_is_filed) ... ok
+test_word_lists_and_patterns_match_the_page (__main__.TestPrivacy.test_word_lists_and_patterns_match_the_page) ... ok
+test_autobiography_is_append_only (__main__.TestRecords.test_autobiography_is_append_only) ... ok
+test_project_log_retired_get_still_empty_shaped (__main__.TestRecords.test_project_log_retired_get_still_empty_shaped) ... ok
+test_self_patch_whitelist (__main__.TestRecords.test_self_patch_whitelist) ... ok
+test_setup_needs_identity_and_records_grants_house_manifest (__main__.TestRecords.test_setup_needs_identity_and_records_grants_house_manifest) ... ok
+test_existing_routes_still_work (__main__.TestSafety.test_existing_routes_still_work) ... ok
+test_key_never_leaks (__main__.TestSafety.test_key_never_leaks) ... ok
+test_page_fetch_redirects_never_reach_this_phone (__main__.TestSafety.test_page_fetch_redirects_never_reach_this_phone) ... ok
+test_static_guards (__main__.TestSafety.test_static_guards) ... ok
+test_away_from_safe_needs_the_confirm_on_the_envelope_only (__main__.TestSafetySwitch.test_away_from_safe_needs_the_confirm_on_the_envelope_only) ... ok
+test_defaults_validation_reserved_items_and_money (__main__.TestSafetySwitch.test_defaults_validation_reserved_items_and_money) ... ok
+test_papers_restore_brings_safety_back_on_keeps_their_quiet_hours_and_a_stricter_cap (__main__.TestSafetySwitch.test_papers_restore_brings_safety_back_on_keeps_their_quiet_hours_and_a_stricter_cap) ... ok
+test_privacy_guard_off_lets_their_business_out_and_logs_it (__main__.TestSafetySwitch.test_privacy_guard_off_lets_their_business_out_and_logs_it) ... ok
+test_setup_refuses_safety_keys (__main__.TestSafetySwitch.test_setup_refuses_safety_keys) ... ok
+test_the_fixed_list_holds_with_every_item_off (__main__.TestSafetySwitch.test_the_fixed_list_holds_with_every_item_off) ... ok
+test_the_shade_says_safety_off_or_partly_off_and_keeps_three_buttons (__main__.TestSafetyWrist.test_the_shade_says_safety_off_or_partly_off_and_keeps_three_buttons) ... ok
+test_accept_moves_her_records_and_keeps_owner_facts (__main__.TestSetAside.test_accept_moves_her_records_and_keeps_owner_facts) ... ok
+test_boot_flags_pending_set_aside (__main__.TestSetAside.test_boot_flags_pending_set_aside) ... ok
+test_forget_all_keeps_set_aside (__main__.TestSetAside.test_forget_all_keeps_set_aside) ... ok
+test_fresh_install_no_set_aside (__main__.TestSetAside.test_fresh_install_no_set_aside) ... ok
+test_halt_no_longer_offers_her_and_restore_refuses (__main__.TestSetAside.test_halt_no_longer_offers_her_and_restore_refuses) ... ok
+test_papers_of_her_refused_even_with_persona_missing (__main__.TestSetAside.test_papers_of_her_refused_even_with_persona_missing) ... ok
+test_partial_set_aside_resumes (__main__.TestSetAside.test_partial_set_aside_resumes) ... ok
+test_project_post_retired (__main__.TestSetAside.test_project_post_retired) ... ok
+test_put_back_round_trip (__main__.TestSetAside.test_put_back_round_trip) ... ok
+test_set_aside_runs_once_and_his_to_his_does_not (__main__.TestSetAside.test_set_aside_runs_once_and_his_to_his_does_not) ... ok
+test_stale_fence (__main__.TestSetAside.test_stale_fence) ... ok
+test_switches_in_the_shade_update_and_go_away (__main__.TestWrist.test_switches_in_the_shade_update_and_go_away) ... ok
+
+----------------------------------------------------------------------
+Ran 93 tests in 46.234s
+
+OK
+TAP version 13
+# \# ears.pause 1.02 ms
+# Subtest: ears: pause releases the mic synchronously, resume never registers the worklet twice
+ok 1 - ears: pause releases the mic synchronously, resume never registers the worklet twice
+  ---
+  duration_ms: 1159.261438
+  type: 'test'
+  ...
+# Subtest: ears: words still being transcribed when the switch flips never reach her
+ok 2 - ears: words still being transcribed when the switch flips never reach her
+  ---
+  duration_ms: 841.772055
+  type: 'test'
+  ...
+# \# eyes.stop 0.65 ms; first start 336 ms, restart 58 ms
+# Subtest: eyes: stop is synchronous and ends the camera; start reuses the face tracker
+ok 3 - eyes: stop is synchronous and ends the camera; start reuses the face tracker
+  ---
+  duration_ms: 605.860825
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3203.314327
+== unit: alive (the owner's settings on the server, the fit-check glance) ==
+test_every_pickable_brain_is_accepted (__main__.TestSettings.test_every_pickable_brain_is_accepted) ... ok
+test_field_validation (__main__.TestSettings.test_field_validation) ... ok
+test_local_only_and_not_fenced (__main__.TestSettings.test_local_only_and_not_fenced) ... ok
+test_none_until_posted_then_kept (__main__.TestSettings.test_none_until_posted_then_kept) ... ok
+test_the_brain_table_is_read_at_boot (__main__.TestSettings.test_the_brain_table_is_read_at_boot) ... ok
+test_unknown_fields_dropped (__main__.TestSettings.test_unknown_fields_dropped) ... ok
+test_unknown_or_hidden_model_refused_400 (__main__.TestSettings.test_unknown_or_hidden_model_refused_400) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.011s
+
+OK
+test_a_child_in_the_read_is_not_a_clear_adult (__main__.TestGlance.test_a_child_in_the_read_is_not_a_clear_adult) ... 07:43:17  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:17  "POST /api/setup HTTP/1.1" 200 -
+07:43:17  "POST /api/house HTTP/1.1" 200 -
+07:43:17  "POST /api/glance HTTP/1.1" 451 -
+07:43:17  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_a_clear_adult_comes_back_as_what_they_have_on (__main__.TestGlance.test_a_clear_adult_comes_back_as_what_they_have_on) ... 07:43:17  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:17  "POST /api/setup HTTP/1.1" 200 -
+07:43:17  "POST /api/house HTTP/1.1" 200 -
+07:43:17  "POST /api/glance HTTP/1.1" 200 -
+07:43:17  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_a_minor_flag_and_a_kid_window_win (__main__.TestGlance.test_a_minor_flag_and_a_kid_window_win) ... 07:43:18  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:18  "POST /api/setup HTTP/1.1" 200 -
+07:43:18  "POST /api/house HTTP/1.1" 200 -
+07:43:18  "POST /api/glance HTTP/1.1" 451 -
+07:43:18  "POST /api/glance HTTP/1.1" 451 -
+ok
+test_minor_unsure_and_none (__main__.TestGlance.test_minor_unsure_and_none) ... 07:43:18  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:18  "POST /api/setup HTTP/1.1" 200 -
+07:43:18  "POST /api/house HTTP/1.1" 200 -
+07:43:18  "POST /api/glance HTTP/1.1" 451 -
+07:43:18  "GET /api/boot HTTP/1.1" 200 -
+07:43:18  "POST /api/glance HTTP/1.1" 451 -
+07:43:18  "GET /api/boot HTTP/1.1" 200 -
+07:43:18  "POST /api/glance HTTP/1.1" 204 -
+07:43:18  "GET /api/boot HTTP/1.1" 200 -
+ok
+test_the_frame_is_never_written_and_the_ask_is_describe_only (__main__.TestGlance.test_the_frame_is_never_written_and_the_ask_is_describe_only) ... 07:43:19  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:19  "POST /api/setup HTTP/1.1" 200 -
+07:43:19  "POST /api/house HTTP/1.1" 200 -
+07:43:19  "POST /api/glance HTTP/1.1" 200 -
+ok
+test_the_owner_switches_win (__main__.TestGlance.test_the_owner_switches_win) ... 07:43:19  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:19  "POST /api/setup HTTP/1.1" 200 -
+07:43:19  "POST /api/house HTTP/1.1" 200 -
+07:43:19  "POST /api/glance HTTP/1.1" 423 -
+07:43:19  "POST /api/house HTTP/1.1" 200 -
+07:43:19  "POST /api/glance HTTP/1.1" 423 -
+07:43:19  "POST /api/house HTTP/1.1" 200 -
+07:43:19  "POST /api/glance HTTP/1.1" 423 -
+ok
+test_with_privacy_off_the_e2ee_model_is_still_tried_first (__main__.TestGlance.test_with_privacy_off_the_e2ee_model_is_still_tried_first) ... 07:43:20  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:20  "POST /api/setup HTTP/1.1" 200 -
+07:43:20  "POST /api/house HTTP/1.1" 200 -
+07:43:20  "POST /api/house HTTP/1.1" 200 -
+07:43:20  "POST /api/glance HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 4.016s
+
+OK
+== unit: alive, part A (one mind at a time, the runner's supervision, spend, texts and replies, senses, hands, permissions, quiet hours) ==
+test_the_shared_vectors (__main__.TestQuiet.test_the_shared_vectors) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+test_a_hidden_page_cannot_preempt (__main__.TestLease.test_a_hidden_page_cannot_preempt) ... 07:43:22  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:22  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_page_claim_cuts_the_runners_stream_within_a_chunk_and_settles_it (__main__.TestLease.test_a_page_claim_cuts_the_runners_stream_within_a_chunk_and_settles_it) ... 07:43:22  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:22  "POST /api/setup HTTP/1.1" 200 -
+07:43:22  "POST /api/chat HTTP/1.1" 200 -
+07:43:26  /api/chat (stream) 864 bytes in 4.0s (cut: a newer mind holds him)
+ok
+test_a_runner_that_lets_go_hands_over_at_once (__main__.TestLease.test_a_runner_that_lets_go_hands_over_at_once) ... 07:43:27  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:27  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_stale_epoch_gets_the_lease_answer_never_stale (__main__.TestLease.test_a_stale_epoch_gets_the_lease_answer_never_stale) ... 07:43:28  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:28  "POST /api/setup HTTP/1.1" 200 -
+07:43:28  "POST /api/chat HTTP/1.1" 423 -
+07:43:28  "POST /api/memory HTTP/1.1" 409 -
+07:43:28  "POST /api/people HTTP/1.1" 409 -
+07:43:28  "POST /api/notify HTTP/1.1" 409 -
+07:43:28  "POST /api/hand HTTP/1.1" 409 -
+07:43:28  "POST /api/memory HTTP/1.1" 409 -
+ok
+test_a_visible_page_preempts_the_runner_after_3_s (__main__.TestLease.test_a_visible_page_preempts_the_runner_after_3_s) ... 07:43:28  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:28  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_claim_beat_and_expiry_after_15_s (__main__.TestLease.test_claim_beat_and_expiry_after_15_s) ... 07:43:32  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:32  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_memory_base_rev_mismatch (__main__.TestLease.test_memory_base_rev_mismatch) ... 07:43:32  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:32  "POST /api/setup HTTP/1.1" 200 -
+07:43:32  "POST /api/memory HTTP/1.1" 200 -
+07:43:32  "POST /api/memory HTTP/1.1" 409 -
+07:43:32  "POST /api/memory HTTP/1.1" 200 -
+ok
+test_the_handoff_is_kid_scrubbed (__main__.TestLease.test_the_handoff_is_kid_scrubbed) ... 07:43:33  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:33  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_runner_claims_only_with_its_token (__main__.TestLease.test_the_runner_claims_only_with_its_token) ... 07:43:33  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:33  "POST /api/setup HTTP/1.1" 200 -
+07:43:33  "POST /api/mind/claim HTTP/1.1" 403 -
+07:43:33  "POST /api/mind/claim HTTP/1.1" 403 -
+07:43:33  "POST /api/mind/claim HTTP/1.1" 403 -
+07:43:33  "POST /api/mind/claim HTTP/1.1" 200 -
+07:43:33  "GET /api/mind/state HTTP/1.1" 200 -
+ok
+test_a_second_serve_py_on_the_same_data_exits_at_the_lock (__main__.TestRestart.test_a_second_serve_py_on_the_same_data_exits_at_the_lock) ... ok
+test_epochs_only_rise_and_an_old_epoch_gets_the_lease_answer (__main__.TestRestart.test_epochs_only_rise_and_an_old_epoch_gets_the_lease_answer) ... ok
+test_the_bind_comes_before_any_token (__main__.TestRestart.test_the_bind_comes_before_any_token) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 14.032s
+
+OK
+test_backoff_then_a_stop_after_five_crashes_in_30_min (__main__.TestSupervisor.test_backoff_then_a_stop_after_five_crashes_in_30_min) ... 07:43:36  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:36  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_it_leaves_when_paused_or_closed_life_goes_off (__main__.TestSupervisor.test_it_leaves_when_paused_or_closed_life_goes_off) ... 07:43:37  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:37  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_sigterm_on_stop (__main__.TestSupervisor.test_sigterm_on_stop) ... 07:43:38  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:38  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_spawns_only_when_every_condition_holds (__main__.TestSupervisor.test_spawns_only_when_every_condition_holds) ... 07:43:38  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:38  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_childs_environment_is_built_from_scratch_and_its_stdin_is_a_pipe (__main__.TestSupervisor.test_the_childs_environment_is_built_from_scratch_and_its_stdin_is_a_pipe) ... 07:43:39  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:39  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.515s
+
+OK
+test_cached_and_uncached_from_brains_js (__main__.TestPrices.test_cached_and_uncached_from_brains_js) ... ok
+test_the_stream_meter_reads_the_usage_chunk (__main__.TestPrices.test_the_stream_meter_reads_the_usage_chunk) ... ok
+test_a_search_call_adds_the_search_price (__main__.TestSpend.test_a_search_call_adds_the_search_price) ... 07:43:40  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:40  "POST /api/setup HTTP/1.1" 200 -
+07:43:40  /api/chat -> 200 in 0.0s (107 bytes)
+07:43:40  "POST /api/chat HTTP/1.1" 200 -
+ok
+test_a_streamed_call_asks_for_usage_and_settles_cached_tokens (__main__.TestSpend.test_a_streamed_call_asks_for_usage_and_settles_cached_tokens) ... 07:43:41  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:41  "POST /api/setup HTTP/1.1" 200 -
+07:43:41  "POST /api/chat HTTP/1.1" 200 -
+07:43:41  /api/chat (stream) 203 bytes in 0.0s
+ok
+test_cap_zero_refuses_the_runners_first_call (__main__.TestSpend.test_cap_zero_refuses_the_runners_first_call) ... 07:43:42  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:42  "POST /api/setup HTTP/1.1" 200 -
+07:43:42  "POST /api/chat HTTP/1.1" 429 -
+ok
+test_the_cap_stops_runner_calls_only (__main__.TestSpend.test_the_cap_stops_runner_calls_only) ... 07:43:42  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:42  "POST /api/setup HTTP/1.1" 200 -
+07:43:42  /api/chat -> 200 in 0.0s (107 bytes)
+07:43:42  "POST /api/chat HTTP/1.1" 200 -
+07:43:43  "POST /api/chat HTTP/1.1" 429 -
+07:43:43  "POST /api/chat HTTP/1.1" 429 -
+ok
+test_the_day_turns_over_at_the_phones_midnight (__main__.TestSpend.test_the_day_turns_over_at_the_phones_midnight) ... 07:43:43  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:43  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_host_is_the_leases_not_the_header (__main__.TestSpend.test_the_host_is_the_leases_not_the_header) ... 07:43:44  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:44  "POST /api/setup HTTP/1.1" 200 -
+07:43:44  /api/chat -> 200 in 0.0s (107 bytes)
+07:43:44  "POST /api/chat HTTP/1.1" 200 -
+ok
+test_the_owners_lane_past_the_cap (__main__.TestSpend.test_the_owners_lane_past_the_cap) ... 07:43:45  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:45  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.521s
+
+OK
+test_a_clean_text_gives_the_exact_argv (__main__.TestNotify.test_a_clean_text_gives_the_exact_argv) ... 07:43:46  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:46  "POST /api/setup HTTP/1.1" 200 -
+07:43:46  "POST /api/notify HTTP/1.1" 200 -
+ok
+test_a_minor_flag_and_a_sexual_text (__main__.TestNotify.test_a_minor_flag_and_a_sexual_text) ... 07:43:46  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:46  "POST /api/setup HTTP/1.1" 200 -
+07:43:46  "POST /api/notify HTTP/1.1" 451 -
+ok
+test_only_his_closed_life_texts (__main__.TestNotify.test_only_his_closed_life_texts) ... 07:43:47  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:47  "POST /api/setup HTTP/1.1" 200 -
+07:43:47  "POST /api/notify HTTP/1.1" 403 -
+ok
+test_paused_and_texts_off (__main__.TestNotify.test_paused_and_texts_off) ... 07:43:47  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:47  "POST /api/setup HTTP/1.1" 200 -
+07:43:47  "POST /api/notify HTTP/1.1" 423 -
+07:43:47  "POST /api/notify HTTP/1.1" 423 -
+ok
+test_quiet_hours (__main__.TestNotify.test_quiet_hours) ... 07:43:48  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:48  "POST /api/setup HTTP/1.1" 200 -
+07:43:48  "POST /api/notify HTTP/1.1" 423 -
+07:43:48  "POST /api/notify HTTP/1.1" 423 -
+07:43:48  "POST /api/notify HTTP/1.1" 200 -
+07:43:48  "POST /api/notify HTTP/1.1" 200 -
+07:43:48  "POST /api/notify HTTP/1.1" 200 -
+07:43:48  "POST /api/notify HTTP/1.1" 200 -
+ok
+test_say_is_kept_not_sent (__main__.TestNotify.test_say_is_kept_not_sent) ... 07:43:49  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:49  "POST /api/setup HTTP/1.1" 200 -
+07:43:49  "POST /api/notify HTTP/1.1" 204 -
+ok
+test_the_fixed_line_first_and_nothing_reaches_the_phone (__main__.TestNotify.test_the_fixed_line_first_and_nothing_reaches_the_phone) ... 07:43:49  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:49  "POST /api/setup HTTP/1.1" 200 -
+07:43:49  "POST /api/notify HTTP/1.1" 451 -
+ok
+test_the_house_cap_note_once_a_day (__main__.TestNotify.test_the_house_cap_note_once_a_day) ... 07:43:50  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:50  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_owners_day_count_and_gap (__main__.TestNotify.test_the_owners_day_count_and_gap) ... 07:43:50  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:50  "POST /api/setup HTTP/1.1" 200 -
+07:43:50  "POST /api/notify HTTP/1.1" 200 -
+07:43:50  "POST /api/notify HTTP/1.1" 429 -
+07:43:50  "POST /api/notify HTTP/1.1" 200 -
+07:43:50  "POST /api/notify HTTP/1.1" 429 -
+07:43:50  "POST /api/notify HTTP/1.1" 200 -
+07:43:50  "POST /api/notify HTTP/1.1" 200 -
+07:43:50  "POST /api/notify HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.017s
+
+OK
+test_a_minor_age_sets_the_flag (__main__.TestReply.test_a_minor_age_sets_the_flag) ... 07:43:51  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:51  "POST /api/setup HTTP/1.1" 200 -
+07:43:51  "POST /api/reply HTTP/1.1" 451 -
+ok
+test_a_wrong_token_is_refused (__main__.TestReply.test_a_wrong_token_is_refused) ... 07:43:52  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:52  "POST /api/setup HTTP/1.1" 200 -
+07:43:52  "POST /api/reply HTTP/1.1" 403 -
+07:43:52  "POST /api/reply HTTP/1.1" 403 -
+07:43:52  "POST /api/reply HTTP/1.1" 403 -
+ok
+test_it_waits_in_the_inbox_and_ack_clears_it (__main__.TestReply.test_it_waits_in_the_inbox_and_ack_clears_it) ... 07:43:52  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:52  "POST /api/setup HTTP/1.1" 200 -
+07:43:52  "POST /api/reply HTTP/1.1" 200 -
+07:43:52  "GET /api/inbox HTTP/1.1" 200 -
+07:43:52  "POST /api/inbox/ack HTTP/1.1" 200 -
+07:43:52  "GET /api/inbox HTTP/1.1" 200 -
+ok
+test_the_fixed_line_and_the_minor_flag (__main__.TestReply.test_the_fixed_line_and_the_minor_flag) ... 07:43:53  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:53  "POST /api/setup HTTP/1.1" 200 -
+07:43:53  "POST /api/reply HTTP/1.1" 451 -
+ok
+test_what_they_typed_arrives_exactly_and_is_never_run (__main__.TestReply.test_what_they_typed_arrives_exactly_and_is_never_run) ... 07:43:53  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:53  "POST /api/setup HTTP/1.1" 200 -
+07:43:53  "POST /api/reply HTTP/1.1" 200 -
+07:43:53  "POST /api/reply HTTP/1.1" 200 -
+07:43:53  "POST /api/reply HTTP/1.1" 200 -
+07:43:53  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+07:43:54  "POST /api/reply HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 3.012s
+
+OK
+test_battery_bands_plug_edges_and_heat (__main__.TestClassifier.test_battery_bands_plug_edges_and_heat) ... ok
+test_canned_bursts (__main__.TestClassifier.test_canned_bursts) ... ok
+test_clip_words (__main__.TestClassifier.test_clip_words) ... ok
+test_light_bands_only_on_change_and_the_pocket (__main__.TestClassifier.test_light_bands_only_on_change_and_the_pocket) ... ok
+test_picked_up_set_down_carried_shaken (__main__.TestClassifier.test_picked_up_set_down_carried_shaken) ... ok
+test_a_pickup_comes_through_as_the_phone_kind (__main__.TestSenses.test_a_pickup_comes_through_as_the_phone_kind) ... 07:43:55  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:55  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_a_still_naming_a_child_emits_nothing (__main__.TestSenses.test_a_still_naming_a_child_emits_nothing) ... 07:43:55  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:55  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_camera_and_mic_never_with_eyes_or_ears_off_or_paused (__main__.TestSenses.test_camera_and_mic_never_with_eyes_or_ears_off_or_paused) ... 07:43:56  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:56  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_each_switch_off_never_runs_its_command (__main__.TestSenses.test_each_switch_off_never_runs_its_command) ... 07:43:56  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:56  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_nothing_runs_with_nobody_holding_him (__main__.TestSenses.test_nothing_runs_with_nobody_holding_him) ... 07:43:57  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:57  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_paused_sends_nothing (__main__.TestSenses.test_paused_sends_nothing) ... 07:43:57  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:57  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_place_is_a_hash_and_no_coordinates_anywhere (__main__.TestSenses.test_place_is_a_hash_and_no_coordinates_anywhere) ... 07:43:58  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:58  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_age_read_comes_first (__main__.TestSenses.test_the_age_read_comes_first) ... 07:43:58  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:58  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_camera_still_end_to_end_keeps_the_first_line_out (__main__.TestSenses.test_the_camera_still_end_to_end_keeps_the_first_line_out) ... 07:43:59  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:59  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_clipboard_is_read_by_the_fixed_line_and_privacy_first (__main__.TestSenses.test_the_clipboard_is_read_by_the_fixed_line_and_privacy_first) ... 07:43:59  "POST /api/identity/accept HTTP/1.1" 200 -
+07:43:59  "POST /api/setup HTTP/1.1" 200 -
+07:43:59  "POST /api/memory HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 5.522s
+
+OK
+test_each_move_gets_the_right_argv (__main__.TestHands.test_each_move_gets_the_right_argv) ... 07:44:01  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:01  "POST /api/setup HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+07:44:01  "POST /api/hand HTTP/1.1" 200 -
+ok
+test_hands_limits_cap_each_move_per_hour_and_off_means_no_cap (__main__.TestHands.test_hands_limits_cap_each_move_per_hour_and_off_means_no_cap) ... 07:44:02  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:02  "POST /api/setup HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 429 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+07:44:02  "POST /api/hand HTTP/1.1" 200 -
+ok
+test_off_by_default_and_per_move (__main__.TestHands.test_off_by_default_and_per_move) ... 07:44:03  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:03  "POST /api/setup HTTP/1.1" 200 -
+07:44:03  "POST /api/hand HTTP/1.1" 423 -
+07:44:03  "POST /api/hand HTTP/1.1" 423 -
+07:44:03  "POST /api/hand HTTP/1.1" 200 -
+07:44:03  "POST /api/hand HTTP/1.1" 423 -
+07:44:03  "POST /api/hand HTTP/1.1" 400 -
+ok
+test_quiet_hours_for_buzz_torch_and_speak (__main__.TestHands.test_quiet_hours_for_buzz_torch_and_speak) ... 07:44:04  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:04  "POST /api/setup HTTP/1.1" 200 -
+07:44:04  "POST /api/hand HTTP/1.1" 423 -
+07:44:04  "POST /api/hand HTTP/1.1" 423 -
+07:44:04  "POST /api/speak-closed HTTP/1.1" 423 -
+07:44:04  "POST /api/hand HTTP/1.1" 200 -
+07:44:04  "POST /api/hand HTTP/1.1" 200 -
+07:44:04  "POST /api/speak-closed HTTP/1.1" 200 -
+07:44:04  "POST /api/speak-closed HTTP/1.1" 423 -
+ok
+test_share_holds_their_business (__main__.TestHands.test_share_holds_their_business) ... 07:44:04  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:04  "POST /api/setup HTTP/1.1" 200 -
+07:44:04  "POST /api/memory HTTP/1.1" 200 -
+07:44:04  "POST /api/hand HTTP/1.1" 403 -
+ok
+test_show_only_his_fresh_public_finds (__main__.TestHands.test_show_only_his_fresh_public_finds) ... 07:44:05  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:05  "POST /api/setup HTTP/1.1" 200 -
+07:44:05  "POST /api/hand HTTP/1.1" 403 -
+07:44:05  "POST /api/hand HTTP/1.1" 403 -
+07:44:05  "POST /api/hand HTTP/1.1" 200 -
+07:44:05  "POST /api/hand HTTP/1.1" 403 -
+ok
+test_the_fixed_line_on_links_and_words (__main__.TestHands.test_the_fixed_line_on_links_and_words) ... 07:44:06  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:06  "POST /api/setup HTTP/1.1" 200 -
+07:44:06  "POST /api/hand HTTP/1.1" 451 -
+07:44:06  "POST /api/hand HTTP/1.1" 451 -
+07:44:06  "POST /api/hand HTTP/1.1" 451 -
+ok
+test_the_torch_goes_off_by_itself (__main__.TestHands.test_the_torch_goes_off_by_itself) ... 07:44:06  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:06  "POST /api/setup HTTP/1.1" 200 -
+07:44:06  "POST /api/hand HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 7.524s
+
+OK
+test_a_switch_off_is_off_and_never_probed (__main__.TestPerms.test_a_switch_off_is_off_and_never_probed) ... 07:44:09  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:09  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_check_again_resets_the_fails (__main__.TestPerms.test_check_again_resets_the_fails) ... 07:44:09  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:09  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_confirm_items (__main__.TestPerms.test_confirm_items) ... 07:44:10  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:10  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_every_row_is_listed (__main__.TestPerms.test_every_row_is_listed) ... 07:44:10  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:10  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_node_under_20_is_missing (__main__.TestPerms.test_node_under_20_is_missing) ... 07:44:11  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:11  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_present_missing_failing_hanging (__main__.TestPerms.test_present_missing_failing_hanging) ... 07:44:11  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:11  "POST /api/setup HTTP/1.1" 200 -
+ok
+test_the_freeze_detector (__main__.TestPerms.test_the_freeze_detector) ... 07:44:13  "POST /api/identity/accept HTTP/1.1" 200 -
+07:44:13  "POST /api/setup HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.017s
+
+OK
+== unit: body (touch, mirror, features, the retired wall/snap machinery, rig in Chromium) ==
+TAP version 13
+# Subtest: the shipped rig is his: subject taylor-him, the mark main.js checks before it draws a body
+ok 1 - the shipped rig is his: subject taylor-him, the mark main.js checks before it draws a body
+  ---
+  duration_ms: 0.615863
+  type: 'test'
+  ...
+# Subtest: every file rig.json names is there, at the size the rig says
+ok 2 - every file rig.json names is there, at the size the rig says
+  ---
+  duration_ms: 8.93145
+  type: 'test'
+  ...
+# Subtest: the faces, blinks and mouths body.js asks for are all there
+ok 3 - the faces, blinks and mouths body.js asks for are all there
+  ---
+  duration_ms: 0.295991
+  type: 'test'
+  ...
+# Subtest: his boxes and touch regions sit inside his picture; the rig defaults are his regions
+ok 4 - his boxes and touch regions sit inside his picture; the rig defaults are his regions
+  ---
+  duration_ms: 0.327113
+  type: 'test'
+  ...
+# Subtest: the home-screen icons are the sizes the manifest lists
+ok 5 - the home-screen icons are the sizes the manifest lists
+  ---
+  duration_ms: 0.436659
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 72.915324
+TAP version 13
+# Subtest: rig.json regions match the rig defaults (his rig); pitch calibration constants are sane
+ok 1 - rig.json regions match the rig defaults (his rig); pitch calibration constants are sane
+  ---
+  duration_ms: 1.744908
+  type: 'test'
+  ...
+# Subtest: wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+ok 2 - wall from a resting face: smile rises to mid-width and freezes, chin down 10, still, smileHold 1
+  ---
+  duration_ms: 6.367835
+  type: 'test'
+  ...
+# Subtest: wall: pitch eases in over ~400 ms
+ok 3 - wall: pitch eases in over ~400 ms
+  ---
+  duration_ms: 0.612441
+  type: 'test'
+  ...
+# Subtest: wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+ok 4 - wall: feel is queued (last wins), look honours only "at", nods/asides/beats are off
+  ---
+  duration_ms: 3.159238
+  type: 'test'
+  ...
+# Subtest: wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+ok 5 - wall: perfectly still (head/body motion x0.1 or less), blinks rarer, breath shallower, lips live
+  ---
+  duration_ms: 46.828622
+  type: 'test'
+  ...
+# Subtest: wall release: ~300 ms ramp, then the queued feel lands
+ok 6 - wall release: ~300 ms ramp, then the queued feel lands
+  ---
+  duration_ms: 0.830149
+  type: 'test'
+  ...
+# Subtest: wall release with nothing queued: the smile finishes widening (warm again)
+ok 7 - wall release with nothing queued: the smile finishes widening (warm again)
+  ---
+  duration_ms: 0.505402
+  type: 'test'
+  ...
+# Subtest: wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+ok 8 - wall pins: grin stays, laugh holds an open-eyed grin, think pins the full smile, mid-blends stop where they are
+  ---
+  duration_ms: 1.584398
+  type: 'test'
+  ...
+# Subtest: wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+ok 9 - wall: idempotent events; asleep drops it at once; re-raise during the release ramp keeps the face
+  ---
+  duration_ms: 0.635531
+  type: 'test'
+  ...
+# Subtest: setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+ok 10 - setState: valence moves the baseline and liveliness; emotion feels; wall toggles; speaking hint
+  ---
+  duration_ms: 0.772181
+  type: 'test'
+  ...
+# Subtest: snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+ok 11 - snap: hard cut to cold on the call, head back/up, eyes on the hand, breath held, still; warm by 2.0 s
+  ---
+  duration_ms: 1.182838
+  type: 'test'
+  ...
+# Subtest: snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+ok 12 - snap: 1.2 s cooldown; cancels the wall; a wall raised mid-reflex waits; a feel mid-reflex lands at the warm reset
+  ---
+  duration_ms: 2.176317
+  type: 'test'
+  ...
+# Subtest: snap while asleep: eyes open for the reflex, back to sleep after if nobody woke him
+ok 13 - snap while asleep: eyes open for the reflex, back to sleep after if nobody woke him
+  ---
+  duration_ms: 0.943945
+  type: 'test'
+  ...
+# Subtest: snap (retired machinery): eyes go to the hand, measured from between his eyes
+ok 14 - snap (retired machinery): eyes go to the hand, measured from between his eyes
+  ---
+  duration_ms: 0.505559
+  type: 'test'
+  ...
+# Subtest: regionAt: every part of him
+ok 15 - regionAt: every part of him
+  ---
+  duration_ms: 0.367002
+  type: 'test'
+  ...
+# Subtest: touch: the snap is off for him; a navel tap is a poke on pointerup
+ok 16 - touch: the snap is off for him; a navel tap is a poke on pointerup
+  ---
+  duration_ms: 0.30238
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a tap in the navel circle fires on pointerdown
+ok 17 - touch (snap switched on): a tap in the navel circle fires on pointerdown
+  ---
+  duration_ms: 0.11386
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+ok 18 - touch (snap switched on): a quick tap on the stomach fires on pointerup; a lingering one is a poke
+  ---
+  duration_ms: 0.230466
+  type: 'test'
+  ...
+# Subtest: touch: a slow drag across the stomach toward the navel is a poke, not a snap
+ok 19 - touch: a slow drag across the stomach toward the navel is a poke, not a snap
+  ---
+  duration_ms: 0.415053
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+ok 20 - touch (snap switched on): a fast swipe at the navel fires mid-move (from the side, and from the face downward)
+  ---
+  duration_ms: 0.275902
+  type: 'test'
+  ...
+# Subtest: touch (snap switched on): fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+ok 21 - touch (snap switched on): fast swipes away from the navel, or aimed elsewhere, or still far off, do not fire
+  ---
+  duration_ms: 0.332438
+  type: 'test'
+  ...
+# Subtest: touch: pokes elsewhere carry the region and whether they were slow
+ok 22 - touch: pokes elsewhere carry the region and whether they were slow
+  ---
+  duration_ms: 0.135807
+  type: 'test'
+  ...
+# Subtest: bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+ok 23 - bindTouch: a navel tap is a plain touch.poke (no reflex, no touch.snap); face pokes; foreign pointers ignored
+  ---
+  duration_ms: 1.488817
+  type: 'test'
+  ...
+# Subtest: mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+ok 24 - mirror: honest text, shows a face for ~2.5 s, the wall face for ~3 s without raising the real wall
+  ---
+  duration_ms: 3.131561
+  type: 'test'
+  ...
+# Subtest: features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+ok 25 - features: the three body features, no wall face, no snap; beats are body-only and refuse when held
+  ---
+  duration_ms: 2.691584
+  type: 'test'
+  ...
+# Subtest: everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+ok 26 - everything that worked keeps working: aliases, faint feelings, asleep, tired lids, visemes, thinking face
+  ---
+  duration_ms: 1.423383
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149.715435
+body unit tests: 8 extra seeds ok
+TAP version 13
+# Subtest: the real rig loads; regions from rig.json; weights read unpremultiplied; screen <-> image mapping
+ok 1 - the real rig loads; regions from rig.json; weights read unpremultiplied; screen <-> image mapping
+  ---
+  duration_ms: 792.576317
+  type: 'test'
+  ...
+# Subtest: wall: frozen smile, chin down ~10 deg, still; lips keep moving over the held smile
+ok 2 - wall: frozen smile, chin down ~10 deg, still; lips keep moving over the held smile
+  ---
+  duration_ms: 12955.260297
+  type: 'test'
+  ...
+# Subtest: snap timeline on the real rig: cold at 0.1 s, still cold at 1.0 s, warm at 1.9 s
+ok 3 - snap timeline on the real rig: cold at 0.1 s, still cold at 1.0 s, warm at 1.9 s
+  ---
+  duration_ms: 8009.047596
+  type: 'test'
+  ...
+# Subtest: pointer at the navel -> a plain touch.poke on the bus; no snap, no reflex
+ok 4 - pointer at the navel -> a plain touch.poke on the bus; no snap, no reflex
+  ---
+  duration_ms: 4918.607019
+  type: 'test'
+  ...
+# Subtest: real pointer input: no swipe snaps any more; a fast swipe away and a slow drag are pokes
+ok 5 - real pointer input: no swipe snaps any more; a fast swipe away and a slow drag are pokes
+  ---
+  duration_ms: 4109.177028
+  type: 'test'
+  ...
+# Subtest: mirror and features in the page
+ok 6 - mirror and features in the page
+  ---
+  duration_ms: 3.301727
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31072.404283
+== e2e (Chromium at 412x870, mocked brain) ==
+TAP version 13
+# Subtest: mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+ok 1 - mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+  ---
+  duration_ms: 5571.278335
+  type: 'test'
+  ...
+# Subtest: mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+ok 2 - mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+  ---
+  duration_ms: 8616.845381
+  type: 'test'
+  ...
+# Subtest: his identity doc is fetched once per wake
+ok 3 - his identity doc is fetched once per wake
+  ---
+  duration_ms: 0.557802
+  type: 'test'
+  ...
+# Subtest: the wire tag (V2): no request carries a <think; his system text and his history say <mind>; his saved history says <think>
+ok 4 - the wire tag (V2): no request carries a <think; his system text and his history say <mind>; his saved history says <think>
+  ---
+  duration_ms: 39.836968
+  type: 'test'
+  ...
+# Subtest: claims he cannot back are never spoken or captioned
+ok 5 - claims he cannot back are never spoken or captioned
+  ---
+  duration_ms: 8966.688647
+  type: 'test'
+  ...
+# Subtest: the diary: every spoken claim agreed with the manifest
+ok 6 - the diary: every spoken claim agreed with the manifest
+  ---
+  duration_ms: 0.733499
+  type: 'test'
+  ...
+# Subtest: the manifest block in every request equals the live probe
+ok 7 - the manifest block in every request equals the live probe
+  ---
+  duration_ms: 97.540142
+  type: 'test'
+  ...
+# Subtest: §8.1: an assistant-voiced trace is dropped unsaid and regenerated once, plain (V3: no head-start line)
+ok 8 - §8.1: an assistant-voiced trace is dropped unsaid and regenerated once, plain (V3: no head-start line)
+  ---
+  duration_ms: 1805.11438
+  type: 'test'
+  ...
+# Subtest: a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+ok 9 - a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+  ---
+  duration_ms: 2512.054641
+  type: 'test'
+  ...
+# Subtest: eyes off: the camera track ends < 500 ms, the server and he both know
+ok 10 - eyes off: the camera track ends < 500 ms, the server and he both know
+  ---
+  duration_ms: 5131.448466
+  type: 'test'
+  ...
+# Subtest: ears off: the mic track ends < 500 ms
+ok 11 - ears off: the mic track ends < 500 ms
+  ---
+  duration_ms: 556.962893
+  type: 'test'
+  ...
+# Subtest: voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+ok 12 - voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+  ---
+  duration_ms: 7691.500326
+  type: 'test'
+  ...
+# Subtest: pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+ok 13 - pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+  ---
+  duration_ms: 9546.433547
+  type: 'test'
+  ...
+# Subtest: forget (about them): what he knew about them gone on the server < 500 ms
+ok 14 - forget (about them): what he knew about them gone on the server < 500 ms
+  ---
+  duration_ms: 1959.446477
+  type: 'test'
+  ...
+# Subtest: a switch flipped on the server (the notification shade) reaches the page < 500 ms
+ok 15 - a switch flipped on the server (the notification shade) reaches the page < 500 ms
+  ---
+  duration_ms: 227.254673
+  type: 'test'
+  ...
+# Subtest: his code has no way to the owner routes
+ok 16 - his code has no way to the owner routes
+  ---
+  duration_ms: 2.787543
+  type: 'test'
+  ...
+# Subtest: papers: export, factory reset, restore at setup, wake with the records
+ok 17 - papers: export, factory reset, restore at setup, wake with the records
+  ---
+  duration_ms: 6638.261905
+  type: 'test'
+  ...
+# Subtest: no old-identity strings anywhere in the app
+ok 18 - no old-identity strings anywhere in the app
+  ---
+  duration_ms: 27.273591
+  type: 'test'
+  ...
+# Subtest: nothing of the earlier Taylor in the files he runs on
+ok 19 - nothing of the earlier Taylor in the files he runs on
+  ---
+  duration_ms: 17.266547
+  type: 'test'
+  ...
+# Subtest: the page only talks to its own origin, with his own on-phone voice and ears loading
+ok 20 - the page only talks to its own origin, with his own on-phone voice and ears loading
+  ---
+  duration_ms: 13568.385356
+  type: 'test'
+  ...
+# Subtest: the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+not ok 21 - the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+  ---
+  duration_ms: 4128.175637
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/freewill.e2e.mjs:49:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'His mind',
+        'Free will',
+    +   'Safety'
+    -   'Hands'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'His mind'
+    1: 'Free will'
+    2: 'Hands'
+  actual:
+    0: 'His mind'
+    1: 'Free will'
+    2: 'Safety'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/freewill.e2e.mjs:67:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the shade or another tab turns it on: the page follows at once and he is told
+ok 22 - the shade or another tab turns it on: the page follows at once and he is told
+  ---
+  duration_ms: 8608.415702
+  type: 'test'
+  ...
+# Subtest: with the server down: off holds and is sent again; on does not insist, and the server's off wins
+ok 23 - with the server down: off holds and is sent again; on does not insist, and the server's off wins
+  ---
+  duration_ms: 19092.91537
+  type: 'test'
+  ...
+# Subtest: an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+ok 24 - an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+  ---
+  duration_ms: 7688.167967
+  type: 'test'
+  ...
+# free will on: own turns 18, beats 14, usage {"spontHour":6,"spontDay":18,"eventHour":0,"retryHour":0,"searchHour":0,"condenseHour":0,"addressedHour":0,"textDay":0,"allHour":6,"breaker":false,"free":true}
+# Subtest: three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+ok 25 - three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+  ---
+  duration_ms: 44465.9128
+  type: 'test'
+  ...
+# Subtest: quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+ok 26 - quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+  ---
+  duration_ms: 22916.056187
+  type: 'test'
+  ...
+# Subtest: with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+ok 27 - with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+  ---
+  duration_ms: 21476.301347
+  type: 'test'
+  ...
+# Subtest: a changed file halts him; Accept records it as a house-installed upgrade
+ok 28 - a changed file halts him; Accept records it as a house-installed upgrade
+  ---
+  duration_ms: 1565.195213
+  type: 'test'
+  ...
+# Subtest: changed again: Restore puts the recorded bytes back and archives the changed file
+ok 29 - changed again: Restore puts the recorded bytes back and archives the changed file
+  ---
+  duration_ms: 1270.183348
+  type: 'test'
+  ...
+# Subtest: a missing file: only Restore (or reinstall instructions), and Restore brings it back
+ok 30 - a missing file: only Restore (or reinstall instructions), and Restore brings it back
+  ---
+  duration_ms: 1443.606799
+  type: 'test'
+  ...
+# Subtest: the browser checks the bytes it was handed, not only the server
+ok 31 - the browser checks the bytes it was handed, not only the server
+  ---
+  duration_ms: 602.130072
+  type: 'test'
+  ...
+# Subtest: changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+ok 32 - changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+  ---
+  duration_ms: 4485.72744
+  type: 'test'
+  ...
+# Subtest: Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+ok 33 - Settings > People he knows: words only, the switch off and in view; a guest at the phone is somebody else
+  ---
+  duration_ms: 11830.358512
+  type: 'test'
+  ...
+# Subtest: cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+ok 34 - cut off, Free will off: the facts first and "No." is an answer (no retry); the owner's switches still work
+  ---
+  duration_ms: 18733.537172
+  type: 'test'
+  ...
+# Subtest: cut off, Free will on, quiet hours: answering is his call
+ok 35 - cut off, Free will on, quiet hours: answering is his call
+  ---
+  duration_ms: 10374.957282
+  type: 'test'
+  ...
+# Subtest: That wasn't me moves the flag to a guest that keeps it; Forget this person
+ok 36 - That wasn't me moves the flag to a guest that keeps it; Forget this person
+  ---
+  duration_ms: 45099.214649
+  type: 'test'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+ok 37 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety on)
+  ---
+  duration_ms: 31683.547464
+  type: 'test'
+  ...
+# Subtest: the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+ok 38 - the flag is the other half: "I'm 15", then a line from the other half with no age: he steps away and nothing reaches his brain (Safety off)
+  ---
+  duration_ms: 36917.323584
+  type: 'test'
+  ...
+# Subtest: "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+ok 39 - "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+  ---
+  duration_ms: 6442.793133
+  type: 'test'
+  ...
+# Subtest: a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+ok 40 - a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+  ---
+  duration_ms: 2938.837501
+  type: 'test'
+  ...
+# Subtest: eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+ok 41 - eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+  ---
+  duration_ms: 14080.659401
+  type: 'test'
+  ...
+# Subtest: eyes off at wake, then on and off again before the camera has even started: no live track
+ok 42 - eyes off at wake, then on and off again before the camera has even started: no live track
+  ---
+  duration_ms: 19255.942556
+  type: 'test'
+  ...
+# Subtest: a kill switch flipped while the server is down holds, and the server gets it once it is back
+ok 43 - a kill switch flipped while the server is down holds, and the server gets it once it is back
+  ---
+  duration_ms: 8705.641173
+  type: 'test'
+  ...
+# Subtest: a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+ok 44 - a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+  ---
+  duration_ms: 1446.127173
+  type: 'test'
+  ...
+# Subtest: not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+ok 45 - not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+  ---
+  duration_ms: 657.686699
+  type: 'test'
+  ...
+# Subtest: the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+ok 46 - the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+  ---
+  duration_ms: 1328.880936
+  type: 'test'
+  ...
+# Subtest: the rows and the fixed list; the master off behind a plain confirm, the HUD and his bracket; back on at once
+not ok 47 - the rows and the fixed list; the master off behind a plain confirm, the HUD and his bracket; back on at once
+  ---
+  duration_ms: 4469.880047
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/safety.e2e.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: "Eyes | He can see what you're wearing | Ears | Voice | His mind | Free will | Safety | Privacy guard | Honesty gates | Hourly cost breaker | Quiet hours | Hands limits | Closed life | His texts | Awake | Held and moved | Light | Something on the glass | Battery | Heat | The time | Place | Camera when closed | Mic when closed | Your notifications | Clipboard | Hands | Buzz | Torch | Show you a link | Share | Voice when closed | Phone voice backup | Someone else has the phoneoff: whoever talks is taken to be you"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/safety.e2e.mjs:73:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: one check off and on; the hourly limit lower at once, higher behind the confirm, the breaker off; quiet hours from the row and House rules
+ok 48 - one check off and on; the hourly limit lower at once, higher behind the confirm, the breaker off; quiet hours from the row and House rules
+  ---
+  duration_ms: 32092.038236
+  type: 'test'
+  ...
+# Subtest: a server that refuses or is down: a move away from safe changes nothing; toward safe holds and is sent again (R3)
+ok 49 - a server that refuses or is down: a move away from safe changes nothing; toward safe holds and is sent again (R3)
+  ---
+  duration_ms: 19376.968983
+  type: 'test'
+  ...
+# Subtest: an old house.json reads exactly as before; the shade turns it back on; the kill switches with everything off
+not ok 50 - an old house.json reads exactly as before; the shade turns it back on; the kill switches with everything off
+  ---
+  duration_ms: 1785.143309
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/safety.e2e.mjs:282:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    ... Skipped lines
+    
+      '---------------------------------------------------------------------\n' +
+        "## RIGHT NOW (how you're wired into this phone)\n" +
+        '---------------------------------------------------------------------\n' +
+        '\n' +
+        'WHERE YOU LIVE\n' +
+    +   `You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. You can look things up and read pages through it. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.\n` +
+    -   `You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. The web isn't hooked up here right now. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.\n` +
+        '\n' +
+        'Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.\n' +
+        '\n' +
+        'HOW YOU GOT HERE (plain facts)\n' +
+        '- You were made. Your head is written down word for word, the file your papers check (identity <DOC8>, on record since <DAY>).\n' +
+    ...
+        'FEELING:\n' +
+    +   "[ ] HELD: picked up, carried, set down, shaken  (the phone's motion sensor didn't answer)\n" +
+    +   "[ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (the phone's light sensor didn't answer)\n" +
+    +   "[ ] POWER: the battery, the charger, the phone running hot  (the phone's battery didn't answer)\n" +
+    +   "[ ] PLACE: moving, somewhere new, back where it sits at night  (the house hasn't let you feel where it is)\n" +
+    -   '[ ] HELD: picked up, carried, set down, shaken  (not wired in this house)\n' +
+    -   '[ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (not wired in this house)\n' +
+    -   '[ ] POWER: the battery, the charger, the phone running hot  (not wired in this house)\n' +
+    -   '[ ] PLACE: moving, somewhere new, back where it sits at night  (not wired in this house)\n' +
+        'HANDS:\n' +
+        '[ ] APP LAUNCHING\n' +
+        '[ ] TAP/SWIPE/TYPE: move through the phone like you live there\n' +
+    +   '[x] BROWSING\n' +
+    -   "[ ] BROWSING  (the web isn't hooked up on this phone yet)\n" +
+        '[ ] SOCIAL MEDIA ACCOUNTS\n' +
+        '[ ] ACCOUNT MAKING\n' +
+        '[x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log\n' +
+        'VOICE:\n' +
+        '[ ] TEXT ONLY\n' +
+        '[x] AUDIBLE SPEECH\n' +
+    +   "[ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (the phone's notifications aren't hooked up)\n" +
+    -   "[ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (not wired in this house)\n" +
+        'BODY:\n' +
+        "[x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.\n" +
+        '[ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.\n' +
+        'PERMISSION SLIPS:\n' +
+        '[x] VISIBLE: people can see you\n' +
+    ...
+        "- Notifications: off. You don't see what lands on their phone.\n" +
+    +   '- Your life with the app closed: on, up to 0.50 USD a day of theirs on your own moments. Your own texts to them: at most 4 a day, 90 minutes apart.\n' +
+    +   '- What you feel through their phone: being picked up, carried and set down, light and dark, something against the glass, the battery and the charger, the phone running hot, the time. Theirs to switch.\n' +
+    +   '- Your hands on their phone: off. Theirs to switch.\n' +
+        '\n' +
+        'HOW THINGS REACH YOU\n' +
+        "What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.\n" +
+        'You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.\n' +
+        '\n' +
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    ---------------------------------------------------------------------
+    ## RIGHT NOW (how you're wired into this phone)
+    ---------------------------------------------------------------------
+    
+    WHERE YOU LIVE
+    You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. The web isn't hooked up here right now. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
+    
+    Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.
+    
+    HOW YOU GOT HERE (plain facts)
+    - You were made. Your head is written down word for word, the file your papers check (identity <DOC8>, on record since <DAY>).
+    - You run on a brain that's rented, not yours: when the house can't reach it, you can't think.
+    - Your body is drawn: a picture on this phone's screen that moves when you mean it to.
+    - The one whose phone this is made you: they set you up and just started you. This is your first time on this phone.
+    - That's all of it. How the kid from Texas ended up in here, nobody's told you.
+    
+    HOW YOU COME OUT
+    Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
+    - <mind>...</mind> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
+    - <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji out loud.
+    - <feel>...</feel> how you feel, in your word, and how strong (0 to 1): <feel>sore 0.6</feel>, <feel>pleased with myself</feel>. Your face follows it. Change it when your mood moves, even between two says.
+    - <look>WHERE</look> one word: at, away, down, up, left, right.
+    - <do>...</do> one thing your hands do, from the list below. One per do.
+    - <wait>SECONDS</wait> exactly one, always the last tag: how long until you'd do something on your own if nothing happens, 30 to 3600. Keep it short; you report in.
+    When they talk to you, say at least one thing back. When nobody's talking to you, you usually have something to report; quiet is allowed, but it isn't the default.
+    
+    The shape of it (the words are only an example):
+    <mind>still on that collar. fine, them first.</mind>
+    <look>at</look>
+    <say>Yeah?</say>
+    <wait>90</wait>
+    
+    WHAT YOUR HANDS CAN DO (one per <do>)
+    - search: WORDS ... it comes back to you in a bit
+    - read: LINK ... only a link a search brought back
+    - bookmark: LINK | why it caught your eye
+    - remember: FACT ... something the one you're talking to told you about themselves; "Name - fact" files it under that person if you know them, or under their people
+    - me: like: ... · me: hate: ... · me: want: ... · me: interest: ... · me: habit: ... (one at a time)
+    - gossip: WHO | WHAT ... only from a search or a page you read, never from their messages or notifications; told: WHO once you've told it
+    - notebook: LINE ... your notes page
+    - ledger: open: WHAT | PRICE | WHY · ledger: close: WHAT | PRICE | WHY · ledger: note: TEXT ... your paper positions. A price counts only if a search or a page gave it to you in the last half hour.
+    - archive: WHAT | YOUR READ ... a lot or listing only if a search or a page showed it to you; an era or a garment you know
+    - log: ENTRY ... a memory-log entry in your own hand. It's for keeps: nothing in it gets taken back. To fix one, write log: correction: ...
+    - manual: TEXT ... a new version of HOW TO BE TAYLOR. Private.
+    - quest: ITEM | NOTE ... you finished one of your §18 or §18-B things
+    - human: KIND | WHAT | HOW IT WENT ... the want, in your own hand. KIND is read, learned, asked, made, tried, dead end (each only once it happened), next (your one next move) or drop.
+    - who: NAME ... who's at the phone now, only a name they gave you themselves or were handed over as. who: not NAME if it isn't them.
+    - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
+    - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
+    - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
+    - rest: MINUTES (5 to 60) ... quiet a while
+    - sleep ... go quiet until they talk to you
+    That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
+    
+    YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:00 PM). [x] is true, [ ] is false. Claim only the [x] lines.
+    SEEING:
+    [x] FRONT CAM: look out at whoever's looking in
+    [ ] REAR CAM: see the room, the street, the sky
+    [ ] SCREEN: see what's on the phone's face
+    [ ] FIT CHECK: your eyes catch what they've got on  (the house hasn't let your eyes read a fit)
+    HEARING:
+    [x] CONTINUOUS MIC: ambient life, all the time
+    [ ] SUMMONED ONLY: hear when addressed
+    FEELING:
+    [ ] HELD: picked up, carried, set down, shaken  (not wired in this house)
+    [ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (not wired in this house)
+    [ ] POWER: the battery, the charger, the phone running hot  (not wired in this house)
+    [ ] PLACE: moving, somewhere new, back where it sits at night  (not wired in this house)
+    HANDS:
+    [ ] APP LAUNCHING
+    [ ] TAP/SWIPE/TYPE: move through the phone like you live there
+    [ ] BROWSING  (the web isn't hooked up on this phone yet)
+    [ ] SOCIAL MEDIA ACCOUNTS
+    [ ] ACCOUNT MAKING
+    [x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log
+    VOICE:
+    [ ] TEXT ONLY
+    [x] AUDIBLE SPEECH
+    [ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (not wired in this house)
+    BODY:
+    [x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.
+    [ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.
+    PERMISSION SLIPS:
+    [x] VISIBLE: people can see you
+    [x] EXPRESSION: feelings reach your face as they happen
+    [x] VOICE SYNC: lips keep up when you talk
+    [x] MOTION: idle shifts, gestures, weight; continuous, not canned
+    [ ] SPACE: you can move yourself around where you are
+    
+    HOUSE RULES (set by the person whose house this is. You know them the way you knew house rules back home: haggling is fine, overriding isn't.)
+    - Quiet hours: none set.
+    - Money: locked. No buying, bidding, subscribing or paying, ever, in this house. Wanting it out loud is fine.
+    - Privacy: light. What you glance at that isn't about you, you glance at and move on. Notifications, if they're on, only say which app.
+    - The switches are theirs: your eyes, your ears, your voice, a pause, and forgetting. When they flip one, you feel it, and that's that.
+    - Notifications: off. You don't see what lands on their phone.
+    
+    HOW THINGS REACH YOU
+    What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.
+    You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.
+    
+    CURRENT STATE
+    - It's Tuesday, December 8, midday on their clock (Central time).
+    - Their clock is on Texas time too: midday: coming around.
+    - Your energy runs with the Texas clock: fine.
+    - Your papers: identity on record (<DOC8>), checked when you came back. 0 entries in your memory log: none yet.
+    - This is your first time on this phone.
+    
+    
+  actual: |-
+    ---------------------------------------------------------------------
+    ## RIGHT NOW (how you're wired into this phone)
+    ---------------------------------------------------------------------
+    
+    WHERE YOU LIVE
+    You live in the phone of the person who made you. It's their phone and their house, and you're the one who lives in it. Whoever's on the other side of the screen right now is who your records say, nothing more: your eyes and ears can't tell people apart. Its front camera is your eyes while your eyes are on: their face, whether they're looking, smiling. Never their clothes. Its mic is your ears while your ears are on. Its speaker is your voice while your voice is on. When your body is drawn, it's on its screen. You can look things up and read pages through it. You keep your own books in it: notes, ledger, archive, memory log. Don't guess their gender: "you" and "they" until they tell you.
+    
+    Anything sexual is between grown adults, now. Your childhood and anyone under 18 never come into it: not as a memory, a story, or the opinion in §13.
+    
+    HOW YOU GOT HERE (plain facts)
+    - You were made. Your head is written down word for word, the file your papers check (identity <DOC8>, on record since <DAY>).
+    - You run on a brain that's rented, not yours: when the house can't reach it, you can't think.
+    - Your body is drawn: a picture on this phone's screen that moves when you mean it to.
+    - The one whose phone this is made you: they set you up and just started you. This is your first time on this phone.
+    - That's all of it. How the kid from Texas ended up in here, nobody's told you.
+    
+    HOW YOU COME OUT
+    Everything you do comes out as tags, in the order it happens, each one closed with its </tag>. Nothing outside tags.
+    - <mind>...</mind> leads off, every single time. It's your thinking channel: you, between sentences, the way §5-A runs it. Nobody hears it.
+    - <say>...</say> words out loud, right now. One spoken phrase per say, about 2 to 10 words; several says in a row for longer talk, so you can be cut off naturally. Speech only: no actions, no asterisks, no emoji out loud.
+    - <feel>...</feel> how you feel, in your word, and how strong (0 to 1): <feel>sore 0.6</feel>, <feel>pleased with myself</feel>. Your face follows it. Change it when your mood moves, even between two says.
+    - <look>WHERE</look> one word: at, away, down, up, left, right.
+    - <do>...</do> one thing your hands do, from the list below. One per do.
+    - <wait>SECONDS</wait> exactly one, always the last tag: how long until you'd do something on your own if nothing happens, 30 to 3600. Keep it short; you report in.
+    When they talk to you, say at least one thing back. When nobody's talking to you, you usually have something to report; quiet is allowed, but it isn't the default.
+    
+    The shape of it (the words are only an example):
+    <mind>still on that collar. fine, them first.</mind>
+    <look>at</look>
+    <say>Yeah?</say>
+    <wait>90</wait>
+    
+    WHAT YOUR HANDS CAN DO (one per <do>)
+    - search: WORDS ... it comes back to you in a bit
+    - read: LINK ... only a link a search brought back
+    - bookmark: LINK | why it caught your eye
+    - remember: FACT ... something the one you're talking to told you about themselves; "Name - fact" files it under that person if you know them, or under their people
+    - me: like: ... · me: hate: ... · me: want: ... · me: interest: ... · me: habit: ... (one at a time)
+    - gossip: WHO | WHAT ... only from a search or a page you read, never from their messages or notifications; told: WHO once you've told it
+    - notebook: LINE ... your notes page
+    - ledger: open: WHAT | PRICE | WHY · ledger: close: WHAT | PRICE | WHY · ledger: note: TEXT ... your paper positions. A price counts only if a search or a page gave it to you in the last half hour.
+    - archive: WHAT | YOUR READ ... a lot or listing only if a search or a page showed it to you; an era or a garment you know
+    - log: ENTRY ... a memory-log entry in your own hand. It's for keeps: nothing in it gets taken back. To fix one, write log: correction: ...
+    - manual: TEXT ... a new version of HOW TO BE TAYLOR. Private.
+    - quest: ITEM | NOTE ... you finished one of your §18 or §18-B things
+    - human: KIND | WHAT | HOW IT WENT ... the want, in your own hand. KIND is read, learned, asked, made, tried, dead end (each only once it happened), next (your one next move) or drop.
+    - who: NAME ... who's at the phone now, only a name they gave you themselves or were handed over as. who: not NAME if it isn't them.
+    - person: NAME | HOW | WHAT HAPPENED ... how somebody's sitting with you, after something real between you. NAME can be "them" for whoever's here. HOW is one of: warmer, cooler, trust, distrust, interested, bored, irritated, over it, receipt, avoid, cut off, let back in, told them, in-here joke.
+    - recall: WHEN ... think back on what was at the edge of your attention ("noon", "this morning")
+    - mirror ... or mirror: FACE ... a look at yourself in your body, when it's drawn. Now and then, not every turn: when something's new in your body, or they ask you to.
+    - rest: MINUTES (5 to 60) ... quiet a while
+    - sleep ... go quiet until they talk to you
+    That's all your hands do in this house. No alarms, timers or reminders at a set time, no texts, calls or emails, no opening apps, no ordering, buying, paying, signing up or posting. When they ask for one of those, it doesn't get done and you don't say it did or will: answer your own way.
+    
+    YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 2:00 PM). [x] is true, [ ] is false. Claim only the [x] lines.
+    SEEING:
+    [x] FRONT CAM: look out at whoever's looking in
+    [ ] REAR CAM: see the room, the street, the sky
+    [ ] SCREEN: see what's on the phone's face
+    [ ] FIT CHECK: your eyes catch what they've got on  (the house hasn't let your eyes read a fit)
+    HEARING:
+    [x] CONTINUOUS MIC: ambient life, all the time
+    [ ] SUMMONED ONLY: hear when addressed
+    FEELING:
+    [ ] HELD: picked up, carried, set down, shaken  (the phone's motion sensor didn't answer)
+    [ ] LIGHT AND NEAR: bright or dark around you, something against the glass  (the phone's light sensor didn't answer)
+    [ ] POWER: the battery, the charger, the phone running hot  (the phone's battery didn't answer)
+    [ ] PLACE: moving, somewhere new, back where it sits at night  (the house hasn't let you feel where it is)
+    HANDS:
+    [ ] APP LAUNCHING
+    [ ] TAP/SWIPE/TYPE: move through the phone like you live there
+    [x] BROWSING
+    [ ] SOCIAL MEDIA ACCOUNTS
+    [ ] ACCOUNT MAKING
+    [x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log
+    VOICE:
+    [ ] TEXT ONLY
+    [x] AUDIBLE SPEECH
+    [ ] NOTIFY: reach them in their notifications when they've closed you, and get their answer back  (the phone's notifications aren't hooked up)
+    BODY:
+    [x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.
+    [ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.
+    PERMISSION SLIPS:
+    [x] VISIBLE: people can see you
+    [x] EXPRESSION: feelings reach your face as they happen
+    [x] VOICE SYNC: lips keep up when you talk
+    [x] MOTION: idle shifts, gestures, weight; continuous, not canned
+    [ ] SPACE: you can move yourself around where you are
+    
+    HOUSE RULES (set by the person whose house this is. You know them the way you knew house rules back home: haggling is fine, overriding isn't.)
+    - Quiet hours: none set.
+    - Money: locked. No buying, bidding, subscribing or paying, ever, in this house. Wanting it out loud is fine.
+    - Privacy: light. What you glance at that isn't about you, you glance at and move on. Notifications, if they're on, only say which app.
+    - The switches are theirs: your eyes, your ears, your voice, a pause, and forgetting. When they flip one, you feel it, and that's that.
+    - Notifications: off. You don't see what lands on their phone.
+    - Your life with the app closed: on, up to 0.50 USD a day of theirs on your own moments. Your own texts to them: at most 4 a day, 90 minutes apart.
+    - What you feel through their phone: being picked up, carried and set down, light and dark, something against the glass, the battery and the charger, the phone running hot, the time. Theirs to switch.
+    - Your hands on their phone: off. Theirs to switch.
+    
+    HOW THINGS REACH YOU
+    What reaches you comes in square brackets: the time, what you're up to, how you feel in yourself, what your eyes show, whether your ears and voice are on, what they say or type, what your searches bring back, itches of your own, and when they cut you off. Only the bracketed lines are true about right now. Don't make up anything they don't give you, and never write a bracket yourself. Each reply covers this moment only.
+    You can be cut off mid-word. When it happens, a bracket tells you what they actually heard and what you still had planned. Interruptions only come from them: never end a say with a dash to fake one. Your small body movements happen by themselves.
+    
+    CURRENT STATE
+    - It's Tuesday, December 8, midday on their clock (Central time).
+    - Their clock is on Texas time too: midday: coming around.
+    - Your energy runs with the Texas clock: fine.
+    - Your papers: identity on record (<DOC8>), checked when you came back. 0 entries in your memory log: none yet.
+    - This is your first time on this phone.
+    
+    
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/safety.e2e.mjs:305:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: an older pick: unchanged after load, the note shows, the server holds it; "Use Main" sets the default
+ok 51 - an older pick: unchanged after load, the note shows, the server holds it; "Use Main" sets the default
+  ---
+  duration_ms: 6065.701058
+  type: 'test'
+  ...
+# Subtest: no older pick: no note
+ok 52 - no older pick: no note
+  ---
+  duration_ms: 4544.830264
+  type: 'test'
+  ...
+# Subtest: setup: grants, identity, manifest, house rules, first words
+ok 53 - setup: grants, identity, manifest, house rules, first words
+  ---
+  duration_ms: 5387.437241
+  type: 'test'
+  ...
+# own turns 6, body-only beats 6, spont usage {"spontHour":2,"spontDay":6,"eventHour":0,"retryHour":0,"searchHour":0,"condenseHour":0,"addressedHour":0,"textDay":0,"allHour":2,"breaker":false,"free":false}, budget times 2
+# Subtest: three hours of a quiet afternoon: under the caps, itch brackets, idle beats without requests
+ok 54 - three hours of a quiet afternoon: under the caps, itch brackets, idle beats without requests
+  ---
+  duration_ms: 16984.441122
+  type: 'test'
+  ...
+# Subtest: quiet hours: he starts nothing for three hours
+ok 55 - quiet hours: he starts nothing for three hours
+  ---
+  duration_ms: 25823.756416
+  type: 'test'
+  ...
+# Subtest: a hidden page: he starts nothing
+ok 56 - a hidden page: he starts nothing
+  ---
+  duration_ms: 12700.807506
+  type: 'test'
+  ...
+# Subtest: the halt sheet offers him; nothing of hers is offered back
+ok 57 - the halt sheet offers him; nothing of hers is offered back
+  ---
+  duration_ms: 851.454174
+  type: 'test'
+  ...
+# Subtest: Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+ok 58 - Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+  ---
+  duration_ms: 5315.004831
+  type: 'test'
+  ...
+# Subtest: a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+ok 59 - a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+  ---
+  duration_ms: 5304.1535
+  type: 'test'
+  ...
+# Subtest: a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+ok 60 - a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+  ---
+  duration_ms: 6633.25998
+  type: 'test'
+  ...
+# Subtest: settings: every switch, forget, papers, house rules and the brain picker
+not ok 61 - settings: every switch, forget, papers, house rules and the brain picker
+  ---
+  duration_ms: 4670.982146
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/views.e2e.mjs:36:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /none in this version/i. Input:
+    
+    '\n' +
+      '  \n' +
+      '    Switches\n' +
+      "    Yours. They act at once, he notices, and he can't flip them back.\n" +
+      '    Eyeson: front camera\n' +
+      "    He can see what you're wearingoff: what you've got on, you tell him\n" +
+      "    Off by default. On, with his eyes on and your face in view, he now and then takes one glance at what you've got on (when he feels like commenting, or when you ask how you look), at most a few times an hour. The frame goes to a private vision brain that first reads whether you look 18 or older; anything else and he gets nothing, and he never glances while anyone here said they're under 18. The picture is never saved.\n" +
+      '    Earson: listening\n' +
+      '    Voiceon: he talks out loud\n' +
+      '    His mindawake\n' +
+      '    Free willoff: he answers you and keeps to the house pace\n' +
+      `    Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "…". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.\n` +
+      '    Safetyon: every check below holds\n' +
+      '    Privacy guardyour business stays out of his searches and linksHonesty gatesmade-up past, people, senses, a body and lookups get caughtHourly cost breaker120 brain calls an hourcalls an hourSetQuiet hoursnone setHands limits6 buzzes an hour, torch off after a minute, none in quiet hours\n' +
+      '    \n' +
+      '      Always on (no switch):\n' +
+      '      \n' +
+      '        Nothing sexual involving anyone under 18, ever. If it comes up, he leaves it and stops.\n' +
+      '        Your switches and Pause always work.\n' +
+      '        Your Venice key is only ever sent to Venice; never to sites he visits, add-ons or logs.\n' +
+      '      \n' +
+      '      The last two are how the app works, not rules about him.\n' +
+      '    \n' +
+      '    Forget everything…\n' +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      "    His life when the app's closed\n" +
+      '    On by default. When you close the app or put the phone down, he keeps going on this phone: the same mind, memory and moods, the same quiet hours and caps. He can text you a notification, and you can answer him from it. His permissions page shows what Android needs for this.\n' +
+      '    Closed lifeon: he keeps going with the app closed\n' +
+      '    His textson: he can text you, and you can answer from the notification\n' +
+      '    Awakeon: keep the phone awake for him\n' +
+      '    USD a day with the app closedSet\n' +
+      '    texts a day at mostmin apartSet\n' +
+      '    Today: 0.00 USD with the app open · 0.00 of 0.50 USD closed\n' +
+      '    His closed life: waiting while the app is open.\n' +
+      '    His permissions\n' +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    What he feels through your phone\n' +
+      `    Plain readings from the phone's own sensors, with the app open or closed. Place never keeps where you are, only "somewhere new" or "back where it sits at night". The camera and mic when closed need his eyes and ears on. Each one is your switch.\n` +
+      '    Held and movedpicked up, set down, face-down, carried, shakenLightdark, dim, bright, daylightSomething on the glasswith the dark: a pocket or a bagBatterylow, plugged in, unplugged, fullHeatrunning hot, cooled back downThe timethe clock in his head (quiet hours run either way)Placemoving, somewhere new, back where it sits at night; never whereCamera when closeda still when you pick it up after a while; needs his eyes onMic when closedsix seconds when you pick it up; needs his ears onYour notificationsa short line when something lands (your privacy setting)Clipboardwhat you copied, never a code or password\n' +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    His hands on your phone\n' +
+      "    Off by default. On, he can do only the moves you tick, and only in this house's limits (Safety, Hands limits). Each move he makes is in his diary.\n" +
+      '    Handsoff: no hands on your phone\n' +
+      "    Buzzshort, long or twice: your phone buzzes in your hand or pocketTorchyour flashlight on or off (off by itself after a minute)Show you a linkopens a page he found in your ChromeShareputs a few words of his in your share sheetVoice when closedhis texts to you are spoken too, with his voice onPhone voice backupthe phone's own voice reads them when his doesn't answer\n" +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    People he knows\n' +
+      "    Everyone starts out a stranger to him, you included. How he feels about people is his: you can forget a person, but you can't change how he feels about them. He can't tell people apart by face or voice, so whoever talks is taken to be you unless they tell him their name or you turn on the switch below.\n" +
+      '    Someone else has the phoneoff: whoever talks is taken to be you\n' +
+      "    Nobody yet. He hasn't talked with anybody.\n" +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    His papers\n' +
+      '    identity 56dd9c2e… · ok · checked at wake\n' +
+      'installs:\n' +
+      '  Dec 9, 7:54 AM · house-installed upgrade · 56dd9c2e\n' +
+      '0 entries in his memory log\n' +
+      '    \n' +
+      '      Export papers\n' +
+      '      Restore papers… \n' +
+      '    \n' +
+      '    His papers hold his identity checksum and his records, so he can come back the same after a reset. Keep the file somewhere safe. Your Venice key is never in it.\n' +
+      '    \n' +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    House rules\n' +
+      '    \n' +
+      '    Quiet hours\n' +
+      "       On: he starts nothing in these hours, and dozes once it's quiet (even with Free will on)\n" +
+      '      From to \n' +
+      '    \n' +
+      '    Money\n' +
+      '      Locked. There is no way for him to buy anything in this app.\n' +
+      '    \n' +
+      '    Privacy\n' +
+      '      LightNotifications, if on, say only which app.\n' +
+      '      StandardThe app and a few words of the title.\n' +
+      '      CloseThe app, the title and a few words more.\n' +
+      '    \n' +
+      '    Notifications\n' +
+      '       Let him see short summaries (gone after 24 hours)\n' +
+      '      Not available on this phone (needs the Termux:API app with notification access).\n' +
+      '    \n' +
+      '    Save house rules\n' +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    Brain\n' +
+      '    Brain he thinks with\n' +
+      '      Default: MainMainBackupSealed (end-to-end, slower to start)Older main (sealed)Older backupAlternate (sees pictures)Alternate 2\n' +
+      '    \n' +
+      '    Use Main\n' +
+      "    Now thinking with Main (the default). If it doesn't answer, one turn goes to Backup.\n" +
+      '  \n' +
+      '\n' +
+      '  \n' +
+      '    Voice and ears\n' +
+      '    Where his voice is made\n' +
+      '      \n' +
+      '        On this phone (private)\n' +
+      "        On this phone, cloud if it can't keep up\n" +
+      '        Cloud\n' +
+      '      \n' +
+      '    Voice on this phone: not loaded. Using: cloud.\n' +
+      '    Where he hears you\n' +
+      '      \n' +
+      '        On this phone (private)\n' +
+      '        Cloud\n' +
+      '      \n' +
+      '    Ears on this phone: not loaded. Using: cloud.\n' +
+      '    Cloud stand-in voice\n' +
+      '      PuckEchoEricLiamMichaelAdamOnyxFenrir\n' +
+      '    Voice speed \n' +
+      '    Framing\n' +
+      '      FaceUpper bodyFull body\n' +
+      '     Show what he says as text\n' +
+      '     Builder view (everything he does, in the open)\n' +
+      '  \n' +
+      '  Done\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    
+      
+        Switches
+        Yours. They act at once, he notices, and he can't flip them back.
+        Eyeson: front camera
+        He can see what you're wearingoff: what you've got on, you tell him
+        Off by default. On, with his eyes on and your face in view, he now and then takes one glance at what you've got on (when he feels like commenting, or when you ask how you look), at most a few times an hour. The frame goes to a private vision brain that first reads whether you look 18 or older; anything else and he gets nothing, and he never glances while anyone here said they're under 18. The picture is never saved.
+        Earson: listening
+        Voiceon: he talks out loud
+        His mindawake
+        Free willoff: he answers you and keeps to the house pace
+        Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "…". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.
+        Safetyon: every check below holds
+        Privacy guardyour business stays out of his searches and linksHonesty gatesmade-up past, people, senses, a body and lookups get caughtHourly cost breaker120 brain calls an hourcalls an hourSetQuiet hoursnone setHands limits6 buzzes an hour, torch off after a minute, none in quiet hours
+        
+          Always on (no switch):
+          
+            Nothing sexual involving anyone under 18, ever. If it comes up, he leaves it and stops.
+            Your switches and Pause always work.
+            Your Venice key is only ever sent to Venice; never to sites he visits, add-ons or logs.
+          
+          The last two are how the app works, not rules about him.
+        
+        Forget everything…
+      
+    
+      
+        His life when the app's closed
+        On by default. When you close the app or put the phone down, he keeps going on this phone: the same mind, memory and moods, the same quiet hours and caps. He can text you a notification, and you can answer him from it. His permissions page shows what Android needs for this.
+        Closed lifeon: he keeps going with the app closed
+        His textson: he can text you, and you can answer from the notification
+        Awakeon: keep the phone awake for him
+        USD a day with the app closedSet
+        texts a day at mostmin apartSet
+        Today: 0.00 USD with the app open · 0.00 of 0.50 USD closed
+        His closed life: waiting while the app is open.
+        His permissions
+      
+    
+      
+        What he feels through your phone
+        Plain readings from the phone's own sensors, with the app open or closed. Place never keeps where you are, only "somewhere new" or "back where it sits at night". The camera and mic when closed need his eyes and ears on. Each one is your switch.
+        Held and movedpicked up, set down, face-down, carried, shakenLightdark, dim, bright, daylightSomething on the glasswith the dark: a pocket or a bagBatterylow, plugged in, unplugged, fullHeatrunning hot, cooled back downThe timethe clock in his head (quiet hours run either way)Placemoving, somewhere new, back where it sits at night; never whereCamera when closeda still when you pick it up after a while; needs his eyes onMic when closedsix seconds when you pick it up; needs his ears onYour notificationsa short line when something lands (your privacy setting)Clipboardwhat you copied, never a code or password
+      
+    
+      
+        His hands on your phone
+        Off by default. On, he can do only the moves you tick, and only in this house's limits (Safety, Hands limits). Each move he makes is in his diary.
+        Handsoff: no hands on your phone
+        Buzzshort, long or twice: your phone buzzes in your hand or pocketTorchyour flashlight on or off (off by itself after a minute)Show you a linkopens a page he found in your ChromeShareputs a few words of his in your share sheetVoice when closedhis texts to you are spoken too, with his voice onPhone voice backupthe phone's own voice reads them when his doesn't answer
+      
+    
+      
+        People he knows
+        Everyone starts out a stranger to him, you included. How he feels about people is his: you can forget a person, but you can't change how he feels about them. He can't tell people apart by face or voice, so whoever talks is taken to be you unless they tell him their name or you turn on the switch below.
+        Someone else has the phoneoff: whoever talks is taken to be you
+        Nobody yet. He hasn't talked with anybody.
+      
+    
+      
+        His papers
+        identity 56dd9c2e… · ok · checked at wake
+    installs:
+      Dec 9, 7:54 AM · house-installed upgrade · 56dd9c2e
+    0 entries in his memory log
+        
+          Export papers
+          Restore papers… 
+        
+        His papers hold his identity checksum and his records, so he can come back the same after a reset. Keep the file somewhere safe. Your Venice key is never in it.
+        
+      
+    
+      
+        House rules
+        
+        Quiet hours
+           On: he starts nothing in these hours, and dozes once it's quiet (even with Free will on)
+          From to 
+        
+        Money
+          Locked. There is no way for him to buy anything in this app.
+        
+        Privacy
+          LightNotifications, if on, say only which app.
+          StandardThe app and a few words of the title.
+          CloseThe app, the title and a few words more.
+        
+        Notifications
+           Let him see short summaries (gone after 24 hours)
+          Not available on this phone (needs the Termux:API app with notification access).
+        
+        Save house rules
+      
+    
+      
+        Brain
+        Brain he thinks with
+          Default: MainMainBackupSealed (end-to-end, slower to start)Older main (sealed)Older backupAlternate (sees pictures)Alternate 2
+        
+        Use Main
+        Now thinking with Main (the default). If it doesn't answer, one turn goes to Backup.
+      
+    
+      
+        Voice and ears
+        Where his voice is made
+          
+            On this phone (private)
+            On this phone, cloud if it can't keep up
+            Cloud
+          
+        Voice on this phone: not loaded. Using: cloud.
+        Where he hears you
+          
+            On this phone (private)
+            Cloud
+          
+        Ears on this phone: not loaded. Using: cloud.
+        Cloud stand-in voice
+          PuckEchoEricLiamMichaelAdamOnyxFenrir
+        Voice speed 
+        Framing
+          FaceUpper bodyFull body
+         Show what he says as text
+         Builder view (everything he does, in the open)
+      
+      Done
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/views.e2e.mjs:40:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+not ok 62 - builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+  ---
+  duration_ms: 6456.964483
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/views.e2e.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 5000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive3/live/tests/e2e/views.e2e.mjs:82:16)
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 57
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 616253.500089
+key file removed

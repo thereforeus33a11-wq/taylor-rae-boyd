@@ -1,0 +1,13 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const LIVE = '/home/user/kyoko-agent/taylor/live';
+const S = await import(LIVE + '/js/self.js');
+const Sen = await import(LIVE + '/js/senses.js');
+const doc = readFileSync(LIVE + '/persona/Taylor_ID.txt', 'utf8');
+const man = Sen.probe({ eyes: { on: true }, ears: { on: true }, voice: {}, rig: { notDrawn: true, loaded: false }, house: { switches: {} }, status: { key: true }, online: true, records: { lastWriteOk: true }, visible: true });
+const manifestText = S.renderManifest(doc, man);
+const records = { self: { ledger: [{ kind: 'open', what: 'ETH', price: '$3,100', why: 'dip', at: Date.now() - 864e5 }], archive: [{ what: '90s Helmut Lang coat', read: 'lying about its decade' }], notes: [{ line: 'recut the collar again' }], setAside: [{ kept: { facts: 2 } }], checklist: {} }, autobiography: [] };
+const memory = { them: { name: 'Sam', facts: ['works nights at a hospital', 'her sister lives in Austin'] }, people: { Mia: ['their sister'] }, stats: { firstMet: Date.now() - 36e5 } };
+const current = { weekday: 'Tuesday', date: 'December 8', daypart: 'evening', tz: 'Europe/London', energyBand: 'fine', sha256: 'ee968b57', abCount: 0, texas: { time: '1:14 PM', daypart: 'midday', sameZone: false } };
+const a = S.assemble({ doc, manifestText, house: { quietHours: { on: true, start: '23:00', end: '07:00' }, privacy: 'light', notifications: { enabled: false } }, current, records, memory });
+writeFileSync(process.argv[2], a.text);
+console.log(a.parts.map(p => p.name + ':' + p.text.length).join(' '));

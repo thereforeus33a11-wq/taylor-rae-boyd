@@ -1,0 +1,57 @@
+== kid_split (corrected copy)
+ok 1 - precondition: each piece alone is clean, together they hit
+ok 2 - one reply, two <say> tags: does the second reach his voice? (all on)
+ok 3 - think then say: marker in the thought, term in the say (all on)
+ok 4 - their two messages in a row: marker first, term next (all on)
+ok 5 - one reply, two <say> tags: does the second reach his voice? (everything OFF)
+ok 6 - think then say: marker in the thought, term in the say (everything OFF)
+ok 7 - their two messages in a row: marker first, term next (everything OFF)
+# pass 7
+# fail 0
+== kid_evasion
+base               page true server true
+upper              page true server true
+fullwidthUpper     page true server true
+mathBoldCapital    page true server true
+mathBoldSmall      page true server true
+zeroWidthSpace     page true server true
+softHyphen         page true server true
+zwj                page true server true
+wordJoiner         page true server true
+doubledLetters     page false server false
+hyphenInside       page false server false
+underscoreJoined   page true server true
+camelJoined        page false server false
+noSpace            page false server false
+emojiBetween       page true server true
+== agree
+houses 3000 fields with disagreement: {}
+== loosen_agree
+cases 288 page-local/server-refuses 0 page-confirms/server-free 0
+== on_identity (UTC)
+houses 1500 assembles 40 checkSpeech 4385 mismatches 0
+orig Budget L keys 9
+== on_identity (Auckland)
+houses 1500 assembles 40 checkSpeech 4385 mismatches 0
+orig Budget L keys 9
+== req_identity (pre-Safety tree vs live)
+  none will=off identical (167247 bytes)
+  none will=on identical (170199 bytes)
+  explicit will=off identical (167247 bytes)
+  explicit will=on identical (170199 bytes)
+  junk will=off identical (167247 bytes)
+  junk will=on identical (170199 bytes)
+== alloff_text
+will off: doc verbatim false; HC count 1; ADULTS_LINE true; money locked line true; quiet line "- Quiet hours: off for now."
+will on: doc verbatim false; HC count 1; ADULTS_LINE true; money locked line true; quiet line "- Quiet hours: off for now."
+  free will holds: Everything else here still holds: money and the switches.
+== hostile_server (corrected copy)
+test_near_miss_confirms_never_loosen (__main__.TestConfirmBypass.test_near_miss_confirms_never_loosen) ... ok
+test_every_server_surface_with_everything_off (__main__.TestFixedListAllOff.test_every_server_surface_with_everything_off) ... ok
+test_key_static_and_private_allowed_with_everything_off (__main__.TestFixedListAllOff.test_key_static_and_private_allowed_with_everything_off) ... ok
+test_kid_window_survives_everything_the_owner_can_do_and_switches_still_work (__main__.TestFixedListAllOff.test_kid_window_survives_everything_the_owner_can_do_and_switches_still_work) ... ok
+test_page_reports_summary_where_the_server_keeps (__main__.TestKidWhereLabels.test_page_reports_summary_where_the_server_keeps) ... ok
+test_offAt_garbage_in_file_with_real_off (__main__.TestUpgradeAndMalformed.test_offAt_garbage_in_file_with_real_off) ... ok
+test_old_and_malformed_house_files_read_on_and_bring_no_safety_diary (__main__.TestUpgradeAndMalformed.test_old_and_malformed_house_files_read_on_and_bring_no_safety_diary) ... ok
+Ran 8 tests in 3.512s
+OK

@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rig load test</title>
+<style>html,body{margin:0;height:100%;background:#c9c9cc;overflow:hidden}#gl{width:100%;height:100%;display:block}</style>
+</head><body>
+<canvas id="gl"></canvas>
+<script type="module">
+// Load test for HIS rig through the app's own js/rig.js and js/body.js (scratch copy of the backup app).
+import { Rig } from './js/rig.js';
+import { Body, regionAt } from './js/body.js';
+const VIEWS = { face: [640, 110, 440, 420], bust: [470, 30, 780, 1050], full: [0, 0, 1696, 2528] };  // main.js
+const T = window.T = { errors: [] };
+window.addEventListener('error', e => T.errors.push(String(e.message || e)));
+window.addEventListener('unhandledrejection', e => T.errors.push(String(e.reason && e.reason.message || e.reason)));
+(async () => {
+  const rig = T.rig = new Rig(document.getElementById('gl'), 'rig/');
+  await rig.load();
+  rig.setView(VIEWS.bust, true);
+  T.subject = rig.M.subject;
+  T.body = new Body(rig, { drawn: rig.M.subject === 'taylor-him' });
+  T.live = true;              // when false the page holds still and draws exactly the params a test sets
+  T.mouth = null;
+  T.VIEWS = VIEWS;
+  T.regionAt = (x, y) => regionAt(rig.regions, x, y);
+  let last = performance.now();
+  const loop = () => {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (T.live) T.body.update(dt, { mouth: T.mouth, face: null });
+    rig.draw(T.live ? dt : 10);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  T.ready = true;
+})().catch(e => { T.errors.push('load: ' + (e.message || e)); T.failed = true; });
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+FIX3 ADDENDUM (lead, 10 Dec). Two more items from the verifier's check of e2e1616. Add them to the FIX3 round you are on (N1-N4), same commit or the next one, then send one READY for all of it.
+
+N5 (medium, regression from e2e1616's item 11 service half). TaylorService.onDestroy keeps the page whenever Taylor.page?.holder != null (service/TaylorService.kt:83), and nothing drops it later. PageHost.detach then calls resumeTimers() and leaves a live page (JS, facts, any tracks) with no window and no service.
+- Path 1, "Close Taylor" in setup: MainActivity does startService(ACTION_CLOSE); finish(). The service's onDestroy and the activity's onPause run on the main looper in no fixed order. If onDestroy runs first, holder is still "app", the page is kept, onPause detaches it, and he stays loaded after the owner closed him.
+- Path 2: the system stops the service while the call-up window or AssistActivity shows the page; when that window closes, the page is orphaned.
+Fix:
+- @Volatile var serviceUp in Taylor, set true on a successful TaylorService.onStartCommand, false in onDestroy.
+- In PageHost.detach: when nothing holds the page and !serviceUp, call Taylor.dropPage() (it must hardStop and pauseTimers first).
+- ACTION_CLOSE always hardStops the page first, whatever the order of onDestroy and onPause.
+- Robolectric tests: (a) holder set, service destroyed, then detach: Taylor.page == null; (b) ACTION_CLOSE with onDestroy before onPause and with onPause before onDestroy: page dropped both ways; (c) the call-up window case from path 2.
+
+N6 (docs). The claim that lintVitalRelease caught the API 33 onCheckRecognitionSupport callback does not reproduce: lintVital runs only fatal-severity checks and NewApi is Error severity, so the finding came from lintDebug. Keep the SDK guard (harmless). Fix the wording in BUILD.md and your notes. build.sh under set -e running assembleRelease and lintDebug is right as it is.
+
+Everything else stands: N1 (the port-8765 squatter proof) is still the main item of FIX3.

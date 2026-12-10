@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>Her phone voice check</title>
+<body style="font:16px system-ui;padding:16px"><h3>Her phone voice check</h3><pre id="o">loading…</pre>
+<button id="b" disabled>Play a line</button>
+<script type="module">
+const o = document.getElementById('o'); const log = (s) => { o.textContent += '\n' + s; };
+const w = new Worker(new URL('../js/speech-worker.js', import.meta.url), { type: 'module' });
+let ctx; const t0 = performance.now(); const pending = new Map(); let n = 0;
+const synth = (text) => new Promise(r => { const id = ++n; pending.set(id, r); w.postMessage({ type: 'synth', id, text, voice: 'af_taylor', speed: 1 }); });
+w.onmessage = async (e) => {
+  const m = e.data;
+  if (m.type === 'ready') {
+    log(`model loaded in ${(m.ms / 1000).toFixed(1)} s, threads ${m.threads}, isolated ${self.crossOriginIsolated}`);
+    for (const t of ["Welp. Chain's off again.", "C'mon you stubborn little chain, stay put for once.", "You eat yet? Don't lie."]) {
+      const r = await synth(t); const secs = r.audio.length / r.sr;
+      log(`"${t}"  ${secs.toFixed(2)} s of audio made in ${(r.ms / 1000).toFixed(2)} s  (x${(r.ms / 1000 / secs).toFixed(2)} real time)`);
+      window.__last = r;
+    }
+    window.__done = true; document.getElementById('b').disabled = false;
+  } else if (m.type === 'audio' || m.type === 'fail') { const r = pending.get(m.id); pending.delete(m.id); r && r(m); }
+  else if (m.type === 'error') { log('ERROR ' + m.error); window.__done = true; }
+};
+w.postMessage({ type: 'init' });
+document.getElementById('b').onclick = async () => { ctx = ctx || new AudioContext(); const r = await synth("Name's Taylor. What's the actual ask?"); const b = ctx.createBuffer(1, r.audio.length, r.sr); b.copyToChannel(r.audio, 0); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); };
+</script>

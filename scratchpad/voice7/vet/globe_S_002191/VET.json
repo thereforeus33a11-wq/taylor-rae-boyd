@@ -1,0 +1,47 @@
+{
+  "id": "globe:S_002191",
+  "vetted": "2026-12-05",
+  "verdict": "clean",
+  "checks": {
+    "licence": "Confirmed CC0-1.0. Live GLOBE_V2 card (fetched today, byte-identical to the finder's copy, repo sha ff1d667d02492b92f6c019c2c35b2db04e61a077, last modified 2024-11-24, not gated): 'license: cc0-1.0', 'source_datasets: mozilla-foundation/common_voice_14_0'. Hub tag 'license:cc0-1.0'. Upstream live Common Voice card (legacy-datasets/common_voice): 'Licensing Information: Public Domain, CC-0' and 'You agree to not attempt to determine the identity of speakers in the Common Voice dataset.' CC0 1.0 legal text: reuse 'for any purposes, including without limitation commercial purposes'; the waived rights include 'moral rights retained by the original author(s) and/or performer(s)' and 'publicity and privacy rights pertaining to a person's image or likeness depicted in a Work'. No NC, ND or SA. No clause against voice cloning, TTS, AI training or commercial use found on the GLOBE or Common Voice cards. GLOBE is itself a corpus made for zero-shot speaker-adaptive TTS.",
+    "uploader": "Chain is clean. The speaker donated the recordings to Mozilla Common Voice under CC0 (card: 'The dataset consists of people who have donated their voice online.'). GLOBE_V2 is a filtered, enhanced CC0 redistribution by the GLOBE authors (Wang, Song, Jha). It is a re-upload, but of public-domain data, which CC0 allows. Not from TV, film, games or YouTube. Two clips (rows 3203 and 3230 of data/train-00095-of-00164.parquet, read at the pinned revision) byte-match the local FLACs.",
+    "speaker": "Adult by every estimate: published label 'thirties'; judges 33, 55, 30, 45; median F0 about 180 Hz with a low, slightly raspy voice. Anonymous Common Voice speaker. No identification attempted, as the terms require. Judges: famous none.",
+    "one_human_speaker": "Yes. TitaNet-large (sherpa-onnx): all 148 clips match the speaker centroid (leave-one-out cosine min 0.662, median 0.866). Seven other GLOBE women (576 clips) score at most 0.459 against it. A 2-way split gives two near-identical halves (centroid cosine 0.943), so there is no second voice. CAM++ separates poorly on this enhanced audio (other speakers median 0.72), so it is only supportive (this speaker median 0.935). Common Voice 14 dates from 2023. Clip-to-clip variation is at the normal human level for GLOBE speakers (0.78 to 0.86). No sign of TTS."
+  },
+  "caveats": [
+    "GLOBE V1/V2 filled in missing speaker metadata with a prediction model. The V3 card says only V3 has 'the original Common Voice metadata'. So the 'thirties' and 'female' labels may be predicted, not self-reported. Adulthood rests on voice estimates, which all say 30 or older.",
+    "GLOBE V1/V2 audio was speech-enhanced, and V2 was up-sampled to 44.1 kHz ('Supersampling'). The V3 card says V3 audio is 'unenhanced', in contrast. So this is a real voice processed by machine, not a synthetic voice. Its timbre may carry some enhancer colouring.",
+    "Since October 2025 Mozilla offers Common Voice only through Mozilla Data Collective, under its own terms of service. Mozilla says it has 'no plans to host Mozilla community datasets through third parties'. Those terms bind people who download from Mozilla. They do not undo the CC0 dedication of this copy. The CV14 Hugging Face repo is gone (the API now returns an error), so the raw upstream audio cannot be checked from here.",
+    "GLOBE id S_008023 shares 97 of its 100 transcripts with S_002191. GLOBE ids are not one per person. Record both ids for this one speaker. I did not check S_008023's audio.",
+    "Public domain does not remove the need for the distinctly-hers change and the speaker-verification checks.",
+    "Not a licence issue: one judge heard a male voice, and one heard African American English rather than rural Texan."
+  ],
+  "corrections": [
+    "The 148 original FLACs measure 644.08 s (10.73 min). 'minutes_available: 10.23' is the sum of the published duration labels (613.8 s)."
+  ],
+  "provenance": {
+    "url": "https://huggingface.co/datasets/MushanW/GLOBE_V2",
+    "revision": "ff1d667d02492b92f6c019c2c35b2db04e61a077",
+    "shards": ["data/train-00095-of-00164.parquet", "data/train-00096-of-00164.parquet"],
+    "speaker_label": "S_002191 (published labels: United States English, female, thirties); same recordings also under S_008023",
+    "retrieved": "2026-12-05",
+    "original_files": 148,
+    "original_duration_s": 644.08,
+    "original_sample_rate": 44100,
+    "original_sha256": "per-file list already in SOURCES.json (spot-checked: train-00095-of-00164_3203.flac 9b1a6504b7502f45..., train-00095-of-00164_3230.flac b4c156348fa205b2...)",
+    "sample": "find_globe/samples/S_002191.wav",
+    "sample_sha256": "fcd1603ceed6e4254f85f87cabd53452e020f448eda5ec82e575f16f3f863ff8",
+    "sample_duration_s": 42.9,
+    "sample_cut": "8 clips from the 148 originals, 16 kHz mono",
+    "evidence_files_sha256": {
+      "globe_v2_README.md": "c95b8fd7e8eaa197c0add25cbc511d174bb0362c123cbc2d9c95cb3cba6007af",
+      "globe_v2_api.json": "26e838ef9d9d0dac6c2ee4708f5648856f63e4bce1584af82ea9398df7a1d182",
+      "cv_legacy_README.md": "c824794eff1be525cbdc432714f898cdd641d6ae27605ce6a768f5d9346abc73",
+      "globe_v3_README.md": "e18488757aff5b033f38c1f0dc868058d4ef454c2cf54def5f4447b6192b43f0",
+      "CC0-1.0.txt": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "mozilla_readme_space.md": "674242f67a9a00c6363a8d3034a52fa1ddb7aa712f5dff1045f7a6c145e32f33"
+    },
+    "speaker_check": "spk_check.json (tools/spk_check.py)"
+  },
+  "attribution": "Not required (CC0-1.0). Optional courtesy: Speech from the GLOBE_V2 corpus (Wenbin Wang, Yang Song, Sanjay Jha), derived from Mozilla Common Voice 14.0 English, CC0-1.0, https://huggingface.co/datasets/MushanW/GLOBE_V2"
+}

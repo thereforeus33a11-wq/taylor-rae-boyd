@@ -1,0 +1,708 @@
+{
+ "result": "PASS",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/herright/clothed_v14.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herright/clothed_v16defs.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 16,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 586,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": true,
+   "value": {
+    "new": 1.197,
+    "v14_matched": 1.365,
+    "bins": [
+     {
+      "bin": "0.0-1.4",
+      "n_new": 131,
+      "new_median": 0.914,
+      "ref": 0.944,
+      "ref_src": "pooled"
+     },
+     {
+      "bin": "1.4-1.9",
+      "n_new": 368,
+      "new_median": 1.323,
+      "ref": 1.508,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 87,
+      "new_median": 1.001,
+      "ref": 1.396,
+      "ref_src": "pooled"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": true,
+   "value": {
+    "new": 1.534,
+    "v14": 1.595
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": true,
+   "value": {
+    "new": 1.197,
+    "v14": 1.484,
+    "new_fwhm": 1.6,
+    "v14_fwhm": 1.89
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 1.6,
+    "cov": 0.58,
+    "v14_fwhm": 1.89,
+    "v14_cov": 1.15
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.0,
+    "strokes": [
+     {
+      "bbox": [
+       957,
+       697,
+       983,
+       766
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       902,
+       775,
+       952,
+       838
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       694,
+       1292,
+       730,
+       1298
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "v14 herright malleolus mark (738-764 x 2226-2300), core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       801,
+       1383,
+       811,
+       1549
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       810,
+       1582,
+       834,
+       1606
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       754,
+       1622,
+       764,
+       1692
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "v14 herright malleolus mark (738-764 x 2226-2300), core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       855,
+       1627,
+       878,
+       1641
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       734,
+       1683,
+       743,
+       1697
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "v14 herright malleolus mark (738-764 x 2226-2300), core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       832,
+       1694,
+       843,
+       1748
+      ],
+      "rgb": [
+       97,
+       44,
+       25
+      ],
+      "nearest": "v14 herright malleolus mark (738-764 x 2226-2300), core (97,44,25)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       770,
+       1811,
+       778,
+       1941
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     },
+     {
+      "bbox": [
+       708,
+       1968,
+       733,
+       1987
+      ],
+      "rgb": [
+       138,
+       76,
+       52
+      ],
+      "nearest": "v14 herright serratus line (864-910 x 686-740), core (138,76,52)",
+      "dE": 0.0
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G2",
+   "name": "composite core warmth vs warm v14 ink at same darkening (worst |dw|, tol 0.03)",
+   "ok": true,
+   "value": {
+    "worst": 0.018,
+    "n": 11,
+    "strokes": [
+     {
+      "bbox": [
+       694,
+       1292,
+       730,
+       1298
+      ],
+      "px": 90,
+      "core": [
+       102,
+       49,
+       30
+      ],
+      "skin": [
+       176,
+       105,
+       80
+      ],
+      "gd": 0.536,
+      "warmth": 0.202,
+      "pred": 0.22,
+      "dw": -0.018,
+      "ref": "v14 herright malleolus mark (738-764 x 2"
+     },
+     {
+      "bbox": [
+       734,
+       1683,
+       743,
+       1697
+      ],
+      "px": 29,
+      "core": [
+       130,
+       72,
+       51
+      ],
+      "skin": [
+       218,
+       152,
+       126
+      ],
+      "gd": 0.525,
+      "warmth": 0.191,
+      "pred": 0.182,
+      "dw": 0.009,
+      "ref": "v14 herright malleolus mark (738-764 x 2"
+     },
+     {
+      "bbox": [
+       754,
+       1622,
+       764,
+       1692
+      ],
+      "px": 147,
+      "core": [
+       112,
+       56,
+       36
+      ],
+      "skin": [
+       218,
+       150,
+       125
+      ],
+      "gd": 0.625,
+      "warmth": 0.225,
+      "pred": 0.218,
+      "dw": 0.007,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       957,
+       697,
+       983,
+       766
+      ],
+      "px": 153,
+      "core": [
+       142,
+       80,
+       56
+      ],
+      "skin": [
+       206,
+       136,
+       110
+      ],
+      "gd": 0.412,
+      "warmth": 0.183,
+      "pred": 0.184,
+      "dw": -0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       902,
+       775,
+       952,
+       838
+      ],
+      "px": 162,
+      "core": [
+       172,
+       107,
+       83
+      ],
+      "skin": [
+       221,
+       153,
+       127
+      ],
+      "gd": 0.299,
+      "warmth": 0.128,
+      "pred": 0.128,
+      "dw": 0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       801,
+       1383,
+       811,
+       1549
+      ],
+      "px": 362,
+      "core": [
+       153,
+       90,
+       66
+      ],
+      "skin": [
+       220,
+       152,
+       127
+      ],
+      "gd": 0.406,
+      "warmth": 0.176,
+      "pred": 0.177,
+      "dw": -0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       810,
+       1582,
+       834,
+       1606
+      ],
+      "px": 66,
+      "core": [
+       166,
+       102,
+       77
+      ],
+      "skin": [
+       221,
+       151,
+       126
+      ],
+      "gd": 0.326,
+      "warmth": 0.14,
+      "pred": 0.139,
+      "dw": 0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       832,
+       1694,
+       843,
+       1748
+      ],
+      "px": 101,
+      "core": [
+       115,
+       58,
+       38
+      ],
+      "skin": [
+       192,
+       120,
+       94
+      ],
+      "gd": 0.511,
+      "warmth": 0.194,
+      "pred": 0.194,
+      "dw": 0.001,
+      "ref": "v14 herright malleolus mark (738-764 x 2"
+     },
+     {
+      "bbox": [
+       770,
+       1811,
+       778,
+       1941
+      ],
+      "px": 258,
+      "core": [
+       163,
+       99,
+       74
+      ],
+      "skin": [
+       225,
+       155,
+       130
+      ],
+      "gd": 0.363,
+      "warmth": 0.151,
+      "pred": 0.152,
+      "dw": -0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       708,
+       1968,
+       733,
+       1987
+      ],
+      "px": 55,
+      "core": [
+       168,
+       103,
+       79
+      ],
+      "skin": [
+       223,
+       153,
+       129
+      ],
+      "gd": 0.327,
+      "warmth": 0.141,
+      "pred": 0.14,
+      "dw": 0.001,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     },
+     {
+      "bbox": [
+       855,
+       1627,
+       878,
+       1641
+      ],
+      "px": 47,
+      "core": [
+       175,
+       107,
+       82
+      ],
+      "skin": [
+       214,
+       139,
+       114
+      ],
+      "gd": 0.233,
+      "warmth": 0.097,
+      "pred": 0.097,
+      "dw": 0.0,
+      "ref": "v14 herright serratus line (864-910 x 68"
+     }
+    ]
+   },
+   "rule": "<= 0.03",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     109,
+     54,
+     34
+    ],
+    "v14": [
+     20,
+     4,
+     2
+    ],
+    "dE": 38.97
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/xview/gate/herright_clothed_cc_sheet_01.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/xview/gate/herright_clothed_cc_sheet_02.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/xview/gate/herright_clothed_cc_sheet_03.png",
+  "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/xview/gate/herright_clothed_cc_sheet_04.png"
+ ],
+ "regions": [
+  [
+   889,
+   683,
+   1005,
+   859
+  ],
+  [
+   855,
+   938,
+   953,
+   1040
+  ],
+  [
+   867,
+   1089,
+   959,
+   1218
+  ],
+  [
+   634,
+   1097,
+   725,
+   1232
+  ],
+  [
+   681,
+   1253,
+   779,
+   1473
+  ],
+  [
+   681,
+   1473,
+   779,
+   1534
+  ],
+  [
+   776,
+   1253,
+   810,
+   1292
+  ],
+  [
+   772,
+   1366,
+   827,
+   1568
+  ],
+  [
+   797,
+   1570,
+   848,
+   1619
+  ],
+  [
+   721,
+   1609,
+   778,
+   1711
+  ],
+  [
+   843,
+   1615,
+   892,
+   1654
+  ],
+  [
+   820,
+   1681,
+   857,
+   1762
+  ],
+  [
+   740,
+   1794,
+   797,
+   1960
+  ],
+  [
+   696,
+   1956,
+   746,
+   2000
+  ]
+ ]
+}

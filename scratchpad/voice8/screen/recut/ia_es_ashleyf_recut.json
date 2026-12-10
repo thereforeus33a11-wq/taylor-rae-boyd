@@ -1,0 +1,35 @@
+{
+ "source": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_acting/samples/ia_es_ashleyf_orig.mp3",
+ "source_sha256": "52bda2e43ec40d16851d68191c2294ba5658267d60ddb05f6ebc19e5f0d7944c",
+ "segments": [
+  {
+   "start": 369.0,
+   "end": 376.85,
+   "dur": 7.85,
+   "f0_med": 206.3,
+   "f0_range_st": 24.0,
+   "min_guest_minus_host_cos": 0.165
+  },
+  {
+   "start": 1469.3,
+   "end": 1477.05,
+   "dur": 7.75,
+   "f0_med": 205.6,
+   "f0_range_st": 24.2,
+   "min_guest_minus_host_cos": 0.161
+  },
+  {
+   "start": 1533.6,
+   "end": 1542.35,
+   "dur": 8.75,
+   "f0_med": 194.7,
+   "f0_range_st": 16.3,
+   "min_guest_minus_host_cos": 0.152
+  }
+ ],
+ "method": "Re-cut a guest-only sample from a podcast where the finder's sample carried a brief second voice.\nRules: a candidate stretch (5-11 s) must have no 'low voice' run (voiced F0 < 145 Hz for >= 0.15 s, i.e. the male\nhosts, median 115 Hz) inside it or within 0.6 s of it, every 1.5 s CAM++ window must be closer to the guest centroid\nthan to the host centroid by >= 0.15, and it must start/end in a pause. Picks 3 stretches from different parts of the\ninterview, preferring wider F0 movement. Output: 24 kHz mono, 0.3 s gaps, two-pass loudnorm I=-18 LUFS TP=-1.5 dB\n(the finder's method). Usage: python -I recut_guest.py src.mp3 out.wav out.json",
+ "out": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/screen/recut/ia_es_ashleyf_recut.wav",
+ "out_sha256": "ee43412f72ddd9b7f6c4129cf59753e76488fbea8c38f4eb8938f0da6d46ae87",
+ "host_guest_cos": 0.751,
+ "n_candidates": 31
+}

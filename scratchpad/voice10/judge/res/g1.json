@@ -1,0 +1,1234 @@
+{
+ "method": "voice10 JUDGE stage: independent re-run of gate 1 (distinctness) and gate 6 (WER) on the exact files the user hears.\nFresh embeddings for EVERY clip (no builder cache is read): ECAPA (speechbrain spkrec-ecapa-voxceleb) and WavLM-base-plus-SV\nvia voice10/tools/svemb.py.\nMethod (voice7): 10-clip centroid of the voice (one clip per line, the 10 picked lines) vs a random 10-clip centroid of each\nperson, 200 draws, mean cosine per person. Bounds ECAPA 0.512, WavLM 0.960.\nz = (score - mean over the 57 STRANGERS ONLY) / sd over strangers only; HER and the PARTNER are never in the mean or sd.\nPass per model: her < bound and z_her <= 3; for a blend variant also partner < bound and z_partner <= 3.\nSeeds differ from the builders' (main 1010, stability 1011, 1012).\nControls: a plain clone of her (round 9 raw takes) must FAIL; the real partner's own sentences are scored for reference.\nUsage: run10.sh help -I judge/pod/judge_g1.py  -> judge/res/g1.json, judge/res/wer.json, judge/res/f0.json",
+ "bounds": {
+  "ecapa": 0.512,
+  "wavlm": 0.96
+ },
+ "k": 10,
+ "draws": 200,
+ "n_strangers": 57,
+ "her_clips": 69,
+ "partner_clips": 60,
+ "voices": {
+  "shift_p7f86": {
+   "ecapa": {
+    "her": 0.3178,
+    "her_z": 2.72,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "HER",
+    "nearest_score": 0.3178,
+    "nearest_z": 2.72,
+    "nearest_stranger": "globe:S_004475",
+    "nearest_stranger_score": 0.2744,
+    "nearest_stranger_z": 2.2,
+    "top5": [
+     [
+      "HER",
+      0.3178,
+      2.72
+     ],
+     [
+      "globe:S_004475",
+      0.2744,
+      2.2
+     ],
+     [
+      "globe:S_018839",
+      0.2707,
+      2.15
+     ],
+     [
+      "globe:S_021204",
+      0.2408,
+      1.79
+     ],
+     [
+      "globe:S_004576",
+      0.2338,
+      1.7
+     ]
+    ],
+    "strangers_mean": 0.0932,
+    "strangers_sd": 0.0825,
+    "n_strangers": 57,
+    "partner": 0.0962,
+    "partner_z": 0.04,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.6529,
+    "her_z": -0.69,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_018839",
+    "nearest_score": 0.9482,
+    "nearest_z": 2.63,
+    "nearest_stranger": "globe:S_018839",
+    "nearest_stranger_score": 0.9482,
+    "nearest_stranger_z": 2.63,
+    "top5": [
+     [
+      "globe:S_018839",
+      0.9482,
+      2.63
+     ],
+     [
+      "globe:S_014806",
+      0.9004,
+      2.09
+     ],
+     [
+      "globe:S_023315",
+      0.8813,
+      1.87
+     ],
+     [
+      "globe:S_006427",
+      0.8763,
+      1.82
+     ],
+     [
+      "globe:S_000761",
+      0.8348,
+      1.35
+     ]
+    ],
+    "strangers_mean": 0.7145,
+    "strangers_sd": 0.089,
+    "n_strangers": 57,
+    "partner": 0.731,
+    "partner_z": 0.19,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.3178,
+      0.3185,
+      0.3163
+     ],
+     "her_z": [
+      2.72,
+      2.74,
+      2.71
+     ],
+     "partner": [
+      0.0962,
+      0.1003,
+      0.0976
+     ],
+     "partner_z": [
+      0.04,
+      0.09,
+      0.06
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.6529,
+      0.6509,
+      0.6493
+     ],
+     "her_z": [
+      -0.69,
+      -0.71,
+      -0.73
+     ],
+     "partner": [
+      0.731,
+      0.7326,
+      0.7344
+     ],
+     "partner_z": [
+      0.19,
+      0.2,
+      0.23
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": false,
+   "files": {
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l01.wav": "51a8a7980d2f72a5140429dfaddd37ae4a4509a0a61d431dad0613b6974b643b",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l02.wav": "060d069e9b93068771ae94b578749952fcc4ec2604c72867a1ba79e7f90e46ec",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l03.wav": "9ae6b2f56704a750ce9d09b15d867b09ad909b77dc1763cc2525f17e39ace486",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l04.wav": "fad7c8cd59e00ef2fcbb7d02c3c02a6a42018d9612d6fc6fc9976c9fd6de9e6f",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l05.wav": "a15c767378df23e217d90ae0539ec53be4954d072c39eac442961176e667c44f",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l06.wav": "6325552758f38c8948b2ca77ea26b02308afdb3bc3469850fe8374ab1588d14d",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l07.wav": "6a987018e72b8d2f69427b7f9a46efa4a84d53e83f7f55433c10e599b46001a3",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l08.wav": "25856d732a98c6c967a4a7b8512bf1d2be3a4a1bc70254081f177bb6784bbfd5",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l09.wav": "b612163d3f1a3b576af6aa83ba2ced2b67dc1889365f4edab14810fdd930e35e",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p7f86/l10.wav": "4e9af92aba38adc3023006b4ea15fc2c225159601e5752851f1973c39276088b"
+   }
+  },
+  "shift_post7f86": {
+   "ecapa": {
+    "her": 0.3052,
+    "her_z": 2.52,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "HER",
+    "nearest_score": 0.3052,
+    "nearest_z": 2.52,
+    "nearest_stranger": "globe:S_018839",
+    "nearest_stranger_score": 0.3047,
+    "nearest_stranger_z": 2.51,
+    "top5": [
+     [
+      "HER",
+      0.3052,
+      2.52
+     ],
+     [
+      "globe:S_018839",
+      0.3047,
+      2.51
+     ],
+     [
+      "globe:S_004576",
+      0.2606,
+      1.96
+     ],
+     [
+      "globe:S_014806",
+      0.2387,
+      1.69
+     ],
+     [
+      "globe:S_021204",
+      0.2383,
+      1.68
+     ]
+    ],
+    "strangers_mean": 0.1037,
+    "strangers_sd": 0.08,
+    "n_strangers": 57,
+    "partner": 0.0696,
+    "partner_z": -0.43,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.6182,
+    "her_z": -1.08,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_018839",
+    "nearest_score": 0.9527,
+    "nearest_z": 2.48,
+    "nearest_stranger": "globe:S_018839",
+    "nearest_stranger_score": 0.9527,
+    "nearest_stranger_z": 2.48,
+    "top5": [
+     [
+      "globe:S_018839",
+      0.9527,
+      2.48
+     ],
+     [
+      "globe:S_014806",
+      0.9147,
+      2.08
+     ],
+     [
+      "globe:S_006427",
+      0.8988,
+      1.91
+     ],
+     [
+      "globe:S_023315",
+      0.8711,
+      1.61
+     ],
+     [
+      "globe:S_000761",
+      0.8658,
+      1.56
+     ]
+    ],
+    "strangers_mean": 0.7196,
+    "strangers_sd": 0.0938,
+    "n_strangers": 57,
+    "partner": 0.7468,
+    "partner_z": 0.29,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.3052,
+      0.3055,
+      0.3028
+     ],
+     "her_z": [
+      2.52,
+      2.52,
+      2.5
+     ],
+     "partner": [
+      0.0696,
+      0.0733,
+      0.0715
+     ],
+     "partner_z": [
+      -0.43,
+      -0.38,
+      -0.4
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.6182,
+      0.6161,
+      0.6143
+     ],
+     "her_z": [
+      -1.08,
+      -1.1,
+      -1.11
+     ],
+     "partner": [
+      0.7468,
+      0.7487,
+      0.7507
+     ],
+     "partner_z": [
+      0.29,
+      0.31,
+      0.33
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": false,
+   "files": {
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l01.wav": "54ef302fc6237dc48ca4ca6004b3d6260766c921626a2c6532fcf069bceee16e",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l02.wav": "e947c177ce2e9f9016cddafa21193fd28863ba8675b0ca09621e565f82120da2",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l03.wav": "2aaf3eb7801910ca08ce192018e946d68b744bd04aad9e5b059bc3cb7b643ce5",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l04.wav": "5f2f6188422af0e36f0170a3faee16ce5eb403a68f94fa56d33a13a8f8b4cd73",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l05.wav": "17f61315a11ba8adb82444c47245b3d04d327f384e6d99aecb6850366fa3a942",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l06.wav": "be3fb6266ada72456c61088b74727936460c84d696b860c315b4132a8e7aa5e1",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l07.wav": "e2ee33072cf371d4c9d45da622f34acc3c77c688d0d3d7c84edddfd59e381e11",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l08.wav": "26ece55dd1e0b28396b4f85f470d2553b9d43fea996af9c4b7b42d213aeaadf5",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l09.wav": "3025c45ffdb8b6aad860b27e617db85d9d9f1eb25de29ab199524395290d5c92",
+    "/workspace/taylor/voice10/build_shift/pack/shift_post7f86/l10.wav": "348aaf457f77af76458845eabc2b14ec4697bdbb9a916c2041430d156733f33b"
+   }
+  },
+  "shift_p8f83": {
+   "ecapa": {
+    "her": 0.2262,
+    "her_z": 1.57,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_004475",
+    "nearest_score": 0.3011,
+    "nearest_z": 2.48,
+    "nearest_stranger": "globe:S_004475",
+    "nearest_stranger_score": 0.3011,
+    "nearest_stranger_z": 2.48,
+    "top5": [
+     [
+      "globe:S_004475",
+      0.3011,
+      2.48
+     ],
+     [
+      "globe:S_008593",
+      0.2491,
+      1.85
+     ],
+     [
+      "HER",
+      0.2262,
+      1.57
+     ],
+     [
+      "globe:S_022348",
+      0.2135,
+      1.42
+     ],
+     [
+      "globe:S_021204",
+      0.2069,
+      1.34
+     ]
+    ],
+    "strangers_mean": 0.0964,
+    "strangers_sd": 0.0826,
+    "n_strangers": 57,
+    "partner": 0.144,
+    "partner_z": 0.58,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.587,
+    "her_z": -1.31,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_018839",
+    "nearest_score": 0.922,
+    "nearest_z": 2.39,
+    "nearest_stranger": "globe:S_018839",
+    "nearest_stranger_score": 0.922,
+    "nearest_stranger_z": 2.39,
+    "top5": [
+     [
+      "globe:S_018839",
+      0.922,
+      2.39
+     ],
+     [
+      "globe:S_014806",
+      0.8586,
+      1.69
+     ],
+     [
+      "globe:S_006427",
+      0.8439,
+      1.53
+     ],
+     [
+      "globe:S_004475",
+      0.8429,
+      1.51
+     ],
+     [
+      "globe:S_021204",
+      0.834,
+      1.42
+     ]
+    ],
+    "strangers_mean": 0.7057,
+    "strangers_sd": 0.0906,
+    "n_strangers": 57,
+    "partner": 0.8123,
+    "partner_z": 1.18,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.2262,
+      0.2269,
+      0.2241
+     ],
+     "her_z": [
+      1.57,
+      1.58,
+      1.55
+     ],
+     "partner": [
+      0.144,
+      0.1483,
+      0.1445
+     ],
+     "partner_z": [
+      0.58,
+      0.63,
+      0.59
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.587,
+      0.5852,
+      0.5839
+     ],
+     "her_z": [
+      -1.31,
+      -1.33,
+      -1.34
+     ],
+     "partner": [
+      0.8123,
+      0.8138,
+      0.8149
+     ],
+     "partner_z": [
+      1.18,
+      1.19,
+      1.2
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": false,
+   "files": {
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l01.wav": "d858480249ba09301f6d349cdddf388de1af96975f2de982806b2e159537ef43",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l02.wav": "92a08d60231ca280971fb77810ea175f97920353e375b9e9a0c8d9010a66d1ec",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l03.wav": "ca9dc84dfc6dc3f021f2a389be82de60a95136f7c9a11354d1177af4150d57c8",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l04.wav": "73487fdb13da0418f8a359875f3dbb1d2a06efe29237d00616729f7029205a5f",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l05.wav": "53e6f85e9b4a813f698a0010ee59e921d3678983011ef84b3fc5a251d4254693",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l06.wav": "ceda46daa8bea44937b6ba1bcddc5b63c6f98963e1e2f17d3c3ec776104a5622",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l07.wav": "703fb3389fbca88d1222b73333d1e5019604f603a657ce58dbb36ff2c1222e6e",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l08.wav": "a66d6b221fcf471a8a39f0a2c6ddd38b64f9c2371289425b71f9c38ea2e5eaa1",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l09.wav": "8add9fd59cf2dbe5598fe505c9dd0bc87d79594b22713c16cc4b7e217486eec1",
+    "/workspace/taylor/voice10/build_shift/pack/shift_p8f83/l10.wav": "5a358790a1b3a08d91eb366ddb79e4eb0b94d2711cc2e57ca17c3984af669bee"
+   }
+  },
+  "blend_vox50": {
+   "ecapa": {
+    "her": 0.3079,
+    "her_z": 2.58,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_006427",
+    "nearest_score": 0.3158,
+    "nearest_z": 2.68,
+    "nearest_stranger": "globe:S_006427",
+    "nearest_stranger_score": 0.3158,
+    "nearest_stranger_z": 2.68,
+    "top5": [
+     [
+      "globe:S_006427",
+      0.3158,
+      2.68
+     ],
+     [
+      "HER",
+      0.3079,
+      2.58
+     ],
+     [
+      "globe:S_003666",
+      0.2994,
+      2.47
+     ],
+     [
+      "globe:S_004576",
+      0.2705,
+      2.12
+     ],
+     [
+      "PARTNER",
+      0.2691,
+      2.1
+     ]
+    ],
+    "strangers_mean": 0.0972,
+    "strangers_sd": 0.0817,
+    "n_strangers": 57,
+    "partner": 0.2691,
+    "partner_z": 2.1,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.7667,
+    "her_z": 0.28,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_006427",
+    "nearest_score": 0.9217,
+    "nearest_z": 1.56,
+    "nearest_stranger": "globe:S_006427",
+    "nearest_stranger_score": 0.9217,
+    "nearest_stranger_z": 1.56,
+    "top5": [
+     [
+      "globe:S_006427",
+      0.9217,
+      1.56
+     ],
+     [
+      "globe:S_023315",
+      0.9065,
+      1.44
+     ],
+     [
+      "globe:S_004576",
+      0.9027,
+      1.41
+     ],
+     [
+      "globe:S_018839",
+      0.9021,
+      1.4
+     ],
+     [
+      "globe:S_003577",
+      0.888,
+      1.28
+     ]
+    ],
+    "strangers_mean": 0.7323,
+    "strangers_sd": 0.1212,
+    "n_strangers": 57,
+    "partner": 0.6907,
+    "partner_z": -0.34,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.3079,
+      0.3081,
+      0.3084
+     ],
+     "her_z": [
+      2.58,
+      2.57,
+      2.57
+     ],
+     "partner": [
+      0.2691,
+      0.272,
+      0.2693
+     ],
+     "partner_z": [
+      2.1,
+      2.13,
+      2.09
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.7667,
+      0.7654,
+      0.7637
+     ],
+     "her_z": [
+      0.28,
+      0.27,
+      0.26
+     ],
+     "partner": [
+      0.6907,
+      0.6915,
+      0.6936
+     ],
+     "partner_z": [
+      -0.34,
+      -0.34,
+      -0.31
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": true,
+   "files": {
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l0.wav": "913378a2a8400d06bcdaefd313fc620a58a14b5e6319945eb555b4b7ea35a946",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l1.wav": "dc42e662a7f1947b9bf92dffe1092a5e45d891cde0fe1a0de34ba092fd30b99c",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l2.wav": "ae8d50bfef3a82379d00e13059ac39f94147b013f23686930fa832d42054edef",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l3.wav": "414e809f7754e90f46cf3ce877d6ecfdd9310a639cd8d9ece9cf36b4487b8f5d",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l4.wav": "fded2532399c709e3b14b77d73e04e61fd1844d108c2e446a848b2139cd5f8ff",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l5.wav": "e577865fd1097a6b65c7c6eeff949bc0f5e51f384e58cff8521eebba1d0e86ac",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l6.wav": "b68782aab2364cede6757f568e151ba8668c8937d6dbb5c7c2d8e96f2d8e9026",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l7.wav": "93d24735b180f188589ac6b61c57f9ec09b49168d7a162d908f4ade0aceb57aa",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l8.wav": "3af039335e1183680784780beaad1590f25252e963dc0aaa4476638b671ba3d1",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50u5lo/l9.wav": "f7032f46cd6e00bdd4bc24cffb9d5276ead1de85537730e75c1a729787c2243e"
+   }
+  },
+  "blend_cbx40": {
+   "ecapa": {
+    "her": 0.3164,
+    "her_z": 2.5,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "PARTNER",
+    "nearest_score": 0.3229,
+    "nearest_z": 2.58,
+    "nearest_stranger": "globe:S_003666",
+    "nearest_stranger_score": 0.3104,
+    "nearest_stranger_z": 2.43,
+    "top5": [
+     [
+      "PARTNER",
+      0.3229,
+      2.58
+     ],
+     [
+      "HER",
+      0.3164,
+      2.5
+     ],
+     [
+      "globe:S_003666",
+      0.3104,
+      2.43
+     ],
+     [
+      "globe:S_006427",
+      0.3086,
+      2.4
+     ],
+     [
+      "globe:S_021204",
+      0.2642,
+      1.85
+     ]
+    ],
+    "strangers_mean": 0.1156,
+    "strangers_sd": 0.0803,
+    "n_strangers": 57,
+    "partner": 0.3229,
+    "partner_z": 2.58,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.6795,
+    "her_z": -0.51,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_006427",
+    "nearest_score": 0.9559,
+    "nearest_z": 1.97,
+    "nearest_stranger": "globe:S_006427",
+    "nearest_stranger_score": 0.9559,
+    "nearest_stranger_z": 1.97,
+    "top5": [
+     [
+      "globe:S_006427",
+      0.9559,
+      1.97
+     ],
+     [
+      "globe:S_018839",
+      0.9196,
+      1.65
+     ],
+     [
+      "globe:S_004576",
+      0.8934,
+      1.41
+     ],
+     [
+      "globe:S_023315",
+      0.8881,
+      1.36
+     ],
+     [
+      "globe:S_014806",
+      0.8855,
+      1.34
+     ]
+    ],
+    "strangers_mean": 0.736,
+    "strangers_sd": 0.1115,
+    "n_strangers": 57,
+    "partner": 0.7365,
+    "partner_z": 0.0,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.3164,
+      0.3166,
+      0.3175
+     ],
+     "her_z": [
+      2.5,
+      2.49,
+      2.5
+     ],
+     "partner": [
+      0.3229,
+      0.3239,
+      0.3221
+     ],
+     "partner_z": [
+      2.58,
+      2.58,
+      2.56
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.6795,
+      0.6779,
+      0.676
+     ],
+     "her_z": [
+      -0.51,
+      -0.52,
+      -0.53
+     ],
+     "partner": [
+      0.7365,
+      0.7375,
+      0.7403
+     ],
+     "partner_z": [
+      0.0,
+      0.01,
+      0.04
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": true,
+   "files": {
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l0.wav": "60c5297f6d97cd3614f0b2833268cc859964c2685e3ea115dc3153eee25312eb",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l1.wav": "0ce6537271760aa95b533e44f4b98473f3c4a63d1277764aebe007dccffc4311",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l2.wav": "4a90147abcda6d9b70dcbbdf1fc0d032818cf92a5a7fb0de24458a1ec4e7ff81",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l3.wav": "b421151d54c7d58b9eed2e04bc080eeb701ea88fd0cd59cd1fde2657297a63ff",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l4.wav": "973ff0667784b8bc54acf3178280cc2a4f577b309de6b8deba3ea29f455be987",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l5.wav": "1386654ead28ccc4a593da67b2297cb80438ebaaa2a4356e5eb4a2686833d9fa",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l6.wav": "3b55abbe3eda61d155e34a02647a0dfa5567f095b791088976b708b1a1d1a4a7",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l7.wav": "1e250379fd5a5907ef0a3a0458035e8b6e257a8a05f424e2f824f6d710969980",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l8.wav": "3fc66689cb750b6ef38f0827d3ec4eed1a04506ced04b471cde4597d9e921670",
+    "/workspace/taylor/voice10/build_blend/pack/Nm40u5lo/l9.wav": "d109daf3a290f0753f2456bd3955a478cc066536c597f06202ccbd2c652013af"
+   }
+  },
+  "blend_vox50f": {
+   "ecapa": {
+    "her": 0.2697,
+    "her_z": 2.18,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_006427",
+    "nearest_score": 0.3974,
+    "nearest_z": 3.7,
+    "nearest_stranger": "globe:S_006427",
+    "nearest_stranger_score": 0.3974,
+    "nearest_stranger_z": 3.7,
+    "top5": [
+     [
+      "globe:S_006427",
+      0.3974,
+      3.7
+     ],
+     [
+      "PARTNER",
+      0.305,
+      2.6
+     ],
+     [
+      "globe:S_003666",
+      0.2814,
+      2.32
+     ],
+     [
+      "HER",
+      0.2697,
+      2.18
+     ],
+     [
+      "globe:S_021204",
+      0.2361,
+      1.78
+     ]
+    ],
+    "strangers_mean": 0.0868,
+    "strangers_sd": 0.084,
+    "n_strangers": 57,
+    "partner": 0.305,
+    "partner_z": 2.6,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.714,
+    "her_z": -0.08,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_006427",
+    "nearest_score": 0.9423,
+    "nearest_z": 1.9,
+    "nearest_stranger": "globe:S_006427",
+    "nearest_stranger_score": 0.9423,
+    "nearest_stranger_z": 1.9,
+    "top5": [
+     [
+      "globe:S_006427",
+      0.9423,
+      1.9
+     ],
+     [
+      "globe:S_018839",
+      0.8983,
+      1.52
+     ],
+     [
+      "globe:S_004576",
+      0.8939,
+      1.48
+     ],
+     [
+      "globe:S_023315",
+      0.8843,
+      1.4
+     ],
+     [
+      "globe:S_003577",
+      0.8584,
+      1.17
+     ]
+    ],
+    "strangers_mean": 0.7233,
+    "strangers_sd": 0.1153,
+    "n_strangers": 57,
+    "partner": 0.7154,
+    "partner_z": -0.07,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.2697,
+      0.2696,
+      0.2697
+     ],
+     "her_z": [
+      2.18,
+      2.17,
+      2.17
+     ],
+     "partner": [
+      0.305,
+      0.3084,
+      0.305
+     ],
+     "partner_z": [
+      2.6,
+      2.63,
+      2.59
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.714,
+      0.7127,
+      0.7109
+     ],
+     "her_z": [
+      -0.08,
+      -0.09,
+      -0.1
+     ],
+     "partner": [
+      0.7154,
+      0.7163,
+      0.7187
+     ],
+     "partner_z": [
+      -0.07,
+      -0.06,
+      -0.04
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": true,
+   "files": {
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l0.wav": "34822171640374167256194979ac117d1c66a598223377672bc9c2226d9490cf",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l1.wav": "e2a9d11928ec0644a7bdee985a97c6770d4efc97ed802505962c56b65b96354b",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l2.wav": "af6f8b3a80633947912486b687561e6cb0f3a9de6ebb707b2d8090e58b210f79",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l3.wav": "831e2c452b26423e9f3a1b614f5d9bfe39851ab90fce51f5ba8c104c431237df",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l4.wav": "b3d7fccae4705f508b4c44ee4c8dfe80ab1e292bca20d37b644d0e3f4f3d602c",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l5.wav": "60c3a9944b18a8db2a50816ff48d17af0d155846468af61c6e8efb685242c6fa",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l6.wav": "fb3c8cba7fb7428863c8af6bad8d0465c04804a40dd77739c8f33210eac8212f",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l7.wav": "b15a17ce9cc62b1a4e1e930ba0cd77d24daf51fc03fb574ccb89b3e43d7665b3",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l8.wav": "62a0bd813025032a8f3d1a8ad1ba21fda7b1fc6c4b2d8da6cb3373b5ec7cdbfc",
+    "/workspace/taylor/voice10/build_blend/pack/Vum50f5lo/l9.wav": "5e462c6005777e1d5c73f543627cf15eafd815795af5212d9783c4ed0a3f976a"
+   }
+  },
+  "ctl_plain_clone_of_her": {
+   "ecapa": {
+    "her": 0.8994,
+    "her_z": 9.0,
+    "her_frac_draws_ge_bound": 1.0,
+    "nearest_person": "HER",
+    "nearest_score": 0.8994,
+    "nearest_z": 9.0,
+    "nearest_stranger": "globe:S_008593",
+    "nearest_stranger_score": 0.3404,
+    "nearest_stranger_z": 2.52,
+    "top5": [
+     [
+      "HER",
+      0.8994,
+      9.0
+     ],
+     [
+      "globe:S_008593",
+      0.3404,
+      2.52
+     ],
+     [
+      "globe:S_022348",
+      0.3274,
+      2.37
+     ],
+     [
+      "v7src:lv_hendren",
+      0.3041,
+      2.1
+     ],
+     [
+      "globe:S_017692",
+      0.3036,
+      2.1
+     ]
+    ],
+    "strangers_mean": 0.1225,
+    "strangers_sd": 0.0863,
+    "n_strangers": 57,
+    "partner": 0.0223,
+    "partner_z": -1.16,
+    "pass_her": false,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.9925,
+    "her_z": 1.79,
+    "her_frac_draws_ge_bound": 1.0,
+    "nearest_person": "HER",
+    "nearest_score": 0.9925,
+    "nearest_z": 1.79,
+    "nearest_stranger": "globe:S_022348",
+    "nearest_stranger_score": 0.9486,
+    "nearest_stranger_z": 1.58,
+    "top5": [
+     [
+      "HER",
+      0.9925,
+      1.79
+     ],
+     [
+      "globe:S_022348",
+      0.9486,
+      1.58
+     ],
+     [
+      "globe:S_016208",
+      0.9401,
+      1.54
+     ],
+     [
+      "globe:S_017692",
+      0.9389,
+      1.54
+     ],
+     [
+      "globe:S_018680",
+      0.9324,
+      1.51
+     ]
+    ],
+    "strangers_mean": 0.6132,
+    "strangers_sd": 0.2117,
+    "n_strangers": 57,
+    "partner": 0.3906,
+    "partner_z": -1.05,
+    "pass_her": false,
+    "pass_partner": true
+   },
+   "gate1_pass": false,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.8994,
+      0.9001,
+      0.8996
+     ],
+     "her_z": [
+      9.0,
+      8.97,
+      8.91
+     ],
+     "partner": [
+      0.0223,
+      0.0243,
+      0.0237
+     ],
+     "partner_z": [
+      -1.16,
+      -1.13,
+      -1.14
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.9925,
+      0.9923,
+      0.9924
+     ],
+     "her_z": [
+      1.79,
+      1.79,
+      1.79
+     ],
+     "partner": [
+      0.3906,
+      0.3897,
+      0.3897
+     ],
+     "partner_z": [
+      -1.05,
+      -1.06,
+      -1.05
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": false,
+   "partner_blended": false,
+   "files": {
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l0_t0.wav": "acda737162ced4110f2d576e9055e29f30ce18ed69fd25b5c1e6e044164fd9cc",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l1_t0.wav": "4a3a70691dbcba78ba0434150b6077b9ccb5002a175aef7979e64261c7dd7233",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l2_t0.wav": "e0f7a6ec519e22c72e3d099602de5d28e379d8eebb4e07e6dd384905839f969f",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l3_t0.wav": "662a4806590b42486c536c107da8c4f890dcd685a66df2d19f2fc246ed9054d0",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l4_t0.wav": "bab0d8c65225763e93aa96f904b1011098a719375f177453bd398578622203d2",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l5_t0.wav": "1588d41cd3fe8aea3829398d70039ab87d4ced8ee3615c7e9486ab44d9f8d9eb",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l6_t0.wav": "5db8ce8e202abc43787e2077ec91e2e8fecb0cdd6490ee3b53c4c55f5ab53919",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l7_t0.wav": "57242b268ba158fbc1c493f18fca53ea10458c7bec0327cf27b259ee95d9cdf1",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l8_t0.wav": "f9dc7f7536a848fb5674c13b90e15d2e9c5b688967f3eb4e95ef384a76793147",
+    "/workspace/taylor/voice9/build_light/takes/raw/vox_full/l9_t0.wav": "d05b89edfee0182a62bdf7783f4c420301ad575ba55345768df3372ceffd8254"
+   }
+  },
+  "ctl_partner_own_sentences": {
+   "ecapa": {
+    "her": 0.0118,
+    "her_z": -1.31,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "vctk:p245",
+    "nearest_score": 0.2811,
+    "nearest_z": 2.63,
+    "nearest_stranger": "vctk:p245",
+    "nearest_stranger_score": 0.2811,
+    "nearest_stranger_z": 2.63,
+    "top5": [
+     [
+      "vctk:p245",
+      0.2811,
+      2.63
+     ],
+     [
+      "vctk:p311",
+      0.2384,
+      2.0
+     ],
+     [
+      "globe:S_021204",
+      0.2068,
+      1.54
+     ],
+     [
+      "vctk:p347",
+      0.2062,
+      1.53
+     ],
+     [
+      "globe:S_007387",
+      0.1993,
+      1.43
+     ]
+    ],
+    "strangers_mean": 0.1016,
+    "strangers_sd": 0.0683,
+    "n_strangers": 57,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "wavlm": {
+    "her": 0.369,
+    "her_z": -1.83,
+    "her_frac_draws_ge_bound": 0.0,
+    "nearest_person": "globe:S_010890",
+    "nearest_score": 0.933,
+    "nearest_z": 1.55,
+    "nearest_stranger": "globe:S_010890",
+    "nearest_stranger_score": 0.933,
+    "nearest_stranger_z": 1.55,
+    "top5": [
+     [
+      "globe:S_010890",
+      0.933,
+      1.55
+     ],
+     [
+      "globe:S_006043",
+      0.9094,
+      1.41
+     ],
+     [
+      "globe:S_021204",
+      0.8887,
+      1.28
+     ],
+     [
+      "globe:S_012772",
+      0.8862,
+      1.27
+     ],
+     [
+      "globe:S_003708",
+      0.8638,
+      1.13
+     ]
+    ],
+    "strangers_mean": 0.6747,
+    "strangers_sd": 0.1668,
+    "n_strangers": 57,
+    "pass_her": true,
+    "pass_partner": true
+   },
+   "gate1_pass": true,
+   "stability": {
+    "ecapa": {
+     "her": [
+      0.0118,
+      0.0141,
+      0.0111
+     ],
+     "her_z": [
+      -1.31,
+      -1.29,
+      -1.33
+     ],
+     "partner": [
+      null,
+      null,
+      null
+     ],
+     "partner_z": [
+      null,
+      null,
+      null
+     ]
+    },
+    "wavlm": {
+     "her": [
+      0.369,
+      0.3697,
+      0.3699
+     ],
+     "her_z": [
+      -1.83,
+      -1.83,
+      -1.83
+     ],
+     "partner": [
+      null,
+      null,
+      null
+     ],
+     "partner_z": [
+      null,
+      null,
+      null
+     ]
+    }
+   },
+   "gate1_pass_all_seeds": true,
+   "partner_blended": false,
+   "files": {
+    "/workspace/taylor/voice10/partner/sents/p345_075.wav": "d5756feb3ea46ae37119f38d2f529ed0aa33ad3d94b7978562eb99b9d97e1205",
+    "/workspace/taylor/voice10/partner/sents/p345_076.wav": "d9e0a3a6e1767a01d492648d16e4465a28f1813cf533428dd36e3dc0ad19c387",
+    "/workspace/taylor/voice10/partner/sents/p345_077.wav": "af63d950261c387613cc25547583a54d9f3d9842786bb79deee6736608c61524",
+    "/workspace/taylor/voice10/partner/sents/p345_078.wav": "8c3c5107c9ebcc8b57a77b3e669a6f299aa32d62bc118201ca2477f2bd1cd832",
+    "/workspace/taylor/voice10/partner/sents/p345_079.wav": "872961bf39e12b2a8651cec59484c8539f441654f332b6bcdfe6c9a3df35b5fd",
+    "/workspace/taylor/voice10/partner/sents/p345_080.wav": "60879f81861e0bb185a3da8c61e5770d6d5a30657e9bf32f9bc2d9bfa7b4d7a3",
+    "/workspace/taylor/voice10/partner/sents/p345_081.wav": "5e3319881071718adef9ed6463755a09472eb559c7c95bcbe2e4412091d54124",
+    "/workspace/taylor/voice10/partner/sents/p345_082.wav": "156f9ec3560f60bad33452744f44d205d1b65f3c29d26787b3129db49e5a87b9",
+    "/workspace/taylor/voice10/partner/sents/p345_083.wav": "3c9172a3c1ddae0aea6c7e9dd38a557ece5f066d8f207d9110f2eefccaaf78d3",
+    "/workspace/taylor/voice10/partner/sents/p345_084.wav": "5abeb0495888c6ac318630acc53d7ef092eaf1443ef9b82d1050107bc784bb48"
+   }
+  }
+ }
+}

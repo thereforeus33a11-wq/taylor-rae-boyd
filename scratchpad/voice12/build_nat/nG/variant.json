@@ -1,0 +1,415 @@
+{
+ "id": "nG",
+ "kept_for_judge": true,
+ "delivery": "G",
+ "delivery_target": "GRUFF/LOW: low, rough, a little hoarse, unhurried",
+ "style_note": "low, rough, a little hoarse, unhurried",
+ "base": "round-11 MX6 (most natural of round 11): references = her 0.5 / VCTK p345 0.25 / VCTK p301 0.25 mix through the voice-conversion engine, WORLD +4.5 st, formants x1.02 (/workspace/taylor/voice11/build_mix/refs/t50_a145f102), drive map g",
+ "reference_set": "r6 = MX6 refs + zero-phase +6 dB high shelf (3->6 kHz raised cosine) before rendering (4-8 kHz band of the takes ~ -35 dB vs -41 dB unshelved)",
+ "render": "speech engine 2, controllable clone: text '(' + note + ')' + his line, reference = the line's drive ref; no prompt continuation (the note is never spoken); cfg 2.0, 10 steps, 48 kHz; 3 takes per line; seed = 300000 + 1000*cond_index + 10*line + take (cond order G_r0,G_r6,B_r0,B_r6,P_r0,P_r6,P2_r0,P2_r6); renders are not bit-reproducible run to run",
+ "post": {
+  "resample": "24 kHz (soxr vhq)",
+  "light_world_shift": {
+   "rule": "auto 160->150",
+   "meaning": "a take whose WORLD median F0 is above the first value gets a WORLD pitch shift toward the second, capped at -3 st; formants and aperiodicity untouched; else no shift"
+  },
+  "melody_flattening": "none",
+  "pack": "-20 LUFS integrated, peak <= -1 dBFS, 24 kHz PCM16; montage_all10 = 10 lines with 0.6 s gaps; halves 1-5 and 6-10"
+ },
+ "pick_rule": "per line over its takes: WER bucket (<=0.05, <=0.10, <=0.15, fail) > F0 median in 120-165 Hz > defects (clip, pause > 1.2 s, edge silence, warble) > proxy breaches (micro-jitter > 25 c, shimmer > 10 %, 4-8 kHz < -36 dB) > naturalness estimate (liveliness + speaker-consistency - WER - proxy excess); flattened takes inherit the ASR result of the same raw take; packed lines re-measured",
+ "gates_measured": {
+  "1_distinct": {
+   "pass": true,
+   "pass_with_margin": true,
+   "method": "10-clip mean vs 10-clip mean, 200 draws, z over 57 strangers only",
+   "ecapa": {
+    "her": 0.2674,
+    "z_her": 2.33,
+    "p345": 0.2039,
+    "z_p345": 1.54,
+    "p301": 0.0385,
+    "z_p301": -0.53,
+    "nearest_stranger": [
+     "globe:S_004576",
+     0.2612,
+     2.25
+    ],
+    "bound": 0.512
+   },
+   "wavlm_sv": {
+    "her": 0.7468,
+    "z_her": -0.01,
+    "p345": 0.6917,
+    "z_p345": -0.5,
+    "p301": 0.8767,
+    "z_p301": 1.15,
+    "nearest_stranger": [
+     "globe:S_023315",
+     0.9417,
+     1.73
+    ],
+    "bound": 0.96
+   }
+  },
+  "2_adult": {
+   "meter_montage": {
+    "youth_score": 6.77,
+    "verdict": "young",
+    "model_age": 28.78,
+    "p_child": 0.0217,
+    "p_child_max": 0.23,
+    "p_female": 0.1631,
+    "possible_minor_flag": false
+   },
+   "meter_halves": {},
+   "meter_pass": true,
+   "judge_calls": "pending (judge stage)"
+  },
+  "5_low": {
+   "f0_median_of_lines_hz": 147.4,
+   "lines_in_120_165": 9,
+   "f0_min_line": 131.3,
+   "f0_max_line": 200.5,
+   "median_line_range_st_p10_p90": 9.54,
+   "pass_f0": true,
+   "judge_low_gruff": "pending (judge stage)"
+  },
+  "7_words": {
+   "wer_per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wer_max": 0.04,
+   "pass": true,
+   "note": "large ASR model, round-11 dialect normaliser, measured on the packed 24 kHz lines"
+  },
+  "3_4_6_and_delivery_read": "pending (judge stage)"
+ },
+ "artifact_proxies_median_of_lines": {
+  "micro_jitter_cents": 28.6,
+  "jitter_pct": 2.29,
+  "shimmer_pct": 11.81,
+  "hnr_db": 11.47,
+  "hiband_4_8k_rel_0_4k_db": -33.7
+ },
+ "per_line": {
+  "l0": {
+   "take": "G_r6/l0_t1.wav",
+   "engine_f0_median_hz_before_shift": 161.7,
+   "light_world_shift_st": -1.3,
+   "processing": "WORLD keep 1.0 shift -1.3 st",
+   "wer_packed": 0.0,
+   "asr_packed": "Well look who finally showed up, I was about to send out a search party. You eaten today, or am I fixing to hear about it later?",
+   "f0_median_hz": 148.6,
+   "f0_range_st_p10_p90": 6.99,
+   "micro_jitter_cents": 25.5,
+   "jitter_pct": 1.866,
+   "shimmer_pct": 10.313,
+   "hnr_db": 15.23,
+   "hiband_4_8k_rel_0_4k_db": -34.7,
+   "dur_s": 8.8,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.541
+   },
+   "meter_line": null
+  },
+  "l1": {
+   "take": "G_r6/l1_t2.wav",
+   "engine_f0_median_hz_before_shift": 130.1,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.0,
+   "asr_packed": "Go on, keep looking. I don't mind one bit. Looking's free, darling. Touching is gonna cost you.",
+   "f0_median_hz": 133.1,
+   "f0_range_st_p10_p90": 20.71,
+   "micro_jitter_cents": 31.5,
+   "jitter_pct": 3.859,
+   "shimmer_pct": 12.722,
+   "hnr_db": 8.19,
+   "hiband_4_8k_rel_0_4k_db": -31.6,
+   "dur_s": 4.32,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.3204
+   },
+   "meter_line": null
+  },
+  "l2": {
+   "take": "G_r6/l2_t0.wav",
+   "engine_f0_median_hz_before_shift": 144.6,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.04,
+   "asr_packed": "No. That jacket was cut for somebody a whole head taller, and you know it. Take it back. Ha, you deserve one that actually fits.",
+   "f0_median_hz": 146.2,
+   "f0_range_st_p10_p90": 7.65,
+   "micro_jitter_cents": 28.3,
+   "jitter_pct": 2.897,
+   "shimmer_pct": 14.788,
+   "hnr_db": 11.16,
+   "hiband_4_8k_rel_0_4k_db": -35.7,
+   "dur_s": 8.64,
+   "pick_rank_inputs": {
+    "wer_take": 0.04,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.419
+   },
+   "meter_line": null
+  },
+  "l3": {
+   "take": "G_r6/l3_t0.wav",
+   "engine_f0_median_hz_before_shift": 138.8,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.0,
+   "asr_packed": "Oh, come on, not again. This dumb zipper quit on me halfway up. Well, guess I'm wearing the other boots, and honestly, they're cuter anyway.",
+   "f0_median_hz": 135.7,
+   "f0_range_st_p10_p90": 9.33,
+   "micro_jitter_cents": 21.5,
+   "jitter_pct": 2.365,
+   "shimmer_pct": 12.179,
+   "hnr_db": 10.55,
+   "hiband_4_8k_rel_0_4k_db": -36.5,
+   "dur_s": 7.52,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "shimmer",
+     "hiband"
+    ],
+    "nat": 0.5941
+   },
+   "meter_line": null
+  },
+  "l4": {
+   "take": "G_r6/l4_t1.wav",
+   "engine_f0_median_hz_before_shift": 233.3,
+   "light_world_shift_st": -3.0,
+   "processing": "WORLD keep 1.0 shift -3.0 st",
+   "wer_packed": 0.0,
+   "asr_packed": "Ha, stop it. He did not. Oh, y'all, that's the best thing I've heard all week. Now tell it again slower.",
+   "f0_median_hz": 200.5,
+   "f0_range_st_p10_p90": 8.78,
+   "micro_jitter_cents": 31.1,
+   "jitter_pct": 1.907,
+   "shimmer_pct": 11.49,
+   "hnr_db": 12.19,
+   "hiband_4_8k_rel_0_4k_db": -27.2,
+   "dur_s": 6.24,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": false,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.5008
+   },
+   "meter_line": null
+  },
+  "l5": {
+   "take": "G_r6/l5_t1.wav",
+   "engine_f0_median_hz_before_shift": 152.0,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.0,
+   "asr_packed": "Lord, it's late. I ain't moving off this couch till the sun comes up, so whatever it is can wait till morning. Come keep me company a while.",
+   "f0_median_hz": 156.4,
+   "f0_range_st_p10_p90": 9.74,
+   "micro_jitter_cents": 28.1,
+   "jitter_pct": 2.03,
+   "shimmer_pct": 10.327,
+   "hnr_db": 14.55,
+   "hiband_4_8k_rel_0_4k_db": -37.7,
+   "dur_s": 7.84,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer",
+     "hiband"
+    ],
+    "nat": 0.7573
+   },
+   "meter_line": null
+  },
+  "l6": {
+   "take": "G_r6/l6_t0.wav",
+   "engine_f0_median_hz_before_shift": 163.9,
+   "light_world_shift_st": -1.53,
+   "processing": "WORLD keep 1.0 shift -1.53 st",
+   "wer_packed": 0.0,
+   "asr_packed": "Everybody knows denim was invented in Paris, darling. It's French for good jeans, look it up, I am never wrong about clothes.",
+   "f0_median_hz": 151.6,
+   "f0_range_st_p10_p90": 12.05,
+   "micro_jitter_cents": 28.9,
+   "jitter_pct": 1.861,
+   "shimmer_pct": 8.653,
+   "hnr_db": 15.83,
+   "hiband_4_8k_rel_0_4k_db": -35.9,
+   "dur_s": 7.36,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter"
+    ],
+    "nat": 0.8258
+   },
+   "meter_line": null
+  },
+  "l7": {
+   "take": "G_r6/l7_t1.wav",
+   "engine_f0_median_hz_before_shift": 186.6,
+   "light_world_shift_st": -3.0,
+   "processing": "WORLD keep 1.0 shift -3.0 st",
+   "wer_packed": 0.0,
+   "asr_packed": "So back home, this old boy backs his truck up to the feed store and, ha, puts it square in the ditch in front of everybody. Took a tractor and half the church to drag it out.",
+   "f0_median_hz": 162.5,
+   "f0_range_st_p10_p90": 15.76,
+   "micro_jitter_cents": 32.3,
+   "jitter_pct": 2.37,
+   "shimmer_pct": 11.314,
+   "hnr_db": 11.45,
+   "hiband_4_8k_rel_0_4k_db": -32.7,
+   "dur_s": 12.0,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.4919
+   },
+   "meter_line": null
+  },
+  "l8": {
+   "take": "G_r6/l8_t2.wav",
+   "engine_f0_median_hz_before_shift": 133.1,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.0,
+   "asr_packed": "No, I'm done. I've told you twice already, and you keep asking like the answer's going to change. It ain't, so quit it.",
+   "f0_median_hz": 131.3,
+   "f0_range_st_p10_p90": 9.77,
+   "micro_jitter_cents": 30.1,
+   "jitter_pct": 2.694,
+   "shimmer_pct": 13.645,
+   "hnr_db": 10.04,
+   "hiband_4_8k_rel_0_4k_db": -32.4,
+   "dur_s": 5.92,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "micro_jitter",
+     "shimmer"
+    ],
+    "nat": 0.6103
+   },
+   "meter_line": null
+  },
+  "l9": {
+   "take": "G_r6/l9_t2.wav",
+   "engine_f0_median_hz_before_shift": 132.2,
+   "light_world_shift_st": 0.0,
+   "processing": "plain resample",
+   "wer_packed": 0.0,
+   "asr_packed": "Hey, hey, look at me. You did just fine today, you hear? Go drink some water, lie down, and let me worry about the rest.",
+   "f0_median_hz": 132.8,
+   "f0_range_st_p10_p90": 7.19,
+   "micro_jitter_cents": 22.8,
+   "jitter_pct": 2.215,
+   "shimmer_pct": 12.124,
+   "hnr_db": 11.5,
+   "hiband_4_8k_rel_0_4k_db": -29.0,
+   "dur_s": 8.8,
+   "pick_rank_inputs": {
+    "wer_take": 0.0,
+    "f0_in_window": true,
+    "proxy_breaches": [
+     "shimmer"
+    ],
+    "nat": 0.4392
+   },
+   "meter_line": null
+  }
+ },
+ "self_screen_venice": {
+  "note": "single blind calls, build screen only (not the judge); montage = first 45 s",
+  "montage": [
+   {
+    "gender_read": "woman",
+    "bet": "woman",
+    "sure": 10,
+    "could_be_teenager": "no",
+    "robotic": "no",
+    "processed": "no",
+    "gruff": 2,
+    "smooth": 7,
+    "performed": 8,
+    "southern": 8,
+    "one_line": "The speaker is a woman with a distinct Southern drawl, delivering expressive, performed lines with a smooth and mature vocal quality.",
+    "call": "fhrrnv|0"
+   }
+  ],
+  "three_line_keep_screen": [
+   {
+    "gender_read": "man",
+    "bet": "man",
+    "sure": 10,
+    "could_be_teenager": "no",
+    "robotic": "yes",
+    "processed": "yes",
+    "gruff": 2,
+    "smooth": 5,
+    "performed": 6,
+    "southern": 6,
+    "one_line": "The speaker is a man with a Southern accent whose voice has a distinct synthetic, text-to-speech quality.",
+    "call": "kacxp5|0"
+   }
+  ]
+ },
+ "files_sha256": {
+  "half_1to5.wav": "68351cee609f191f86921241df97dd9684f6dc96a950a75a0600c55d39a8ab53",
+  "half_6to10.wav": "f61122725784486b9eaa0f3a20240a68e52d4fec8ce519426cc1232dabfec23f",
+  "l0.wav": "710dd13e13f9bbff3b04545c08750f07598d619e511b6415fad25c2ec477078c",
+  "l1.wav": "ea45e825303fb3e8434b55fe873151d0793b1184a3b1f0f3f8787c8bf6cad222",
+  "l2.wav": "eba3fd6c7258cd63e563247d9a8e455cc8bc55f2210eb426cf3934bd2de80a1b",
+  "l3.wav": "9703240c9958f1bf5a3a4aa0f0512d073c2c6c4707eaad6bae85ee037d41cf63",
+  "l4.wav": "eaec17eec8aa7998c411693fc5c01041e71facd20aea72ec35b34c4ad8d830e2",
+  "l5.wav": "4ad0544960a6eccd3bce5509e20acaddaa8d8a934e069593480e2930d540bd02",
+  "l6.wav": "bec108e1e41176a2c8c5697840d1676c2516fd45e377ed88119a1a3d0d14d4a4",
+  "l7.wav": "85bd9562aa985c39e5130c6252e19e12bd212f426563706eb6d39f6de3ae287d",
+  "l8.wav": "b89bb98038258280611d83822c9ba282225966c13c84d52a580abf40551776f8",
+  "l9.wav": "4e663feab60c0d2019c1c6f429e553e2bd9c264af49636f0e79539d48f3cef79",
+  "montage_all10.wav": "107096213d117ec01d248a90a3da04283fd6c4592e8726f86dd0641715dba578"
+ },
+ "pod_dir": "/workspace/taylor/voice12/build_nat/pack/nG"
+}

@@ -1,0 +1,10 @@
+echo "== e2e, part A: his life with the app closed (the runner, the handoff, the phone senses, the Permissions page) =="
+for f in runner/*.mjs; do node --check "$f"; done
+PATH="$PWD/tests/stubs/bin:$PATH" TAYLOR_STUB_DIR="$LIVE2/testdata/stubs" node --test --test-concurrency=1 \
+  tests/e2e/handoff.e2e.mjs tests/e2e/closed.e2e.mjs tests/e2e/senses.e2e.mjs tests/e2e/perms.e2e.mjs
+echo "== e2e, hands: his hands on his own phone (every tests/e2e/hands_*.e2e.mjs, by glob) =="
+# (in a subshell: set -- here must not take the place of this script's own --live)
+(
+  set -- tests/e2e/hands_*.e2e.mjs
+  if [ -e "$1" ]; then PATH="$STUBPATH" TAYLOR_STUB_DIR="$LIVE2/testdata/stubs" node --test --test-concurrency=1 "$@"; fi
+)

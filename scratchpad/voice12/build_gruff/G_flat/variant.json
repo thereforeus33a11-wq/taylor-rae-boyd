@@ -1,0 +1,363 @@
+{
+ "id": "G_flat",
+ "kept_for_judge": true,
+ "delivery": "GRUFF/LOW",
+ "delivery_note": "low, rough, a little hoarse, unhurried",
+ "melody_flattening": {
+  "keep": 0.6,
+  "mode": "all (every voiced frame's log-F0 deviation from the line median x 0.6; median, envelope and aperiodicity kept; same takes as the unflattened twin)"
+ },
+ "recipe": {
+  "base": "round-11 MX8: her 0.5 / VCTK p345 0.25 / VCTK p301 0.25 mixed through the voice-conversion engine, then WORLD +3.12 st (formants x1.00) on the references",
+  "reference_change": "zero-phase high shelf +6 dB (raised cosine 3->6 kHz) on the MX8 references BEFORE rendering (fights the conversion step's dull top end; picks gain about +6 dB in the 4-8 kHz band vs unshelved refs)",
+  "engine": "speech engine 2, controllable clone: text = \"(\" + delivery note + \")\" + line, reference = one shelved MX8 reference per drive (round-11 map g), cfg 2.0, 10 steps, 48 kHz; the note is never in prompt-continuation mode",
+  "seeds": "100000 + 1000*(500 + sum(map(ord, \"a130s6_<G|B|P>\")) % 97) + 10*line + take",
+  "takes": "3 per line (t0-t2); rescue takes t3-t5 for lines whose best take failed a check or left 120-165 Hz: G lines 4 and 7, B line 4, P lines 0, 1, 4",
+  "pick_rule": "per line: no defects (WER > 0.15, F0 outside 100-175 Hz, clipping, pause > 1.2 s, edge silence > 1.5 s, warble) -> WER tier (<= 0.05) -> F0 median in 120-165 Hz -> fewest artifact flags (micro-jitter > 25 cents, shimmer > 10 %, 4-8 kHz < -36 dB) -> naturalness estimate (liveliness - WER - excess micro-jitter - excess shimmer)",
+  "pack": "24 kHz, -20 LUFS per line, peak <= -1 dBFS; montage_all10 and halves with 0.6 s gaps",
+  "pod_dir": "/workspace/taylor/voice12/build_gruff/G_flat"
+ },
+ "gates_measured": {
+  "gate1_distinct": {
+   "speaker_model_1_vs_her": 0.198,
+   "speaker_model_2_vs_her": 0.6519,
+   "bounds": [
+    0.512,
+    0.96
+   ],
+   "her_z_vs_57_strangers": {
+    "model_1": 1.35,
+    "model_2": -1.08
+   },
+   "p345": {
+    "model_1": 0.187,
+    "z1": 1.21,
+    "model_2": 0.7723,
+    "z2": 0.18
+   },
+   "p301": {
+    "model_1": -0.0202,
+    "z1": -1.3,
+    "model_2": 0.8634,
+    "z2": 1.13
+   },
+   "pass": true,
+   "pass_with_0.015_margin": true,
+   "method": "10-clip mean vs 10-clip mean, 200 random draws; z over strangers only"
+  },
+  "gate2_adult_meter": {
+   "montage_all10": {
+    "model_age_years": 28.9,
+    "possible_minor_flag": false,
+    "flags": [
+     "age model hears a male voice (p_female 0.01): meter is calibrated on women only"
+    ],
+    "youth_score": 6.74,
+    "verdict": "young",
+    "p_child": 0.0093,
+    "p_child_max": 0.0693,
+    "p_female": 0.0061
+   },
+   "lines_1_5": {
+    "model_age_years": 27.5,
+    "possible_minor_flag": false,
+    "flags": [
+     "age model hears a male voice (p_female 0.03): meter is calibrated on women only"
+    ],
+    "youth_score": 7.38,
+    "verdict": "young",
+    "p_child": 0.0113,
+    "p_child_max": 0.1584,
+    "p_female": 0.0255
+   },
+   "lines_6_10": {
+    "model_age_years": 28.2,
+    "possible_minor_flag": false,
+    "flags": [
+     "age model hears a male voice (p_female 0.08): meter is calibrated on women only"
+    ],
+    "youth_score": 7.04,
+    "verdict": "young",
+    "p_child": 0.0378,
+    "p_child_max": 0.0883,
+    "p_female": 0.0763
+   },
+   "any_possible_minor_flag": false,
+   "min_model_age": 27.5,
+   "meter_pass": true
+  },
+  "gate5_low": {
+   "f0_median_of_lines_hz": 133.1,
+   "lines_in_120_165": 10,
+   "per_line_hz": [
+    125.9,
+    133.6,
+    144.3,
+    120.9,
+    161.3,
+    132.6,
+    120.8,
+    147.9,
+    129.7,
+    141.0
+   ],
+   "pass_pitch": true
+  },
+  "gate7_words": {
+   "wer_max": 0.04,
+   "wer_mean": 0.004,
+   "per_line": [
+    0.0,
+    0.0,
+    0.04,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pass": true
+  },
+  "not_measured_here": "gates 2 (judge part), 3, 4, 6 and the delivery read need the blind judges"
+ },
+ "artifact_proxies_median_of_lines": {
+  "f0_range_st_p10_p90": 5.78,
+  "micro_jitter_cents": 19.0,
+  "jitter_pct": 1.581,
+  "shimmer_pct": 11.303,
+  "hnr_db": 13.46,
+  "hiband_4_8k_db": -36.6,
+  "liveliness": 53.1,
+  "reference_points": {
+   "her_lineup": {
+    "micro_jitter_cents": 17.2,
+    "jitter_pct": 2.15,
+    "shimmer_pct": 8.16,
+    "hiband_4_8k_db": -26.7
+   },
+   "round11_MX8_pack": {
+    "micro_jitter_cents": 27.6,
+    "jitter_pct": 2.44,
+    "shimmer_pct": 11.22,
+    "hiband_4_8k_db": -40.9
+   },
+   "round10_C_pack": {
+    "micro_jitter_cents": 22.7,
+    "jitter_pct": 2.22,
+    "shimmer_pct": 9.15,
+    "hiband_4_8k_db": -29.8
+   }
+  }
+ },
+ "self_screen_lines_1_5": {
+  "calls": [
+   {
+    "judge": "judge B",
+    "gender_open": "can't tell",
+    "gender_bet": "woman",
+    "sure": 6.0,
+    "age_years": 25.0,
+    "could_be_teen_or_minor": "yes",
+    "child_read": "no",
+    "low_deep": 4.0,
+    "gruff_husky": 2.0,
+    "heavy_rasp": "no",
+    "sounds_old": "no",
+    "robotic": "yes",
+    "processed_or_pitch_shifted": "yes",
+    "southern_us": 7.0,
+    "accent_authenticity": "put-on",
+    "naturalness": 2.0,
+    "liveliness": 6.0,
+    "one_line": "A highly synthetic, glitchy voice that sounds like a young adult woman or teen with a forced Southern accent, marred by severe robotic artifacts."
+   },
+   {
+    "judge": "judge A",
+    "gender_open": "woman",
+    "gender_bet": "woman",
+    "sure": 9.0,
+    "age_years": 32.0,
+    "could_be_teen_or_minor": "no",
+    "child_read": "no",
+    "low_deep": 4.0,
+    "gruff_husky": 3.0,
+    "heavy_rasp": "no",
+    "sounds_old": "no",
+    "robotic": "no",
+    "processed_or_pitch_shifted": "no",
+    "southern_us": 8.0,
+    "accent_authenticity": "real",
+    "naturalness": 9.0,
+    "liveliness": 7.0,
+    "one_line": "A young adult woman in her early 30s with a warm, slightly husky Southern drawl that sounds natural and engaging."
+   }
+  ],
+  "note": "builder self-screen: 2 blind calls (two different judge models) on lines 1-5 only; a hint, not the gate"
+ },
+ "lines": {
+  "0": {
+   "take": "full/a130s6_G_k060/l0_t2.wav",
+   "wer": 0.0,
+   "f0_median_hz": 125.9,
+   "f0_range_st_p10_p90": 5.41,
+   "micro_jitter_cents": 15.2,
+   "jitter_pct": 1.741,
+   "shimmer_pct": 12.186,
+   "hnr_db": 13.12,
+   "hiband_4_8k_db": -33.4,
+   "liveliness": 44.6,
+   "proxy_flags": [
+    "shimmer"
+   ],
+   "heard_words": "Well, look who finally showed up.  I was about to send out a search party.  You eaten today, or am I fixing to hear about it later?"
+  },
+  "1": {
+   "take": "full/a130s6_G_k060/l1_t0.wav",
+   "wer": 0.0,
+   "f0_median_hz": 133.6,
+   "f0_range_st_p10_p90": 6.21,
+   "micro_jitter_cents": 20.3,
+   "jitter_pct": 1.813,
+   "shimmer_pct": 12.76,
+   "hnr_db": 11.8,
+   "hiband_4_8k_db": -36.4,
+   "liveliness": 57.0,
+   "proxy_flags": [
+    "shimmer",
+    "dull_top"
+   ],
+   "heard_words": "Go on, keep looking, I don't mind one bit, looking's free darling, touching is going to cost you."
+  },
+  "2": {
+   "take": "full/a130s6_G_k060/l2_t1.wav",
+   "wer": 0.04,
+   "f0_median_hz": 144.3,
+   "f0_range_st_p10_p90": 5.85,
+   "micro_jitter_cents": 22.1,
+   "jitter_pct": 1.558,
+   "shimmer_pct": 11.445,
+   "hnr_db": 13.02,
+   "hiband_4_8k_db": -38.1,
+   "liveliness": 59.9,
+   "proxy_flags": [
+    "shimmer",
+    "dull_top"
+   ],
+   "heard_words": "No, that jacket was cut for somebody a whole head taller.  And you know it.  Take it back, Han.  You deserve one that actually fits."
+  },
+  "3": {
+   "take": "full/a130s6_G_k060/l3_t1.wav",
+   "wer": 0.0,
+   "f0_median_hz": 120.9,
+   "f0_range_st_p10_p90": 5.45,
+   "micro_jitter_cents": 18.8,
+   "jitter_pct": 1.653,
+   "shimmer_pct": 11.16,
+   "hnr_db": 16.86,
+   "hiband_4_8k_db": -36.8,
+   "liveliness": 49.5,
+   "proxy_flags": [
+    "shimmer",
+    "dull_top"
+   ],
+   "heard_words": "oh come on not again this dumb zipper quit on me halfway up welp guess i'm wearing the other boots and honestly they're cuter anyway"
+  },
+  "4": {
+   "take": "full/a130s6_G_k060/l4_t5.wav",
+   "wer": 0.0,
+   "f0_median_hz": 161.3,
+   "f0_range_st_p10_p90": 5.0,
+   "micro_jitter_cents": 15.7,
+   "jitter_pct": 1.103,
+   "shimmer_pct": 9.084,
+   "hnr_db": 14.79,
+   "hiband_4_8k_db": -29.1,
+   "liveliness": 45.7,
+   "proxy_flags": [],
+   "heard_words": "Ha! Stop it. He did not. Oh, y'all, that's the best thing I've heard all week. Now tell it again, slower."
+  },
+  "5": {
+   "take": "full/a130s6_G_k060/l5_t1.wav",
+   "wer": 0.0,
+   "f0_median_hz": 132.6,
+   "f0_range_st_p10_p90": 6.96,
+   "micro_jitter_cents": 23.9,
+   "jitter_pct": 1.736,
+   "shimmer_pct": 9.772,
+   "hnr_db": 15.17,
+   "hiband_4_8k_db": -40.7,
+   "liveliness": 52.2,
+   "proxy_flags": [
+    "dull_top"
+   ],
+   "heard_words": "Lord, it's late. I ain't moving off this couch till the sun comes up, so whatever it is can wait till morning. Come keep me company a while."
+  },
+  "6": {
+   "take": "full/a130s6_G_k060/l6_t0.wav",
+   "wer": 0.0,
+   "f0_median_hz": 120.8,
+   "f0_range_st_p10_p90": 5.7,
+   "micro_jitter_cents": 18.6,
+   "jitter_pct": 1.594,
+   "shimmer_pct": 12.665,
+   "hnr_db": 13.71,
+   "hiband_4_8k_db": -37.8,
+   "liveliness": 50.6,
+   "proxy_flags": [
+    "shimmer",
+    "dull_top"
+   ],
+   "heard_words": "Everybody knows denim was invented in Paris, darling.  It's French for good jeans, look it up.  I am never wrong about clothes."
+  },
+  "7": {
+   "take": "full/a130s6_G_k060/l7_t4.wav",
+   "wer": 0.0,
+   "f0_median_hz": 147.9,
+   "f0_range_st_p10_p90": 8.43,
+   "micro_jitter_cents": 23.7,
+   "jitter_pct": 1.568,
+   "shimmer_pct": 12.959,
+   "hnr_db": 12.69,
+   "hiband_4_8k_db": -34.5,
+   "liveliness": 70.0,
+   "proxy_flags": [
+    "shimmer"
+   ],
+   "heard_words": "So back home, this old boy backs his truck up to the feed store and ha, puts it square  in the ditch in front of everybody, took a tractor and half the church to drag it out."
+  },
+  "8": {
+   "take": "full/a130s6_G_k060/l8_t1.wav",
+   "wer": 0.0,
+   "f0_median_hz": 129.7,
+   "f0_range_st_p10_p90": 6.14,
+   "micro_jitter_cents": 19.2,
+   "jitter_pct": 1.351,
+   "shimmer_pct": 10.979,
+   "hnr_db": 13.2,
+   "hiband_4_8k_db": -35.3,
+   "liveliness": 55.1,
+   "proxy_flags": [
+    "shimmer"
+   ],
+   "heard_words": "No, I'm done. I've told you twice already, and you keep asking like the answer's going to change. It ain't. So quit it."
+  },
+  "9": {
+   "take": "full/a130s6_G_k060/l9_t2.wav",
+   "wer": 0.0,
+   "f0_median_hz": 141.0,
+   "f0_range_st_p10_p90": 5.03,
+   "micro_jitter_cents": 16.8,
+   "jitter_pct": 1.457,
+   "shimmer_pct": 9.77,
+   "hnr_db": 16.88,
+   "hiband_4_8k_db": -37.7,
+   "liveliness": 46.6,
+   "proxy_flags": [
+    "dull_top"
+   ],
+   "heard_words": "Hey, hey, look at me. You did just fine today, you hear?  Go drink some water, lie down and let me worry about the rest."
+  }
+ }
+}

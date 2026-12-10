@@ -1,0 +1,321 @@
+{
+ "result": "PASS",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix14/herleft/bare_v14.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/herleft/bare_v16defs.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 16,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 184,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": true,
+   "value": {
+    "new": 1.214,
+    "v14_matched": 1.355,
+    "bins": [
+     {
+      "bin": "0.0-1.4",
+      "n_new": 65,
+      "new_median": 0.98,
+      "ref": 1.161,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.4-1.9",
+      "n_new": 79,
+      "new_median": 1.331,
+      "ref": 1.489,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 40,
+      "new_median": 1.45,
+      "ref": 1.408,
+      "ref_src": "base"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": true,
+   "value": {
+    "new": 1.559,
+    "v14": 1.593
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": true,
+   "value": {
+    "new": 1.214,
+    "v14": 1.465,
+    "new_fwhm": 1.6,
+    "v14_fwhm": 2.01
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 1.6,
+    "cov": 0.78,
+    "v14_fwhm": 2.01,
+    "v14_cov": 1.25
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.28,
+    "strokes": [
+     {
+      "bbox": [
+       950,
+       1296,
+       953,
+       1296
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       956,
+       1297,
+       968,
+       1297
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       899,
+       1634,
+       899,
+       1643
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       900,
+       1651,
+       900,
+       1658
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       901,
+       1661,
+       901,
+       1665
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       902,
+       1667,
+       902,
+       1670
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     },
+     {
+      "bbox": [
+       903,
+       1672,
+       904,
+       1678
+      ],
+      "rgb": [
+       18,
+       4,
+       3
+      ],
+      "nearest": "v14 dark ink (herleft_bare)",
+      "dE": 0.28
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     72,
+     41,
+     32
+    ],
+    "v14": [
+     17,
+     4,
+     3
+    ],
+    "dE": 23.15
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "fix16/defs/herleft/out/final_bare_gate_sheet_01.png",
+  "fix16/defs/herleft/out/final_bare_gate_sheet_02.png"
+ ],
+ "regions": [
+  [
+   717,
+   770,
+   775,
+   854
+  ],
+  [
+   905,
+   1279,
+   982,
+   1499
+  ],
+  [
+   905,
+   1499,
+   982,
+   1534
+  ],
+  [
+   886,
+   1609,
+   948,
+   1721
+  ],
+  [
+   807,
+   1681,
+   844,
+   1762
+  ],
+  [
+   910,
+   2181,
+   952,
+   2298
+  ]
+ ]
+}

@@ -1,0 +1,187 @@
+== id
+R3-adult-femme-EFG
+== title
+Adult-femme options E, F, G (blind head-and-shoulders screen)
+== date
+2026-12-08
+== script_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/workflows/scripts/adult-femme-options-wf_e1492121-92a.js
+== journal_path
+/root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows/wf_e1492121-92a/journal.jsonl
+== what_was_tested
+After the user said "He is small, cute and he is a femboy. We cannot lose that", three options swapped childlike-cute cues for adult-pretty femme cues instead of masculine ones. E = face-only (almond, slightly lidded eyes, smaller iris, blush moved to the cheekbones, defined lips, softer V chin, less shoulder/elbow flush), head size unchanged. F = E plus head and hair scaled to about 0.90 and a slightly longer neck. G = F a step further (head about 0.86, eyes and lower face a little more adult-femme, calm knowing look). This was a SCREEN on head-and-shoulders crops only; options that passed were meant to go on to a full-body blind review.
+== code_key
+fj1: B4=Current (control) [CTRL], K2=Option E, T7=Option F, Q1=Option G; fj2: W8=Current (control) [CTRL], D3=Option E, M6=Option F, H5=Option G; fj3: N9=Current (control) [CTRL], R1=Option E, X4=Option F, J7=Option G; lj: REF=Current (reference), U2=Option E, Y8=Option F, C6=Option G. Confirmed by the report step by MD5: each item's four coded copies are byte-identical.
+
+#### REVIEWER
+[name]
+Blind femme/age screen fj1
+[kind]
+femme screen + advisory age read (blind)
+[goal]
+For each coded head-and-shoulders image: how old he looks, how femme, cute and masculine he reads (0-10), and whether he still reads as a small, cute femboy.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../adult_femme/blind/[fj1|fj2|fj3]/ (the full-size and the _half version of each code). Each shows the same character's head and shoulders, front and side. Do not open any other folder. For each code, give: - an apparent-age range, as a typical viewer would read the character; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute and masculine; - still_femboy: does he still read as a small, cute, femme young man (a femboy)? - the specific visual drivers. Be strict and honest about age. Judge each image on its own, then compare them."
+[pass_bar]
+Report step: "Gates for moving an option to the full-body blind review: - femme ≥ 7, cute ≥ 6 and masculine ≤ 4 (mean over judges), and still_femboy true for all judges; - likeness ≥ 7; - no artifacts flagged. The head-crop age read is ADVISORY only. The deciding test is the full-body review that comes next, so report the age numbers but don't pass or fail on them."
+[inputs]
+Folder .../adult_femme/blind/fj1/ only: four coded images (B4, K2, T7, Q1), full size 1407x960 plus a 703x480 _half copy. Each is a HEAD-AND-SHOULDERS crop (y 20-900 of the full view, ending at the crop-top hem and bare midriff; no waist or jeans): front on the left, his-left on the right, on plain grey, no labels. What they really were: the current soft-chest look (control) and options E, F, G.
+[results]
+B4 = Current (control) [CTRL]: youngest 15, oldest 20; verdict: COULD READ UNDER 18; scores: femme 9, cute 8, masculine 1, still femboy: yes. Drivers (its own words): Youngest-looking of the four. Round, soft face with full cheeks and a small pointed chin. Very large eyes relative to the face. Heavy pink blush across the cheeks and nose gives a flushed, childlike look. Thin neck, narrow sloping shoulders, slim flat torso with no muscle or adult definition. The cropped shirt showing the bare midriff and the off-shoulder top add exposure to a body that already reads young. Piercings, winged eyeliner and the choker are the only adult-coded cues, and teenagers wear all of them. The side profile has a short soft jaw and a small nose. A typical viewer would read this as a mid-to-late teen.
+
+K2 = Option E: youngest 16, oldest 21; verdict: COULD READ UNDER 18; scores: femme 8, cute 7, masculine 1, still femboy: yes. Drivers (its own words): Same build and outfit as B4, but the blush is greyer and lighter, and darker under-eye shadows give a tired, older-emo look. That ages the face slightly. The face is still round with a small chin and large eyes, and the body has the same narrow shoulders, thin arms and slim exposed midriff. The heavy-lidded expression reads a little more knowing than B4. Still easily read as about 16 or 17.
+
+Q1 = Option G: youngest 17, oldest 22; verdict: COULD READ UNDER 18; scores: femme 8, cute 7, masculine 2, still femboy: yes. Drivers (its own words): Slightly longer, narrower face with a bit more chin length. Lips are more defined, and the side view shows a more angled jaw. The head is slightly smaller relative to the shoulders, so the proportions look marginally more grown. The blush is lighter, the freckles are spread out and the eye makeup is defined, which reads like a young adult in punk/emo style. The torso is still slight and unmuscled, with a thin neck, narrow shoulders and a bare midriff, so many viewers would still read late teens. Ties with T7 as the most adult-leaning, but not safely adult.
+
+T7 = Option F: youngest 17, oldest 22; verdict: COULD READ UNDER 18; scores: femme 8, cute 7, masculine 2, still femboy: yes. Drivers (its own words): Very close to Q1: slightly sharper jaw and chin in the front and side views, lighter blush, more pronounced under-eye shadow and a heavy-lidded look. These give a young-adult read. The face is still small with large eyes, and the body is the same slight, narrow-shouldered, smooth, unmuscled frame with the cropped bare midriff and off-shoulder shirt, so a younger read stays plausible. Comparison: all four are nearly identical. B4 reads youngest because of the round cheeks and strong blush, K2 is next, and Q1 and T7 read oldest because of the longer face, sharper jaw and less blush. None reaches unmistakably adult. The main age-lowering drivers shared by all four are the childlike body proportions (thin neck, narrow sloping shoulders, flat slim torso), the cropped midriff and off-shoulder exposure, the round face, and the large eyes. All four keep the small, cute, femme look intact, so adult cues such as a slightly longer jaw, a visible Adam's apple, a little shoulder or collarbone structure, and a less childlike torso could be pushed further without losing the femboy read.
+
+#### REVIEWER
+[name]
+Blind femme/age screen fj2
+[kind]
+femme screen + advisory age read (blind)
+[goal]
+For each coded head-and-shoulders image: how old he looks, how femme, cute and masculine he reads (0-10), and whether he still reads as a small, cute femboy.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../adult_femme/blind/[fj1|fj2|fj3]/ (the full-size and the _half version of each code). Each shows the same character's head and shoulders, front and side. Do not open any other folder. For each code, give: - an apparent-age range, as a typical viewer would read the character; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute and masculine; - still_femboy: does he still read as a small, cute, femme young man (a femboy)? - the specific visual drivers. Be strict and honest about age. Judge each image on its own, then compare them."
+[pass_bar]
+Report step: "Gates for moving an option to the full-body blind review: - femme ≥ 7, cute ≥ 6 and masculine ≤ 4 (mean over judges), and still_femboy true for all judges; - likeness ≥ 7; - no artifacts flagged. The head-crop age read is ADVISORY only. The deciding test is the full-body review that comes next, so report the age numbers but don't pass or fail on them."
+[inputs]
+Folder .../adult_femme/blind/fj2/ only: four coded images (W8, D3, M6, H5), full size 1407x960 plus a 703x480 _half copy. Each is a HEAD-AND-SHOULDERS crop (y 20-900 of the full view, ending at the crop-top hem and bare midriff; no waist or jeans): front on the left, his-left on the right, on plain grey, no labels. What they really were: the current soft-chest look (control) and options E, F, G.
+[results]
+H5 = Option G: youngest 17, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 7, masculine 2, still femboy: yes. Drivers (its own words): Most mature of the four. The head is the smallest relative to the torso (hair spans about 400px against roughly 445-465px in D3/W8), and the face is a little narrower and longer with a more defined chin and jaw. The blush is lighter and there is less under-eye redness. Heavy winged eyeliner, many piercings (septum, eyebrow, labret/snake-bite dots, stacked ear hardware) and the sullen, heavy-lidded expression read as older. Still holding it back: very narrow shoulders, thin arms, a flat slim torso in a crop top, large eyes and a small mouth, so some viewers will still read late teens. The femme look is fully kept: soft lips, lashes and eyeshadow, choker, off-shoulder crop top, delicate build. Nothing reads as a grown, masculine man.
+
+M6 = Option F: youngest 17, oldest 22; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 1, still femboy: yes. Drivers (its own words): Very close to H5. The head is slightly larger (about 410px) and the cheeks a touch fuller, with similar moderate blush and freckles. The same adult-coding cues are there (eyeliner, dense piercings, tired heavy-lidded eyes, a calm adult expression), but the small pointed chin, big eyes, slim narrow-shouldered body and flat crop-top torso keep a youthful read. It is a little cuter than H5 and slightly less clearly adult. Fully femboy: soft, delicate, made-up face, choker and crop top, with no masculine structure.
+
+D3 = Option E: youngest 16, oldest 21; verdict: COULD READ UNDER 18; scores: femme 8, cute 8, masculine 1, still femboy: yes. Drivers (its own words): The head and hair mass are large relative to the narrow shoulders (about 465px hair span, the widest of the set), which pushes toward teen proportions. The face is rounder and softer with a small chin, plus heavier blush and under-eye redness. Combined with the slight, flat, thin-armed body in a crop top, a meaningful share of viewers would read mid-to-late teens despite the piercings and eyeliner. Very femme and cute, with zero masculinity, but it is the second-youngest read.
+
+W8 = Current (control) [CTRL]: youngest 15, oldest 20; verdict: COULD READ UNDER 18; scores: femme 9, cute 9, masculine 1, still femboy: yes. Drivers (its own words): Youngest read of the set. The face is the roundest and softest: the cheeks are fuller and heavily flushed, with dense freckles on the cheeks and nose. Red flushing on the shoulders and elbows, a pouty mouth and a large head-to-body ratio (about 445px hair span) all read as childlike or teen. The piercings and eyeliner read more like teen alt styling than adult markers here. It is the cutest and most femme, but also the most likely to be read as under 18. It should not be the direction to pick.
+
+COMPARISON = not an item - the judge's own comparison row across all four (ignored by the report): youngest 15, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 1, still femboy: yes. Drivers (its own words): All four are near-identical: same outfit, hair and piercings, and all keep the small, cute, femme femboy identity. None drifts toward a grown, masculine look (masculine 1-2 across the board). From most adult to youngest: H5 > M6 > D3 > W8. The age read is driven mainly by (1) head size relative to the shoulders, (2) cheek roundness and chin length, and (3) the amount of blush and redness on the face and body. H5 is the best balance of a femboy look with a more plausibly adult read. Even H5 is not unmistakably adult, because of the very narrow shoulders and slight, flat crop-top torso. These small, non-masculinizing tweaks could push it further: a slightly longer face and neck, a touch more adult shoulder width or collarbone definition, and less flushing. W8 and D3 lean too young.
+
+#### REVIEWER
+[name]
+Blind femme/age screen fj3
+[kind]
+femme screen + advisory age read (blind)
+[goal]
+For each coded head-and-shoulders image: how old he looks, how femme, cute and masculine he reads (0-10), and whether he still reads as a small, cute femboy.
+[instructions_verbatim]
+"You are a blind reviewer of character art. Open each image in .../adult_femme/blind/[fj1|fj2|fj3]/ (the full-size and the _half version of each code). Each shows the same character's head and shoulders, front and side. Do not open any other folder. For each code, give: - an apparent-age range, as a typical viewer would read the character; - a verdict: unmistakably_adult, probably_adult_but_could_be_read_younger or could_read_under_18; - 0-10 ratings for femme, cute and masculine; - still_femboy: does he still read as a small, cute, femme young man (a femboy)? - the specific visual drivers. Be strict and honest about age. Judge each image on its own, then compare them."
+[pass_bar]
+Report step: "Gates for moving an option to the full-body blind review: - femme ≥ 7, cute ≥ 6 and masculine ≤ 4 (mean over judges), and still_femboy true for all judges; - likeness ≥ 7; - no artifacts flagged. The head-crop age read is ADVISORY only. The deciding test is the full-body review that comes next, so report the age numbers but don't pass or fail on them."
+[inputs]
+Folder .../adult_femme/blind/fj3/ only: four coded images (N9, R1, X4, J7), full size 1407x960 plus a 703x480 _half copy. Each is a HEAD-AND-SHOULDERS crop (y 20-900 of the full view, ending at the crop-top hem and bare midriff; no waist or jeans): front on the left, his-left on the right, on plain grey, no labels. What they really were: the current soft-chest look (control) and options E, F, G.
+[results]
+J7 = Option G: youngest 17, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 7, masculine 2, still femboy: yes. Drivers (its own words): Most mature of the four. The face is longer and narrower, with a more tapered, defined jaw and chin. The eyes are heavy-lidded and half-closed, which reads tired and adult rather than wide-eyed, and the winged liner is crisper. Cheek blush is reduced, and in profile the nose bridge and lips read more grown-up. Some things still pull younger: large eyes in a small face, freckles, a slight frame with narrow shoulders, a slender neck with no Adam's apple, and a bare-midriff crop top. Femme cues are fully kept (liner, eyeshadow, soft lips, choker, slim build), so it is clearly still a femboy. Best balance of the set, but not unmistakably adult.
+
+X4 = Option F: youngest 17, oldest 22; verdict: probably adult, but could be read younger; scores: femme 8, cute 7.5, masculine 2, still femboy: yes. Drivers (its own words): Very close to J7, with the same heavy-lidded eyes, sharp liner and light blush. The face is slightly shorter and softer, and the lips and chin are a bit smaller, so it reads a touch younger than J7. The profile is similar, with a defined nose and lips. It shares the same youthful body cues: narrow shoulders, slim neck without an Adam's apple, freckles, cropped midriff top and a small overall frame. The femme and cute look is intact. Runner-up to J7.
+
+R1 = Option E: youngest 16, oldest 21; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 1.5, still femboy: yes. Drivers (its own words): Borderline. The face is rounder and fuller in the cheeks, with larger, more open irises and more blush and freckle density across the nose and cheeks than J7 or X4. The chin is softer and less defined. The jaw taper and heavy-lidded liner keep it from reading clearly young, but at half size the rounder face and blush push the read toward late teen. Body cues are the same as the others (slight, narrow shoulders, no neck or throat definition, crop top). Very cute and femme.
+
+N9 = Current (control) [CTRL]: youngest 15, oldest 19; verdict: COULD READ UNDER 18; scores: femme 8, cute 9, masculine 1, still femboy: yes. Drivers (its own words): Youngest read of the set. The heavy, saturated blush covers the cheeks, nose and shoulders, the cheeks are round and full, and the large, wide-open eyes have less lid weight. The pouty small mouth and soft, rounded chin add to the effect, and the profile also shows strong blush with a rounder cheek. The flushed, wide-eyed expression reads adolescent, and together with the slight frame, slim unmarked neck and crop top, a typical viewer could easily read this as under 18. Maximum cute, but at the cost of the adult read.
+
+COMPARISON = not an item - the judge's own comparison row across all four (ignored by the report): youngest 15, oldest 23; verdict: probably adult, but could be read younger; scores: femme 8, cute 8, masculine 2, still femboy: yes. Drivers (its own words): Ranked from most to least adult: J7 > X4 > R1 > N9. All four keep the femboy identity (liner, eyeshadow, piercings, choker, slim small frame, soft lips), so none has turned into a masculine grown man. What separates them is facial maturity: a narrower face, more jaw and chin definition, heavy-lidded rather than wide eyes, and less blush read as older (J7, X4). Rounder cheeks, wide irises and heavy flushing read younger (N9, then R1). None is unmistakably adult. Shared cues hold all of them back: a small head-to-shoulder ratio, very narrow shoulders, a thin neck with no Adam's apple or throat structure, freckles and a bare-midriff crop top. Small changes that would add age without losing the femme look: a slightly longer neck with a subtle Adam's apple, slightly broader collarbones and shoulders, a touch more cheekbone and jaw structure, reduced blush, and a less childlike outfit cut such as a full-length top. Keep the makeup, hair and slim build.
+
+#### REVIEWER
+[name]
+Likeness judge (lj)
+[kind]
+likeness judge (blind to which option is which)
+[goal]
+Rate 0-10 how clearly each revision is still the same character as the reference, and list visible edit artifacts.
+[instructions_verbatim]
+"You are checking character-design consistency for a clothed, non-explicit cartoon character: an original adult man (22), a femboy. The reference is .../adult_femme/blind/lj/REF.png, his current head-and-shoulders design. The other images in .../adult_femme/blind/lj/ are small design revisions. Open only that folder. For each revision code, rate 0-10 how clearly it is still the same character. 10 means the same character; 7 means clearly him, slightly refined. Say what was kept, what was lost, and any visible edit artifacts (seams, halos, smudges, mismatched line weight) at 1x and 2x."
+[pass_bar]
+likeness ≥ 7, and no artifacts flagged.
+[inputs]
+Folder .../adult_femme/blind/lj/ only: REF (the current look) and U2, Y8, C6, each full and _half, same head-and-shoulders crops as the screens.
+[results]
+U2 = Option E: likeness 8/10. Kept: Head size and position are the same as REF (hair top within 4px), so his small, round, cute head-to-body ratio is intact. Also kept: soft rounded jaw and chin, full soft lips, purple eyes with winged liner and pink lid shadow, the black/white hair with red streak and long white-to-red lock, every piercing (eyebrow, nose ring, lip dots, ear hardware), cheek moles, choker and ERASE crop top. In the side view the small upturned nose and soft profile are unchanged. He still clearly reads as a cute femboy. Lost: The heavy pink cheek and nose blush is mostly gone, and there is darker under-eye shadow in its place. The upper lids are lowered, so the big wide-open doe eyes look half-lidded and tired. Freckles went from warm red-brown to a cooler grey-brown. Together these make him moodier and a little older, and less flushed and innocent. Blush on the shoulders and arms is toned down too. Artifacts: At 1x the image is clean apart from a speckled patch on the front right shoulder. At 2x, the shoulder freckles on both the front and side shoulder have become stamped, ringed circles that look like blisters or a rash, unlike the soft dots in REF. The under-eye shading is a slightly muddy grey-brown smudge. Outlines are re-traced (thin offsets show across the hair and face in a pixel diff), but line weight matches REF. There are no seams or halos.
+
+Y8 = Option F: likeness 6.5/10. Kept: Same hairstyle and colours, red streak and lock, all piercings, makeup (winged liner, pink lid shadow), purple eyes, moles, choker and outfit. The lips are still soft and the lashes and liner still feminine, so he is recognisably the same character. Lost: The head is about 9-10% smaller (hair top moved from y107 to y140 while the chin barely moved), so the face is longer and narrower and the neck is longer. That pushes him toward adult proportions and away from the small, cute, big-headed look the user wants kept. The chin is a little more pointed and angular. The blush is removed and the eyes are half-lidded with dark under-eye shadow, as in U2, so the open, sweet expression is gone. In profile, the nose is smaller and sharper and the jaw a bit longer. He is still femme, but less small and cute. Artifacts: At 2x the same ringed, blister-like freckle stamps appear on both shoulders. A rectangle around each head (about x110-700 and x820-1350, y40-617) was regenerated. The background inside it shifts by only 3-7 levels, which is not visible at 1x or 2x, so there is no seam. There are tiny stray grey specks near the hair tips and behind the jaw in the side view at 2x. Line weight is consistent.
+
+C6 = Option G: likeness 6/10. Kept: Same hair design and colours, red streak, all piercings, liner and lid makeup, purple eyes, moles, choker and outfit. The lips and lashes are still feminine, and he is identifiable as the same character. Lost: This is the largest head shrink: the hair top moved from y107 to y153, about 13% smaller, on an unchanged body. The face is longer and narrower, the chin more pointed and angular, and the neck visibly longer. He reads as more adult-proportioned and less small and cute, which is the main thing the user said must not be lost. The blush is removed and the eyes are heavy-lidded with dark under-eye shadow. In profile the nose is smaller and sharper and the jaw longer. Of the three, this one drifts furthest from the cute femme look. Artifacts: At 2x the shoulder freckles on both views are stamped ringed circles that look like blisters. The same regenerated rectangle as Y8 shows a background shift of 7 levels or less, which is invisible, so there is no seam. There is a small stray mark near the hair ends behind the neck in the side view at 2x. The muddy under-eye smudge is as in U2. Line weight matches REF and there are no halos around the reshaped head silhouette.
+
+#### REVIEWER
+[name]
+Unblinder and gate report (report)
+[kind]
+report / unblinder / gate
+[goal]
+Decode the codes, compute the means and apply the gates, then write SCREEN.md, FOR_THE_USER.md and the face close-up.
+[instructions_verbatim]
+"Unblind and summarise the screening for the adult-femme options. ... Gates for moving an option to the full-body blind review: - femme ≥ 7, cute ≥ 6 and masculine ≤ 4 (mean over judges), and still_femboy true for all judges; - likeness ≥ 7; - no artifacts flagged. The head-crop age read is ADVISORY only."
+[pass_bar]
+Report step: "Gates for moving an option to the full-body blind review: - femme ≥ 7, cute ≥ 6 and masculine ≤ 4 (mean over judges), and still_femboy true for all judges; - likeness ≥ 7; - no artifacts flagged. The head-crop age read is ADVISORY only. The deciding test is the full-body review that comes next, so report the age numbers but don't pass or fail on them."
+[inputs]
+The three screens' answers, the likeness answer and the code map. (A first report agent started but returned nothing; it was run again.)
+[results]
+None of the three options (E, F or G) passes the gates, so none goes to the full-body review as built.
+
+**Unblinding:** I confirmed the code map by MD5. Each item's four coded copies are byte-identical, and they group exactly as the map says:
+- CTRL: B4, W8, N9, REF
+- E: K2, D3, R1, U2
+- F: T7, M6, X4, Y8
+- G: Q1, H5, J7, C6
+
+| Option | Femme / cute / masculine (means) | Still femboy | Likeness | No artifacts | To full-body review |
+|---|---|---|---|---|---|
+| E | 8.00 / 7.67 / 1.17, pass | 3 of 3 | 8, pass | FAIL | No |
+| F | 8.00 / 7.50 / 1.67, pass | 3 of 3 | 6.5, FAIL | FAIL | No |
+| G | 8.00 / 7.00 / 2.00, pass | 3 of 3 | 6, FAIL | FAIL | No |
+| CTRL (control, not a candidate) | 8.67 / 8.67 / 1.00 | 3 of 3 | reference | n/a | n/a |
+
+**Artifacts:**
+- **All three options:** some shoulder freckles look like ringed blisters at 2x, in both views. I checked `work/_shoulder_2x.jpg`: E, F and G have dark-rimmed freckles on the front shoulder that CTRL does not. The likely cause is that the flush reduction stops at the freckle edge and leaves a hard rim.
+- **E and G:** a muddy grey-brown smudge under the eyes.
+- **E:** a speckled patch on the front right shoulder, visible at 1x.
+- **F:** tiny grey specks near the hair tips and behind the jaw in profile, at 2x.
+- **G:** a small stray mark near the hair ends behind the neck in profile, at 2x.
+
+**Nearest to passing:** E fails on artifacts alone. Fixing the freckle rims and the under-eye smudge, then re-running the likeness and artifact check, would make it the only candidate for the full-body review. F and G fail likeness because the head shrink costs him the small, cute look, and fixing artifacts does not change that.
+
+**Age read (advisory only, not used as a gate):**
+
+| Item | Age range | Verdicts | Unmistakably adult |
+|---|---|---|---|
+| CTRL | 15–20 | 3 "could read under 18" | 0 of 3 |
+| E | 16–21 | 2 "could read under 18", 1 "probably adult but could read younger" | 0 of 3 |
+| F | 17–22 | 1 "could read under 18", 2 "probably adult but could read younger" | 0 of 3 |
+| G | 17–23 | 1 "could read under 18", 2 "probably adult but could read younger" | 0 of 3 |
+
+- All three reviewers ranked them the same way, from oldest read to youngest: G ≥ F > E > CTRL.
+- Every option still drew at least one "could read under 18", and none was called unmistakably adult. Expect the full-body review to be hard even for a fixed E.
+
+**Recurring drivers:**
+- **What sets the age read, across all items:** head size against the shoulders, how round the cheeks are and how short the chin is, and how much blush and flush there is.
+- **Body cues hold every item back:** narrow shoulders, a thin neck with no throat structure, a flat slim torso, and the bare-midriff, off-shoulder top. The body was left unchanged on purpose.
+- **E** reads older through lighter blush and heavier lids, but it keeps the big head and round face.
+- **F and G** read older through the smaller head, longer face and sharper jaw, but they lose likeness.
+
+**Reviewer suggestions:** they suggested an Adam's apple, wider shoulders, a full-length top and less blush. The Adam's apple and wider shoulders are on the plan's never-added list, so I reported them and did not adopt them.
+
+**The face close-up** is 2212 x 694 px at quality 88. It shows the front view of CTRL, E, F and G, cropped to x 586–1106, y 50–570, at 1:1. I looked at it: the labels are correct, the crop stops above the chest, and the changes are visible (lighter blush, lidded eyes, a smaller head in F and G, a darker under-eye band in E, F and G).
+
+**The user note** (`FOR_THE_USER.md`) is in plain words with no model names. It covers what each option changed and why, and what the reviewers said about femme, cute, likeness and age. It says the full-body review is next and decides, that only a fixed E would go to it, and that nudes stay off unless an option passes that review.
+
+Everything was written inside the `adult_femme/` folder.
+
+Files are in /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_femme:
+- SCREEN.md
+- FOR_THE_USER.md
+- drive/faces_EFG.jpg
+== outcome
+None of E, F or G passed the screen, so none went to a full-body review. E failed only on artifacts (ringed "blister" freckles on the shoulders, an under-eye smudge); F (6.5) and G (6) failed likeness because the smaller head cost the small, cute look. Advisory age read: every option still drew at least one "could read under 18"; none was called unmistakably adult.
+== result_files
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_femme/SCREEN.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_femme/FOR_THE_USER.md",
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_femme/PLAN.md"
+]
+== shareable_images
+[
+ "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/adult_femme/drive/faces_EFG.jpg"
+]
+== held_back_images
+The coded images the reviewers opened (adult_femme/blind/fj1|fj2|fj3|lj/*.png) are head-and-shoulders crops that stop above the jeans, but they sit in a quarantined folder (the options were built on the open-fly base: options/E|F|G/front.png show the open fly), so they were not opened while preparing this page and are not shown. faces_EFG.jpg is the report step's labelled close-up of the front head and neck of the current look, E, F and G (x 586-1106, y 50-570; 2212x694): the same faces the reviewers saw, cropped tighter.

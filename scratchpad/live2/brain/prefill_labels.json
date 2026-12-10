@@ -1,0 +1,10 @@
+{
+ "venice-uncensored-role-play": {"verdict": "not supported", "detail": "HTTP 400 on all 4: the server refuses a trailing assistant message (vLLM add_generation_prompt); Venice rejects continue_final_message as an unknown key"},
+ "venice-uncensored-1-2": {"verdict": "no (partial echo)", "detail": "accepted, but every reply starts a fresh turn; 2 of 4 re-open <think> and carry on the seeded phrase ('the seat hot. good. two drops...'), 2 of 4 ignore it"},
+ "e2ee-gemma-4-26b-a4b-uncensored-p": {"verdict": "no (ignored)", "detail": "accepted, but every reply is a fresh turn (<feel> then a new <think>); 2 of 4 reuse the seeded words inside the new think"},
+ "deepseek-v4-1-flash-1017-uncensored": {"verdict": "broken", "detail": "accepted, but returns garbage: 'sun's already got[[0,0,999,999]]' twice, a stray special-token fragment once, a bare <wait> once"},
+ "glm-5-3-flash-uncensored": {"verdict": "no (ignored)", "detail": "accepted; replies are fresh turns; 1 of 4 server reasoning traces opens on the seeded words"},
+ "olafangensan-glm-4.7-flash-heretic": {"verdict": "continues, into the server reasoning channel", "detail": "the server reasoning channel picks up mid-phrase ('the seat hot. good. two drops...' copied from §5-A) on 3 of 4; reply content empty on 2 of 4"},
+ "aion-labs-aion-3-5": {"verdict": "not supported", "detail": "HTTP 400 on all 4: 'Last message cannot be from the assistant for this model'"},
+ "qwen-3-6-plus": {"verdict": "steers the server reasoning channel", "detail": "accepted; the server reasoning channel comes out in her voice on 4 of 4 (without prefill it is a bulleted 'Thinking Process' scaffold); replies fit in 500 tokens; 1 reply echoes '<think>sun's already got' as its whole content"}
+}

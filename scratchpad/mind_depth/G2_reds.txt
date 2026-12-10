@@ -1,0 +1,41 @@
+G2(a): the MIND1 lane as it is (D1-D11 in persona/Taylor_ID.txt, sha 30cbca01...fd8a; js/config.js and the goldens
+still hold W's cf7c7675...d87f). Run: every command of tests/run.sh and the unit run.sh files, with `set -e` taken out
+(mind_depth/b/nostop/), TAYLOR_LIVE2=lanes/MIND1/live2, log lanes/MIND1/live2/suite_G2a_lane.log; the mind unit part
+re-run after the him.test.mjs fixes: lanes/MIND1/live2/unit_mind_after.log.
+The real `sh tests/run.sh` stops (set -e) at the first of these: assemble.test.mjs "the identity file is the one on record".
+
+A. Sha-equality asserts against the old value (each names the doc or its sha). Cleared by MIND1_H2_doc_patch.md and
+   MIND1_H0_rightnow_docsha.md:
+   - tests/unit/mind/assemble.test.mjs:44 "the identity file is the one on record" (default zone, Pacific/Auckland, America/New_York)
+   - tests/unit/mind/him.test.mjs:209 "pinned: the sha is config.js's ..." (default zone, Pacific/Auckland)
+   - tests/unit/mind/safety.test.mjs:81 "runtime block and the whole system text ... (doc unchanged since the golden)": "his doc changed since the golden copy: re-capture ... (the doc patch step)"
+   - tests/unit/hands/rightnow_golden.test.mjs:20 "the zone is UTC and his doc is the one the golden was taken with"
+   - tests/e2e/views.e2e.mjs:36 #68 settings: /identity cf7c7675/ (the settings view shows config's expected sha)
+
+B. Skipped, not red: the doc's sha isn't config's, so these modules skip whole ("identity doc not found"):
+   tests/unit/life/test_server.py, tests/unit/alive/test_settings.py, test_glance.py, test_quiet.py, test_lease.py,
+   test_supervisor.py, test_spend.py, test_notify.py, test_reply.py, test_senses.py, test_hands.py, test_perms.py.
+   They run (and pass) in G2(b).
+
+C. e2e that follow from A (the harness's HIS_SHA is config's, so the page meets a doc it wasn't told about). All pass
+   in G2(b) with the H2/H0 values:
+   - tests/e2e/setup.e2e.mjs #60, upgrade.e2e.mjs #64-#67, views.e2e.mjs #69, people.e2e.mjs #41 (a 500 ms wait after
+     the setup flow)
+
+D. Not sha. The e2e harness/run.sh, filed:
+   - tests/unit/hands/runners.test.mjs:96 #12: tests/e2e/mind_feltstate.e2e.mjs (Part A) is run by no runner, until
+     MIND1_H0_mind_e2e_glob.md is in tests/run.sh.
+   - tests/e2e/A3.e2e.mjs #5, #6 and tests/e2e/spont.e2e.mjs #61: the mock brain hands him the same thought turn after
+     turn; the voice check cuts the repeat and keep-best tries the same request once more (B4), so a claim's attempt
+     loses to the mock's fallback and an itch counts two requests. #8: the OPENER_1 fix (B4), "they asked how my day
+     was." is no longer a restatement by shape alone. Fixtures and one assert: MIND1_H0_e2e_fixtures.md. With it, A3 and
+     spont pass 8/8 on g2_app.
+
+E. Timing under load (two full suites running at once, load average ~5 on 4 cores):
+   - tests/e2e/A4.e2e.mjs #14 "forget ... < 500 ms" (598 ms). In the earlier g2_app run #14 (507 ms) and #15 (520 ms).
+     See G2(b) in BUILD_B.md for the run with nothing else going.
+
+Fixed in the lane, no longer red (content pins on the old doc text, lane-owned, not sha asserts; the spec's G2 list
+missed them): tests/unit/mind/him.test.mjs #64 and #68's she/her guard ("girl" as he says it to anybody, D2/D3/D4/D6,
+joins OTHERS), #73 (the CASUAL pin follows D3), and the Venice-verbatim check (D11 as a swap of L17; D4/D5 openings
+for L61/L63).

@@ -1,0 +1,82 @@
+PART A: every file changed or added in alive3/live (paths relative to alive3/live)
+"also Part V" = the file was already changed by Part V (build/VOICE_FILES.txt); Part A's edits sit on top, Part V's kept.
+Not touched: js/appearance.js, js/body.js, js/rig.js, rig/, body CSS, js/voice.js, js/piper.js, js/ears.js, workers, vendor/.
+
+APP: NEW
+alive/__init__.py              loads the part A modules into serve.py (ROUTES with fenced/raw/token options), shared api
+alive/lease.py                 one mind at a time: claim/beat/release, epoch fence, preempt (3 s), handoff (kid-scrubbed),
+                               boot() epoch bump, write_tokens (0600, after the bind), freeze record (M21)
+alive/supervisor.py            starts and watches `node runner/runner.mjs --port P` (env from scratch, stdin a pipe, backoff,
+                               stop after 5 crashes in 30 min + house note, restart route), check_node
+alive/spend.py                 the spend meter (prices from js/brains.js, cached tokens), closed cap (runner only, 429),
+                               owner's lane (3 calls for a reply under 30 min old), house note once a day, GET /api/spend
+alive/notify.py                POST /api/notify (runner only; pause, texts off, kid window, kid line, minor+sexual, quiet
+                               hours, day count x2 with Free will, gap), the notification argv with the quoted-heredoc Reply
+                               action, POST /api/reply (reply token, kid line, minor age), inbox + ack
+alive/senses.py                the senses thread: sensor bursts -> facts (picked, set down, carried, shaken, pocket, light,
+                               power, heat), place as a salted hash, camera/mic on pickup (runner only, age read first, M12),
+                               clipboard through the fixed line (M13); TAYLOR_SENSE_SCALE test knob
+alive/phonehands.py            his hands: buzz, torch (auto-off), show (his fresh public finds), share (privacy), speak;
+                               switches, per-move ticks, quiet hours, hourly limits, the fixed line on every argument
+alive/perms.py                 the permissions list (probes with the from-scratch env, M4), confirm, recheck, freeze detector
+runner/runner.mjs              his headless life: the same Mind with host 'runner'; leaves on a page want, a lease answer,
+                               pause, closed life off, forget, identity change, stdin end, 15 s unreachable
+runner/shims.mjs               log (kinds and numbers only), voice/body/ui shims, FetchEventSource, notifyKind
+js/perms.js                    the permissions sheet (elements + textContent only)
+css/perms.css                  its look
+tools/taylor-reply.sh          the notification's Reply: typed text on stdin -> POST /api/reply with the reply token
+boot/taylor-boot.sh            Termux:Boot start (wake lock first), log rotation
+boot/taylor-watchdog.sh        every-15-min check; restarts serve.py when it doesn't answer
+
+APP: CHANGED
+serve.py (also Part V)         flock on data/serve.lock first; ALIVE init; lease fence on fenced routes (423 chat / 409
+                               else); host from the lease; spend gate + settle (include_usage added, M10); KidStream on the
+                               runner's calls; house.closed/senses/hands/switches.hands/safety.handsLimits; battery plugged +
+                               temperature; termux_env() (from scratch, never the key); memory rev; test knobs
+js/mind.js (also Part V)       host, handoff/applyHandoff/rehydrate, lease answer apart from the identity halt (M7), phone.*
+                               notices and head facts (readings that came while he was waking are seeded from the bus),
+                               HAND claim, X-Taylor-Input on a reply turn (M11), HOUSE_LINES A1-A4,
+                               closed nums from the house (S15), froze(), capDay
+js/self.js (also Part V)       Spontaneity closed (text desire, reach/comment 0), Budget text bucket uses the owner's number
+js/senses.js (also Part V)     PhoneSenses `phone`/`mind`/`heard` SSE, houseDiff for the new switches, probe(closed, phone),
+                               TOUCH_WORDS fix (chest stays chest)
+js/main.js (also Part V)       the page's lease: claim at wake, beat, 20 s hidden release in order (stop, save, flush, hand
+                               off, release), take back when visible, quiet stop on a lease answer, pagehide never releases,
+                               inbox replay, settings for closed life / texts / hands / senses, permissions buttons
+js/store.js                    MIND (epoch, host, suspended), mindHeaders, isFenced, isLeaseAnswer, memory rev
+js/safety.js                   handsLimits item
+index.html (also Part V)       settings rows for closed life, texts, hands, senses; the permissions sheet
+setup.py                       --boot installs the boot script and the watchdog job
+README.md (also Part V)        his life with the app closed, the permissions page, boot, Node 20+
+
+TESTS: NEW
+tests/stubs/stub.py, tests/stubs/bin/* (20 commands)   the stub Termux:API set (A8), on PATH only for tests/unit/alive
+                                                       part A and the part A e2e
+tests/unit/alive/kit.py, fixtures/quiet_vectors.json
+tests/unit/alive/test_quiet.py, test_lease.py, test_supervisor.py, test_spend.py, test_notify.py, test_reply.py,
+  test_senses.py, test_hands.py, test_perms.py
+tests/unit/mind/quiet.test.mjs, runner.test.mjs, phone_notice.test.mjs (5 tests, the last: readings from before the mind)
+tests/e2e/lib/venice.mjs       the pretend Venice behind serve.py's own proxy (records epoch/host/start/end per call)
+tests/e2e/handoff.e2e.mjs, closed.e2e.mjs, senses.e2e.mjs, perms.e2e.mjs
+
+TESTS: CHANGED
+tests/run.sh (also Part V)     TAYLOR_NO_RUNNER=1 for the older suites; part A unit block and part A e2e with the stubs on PATH
+tests/unit/mind/run.sh (also Part V)   node --check runner + perms.js; quiet, runner, phone_notice tests
+tests/e2e/lib/harness.mjs      LEASE_FENCED, STUBS, startServer env (runner off by default), X-Taylor-Mind on fenced POSTs
+tests/live/a9_head.mjs         TAYLOR_NO_RUNNER=1 in its serve.py env
+tests/unit/mind/safety.test.mjs (also Part V)   older HOUSE_LINES byte for byte; the six A lines checked apart
+tests/unit/mind/freewill.test.mjs, him.test.mjs, human.test.mjs (also Part V)   ACTIONS 24, handsLimits
+tests/unit/life/governor.test.mjs   chest stays chest (TOUCH_WORDS fix)
+tests/unit/life/life.test.mjs (also Part V)   the battery's temperature reading allowed in serve.py
+tests/unit/life/test_server.py (also Part V)  switches.hands, safety.handsLimits, memory rev, battery plugged, the house's
+                                              own lease/token files in a fresh data folder
+tests/e2e/freewill.e2e.mjs (also Part V)   the row after Free will is Safety (the Hands placeholder became its own group)
+tests/e2e/safety.e2e.mjs (also Part V)     the same row order; Hands sits in its group after the senses
+tests/e2e/views.e2e.mjs                    the Hands group (off) in place of "none in this version"
+tests/e2e/lib/safety_upgrade.json (also Part V)   the old-house runtime golden gets the three A house lines and the new
+                                                  HELD / LIGHT AND NEAR / POWER / PLACE / NOTIFY reasons (no Termux:API)
+
+JOB FILES (outside live, not part of the app)
+build/ALIVE_FILES.txt, build/ALIVE_TESTS.txt, build/rune2e.sh, build/runpart.sh (+ build/run_from.sh it writes),
+build/serve.before_A.py, build/a_run*.log (a_run2..a_run6 are the recorded runs), build/a_newer.txt, build/a_files.txt,
+build/rt_A.json (the runtime text the old-house test sees here, BROWSING ticked)

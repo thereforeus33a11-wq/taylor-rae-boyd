@@ -1,0 +1,6 @@
+for id in SgmsBKguaIM lHFESjXE87y yEp6DyNf04y NICnBAF68Ek qRs96PCwUlM meyBP5YrzRy TNdjkRF8XQ0 s81oXqd3-d8 RVPfdFRcNau 56d81KL7ajY sfKtBGdzsL8 YVA7d2wmr9A zSYK1cofJg0 fC6RR90M2OY 7ap87ee4U98; do
+  until grep -q "\"audio_id\": \"$id\"" /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/dl/yodas/fetch_log.jsonl 2>/dev/null; do sleep 5; done
+  [ -s /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/dl/yodas/$id.flac ] || { echo "yt_$id missing"; continue; }
+  /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice7/find_acting/venv/bin/python -I /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/tools/process_cand.py /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/dl/yodas/$id.flac /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/work/cuts2 yt_$id --sr 24000 > /tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice8/find_ccweb/work/proc_yt_$id.log 2>&1; echo "yt_$id rc=$?"
+done
+echo PROCDONE2

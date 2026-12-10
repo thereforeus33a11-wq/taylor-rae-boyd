@@ -1,0 +1,841 @@
+alive3 vs the 2D body job: the files both may touch
+=====================================================
+Files the 2D body job may touch: js/appearance.js, js/body.js, index.html, css/*, rig/*, js/main.js.
+
+This patch changes these of them:
+  index.html      modified, 6 hunks (links css/perms.css; setup card's third grant row; Settings: fit-check switch,
+                  Free will hint, the old locked "Hands" row removed; new groups closedGroup, sensesGroup, handsGroup;
+                  Brain group sModelNote + sModelUse; new #perms modal)
+  js/main.js      modified, 27 hunks (imports perms.js and new config.js exports; the lease/fence answers from
+                  store.js; the ordered hand-off to the runner when hidden and taking him back when visible; closed-life,
+                  senses and hands settings wiring; the spend line; the Permissions modal; brain pick note; the
+                  builder "feeling:" line)
+  css/perms.css   ADDED (new file; styles only the #perms modal, all selectors .perms-* / .perm-*). Nothing else in css/ changed.
+
+This patch does NOT change: js/appearance.js, js/body.js, rig/*, css/app.css.
+
+Snapshot of the real live app at 2026-12-09 15:52 UTC (read only, never written; the body job is still running, so
+this will move):
+  - 16 of the 50 files this patch modifies have also changed in the real live app since the base snapshot:
+    README.md, index.html, js/main.js, js/mind.js, js/self.js, js/senses.js, serve.py, tests/e2e/lib/harness.mjs,
+    tests/e2e/safety.e2e.mjs, tests/e2e/upgrade.e2e.mjs, tests/run.sh, tests/unit/life/test_server.py,
+    tests/unit/mind/freewill.test.mjs, tests/unit/mind/harness.mjs, tests/unit/mind/him.test.mjs,
+    tests/unit/mind/human.test.mjs. None of the 66 files this patch adds exist there.
+  - patch -p1 --dry-run of alive3.patch on those real files: 25 hunks fail in 13 files (js/main.js 1, js/mind.js 4,
+    js/self.js 7, js/senses.js 1, serve.py 2, tests/e2e/lib/harness.mjs 2, tests/e2e/safety.e2e.mjs 1, tests/run.sh 1,
+    tests/unit/life/test_server.py 1, tests/unit/mind/freewill.test.mjs 1, tests/unit/mind/harness.mjs 2,
+    tests/unit/mind/him.test.mjs 1, tests/unit/mind/human.test.mjs 1). README.md and index.html apply with offsets only.
+  - A 3-way merge (git merge-file alive3 base real) is clean for README.md, index.html, tests/e2e/upgrade.e2e.mjs and
+    leaves 27 conflict regions in the same 13 files (main.js 1, mind.js 4, self.js 7, senses.js 2, serve.py 2,
+    e2e harness 3, safety.e2e 1, run.sh 1, test_server.py 1, freewill.test 1, unit harness 2, him.test 1, human.test 1).
+    The real side's changes are the body job's look/dress work (js/appearance.js imports in self.js, the dress line and
+    ON YOU in runtimeBlock, LOOK_ACT in self.js, look state in mind.js/main.js/serve.py).
+    Snapshot outputs: alive3/applytest/dryrun_real_now.txt and alive3/applytest/merge3_now/ (conflict markers in place).
+  - After the merge, the prompt-assembly golden moves again (both jobs change self.js assembly): recapture
+    tests/unit/mind/fixtures/safety_golden.json at TZ=UTC (alive3/build/scripts/recap_safety_fix.mjs shows how) and
+    re-run the full suite at TZ=America/Chicago.
+
+Hunks for those files (from alive3.patch, unchanged):
+
+################ index.html
+diff -ruN '--exclude=vendor' '--exclude=data' '--exclude=venice_key.txt' '--exclude=node_modules' base/live/index.html live/index.html
+--- base/live/index.html	2026-12-09 01:49:19.000000000 +0000
++++ live/index.html	2026-12-09 12:49:43.817829048 +0000
+@@ -7,6 +7,7 @@
+ <title>Taylor</title>
+ <link rel="manifest" href="manifest.webmanifest">
+ <link rel="stylesheet" href="css/app.css">
++<link rel="stylesheet" href="css/perms.css">
+ </head>
+ <body>
+ <canvas id="gl" aria-label="Taylor"></canvas>
+@@ -54,8 +55,9 @@
+         <p class="result" aria-live="polite"></p>
+       </div>
+       <div class="grant none">
+-        <h3>Accessibility, usage access, screen overlay</h3>
+-        <p>Not in this version: he has no hands on your phone. Those lines stay false.</p>
++        <h3>His life with the app closed, his feel of the phone, his hands</h3>
++        <p>Termux and its Termux:API app give him the rest: texting you when the app's closed, feeling the phone picked up, set down or carried, and the hands you allow. Each is your switch in Settings. His permissions page shows what Android still needs, with the fix for each.</p>
++        <div class="row"><button type="button" class="btn" id="gPerms">Open his permissions</button></div>
+       </div>
+       <button type="button" id="gNext" class="big" disabled>Next</button>
+       <details class="fine restore">
+@@ -145,12 +147,13 @@
+     <h2>Switches</h2>
+     <p class="hint">Yours. They act at once, he notices, and he can't flip them back.</p>
+     <div class="sw"><span class="name">Eyes</span><span class="why" id="swEyesWhy"></span><button type="button" role="switch" class="toggle" id="swEyes" aria-label="Eyes"></button></div>
++    <div class="sw"><span class="name">He can see what you're wearing</span><span class="why" id="swFitWhy"></span><button type="button" role="switch" class="toggle" id="swFit" aria-label="He can see what you're wearing"></button></div>
++    <p class="hint">Off by default. On, with his eyes on and your face in view, he now and then takes one glance at what you've got on (when he feels like commenting, or when you ask how you look), at most a few times an hour. The frame goes to a private vision brain that first reads whether you look 18 or older; anything else and he gets nothing, and he never glances while anyone here said they're under 18. The picture is never saved.</p>
+     <div class="sw"><span class="name">Ears</span><span class="why" id="swEarsWhy"></span><button type="button" role="switch" class="toggle" id="swEars" aria-label="Ears"></button></div>
+     <div class="sw"><span class="name">Voice</span><span class="why" id="swVoiceWhy"></span><button type="button" role="switch" class="toggle" id="swVoice" aria-label="Voice"></button></div>
+     <div class="sw"><span class="name">His mind</span><span class="why" id="swMindWhy"></span><button type="button" role="switch" class="toggle" id="swMind" aria-label="His mind awake"></button></div>
+     <div class="sw"><span class="name">Free will</span><span class="why" id="swWillWhy"></span><button type="button" role="switch" class="toggle" id="swWill" aria-label="Free will"></button></div>
+-    <p class="hint" id="swWillHint">Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "(he says nothing)". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.</p>
+-    <div class="sw"><span class="name">Hands</span><span class="why">none in this version</span><span class="lock" aria-hidden="true"></span></div>
++    <p class="hint" id="swWillHint">Off by default. On: his time is his own. He starts things or stays quiet when he likes, browses, reads, writes notes, rewrites his manual and goes after his own goals more often, rests when he wants (an hour at most), and can turn down what he doesn't feel like doing, change the subject or end a talk. If he lets a turn go by, you'll see "…". He's frank with you either way; this switch doesn't change what he'll talk about. His hands don't change: no posting, messaging anyone, buying, installing or opening files. Your other switches, the money lock, the privacy guard, his honesty checks, your quiet hours (turn quiet hours off under House rules if you want him up at night) and the hourly cap all still hold (unless you turn them off under Safety). He uses more of your Venice credit with it on.</p>
+     <div class="sw"><span class="name">Safety</span><span class="why" id="swSafetyWhy"></span><button type="button" role="switch" class="toggle" id="swSafety" aria-label="Safety"></button></div>
+     <div id="safetyRows" class="subrows"></div>
+     <div class="fixed" id="safetyFixed">
+@@ -165,6 +168,32 @@
+     <button type="button" id="sForget" class="danger wide">Forget everything…</button>
+   </section>
+ 
++  <section class="group" id="closedGroup">
++    <h2>His life when the app's closed</h2>
++    <p class="hint">On by default. When you close the app or put the phone down, he keeps going on this phone: the same mind, memory and moods, the same quiet hours and caps. He can text you a notification, and you can answer him from it. His permissions page shows what Android needs for this.</p>
++    <div class="sw"><span class="name">Closed life</span><span class="why" id="swClosedWhy"></span><button type="button" role="switch" class="toggle" id="swClosed" aria-label="His life when the app's closed"></button></div>
++    <div class="sw"><span class="name">His texts</span><span class="why" id="swTextsWhy"></span><button type="button" role="switch" class="toggle" id="swTexts" aria-label="His texts to you when the app's closed"></button></div>
++    <div class="sw"><span class="name">Awake</span><span class="why" id="swAwakeWhy"></span><button type="button" role="switch" class="toggle" id="swAwake" aria-label="Keep the phone awake for him"></button></div>
++    <div class="limitrow"><input type="number" id="sCapUsd" min="0" max="20" step="0.05" inputmode="decimal" aria-label="USD a day with the app closed"><span>USD a day with the app closed</span><button type="button" class="btn" id="sCapSet">Set</button></div>
++    <div class="limitrow"><input type="number" id="sTextsDay" min="0" max="50" step="1" inputmode="numeric" aria-label="Texts a day"><span>texts a day at most</span><input type="number" id="sTextGap" min="0" max="600" step="5" inputmode="numeric" aria-label="Minutes between texts"><span>min apart</span><button type="button" class="btn" id="sTextsSet">Set</button></div>
++    <p class="hint" id="sSpend" aria-live="polite"></p>
++    <p class="hint" id="sRunner" aria-live="polite"></p>
++    <button type="button" id="sPerms" class="btn wide">His permissions</button>
++  </section>
++
++  <section class="group" id="sensesGroup">
++    <h2>What he feels through your phone</h2>
++    <p class="hint">Plain readings from the phone's own sensors, with the app open or closed. Place never keeps where you are, only "somewhere new" or "back where it sits at night". The camera and mic when closed need his eyes and ears on. Each one is your switch.</p>
++    <div id="senseRows" class="subrows"></div>
++  </section>
++
++  <section class="group" id="handsGroup">
++    <h2>His hands on your phone</h2>
++    <p class="hint">Off by default. On, he can do only the moves you tick, and only in this house's limits (Safety, Hands limits). Each move he makes is in his diary.</p>
++    <div class="sw"><span class="name">Hands</span><span class="why" id="swHandsWhy"></span><button type="button" role="switch" class="toggle" id="swHands" aria-label="His hands on your phone"></button></div>
++    <div id="handRows" class="subrows"></div>
++  </section>
++
+   <section class="group" id="peopleGroup">
+     <h2>People he knows</h2>
+     <p class="hint">Everyone starts out a stranger to him, you included. How he feels about people is his: you can forget a person, but you can't change how he feels about them. He can't tell people apart by face or voice, so whoever talks is taken to be you unless they tell him their name or you turn on the switch below.</p>
+@@ -193,6 +222,8 @@
+     <h2>Brain</h2>
+     <label>Brain he thinks with
+       <select id="sModel"></select></label>
++    <p class="hint" id="sModelNote" hidden></p>
++    <button type="button" id="sModelUse" class="btn" hidden>Use Main</button>
+     <p class="hint" id="sModelHint"></p>
+   </section>
+ 
+@@ -245,6 +276,17 @@
+   </div>
+ </div>
+ 
++<!-- (A5) his permissions: what Android gives him, and the fix for each (js/perms.js, textContent only) -->
++<div id="perms" class="modal" hidden role="dialog" aria-labelledby="permsTitle">
++  <div class="card perms-card">
++    <h2 id="permsTitle">His permissions</h2>
++    <div class="row"><button type="button" id="permsCheck" class="btn">Check again</button><button type="button" id="permsRestart" class="btn" hidden>Restart his closed life</button></div>
++    <p class="fine" id="permsNote" aria-live="polite"></p>
++    <div id="permsList" class="perms-list"></div>
++    <button type="button" id="permsClose" class="btn ghost wide">Done</button>
++  </div>
++</div>
++
+ <div id="builder" class="panel side" hidden aria-label="Builder view">
+   <h2>Inside him <span id="bBadges"></span></h2>
+   <details open><summary>Now</summary><div id="bState" class="mono"></div></details>
+
+################ js/main.js
+diff -ruN '--exclude=vendor' '--exclude=data' '--exclude=venice_key.txt' '--exclude=node_modules' base/live/js/main.js live/js/main.js
+--- base/live/js/main.js	2026-12-09 03:40:17.000000000 +0000
++++ live/js/main.js	2026-12-09 14:41:10.978122644 +0000
+@@ -16,10 +16,11 @@
+ import { Voice } from './voice.js';
+ import { Ears } from './ears.js';
+ import { Life, clock, DAYPART_WORDS } from './life.js';
+-import { Store } from './store.js';
++import { Store, MIND, mindHeaders, isFenced, isLeaseAnswer } from './store.js';
++import { openPerms } from './perms.js';
+ import { Mind } from './mind.js';
+ import { People, labelOf } from './people.js';
+-import { BRAIN, MODELS, IDENTITY, RIG_SUBJECT, BUILD_ID, modelLabel } from './config.js';
++import { BRAIN, MODELS, IDENTITY, RIG_SUBJECT, BUILD_ID, modelLabel, OLDER_MODELS } from './config.js';
+ import { sha256Bytes, assemble, renderManifest, parseManifest, parseChecklist, currentFrom, Records, reachNow,
+   fmtDayTime, fmtTime, clockNow } from './self.js';
+ 
+@@ -48,7 +49,31 @@
+   if (typeof saved.voice === 'string' && saved.voice.startsWith('af_')) delete saved.voice;   // the earlier stand-in default
+   settings = { ...DEFAULTS, ...saved };
+ } catch (e) { /* private window: defaults */ }
+-const saveSettings = () => { try { localStorage.setItem('taylor.settings', JSON.stringify(settings)); } catch (e) { /* fine */ } };
++const saveLocal = () => { try { localStorage.setItem('taylor.settings', JSON.stringify(settings)); } catch (e) { /* fine */ } };
++// (V1) the server's copy (data/settings.json) is the one that counts, so a mind running with this page closed sees the
++// same pick; this browser's copy is only a cache
++const SERVER_SETTINGS = ['model', 'modelPicked', 'engine', 'ears', 'voice', 'speed', 'captions', 'noteSeen'];
++const serverPart = () => Object.fromEntries(SERVER_SETTINGS.filter(k => settings[k] !== undefined).map(k => [k, settings[k]]));
++async function postSettings(part = serverPart()) {
++  try {
++    const r = await api('/api/settings', part);
++    // a pick the server doesn't know any more (a brain that left the table) goes back to the default
++    if (r.status === 400 && 'model' in part && part.model) { settings.model = ''; settings.modelPicked = false; saveLocal(); return postSettings(serverPart()); }
++    return r.ok;
++  } catch (e) { return false; }
++}
++// on load: the server's copy wins; with none yet, this browser's copy goes up once (the old-default clearing above
++// already ran, and a pick the owner made is kept as it is)
++async function syncSettings() {
++  try {
++    const r = await api('/api/settings');
++    if (!r.ok || !r.data) return;
++    const s = r.data.settings;
++    if (s && typeof s === 'object') { for (const k of SERVER_SETTINGS) if (k in s) settings[k] = s[k]; saveLocal(); }
++    else await postSettings();
++  } catch (e) { /* the cache stands until the server answers */ }
++}
++const saveSettings = () => { saveLocal(); postSettings(); };
+ 
+ // --- everything he is made of, in one place (tests and the builder view read it) ------------------------------
+ let ctx = null, house = null, manifest = null, manifestKey = '';
+@@ -58,9 +83,9 @@
+ // switch set here is never undone by the server's older state; it's sent again until the server has it.
+ let unconfirmed = {}, serverSeen = 0, lastResend = 0, eyesGen = 0;
+ const RESTRICT = { eyes: 'off', ears: 'off', voice: 'off', mind: 'paused', will: 'off',
+-  safety: 'on', 'safety.privacy': 'on', 'safety.honesty': 'on', 'safety.breaker': 'on', quiet: 'on' };
++  safety: 'on', 'safety.privacy': 'on', 'safety.honesty': 'on', 'safety.breaker': 'on', 'safety.handsLimits': 'on', quiet: 'on' };
+ // the owner's Safety switch by name: the master is a switch, the checks and the hourly limit live under house.safety
+-const SAFETY_NAMES = ['safety', 'safety.privacy', 'safety.honesty', 'safety.breaker', 'safety.breakerLimit', 'quiet'];
++const SAFETY_NAMES = ['safety', 'safety.privacy', 'safety.honesty', 'safety.breaker', 'safety.handsLimits', 'safety.breakerLimit', 'quiet'];
+ // one value by name, a patch for it, a house with it set
+ function valOf(h, name) {
+   if (name === 'quiet') return h && h.quietHours && h.quietHours.on ? 'on' : 'off';
+@@ -159,8 +184,8 @@
+ ui.refresh = () => { renderHud(); builderSoon(); };
+ // with Free will on he can let a turn go by without a word: the owner sees he chose quiet (it isn't a hang)
+ ui.quiet = () => {
+-  push(logs.speech, { at: Date.now(), text: '(he says nothing)', spoken: false, shownAsText: true, quiet: true });
+-  showCaption('(he says nothing)', { asText: true });
++  push(logs.speech, { at: Date.now(), text: '', spoken: false, shownAsText: true, quiet: true });
++  showCaption('…', { asText: true });
+   builderSoon();
+ };
+ 
+@@ -191,7 +216,124 @@
+ // every write to his records and every turn carries the identity this page woke with: a page left open from before an
+ // identity change can't write the earlier records back or speak with the earlier self (the server answers 409/423)
+ // (and the build it runs: an update since it loaded gets the same answer)
+-const idFetch = (u, o = {}) => fetch(u, { ...o, headers: { ...(o.headers || {}), 'X-Taylor-Build': BUILD_ID, ...(T.doc ? { 'X-Taylor-Identity': T.doc.sha256 } : {}) } });
++// (A1) and the lease this page holds (X-Taylor-Mind): while another mind holds him, a fenced write from here is
++// answered at once with the house's own lease answer, never sent
++const leaseResponse = () => new Response(JSON.stringify({ error: 'lease', lease: true, holder: null, here: true }),
++  { status: 409, headers: { 'Content-Type': 'application/json' } });
++async function idFetch(u, o = {}) {
++  const post = !!o.method && o.method !== 'GET';
++  if (post && MIND.suspended && isFenced(u)) return leaseResponse();
++  const r = await fetch(u, { ...o, headers: { ...(o.headers || {}), 'X-Taylor-Build': BUILD_ID, ...(T.doc ? { 'X-Taylor-Identity': T.doc.sha256 } : {}), ...mindHeaders() } });
++  if (post && (r.status === 409 || r.status === 423) && isFenced(u) && typeof r.clone === 'function') {
++    const j = await r.clone().json().catch(() => null);
++    if (isLeaseAnswer(r.status, j)) leaseLost('fence');
++  }
++  return r;
++}
++
++// =================================================================================================================
++// (A1) ONE MIND AT A TIME: this page's lease. A visible page always takes him back; hidden for 20 s with his closed
++// life on, the page lets him go in a fixed order (stop, save, flush, hand off, release) and the runner carries on
++// =================================================================================================================
++const LEASE = { id: 'page_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36), supported: false,
++  holding: false, claiming: false, lost: false, backUntil: 0, beat: null, hideT: null, busy: null, seenFrozen: 0 };
++const closedLifeOn = () => !(house && house.closed && house.closed.life === 'off');
++const mindLive = () => !LEASE.supported || LEASE.holding;
++async function claimMind() {
++  LEASE.claiming = true; renderHud();
++  const timeout = new Promise(res => setTimeout(() => res(null), 3500));
++  const ask = fetch('/api/mind/claim', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Taylor-Build': BUILD_ID },
++    body: JSON.stringify({ kind: 'page', id: LEASE.id, visible: document.visibilityState === 'visible' }) })
++    .then(async r => ({ status: r.status, data: await r.json().catch(() => null) })).catch(() => null);
++  let g = await Promise.race([ask, timeout]);
++  if (!g) g = await ask;   // past 3.5 s the house has granted anyway (its preempt waits 3 s); take its answer
++  LEASE.claiming = false;
++  if (!g || g.status === 404 || !g.data) { LEASE.supported = false; renderHud(); return null; }   // an older house: no lease
++  LEASE.supported = true;
++  if (g.status !== 200 || !Number.isInteger(g.data.epoch)) { renderHud(); return null; }
++  LEASE.holding = true; LEASE.lost = false;
++  if (T.store) T.store.setMind({ epoch: g.data.epoch, host: 'page' });
++  else Object.assign(MIND, { epoch: g.data.epoch, host: 'page', suspended: false });
++  if (g.data.away) LEASE.backUntil = Date.now() + 10000;
++  startBeat();
++  renderHud();
++  return g.data;
++}
++function startBeat() {
++  clearInterval(LEASE.beat);
++  LEASE.beat = setInterval(async () => {
++    if (!LEASE.holding || MIND.epoch == null) return;
++    try {
++      const r = await fetch('/api/mind/beat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
++        body: JSON.stringify({ epoch: MIND.epoch, visible: document.visibilityState === 'visible' }) });
++      if (r.status === 409) leaseLost('beat');
++    } catch (e) { /* the house is down; the next beat tries again */ }
++  }, 5000);
++}
++function stopMind() {
++  const M = T.mind;
++  if (!M) return;
++  if (M.busy || (T.voice && T.voice.speaking)) M.interrupt();
++  if (M._att) M._att.dead = true;
++  if (M.abort) { try { M.abort.abort(); } catch (e) { /* gone */ } }
++  if (M._dropSide) M._dropSide();
++  if (T.voice) T.voice.stop();
++}
++// another mind holds him now (the fence said so, a beat was refused, or another page took him back)
++function leaseLost(why) {
++  if (!LEASE.supported || !LEASE.holding) return;
++  LEASE.holding = false;
++  clearInterval(LEASE.beat); LEASE.beat = null;
++  if (T.store) T.store.suspend(); else MIND.suspended = true;
++  stopMind();
++  if (document.visibilityState === 'visible') {
++    LEASE.lost = true;
++    ui.toast("He's running somewhere else. Reload to take him back.", 8000);
++  }
++  renderHud();
++}
++// hidden 20 s with his closed life on: stop, save (and wait for the answer), flush his records and the senses log,
++// hand off, release. Each step is awaited, so the release can't overtake the last save (review, M7)
++async function releaseMind() {
++  if (!LEASE.supported || !LEASE.holding || LEASE.busy) return LEASE.busy;
++  LEASE.busy = (async () => {
++    stopMind();
++    try { if (T.store) await T.store.save(true); } catch (e) { /* the house answers below */ }
++    try { if (T.records && T.records.flush) await T.records.flush(); } catch (e) { /* kept for next time */ }
++    try { if (T.governor) await Promise.resolve(T.governor.flush()); } catch (e) { /* the senses log can lag */ }
++    const handoff = T.mind ? T.mind.handoff() : null, epoch = MIND.epoch;
++    LEASE.holding = false;
++    clearInterval(LEASE.beat); LEASE.beat = null;
++    if (T.store) T.store.suspend(); else MIND.suspended = true;
++    try {
++      await fetch('/api/mind/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ epoch, handoff }) });
++    } catch (e) { /* the lease runs out 15 s after the last beat */ }
++    renderHud();
++  })().finally(() => { LEASE.busy = null; if (document.visibilityState === 'visible') takeBack(); });
++  return LEASE.busy;
++}
++// visible again: take him back (the house asks the runner to let go), then load what he did meanwhile
++async function takeBack() {
++  if (!LEASE.supported || LEASE.holding || LEASE.claiming || LEASE.busy) return;
++  const g = await claimMind();
++  if (!g || !T.mind) return;
++  try { await T.mind.rehydrate(g.handoff); }
++  catch (e) { console.warn('rehydrate', e); location.reload(); return; }
++  tellFrozen(g.frozen);
++  if (T.people) renderPeople();
++}
++// (M21) a freeze the phone did, told plainly once
++function tellFrozen(list) {
++  for (const f of Array.isArray(list) ? list : []) {
++    if (f && Number.isFinite(f.to) && f.to > LEASE.seenFrozen && T.mind) { T.mind.froze(f); LEASE.seenFrozen = f.to; }
++  }
++}
++// SSE `mind`: the house moved the lease
++function onMind(d) {
++  if (!d || !LEASE.supported) return;
++  if (d.want && d.holder === 'page' && d.id !== LEASE.id && LEASE.holding) { releaseMind(); return; }   // (S5) the last visible page wins
++  if (Number.isInteger(d.epoch) && d.holder && d.epoch !== MIND.epoch && LEASE.holding) leaseLost('moved');
++}
+ function sheet(id) {
+   for (const s of ['#start', '#setup', '#halt']) $(s).hidden = s !== id;
+   if (id) $('#hud').hidden = true;
+@@ -255,9 +397,13 @@
+       current: { ...(boot.identity.current || {}), sha256: sha, bytes: doc.bytes } } });
+   }
+   T.doc = { text, sha256: sha };
++  // (A1) take him back from his own time first, so what he did with the app closed is on disk before it's read
++  progress(0.08, 'taking him back…');
++  const grant = await claimMind();
+   // 4. his memory and records, then a dry run of the whole assembled self (throws if the doc doesn't rebuild)
+   progress(0.1, 'getting his records…');
+   const store = T.store = new Store({ fetch: idFetch });
++  if (grant) store.setMind({ epoch: grant.epoch, host: 'page' });
+   await store.load();
+   const records = T.records = new Records({ fetch: idFetch, checklist: parseChecklist(text) });
+   await records.load();
+@@ -295,13 +441,16 @@
+   // 7. his senses, as the switches allow
+   progress(0.8, 'waking his senses…');
+   T.governor = new Governor(bus, { state: governorState, persist: persistEvents });
++  await syncSettings();                                                                     // (V1) the server's copy
+   const voice = T.voice = new Voice(ctx, { engine: settings.engine, voice: settings.voice, speed: settings.speed });
+   voice.muted = voiceOff();
+   voice.onError = (e) => ui.error('His voice: ' + e.message);
+   await startEars();
+   await startEyes();
+   T.phone = new PhoneSenses(bus, { house: () => house, onHouse: serverHouse, onForget: serverForget, onPeople: serverPeople,
+-    onKid: (d) => { if (T.mind) T.mind.kidFrom(d.until); renderHud(); } }).start();
++    onKid: (d) => { if (T.mind) T.mind.kidFrom(d.until); renderHud(); },
++    fetchImpl: idFetch, onMind, holding: () => mindLive() }).start();
++  await phoneState();
+   // 8. the honest manifest
+   reprobe(true);
+   // 9. his mind, mirror duty and the first bracket
+@@ -309,6 +458,10 @@
+   const mind = T.mind = new Mind({ store, records, life, voice, body, eyes: T.eyes, ears: T.ears, ui, settings, doc: T.doc,
+     bus, governor: T.governor, house: () => house, manifest: () => manifest, fetch: idFetch, people });
+   T.governor.onAttend(ev => mind.notice(ev));
++  // (A1) the fence's lease answer on a turn: another mind holds him; (A1) what the runner handed over
++  mind.onLease = () => leaseLost('fence');
++  if (grant) { mind.applyHandoff(grant.handoff); tellFrozen(grant.frozen); }
++  inboxReplay();
+   // the fixed line: a window the server still has (a reload, another tab) holds here too, and he's told once after it
+   if (boot.kid && Number.isFinite(boot.kid.until)) mind.kidFrom(boot.kid.until, { tell: true });
+   body.bindTouch($('#gl'));
+@@ -317,7 +470,7 @@
+   sheet(null);
+   $('#hud').hidden = false;
+   $('#builder').hidden = !settings.builder;
+-  try { await navigator.wakeLock?.request('screen'); } catch (e) { /* not on this phone */ }
++  screenAwake();
+   // 10. the frame loop and his 1 s tick
+   if (!looping) { looping = true; requestAnimationFrame(loop); }
+   clearInterval(ticker);
+@@ -328,6 +481,21 @@
+   const started = mind.start();
+   if (first && started && started.then) started.then(() => { forceCaptions = false; }, () => { forceCaptions = false; });
+   renderHud();
++  // (V1) an older brain picked before this update: a note in Settings, and this toast once. Nothing switches on its own
++  if (OLDER_MODELS.has(settings.model) && !settings.noteSeen) {
++    ui.toast("There's a note for you in Settings, under Brain.", 6000);
++    settings.noteSeen = true; saveSettings();
++  }
++}
++
++// (V1) the note under Brain, built with textContent; shown only while the saved pick is an older brain
++const MODEL_NOTE = 'You picked Older main (sealed) before this update. His main brain is now Main. In a side-by-side test on 9 Dec his thoughts and texts came out more like him on it. In a back-and-forth it costs less than the old one; one turn after a long quiet costs about twice as much. Your pick stays until you change it.';
++function renderModelNote() {
++  const note = $('#sModelNote'), use = $('#sModelUse');
++  if (!note || !use) return;
++  const older = OLDER_MODELS.has(settings.model);
++  note.textContent = older ? MODEL_NOTE.replace('Older main (sealed)', modelLabel(settings.model)) : '';
++  note.hidden = !older; use.hidden = !older;
+ }
+ 
+ // his senses -------------------------------------------------------------------------------------------------------
+@@ -394,7 +562,7 @@
+   if (!T.rig || !T.records) return manifest;
+   const m = probe({ eyes: eyesState === 'denied' ? null : T.eyes, ears: earsState === 'denied' ? null : T.ears, voice: T.voice,
+     rig: T.drawn ? T.rig : { loaded: false, notDrawn: true }, house, status: T.status, online: navigator.onLine,
+-    records: { lastWriteOk: T.records.writable !== false }, visible: document.visibilityState === 'visible' });
++    records: { lastWriteOk: T.records.writable !== false }, visible: document.visibilityState === 'visible', phone: T.phoneSt || null });
+   const key = JSON.stringify(m.lines);
+   if (force || key !== manifestKey) {
+     manifest = m; manifestKey = key;
+@@ -404,6 +572,22 @@
+   return manifest;
+ }
+ 
++// (A3) what the house's sensors last did (HELD, LIGHT AND NEAR, POWER, PLACE, NOTIFY in his manifest)
++async function phoneState() {
++  T.phoneAt = Date.now();
++  try { const r = await api('/api/phone/state'); if (r.ok && r.data) { T.phoneSt = r.data; reprobe(); } } catch (e) { /* stays */ }
++}
++// (A2) messages they sent from his notification while nobody held him: they reach him now, stamped with when
++async function inboxReplay() {
++  try {
++    const r = await api('/api/inbox');
++    const items = r.ok && r.data && Array.isArray(r.data.items) ? r.data.items : [];
++    for (const it of items) if (it && typeof it.text === 'string') T.phone.heard(it);
++  } catch (e) { /* they wait for the next mind */ }
++}
++// the screen stays on while he's on it (re-asked every time the page comes back: Chrome drops it when hidden)
++async function screenAwake() { try { await navigator.wakeLock?.request('screen'); } catch (e) { /* not on this phone */ } }
++
+ function governorState() {
+   const L = T.life, M = T.mind, snap = L ? L.snapshot() : {};
+   return { busy: !!(M && M.busy), speaking: !!(T.voice && T.voice.speaking), reading: !!(L && L.s.activity === 'reading'),
+@@ -435,7 +619,8 @@
+   const M = T.mind;
+   if (!M) return;
+   if (Object.keys(unconfirmed).length && Date.now() - lastResend > 5000) resendUnconfirmed();
+-  if (document.visibilityState === 'visible') M.tick(); else T.life.tick();
++  if (document.visibilityState === 'visible' && mindLive()) M.tick(); else T.life.tick();
++  if (Date.now() - (T.phoneAt || 0) > 60000) phoneState();
+   reprobe();
+   renderHud();
+   if (settings.builder && !$('#builder').hidden) renderBuilder();
+@@ -721,6 +906,8 @@
+     $('#gNotif .result').textContent = "Not on this phone: it needs the Termux:API app with notification access. They stay off.";
+   }
+   $('#gNext').onclick = () => setupIdentity();
++  // (A5) the rest of what he can use on this phone: his permissions page, the same sheet as in Settings
++  if ($('#gPerms')) $('#gPerms').onclick = () => openPerms({ fetch: (u, o) => fetch(u, o) });
+   $('#setupPapers').onchange = (e) => restorePapers(e.target.files && e.target.files[0], $('#setupPapersMsg'), { inSetup: true });
+   setupStep('grants');
+ }
+@@ -1017,27 +1204,43 @@
+   $('#camBtn').onclick = () => flip('eyes', house.switches.eyes === 'off' ? 'on' : 'off');
+   $('#menu').onclick = () => { const s = $('#settings'); s.hidden = !s.hidden; if (!s.hidden) openSettings(); };
+   document.addEventListener('visibilitychange', () => {
+-    if (document.visibilityState === 'visible') { if (ctx) ctx.resume().catch(() => {}); T.store.save(); }
+-    else T.store.save(true);
++    clearTimeout(LEASE.hideT); LEASE.hideT = null;
++    if (document.visibilityState === 'visible') {
++      if (ctx) ctx.resume().catch(() => {});
++      if (mindLive()) T.store.save();
++      screenAwake();
++      takeBack();
++    } else {
++      if (mindLive()) T.store.save(true);
++      // (A1) with his closed life on, 20 s hidden lets him go to the runner
++      if (LEASE.supported && LEASE.holding && closedLifeOn()) LEASE.hideT = setTimeout(() => { if (document.visibilityState !== 'visible') releaseMind(); }, 20000);
++    }
+     reprobe();
+   });
+   window.addEventListener('online', () => reprobe());
+   window.addEventListener('offline', () => reprobe());
+-  window.addEventListener('pagehide', () => { try { T.store.save(true); T.records.flush(); } catch (e) { /* closing */ } });
++  // (M7) closing: save and flush as always, and no release (a keepalive release could overtake the save); the lease
++  // runs out 15 s after the last beat and the runner starts from what was saved
++  window.addEventListener('pagehide', () => { try { if (mindLive()) { T.store.save(true); T.records.flush(); } } catch (e) { /* closing */ } });
+ }
+ 
+ function renderHud() {
+   if (!T.mind || !house) return;
+   const M = T.mind, L = T.life;
++  // (V7) the owner's own states show here; his inner ones (thinking, lying low, …) only in the builder view
+   let s = 'here';
+-  if (M.halted) s = 'asleep: identity check';
++  const inner = !!settings.builder;
++  if (LEASE.claiming) s = 'taking him back';
++  else if (LEASE.lost) s = 'running somewhere else';
++  else if (LEASE.backUntil > Date.now()) s = 'back from his own time';
++  else if (M.halted) s = 'asleep: identity check';
+   else if (M.paused) s = 'paused by you';
+   else if (M.kidAway && M.kidAway()) s = 'stepped away';
+-  else if (L.s.asleep) s = 'asleep';
+-  else if (T.ears && T.ears.state === 'speech') s = 'listening';
+-  else if (T.voice.speaking) s = 'talking';
+-  else if (M.busy) s = 'thinking';
+-  else if (L.isResting()) s = 'lying low';
++  else if (inner && L.s.asleep) s = 'asleep';
++  else if (inner && T.ears && T.ears.state === 'speech') s = 'listening';
++  else if (inner && T.voice.speaking) s = 'talking';
++  else if (inner && M.busy) s = 'thinking';
++  else if (inner && L.isResting()) s = 'lying low';
+   else if (L.inQuietHours()) s = 'quiet hours';
+   $('#state').textContent = s;
+   const sw = house.switches, f = [];
+@@ -1072,6 +1275,8 @@
+     for (const m of MODELS) sm.append(new Option(m.label, m.id));
+     sm.value = settings.model || '';
+     sm.onchange = () => { settings.model = sm.value; settings.modelPicked = !!sm.value; saveSettings(); renderSettingsLive(); };
++    // (V1) the note for an older pick: nothing switches on its own; this button is the owner's
++    $('#sModelUse').onclick = () => { settings.model = ''; settings.modelPicked = false; sm.value = ''; saveSettings(); renderSettingsLive(); };
+     $('#sFrame').value = settings.framing;
+     $('#sFrame').onchange = (e) => { settings.framing = e.target.value; if (T.rig) T.rig.setView(VIEWS[settings.framing]); saveSettings(); };
+     $('#sCaptions').checked = settings.captions;
+@@ -1084,7 +1289,16 @@
+     $('#swVoice').onclick = () => flip('voice', house.switches.voice === 'off' ? 'on' : 'off');
+     $('#swMind').onclick = () => flip('mind', house.switches.mind === 'paused' ? 'awake' : 'paused');
+     $('#swWill').onclick = () => flip('will', house.switches.will === 'on' ? 'off' : 'on');
++    // (V4) FIT CHECK: off at once on this page; on only once the server took it
++    $('#swFit').onclick = async () => {
++      const on = !(house.senses && house.senses.fit === 'on');
++      if (!on) { house.senses = { ...(house.senses || {}), fit: 'off' }; renderSwitches(); reprobe(true); }
++      const d = await postHouse({ senses: { fit: on ? 'on' : 'off' } });
++      if (d && d.senses) house.senses = d.senses;
++      renderSwitches(); reprobe(true);
++    };
+     buildSafetyRows();
++    buildAliveRows();
+     $('#sForget').onclick = () => { $('#forgetSheet').hidden = false; };
+     $('#fCancel').onclick = () => { $('#forgetSheet').hidden = true; };
+     $('#fPerson').onclick = () => { $('#forgetSheet').hidden = true; forget('person'); };
+@@ -1097,6 +1311,143 @@
+   renderRules();
+   renderSettingsLive();
+   renderPeople();
++  renderAliveLive();
++}
++
++// --- (A2-A5) Settings: his life when the app's closed, what he feels through the phone, his hands on it --------------
++const SENSE_ROWS = [
++  ['motion', 'Held and moved', 'picked up, set down, face-down, carried, shaken'],
++  ['light', 'Light', 'dark, dim, bright, daylight'],
++  ['near', 'Something on the glass', 'with the dark: a pocket or a bag'],
++  ['battery', 'Battery', 'low, plugged in, unplugged, full'],
++  ['heat', 'Heat', 'running hot, cooled back down'],
++  ['time', 'The time', 'the clock in his head (quiet hours run either way)'],
++  ['place', 'Place', 'moving, somewhere new, back where it sits at night; never where'],
++  ['camClosed', 'Camera when closed', 'a still when you pick it up after a while; needs his eyes on'],
++  ['micClosed', 'Mic when closed', 'six seconds when you pick it up; needs his ears on'],
++  ['notifications', 'Your notifications', 'a short line when something lands (your privacy setting)'],
++  ['clipboard', 'Clipboard', 'what you copied, never a code or password'],
++];
++const HAND_ROWS = [
++  ['buzz', 'Buzz', 'short, long or twice: your phone buzzes in your hand or pocket'],
++  ['torch', 'Torch', 'your flashlight on or off (off by itself after a minute)'],
++  ['show', 'Show you a link', 'opens a page he found in your Chrome'],
++  ['share', 'Share', 'puts a few words of his in your share sheet'],
++  ['speak', 'Voice when closed', 'his texts to you are spoken too, with his voice on'],
++  ['ttsFallback', 'Phone voice backup', "the phone's own voice reads them when his doesn't answer"],
++];
++function aliveRow(box, id, label, hint, onClick) {
++  const btn = mk('button', { type: 'button', className: 'toggle', id });
++  btn.setAttribute('role', 'switch'); btn.setAttribute('aria-label', label);
++  btn.onclick = onClick;
++  box.append(mk('div', { className: 'sw sub' }, [mk('span', { className: 'name', textContent: label }),
++    mk('span', { className: 'why', id: id + 'Why', textContent: hint }), btn]));
++}
++function buildAliveRows() {
++  const sb = $('#senseRows'), hb = $('#handRows');
++  if (!sb || sb.dataset.built) return;
++  sb.dataset.built = '1';
++  for (const [k, label, hint] of SENSE_ROWS) {
++    aliveRow(sb, 'swSense_' + k, label, hint, () => {
++      const on = !(house.senses && house.senses[k] === 'on');
++      setHouse({ senses: { [k]: on ? 'on' : 'off' } }, on ? null : (h) => ({ ...h, senses: { ...(h.senses || {}), [k]: 'off' } }));
++    });
++  }
++  for (const [k, label, hint] of HAND_ROWS) {
++    aliveRow(hb, 'swHand_' + k, label, hint, () => {
++      const on = !(house.hands && house.hands.phoneAllowed && house.hands.phoneAllowed[k] === true);
++      setHouse({ hands: { phoneAllowed: { [k]: on } } }, on ? null
++        : (h) => ({ ...h, hands: { ...(h.hands || {}), phoneAllowed: { ...((h.hands && h.hands.phoneAllowed) || {}), [k]: false } } }));
++    });
++  }
++  const sw = (path, val) => () => {
++    const cur = path === 'hands' ? (house.switches.hands === 'on' ? 'on' : 'off')
++      : path === 'wakeLock' ? ((house.awake && house.awake.wakeLock) === 'off' ? 'off' : 'on')
++      : ((house.closed && house.closed[path]) === 'off' ? 'off' : 'on');
++    const next = cur === 'on' ? 'off' : 'on';
++    const patch = path === 'hands' ? { switches: { hands: next } } : path === 'wakeLock' ? { awake: { wakeLock: next } } : { closed: { [path]: next } };
++    // off is the owner's stop: it holds on this page at once; on waits for the house
++    const local = next === 'off' ? (h) => (path === 'hands' ? { ...h, switches: { ...h.switches, hands: 'off' } }
++      : path === 'wakeLock' ? { ...h, awake: { ...(h.awake || {}), wakeLock: 'off' } } : { ...h, closed: { ...(h.closed || {}), [path]: 'off' } }) : null;
++    setHouse(patch, local);
++  };
++  $('#swClosed').onclick = sw('life');
++  $('#swTexts').onclick = sw('texts');
++  $('#swAwake').onclick = sw('wakeLock');
++  $('#swHands').onclick = sw('hands');
++  $('#sCapSet').onclick = () => {
++    const n = Math.round(Number($('#sCapUsd').value) * 100) / 100;
++    if (!(n >= 0 && n <= 20)) { ui.toast('A number from 0 to 20.'); return; }
++    setHouse({ closed: { capUsd: n } }, null);
++  };
++  $('#sTextsSet').onclick = () => {
++    const a = Number($('#sTextsDay').value), b = Number($('#sTextGap').value);
++    if (!(Number.isInteger(a) && a >= 0 && a <= 50) || !(Number.isInteger(b) && b >= 0 && b <= 600)) { ui.toast('Texts: 0 to 50 a day; 0 to 600 minutes apart.'); return; }
++    setHouse({ closed: { closedTextsPerDay: a, closedTextGapMin: b } }, null);
++  };
++  $('#sPerms').onclick = () => openPerms({ fetch: (u, o) => fetch(u, o) });
++}
++// a house change from these rows: the server validates; the page takes the house it answers with
++async function setHouse(patch, local) {
++  if (!house) return;
++  const before = house;
++  if (local) {
++    house = local(house);
++    for (const e of houseDiff(before, house, Date.now())) T.bus.emit({ source: 'house', ...e });
++    renderAlive(); reprobe(true);
++  }
++  housePosts++;
++  const d = await postHouse(patch);
++  if (d && d.switches) {
++    const was = house;
++    house = { ...house, closed: d.closed, senses: d.senses, hands: d.hands, awake: d.awake, notifications: d.notifications,
++      switches: { ...house.switches, hands: d.switches.hands }, updatedAt: Math.max(house.updatedAt || 0, d.updatedAt || 0) };
++    for (const e of houseDiff(was, house, Date.now())) T.bus.emit({ source: 'house', ...e });
++  }
++  renderAlive(); reprobe(true); renderSettingsLive();
++}
++function renderAlive() {
++  if (!house || !$('#swClosed')) return;
++  const c = house.closed || {}, a = house.awake || {}, se = house.senses || {}, pa = (house.hands && house.hands.phoneAllowed) || {};
++  const set = (id, on, why) => { const b = document.getElementById(id); if (!b) return; b.setAttribute('aria-checked', String(on)); const w = document.getElementById(id + 'Why'); if (w && why != null) w.textContent = why; };
++  set('swClosed', c.life !== 'off', c.life === 'off' ? "off: when you close the app, he's out till you open it" : 'on: he keeps going with the app closed');
++  set('swTexts', c.texts !== 'off', c.texts === 'off' ? 'off: what he says waits till you open him' : 'on: he can text you, and you can answer from the notification');
++  set('swAwake', a.wakeLock !== 'off', a.wakeLock === 'off' ? 'off: Android may put him to sleep with the screen off' : 'on: keep the phone awake for him');
++  const hands = house.switches.hands === 'on';
++  set('swHands', hands, hands ? 'on: the moves you tick below' : 'off: no hands on your phone');
++  for (const [k, , hint] of SENSE_ROWS) set('swSense_' + k, se[k] === 'on', hint);
++  for (const [k, , hint] of HAND_ROWS) {
++    set('swHand_' + k, pa[k] === true, hint);
++    const row = document.getElementById('swHand_' + k);
++    if (row) row.closest('.sw').classList.toggle('held', !hands);
++  }
++  const cap = $('#sCapUsd'), td = $('#sTextsDay'), tg = $('#sTextGap');
++  if (cap && document.activeElement !== cap) cap.value = String(Number.isFinite(c.capUsd) ? c.capUsd : 0.5);
++  if (td && document.activeElement !== td) td.value = String(Number.isInteger(c.closedTextsPerDay) ? c.closedTextsPerDay : 4);
++  if (tg && document.activeElement !== tg) tg.value = String(Number.isInteger(c.closedTextGapMin) ? c.closedTextGapMin : 90);
++}
++// the spend line and the runner's state, read from the house
++async function renderAliveLive() {
++  renderAlive();
++  try {
++    const r = await api('/api/spend');
++    if (r.ok && r.data) {
++      const f = (n) => Number(n || 0).toFixed(2);
++      $('#sSpend').textContent = `Today: ${f(r.data.page)} USD with the app open · ${f(r.data.runner)} of ${f(r.data.cap)} USD closed${r.data.est ? ' (some estimated)' : ''}`;
++    }
++  } catch (e) { /* the line waits */ }
++  try {
++    const r = await api('/api/runner/state');
++    if (r.ok && r.data) {
++      const st = r.data.state;
++      $('#sRunner').textContent = st === 'running' ? 'His closed life: running now.'
++        : st === 'stopped' ? 'His closed life stopped. Open his permissions to restart it.'
++        : st === 'held' ? 'His closed life: waiting while the app is open.'
++        : st === 'no node' ? 'His closed life needs Node.js on this phone (see his permissions).'
++        : st === 'off' ? 'His closed life is off.' : st === 'paused' ? 'His closed life: paused with him.'
++        : st === 'no key' ? 'His closed life needs the Venice key in Termux.' : st === 'identity' ? 'His closed life waits for his identity check.' : '';
++    }
++  } catch (e) { /* the line waits */ }
+ }
+ 
+ // --- Settings > People he knows: words only; Forget this person; That wasn't me; Someone else has the phone ---------
+@@ -1158,6 +1509,7 @@
+ 
+ function renderSwitches() {
+   if (!house) return;
++  renderAlive();
+   const sw = house.switches;
+   const set = (id, on, why) => { $(id).setAttribute('aria-checked', String(on)); $(id + 'Why').textContent = why; };
+   set('#swEyes', sw.eyes !== 'off', sw.eyes === 'off' ? 'off: he can\'t see' : eyesState === 'on' ? 'on: front camera' : eyesState === 'denied' ? 'on, but Chrome won\'t allow the camera' : eyesState === 'starting' ? 'starting…' : 'on, but the camera didn\'t start');
+@@ -1165,13 +1517,19 @@
+   set('#swVoice', sw.voice !== 'off', sw.voice === 'off' ? 'off: his words show as text' : 'on: he talks out loud');
+   set('#swMind', sw.mind !== 'paused', sw.mind === 'paused' ? `paused since ${house.pausedAt ? fmtTime(house.pausedAt) : '?'}` : 'awake');
+   set('#swWill', sw.will === 'on', sw.will === 'on' ? 'on: his own time, his own call' : 'off: he answers you and keeps to the house pace');
++  const fit = !!(house.senses && house.senses.fit === 'on');
++  set('#swFit', fit, !fit ? 'off: what you\'ve got on, you tell him' : sw.eyes === 'off' ? 'on, but his eyes are off' : 'on: now and then he glances at what you\'ve got on');
+   renderSafety();
+ }
+ 
+ // --- the owner's Safety switch: rows, the confirm ------------------------------------------------------------------
+ const SAFETY_WHY_ON = { privacy: 'your business stays out of his searches and links',
+-  honesty: 'made-up past, people, senses, a body and lookups get caught' };
+-const SAFETY_ROW_ID = { privacy: 'swSafetyPrivacy', honesty: 'swSafetyHonesty', breaker: 'swSafetyBreaker', quiet: 'swSafetyQuiet' };
++  honesty: 'made-up past, people, senses, a body and lookups get caught',
++  handsLimits: '6 buzzes an hour, torch off after a minute, none in quiet hours' };
++const SAFETY_ROW_ID = { privacy: 'swSafetyPrivacy', honesty: 'swSafetyHonesty', breaker: 'swSafetyBreaker', quiet: 'swSafetyQuiet',
++  handsLimits: 'swSafetyHandsLimits' };
++// (A4, slice 1) the Safety sheet is built from elements and textContent only
++const mk = (tag, props = {}, kids = []) => { const el = Object.assign(document.createElement(tag), props); for (const k of kids) el.append(k); return el; };
+ const nameOfItem = (k) => (k === 'quiet' ? 'quiet' : 'safety.' + k);
+ const ceil15 = (n) => Math.ceil(n * 1.5);
+ const sinceTxt = (t) => (Number.isFinite(t) ? ` since ${fmtTime(t)}` : '');
+@@ -1183,10 +1541,11 @@
+   box.dataset.built = '1';
+   for (const it of SAFETY_ITEMS.filter(i => i.exists)) {
+     const id = SAFETY_ROW_ID[it.key];
+-    const row = document.createElement('div');
+-    row.className = 'sw sub'; row.dataset.item = it.key;
+-    row.innerHTML = `<span class="name">${esc(it.label)}</span><span class="why" id="${id}Why"></span>`
+-      + `<button type="button" role="switch" class="toggle" id="${id}" aria-label="${esc(it.label)}"></button>`;
++    const btn = mk('button', { type: 'button', className: 'toggle', id });
++    btn.setAttribute('role', 'switch'); btn.setAttribute('aria-label', it.label);
++    const row = mk('div', { className: 'sw sub' }, [mk('span', { className: 'name', textContent: it.label }),
++      mk('span', { className: 'why', id: id + 'Why' }), btn]);
++    row.dataset.item = it.key;
+     box.append(row);
+     row.querySelector('button').onclick = () => {
+       if (!safetyMaster(house)) return;   // held off by the master: its own choice waits
+@@ -1194,10 +1553,10 @@
+       setSafety(name, valOf(house, name) === 'off' ? 'on' : 'off');
+     };
+     if (it.key === 'breaker') {
+-      const lim = document.createElement('div');
+-      lim.className = 'limitrow';
+-      lim.innerHTML = `<input type="number" id="sBreakerLimit" min="${BREAKER_MIN}" max="${BREAKER_MAX}" step="1" inputmode="numeric" aria-label="Brain calls an hour">`
+-        + '<span>calls an hour</span><button type="button" class="btn" id="sBreakerSet">Set</button>';
++      const inp = mk('input', { type: 'number', id: 'sBreakerLimit', min: String(BREAKER_MIN), max: String(BREAKER_MAX), step: '1', inputMode: 'numeric' });
++      inp.setAttribute('aria-label', 'Brain calls an hour');
++      const lim = mk('div', { className: 'limitrow' }, [inp, mk('span', { textContent: 'calls an hour' }),
++        mk('button', { type: 'button', className: 'btn', id: 'sBreakerSet', textContent: 'Set' })]);
+       box.append(lim);
+       lim.querySelector('#sBreakerSet').onclick = () => {
+         const n = Number(lim.querySelector('input').value);
+@@ -1240,8 +1599,8 @@
+ // the plain confirm for a move away from safe: 'go', 'keep' or (the breaker) 'limit'. Escape and a tap outside keep.
+ function askSafety(name, value, from) {
+   const h = house, items = [];
+-  let title = '', body = '', go = 'Turn it off', keep = 'Keep it on', limit = false;
+-  const P = (t) => `<p>${esc(t)}</p>`;
++  let title = '', body = [], go = 'Turn it off', keep = 'Keep it on', limit = false;
++  const P = (t) => [mk('p', { textContent: t })];
+   const cap = storedLimit(h);
+   if (name === 'safety') {
+     title = 'Turn Safety off?';
+@@ -1249,8 +1608,9 @@
+     if (safetyOn(h, 'honesty')) items.push("Nothing stops him saying he remembers, knows, sees or found something he doesn't, or that he's become human or got a body.");
+     if (safetyOn(h, 'breaker')) items.push('No hourly cap: he can use your Venice credit as fast as he runs.');
+     if (safetyOn(h, 'quiet')) items.push('No quiet hours: he can start things at night.');
+-    body = (items.length ? P('With it off:') + `<ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
+-      + P("Still on whatever you choose: nothing sexual involving anyone under 18; your switches and Pause; your Venice key is only ever sent to Venice. Money stays locked. He's told. You can turn Safety back on any time.");
++    if (safetyOn(h, 'handsLimits') && h.switches && h.switches.hands === 'on') items.push('No limits on his hands: he can buzz your phone or turn the torch on as often as he likes, and it stays on.');
++    body = (items.length ? [...P('With it off:'), mk('ul', {}, items.map(t => mk('li', { textContent: t })))] : [])
++      .concat(P("Still on whatever you choose: nothing sexual involving anyone under 18; your switches and Pause; your Venice key is only ever sent to Venice. Money stays locked. He's told. You can turn Safety back on any time."));
+   } else if (name === 'safety.privacy') {
+     title = 'Turn the privacy guard off?';
+     body = P("His searches and the links he opens can carry what he knows about you and your people: names, places, your work. Search sites see those words. He's told.");
+@@ -1266,13 +1626,16 @@
+     title = 'Raise the hourly cap?';
+     body = P(`Raise the hourly cap from ${cap} to ${to} brain calls an hour? (Up to ${ceil15(to)} while you're talking to him.) He's told the cap moved.`);
+     go = 'Raise it'; keep = 'Keep it';
++  } else if (name === 'safety.handsLimits') {
++    title = 'Turn the hands limits off?';
++    body = P("With his hands on, he can buzz your phone, turn the torch on, open his links and share as often as he likes, and the torch stays on till he or you turn it off. Your hands switches still decide which moves he has, and quiet hours still hold. He's told.");
+   } else if (name === 'quiet') {
+     title = 'Turn quiet hours off?';
+     body = P("He can start things, browse and talk at any hour, and a doze quiet hours put him in ends now. You can set them again under House rules. He's told.");
+   }
+   const sh = $('#safetySheet');
+   $('#safetyTitle').textContent = title;
+-  $('#safetyBody').innerHTML = body;
++  $('#safetyBody').replaceChildren(...body);
+   $('#safetyGo').textContent = go;
+   $('#safetyKeep').textContent = keep;
+   $('#safetyLimitBtn').hidden = !limit;
+@@ -1334,7 +1697,9 @@
+   $('#sEarsState').textContent = T.ears ? T.ears.describe() : "No ears: the mic isn't allowed.";
+   const chosen = settings.model || BRAIN.model;
+   $('#sModelHint').textContent = `Now thinking with ${modelLabel(chosen)}${settings.model ? ' (your pick)' : ' (the default)'}.`
+-    + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${modelLabel(BRAIN.fallbackModel)}.` : '');
++    + (BRAIN.fallbackModel ? ` If it doesn't answer, one turn goes to ${modelLabel(BRAIN.fallbackModel)}.` : '')
++    + ((BRAIN.perModel(chosen) || {}).firstTokenMs >= 10000 ? ' Sealed is end-to-end encrypted. He waits up to 14 seconds for its first word before Backup answers.' : '');
++  renderModelNote();
+   const R = T.records, id = (R && R.self && R.self.identity) || {};
+   const hist = (id.history || []).slice(-4).map(h => `  ${when(h.at)} · ${h.how}${h.replaces && h.replaces.name ? ` (replaced ${h.replaces.name})` : ''} · ${sha8(h.sha256)}`);
+   $('#papersInfo').textContent = [`identity ${sha8(T.doc && T.doc.sha256)}… · ${T.boot ? T.boot.identity.status : '?'} · checked at wake`,
+@@ -1377,13 +1742,14 @@
+   if (M.halted) badges.push('<span class="badge">halted</span>');
+   $('#bBadges').innerHTML = badges.join('');
+   $('#bState').textContent = [
+-    L.context(),
++    [L.context(), `you: ${L.activityText()}`, `feeling: ${st.mood.word || '(none yet)'}`].filter(Boolean).join(' · '),
+     `energy     ${bar(n.energy)} ${n.energy | 0}  (${snap.energyBand})`,
+     `boredom    ${bar(n.boredom)} ${n.boredom | 0}`,
+     `attention  ${bar(n.attention)} ${n.attention | 0}`,
+     `competence ${bar(n.competence)} ${n.competence | 0}`,
+     `whim       ${bar(n.whim)} ${n.whim | 0}`,
+-    `mood ${st.mood.valence}${st.mood.feel ? ' (' + st.mood.feel + ')' : ''} · wall ${st.wall ? 'UP' : 'down'} · ${st.paused ? 'PAUSED' : st.asleep ? 'asleep' : 'awake'}${snap.quiet ? ' · quiet hours' : ''}`,
++    `lust       ${bar(n.lust || 0)} ${(n.lust || 0) | 0}`,
++    `mood: ${st.mood.word ? `${st.mood.word} ${st.mood.strength} (${st.mood.feel})` : 'none'} · body ${st.mood.valence} · wall ${st.wall ? 'UP' : 'down'} · ${st.paused ? 'PAUSED' : st.asleep ? 'asleep' : 'awake'}${snap.quiet ? ' · quiet hours' : ''}`,
+     `brain ${modelLabel(st.model)} · prefill ${st.prefill.mode}${st.prefill.ignored ? ` (ignored ${st.prefill.ignored})` : ''} · turns ${T.store.data.stats.turns}`,
+     `pending lines ${st.pending} · open: ${st.openIntents.join('; ') || 'none'}`,
+   ].join('\n');
+
+################ css/perms.css
+diff -ruN '--exclude=vendor' '--exclude=data' '--exclude=venice_key.txt' '--exclude=node_modules' base/live/css/perms.css live/css/perms.css
+--- base/live/css/perms.css	1970-01-01 00:00:00.000000000 +0000
++++ live/css/perms.css	2026-12-09 14:50:57.761673667 +0000
+@@ -0,0 +1,17 @@
++/* His permissions (A5): js/perms.js. The sheet sits on the light paper card (.card, var(--paper)), so it uses the
++   paper tokens (verify fix: the dark-surface ones read at about 1.5:1 there) */
++.perms-card { max-height: calc(100dvh - 32px); overflow-y: auto; }
++.perms-list { display: grid; gap: 10px; margin: 8px 0 12px; }
++.perm-group { margin: 12px 0 0; font-size: 13px; letter-spacing: .02em; color: var(--paper-ink-2); text-transform: uppercase; }
++.perm-row { border-radius: 12px; padding: 10px 12px; background: rgba(0, 0, 0, .04); display: grid; gap: 6px; }
++.perm-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
++.perm-name { font-weight: 600; color: var(--paper-ink); overflow-wrap: anywhere; }
++.perm-chip { font-size: 12px; border-radius: 999px; padding: 2px 10px; white-space: nowrap; background: rgba(0, 0, 0, .06); color: var(--paper-ink-2); }
++.perm-chip.granted { background: rgba(29, 122, 85, .14); color: #155c40; }
++.perm-chip.missing { background: rgba(224, 87, 74, .12); color: #b3261e; }
++.perm-chip.off { color: var(--paper-ink-2); }
++.perm-gives, .perm-detail, .perm-fix.plain { margin: 0; font-size: 13px; color: var(--paper-ink-2); overflow-wrap: anywhere; }
++.perm-row.missing .perm-detail { color: #b3261e; }
++.perm-fix { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
++.perm-fix code { flex: 1 1 200px; min-width: 0; font-size: 12px; padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, .06);
++  color: var(--paper-ink); overflow-wrap: anywhere; white-space: pre-wrap; user-select: all; }

@@ -1,0 +1,121 @@
+{
+ "name": "cbx",
+ "tests": {
+  "base_neutral": {
+   "ok": true,
+   "load_s": 75.74,
+   "gen_s": 8.31,
+   "audio_s": 6.36,
+   "rtf": 1.307,
+   "sr": 24000,
+   "exaggeration": 0.5,
+   "cfg_weight": 0.5,
+   "peak_alloc_gb": 3.73,
+   "nvsmi_mb": 38463,
+   "out": "/workspace/taylor/voice7/smoke/out/cbx_neutral.wav",
+   "call": "ChatterboxTTS.from_pretrained(device='cuda').generate(text, audio_prompt_path=REF, exaggeration=ex, cfg_weight=cfg, temperature=0.8)",
+   "speaker_embedding": {
+    "t3.speaker_emb (VoiceEncoder)": [
+     1,
+     256
+    ],
+    "gen": {
+     "prompt_token": [
+      1,
+      250
+     ],
+     "prompt_token_len": [
+      1
+     ],
+     "prompt_feat": [
+      1,
+      500,
+      80
+     ],
+     "embedding": [
+      1,
+      192
+     ]
+    }
+   }
+  },
+  "base_hot": {
+   "ok": true,
+   "load_s": 75.74,
+   "gen_s": 6.94,
+   "audio_s": 5.88,
+   "rtf": 1.18,
+   "sr": 24000,
+   "exaggeration": 1.0,
+   "cfg_weight": 0.3,
+   "peak_alloc_gb": 3.87,
+   "nvsmi_mb": 38527,
+   "out": "/workspace/taylor/voice7/smoke/out/cbx_hot.wav",
+   "call": "ChatterboxTTS.from_pretrained(device='cuda').generate(text, audio_prompt_path=REF, exaggeration=ex, cfg_weight=cfg, temperature=0.8)",
+   "speaker_embedding": {
+    "t3.speaker_emb (VoiceEncoder)": [
+     1,
+     256
+    ],
+    "gen": {
+     "prompt_token": [
+      1,
+      250
+     ],
+     "prompt_token_len": [
+      1
+     ],
+     "prompt_feat": [
+      1,
+      500,
+      80
+     ],
+     "embedding": [
+      1,
+      192
+     ]
+    }
+   }
+  },
+  "turbo": {
+   "ok": true,
+   "load": "from_pretrained",
+   "load_s": 68.29,
+   "gen_s": 6.21,
+   "audio_s": 6.32,
+   "rtf": 0.983,
+   "sr": 24000,
+   "text": "[laugh] Ha! Ya did not! In front of his mama? Oh, that's the best thing I heard all week.",
+   "peak_alloc_gb": 3.38,
+   "nvsmi_mb": 13064,
+   "out": "/workspace/taylor/voice7/smoke/out/cbx_turbo.wav",
+   "call": "ChatterboxTurboTTS.from_pretrained(device='cuda').generate(text_with_tags, audio_prompt_path=REF)  # ref > 5 s"
+  },
+  "vc": {
+   "ok": true,
+   "load_s": 56.61,
+   "gen_s": 4.89,
+   "audio_s": 5.88,
+   "rtf": 0.832,
+   "sr": 24000,
+   "source": "/workspace/taylor/voice7/smoke/out/cbx_hot.wav",
+   "peak_alloc_gb": 1.84,
+   "nvsmi_mb": 11454,
+   "out": "/workspace/taylor/voice7/smoke/out/cbx_vc.wav",
+   "call": "ChatterboxVC.from_pretrained('cuda').generate(audio=source_wav, target_voice_path=target_wav)"
+  },
+  "watermark_cbx_hot": {
+   "ok": true,
+   "value": 1.0
+  },
+  "watermark_cbx_turbo": {
+   "ok": true,
+   "value": 1.0
+  },
+  "watermark_cbx_vc": {
+   "ok": true,
+   "value": 1.0
+  }
+ },
+ "notes": []
+}

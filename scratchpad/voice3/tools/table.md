@@ -1,0 +1,32 @@
+| blind | audition | model | variant | text | L0 F0 (Hz) | audition F0 (Hz) | BLAND | SPREAD | max line WER |
+|---|---|---|---|---|---|---|---|---|---|
+| b29 | A_qa_docs_say_k05 | qwen3-tts-vd-1.7b | docs | say | 206.6 | 213 | 30.9 | 51.1 | 0.19 |
+| b18 | A_qa_docs_say_k14 | qwen3-tts-vd-1.7b | docs | say | 208.7 | 202 | 47.2 | 33.9 | 0.143 |
+| b24 | A_qa_docs_std_k06 | qwen3-tts-vd-1.7b | docs | std | 229.8 | 222 | 29.8 | 51.3 | 0.095 |
+| b22 | A_qa_docs_std_k11 | qwen3-tts-vd-1.7b | docs | std | 207.9 | 206 | 36.4 | 32.7 | 0.095 |
+| b23 | A_qa_med_say_k01 | qwen3-tts-vd-1.7b | med | say | 204.5 | 195 | 39.3 | 65.0 | 0.19 |
+| b05 | A_qa_med_say_k12 | qwen3-tts-vd-1.7b | med | say | 204.0 | 194 | 35.4 | 50.6 | 0.214 |
+| b08 | A_qa_med_std_k06 | qwen3-tts-vd-1.7b | med | std | 170.6 | 177 | 35.9 | 24.5 | 0.107 |
+| b17 | A_qa_med_std_k10 | qwen3-tts-vd-1.7b | med | std | 220.5 | 219 | 36.0 | 70.6 | 0.143 |
+| b09 | A_qa_short_say_k00 | qwen3-tts-vd-1.7b | short | say | 184.3 | 196 | 30.1 | 69.5 | 0.214 |
+| b02 | A_qa_short_say_k13 | qwen3-tts-vd-1.7b | short | say | 227.9 | 241 | 23.0 | 27.6 | 0.095 |
+| b16 | A_qa_short_std_k00 | qwen3-tts-vd-1.7b | short | std | 217.8 | 198 | 36.8 | 58.3 | 0.095 |
+| b19 | A_qa_short_std_k03 | qwen3-tts-vd-1.7b | short | std | 197.2 | 200 | 35.7 | 61.2 | 0.095 |
+| b27 | A_qa_zh_say_k11 | qwen3-tts-vd-1.7b | zh | say | 171.2 | 179 | 40.8 | 36.0 | 0.107 |
+| b01 | A_qa_zh_say_k15 | qwen3-tts-vd-1.7b | zh | say | 216.9 | 218 | 39.6 | 40.8 | 0.19 |
+| b11 | A_qa_zh_std_k00 | qwen3-tts-vd-1.7b | zh | std | 193.8 | 204 | 32.2 | 37.7 | 0.095 |
+| b07 | A_qa_zh_std_k03 | qwen3-tts-vd-1.7b | zh | std | 203.0 | 206 | 37.3 | 36.7 | 0.091 |
+| b25 | B_my_y_south_say_k02 | maya1 | y_south | say | 197.9 | 186 | 62.1 | 28.9 | 0.19 |
+| b06 | B_my_y_south_std_k00 | maya1 | y_south | std | 175.7 | 179 | 66.5 | 51.6 | 0.095 |
+| b15 | B_my_y_texan_say_k02 | maya1 | y_texan | say | 212.9 | 215 | 44.9 | 32.6 | 0.143 |
+| b03 | B_my_y_texan_std_k02 | maya1 | y_texan | std | 228.2 | 216 | 44.1 | 38.3 | 0.095 |
+| b28 | B_ms_m_drawl_say_k05 | moss-voicegenerator | m_drawl | say | 182.3 | 182 | 51.5 | 26.3 | 0.273 |
+| b14 | B_ms_m_drawl_std_k02 | moss-voicegenerator | m_drawl | std | 175.0 | 179 | 43.1 | 23.7 | 0.13 |
+| b13 | B_ms_m_texas_say_k00 | moss-voicegenerator | m_texas | say | 208.6 | 197 | 55.3 | 56.9 | 0.143 |
+| b21 | B_ms_m_texas_std_k03 | moss-voicegenerator | m_texas | std | 198.7 | 205 | 51.5 | 38.3 | 0.095 |
+| b04 | B_vxrestyle_qa_med_say_k12 | voxcpm2 | restyle | say | - | 187 | 33.8 | 67.3 | 0.095 |
+| b12 | B_vxrestyle_qa_short_std_k00 | voxcpm2 | restyle | std | - | 229 | 32.1 | 65.9 | 0.095 |
+| b10 | B_vx_v_drawl_say_k04 | voxcpm2 | v_drawl | say | 178.5 | 190 | 30.4 | 27.8 | 0.13 |
+| b00 | B_vx_v_drawl_std_k01 | voxcpm2 | v_drawl | std | 187.9 | 207 | 54.6 | 64.7 | 0.095 |
+| b20 | B_vx_v_texas_say_k01 | voxcpm2 | v_texas | say | 165.1 | 174 | 30.4 | 53.0 | 0.13 |
+| b26 | B_vx_v_texas_std_k03 | voxcpm2 | v_texas | std | 196.9 | 203 | 23.8 | 32.9 | 0.13 |

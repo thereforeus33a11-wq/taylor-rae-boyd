@@ -1,0 +1,21 @@
+### 8.6 The vault (`hands/vault.py`, `data/vault/`)
+
+- **What it holds:** per account (site, handle, password, created date, status, who finished the sign-up), the email
+  for his sign-ups.
+- **The model never sees any of it.** The fill is done by the house with one `Input.insertText` into the focused
+  field, after checking that field's class and the site's host match the entry (a password is never filled into a
+  non-password field or on another host). His looks say "filled by the vault"; the picture masks it.
+- **Encrypted at rest** with AES-GCM from Termux's `python-cryptography` package (Python's standard library has no
+  cipher; home-made crypto is out), installed only when the owner turns Accounts on (decision 18.8). The key: a
+  deterministic signature from Termux:API's hardware keystore (`termux-keystore sign`), so it never sits in a file
+  (a design idea S0 verifies); if that fails, a 0600 key file excluded everywhere the Venice key is excluded.
+  Honest note for the owner: anything running as Termux can ask for the same signature, so this protects a copied
+  folder, not a compromised phone (1.5).
+- **Never** in his papers, the record, the diary, the builder view, `/api/self`, the zips, or any prompt. A sentinel
+  test plants a known password and searches every output for it.
+- **The owner** can see an account's password in Settings behind a fingerprint prompt (`termux-fingerprint`), and
+  can export the vault to a file of their own choosing. Both routes need the owner's pairing (1.6) as well as the
+  fingerprint.
+- **Forget everything** asks separately: "Also forget his passwords? His accounts stay open on the sites; without
+  these you can't get back in."
+

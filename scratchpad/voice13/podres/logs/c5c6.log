@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/taylor/voice13/tools/prep13.py", line 24, in <module>
+    a = librosa.load(f'{BANK}/her/conv/T1/ref/{hs}.wav', sr=SR)[0]; c = librosa.load(f'{BANK}/D_T1/{d}/ref/b{b:02d}.wav', sr=SR)[0]
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/tl/help-env/lib/python3.12/site-packages/librosa/core/audio.py", line 156, in load
+    y, sr_native = __soundfile_load(path, offset, duration, dtype)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/tl/help-env/lib/python3.12/site-packages/librosa/core/audio.py", line 179, in __soundfile_load
+    context = sf.SoundFile(path)
+              ^^^^^^^^^^^^^^^^^^
+  File "/root/tl/help-env/lib/python3.12/site-packages/soundfile.py", line 708, in __init__
+    self._file = self._open(file, mode_int, closefd)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/tl/help-env/lib/python3.12/site-packages/soundfile.py", line 1296, in _open
+    raise LibsndfileError(err, prefix=f"Error opening {self.name!r}: ")
+soundfile.LibsndfileError: Error opening '/workspace/taylor/voice13/bank13/D_T1/G/ref/b11.wav': System error.

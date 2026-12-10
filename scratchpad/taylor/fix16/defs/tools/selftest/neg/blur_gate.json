@@ -1,0 +1,264 @@
+{
+ "result": "FAIL",
+ "base": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/tools/selftest/front_bare_v14_copy.png",
+ "composite": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/taylor/fix16/defs/tools/selftest/neg/blur_composite.png",
+ "checks": [
+  {
+   "key": "A",
+   "name": "pixels differing outside the change mask",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"head_neck\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "B",
+   "name": "pixels differing inside protect \"chest\"",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "alpha_composite(base, layer) != composite",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "C",
+   "name": "layer alpha > 0 inside protect masks",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "D",
+   "name": "pixels lightened by >= 2 luma levels",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E",
+   "name": "ink pixels on hair / clothes / background (outside body)",
+   "ok": true,
+   "value": 0,
+   "rule": "== 0",
+   "info": false
+  },
+  {
+   "key": "E.i",
+   "name": "ink pixels in the outline / rim zone",
+   "ok": true,
+   "value": 0,
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "H",
+   "name": "valid new-line profiles",
+   "ok": true,
+   "value": 416,
+   "rule": ">= 10",
+   "info": false
+  },
+  {
+   "key": "F1",
+   "name": "edge width median (px): new vs matched v14",
+   "ok": false,
+   "value": {
+    "new": 1.721,
+    "v14_matched": 1.404,
+    "bins": [
+     {
+      "bin": "1.4-1.9",
+      "n_new": 39,
+      "new_median": 1.589,
+      "ref": 1.373,
+      "ref_src": "base"
+     },
+     {
+      "bin": "1.9-2.6",
+      "n_new": 377,
+      "new_median": 1.738,
+      "ref": 1.407,
+      "ref_src": "base"
+     }
+    ]
+   },
+   "rule": "new <= v14_matched + 0.15",
+   "info": false
+  },
+  {
+   "key": "F2",
+   "name": "edge width p75 (px): new vs v14",
+   "ok": false,
+   "value": {
+    "new": 1.831,
+    "v14": 1.542
+   },
+   "rule": "new <= v14 + 0.15",
+   "info": false
+  },
+  {
+   "key": "F0",
+   "name": "edge width median (px): new vs v14 overall (unmatched)",
+   "ok": false,
+   "value": {
+    "new": 1.721,
+    "v14": 1.299,
+    "new_fwhm": 2.23,
+    "v14_fwhm": 1.88
+   },
+   "rule": "info: new <= v14 + 0.15",
+   "info": true
+  },
+  {
+   "key": "F.i",
+   "name": "new lines FWHM / coverage width median (px)",
+   "ok": true,
+   "value": {
+    "fwhm": 2.23,
+    "cov": 1.56,
+    "v14_fwhm": 1.88,
+    "v14_cov": 1.08
+   },
+   "rule": "info",
+   "info": true
+  },
+  {
+   "key": "G",
+   "name": "ink colour dE76 to nearest v14 ink (worst stroke)",
+   "ok": true,
+   "value": {
+    "worst": 0.07,
+    "strokes": [
+     {
+      "bbox": [
+       701,
+       659,
+       704,
+       690
+      ],
+      "rgb": [
+       24,
+       6,
+       4
+      ],
+      "nearest": "v14 dark ink (front_bare)",
+      "dE": 0.07
+     },
+     {
+      "bbox": [
+       765,
+       1112,
+       774,
+       1138
+      ],
+      "rgb": [
+       24,
+       6,
+       4
+      ],
+      "nearest": "v14 dark ink (front_bare)",
+      "dE": 0.07
+     },
+     {
+      "bbox": [
+       643,
+       1314,
+       684,
+       1457
+      ],
+      "rgb": [
+       24,
+       6,
+       4
+      ],
+      "nearest": "v14 dark ink (front_bare)",
+      "dE": 0.07
+     },
+     {
+      "bbox": [
+       929,
+       1885,
+       938,
+       2031
+      ],
+      "rgb": [
+       24,
+       6,
+       4
+      ],
+      "nearest": "v14 dark ink (front_bare)",
+      "dE": 0.07
+     }
+    ]
+   },
+   "rule": "<= 8.0",
+   "info": false
+  },
+  {
+   "key": "G.i",
+   "name": "composite core colour, darkest full-coverage profiles: new vs v14",
+   "ok": true,
+   "value": {
+    "new": [
+     67,
+     38,
+     32
+    ],
+    "v14": [
+     24,
+     6,
+     4
+    ],
+    "dE": 18.46
+   },
+   "rule": "info",
+   "info": true
+  }
+ ],
+ "sheets": [
+  "selftest/neg/blur_gate_sheet_01.png"
+ ],
+ "regions": [
+  [
+   687,
+   645,
+   720,
+   714
+  ],
+  [
+   747,
+   1087,
+   793,
+   1164
+  ],
+  [
+   626,
+   1287,
+   704,
+   1484
+  ],
+  [
+   914,
+   1867,
+   954,
+   2064
+  ]
+ ]
+}

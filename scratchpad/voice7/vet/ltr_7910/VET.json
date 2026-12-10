@@ -1,0 +1,85 @@
+{
+  "id": "ltr_7910",
+  "vetted": "2026-12-05",
+  "verdict": "doubtful",
+  "summary": "I could not refute the licence. Google's own LICENSE.txt in the official OpenSLR doc archive says CC BY 4.0, and the LibriVox audio under it is public domain. The speaker label is confirmed: in the official SPEAKERS.txt, 7910 is a female reader registered as 'southernemma'. Every row I checked is her own LibriVox reading. Three soft points keep this at doubtful. (a) The parquet comes from a third-party Hugging Face mirror; I could not compare it byte for byte with OpenSLR. (b) Adulthood rests only on indirect signs. (c) LibriTTS-R audio is re-made by a neural vocoder (Miipher). The performance is hers, but the waveform is machine output. Recommendation: use the raw LibriVox chapters on archive.org (CC0 / Public Domain Mark, uploaded by LibriVox) as the main source and as the speaker-check reference. Use LibriTTS-R for transcripts or as extra data, with attribution.",
+  "checks": {
+    "1_licence": {
+      "result": "pass",
+      "evidence": [
+        "Official OpenSLR doc archive, fetched on the pod from https://openslr.elda.org/resources/141/doc.tar.gz (sha256 285eaef68ebf3b1256b43dc3d86d49b20165a7940dd7eb5a162d2b150f46721b). Its LibriTTS_R/LICENSE.txt (sha256 00d4ddef...366644) reads in full: 'The LibriTTS-R corpus is made available by Google LLC under a Creative Commons Attribution 4.0 International License. See <http://creativecommons.org/licenses/by/4.0/>.'",
+        "OpenSLR page https://www.openslr.org/141/, fetched directly on the pod (sha256 6b0262043e82cadfce2bdb514b09f17d04a20895f0deb4eae8a74e9ade83ba60): 'Identifier: SLR141 ... License: CC BY 4.0'. No extra terms.",
+        "HF mirror card https://huggingface.co/datasets/mythicinfinity/libritts_r (README sha256 f6bfa511...35137b, repo commit 0d1718db351207d5a493135a62d5ed8cc4733830): 'license: cc-by-4.0' and '- **License:** CC BY 4.0'. API: gated false, tag license:cc-by-4.0. The repo has no other licence file. Its bibtex line 'copyright = .../by-nc-nd/4.0/' covers the arXiv paper, not the data.",
+        "No NC, ND or SA. No clause anywhere about commercial use, voice cloning, TTS or AI training.",
+        "Underlying audio: LibriVox says 'if you record for LibriVox, all your recordings will be donated to the public domain' and 'LibriVox recordings are in the public domain, which means people can do anything they like with them' (https://librivox.org/pages/public-domain/, sha256 814aaee5...8c48564). The archive.org items were uploaded by info@librivox.org: nether_world_1302_librivox (licenseurl publicdomain/zero/1.0 = CC0), the_two_destinies_1402_librivox (publicdomain/mark/1.0), hume_history_england_1c_1301_librivox (publicdomain/mark/1.0), spiritofamericanliterature_1304_librivox (publicdomain/zero/1.0).",
+        "Small caveat: LibriVox says its recordings are public domain in the USA 'but not necessarily in other countries'. Google's CC BY 4.0 grant covers the LibriTTS-R files worldwide. This matters only outside the USA.",
+        "Also listed by the finder. MLS English (parler-tts/mls_eng, gated false): 'Public Domain, Creative Commons Attribution 4.0 International Public License (CC-BY-4.0)'; its card also says 'You agree to not attempt to determine the identity of speakers in this dataset.' HiFiTTS-2 (nvidia/hifitts-2, gated false): 'GOVERNING TERMS: This dataset is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0)'. The NVIDIA ethics paragraph is advice, not a ban."
+      ]
+    },
+    "2_uploader": {
+      "result": "partly confirmed",
+      "evidence": [
+        "Chain of rights: the reader donated her recordings to the public domain through LibriVox. Google released LibriTTS-R under CC BY 4.0. mythicinfinity/libritts_r (created 2024-02-03; formerly blabble-io/libritts_r) is a third-party re-upload, which CC BY 4.0 allows. The mirror is not the rights holder.",
+        "Not confirmed: byte identity with the official train_clean_360.tar.gz (28 GB). The shard is train.clean.360-00037-of-00062.parquet, size 526,993,956, xet sha256 9f73cf23c0ff6daa29da1d05e269c3eb18258c86f6975ff9e3e65ba4003f3a25.",
+        "Confirmed: row group 5 holds 100 rows, all speaker_id 7910, from chapters 80534 (58) and 294690 (42). The official SPEAKERS.txt line is '7910 | F | train-clean-360 | 25.24 | southernemma'. The official CHAPTERS.txt lists 80534 = Nether World ch 27, 294690 = Two Destinies ch IV and 105673 = Hume 1C ch 31 part 5, all reader 7910. The LibriVox API names reader 7910 'southernemma' as the only reader of each of these sections.",
+        "Same human performance: 5 Two Destinies rows were found, in order, inside the official LibriVox mp3 twodestinies_04_collins_64kb.mp3 (md5 cd163444e12f562d24c9d2a2993f9a51 matches the archive.org metadata). They sit at 65.97, 80.12, 129.18, 165.00 and 283.23 s. Envelope correlation was r = 0.89 to 0.94, against 0.24 to 0.43 at every other offset (99th percentile).",
+        "Not ripped from TV, film, games or YouTube. These are solo LibriVox chapters recorded for LibriVox, released 2013-2014."
+      ]
+    },
+    "3_speaker": {
+      "result": "pass on fame; adult only by indirect signs",
+      "evidence": [
+        "Published label: LibriVox reader 7910, catalog and forum name 'southernemma' (https://librivox.org/reader/7910, page sha256 802dd391...3384e). No real name and no web link are published. She read 5 sections in total, all in group projects: Nether World, Two Destinies, Hume 1C, Spirit of American Literature and Mysteries of London.",
+        "Web searches for \"southernemma\" and for \"southernemma\" plus librivox found nothing: no public figure, actor, voice actor, streamer or YouTuber. The screening judges named no famous person (6 of 6 answers were 'none').",
+        "I did not try to find the person behind the handle (the MLS card asks users not to try to identify speakers).",
+        "Adult: judge age estimates were 28, 28 and 35 on the main clip and 30, 28 and 30 on the extra clip. She recorded in 2013-2014 and took part in multi-reader projects. No age is published, so this is indirect but consistent."
+      ]
+    },
+    "4_one_human_not_ai": {
+      "result": "pass with caveat",
+      "evidence": [
+        "One speaker: solo LibriVox sections recorded 2013-2014, before neural voice cloning was common. The judges counted 1 speaker in all 6 answers.",
+        "Caveat: LibriTTS-R audio is neural resynthesis. The OpenSLR page says 'a speech restoration model, Miipher ... was used'. My check fits this. Raw waveform correlation with the LibriVox mp3 was only 0.14 and 0.11 at the matching offsets (80.13 s and 129.21 s), while the envelopes match at 0.93. So the words and delivery are hers, but the waveform is machine output. It may smooth her timbre and accent a little. Use the raw LibriVox audio as the speaker-verification reference."
+      ]
+    }
+  },
+  "sample_check": "find_datasets/samples/ltr_7910.wav (sha256 e5735ff12c5d304ff2ecb97caa0406e64ee98842f912ccee58b7db24c3bf83c4, 43.18 s, 16 kHz mono PCM16) is exactly 4 parquet rows resampled from 24 kHz, at offsets 0.00, 9.18, 19.32 and 30.90 s (r 0.995 to 0.9995). ltr_7910_mix.wav (sha256 09427099f82204a8772a5bfd7bdbf7b2d76162bede599fcf3c9cda1a0b3553d4, 35.38 s) is the other 4 rows (r 0.998 to 0.9996). All 8 files in ltr_7910_orig/ are byte-identical to the parquet audio bytes I extracted myself.",
+  "provenance": {
+    "url": "https://huggingface.co/datasets/mythicinfinity/libritts_r/resolve/main/data/train.clean.360/train.clean.360-00037-of-00062.parquet",
+    "repo_commit": "0d1718db351207d5a493135a62d5ed8cc4733830",
+    "row_group": 5,
+    "official_release": "https://www.openslr.org/141/ (LibriTTS-R, SLR141)",
+    "licence": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) over public-domain LibriVox recordings",
+    "speaker_label": "7910 (LibriVox reader 'southernemma', https://librivox.org/reader/7910)",
+    "retrieved": "2026-12-05",
+    "utterances": {
+      "7910_294690_000004_000001": {"sha256": "99c28c2bdbeaceda6fad28baee0689a7b6bc592ed6d6227c3e8ae77da9b3d6f1", "duration_s": 7.0},
+      "7910_294690_000005_000001": {"sha256": "dbe70b3ba093c1cdcbe1270e9bf975901f5fda7f55d1e25ef8b3ae3cb42610d5", "duration_s": 8.88},
+      "7910_294690_000007_000006": {"sha256": "8525dafc9e42f7c64f627ac29f713abbd31062b38797fb5b6c6ec70102504c89", "duration_s": 9.84},
+      "7910_294690_000007_000010": {"sha256": "4ffac089a1bd5c615e3dc445de7bd75bd275894e768f25100adf0edf865aa538", "duration_s": 8.56},
+      "7910_294690_000017_000000": {"sha256": "624d7ca7b0a29504b7a9f39b008ab7be3e1f05fb76af93516674d6b905eb989c", "duration_s": 8.8},
+      "7910_80534_000005_000001": {"sha256": "fb951f6d919b7d749a3a4a3fa80ceafa8002dc2037977fd928b8cb2e67cbab33", "duration_s": 11.28},
+      "7910_80534_000015_000004": {"sha256": "463365d6a644f8c4117af2328d7c2afe5a319f4cc673614d0eb307e9e1a33709", "duration_s": 12.28},
+      "7910_80534_000071_000002": {"sha256": "ef69e851d183cb867cbddc775222f65e62f475049c6ad997e286cc8186dea583", "duration_s": 10.12}
+    },
+    "raw_librivox_alternatives": {
+      "note": "Recommended primary source. Public domain; uploaded by info@librivox.org. The archive.org md5 values are given; I downloaded the first two and they match.",
+      "https://archive.org/download/the_two_destinies_1402_librivox/twodestinies_04_collins_64kb.mp3": {"md5": "cd163444e12f562d24c9d2a2993f9a51", "sha256": "08b4afdc1935d4bf026d6395a10916274f1d78580d2caff1eb5e0ad9188763c6", "duration": "05:13", "licenseurl": "creativecommons.org/publicdomain/mark/1.0/"},
+      "https://archive.org/download/nether_world_1302_librivox/netherworld_27_gissing_64kb.mp3": {"md5": "bac7bd857d172c2359909bdd2d524567", "sha256": "39b0aec16ccb3d32268eca2033c59c888a2753fe4e3fbd127245887e71f193ff", "duration": "17:23", "licenseurl": "creativecommons.org/publicdomain/zero/1.0/"},
+      "https://www.archive.org/download/hume_history_england_1c_1301_librivox/historyenglandvolume1c_26_hume_64kb.mp3": {"playtime_s": 1223, "licenseurl": "creativecommons.org/publicdomain/mark/1.0/"},
+      "https://www.archive.org/download/spiritofamericanliterature_1304_librivox/spiritofamerlit_10_macy_64kb.mp3": {"playtime_s": 1722, "licenseurl": "creativecommons.org/publicdomain/zero/1.0/"}
+    }
+  },
+  "attribution": "Contains audio from LibriTTS-R (speaker 7910) by Yuma Koizumi, Heiga Zen, Shigeki Karita, Yifan Ding, Kohei Yatabe, Nobuyuki Morioka, Michiel Bacchiani, Yu Zhang, Wei Han and Ankur Bapna (Google LLC), https://www.openslr.org/141/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); obtained from the Hugging Face mirror mythicinfinity/libritts_r. Underlying recordings read by LibriVox volunteer southernemma (https://librivox.org/reader/7910), public domain. Changes: resampled, segmented, and used to train or convert a new voice.",
+  "attribution_if_mls_or_hifitts2_used": "Contains audio from Multilingual LibriSpeech (MLS) by Vineel Pratap, Qiantong Xu, Anuroop Sriram, Gabriel Synnaeve and Ronan Collobert, CC BY 4.0; and/or from HiFiTTS-2 by NVIDIA Corporation, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Underlying recordings by LibriVox reader southernemma, public domain. Changes: resampled, segmented, used to train or convert a new voice.",
+  "not_checked_here": [
+    "MLS English: I did not confirm that its speaker id 7910 is the same LibriVox reader, although the shard index lists speaker 7910.",
+    "HiFiTTS-2: the finder's index maps speaker 7910 to the LibriVox mp3s of Nether World ch 27, Hume 1C section 26 and Macy section 10. The LibriVox API confirms all three are read by southernemma. I did not open the HiFiTTS-2 audio itself.",
+    "Which Mysteries of London section she read (the API title search failed). It is not needed for this candidate."
+  ],
+  "local_files": {
+    "tools": "vet/ltr_7910/tools/ (pq_rg.py, envscan.py); sibling vet/ltr_1901/tools/xcorr.py reused",
+    "evidence": "vet/ltr_7910/ (libritts_r_README.md, hf_api.json, mls_eng_README.md, hifitts2_README.md, lv_reader_7910.html, lv_pd.html, ia_*.json, lv_api_*.json, sec_*.json, pq_rg5.txt, envscan_td04.txt), vet/ltr_7910/openslr/ (doc141.tar.gz, openslr141.html, x/ extracted), vet/ltr_7910/data/ (8 rows as .bin), vet/ltr_7910/lv/td04_64kb.mp3",
+    "pod": "/workspace/taylor/voice7/dl/vet_ltr_7910/ (doc141.tar.gz, openslr141.html, nw27_64kb.mp3, td04_64kb.mp3)"
+  }
+}

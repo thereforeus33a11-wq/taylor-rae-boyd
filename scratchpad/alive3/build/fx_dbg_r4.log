@@ -1,0 +1,62 @@
+TAP version 13
+# Subtest: the halt sheet offers him; nothing of hers is offered back
+ok 1 - the halt sheet offers him; nothing of hers is offered back
+  ---
+  duration_ms: 873.149891
+  type: 'test'
+  ...
+# Subtest: Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+ok 2 - Accept: her records go aside, his first wake reads none of them, and he starts out not knowing the owner
+  ---
+  duration_ms: 5439.923622
+  type: 'test'
+  ...
+# \# RESP 435.8 200 /api/boot
+# \# REQ 435.8 GET /api/identity/doc
+# \# RESP 435.8 200 /api/identity/doc
+# \# REQ 435.8 POST /api/mind/claim
+# \# RESP 438.8 200 /api/mind/claim
+# \# REQ 438.8 GET /api/memory
+# \# RESP 438.8 200 /api/memory
+# \# REQ 438.8 GET /api/self
+# \# RESP 438.8 200 /api/self
+# \# REQ 438.8 GET /api/autobiography?limit=40
+# \# RESP 438.8 200 /api/autobiography?limit=40
+# \# REQ 438.8 GET /api/people
+# \# RESP 438.8 200 /api/people
+# \# REQ 439.1 GET /api/settings
+# \# RESP 439.1 200 /api/settings
+# \# PAGE warning W1209 15:33:59.376999 2136208 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+# \# PAGE log I1209 15:33:59.433999 2136208 gl_context.cc:407] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL
+# \# PAGE warning W1209 15:33:59.436000 2136208 gl_context.cc:1118] OpenGL error checking is disabled
+# \# PAGE log Graph successfully started running.
+# \# REQ 439.4 GET /api/phone/state
+# \# REQ 439.4 GET /api/stream
+# \# RESP 439.4 200 /api/stream
+# \# RESP 439.4 200 /api/phone/state
+# \# REQ 439.5 GET /api/inbox
+# \# REQ 439.5 POST /api/chat
+# \# RESP 439.6 200 /api/chat
+# \# RESP 439.6 200 /api/inbox
+# Subtest: a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+ok 3 - a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+  ---
+  duration_ms: 5301.864686
+  type: 'test'
+  ...
+# Subtest: a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+ok 4 - a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+  ---
+  duration_ms: 6868.157297
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20812.813026
+key file removed

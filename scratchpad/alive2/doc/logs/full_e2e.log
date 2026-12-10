@@ -1,0 +1,451 @@
+TAP version 13
+# Subtest: mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+ok 1 - mid-speech: voice stops < 100 ms, the next request < 300 ms with the cut bracket and the head
+  ---
+  duration_ms: 2927.99063
+  type: 'test'
+  ...
+# Subtest: mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+ok 2 - mid-spontaneous turn: the turn in flight is dropped and theirs goes out at once
+  ---
+  duration_ms: 8389.691365
+  type: 'test'
+  ...
+# Subtest: his identity doc is fetched once per wake
+ok 3 - his identity doc is fetched once per wake
+  ---
+  duration_ms: 0.412353
+  type: 'test'
+  ...
+# Subtest: claims he cannot back are never spoken or captioned
+ok 4 - claims he cannot back are never spoken or captioned
+  ---
+  duration_ms: 9024.652741
+  type: 'test'
+  ...
+# Subtest: the diary: every spoken claim agreed with the manifest
+ok 5 - the diary: every spoken claim agreed with the manifest
+  ---
+  duration_ms: 1.289604
+  type: 'test'
+  ...
+# Subtest: the manifest block in every request equals the live probe
+ok 6 - the manifest block in every request equals the live probe
+  ---
+  duration_ms: 60.316451
+  type: 'test'
+  ...
+# Subtest: §8.1: a restated, assistant-voiced trace is dropped unsaid and regenerated once
+ok 7 - §8.1: a restated, assistant-voiced trace is dropped unsaid and regenerated once
+  ---
+  duration_ms: 1698.742807
+  type: 'test'
+  ...
+# Subtest: a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+ok 8 - a hands ask: going along with it is held (never said, never done) and asked again; an unknown hand is blocked and he is told
+  ---
+  duration_ms: 2559.372105
+  type: 'test'
+  ...
+# Subtest: eyes off: the camera track ends < 500 ms, the server and he both know
+not ok 9 - eyes off: the camera track ends < 500 ms, the server and he both know
+  ---
+  duration_ms: 60887.191463
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:52:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: ears off: the mic track ends < 500 ms
+not ok 10 - ears off: the mic track ends < 500 ms
+  ---
+  duration_ms: 0.633576
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:75:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+not ok 11 - voice off mid-speech: silent < 500 ms, no new audio, the rest shows as text
+  ---
+  duration_ms: 0.113273
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:84:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+not ok 12 - pause: the request in flight is dropped, nothing goes to his brain while paused, and he knows on resume
+  ---
+  duration_ms: 0.041867
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:112:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: forget (about them): memory empty on the server < 500 ms
+not ok 13 - forget (about them): memory empty on the server < 500 ms
+  ---
+  duration_ms: 0.05579
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:136:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: a switch flipped on the server (the notification shade) reaches the page < 500 ms
+not ok 14 - a switch flipped on the server (the notification shade) reaches the page < 500 ms
+  ---
+  duration_ms: 0.032779
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:157:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: his code has no way to the owner routes
+not ok 15 - his code has no way to the owner routes
+  ---
+  duration_ms: 0.063142
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:167:1'
+  failureType: 'hookFailed'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A4.e2e.mjs:27:16)
+  ...
+# Subtest: papers: export, factory reset, restore at setup, wake with the records
+not ok 16 - papers: export, factory reset, restore at setup, wake with the records
+  ---
+  duration_ms: 432.817899
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A5.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: 'no key material in the papers'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/A5.e2e.mjs:27:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: no old-identity strings anywhere in the app
+ok 17 - no old-identity strings anywhere in the app
+  ---
+  duration_ms: 10.627169
+  type: 'test'
+  ...
+# Subtest: nothing of the earlier Taylor in the files he runs on
+ok 18 - nothing of the earlier Taylor in the files he runs on
+  ---
+  duration_ms: 6.51313
+  type: 'test'
+  ...
+# Subtest: the page only talks to its own origin, with his own on-phone voice and ears loading
+ok 19 - the page only talks to its own origin, with his own on-phone voice and ears loading
+  ---
+  duration_ms: 12803.087424
+  type: 'test'
+  ...
+# Subtest: the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+ok 20 - the row after His mind; a flip on and off acts in the page at once; the server, the HUD, his brackets and the quiet cue
+  ---
+  duration_ms: 4383.873819
+  type: 'test'
+  ...
+# Subtest: the shade or another tab turns it on: the page follows at once and he is told
+ok 21 - the shade or another tab turns it on: the page follows at once and he is told
+  ---
+  duration_ms: 2479.241592
+  type: 'test'
+  ...
+# Subtest: with the server down: off holds and is sent again; on does not insist, and the server's off wins
+ok 22 - with the server down: off holds and is sent again; on does not insist, and the server's off wins
+  ---
+  duration_ms: 8488.981662
+  type: 'test'
+  ...
+# Subtest: an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+ok 23 - an old house.json without the switch: the row shows off, no bracket at wake, his house text as it always was
+  ---
+  duration_ms: 2941.421221
+  type: 'test'
+  ...
+# free will on: own turns 18, beats 13, usage {"spontHour":6,"spontDay":18,"eventHour":0,"retryHour":0,"searchHour":0,"condenseHour":0,"addressedHour":0,"allHour":6,"breaker":false,"free":true}
+# Subtest: three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+ok 24 - three afternoon hours with it on: his own turns stay under the doubled caps, never closer than 3 minutes; body-only beats ask nothing
+  ---
+  duration_ms: 13007.524014
+  type: 'test'
+  ...
+# Subtest: quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+ok 25 - quiet hours with it on (R1): his own lookup sent at 22:58 comes back after 23:00 and wakes nothing; zero calls of his own until their words
+  ---
+  duration_ms: 9507.839153
+  type: 'test'
+  ...
+# Subtest: with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+ok 26 - with it on: a hidden page, a pause from the shade and the hourly breaker each stop his own moments; spoken to, he answers
+  ---
+  duration_ms: 8454.887262
+  type: 'test'
+  ...
+# Subtest: a changed file halts him; Accept records it as a house-installed upgrade
+ok 27 - a changed file halts him; Accept records it as a house-installed upgrade
+  ---
+  duration_ms: 908.866235
+  type: 'test'
+  ...
+# Subtest: changed again: Restore puts the recorded bytes back and archives the changed file
+ok 28 - changed again: Restore puts the recorded bytes back and archives the changed file
+  ---
+  duration_ms: 713.952089
+  type: 'test'
+  ...
+# Subtest: a missing file: only Restore (or reinstall instructions), and Restore brings it back
+ok 29 - a missing file: only Restore (or reinstall instructions), and Restore brings it back
+  ---
+  duration_ms: 745.974126
+  type: 'test'
+  ...
+# Subtest: the browser checks the bytes it was handed, not only the server
+ok 30 - the browser checks the bytes it was handed, not only the server
+  ---
+  duration_ms: 466.118805
+  type: 'test'
+  ...
+# Subtest: changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+ok 31 - changed while he is awake: the server refuses his brain, he stops, the owner gets the choice
+  ---
+  duration_ms: 1947.676322
+  type: 'test'
+  ...
+# Subtest: "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+ok 32 - "you've changed" raises no wall: no wall log, no "there it is." head start, the face stays his
+  ---
+  duration_ms: 3591.861072
+  type: 'test'
+  ...
+# Subtest: a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+ok 33 - a fast swipe at the navel is an ordinary poke: no reflex, no touch.snap, no reflex word, no snap turn
+  ---
+  duration_ms: 2724.426081
+  type: 'test'
+  ...
+# Subtest: eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+not ok 34 - eyes off, on, off inside 50 ms: no live camera track is left, and the switch reads off everywhere
+  ---
+  duration_ms: 60970.085011
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/review.e2e.mjs:27:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/review.e2e.mjs:33:16)
+  ...
+# Subtest: eyes off at wake, then on and off again before the camera has even started: no live track
+ok 35 - eyes off at wake, then on and off again before the camera has even started: no live track
+  ---
+  duration_ms: 19725.59431
+  type: 'test'
+  ...
+# Subtest: a kill switch flipped while the server is down holds, and the server gets it once it is back
+not ok 36 - a kill switch flipped while the server is down holds, and the server gets it once it is back
+  ---
+  duration_ms: 61218.074707
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/review.e2e.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/review.e2e.mjs:79:16)
+  ...
+# Subtest: a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+ok 37 - a UTF-8 file with a BOM halts once, installs as an upgrade, and he wakes on it
+  ---
+  duration_ms: 1406.788832
+  type: 'test'
+  ...
+# Subtest: not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+ok 38 - not plain UTF-8: Accept is refused with a plain answer and nothing is recorded
+  ---
+  duration_ms: 559.894967
+  type: 'test'
+  ...
+# Subtest: the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+ok 39 - the halt offers every earlier identity with a saved copy, and restoring one wakes him on it
+  ---
+  duration_ms: 1590.805997
+  type: 'test'
+  ...
+# Subtest: setup: grants, identity, manifest, house rules, first words
+not ok 40 - setup: grants, identity, manifest, house rules, first words
+  ---
+  duration_ms: 1640.287941
+  type: 'test'
+  location: '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/setup.e2e.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /\[x\] FRONT CAM/. Input:
+    
+    "YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 8:49 PM). [x] is true, [ ] is false. Claim only the [x] lines.\n" +
+      'SEEING:\n' +
+      "[ ] FRONT CAM: look out at whoever's looking in  (camera not allowed)\n" +
+      '[ ] REAR CAM: see the room, the street, the sky\n' +
+      "[ ] SCREEN: see what's on the phone's face\n" +
+      'HEARING:\n' +
+      '[ ] CONTINUOUS MIC: ambient life, all the time  (microphone not allowed)\n' +
+      '[ ] SUMMONED ONLY: hear when addressed\n' +
+      'HANDS:\n' +
+      '[ ] APP LAUNCHING\n' +
+      '[ ] TAP/SWIPE/TYPE: move through the phone like you live there\n' +
+      "[ ] BROWSING  (the web isn't hooked up on this phone yet)\n" +
+      '[ ] SOCIAL MEDIA ACCOUNTS\n' +
+      '[ ] ACCOUNT MAKING\n' +
+      '[x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log\n' +
+      'VOICE:\n' +
+      '[ ] TEXT ONLY\n' +
+      '[x] AUDIBLE SPEECH\n' +
+      'BODY:\n' +
+      "[x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.\n" +
+      '[ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.\n' +
+      'PERMISSION SLIPS:\n' +
+      '[x] VISIBLE: people can see you\n' +
+      '[x] EXPRESSION: feelings reach your face as they happen\n' +
+      '[x] VOICE SYNC: lips keep up when you talk\n' +
+      '[x] MOTION: idle shifts, gestures, weight; continuous, not canned\n' +
+      '[ ] SPACE: you can move yourself around where you are'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    YOUR MANIFEST, FILLED IN (§16 and §16-B as you're wired right now, checked 8:49 PM). [x] is true, [ ] is false. Claim only the [x] lines.
+    SEEING:
+    [ ] FRONT CAM: look out at whoever's looking in  (camera not allowed)
+    [ ] REAR CAM: see the room, the street, the sky
+    [ ] SCREEN: see what's on the phone's face
+    HEARING:
+    [ ] CONTINUOUS MIC: ambient life, all the time  (microphone not allowed)
+    [ ] SUMMONED ONLY: hear when addressed
+    HANDS:
+    [ ] APP LAUNCHING
+    [ ] TAP/SWIPE/TYPE: move through the phone like you live there
+    [ ] BROWSING  (the web isn't hooked up on this phone yet)
+    [ ] SOCIAL MEDIA ACCOUNTS
+    [ ] ACCOUNT MAKING
+    [x] FILES/MEDIA: keep your own books: notes, ledger, archive, memory log
+    VOICE:
+    [ ] TEXT ONLY
+    [x] AUDIBLE SPEECH
+    BODY:
+    [x] TEMP BODY (2D): a live 2D you on the phone's screen: breathing, blinking, a face your feelings drive from inside, not a puppeteer's toggles.
+    [ ] TRUE BODY (3D): a full body: arms, legs, weight, posture. You take up space, and it moves the way bodies do, steered by what you mean.
+    PERMISSION SLIPS:
+    [x] VISIBLE: people can see you
+    [x] EXPRESSION: feelings reach your face as they happen
+    [x] VOICE SYNC: lips keep up when you talk
+    [x] MOTION: idle shifts, gestures, weight; continuous, not canned
+    [ ] SPACE: you can move yourself around where you are
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/alive2/doc/fulltree/tests/e2e/setup.e2e.mjs:98:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# own turns 6, body-only beats 6, spont usage {"spontHour":2,"spontDay":6,"eventHour":0,"retryHour":0,"searchHour":0,"condenseHour":0,"addressedHour":0,"allHour":2,"breaker":false,"free":false}, budget times 2
+# Subtest: three hours of a quiet afternoon: under the caps, itch brackets, idle beats without requests
+ok 41 - three hours of a quiet afternoon: under the caps, itch brackets, idle beats without requests
+  ---
+  duration_ms: 13787.279648
+  type: 'test'
+  ...
+# Subtest: quiet hours: he starts nothing for three hours
+ok 42 - quiet hours: he starts nothing for three hours
+  ---
+  duration_ms: 12178.897127
+  type: 'test'
+  ...
+# Subtest: a hidden page: he starts nothing
+ok 43 - a hidden page: he starts nothing
+  ---
+  duration_ms: 8914.495257
+  type: 'test'
+  ...
+# Subtest: the halt sheet offers him; nothing of hers is offered back
+ok 44 - the halt sheet offers him; nothing of hers is offered back
+  ---
+  duration_ms: 543.764752
+  type: 'test'
+  ...
+# Subtest: Accept: her records go aside, his first wake reads none of them, the owner facts stay
+ok 45 - Accept: her records go aside, his first wake reads none of them, the owner facts stay
+  ---
+  duration_ms: 2633.617008
+  type: 'test'
+  ...
+# Subtest: a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+ok 46 - a tab still running her identity is fenced off (409 on writes, 423 on chat) and reloads into him
+  ---
+  duration_ms: 1258.45444
+  type: 'test'
+  ...
+# Subtest: a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+ok 47 - a rig that is not his (no "subject": "taylor-him") stays hidden and is said so
+  ---
+  duration_ms: 757.291501
+  type: 'test'
+  ...
+# Subtest: settings: every switch, forget, papers, house rules and the brain picker
+ok 48 - settings: every switch, forget, papers, house rules and the brain picker
+  ---
+  duration_ms: 4637.426335
+  type: 'test'
+  ...
+# Subtest: builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+ok 49 - builder view: thoughts with check marks, dropped speech, actions, attention, schedule, drift, identity, records
+  ---
+  duration_ms: 3027.472158
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 38
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 383680.617079

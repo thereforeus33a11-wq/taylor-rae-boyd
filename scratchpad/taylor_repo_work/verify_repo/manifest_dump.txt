@@ -1,0 +1,394 @@
+ and he does have skin underneathe them. I really hope you dont bake the clothes onto his skin."
+
+His look is the OG look: open fly V, pubic tuft, bulge, midriff. The closed-fly and soft-chest pictures, including `app/rig` and the phone avatar, are display versions only.
+
+The route to that is layers/RECOMMENDATION:
+- a hybrid of route A layers (`tools/layers`) and the route B anchor table (`tools/model3d/proxy`)
+- paste a layer, never regenerate it
+- a checker for each item
+- the piercings come from `tools/piercing`
+
+## Install and run (phone, Termux)
+1. `pkg install python unzip`, then copy `app/` to `~/taylor-live`.
+2. `python setup.py` fetches the 7 engine files and checks their SHA256: Kokoro onnx + ort wasm, 2 MediaPipe wasm + face_landmarker.task, 2 Moonshine onnx.
+3. Put the Venice key in `venice_key.txt`. This file is private and gitignored.
+4. Run `termux-wake-lock && python serve.py`. Open Chrome at `http://localhost:8765` and tap **Wake him up**. Add to Home screen.
+5. Optional: Termux:API (`pkg install termux-api`) for the battery reading.
+
+The app's README covers Settings, Free will, Safety, People, Privacy, "Updating to him" (her-era data is set aside, and `serve.py --put-back` undoes it) and licences.
+
+## Tests
+`sh app/tests/run.sh` runs:
+- the unit suites: mind, life + senses, body
+- `node --check` over `js/*.js`
+- 15 e2e files in Chromium at 412x870 with a mocked brain
+
+This needs no network and no key.
+
+`sh app/tests/run.sh --live` also runs 4 live smokes that cost Venice credits: smoke_him, smoke_freewill, smoke_safety, smoke_alive2 with `TZ=America/Chicago`. `tests/live/a9_head.mjs` is run by hand. The smokes write `venice_key.txt = "dummy"` for the run, because the cloud network proxy adds the real key on the wire.
+
+Needs:
+- Node 22 (22.23.5 used)
+- python3
+- Playwright with Chromium (`require('playwright')`, falling back to `/opt/node-tools/node_modules/playwright`, 1.63.0)
+
+Scratch output goes to `TAYLOR_LIVE2`. Its default must become a repo-local ignored folder.
+
+`him.test.mjs`'s Venice-prompt check skips when the 04_prompt (kept on Drive, 07 mind) is not present. Use `TAYLOR_VENICE_PROMPT`.
+
+`KIDGUARD_SCAN_EXTRA` adds files to the kidguard false-alarm scan.
+
+## Tools
+Python dependencies:
+- images and models: numpy, Pillow, opencv-python, scipy, scikit-image
+- voice, on the pod: torch, transformers, librosa, soundfile, praat-parselmouth, pyworld, pyloudnorm, jiwer, faster-whisper, speechbrain, huggingface_hub, onnx, onnxruntime, sherpa-onnx, chatterbox, voxcpm
+
+### venice
+- `vimg.py`: generate, edit or upscale through Venice. It logs each call to a spend ledger, refuses below the balance floor (5.00), and warns on a blurred (filtered) result.
+- `balance.py`: prints the balance. The smokes call it.
+
+### rig
+- `build_rig_him.py`: builds the rig from the face pictures: plates, brows and lids, irises, mouth sprites, weights, `rig.json` with subject `taylor-him`.
+- `post_rig_him.py`, `preview_rig_him.py`, `rimcheck_him.py`, `flatten_bg_him.py`: post-processing, previews and edge checks.
+- `icons_him.py`: makes `icon-192.png` and `icon-512.png`.
+- `body_masks.py`, `body_regions.py`, `body_register.py`: body masks and registration for `body.jpg`.
+- `gen_face.py`, `prompts.py`, `register.py`, `pin.py`, `finalize.py`, `sheet.py`: make the expression and mouth pictures through Venice, register them, pin the nose and septum, finalise the picks, build the sheets.
+- `ROOT` is the folder above `tools`, so each tool needs a work-dir argument.
+
+### images/turnaround
+`bands.py`, `measure2.py`, `align.py`, `sheet.py`: measure body bands per view, align the views to one frame, build the comparison sheet. `VH` and `FIN` are path constants.
+
+### layers (route A)
+- `seg.py`: label map.
+- `build_layers.py`: RGBA layers, bottom to top, with an exact recomposite.
+- `proof.py`: recomposite proof.
+- `kit.py`: per-view placement rules for the piercings and bites.
+- `impression.py`: the shirt nipple impression at three strengths.
+- `layer_sheet.py`: the layer sheet.
+- `A` is a path constant.
+
+### model3d/proxy (route B)
+`register.py`, `hull.py`, `mesh_and_measures.py` (binary PLY), `render.py`, `turntable.py`, `anchors.py`, `final_anchors.py`, `overlays.py`, `guides34.py`, `nipple_test.py`, `head_policy_test.py`, `verify_picks.py`, `gridcrop.py`. `run_all.sh` rebuilds everything in about 2 minutes on CPU. `SP` in `common.py` is a path constant.
+
+### piercing
+- `make_view.py` with `views/*.json` is the recipe for each view.
+- `paintlib`, `balls`, `render`, `model_layer`, `fixes`, `transplant` paint and transplant the pieces.
+- `check.py` is a PASS/FAIL checklist.
+- `measure`, `find_changes`, `zoom`, `sheets` measure the result and build sheets.
+- `rig_apply`, `rig_body`, `rig_preview` put the piercings on the rig plates, mouth sprites and `body.jpg`.
+- `model_call.sh` makes a Venice call through `tools/venice/vimg.py`.
+- `pd_common` holds the paths, the piece table and the input guard.
+
+### doc
+- `check_doc.mjs <doc> <04_prompt.txt> <linemap.json> [js dir]`: checks the 11 em dashes, the Venice line map (`linemap.json`) and that no old-canon strings remain. Update its asserts when the doc changes.
+- `asm_size.mjs`: sizes the assembled prompt.
+
+### ship
+`build_zips.py` builds the phone zips from `app/`. It skips data, tests/clips, persona/archive, venice_key.txt, voice-cands.html, af_taylor.bin and canon names, and asserts the voice subject is `taylor-him`.
+
+### voice
+- `pod/podio.py`: exec, up and down to a Runpod pod. The key file path comes from the environment.
+- `pod/pod_status|start_any|start4|stop_pod12`: pod status, start and stop.
+- `round12/pod/inst`:
+  - venvs `cbx`, `vox`, `help` and `dl` under `/root/tl`
+  - `env12`, `launch12`, `run12`, `smoke12`
+  - `inst_*`: installers
+- `round12/pod/tools`: ChatterboxVC and VoxCPM2 renders, WORLD shifts, melody flattening (`flat12`), acoustics, the speaker-embedding gate (`sv12`), recipes.
+- `round12/build_nat` and `round12/build_gruff`: the stage scripts for the natural and gruff deliveries, plus the local pull, wait, compose and screen helpers.
+- `round12/judge`: blind Venice audio judges.
+- `round12/verify`: the F0, WER, provenance, not-in-pack and similarity gates.
+- `round11_mix/pod`: the MX base-mix recipe. This is the lever for round 13.
+- `lib`: `svemb` (ECAPA/WavLM), `blandness`, `vjudge_common`.
+- `meter`: `youth_meter`, `vfeat`, `agemodel`. These are measurement only; the age model is CC BY-NC-SA, and its weights stream in at run time.
+- `piper`:
+  - `setup.sh` + `mos_patch.py`
+  - `train.sh`: Piper medium, warm-started from hifi_tts_92, one speaker id per mood
+  - `export.sh`: ONNX export and quantization
+  - `ids_v2.mjs` + `phone_norm.mjs`: training ids from the phone's own phonemizer
+  - `sherpa_meta.py`, `phone_test.py`, `mood_test.py`
+  - The output goes to `app/vendor/voice/taylor.onnx` + `.json`, which must carry `"subject":"taylor-him"`.
+
+## Path constants to replace when copying
+Several tools hard-code scratchpad or project paths. Replace each with an environment variable or an argument:
+
+| File | Constant | Points at |
+|---|---|---|
+| `gen_face.py` | `VIMG` | |
+| turnaround tools | `VH` | |
+| layers tools | `A` | |
+| proxy `common.py` | `SP` | |
+| `pd_common.py` | `VH`, `SCR`, `CANON` | |
+| `pd_common.py` | `PROTECTED` | `live`, `rig_him` |
+| piercing `views/*.json` | input/output | |
+| `build_zips.py` | `LIVE` | |
+| `podio.py` | key path | |
+| voice12 pod tools | `sys.path` | `voice_pod` |
+| voice12 | `POD.txt` | |
+| `compose.py`, `mk_variant.py`, `mkplan.py`, `fetch_packs.sh`, `pexec.sh`, `pwait.sh`, `pull.sh`, `waitpod.sh` | `B`, `L` | |
+| voice12 judge tools | `S`, `J` | |
+| `vscreen12`, `judge12_venice` | voice7 `sys.path` | |
+| verify tools2 | `S` | |
+| `ids_v2.mjs` | imports | `live` |
+| app tests | `LIVE2` default | |
+| smokes | `BALANCE` | |
+
+Paths on the pod (`/workspace/taylor/voice12`, `/root/tl`) stay as they are.
+
+## Current app state (9 Dec)
+- `alive2-b` is installed in `taylor/live`. `js` (mind, people, self, senses), `serve.py` and `README.md` were last written at 03:40 on 9 Dec, so alive2 may still be updating live. Re-sync before you commit.
+- Features: Venice brain, Kokoro TTS with `am_puck` as his interim voice, Moonshine ASR, MediaPipe eyes, the 2D rig, the Free will switch, the owner Safety switch (master plus a toggle per item, on by default), people and relationships from zero, kidguard, and the her-to-him upgrade with put-back.
+- His trained Piper voice is not in `vendor/voice` yet.
+
+## Open issues
+1. Free will must-fix items (task #44). The reviewers page says "Fixes applied", but the code shows they are not.
+   - (a) Quiet cue. `mind.js` `_finish` fires `U.quiet()` for a free addressed turn when `!rec.spoke`, even when the reply was only a lookup, or a gate cut its say. A probe showed this: search-only gave quietCue=1, and a gate-cut say gave quietCue=1.
+   - (b) Answer-then-search. Says are held back only when the ask matches `LOOKUP_ASK`, through `lookupAsk`. "what's the weather in Tucson today?" was caught. "when does the hardware store open" spoke "Opens at 9 sharp." before the lookup.
+   - (c) Lip piercing while talking. `rig.js` `composeFace` draws mouth sprites at `globalAlpha` 0.35-1.0, so the studs on the plate and the studs on the sprite both show. There is no stud overlay. The rig art has not changed since 8 Dec 15:20.
+2. Test paths. The `LIVE2` and `BALANCE` defaults and `him.test`'s Venice-prompt path point at the scratchpad.
+3. smoke_him's wording check failed in its last live run. Recheck it with `--live`.
+4. His voice has not passed yet. Round 12 (gruff, smooth put-on and blend deliveries) ended without a passing voice. Round 13 needs a lever on the base mix (`round11_mix`) and a way past the gate 4 ambiguity wall. Until then the phone uses `am_puck`.
+5. His body is not yet built as layers (task #34, Canon v3). `app/rig` is still a single clothed display picture.
+
+Counter({'copy_cleaned': 113, 'exclude': 99, 'copy': 30})
+copy /home/user/kyoko-agent/taylor/live -> app ['vendor/kokoro/models/kokoro/onnx/model_quantized.onnx', 'vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.wasm', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm']
+copy_cleaned /home/user/kyoko-agent/taylor/live/README.md -> app/README.md 
+copy_cleaned /home/user/kyoko-agent/taylor/live/tests -> app/tests ['clips/**', '**/__pycache__/**']
+exclude /home/user/kyoko-agent/taylor/live/tests/clips -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/kokoro/models/kokoro/onnx/model_quantized.onnx -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.wasm -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/mediapipe/wasm/vision_wasm_internal.wasm -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/mediapipe/wasm/vision_wasm_nosimd_internal.wasm -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/mediapipe/face_landmarker.task -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/encoder_model_quantized.onnx -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/asr/models/onnx-community/moonshine-base-ONNX/onnx/decoder_model_merged_quantized.onnx -> None 
+exclude /home/user/kyoko-agent/taylor/live/vendor/kokoro/voices/af_*.bin -> None 
+exclude /home/user/kyoko-agent/taylor/live/persona/archive -> None 
+exclude /home/user/kyoko-agent/taylor/live/data -> None 
+exclude /home/user/kyoko-agent/taylor/live/venice_key.txt -> None 
+copy_cleaned S/venice_help/turnaround/tools/vimg.py -> tools/venice/vimg.py 
+copy S/voice5/e5/tools/balance.py -> tools/venice/balance.py 
+exclude S/fire/tools/vimg_fire.py -> None 
+copy_cleaned S/rig_him/tools/build_rig_him.py -> tools/rig/build_rig_him.py 
+copy_cleaned S/rig_him/tools/post_rig_him.py -> tools/rig/post_rig_him.py 
+copy_cleaned S/rig_him/tools/preview_rig_him.py -> tools/rig/preview_rig_him.py 
+copy_cleaned S/rig_him/tools/icons_him.py -> tools/rig/icons_him.py 
+copy_cleaned S/rig_him/tools/flatten_bg_him.py -> tools/rig/flatten_bg_him.py 
+copy_cleaned S/rig_him/tools/body_masks.py -> tools/rig/body_masks.py 
+copy_cleaned S/rig_him/tools/body_regions.py -> tools/rig/body_regions.py 
+copy_cleaned S/rig_him/tools/body_register.py -> tools/rig/body_register.py 
+copy_cleaned S/rig_him/tools/rimcheck_him.py -> tools/rig/rimcheck_him.py 
+copy_cleaned S/rig_him/tools/gen_face.py -> tools/rig/gen_face.py 
+copy_cleaned S/rig_him/tools/prompts.py -> tools/rig/prompts.py 
+copy_cleaned S/rig_him/tools/register.py -> tools/rig/register.py 
+copy_cleaned S/rig_him/tools/pin.py -> tools/rig/pin.py 
+copy_cleaned S/rig_him/tools/finalize.py -> tools/rig/finalize.py 
+copy_cleaned S/rig_him/tools/sheet.py -> tools/rig/sheet.py 
+exclude S/rig_him/tools/body_fly_draft.py -> None 
+exclude S/rig_him/tools/prompts_long_v1.py -> None 
+exclude S/rig_him/tools/apptest_him.mjs -> None 
+exclude S/rig_him/tools/apptest_sheets.py -> None 
+exclude S/rig_him/tools/bandcheck_him.py -> None 
+exclude S/fly_closed -> None 
+copy_cleaned S/venice_help/turnaround/_sheet_work/tools/sheet.py -> tools/images/turnaround/sheet.py 
+copy_cleaned S/venice_help/turnaround/_sheet_work/tools/measure2.py -> tools/images/turnaround/measure2.py 
+copy_cleaned S/venice_help/turnaround/_sheet_work/tools/align.py -> tools/images/turnaround/align.py 
+copy_cleaned S/venice_help/turnaround/_sheet_work/tools/bands.py -> tools/images/turnaround/bands.py 
+exclude S/venice_help/turnaround/_sheet_work/tools/measure.py -> None 
+exclude S/venice_help/turnaround/_sheet_work/tools/zoom.py -> None 
+copy_cleaned S/layers/A_layers2d/tools/seg.py -> tools/layers/seg.py 
+copy_cleaned S/layers/A_layers2d/tools/build_layers.py -> tools/layers/build_layers.py 
+copy_cleaned S/layers/A_layers2d/tools/proof.py -> tools/layers/proof.py 
+copy_cleaned S/layers/A_layers2d/tools/kit.py -> tools/layers/kit.py 
+copy_cleaned S/layers/A_layers2d/tools/impression.py -> tools/layers/impression.py 
+copy_cleaned S/layers/A_layers2d/tools/layer_sheet.py -> tools/layers/layer_sheet.py 
+exclude S/layers/A_layers2d/tools/fig.py -> None 
+exclude S/layers/A_layers2d/tools/ovl.py -> None 
+exclude S/layers/A_layers2d/tools/imp_sheet.py -> None 
+copy_cleaned S/layers/B_proxy3d/work/common.py -> tools/model3d/proxy/common.py 
+copy_cleaned S/layers/B_proxy3d/work/register.py -> tools/model3d/proxy/register.py 
+copy_cleaned S/layers/B_proxy3d/work/hull.py -> tools/model3d/proxy/hull.py 
+copy_cleaned S/layers/B_proxy3d/work/render.py -> tools/model3d/proxy/render.py 
+copy_cleaned S/layers/B_proxy3d/work/anchors.py -> tools/model3d/proxy/anchors.py 
+copy_cleaned S/layers/B_proxy3d/work/final_anchors.py -> tools/model3d/proxy/final_anchors.py 
+copy_cleaned S/layers/B_proxy3d/work/overlays.py -> tools/model3d/proxy/overlays.py 
+copy_cleaned S/layers/B_proxy3d/work/mesh_and_measures.py -> tools/model3d/proxy/mesh_and_measures.py 
+copy_cleaned S/layers/B_proxy3d/work/turntable.py -> tools/model3d/proxy/turntable.py 
+copy_cleaned S/layers/B_proxy3d/work/guides34.py -> tools/model3d/proxy/guides34.py 
+copy_cleaned S/layers/B_proxy3d/work/nipple_test.py -> tools/model3d/proxy/nipple_test.py 
+copy_cleaned S/layers/B_proxy3d/work/head_policy_test.py -> tools/model3d/proxy/head_policy_test.py 
+copy_cleaned S/layers/B_proxy3d/work/verify_picks.py -> tools/model3d/proxy/verify_picks.py 
+copy_cleaned S/layers/B_proxy3d/work/gridcrop.py -> tools/model3d/proxy/gridcrop.py 
+copy_cleaned S/layers/B_proxy3d/work/run_all.sh -> tools/model3d/proxy/run_all.sh 
+exclude S/layers/C_modelside -> None 
+exclude S/layers/judge_practical/b_rerun -> None 
+exclude S/layers/audit/work -> None 
+exclude S/layers/writeup -> None 
+copy_cleaned S/venice_help/piercing_detail/tools/pd_common.py -> tools/piercing/pd_common.py 
+copy_cleaned S/venice_help/piercing_detail/tools/render.py -> tools/piercing/render.py 
+copy_cleaned S/venice_help/piercing_detail/tools/paintlib.py -> tools/piercing/paintlib.py 
+copy_cleaned S/venice_help/piercing_detail/tools/balls.py -> tools/piercing/balls.py 
+copy_cleaned S/venice_help/piercing_detail/tools/model_layer.py -> tools/piercing/model_layer.py 
+copy_cleaned S/venice_help/piercing_detail/tools/fixes.py -> tools/piercing/fixes.py 
+copy_cleaned S/venice_help/piercing_detail/tools/make_view.py -> tools/piercing/make_view.py 
+copy_cleaned S/venice_help/piercing_detail/tools/check.py -> tools/piercing/check.py 
+copy_cleaned S/venice_help/piercing_detail/tools/measure.py -> tools/piercing/measure.py 
+copy_cleaned S/venice_help/piercing_detail/tools/transplant.py -> tools/piercing/transplant.py 
+copy_cleaned S/venice_help/piercing_detail/tools/rig_apply.py -> tools/piercing/rig_apply.py 
+copy_cleaned S/venice_help/piercing_detail/tools/rig_body.py -> tools/piercing/rig_body.py 
+copy_cleaned S/venice_help/piercing_detail/tools/rig_preview.py -> tools/piercing/rig_preview.py 
+copy_cleaned S/venice_help/piercing_detail/tools/prep_crop.py -> tools/piercing/prep_crop.py 
+copy_cleaned S/venice_help/piercing_detail/tools/find_changes.py -> tools/piercing/find_changes.py 
+copy_cleaned S/venice_help/piercing_detail/tools/zoom.py -> tools/piercing/zoom.py 
+copy_cleaned S/venice_help/piercing_detail/tools/sheets.py -> tools/piercing/sheets.py 
+copy_cleaned S/venice_help/piercing_detail/tools/model_call.sh -> tools/piercing/model_call.sh 
+copy_cleaned S/venice_help/piercing_detail/tools/views -> tools/piercing/views 
+exclude S/venice_help/piercing_detail/tools/spec_dryrun.py -> None 
+exclude S/venice_help/piercing_detail/model -> None 
+exclude S/venice_help/piercing_detail/paint -> None 
+exclude S/venice_help/piercing_detail/spec -> None 
+exclude S/venice_help/turnaround/vampire_fix/work -> None 
+copy_cleaned S/alive2/doc/tools/check_doc.mjs -> tools/doc/check_doc.mjs 
+copy S/alive2/doc/out/linemap.json -> tools/doc/linemap.json 
+copy S/archive912/tools/asm_size.mjs -> tools/doc/asm_size.mjs 
+exclude S/phone_swap/build_doc.py -> None 
+exclude S/phone_swap/check_doc.mjs -> None 
+exclude S/alive2/doc/apply_amendments.py -> None 
+exclude S/archive912/tools/build_patch.py -> None 
+exclude S/archive912/tools/build_short.py -> None 
+exclude S/archive912/tools/trace_check.mjs -> None 
+exclude S/docs_work/apply_edits.py -> None 
+copy_cleaned S/live2/build_zips.py -> tools/ship/build_zips.py 
+exclude S/update_zips/zipcheck_update.py -> None 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/podio.py -> tools/voice/pod/podio.py 
+copy_cleaned S/voice12/tools/pod_status.py -> tools/voice/pod/pod_status.py 
+copy_cleaned S/voice12/tools/start_any.py -> tools/voice/pod/start_any.py 
+copy_cleaned S/voice12/tools/stop_pod12.py -> tools/voice/pod/stop_pod12.py 
+copy_cleaned S/voice12/tools/start4.py -> tools/voice/pod/start4.py 
+copy S/voice12/pod/tools/acoustics12.py -> tools/voice/round12/pod/tools/acoustics12.py 
+copy S/voice12/pod/tools/c12.py -> tools/voice/round12/pod/tools/c12.py 
+copy S/voice12/pod/tools/flat12.py -> tools/voice/round12/pod/tools/flat12.py 
+copy S/voice12/pod/tools/recipes12.py -> tools/voice/round12/pod/tools/recipes12.py 
+copy S/voice12/pod/tools/repro_cbx12.py -> tools/voice/round12/pod/tools/repro_cbx12.py 
+copy S/voice12/pod/tools/repro_ref12.py -> tools/voice/round12/pod/tools/repro_ref12.py 
+copy S/voice12/pod/tools/smoke2_help12.py -> tools/voice/round12/pod/tools/smoke2_help12.py 
+copy S/voice12/pod/tools/smoke2_vox12.py -> tools/voice/round12/pod/tools/smoke2_vox12.py 
+copy S/voice12/pod/tools/smoke_help12.py -> tools/voice/round12/pod/tools/smoke_help12.py 
+copy S/voice12/pod/tools/smoke_vox12.py -> tools/voice/round12/pod/tools/smoke_vox12.py 
+copy S/voice12/pod/tools/sv12.py -> tools/voice/round12/pod/tools/sv12.py 
+copy S/voice12/pod/inst/env12.sh -> tools/voice/round12/pod/inst/env12.sh 
+copy S/voice12/pod/inst/launch12.sh -> tools/voice/round12/pod/inst/launch12.sh 
+copy S/voice12/pod/inst/mk_inst12.sh -> tools/voice/round12/pod/inst/mk_inst12.sh 
+copy S/voice12/pod/inst/run12.sh -> tools/voice/round12/pod/inst/run12.sh 
+copy S/voice12/pod/inst/smoke12.sh -> tools/voice/round12/pod/inst/smoke12.sh 
+copy S/voice12/pod/inst/smoke2_12.sh -> tools/voice/round12/pod/inst/smoke2_12.sh 
+copy_cleaned S/voice9/pod/inst/inst_base.sh -> tools/voice/round12/pod/inst/inst_base.sh 
+copy_cleaned S/voice9/pod/inst/inst_cbx.sh -> tools/voice/round12/pod/inst/inst_cbx.sh 
+copy_cleaned S/voice9/pod/inst/inst_vox.sh -> tools/voice/round12/pod/inst/inst_vox.sh 
+copy_cleaned S/voice9/pod/inst/inst_help.sh -> tools/voice/round12/pod/inst/inst_help.sh 
+copy_cleaned S/voice10/pod/inst/inst_dl.sh -> tools/voice/round12/pod/inst/inst_dl.sh 
+exclude S/voice9/pod/inst/inst_ming.sh -> None 
+exclude S/voice9/pod/inst/inst_z3.sh -> None 
+copy S/voice12/build_nat/pod/scripts -> tools/voice/round12/build_nat/pod 
+copy_cleaned S/voice12/build_nat/local/vscreen12.py -> tools/voice/round12/build_nat/local/vscreen12.py 
+copy_cleaned S/voice12/build_nat/local/pull.sh -> tools/voice/round12/build_nat/local/pull.sh 
+copy_cleaned S/voice12/build_nat/local/waitpod.sh -> tools/voice/round12/build_nat/local/waitpod.sh 
+copy_cleaned S/voice12/build_nat/local/compose.py -> tools/voice/round12/build_nat/local/compose.py 
+copy_cleaned S/voice12/build_nat/local/keepjob.py -> tools/voice/round12/build_nat/local/keepjob.py 
+copy_cleaned S/voice12/build_nat/local/ana.py -> tools/voice/round12/build_nat/local/ana.py 
+copy S/voice12/build_gruff/pod -> tools/voice/round12/build_gruff/pod ['**/*.wav', '**/*.json', '**/*.log']
+copy_cleaned S/voice12/build_gruff/mk_variant.py -> tools/voice/round12/build_gruff/mk_variant.py 
+copy_cleaned S/voice12/build_gruff/ana_screen.py -> tools/voice/round12/build_gruff/ana_screen.py 
+copy_cleaned S/voice12/build_gruff/fetch_packs.sh -> tools/voice/round12/build_gruff/fetch_packs.sh 
+copy_cleaned S/voice12/build_gruff/pexec.sh -> tools/voice/round12/build_gruff/pexec.sh 
+copy_cleaned S/voice12/build_gruff/pwait.sh -> tools/voice/round12/build_gruff/pwait.sh 
+copy_cleaned S/voice12/build_gruff/selfscreen/mkplan.py -> tools/voice/round12/build_gruff/selfscreen/mkplan.py 
+copy_cleaned S/voice12/judge/tools/cands12.py -> tools/voice/round12/judge/cands12.py 
+copy_cleaned S/voice12/judge/tools/final_json12.py -> tools/voice/round12/judge/final_json12.py 
+copy_cleaned S/voice12/judge/tools/judge12_venice.py -> tools/voice/round12/judge/judge12_venice.py 
+copy_cleaned S/voice12/judge/tools/make_clips12.py -> tools/voice/round12/judge/make_clips12.py 
+copy_cleaned S/voice12/judge/tools/make_plan12.py -> tools/voice/round12/judge/make_plan12.py 
+copy_cleaned S/voice12/judge/tools/picks12.py -> tools/voice/round12/judge/picks12.py 
+copy_cleaned S/voice12/judge/tools/summarize12.py -> tools/voice/round12/judge/summarize12.py 
+copy_cleaned S/voice12/judge/tools/table12.py -> tools/voice/round12/judge/table12.py 
+copy S/voice12/judge/pod/judge12_g1.py -> tools/voice/round12/judge/pod/judge12_g1.py 
+copy_cleaned S/voice12/verify_gates/tools2/f0_check12b.py -> tools/voice/round12/verify/f0_check12b.py 
+copy_cleaned S/voice12/verify_gates/tools2/notinpack_vs_judge12b.py -> tools/voice/round12/verify/notinpack_vs_judge12b.py 
+copy_cleaned S/voice12/verify_gates/tools2/prov_vs_judge12b.py -> tools/voice/round12/verify/prov_vs_judge12b.py 
+copy_cleaned S/voice12/verify_gates/tools2/split12b.py -> tools/voice/round12/verify/split12b.py 
+copy_cleaned S/voice12/verify_gates/tools2/wer12b.py -> tools/voice/round12/verify/wer12b.py 
+copy_cleaned S/voice12/verify_gates/tools2/write_verify2.py -> tools/voice/round12/verify/write_verify2.py 
+copy S/voice12/verify_gates/tools/sim_pack12.py -> tools/voice/round12/verify/sim_pack12.py 
+copy S/voice12/verify_gates/tools/dl_whisper.py -> tools/voice/round12/verify/dl_whisper.py 
+exclude S/voice12/verify_gates/tools/f0_check12.py -> None 
+exclude S/voice12/verify_gates/tools/prov_vs_judge12.py -> None 
+exclude S/voice12/verify_gates/tools/split12.py -> None 
+exclude S/voice12/verify_gates/tools/wer12.py -> None 
+exclude S/voice12/verify_gates/tools/write_verify12.py -> None 
+exclude S/voice12/pack_tools -> None 
+exclude S/voice12/swap_tools -> None 
+exclude S/voice12/pulled -> None 
+exclude S/voice12/listen -> None 
+exclude S/voice12/smoke_audio -> None 
+exclude S/voice12/pack_work -> None 
+exclude S/voice12/logs -> None 
+exclude S/voice12/inst12.tgz -> None 
+exclude S/voice12/tools12.tgz -> None 
+exclude S/voice12/POD.txt -> None 
+exclude S/voice12/POD_FINAL.json -> None 
+exclude S/voice12/PREP.json -> None 
+exclude S/voice12/lines10_him.json -> None 
+copy S/voice11/pod/tools/svemb.py -> tools/voice/lib/svemb.py 
+copy /home/user/kyoko-agent/taylor/voice_pod/blandness.py -> tools/voice/lib/blandness.py 
+copy S/voice7/tools/vjudge_common.py -> tools/voice/lib/vjudge_common.py 
+copy_cleaned S/voice8/meter/youth_meter.py -> tools/voice/meter/youth_meter.py 
+copy_cleaned S/voice8/meter/vfeat.py -> tools/voice/meter/vfeat.py 
+copy_cleaned S/voice8/meter/agemodel.py -> tools/voice/meter/agemodel.py 
+copy S/voice11/build_mix/pod/scripts -> tools/voice/round11_mix/pod 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/train.sh -> tools/voice/piper/train.sh 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/export.sh -> tools/voice/piper/export.sh 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/ids_v2.mjs -> tools/voice/piper/ids_v2.mjs 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/phone_norm.mjs -> tools/voice/piper/phone_norm.mjs 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/sherpa_meta.py -> tools/voice/piper/sherpa_meta.py 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/phone_test.py -> tools/voice/piper/phone_test.py 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/mood_test.py -> tools/voice/piper/mood_test.py 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/qpy.sh -> tools/voice/piper/qpy.sh 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/setup.sh -> tools/voice/piper/setup.sh 
+copy_cleaned /home/user/kyoko-agent/taylor/voice_pod/mos_patch.py -> tools/voice/piper/mos_patch.py 
+exclude /home/user/kyoko-agent/taylor/voice_pod/*.tsv -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/design.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/design2.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/dataset.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/dataset_v1.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/clone_audition.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/moodvoice.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/import_voice.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/*_v1.* -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/setup_moods.sh -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/mood_check.py -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/__pycache__ -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/default_cfg.json -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/RUN.md -> None 
+exclude /home/user/kyoko-agent/taylor/voice_pod/test_lines.txt -> None 
+exclude S/voice2 -> None 
+exclude S/voice3 -> None 
+exclude S/voice4 -> None 
+exclude S/voice5 -> None 
+exclude S/voice6 -> None 
+exclude S/voice7 -> None 
+exclude S/voice8 -> None 
+exclude S/voice9 -> None 
+exclude S/voice10 -> None 
+exclude S/voice11 -> None 
+exclude S/kk -> None 
+exclude S/piperweb -> None 
+exclude S/int -> None 
+exclude S/live_test -> None 
+exclude S/setuptest -> None 
+exclude S/review_idswap -> None 
+exclude S/hands -> None 
+exclude S/fire -> None 
+exclude S/chest_flat -> None 
+exclude S/chest_swell -> None 
+exclude S/live2 -> None 
+exclude /root/.claude/projects/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/subagents/workflows -> None 
+exclude /home/user/kyoko-agent/taylor (everything except live/ and the voice_pod files above) -> None 

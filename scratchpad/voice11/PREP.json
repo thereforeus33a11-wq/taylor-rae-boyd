@@ -1,0 +1,119 @@
+{
+ "stage": "voice11 PREP (second attempt, pod up)",
+ "written_utc": "2026-12-08T18:29:58Z",
+ "result": "DONE. Pod left RUNNING.",
+ "pod": {
+  "id": "8qzmd1xtpmuebs",
+  "name": "taylor-voice-4",
+  "gpu": "RTX PRO 6000 Blackwell Server Edition (96 GB)",
+  "status_at_end": "RUNNING",
+  "cost_per_hr_usd": 2.69,
+  "exec_ok_from": "18:22 UTC",
+  "note": "exec-only (podio.py); no other pod touched or started"
+ },
+ "installs": {
+  "base": "BASE-DONE 18:23:00",
+  "dl": "INSTALL-DONE 18:23:04",
+  "vox (speech engine 2)": "INSTALL-DONE ~18:24:2x",
+  "help (Whisper large-v3, ECAPA, WavLM-SV, Praat, pyworld)": "INSTALL-DONE 18:24:30",
+  "cbx (speech engine 1 + voice-conversion engine)": "INSTALL-DONE 18:24:40",
+  "run11.sh": "/workspace/taylor/voice11/inst/run11.sh (envs cbx|vox|help|dl; ming/z3 not installed this round)",
+  "install_scripts": "/workspace/taylor/voice11/inst/inst_*.sh (round-10 scripts, env path switched to env11.sh)"
+ },
+ "smoke": {
+  "speech_engine_1": {
+   "tts": {
+    "ok": true,
+    "gen_s": 11.38
+   },
+   "turbo": {
+    "ok": true,
+    "gen_s": 0.95
+   },
+   "vc": {
+    "ok": true,
+    "gen_s": 0.32
+   }
+  },
+  "speech_engine_2": {
+   "controllable": {
+    "ok": true,
+    "gen_s": 3.59
+   },
+   "ultimate": {
+    "ok": true,
+    "gen_s": 1.86
+   }
+  },
+  "helper": {
+   "wer_per_output": {
+    "cbx_tts.wav": 0.0,
+    "cbx_turbo.wav": 0.0,
+    "cbx_vc.wav": 0.0,
+    "vox_controllable.wav": 0.0,
+    "vox_ultimate.wav": 0.0
+   },
+   "pyworld_roundtrip_ok": true,
+   "vc_output_vs_target": {
+    "ecapa_vc_target": 0.605,
+    "wavlm_vc_target": 0.877,
+    "f0_median": 108.8,
+    "f0_median_target": 100.6
+   }
+  },
+  "line": "Go on, keep looking, I don't mind one bit. Looking's free, darling. Touching is going to cost you."
+ },
+ "integrity": {
+  "her_dataset": {
+   "manifest_rows": 69,
+   "wav_files": 69,
+   "sha256_mismatch_or_missing": [],
+   "sample_rates": [
+    24000
+   ],
+   "minutes": 9.42,
+   "ok": true
+  },
+  "her_refs": {
+   "n": 20,
+   "files": 20,
+   "sha256_mismatch_or_missing": [],
+   "ok": true
+  },
+  "partner_p345_ok": true,
+  "strangers": {
+   "composition": 57,
+   "women": 38,
+   "men": 19,
+   "emb_cache": {
+    "keys": [
+     1750
+    ],
+    "ecapa": [
+     1750,
+     192
+    ],
+    "wavlm": [
+     1750,
+     512
+    ]
+   }
+  },
+  "full": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/pulled/check11.json"
+ },
+ "her_low_husky_clips": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/prep/her_low_husky_clips.json",
+ "A_recipe": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/prep/A_recipe.json",
+ "partner2": {
+  "speaker": "p301 (23, F, American, North Carolina; VCTK 0.92, CC BY 4.0)",
+  "provenance": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/partner2/PROVENANCE.json",
+  "pod_dir": "/workspace/taylor/voice11/partner2 (10 clips + 411 sentences, 24 kHz)",
+  "caution": "lowest-pitched candidate (~170 Hz) but only mildly husky; youth meter model age 19.2-20.8 (no minor flag): sounds young, keep weight low and meter every blend using her"
+ },
+ "test_lines": {
+  "local": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/lines10_him.json",
+  "pod": "/workspace/taylor/voice11/lines10_him.json",
+  "sha256": "d6e1e05f6ba45671a2ea99e546dd4f19f4f472da639a3a64aba5cd84f31968b9 (both, = round 10)"
+ },
+ "venice_spend_usd": 0.0,
+ "previous_attempt": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/PREP_attempt1_blocked.json"
+}

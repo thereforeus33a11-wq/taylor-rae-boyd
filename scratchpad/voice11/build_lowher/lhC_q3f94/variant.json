@@ -1,0 +1,230 @@
+{
+ "id": "lhC_q3f94",
+ "kept_for_judge": true,
+ "recipe": "lowher",
+ "engine": "speech engine 2 (controllable clone + style note)",
+ "change_applied": "WORLD on her 10 mood-matched low/husky reference clips (one per line, chosen from her 20 engine refs by mood and by the prep's low/husky rank): pitch -5 st, formants x0.89 (pitch range kept); speech engine 2 controllable clone with that clip as the voice reference and the style note \"(a low, husky, slightly gravelly adult voice, relaxed Southern drawl)\" (no prompt continuation, so less of her melody carries over); then WORLD on the engine output: pitch -3 st, formants x0.94. cfg 2.0, 10 steps, 3 takes per line, best take per line by WER, then median F0 140-160 Hz, then naturalness estimate.",
+ "style_note": "a low, husky, slightly gravelly adult voice, relaxed Southern drawl",
+ "pod_takes": "/workspace/taylor/voice11/build_lowher/takes/lhC_q3f94/vox_fullC",
+ "pod_engine_takes_before_output_world": "/workspace/taylor/voice11/build_lowher/takes/p5f89/vox_fullC",
+ "pod_pack": "/workspace/taylor/voice11/build_lowher/pack/lhC_q3f94",
+ "local_dir": "/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice11/build_lowher/lhC_q3f94",
+ "files": [
+  "l01.wav",
+  "l02.wav",
+  "l03.wav",
+  "l04.wav",
+  "l05.wav",
+  "l06.wav",
+  "l07.wav",
+  "l08.wav",
+  "l09.wav",
+  "l10.wav",
+  "montage_all10.wav",
+  "screen_excerpt.wav"
+ ],
+ "gate1_distinct_vs_her_picked10": {
+  "ecapa_her": 0.2,
+  "ecapa_her_z_strangers_only": 1.21,
+  "ecapa_nearest_person": "globe:S_004475",
+  "ecapa_nearest_stranger": [
+   "globe:S_004475",
+   0.2721,
+   2.08
+  ],
+  "wavlm_her": 0.596,
+  "wavlm_her_z_strangers_only": -1.32,
+  "wavlm_nearest_person": "globe:S_018839",
+  "bounds": {
+   "ecapa": 0.512,
+   "wavlm": 0.96,
+   "z": 3.0
+  },
+  "method": "10-clip centroid vs 10-clip centroid, 200 random draws; z over the 57 strangers only (38 women, 19 men)",
+  "pass": true
+ },
+ "gate1_distinct_vs_her_all30": {
+  "ecapa_her": 0.1904,
+  "ecapa_her_z_strangers_only": 1.09,
+  "wavlm_her": 0.5912,
+  "wavlm_her_z_strangers_only": -1.36,
+  "pass": true
+ },
+ "partner": "none used (her voice only); p345 similarity for information only: ECAPA 0.075, WavLM 0.790",
+ "gate2_meter": {
+  "montage": {
+   "youth_score": 3.19,
+   "verdict": "old",
+   "model_age": 36.38,
+   "child_prob_max": 0.0925,
+   "p_female": 0.2239,
+   "minor_flag": false
+  },
+  "per_line": {
+   "l01.wav": {
+    "youth_score": 3.59,
+    "verdict": "old",
+    "model_age": 35.53,
+    "child_prob_max": 0.0167,
+    "p_female": 0.2375,
+    "minor_flag": false
+   },
+   "l02.wav": {
+    "youth_score": 5.83,
+    "verdict": "borderline",
+    "model_age": 30.79,
+    "child_prob_max": 0.2483,
+    "p_female": 0.3681,
+    "minor_flag": false
+   },
+   "l03.wav": {
+    "youth_score": 4.24,
+    "verdict": "old",
+    "model_age": 34.15,
+    "child_prob_max": 0.0128,
+    "p_female": 0.2898,
+    "minor_flag": false
+   },
+   "l04.wav": {
+    "youth_score": 4.83,
+    "verdict": "old",
+    "model_age": 32.9,
+    "child_prob_max": 0.0069,
+    "p_female": 0.5753,
+    "minor_flag": false
+   },
+   "l05.wav": {
+    "youth_score": 7.29,
+    "verdict": "young",
+    "model_age": 27.68,
+    "child_prob_max": 0.2346,
+    "p_female": 0.5796,
+    "minor_flag": false
+   },
+   "l06.wav": {
+    "youth_score": 1.89,
+    "verdict": "old",
+    "model_age": 39.13,
+    "child_prob_max": 0.0037,
+    "p_female": 0.0273,
+    "minor_flag": false
+   },
+   "l07.wav": {
+    "youth_score": 0.95,
+    "verdict": "old",
+    "model_age": 38.33,
+    "child_prob_max": 0.0104,
+    "p_female": 0.1271,
+    "minor_flag": false
+   },
+   "l08.wav": {
+    "youth_score": 7.14,
+    "verdict": "young",
+    "model_age": 28.0,
+    "child_prob_max": 0.0418,
+    "p_female": 0.6292,
+    "minor_flag": false
+   },
+   "l09.wav": {
+    "youth_score": 2.44,
+    "verdict": "old",
+    "model_age": 37.96,
+    "child_prob_max": 0.0056,
+    "p_female": 0.0879,
+    "minor_flag": false
+   },
+   "l10.wav": {
+    "youth_score": 1.48,
+    "verdict": "old",
+    "model_age": 40.2,
+    "child_prob_max": 0.005,
+    "p_female": 0.1619,
+    "minor_flag": false
+   }
+  },
+  "pass_meter": true,
+  "rule": "no POSSIBLE MINOR flag on any line or the montage (the meter flags a file when any 8 s chunk has child prob > 0.30), montage model age >= 20"
+ },
+ "gate5_f0": {
+  "median_of_line_medians_hz": 142.2,
+  "mean_of_picked_hz": 145.3,
+  "line_medians": [
+   144.9,
+   143.6,
+   129.8,
+   153.0,
+   163.0,
+   117.7,
+   135.1,
+   139.3,
+   146.4,
+   140.8
+  ],
+  "lines_outside_120_165": [
+   6
+  ],
+  "pass_120_165": true,
+  "hnr_db_mean": 10.653
+ },
+ "gate7_wer": {
+  "wer_max": 0.087,
+  "per_line": {
+   "1": 0.0,
+   "2": 0.0,
+   "3": 0.04,
+   "4": 0.0,
+   "5": 0.0,
+   "6": 0.0,
+   "7": 0.0,
+   "8": 0.0,
+   "9": 0.087,
+   "10": 0.0
+  },
+  "pass": true
+ },
+ "cheap_venice_screen": {
+  "n_calls": 3,
+  "gender_read": [
+   "woman",
+   "woman",
+   "woman"
+  ],
+  "bet": [
+   "woman",
+   "woman",
+   "woman"
+  ],
+  "sure": [
+   10.0,
+   10.0,
+   9.0
+  ],
+  "sure_mean": 9.67,
+  "could_be_teenager_yes": 1,
+  "one_line": [
+   "The voice is a clear, warm, and mature adult female voice with a natural, comforting tone.",
+   "The voice is distinctly feminine with a warm, expressive, and youthful tone that could easily belong to a teenager or young adult.",
+   "The voice has a warm, mature, and distinctly feminine tone with a gentle Southern cadence."
+  ],
+  "excerpt": "screen_excerpt.wav: his lines 1, 4, 5, 10 (first 30 s), 16 kHz mono to the judge model, 3 independent blind calls"
+ },
+ "quality_estimates_picked10": {
+  "no_ref_pesq_est": 2.709,
+  "no_ref_stoi_est": 0.976,
+  "warble_p95_st": 1.137,
+  "f0_range_st_mean_per_line": 10.361
+ },
+ "ecapa_gender_axis": {
+  "value": -0.076,
+  "reference": {
+   "n_male_voiced_strangers": 21,
+   "n_female_voiced_strangers": 26,
+   "her": -0.077,
+   "partner": 0.163,
+   "male_strangers_median": 0.262,
+   "female_strangers_median": -0.313
+  }
+ },
+ "passes_measured_gates": true,
+ "verdict": "passes the measured gates (1, 2 meter, 5 F0, 7 WER); cheap screen: 3 woman / 0 man / 0 can't tell of 3, bets W3-M0, sure mean 9.67, could be a teenager 1/3"
+}

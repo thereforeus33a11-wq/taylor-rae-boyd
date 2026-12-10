@@ -1,0 +1,11 @@
+const root = process.argv[2];
+const { setup } = await import(root + '/tests/unit/mind/harness.mjs');
+const { BROWSE_TOPICS } = await import(root + '/js/self.js');
+const t = setup();
+Object.assign(t.life.s.needs, { lust: 100, whim: 0, attention: 0, boredom: 0, competence: 0 });
+t.life.ownFeel({ word: 'horny', strength: 0.9 }, Date.now());
+const lust = new Set(BROWSE_TOPICS.filter(x => x.need === 'lust').map(x => x.t));
+const c = t.mind._spontCtx();
+let n = 0; for (let i = 0; i < 200; i++) if (lust.has(t.mind.spont._topic(Date.now(), c))) n++;
+console.log('adult, lust topics in 200 picks:', n);
+process.exit(0);

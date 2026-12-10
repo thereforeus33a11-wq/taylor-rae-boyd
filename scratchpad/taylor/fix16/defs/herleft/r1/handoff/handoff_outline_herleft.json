@@ -1,0 +1,465 @@
+{
+ "view": "herleft (both kinds)",
+ "from_job": "fix16/defs/herleft fix round 1",
+ "for_job": "fix16/outline (P2 rim band) and the hair pass (outline job or v15)",
+ "note": "These two census features LIGHTEN pixels, so the darken-only definition layer cannot carry them (gate D; P6 also clips the defs layer to skin inside the outline). Tracked open items for the herleft view; the view stays open until the outline job confirms them or the lead waives them in writing. The items below are a suggested starting point in defline strokes format (render on the outline job base with tools/defline.py, guard false); the preview is r1/handoff/preview_*.png. Coordinates are v14 herleft pixels; the same in bare and clothed for the rim band.",
+ "items_open": [
+  {
+   "id": "HL-OPEN-1",
+   "feature": "Buttock under-curve pale rim band continuing from the notch along the gluteal fold",
+   "images": "bare AND clothed, identical",
+   "where": "(969,1291)->(960,1290)->(950,1289)->(941,1289); box x941-969 y1286-1293",
+   "look": "Continuation of v14's own inner rim band: colour (180,151,152) at the notch, 2-3 px wide, tapering in width and opacity to 0 by x941, ONE clean band, no hard edge or second band. It sits ABOVE the defs gluteal crease (which stays at (968,1297.4)->(931.5,1291.4)). The defs layer leaves this zone untouched (its under-curve shade ends >= 3 px above it: measured shade factor >= 0.996 there), so the band survives the P6 merge as drawn.",
+   "evidence": "census herleft item 2 (v12b had it; OG 05b4bed0 bottom-left panel); reviews s02_fold_5x.png, s09_fold_vs_og.png"
+  },
+  {
+   "id": "HL-OPEN-2",
+   "feature": "Pubic tuft wisps at and slightly past the mons contour (spec E, profile)",
+   "images": "bare only (clothed waistband wisps at (676-700,1030-1060) stay as they are)",
+   "where": "box x664-690, y1035-1145, along the front outline (outline x~666 at y1015, 670 at 1045, 675 at 1090, 679 at 1120, 684 at 1150)",
+   "look": "A few sparse, fine, anti-aliased wavy wisps: cores #E4D0AA, edges #C4A886, reaching 2-6 px past the outline, skin showing between them, never a broom or block. No cleft in profile (O2).",
+   "evidence": "census herleft tuft item; review s11_mons_tuft_3x.png (compare hr14ab)"
+  }
+ ],
+ "suggested_items": [
+  {
+   "type": "line",
+   "name": "buttock_undercurve_rimband",
+   "curve": "spline",
+   "points": [
+    [
+     969.0,
+     1291.0
+    ],
+    [
+     960.0,
+     1290.0
+    ],
+    [
+     950.0,
+     1289.0
+    ],
+    [
+     941.0,
+     1289.0
+    ]
+   ],
+   "widths": [
+    2.8,
+    2.7,
+    2.3,
+    1.6,
+    0.8,
+    0.2
+   ],
+   "color": [
+    180,
+    151,
+    152
+   ],
+   "opacity": 0.8,
+   "guard": false,
+   "clip": "body"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_1_edge",
+   "curve": "spline",
+   "points": [
+    [
+     680.47,
+     1040
+    ],
+    [
+     676.47,
+     1048
+    ],
+    [
+     672.47,
+     1055
+    ],
+    [
+     668.97,
+     1060
+    ],
+    [
+     667.47,
+     1062.5
+    ]
+   ],
+   "widths": [
+    0.2,
+    1.4,
+    1.4,
+    1.4,
+    0.25
+   ],
+   "color": [
+    196,
+    168,
+    134
+   ],
+   "opacity": 0.85,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_1_core",
+   "curve": "spline",
+   "points": [
+    [
+     680.47,
+     1040
+    ],
+    [
+     676.47,
+     1048
+    ],
+    [
+     672.47,
+     1055
+    ],
+    [
+     668.97,
+     1060
+    ],
+    [
+     667.47,
+     1062.5
+    ]
+   ],
+   "widths": [
+    0.1,
+    0.75,
+    0.75,
+    0.75,
+    0.1
+   ],
+   "color": [
+    228,
+    208,
+    170
+   ],
+   "opacity": 1.0,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_2_edge",
+   "curve": "spline",
+   "points": [
+    [
+     681.27,
+     1066
+    ],
+    [
+     677.77,
+     1073
+    ],
+    [
+     674.77,
+     1079
+    ],
+    [
+     672.27,
+     1082.5
+    ]
+   ],
+   "widths": [
+    0.2,
+    1.4,
+    1.4,
+    0.25
+   ],
+   "color": [
+    196,
+    168,
+    134
+   ],
+   "opacity": 0.85,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_2_core",
+   "curve": "spline",
+   "points": [
+    [
+     681.27,
+     1066
+    ],
+    [
+     677.77,
+     1073
+    ],
+    [
+     674.77,
+     1079
+    ],
+    [
+     672.27,
+     1082.5
+    ]
+   ],
+   "widths": [
+    0.1,
+    0.75,
+    0.75,
+    0.1
+   ],
+   "color": [
+    228,
+    208,
+    170
+   ],
+   "opacity": 1.0,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_3_edge",
+   "curve": "spline",
+   "points": [
+    [
+     685.2,
+     1075
+    ],
+    [
+     681.2,
+     1083
+    ],
+    [
+     677.2,
+     1090
+    ],
+    [
+     673.2,
+     1095
+    ],
+    [
+     669.7,
+     1096.0
+    ]
+   ],
+   "widths": [
+    0.2,
+    1.4,
+    1.4,
+    1.4,
+    0.25
+   ],
+   "color": [
+    196,
+    168,
+    134
+   ],
+   "opacity": 0.85,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_3_core",
+   "curve": "spline",
+   "points": [
+    [
+     685.2,
+     1075
+    ],
+    [
+     681.2,
+     1083
+    ],
+    [
+     677.2,
+     1090
+    ],
+    [
+     673.2,
+     1095
+    ],
+    [
+     669.7,
+     1096.0
+    ]
+   ],
+   "widths": [
+    0.1,
+    0.75,
+    0.75,
+    0.75,
+    0.1
+   ],
+   "color": [
+    228,
+    208,
+    170
+   ],
+   "opacity": 1.0,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_4_edge",
+   "curve": "spline",
+   "points": [
+    [
+     684.6,
+     1106
+    ],
+    [
+     681.6,
+     1113
+    ],
+    [
+     678.6,
+     1118
+    ],
+    [
+     675.6,
+     1120.5
+    ]
+   ],
+   "widths": [
+    0.2,
+    1.4,
+    1.4,
+    0.25
+   ],
+   "color": [
+    196,
+    168,
+    134
+   ],
+   "opacity": 0.85,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_4_core",
+   "curve": "spline",
+   "points": [
+    [
+     684.6,
+     1106
+    ],
+    [
+     681.6,
+     1113
+    ],
+    [
+     678.6,
+     1118
+    ],
+    [
+     675.6,
+     1120.5
+    ]
+   ],
+   "widths": [
+    0.1,
+    0.75,
+    0.75,
+    0.1
+   ],
+   "color": [
+    228,
+    208,
+    170
+   ],
+   "opacity": 1.0,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_5_edge",
+   "curve": "spline",
+   "points": [
+    [
+     688.87,
+     1119
+    ],
+    [
+     685.37,
+     1127
+    ],
+    [
+     681.87,
+     1132.5
+    ],
+    [
+     678.37,
+     1136.5
+    ],
+    [
+     676.37,
+     1139.5
+    ]
+   ],
+   "widths": [
+    0.2,
+    1.4,
+    1.4,
+    1.4,
+    0.25
+   ],
+   "color": [
+    196,
+    168,
+    134
+   ],
+   "opacity": 0.85,
+   "guard": false,
+   "clip": "none"
+  },
+  {
+   "type": "line",
+   "name": "tuft_wisp_5_core",
+   "curve": "spline",
+   "points": [
+    [
+     688.87,
+     1119
+    ],
+    [
+     685.37,
+     1127
+    ],
+    [
+     681.87,
+     1132.5
+    ],
+    [
+     678.37,
+     1136.5
+    ],
+    [
+     676.37,
+     1139.5
+    ]
+   ],
+   "widths": [
+    0.1,
+    0.75,
+    0.75,
+    0.75,
+    0.1
+   ],
+   "color": [
+    228,
+    208,
+    170
+   ],
+   "opacity": 1.0,
+   "guard": false,
+   "clip": "none"
+  }
+ ]
+}
