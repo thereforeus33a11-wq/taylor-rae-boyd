@@ -221,9 +221,15 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
   again", not "busy".
 - **Malformed `finish` bodies (FIX7 5e).** A missing or non-hex `a`, `s` or `t`, or a non-integer `exp`, gets
   `{"ok": false, "why": "unknown"}`, with no exception and no 500.
-- **Timed challenges (FIX9 S3).** Every `c` for `prove`, `alive` and `X-Taylor-Link` is `"<unix seconds>.<32 hex>"`,
-  with the MAC over the whole string. serve.py refuses a `c` whose time is more than 60 s from its own clock, and
-  remembers each `c` for 60 s (capped at 10 000, oldest out first). So a captured `(c, m)` never works again.
+- **Timed challenges (FIX9 S3, FIX10 S-2 and N-1).** Every `c` for `prove`, `alive` and `X-Taylor-Link` is
+  `"<unix seconds>.<32 hex>"`, with the MAC over the whole string:
+  - **`X-Taylor-Link` and `prove` are refused when `c` is more than 5 s old; `alive` when it is more than 60 s old.
+    Every `c` dated more than 5 s in the future is refused** (the app and serve.py share the phone's clock, and the
+    app sends each `c` within milliseconds of making it).
+  - Each `c` is remembered until its own time + 60 s, not 60 s from first sight (capped at 10 000, oldest out first).
+    A future-dated `c` can't be replayed after it falls out of memory.
+  - The cookie is issued only in the response on the connection that carried the header. A captured header
+    replayed more than 5 s later gets nothing, and the app's cookie stays valid.
 - **Never in the logs (FIX9 S3):** `log_message` strips the query string from every `/api/native/` route, and
   neither the `X-Taylor-Link` header nor the `taylor_app` cookie is ever logged.
 - **Slow and flooding clients (FIX7 3, amended).** A plain global cap would let any local app hold the owner at 503,
@@ -237,9 +243,12 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
     - It **classifies on the first read**: a connection whose first segment holds its whole request line and
       headers (the owner's normally do) is classified at once, before any cap check.
     - Others wait, with a 2 s header deadline and a cap of about 256 sockets.
-    - At the cap it evicts the waiting connection with the **fewest header bytes per second so far**, ties broken at
-      random. A steadily sending owner outlasts connect-and-stall floods, and oldest-first would not protect the
-      owner during a churning flood.
+    - **A waiting connection that has sent more than 8 KB without finishing its header block is closed at once**
+      (FIX10 S-1).
+    - **At the cap, evict one waiting connection chosen at random among those older than 200 ms; never one younger
+      than 200 ms, never the arriving one. If none is old enough, the arriving unclassified connection gets 503**
+      (FIX10 S-1). The RNG is seeded from `SecureRandom` and injectable for tests. Fewest-bytes-per-second was
+      dropped: it rewards a fast streamer, and loopback streams megabytes a second.
     - Only once classified does a connection go to the unproven pool or the reserved slots.
   - **An unauthenticated pool of about 48 handler slots.** Past it, answer 503 and close at once. The app maps a 503
     during pairing to busy.
@@ -363,8 +372,17 @@ serve.py's own code and need serve.py's own tests:
   - After the second proven load, the first `taylor_app` cookie falls to the pool. After its request is in: an `alive` link open at 60 s, an SSE stream open at 60 s, a handler
   working 30 s not cut, while headers trickled in are cut at 10 s.
 - (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
-- (j) Timed challenges: a `(c, m)` older than 60 s is refused for `prove`, `alive` and `X-Taylor-Link`; the log
-  holds no `c`, `m`, header value or cookie.
+- (j) Timed challenges:
+  - a `c` more than 5 s old is refused for `X-Taylor-Link` and `prove`, and one more than 60 s old for `alive`;
+  - `+5 s` is accepted and `+6 s` refused;
+  - a `c` dated `+5 s` and used at once is still a replay at real time `+64 s`;
+  - the seen sets never grow past the window;
+  - a 6 s old header gets no cookie, and the app's cookie stays valid;
+  - the log holds no `c`, `m`, header value or cookie.
+- (k) The front reader under fast streamers:
+  - more than 8 KB of unfinished headers is closed at once, and 8 KB − 1 is not;
+  - at the cap with every waiter under 200 ms, the arriving one gets 503 and nobody is evicted;
+  - 255 fast streamers and the owner's split request: the owner stays in at least 99 of 100 seeds.
 
 ### What the app does with it (built)
 

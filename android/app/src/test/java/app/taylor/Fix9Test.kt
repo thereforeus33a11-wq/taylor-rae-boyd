@@ -101,11 +101,11 @@ class Fix9Test {
         assertTrue("$ok of 100", ok >= 99)
     }
 
-    /** A request split over two segments: at the cap the owner, sending steadily, outlasts the stalled ones. */
-    @Test fun atTheCapTheSlowestGoesNotTheOwner() {
+    /** A request split over two segments: at the cap an old waiter goes (FIX10 S-1), the arriving owner stays. */
+    @Test fun atTheCapAnOldWaiterGoesNotTheOwner() {
         val g = Request8Gate(k); val f = Request8Front(g, java.util.Random(7))
         repeat(f.cap) { f.arrive(0, complete = false) }               // stalled: no bytes
-        val (code, owner) = f.arrive(100, complete = false, bytes = 300)
+        val (code, owner) = f.arrive(300, complete = false, bytes = 300)
         assertEquals("kept, waiting for its second segment", 0, code)
         assertTrue(owner!!.open)
         assertEquals(f.cap, f.pending.size)

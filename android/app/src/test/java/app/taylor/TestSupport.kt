@@ -12,6 +12,29 @@ val NO_KEEPALIVE: (() -> Unit) -> AutoCloseable = { AutoCloseable {} }
 fun provenPageFactory(): (Context) -> PageHost = { c -> PageHost(c, make = { WebView(it) }, probe = { it(Probe.PROVEN) }, keepAlive = NO_KEEPALIVE) }
 
 /**
+ * Request 8's challenge-time rules (FIX9 S3, FIX10 S-2, N-1), shared by the models. A c is "<unix seconds>.<32 hex>".
+ * - The future side: at most +5 s (the same phone clock).
+ * - The past side: 60 s for alive; 5 s for prove and X-Taylor-Link, which the app sends within milliseconds.
+ * - Each c is remembered until timeOf(c) + 60 s, the end of its widest acceptance window, not 60 s from first sight.
+ */
+object Request8Time {
+    const val FUTURE = 5L
+    const val ALIVE_PAST = 60L
+    const val LINK_PAST = 5L
+    var linkWindow60 = false        // a mutation hook
+    var seenFromFirstSight = false  // a mutation hook
+
+    fun ok(c: String?, nowSec: Long, past: Long): Boolean {
+        val t = app.taylor.page.LinkProof.timeOf(c) ?: return false
+        return t - nowSec <= FUTURE && nowSec - t <= past
+    }
+    fun linkPast() = if (linkWindow60) ALIVE_PAST else LINK_PAST
+    /** Until when a seen c must be remembered. */
+    fun expiry(c: String, nowSec: Long): Long =
+        if (seenFromFirstSight) nowSec + 60 else (app.taylor.page.LinkProof.timeOf(c) ?: nowSec) + 60
+}
+
+/**
  * A model of serve.py's half of request 8 (app__serve.py.md 8, FIX6), followed step by step, so the app's pairing
  * runs against the rules as written. serve.py's own tests must cover the same rules for real.
  */
@@ -69,34 +92,30 @@ class Request8Serve(private var clock: Long = System.currentTimeMillis()) {
     fun alive(c: String?, m: String?): Int {
         logRequest("/api/native/alive?c=$c&m=$m")
         val k = key ?: return 403
-        if (!timely(c)) return 403
+        if (!Request8Time.ok(c, now(), Request8Time.ALIVE_PAST)) return 403
         c!!
         if (!aliveWithoutM && (m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|alive|$c")))) return 403
-        aliveSeen.entries.removeIf { now() - it.value > 60 }
+        aliveSeen.entries.removeIf { it.value < now() }
         if (aliveSeen.containsKey(c)) return 403
-        aliveSeen[c] = now()
+        aliveSeen[c] = Request8Time.expiry(c, now())
         if (!noSeenCap) while (aliveSeen.size > SEEN_CAP) aliveSeen.remove(aliveSeen.keys.first())
         if (aliveOpen.size >= 4) aliveClosed += aliveOpen.removeFirst()
         aliveOpen.addLast(c)
         return 200
     }
 
-    /** A timed c ("<unix seconds>.<32 hex>") within 60 s of serve.py's clock (FIX9 S3). */
-    fun timely(c: String?): Boolean {
-        val t = app.taylor.page.LinkProof.timeOf(c) ?: return false
-        return kotlin.math.abs(now() - t) <= 60
-    }
+    fun advanceTo(ms: Long) { clock = ms }
 
     /** GET /api/native/prove?c&m: the proof, for an authenticated, timely, unseen c; anything else null. */
     private val proveSeen = LinkedHashMap<String, Long>()
     fun prove(c: String?, m: String?): String? {
         logRequest("/api/native/prove?c=$c&m=$m")
         val k = key ?: return null
-        if (!timely(c) || m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|prove|$c"))) return null
+        if (!Request8Time.ok(c, now(), Request8Time.linkPast()) || m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|prove|$c"))) return null
         c!!
-        proveSeen.entries.removeIf { now() - it.value > 60 }
+        proveSeen.entries.removeIf { it.value < now() }
         if (proveSeen.containsKey(c)) return null
-        proveSeen[c] = now()
+        proveSeen[c] = Request8Time.expiry(c, now())
         while (proveSeen.size > SEEN_CAP) proveSeen.remove(proveSeen.keys.first())
         return app.taylor.page.LinkProof.proof(k, c)
     }
@@ -203,12 +222,11 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
         val k = key ?: return null
         val q = header?.split("&")?.associate { it.substringBefore("=") to it.substringAfter("=") } ?: return null
         val c = q["c"] ?: return null; val m = q["m"] ?: return null
-        val t = app.taylor.page.LinkProof.timeOf(c) ?: return null
-        if (kotlin.math.abs(clock / 1000 - t) > 60) return null
+        if (!Request8Time.ok(c, clock / 1000, Request8Time.linkPast())) return null
         if (!app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|page|$c"))) return null
-        pageSeen.entries.removeIf { clock - it.value > 60_000 }
+        pageSeen.entries.removeIf { it.value < clock / 1000 }
         if (pageSeen.containsKey(c)) return null
-        pageSeen[c] = clock
+        pageSeen[c] = Request8Time.expiry(c, clock / 1000)
         if (!noSeenCap) while (pageSeen.size > Request8Serve.SEEN_CAP) pageSeen.remove(pageSeen.keys.first())
         return app.taylor.page.LinkProof.nonce().also { if (!keepEveryCookie) cookies.clear(); cookies += it }
     }
@@ -258,15 +276,21 @@ class Request8Gate(private val key: ByteArray?, private val runnerToken: String?
 }
 
 /**
- * serve.py's front reader (FIX9 S2, eviction rule B): it reads every new connection without holding a handler slot.
- * A connection whose first segment holds its whole request line and headers is classified at once, before any cap
- * check (the owner's normally do). Others wait, with a 2 s header deadline, up to a cap of about 256; at the cap the
- * waiting connection with the fewest header bytes per second so far is evicted, ties broken at random.
+ * serve.py's front reader (FIX9 S2, FIX10 S-1): it reads every new connection without holding a handler slot.
+ * - A connection whose first segment holds its whole request line and headers is classified at once, before any cap.
+ * - A waiting connection that has sent more than 8 KB without finishing its header block is closed at once.
+ * - At the cap of about 256 it evicts one waiting connection chosen at random among those older than 200 ms; never
+ *   a younger one, never the arriving one. If none is old enough, the arriving unclassified connection gets 503.
+ * - A 2 s header deadline. [rng] is injectable for tests; serve.py seeds it from SecureRandom.
  */
 class Request8Front(private val gate: Request8Gate, private val rng: java.util.Random = java.util.Random()) {
-    var evictNewest = false   // a mutation hook
+    var evictByRate = false   // a mutation hook: the old fewest-bytes-per-second rule
+    var noHeaderCap = false   // a mutation hook
+    var evictNewest = false   // a mutation hook (FIX9 B)
     val cap = 256
     val headerMs = 2_000L
+    val headerCap = 8 * 1024
+    val minAgeMs = 200L
     class P(val id: Int, val at: Long) { var open = true; var bytes = 0 }
     val pending = mutableListOf<P>()
     private var next = 0
@@ -274,28 +298,42 @@ class Request8Front(private val gate: Request8Gate, private val rng: java.util.R
     /**
      * A socket arrives with its first segment: [complete] if that segment holds the whole request line and headers
      * (then [kind] and [cookie] classify it), else [bytes] header bytes so far. Returns the gate's answer for a
-     * classified one, 0 for one left waiting, -1 for one dropped.
+     * classified one, 0 for one left waiting, 503 for one refused at the cap, -1 for one closed.
      */
     fun arrive(now: Long, complete: Boolean, bytes: Int = 0, kind: String = "unauth", cookie: String? = null): Pair<Int, P?> {
         sweep(now)
         if (complete) return gate.accept(kind, now, cookie) to null
         val p = P(next++, now).also { it.bytes = bytes }
+        if (!noHeaderCap && p.bytes > headerCap) { p.open = false; return -1 to p }
         if (pending.size >= cap) {
             if (evictNewest) { p.open = false; return -1 to p }
-            evictSlowest(now)
+            if (!evict(now)) { p.open = false; return 503 to p }
         }
         pending += p
         return 0 to p
     }
 
-    fun more(p: P, bytes: Int) { p.bytes += bytes }
+    /** More header bytes for a waiting connection; past 8 KB without the end of its headers it is closed. */
+    fun more(p: P, bytes: Int) {
+        if (!p.open) return
+        p.bytes += bytes
+        if (!noHeaderCap && p.bytes > headerCap) { p.open = false; pending.remove(p) }
+    }
 
-    private fun evictSlowest(now: Long) {
-        fun rate(x: P) = x.bytes.toDouble() / maxOf(1L, now - x.at)
-        val lowest = pending.minOf { rate(it) }
-        val slow = pending.filter { rate(it) == lowest }
-        val v = slow[rng.nextInt(slow.size)]
+    private fun evict(now: Long): Boolean {
+        if (evictByRate) {
+            fun rate(x: P) = x.bytes.toDouble() / maxOf(1L, now - x.at)
+            val lowest = pending.minOf { rate(it) }
+            val slow = pending.filter { rate(it) == lowest }
+            val v = slow[rng.nextInt(slow.size)]
+            pending.remove(v); v.open = false
+            return true
+        }
+        val old = pending.filter { now - it.at >= minAgeMs }
+        if (old.isEmpty()) return false
+        val v = old[rng.nextInt(old.size)]
         pending.remove(v); v.open = false
+        return true
     }
 
     /** Its headers are in: classified and handed to the gate. */

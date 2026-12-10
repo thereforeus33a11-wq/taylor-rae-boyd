@@ -34,9 +34,10 @@ class Fix8Test {
         repeat(Request8Serve.SEEN_CAP + 5) { g.pageLoad(link.pageHeader()) }
         assertEquals(Request8Serve.SEEN_CAP, g.pageSeenSize)
         assertNotNull("the oldest c fell out of the capped set", g.pageLoad(first))
-        g.clock += 61_000
+        // each c is remembered until its own time + 60 s (FIX10 N-1); the loads above took real seconds
+        g.clock = System.currentTimeMillis() + 61_000
         g.pageLoad(link.pageHeader(LinkProof.timedNonce(g.clock / 1000)))
-        assertEquals("entries drop after 60 s", 1, g.pageSeenSize)
+        assertEquals("entries drop 60 s after their own time", 1, g.pageSeenSize)
 
         val s = Request8Serve().apply { pairApp("apple river stone cloud lamp tiger") }
         assertEquals(ServeLink.PairResult.OK, ServeLink(object : ServeLink.KeyStore { override var key: ByteArray? = null }, s::http).also { l ->

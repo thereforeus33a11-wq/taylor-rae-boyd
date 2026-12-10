@@ -116,6 +116,50 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
 
+### What the tenth review round changed (FIX10 on `976cfd7`)
+
+All of it is in request 8 and the models in `TestSupport.kt`; no app code changed.
+
+**S-1, the front reader against fast streamers.** "Fewest header bytes per second" rewarded a fast streamer: on
+loopback, 255 attackers streaming headers got the owner's split request evicted in 100 of 100 seeds. Now:
+- A waiting connection that has sent more than 8 KB without finishing its headers is closed at once.
+- At the cap, one waiting connection is evicted at random among those older than 200 ms; never a younger one, never
+  the arriving one. If none is old enough, the arriving unclassified connection gets 503.
+- The RNG is injectable for tests and seeded from `SecureRandom` in serve.py.
+
+`Fix10Test` covers it:
+- **The verifier's repro as written, owner open in 100/100.**
+- The same attack kept under the 8 KB cap, so only the eviction rule protects the owner: also 100/100.
+- A split owner request through a churning flood of 1 000 fast streamers: at least 99/100.
+- 8 KB + 1 closed and 8 KB − 1 open.
+- With only young waiters at the cap, 503 and nobody evicted.
+
+The repro as written has its attackers send 50 KB each, so the 8 KB cap closes them before any eviction, and it would
+pass under the old rule too. The under-the-cap version is the one the `evictByRate` mutation fails.
+
+**S-2, a captured X-Taylor-Link.** `X-Taylor-Link` and `prove` are refused when `c` is more than 5 s old; `alive`
+keeps its 60 s. A header replayed later gets no cookie, and the app's cookie stays valid; the cookie is still issued
+only on the connection that carried the header. Tests: a 6 s old header and prove refused, 4 s accepted, and the
+app's cookie still valid.
+
+**N-1, future skew.** The future side is now +5 s for every `c`. Each `c` is remembered until its own time + 60 s, so
+a future-dated `c` can't be replayed after falling out of memory. Tests: +5 accepted and +6 refused; a `c` dated +5
+and used at once is still a replay at real time +64; the seen set never grows past the window.
+
+**Mutations, 24 of 24 caught**, run against the seven model test classes (`Fix10Test`, `Fix9Test`, `Fix8Test`,
+`Fix7SlotsTest`, `Fix7Test`, `Fix5Test`, `Fix3Test`):
+- **FIX10's four:**
+  - `evictByRate`: the under-the-cap repro fails;
+  - `noHeaderCap`;
+  - `linkWindow60`;
+  - `seenFromFirstSight`.
+- **Every earlier hook, still asserted:**
+  - FIX9 B and A: `evictNewest`, `keepEveryCookie`.
+  - FIX9: `bareProveOwner`, `deadlineAfterComplete`, a `c` with no time, `logQueries`, a bare probe when paired.
+  - FIX8: `runnerNotReserved`, both seen-set caps, the cookie compared with `==`.
+  - FIX7: `capCountsReserved`, `idleOnly`, no page header, `skipBootUnlink`, `aliveWithoutM`, "no code" mapped to busy.
+  - FIX6: `checkTagBeforeT`, `consumeOnlyOnSuccess`, `writeWords`.
+
 ### What the ninth review round changed (FIX9 on `f74b123`)
 
 | Item | What changed | Test (`Fix9Test` unless named) |
@@ -390,7 +434,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **156 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **166 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -401,6 +445,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix10Test` | 11 | Robolectric: FIX10 on the request-8 models |
   | `Fix9Test` | 13 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
   | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
   | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |
