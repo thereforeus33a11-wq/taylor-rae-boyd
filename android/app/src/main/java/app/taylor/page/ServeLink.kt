@@ -32,6 +32,15 @@ class ServeLink(
         return "c=$c&m=${LinkProof.mac(k, "app|alive|$c")}"
     }
 
+    /**
+     * The header the app's proven load carries (request 8, FIX7 3'): with it serve.py gives the page its session
+     * cookie, and the page's requests use the owner's reserved slots. Null when not paired.
+     */
+    fun pageHeader(c: String = LinkProof.nonce()): String? {
+        val k = store.key ?: return null
+        return "c=$c&m=${LinkProof.mac(k, "app|page|$c")}"
+    }
+
     /** Is his serve.py there? Only a correct proof for a fresh challenge counts as up. */
     fun probe(): Probe {
         val c = LinkProof.nonce()

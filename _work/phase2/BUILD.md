@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,879,375 bytes | `ef0a5ec4b4640a793502ad574e5f920af50d9d21ccf06547790958b95dddadbd` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,365,554 bytes | `9e4e6cf245971d40bf5667680f6660ee3bcede3640e07b801ea3e2f36ab91264` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,881,039 bytes | `0dc180ca139ae5d69f3c36d1c5739c3fdd9578b0ec59aba0f4cde5de345a1c3b` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,367,918 bytes | `7e6268bb95d8edaaabcb9aa457406f4ce9b6581c9c798f1f204e8afe80e863cc` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -122,12 +122,18 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 |---|---|---|
 | 1 Erasing `P` | Request 8: at serve.py boot a stale `app_pair_code.json` is unlinked, next to "prune expired events". A timer (or the housekeeping tick) unlinks it at `until` with no calls needed. `app_pair_code.json` is named on the never-in list next to `app_link.json` | `aStaleCodeIsUnlinkedAtBoot`, `theCodeGoesAtUntilWithNoCalls` (on the request-8 model) |
 | 2 Authenticated, capped alive links | Request 8: `GET /api/native/alive?c=<64 hex>&m=HMAC(K, "app\|alive\|c")`; each `c` is remembered 60 s and a replay is refused. Anything unauthenticated gets 403 and is closed at once, so it holds no thread. At most 4 authenticated links, the oldest evicted. **App:** `ServeLink.aliveQuery()` sends a fresh `c` and its `m`; the keep-alive link uses it | `theAppsAliveQueryIsAuthenticated`, `anUnauthenticatedFloodHoldsNothing` (1 000 bad requests; the owner's link stays), `replayRefusedAndTheCapEvictsTheOldest` |
-| 3 Slow and flooding clients | Request 8 (serve.py's rule): a 10 s read timeout for the request line, headers and body; an idle timeout; about 64 handler threads at most, beyond that 503 and close. The app maps a 503 during pairing to busy | serve.py's own tests (list item h) |
+| 3 Slow and flooding clients (amended) | Request 8 (serve.py's rule). A **10 s total deadline per request** (accept to response, however slowly bytes trickle) plus an idle timeout. A **pool of about 48 for unproven traffic** (beyond it, 503 and close). **About 16 reserved slots unproven traffic never uses**: `prove`, the authenticated `alive` links, and page and API requests carrying the page token. **App:** its proven load sends `X-Taylor-Link: c=…&m=HMAC(K, "app\|page\|c")`, and serve.py answers with a memory-only `taylor_app` session cookie (HttpOnly, SameSite=Strict) that puts the page's requests in the reserved slots. Accepted open point: a hostile app can always use CPU | `Fix7SlotsTest` on a model of the rules: `aHundredTricklersDontStarveTheOwner` (48 in, 52 get 503; the owner's prove, alive and token request still answer; no reserved slot for unproven traffic), `aTricklingClientIsCutAtTheTotalDeadline`, `thePageTokenNeedsKAndIsNotReplayable`, `theProvenLoadCarriesThePageHeader`. serve.py's own tests: list item (h) |
 | 4 "No code" | Request 8's route table: `start` answers `{"ok": false, "why": "no code"}` when no code is live. **App:** that is REFUSED ("…used up or timed out, run --pair-app again"), not busy | `noCodeIsRefused` (never made, and past `until`), `Fix5Test.busyIsNotNotProven` |
 | 5 Rules for serve.py's own tests | Request 8 lists them: (a) the used set's cap and expiry; (b) `serverSecret` fresh at each start; (c) 0600, `O_EXCL`, atomic rename; (d) `--pair-app` replacing an older code; (e) malformed `finish` bodies → `unknown`, no exception (also in the route table); (f) every alive rule; (g) constant-time compares; (h) the timeouts and the thread cap; (i) the boot unlink and the `until` timer on the real files. The model now covers (a) and (e) | `theUsedSetIsCappedAndExpires` (10 050 uses: 10 000 kept, oldest out first, expired entries dropped), `malformedFinishBodiesAreUnknown` (ten malformed bodies) |
 | 6 Nits | `RulesTest.pageOpensNoWebSocket` **fails** if `app/js` is missing instead of skipping. Request 8 says "constant-time compares; no answer reveals anything about `P` or `appTag`" in place of "same shape". The WebSocket string rule stays as a tripwire | `RulesTest.pageOpensNoWebSocket` |
 
-MUTATIONS_FIX7
+**Mutations, 27 of 27 caught:**
+- **The full set of 24 on the whole suite, on `db4cf1a`:** the 21 from FIX4 to FIX6, plus your three: the boot without
+  the stale unlink, an alive link accepted without `m`, and "no code" mapped to busy.
+- **Three for the amended item 3, on the final commit:** the cap counting reserved traffic too, only the idle timeout
+  with no total deadline, and the proven load without the page header.
+- The model's first wiring of "the cap counts reserved traffic" only touched unproven traffic, so that mutation was
+  missed. The hook now puts the owner under the same cap, and the mutation is caught.
 
 ### What the sixth review round changed (FIX6 on `f0ef5a8`)
 
@@ -341,7 +347,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **127 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **139 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -352,6 +358,8 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |
+  | `Fix7SlotsTest` | 4 | Robolectric: FIX7 item 3 (amended), slots and the page token |
   | `Fix5Test` | 19 | Robolectric: one or more per FIX5 item (see the FIX5 table) |
   | `Fix4AddendumTest` | 5 | Robolectric: FIX4 S5 and S6 on the real `MainActivity` |
   | `Fix4Test` | 12 | Robolectric: one or more per FIX4 item (see the FIX4 table) |

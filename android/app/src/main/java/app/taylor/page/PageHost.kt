@@ -54,6 +54,8 @@ class PageHost(
     private val probe: (done: (Probe) -> Unit) -> Unit = ::probeLink,
     /** Opens the keep-alive link; [onDead] runs (any thread) when it breaks. Closing it never calls [onDead]. */
     private val keepAlive: (onDead: () -> Unit) -> AutoCloseable = ::keepAliveLink,
+    /** The X-Taylor-Link value for the proven load (FIX7 3'); null sends none. */
+    private val linkHeader: () -> String? = { runCatching { Taylor.link().pageHeader() }.getOrNull() },
 ) {
     private val wrapper = MutableContextWrapper(appContext)
     private val main = Handler(Looper.getMainLooper())
@@ -278,7 +280,8 @@ class PageHost(
                 // a proven load that never commits (a 204, a download, a dropped load) is retried (FIX5 F2)
                 main.postAtTime({ if (expectProvenStart) unloadForSafety("load never committed") },
                     commitToken, SystemClock.uptimeMillis() + COMMIT_TIMEOUT_MS)
-                v.loadUrl(url)
+                val header = linkHeader()
+                if (header != null) v.loadUrl(url, mapOf(LINK_HEADER to header)) else v.loadUrl(url)
                 loads++
             } else {
                 retryLater()
@@ -500,6 +503,8 @@ class PageHost(
         const val PAGE_URL = "http://127.0.0.1:8765/"
         const val ALIVE_URL = "http://127.0.0.1:8765/api/native/alive"
         const val BLANK = "about:blank"
+        /** The proven load's proof for serve.py's reserved slots (request 8, FIX7 3'). */
+        const val LINK_HEADER = "X-Taylor-Link"
         const val STOP_CONFIRM_MS = 200L
         const val FIRST_WAIT_MS = 1_000L
         const val MAX_WAIT_MS = 30_000L

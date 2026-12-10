@@ -117,3 +117,54 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
         return """{"ok":true}"""
     }
 }
+
+/**
+ * A model of request 8's slow-client rules (FIX7 3'): a total deadline per request, an idle timeout, a pool for
+ * unproven traffic, and reserved slots it can never use (prove, authenticated alive, page-token requests).
+ * serve.py's own tests must cover the same rules against its real server.
+ */
+class Request8Gate(private val key: ByteArray?) {
+    var capCountsReserved = false   // a mutation hook
+    var idleOnly = false            // a mutation hook
+    val pool = 48
+    val reserved = 16
+    val deadlineMs = 10_000L
+    val idleMs = 5_000L
+
+    class Conn(val id: Int, val owner: Boolean, val acceptedAt: Long) { var lastByte = acceptedAt; var open = true }
+    val conns = mutableListOf<Conn>()
+    private var next = 0
+    private val pageSeen = mutableSetOf<String>()
+    private val cookies = mutableSetOf<String>()
+
+    /** The app's proven load: a valid X-Taylor-Link gets a session cookie; anything else (or a replay) none. */
+    fun pageLoad(header: String?): String? {
+        val k = key ?: return null
+        val q = header?.split("&")?.associate { it.substringBefore("=") to it.substringAfter("=") } ?: return null
+        val c = q["c"] ?: return null; val m = q["m"] ?: return null
+        if (!Request8Serve.HEX.matches(c) || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|page|$c"))) return null
+        if (!pageSeen.add(c)) return null
+        return app.taylor.page.LinkProof.nonce().also { cookies += it }
+    }
+
+    /** A connection arrives: [kind] is "prove", "alive" (authenticated), "page" with [cookie], or anything else. */
+    fun accept(kind: String, now: Long, cookie: String? = null): Int {
+        val owner = kind == "prove" || kind == "alive" || (cookie != null && cookie in cookies)
+        val live = conns.filter { it.open }
+        if (capCountsReserved && live.size >= pool) return 503   // the mutation: one cap for everyone
+        if (owner) {
+            if (live.count { it.owner } >= reserved) return 503
+        } else {
+            if (live.count { !it.owner } >= pool) return 503
+        }
+        conns += Conn(next++, owner, now)
+        return 200
+    }
+
+    fun trickle(c: Conn, now: Long) { c.lastByte = now }
+
+    /** Cuts what has run out of time: the total deadline, or the idle timeout. */
+    fun sweep(now: Long) {
+        for (c in conns) if (c.open && ((!idleOnly && now - c.acceptedAt >= deadlineMs) || now - c.lastByte >= idleMs)) c.open = false
+    }
+}
