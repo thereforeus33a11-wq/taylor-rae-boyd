@@ -67,11 +67,11 @@ Every finding is `{code, path, msg}`. A file passes with zero findings.
 | `E_HIDDEN` | a `hidden`, `map` or `variant` piece with `restVisible` not false |
 | `E_OVERLAP` | an overlap's `pastPx` under its `minPx` (default 6 px at 1×) |
 | `E_VARIANT` | a variant names an unknown piece; a piece names an unknown variant; a band with lo ≥ hi; a bad channel name; a variant whose `replaces` holds one of its own pieces |
-| `E_MAP` | a map, or `face.depthMap`, names an unknown piece; a map's piece is not of kind `map`; `rides` naming the piece itself, on a piece that is not a map, or naming a piece that is not a lattice |
+| `E_MAP` | a map, or `face.depthMap`, names an unknown piece; a map's piece is not of kind `map`; `rides` naming the piece itself, on a piece that is not a map, or naming a piece that is not a lattice; a `rides` link that starts a piece's place on a pin/rides cycle (see E_PIN) |
 | `E_FORMULA` | a map drive, deformer drive or `when` does not parse under §7 (including its length and nesting caps), or reads a channel name that is not well formed; a `when` that reads no channel at all ("needs a channel": a constant never changes) |
 | `E_PIVOT` | a bone pivot more than one frame outside its view's frame (x outside [−W, 2W] or y outside [−H, 2H]) |
 | `E_FACE` | a `clip` stencil the face block lacks; a `spline` (or a stencil's spline) naming no face spline points; a spline-bound piece without a strip mesh |
-| `E_PIN` | a pin with both or neither of `vertex` and `u`; pinned to an unknown piece or to itself; a vertex the target lacks; a `u` pin on a piece that is not a strip; a pin cycle (A pinned to B pinned to A, or longer): every piece on the cycle |
+| `E_PIN` | a pin with both or neither of `vertex` and `u`; pinned to an unknown piece or to itself; a vertex the target lacks; a `u` pin on a piece that is not a strip; a cycle through pin and `rides` links together (A pinned to B pinned to A; forehead pinned to foreheadLines, which rides forehead; or longer): each piece on the cycle is reported at the link it starts, E_PIN at its `pin`, E_MAP at its `rides` |
 | `E_DEFORMER` | `drive`, `axis` or `scale` on a bone that is not a deformer; a zero axis |
 | `E_BASE` | a piece's `base.name` is not in `bases` |
 | `E_BASE_STALE` | a piece's `base.md5` differs from `bases[name].md5` (the piece was cut from an older base) |
@@ -127,10 +127,11 @@ sum    := term (('+' | '-') term)*
 term   := unary (('*' | '/') unary)*
 unary  := '-' unary | atom
 atom   := number | channel | func '(' expr (',' expr)* ')' | '(' expr ')'
-channel:= [A-Za-z_][A-Za-z0-9_]* ('.' [A-Za-z_][A-Za-z0-9_]*)*   (not and, or, not)
+channel:= [A-Za-z_][A-Za-z0-9_]* ('.' [A-Za-z_][A-Za-z0-9_]*)*   (not and, or, not, true, false)
 func   := min (2+ args) | max (2+) | clamp (3) | abs (1) | smoothstep (3) | step (2)
 ```
 
+- `true` and `false` are the constants 1 and 0. They, `and`, `or` and `not` are reserved: never channel names, anywhere a channel is named (a z-switch `channel`, a variant, a view switch, a `pArt` key). So `when: 'true'` reads no channel and is E_FORMULA "needs a channel".
 - Comparisons and `and`/`or`/`not` give 0 or 1. `x / 0` gives 0. A missing channel reads 0.
 - A map's opacity is the drive clamped to 0..1; a condition is on when it is not 0.
 - Caps, the same in both languages: at most 512 characters and 32 levels of nesting (parentheses, function calls, unary minus, `not`), so no expression can exhaust a stack.
@@ -138,6 +139,8 @@ func   := min (2+ args) | max (2+) | clamp (3) | abs (1) | smoothstep (3) | step
 Examples: `clamp(elbowFlex_R / 145, 0, 1)`; `jawGap > 5 and not (AU22_L > 0.4 or AU18_L > 0.4)`.
 
 ## 8. Paths and sizes
+
+- Third-party tools: a JSON Schema validator alone accepts out-of-range numbers such as `1e999` (read as Infinity) and some JSON readers accept NaN. Read rig2.json with a strict reader (`validate_rig2.loads` / `validate_path`, `parseRig` / `validatePath` in JS) or check every number is finite.
 
 - A page `file` matches `^pages/[A-Za-z0-9_.-]+\.png$`; a base `file` matches `^bases/[A-Za-z0-9_.-]+\.png$`, both under the rig folder. The validators also resolve links and refuse anything that lands outside the folder (E_FILE).
 - Array caps (E_SHAPE, checked before any item is read): `mesh.tri` ≤ 600 000 entries (200 000 triangles), `mesh.v` and `mesh.uv` ≤ 400 000 (200 000 vertices), `skin.j` and `skin.w` ≤ 400 000.

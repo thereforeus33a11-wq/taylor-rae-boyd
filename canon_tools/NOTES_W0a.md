@@ -83,10 +83,21 @@ Run everything with `sh canon_tools/run_tests.sh`. It needs python3 with numpy, 
 | 4 | transition cap | `budget(transition_from=…)` checks against `transition_cap_mb` (128 RGBA / 32 ETC2). Steady views keep 96 / 24. The result says which cap applied. The R5 rule is in the atlas2 docstring and SCHEMA §5: the incoming view's pages load while the outgoing view's are resident, and the outgoing pages are freed after the incoming view's first frame. | `test_budget_transition` (front→side_r 100.7 MB ok under the transition cap, not ok under 96 / 24) |
 | 5 | halo_dist | Carried in the split stats (`halo_dist`, plus `max_band_frac` and `figure_px`), so it is in `cut_stack`'s report and the cut CLI's output. The CLI has `--halo-dist` (set it from the measured edge width). | `test_halo_dist_in_report`, CutCli |
 
+## Hardening round 3 (lead, 10 Dec; on top of 6dfc69b)
+
+| # | Item | What changed | Test |
+|---|---|---|---|
+| 1 (S1) | the memory test could not see a revert | `merge_hidden_crop` refuses a full-frame cut (TypeError), so a frame-sized layer cannot slip into the crop path. `big_pipeline.py` checks that every layer after merging is a `cut.Crop`, and that the summed layer bytes are at most 1.5× an independent crop total (each part's label bbox grown by halo + 1, joined with its paint box; 68.9 MB of layers against 69.8 MB). `test_pipeline` also checks the types (with and without paint). **Mutation check, run:** with `pipeline.cut_stack` reverted to `crop=False` in a scratch edit, `test_master_size_pipeline_memory` fails (the class setup errors) and `big_pipeline.py` exits 1 with that TypeError. The edit was then restored, and git shows no diff. | `test_master_size_pipeline_memory`, `test_cut_stack_layers_are_crops` |
+| 2 (S2) | pin + rides cycles | Cycles are found over the union of valid pin and rides links. Each piece on one is reported at the link it starts: E_PIN at its pin, E_MAP at its rides (SCHEMA §3). Pure pin cycles give the same findings as before. | corpus `mixed_cycle_2` (forehead pinned to foreheadLines, which rides forehead), `mixed_cycle_3` (brow_L → foreheadLines → forehead → brow_L) |
+| 3 (N1) | absolute band cap | `max_band_px` (default 3,000,000) next to the share cap; `cut.band_guard` fires on either (split_labels, unmix_over_known, cut CLI `--max-band-px`). | `test_band_px_cap_guard` (2.05 M px at 9.1% passes; 3.1 M px raises under a 0.20 share), `test_band_px_cap_in_split` (a backdrop-filled master-size frame with a 3.1 M px striped block: refused within seconds) |
+| 4 (N2) | true / false | Reserved constants 1 and 0 in both grammars, never channels. `when: 'true'` is E_FORMULA "needs a channel". A z-switch channel, variant channel or pArt key named true / false / and / or / not is a bad channel name. Same in both languages, with and without limits.json. | corpus `when_true`, `when_true_or_false`, `channel_named_true`, `channel_named_and`, `part_named_false`; formula tests in both; parity formulas |
+| 5 (N3) | third-party tools | A line in SCHEMA §8: jsonschema alone accepts Inf (1e999); use the strict readers or check that numbers are finite. | — |
+| 6 (N4) | unmix guard | `unmix_over_known` runs the same `band_guard`, measured against the mask. Its share default is 0.5, not 0.10, because a thin garment's band is a big share of it (a 17 px strap is about 35%) while a noisy mask's band is several times its size. | `test_unmix_noisy_mask_refused` (a 30% speckled mask is refused; a 17 px strap passes the gate) |
+
 ## Test counts
 
-- Python: see the last line of `sh run_tests.sh` (counts per module are in the READY replies). The corpus has 123 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
-- JS: 7 `node:test` tests of the app-facing API.
+- Python: see the last line of `sh run_tests.sh` (counts per module are in the READY replies). The corpus has 130 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
+- JS: 8 `node:test` tests of the app-facing API.
 - Synthetic rig: 27 pieces over 2 views (front and tq_l), 4 pages (body0, face, outfit_top0, view_tq_l0), every R5 field in use. It passes both validators with file checks.
 
 ## Open points

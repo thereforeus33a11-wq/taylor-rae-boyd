@@ -22,6 +22,23 @@ fixed = base.nbytes + lab.nbytes
 t1 = time.time()
 layers, rep = pipeline.cut_stack(base, lab, names, synth.BG, paint)
 t2 = time.time()
+# every layer (cut, then merged with its hidden paint) must still be a Crop: a frame-sized layer would not show in
+# RSS (np.zeros pages that are never touched cost nothing), so check the types and the bytes, not only the peak
+not_crops = [n for n, L in layers.items() if not isinstance(L, cut.Crop)]
+if not_crops:
+    raise SystemExit('layers are not Crops: %s' % not_crops)
+from scipy import ndimage  # noqa: E402
+objs = ndimage.find_objects(lab + 1, max_label=len(names))
+g = rep['split']['halo_dist'] + 1
+crop_total = 0
+for i, n in enumerate(names):
+    sl = objs[i]
+    y0, y1, x0, x1 = sl[0].start - g, sl[0].stop + g, sl[1].start - g, sl[1].stop + g
+    px0, py0, px1, py1 = paint[n].box()
+    crop_total += (max(y1, py1) - min(y0, py0)) * (max(x1, px1) - min(x0, px0)) * 4
+layer_bytes_now = sum(L.rgba.nbytes for L in layers.values())
+if layer_bytes_now > 1.5 * crop_total:
+    raise SystemExit('layer bytes %d are over 1.5 x the crop total %d' % (layer_bytes_now, crop_total))
 bone_of = {p[0]: p[1] for p in synth.PARTS}
 piv = synth.big_pivots(W, H)
 ref = dict(name='big', md5='0' * 32)
@@ -37,4 +54,5 @@ print(json.dumps(dict(frame=[W, H], parts=len(names), gate=rep['gate']['ok'], ha
                       hidden_px=sum(v['hidden_px'] for v in rep['hidden'].values()), triangles=n_tri,
                       make_s=round(t1 - t0, 1), cut_stack_s=round(t2 - t1, 1), meshes_s=round(t3 - t2, 1),
                       frame_maps_mb=round(fixed / 1e6, 1), layer_crops_mb=round(layer_bytes / 1e6, 1),
-                      paint_crops_mb=round(paint_bytes / 1e6, 1), peak_rss_gb=round(rss() / 1e9, 2))))
+                      paint_crops_mb=round(paint_bytes / 1e6, 1), crop_total_mb=round(crop_total / 1e6, 1),
+                      all_crops=True, peak_rss_gb=round(rss() / 1e9, 2))))

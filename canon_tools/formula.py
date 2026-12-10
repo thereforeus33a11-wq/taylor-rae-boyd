@@ -11,12 +11,15 @@ formula.mjs is the same: same tokens, same limits, same results.
     unary := '-' unary | atom
     atom  := number | channel | func '(' expr (',' expr)* ')' | '(' expr ')'
 
+`true` and `false` are the constants 1 and 0 (reserved, like and / or / not: never channel names).
 Comparisons and logic give 0 or 1; x / 0 gives 0. At most MAX_LEN characters and MAX_DEPTH levels of nesting
 (parentheses, function calls, unary minus and not), so no input can exhaust the stack in either language."""
 import re
 
 FUNCS = {'min': (2, None), 'max': (2, None), 'clamp': (3, 3), 'abs': (1, 1), 'smoothstep': (3, 3), 'step': (2, 2)}
 KEYWORDS = {'and', 'or', 'not'}
+CONSTANTS = {'true': 1.0, 'false': 0.0}
+RESERVED = KEYWORDS | set(CONSTANTS)          # never channel names
 CMP = ('<=', '>=', '==', '!=', '<', '>')
 MAX_LEN = 512
 MAX_DEPTH = 32
@@ -39,7 +42,12 @@ def tokens(s):
         if num is not None:
             out.append(('num', float(num)))
         elif name is not None:
-            out.append(('kw', name) if name in KEYWORDS else ('name', name))
+            if name in KEYWORDS:
+                out.append(('kw', name))
+            elif name in CONSTANTS:
+                out.append(('num', CONSTANTS[name]))
+            else:
+                out.append(('name', name))
         elif op in CMP or op in '+-*/(),':
             out.append(('op', op))
         else:

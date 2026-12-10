@@ -54,6 +54,15 @@ test('formula caps and conditions', async () => {
   assert.equal(value('1 / 0', {}), 0);
 });
 
+test('true and false are constants, never channels', async () => {
+  const { value, channels, RESERVED } = await import('../formula.mjs');
+  assert.equal(value('true', {}), 1);
+  assert.equal(value('false or true', { true: 0 }), 1);
+  assert.deepEqual(channels('true and a > false'), ['a']);
+  assert.deepEqual(channels('true'), []);
+  for (const w of ['true', 'false', 'and', 'or', 'not']) assert.ok(RESERVED.has(w));
+});
+
 test('landmark forms and the switch forms in memory', async () => {
   const fs = await import('node:fs');
   const { schemaCheck } = await import('../validate_rig2.mjs');

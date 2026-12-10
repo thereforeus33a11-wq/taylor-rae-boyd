@@ -1,6 +1,8 @@
 // formula.mjs: the expression grammar of SCHEMA.md §7 (same as formula.py: same tokens, limits and results).
 const FUNCS = { min: [2, null], max: [2, null], clamp: [3, 3], abs: [1, 1], smoothstep: [3, 3], step: [2, 2] };
 const KEYWORDS = new Set(['and', 'or', 'not']);
+const CONSTANTS = { true: 1, false: 0 };
+export const RESERVED = new Set([...KEYWORDS, ...Object.keys(CONSTANTS)]); // never channel names
 const CMP = ['<=', '>=', '==', '!=', '<', '>'];
 export const MAX_LEN = 512;
 export const MAX_DEPTH = 32;
@@ -16,7 +18,11 @@ function tokens(s) {
     if (!m || TOK.lastIndex === pos) break;
     const [, num, name, op] = m;
     if (num !== undefined) out.push(['num', parseFloat(num)]);
-    else if (name !== undefined) out.push(KEYWORDS.has(name) ? ['kw', name] : ['name', name]);
+    else if (name !== undefined) {
+      if (KEYWORDS.has(name)) out.push(['kw', name]);
+      else if (Object.prototype.hasOwnProperty.call(CONSTANTS, name)) out.push(['num', CONSTANTS[name]]);
+      else out.push(['name', name]);
+    }
     else if (CMP.includes(op) || '+-*/(),'.includes(op)) out.push(['op', op]);
     else throw new Error('unexpected ' + JSON.stringify(op));
     pos = TOK.lastIndex;

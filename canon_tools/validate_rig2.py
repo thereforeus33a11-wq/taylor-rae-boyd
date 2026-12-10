@@ -257,7 +257,7 @@ def rules(rig, limits=None):
     known_ch, level_bones = limit_names(limits)
 
     def channel_ok(name, path, code):
-        if not CHANNEL_RE.match(name):
+        if not CHANNEL_RE.match(name) or name in formula.RESERVED:
             E(code, path, 'bad channel name')
         elif known_ch is not None and name not in known_ch:
             E('E_CHANNEL', path, 'not a channel of limits.json: %s' % name)
@@ -409,6 +409,7 @@ def rules(rig, limits=None):
     # pieces
     zmap = {}
     by_page = {}
+    links = []                                   # valid pin and rides links: (piece index, kind, target id)
     for i, p in enumerate(pieces):
         pp = 'pieces[%d]' % i
         vw = views.get(p['view'])
@@ -559,15 +560,7 @@ def rules(rig, limits=None):
             elif 'u' in pn and tgt['mesh']['type'] != 'strip':
                 E('E_PIN', pp + '.pin', 'u pins need a strip piece')
             else:
-                cur, seen = pn['piece'], set()
-                while cur in PC:
-                    if cur == p['id']:
-                        E('E_PIN', pp + '.pin', 'pin cycle back to %s' % p['id'])
-                        break
-                    if cur in seen or 'pin' not in PC[cur]:
-                        break
-                    seen.add(cur)
-                    cur = PC[cur]['pin']['piece']
+                links.append((i, 'pin', pn['piece']))
         if 'rides' in p:
             tgt = PC.get(p['rides'])
             if p['rides'] == p['id']:
@@ -576,6 +569,30 @@ def rules(rig, limits=None):
                 E('E_MAP', pp + '.rides', 'only map pieces ride a lattice')
             elif tgt is None or tgt['mesh']['type'] != 'lattice':
                 E('E_MAP', pp + '.rides', '%s is not a lattice piece' % p['rides'])
+            else:
+                links.append((i, 'rides', p['rides']))
+
+    # cycles through pin and rides links together: each piece on one is reported at the link it starts
+    adj = {}
+    for i, kind, tgt in links:
+        adj.setdefault(pieces[i]['id'], []).append(tgt)
+    for i, kind, tgt in links:
+        me = pieces[i]['id']
+        stack, seen, found = [tgt], set(), False
+        while stack:
+            cur = stack.pop()
+            if cur == me:
+                found = True
+                break
+            if cur in seen:
+                continue
+            seen.add(cur)
+            stack += adj.get(cur, [])
+        if found:
+            if kind == 'pin':
+                E('E_PIN', 'pieces[%d].pin' % i, 'pin/rides cycle back to %s' % me)
+            else:
+                E('E_MAP', 'pieces[%d].rides' % i, 'pin/rides cycle back to %s' % me)
 
     # z switches (after every base z is known)
     zsw = {}

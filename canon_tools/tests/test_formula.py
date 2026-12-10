@@ -33,6 +33,13 @@ class Formula(unittest.TestCase):
         for bad in ('a <', 'a < b < c', 'and a', 'a or', 'not'):
             self.assertIsNotNone(formula.check(bad), bad)
 
+    def test_true_false_reserved(self):
+        self.assertEqual(formula.value('true', {}), 1.0)
+        self.assertEqual(formula.value('false or true', {'true': 0.0}), 1.0)     # never read as channels
+        self.assertEqual(formula.channels('true and a > false'), ['a'])
+        self.assertEqual(formula.channels('true'), [])
+        self.assertTrue({'true', 'false', 'and', 'or', 'not'} <= formula.RESERVED)
+
     def test_evaluate(self):
         self.assertAlmostEqual(formula.evaluate('clamp(e / 145, 0, 1)', {'e': 72.5}), 0.5)
         self.assertEqual(formula.evaluate('e * 10', {'e': 3}), 1.0)            # result clamped to 0..1

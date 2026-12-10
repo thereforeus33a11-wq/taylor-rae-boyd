@@ -228,6 +228,15 @@ def nan_in_path(r):
     r['face']['landmarks']['nasolabialFold']['L'][1][0] = float('nan')
 
 
+def mixed_cycle_2(r):
+    P(r, 'forehead')['pin'] = {'piece': 'foreheadLines', 'vertex': 0}     # foreheadLines already rides forehead
+
+
+def mixed_cycle_3(r):
+    P(r, 'brow_L')['pin'] = {'piece': 'foreheadLines', 'vertex': 0}       # brow_L -> foreheadLines (pin)
+    P(r, 'forehead')['pin'] = {'piece': 'brow_L', 'vertex': 0}            # foreheadLines -> forehead (rides) -> brow_L
+
+
 SETUP = {
     'png_text': write_text('body0.png'),
     'png_small': write_small_png('face.png'),
@@ -364,6 +373,14 @@ CASES = [
     ('landmark_extra_key', 'E_SHAPE', lambda r: r['face']['landmarks']['brow'].update(C=[1.0, 2.0]), False),
     ('landmark_empty_sided', 'E_SHAPE', lambda r: _set(r['face']['landmarks'], 'earLobe', {}), False),
     ('landmark_nan_path', 'E_SHAPE', nan_in_path, False),
+    # hardening round 3 (lead, 10 Dec)
+    ('mixed_cycle_2', 'E_PIN', mixed_cycle_2, False),
+    ('mixed_cycle_3', 'E_MAP', mixed_cycle_3, False),
+    ('when_true', 'E_FORMULA', lambda r: _set(P(r, 'mouthInside')['zSwitch'][0], 'when', 'true'), False),
+    ('when_true_or_false', 'E_FORMULA', lambda r: _set(r['viewSwitches'][0], 'when', 'true or not false'), False),
+    ('channel_named_true', 'E_Z_SWITCH', lambda r: _set(P(r, 'forearm_R')['zSwitch'][0], 'channel', 'true'), False),
+    ('channel_named_and', 'E_VARIANT', lambda r: _set(r['variants'][0], 'channel', 'and'), False),
+    ('part_named_false', 'E_VIEW', lambda r: _set(r['views']['front'], 'pArt', {'false': 1.0}), False),
 ]
 
 

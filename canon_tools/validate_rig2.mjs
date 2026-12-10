@@ -8,7 +8,7 @@
 //               ../_work/canon/rig2_core/js/rig2/limits.json, the first that exists)
 //               prints {ok, findings}; exit 1 on any finding. File checks need node:zlib and node:crypto.
 import { BODY } from './skeleton.mjs';
-import { check as formulaCheck, channels as formulaChannels } from './formula.mjs';
+import { check as formulaCheck, channels as formulaChannels, RESERVED } from './formula.mjs';
 
 const GUTTER = 2;
 const OVERLAP_MIN_PX = 6;
@@ -168,7 +168,7 @@ export function rules(rig, limits = null) {
   index(vsw, 'viewSwitches');
   const [knownCh, levelBones] = limitNames(limits);
   const channelOk = (name, path, code) => {
-    if (!CHANNEL_RE.test(name)) E(code, path, 'bad channel name');
+    if (!CHANNEL_RE.test(name) || RESERVED.has(name)) E(code, path, 'bad channel name');
     else if (knownCh !== null && !knownCh.has(name)) E('E_CHANNEL', path, 'not a channel of limits.json: ' + name);
   };
   const exprOk = (s, path, condition = false) => {
@@ -278,6 +278,7 @@ export function rules(rig, limits = null) {
   const zmap = new Map();
   const zkey = (v, z) => JSON.stringify([v, z]);
   const byPage = new Map();
+  const links = []; // valid pin and rides links: [piece index, kind, target id]
   pieces.forEach((p, i) => {
     const pp = `pieces[${i}]`;
     const vw = has(views, p.view) ? views[p.view] : null;
@@ -388,24 +389,40 @@ export function rules(rig, limits = null) {
       else if (tgt === undefined || pn.piece === p.id) E('E_PIN', pp + '.pin', 'pinned to an unknown piece or to itself');
       else if (has(pn, 'vertex') && pn.vertex >= Math.floor(tgt.mesh.v.length / 2)) E('E_PIN', pp + '.pin', `vertex ${pn.vertex} is not in ${pn.piece}`);
       else if (has(pn, 'u') && tgt.mesh.type !== 'strip') E('E_PIN', pp + '.pin', 'u pins need a strip piece');
-      else {
-        let cur = pn.piece;
-        const seen = new Set();
-        while (PC.has(cur)) {
-          if (cur === p.id) { E('E_PIN', pp + '.pin', 'pin cycle back to ' + p.id); break; }
-          if (seen.has(cur) || !has(PC.get(cur), 'pin')) break;
-          seen.add(cur);
-          cur = PC.get(cur).pin.piece;
-        }
-      }
+      else links.push([i, 'pin', pn.piece]);
     }
     if (has(p, 'rides')) {
       const tgt = PC.get(p.rides);
       if (p.rides === p.id) E('E_MAP', pp + '.rides', 'a piece cannot ride itself');
       else if (p.kind !== 'map') E('E_MAP', pp + '.rides', 'only map pieces ride a lattice');
       else if (tgt === undefined || tgt.mesh.type !== 'lattice') E('E_MAP', pp + '.rides', `${p.rides} is not a lattice piece`);
+      else links.push([i, 'rides', p.rides]);
     }
   });
+
+  // cycles through pin and rides links together: each piece on one is reported at the link it starts
+  const adj = new Map();
+  for (const [i, , tgt] of links) {
+    const me = pieces[i].id;
+    if (!adj.has(me)) adj.set(me, []);
+    adj.get(me).push(tgt);
+  }
+  for (const [i, kind, tgt] of links) {
+    const me = pieces[i].id;
+    const stack = [tgt], seen = new Set();
+    let found = false;
+    while (stack.length) {
+      const cur = stack.pop();
+      if (cur === me) { found = true; break; }
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      stack.push(...(adj.get(cur) || []));
+    }
+    if (found) {
+      if (kind === 'pin') E('E_PIN', `pieces[${i}].pin`, 'pin/rides cycle back to ' + me);
+      else E('E_MAP', `pieces[${i}].rides`, 'pin/rides cycle back to ' + me);
+    }
+  }
 
   // z switches
   const zsw = new Map();
