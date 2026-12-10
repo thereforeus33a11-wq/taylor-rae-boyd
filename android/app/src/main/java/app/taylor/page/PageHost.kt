@@ -531,15 +531,17 @@ class PageHost(
         }
 
         /**
-         * The keep-alive link (request app__serve.py.md 8): GET /api/native/alive stays open and serve.py writes a
-         * byte at least every 500 ms. End of stream, an error, or [ALIVE_SILENCE_MS] without a byte calls [onDead].
+         * The keep-alive link (request app__serve.py.md 8): GET /api/native/alive?c=…&m=HMAC(K, "app|alive|c") stays
+         * open and serve.py writes a byte at least every 500 ms (an unauthenticated request gets 403 at once). End of stream, an error, or [ALIVE_SILENCE_MS] without a byte calls [onDead].
          */
         private fun keepAliveLink(onDead: () -> Unit): AutoCloseable {
             val closed = AtomicBoolean(false)
             var conn: HttpURLConnection? = null
+            val query = runCatching { Taylor.link().aliveQuery() }.getOrNull()
             Thread {
                 try {
-                    val c = URL(ALIVE_URL).openConnection() as HttpURLConnection
+                    if (query == null) throw IllegalStateException("not paired")
+                    val c = URL("$ALIVE_URL?$query").openConnection() as HttpURLConnection
                     conn = c
                     c.connectTimeout = ALIVE_SILENCE_MS; c.readTimeout = ALIVE_SILENCE_MS
                     c.inputStream.use { s -> while (!closed.get() && s.read() >= 0) { /* a heartbeat */ } }

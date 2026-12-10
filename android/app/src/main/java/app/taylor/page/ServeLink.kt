@@ -23,6 +23,15 @@ class ServeLink(
 
     val paired get() = store.key != null
 
+    /**
+     * The keep-alive link's query (request 8, FIX7 2): a fresh c and m = HMAC(K, "app|alive|c"), so serve.py holds
+     * links only for the app that has K. Null when not paired.
+     */
+    fun aliveQuery(c: String = LinkProof.nonce()): String? {
+        val k = store.key ?: return null
+        return "c=$c&m=${LinkProof.mac(k, "app|alive|$c")}"
+    }
+
     /** Is his serve.py there? Only a correct proof for a fresh challenge counts as up. */
     fun probe(): Probe {
         val c = LinkProof.nonce()
@@ -60,6 +69,8 @@ class ServeLink(
         val a = LinkProof.nonce()
         val start = http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString()) ?: return PairResult.NO_SERVER
         val sj = runCatching { JSONObject(start) }.getOrNull() ?: return PairResult.BUSY
+        // no live code (never made, or past its 30 minutes): refused, not busy; the owner runs --pair-app again
+        if (sj.optString("why") == NO_CODE) return PairResult.REFUSED
         val s = sj.optString("s", "")
         val tag = sj.optString("serverTag", "")
         val exp = sj.opt("exp")
@@ -82,6 +93,7 @@ class ServeLink(
 
     companion object {
         val STALE_WHY = setOf("unknown", "expired", "used")
+        const val NO_CODE = "no code"
         private val HEX64 = Regex("[0-9a-f]{64}")
         const val BASE = "http://127.0.0.1:8765"
 

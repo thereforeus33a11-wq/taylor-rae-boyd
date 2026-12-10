@@ -116,6 +116,19 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
 
+### What the seventh review round changed (FIX7 on `c85bef8`)
+
+| Item | What changed | Test (`Fix7Test` unless named) |
+|---|---|---|
+| 1 Erasing `P` | Request 8: at serve.py boot a stale `app_pair_code.json` is unlinked, next to "prune expired events". A timer (or the housekeeping tick) unlinks it at `until` with no calls needed. `app_pair_code.json` is named on the never-in list next to `app_link.json` | `aStaleCodeIsUnlinkedAtBoot`, `theCodeGoesAtUntilWithNoCalls` (on the request-8 model) |
+| 2 Authenticated, capped alive links | Request 8: `GET /api/native/alive?c=<64 hex>&m=HMAC(K, "app\|alive\|c")`; each `c` is remembered 60 s and a replay is refused. Anything unauthenticated gets 403 and is closed at once, so it holds no thread. At most 4 authenticated links, the oldest evicted. **App:** `ServeLink.aliveQuery()` sends a fresh `c` and its `m`; the keep-alive link uses it | `theAppsAliveQueryIsAuthenticated`, `anUnauthenticatedFloodHoldsNothing` (1 000 bad requests; the owner's link stays), `replayRefusedAndTheCapEvictsTheOldest` |
+| 3 Slow and flooding clients | Request 8 (serve.py's rule): a 10 s read timeout for the request line, headers and body; an idle timeout; about 64 handler threads at most, beyond that 503 and close. The app maps a 503 during pairing to busy | serve.py's own tests (list item h) |
+| 4 "No code" | Request 8's route table: `start` answers `{"ok": false, "why": "no code"}` when no code is live. **App:** that is REFUSED ("…used up or timed out, run --pair-app again"), not busy | `noCodeIsRefused` (never made, and past `until`), `Fix5Test.busyIsNotNotProven` |
+| 5 Rules for serve.py's own tests | Request 8 lists them: (a) the used set's cap and expiry; (b) `serverSecret` fresh at each start; (c) 0600, `O_EXCL`, atomic rename; (d) `--pair-app` replacing an older code; (e) malformed `finish` bodies → `unknown`, no exception (also in the route table); (f) every alive rule; (g) constant-time compares; (h) the timeouts and the thread cap; (i) the boot unlink and the `until` timer on the real files. The model now covers (a) and (e) | `theUsedSetIsCappedAndExpires` (10 050 uses: 10 000 kept, oldest out first, expired entries dropped), `malformedFinishBodiesAreUnknown` (ten malformed bodies) |
+| 6 Nits | `RulesTest.pageOpensNoWebSocket` **fails** if `app/js` is missing instead of skipping. Request 8 says "constant-time compares; no answer reveals anything about `P` or `appTag`" in place of "same shape". The WebSocket string rule stays as a tripwire | `RulesTest.pageOpensNoWebSocket` |
+
+MUTATIONS_FIX7
+
 ### What the sixth review round changed (FIX6 on `f0ef5a8`)
 
 | Item | What changed | Test |

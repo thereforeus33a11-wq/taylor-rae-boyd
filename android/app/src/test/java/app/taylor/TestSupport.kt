@@ -45,20 +45,59 @@ class Request8Serve(private var clock: Long = 1_000_000L) {
 
     var checkTagBeforeT = false   // a mutation hook
     var consumeOnlyOnSuccess = false   // a mutation hook
+    var skipBootUnlink = false    // a mutation hook
+    var aliveWithoutM = false     // a mutation hook
+
+    /** serve.py boots: a stale app_pair_code.json is unlinked (FIX7 1). */
+    fun boot() {
+        if (skipBootUnlink) return
+        val f = disk["app_pair_code.json"] ?: return
+        if (now() > org.json.JSONObject(f).getLong("until")) disk.remove("app_pair_code.json")
+    }
+
+    /** The until timer / housekeeping tick (FIX7 1): runs whether or not anyone calls start or finish. */
+    fun tick() = boot()
+
+    /** Authenticated alive links: c → time seen (replay window 60 s), and the open links, oldest first. */
+    private val aliveSeen = LinkedHashMap<String, Long>()
+    val aliveOpen = ArrayDeque<String>()
+    val aliveClosed = mutableListOf<String>()
+
+    /** GET /api/native/alive?c&m: 200 and held open, or 403 and closed at once (FIX7 2). */
+    fun alive(c: String?, m: String?): Int {
+        val k = key ?: return 403
+        if (c == null || !HEX.matches(c)) return 403
+        if (!aliveWithoutM && (m == null || !app.taylor.page.LinkProof.same(m, app.taylor.page.LinkProof.mac(k, "app|alive|$c")))) return 403
+        aliveSeen.entries.removeIf { now() - it.value > 60 }
+        if (aliveSeen.containsKey(c)) return 403
+        aliveSeen[c] = now()
+        if (aliveOpen.size >= 4) aliveClosed += aliveOpen.removeFirst()
+        aliveOpen.addLast(c)
+        return 200
+    }
+
+    companion object { val HEX = Regex("[0-9a-f]{64}") }
 
     fun http(m: String, path: String, body: String?): String? {
-        val j = if (body != null) org.json.JSONObject(body) else org.json.JSONObject()
+        val j = body?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: org.json.JSONObject()
         return when (path) {
             "/api/native/pair/start" -> {
                 val p = p() ?: return """{"ok":false,"why":"no code"}"""
-                val a = j.getString("a"); val s = app.taylor.page.LinkProof.nonce(); val exp = now() + 60
+                val a = (j.opt("a") as? String)?.takeIf { HEX.matches(it) } ?: return """{"ok":false,"why":"unknown"}"""
+                val s = app.taylor.page.LinkProof.nonce(); val exp = now() + 60
                 org.json.JSONObject().put("s", s).put("exp", exp).put("t", startMac(a, s, exp))
                     .put("serverTag", app.taylor.page.LinkProof.serverTag(p, a, s)).toString()
             }
             "/api/native/pair/finish" -> {
                 val p = p() ?: return """{"ok":false,"why":"expired"}"""
-                val a = j.getString("a"); val s = j.getString("s"); val exp = j.getLong("exp"); val t = j.getString("t")
-                val tagOk = app.taylor.page.LinkProof.same(j.getString("appTag"), app.taylor.page.LinkProof.appTag(p, a, s))
+                // malformed bodies: unknown, no exception (FIX7 5e)
+                val a = j.opt("a") as? String; val s = j.opt("s") as? String; val t = j.opt("t") as? String
+                val tag = j.opt("appTag") as? String; val expRaw = j.opt("exp")
+                if (listOf(a, s, t, tag).any { it == null || !HEX.matches(it) } || expRaw !is Int && expRaw !is Long)
+                    return """{"ok":false,"why":"unknown"}"""
+                a!!; s!!; t!!; tag!!
+                val exp = (expRaw as Number).toLong()
+                val tagOk = app.taylor.page.LinkProof.same(tag, app.taylor.page.LinkProof.appTag(p, a, s))
                 if (checkTagBeforeT && tagOk) return finishOk(p, a, s)
                 if (now() > exp) return """{"ok":false,"why":"expired"}"""
                 if (!app.taylor.page.LinkProof.same(t, startMac(a, s, exp))) return """{"ok":false,"why":"unknown"}"""

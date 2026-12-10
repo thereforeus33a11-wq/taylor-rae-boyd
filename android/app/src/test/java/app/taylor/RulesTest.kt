@@ -53,7 +53,7 @@ class RulesTest {
     /** FIX6 nit: the page the app loads never opens a WebSocket (shouldInterceptRequest can't see one). */
     @Test fun pageOpensNoWebSocket() {
         val page = File("../../app")
-        org.junit.Assume.assumeTrue("the page's code is in this checkout", File(page, "js").isDirectory)
+        assertTrue("the page's code (app/js) must be in this checkout", File(page, "js").isDirectory)
         val files = File(page, "js").walkTopDown().filter { it.isFile && it.extension in setOf("js", "mjs") } + File(page, "index.html")
         for (f in files) {
             val t = f.readText()

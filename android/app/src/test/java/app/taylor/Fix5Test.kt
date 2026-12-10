@@ -296,6 +296,8 @@ class Fix5Test {
         assertEquals(ServeLink.PairResult.NO_SERVER, ServeLink(memStore()) { _, _, _ -> null }.pair(words))
         val forged = JSONObject().put("s", "ab".repeat(32)).put("exp", 1).put("t", "cd").put("serverTag", "ef".repeat(32)).toString()
         assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, ServeLink(memStore()) { _, _, _ -> forged }.pair(words))
+        // FIX7 4: no live code is refused, not busy
+        assertEquals(ServeLink.PairResult.REFUSED, ServeLink(memStore()) { _, _, _ -> """{"ok":false,"why":"no code"}""" }.pair(words))
         // a mismatch is never busy, even when the squatter leaves out exp and t
         val bare = JSONObject().put("s", "ab".repeat(32)).put("serverTag", "ef".repeat(32)).toString()
         assertEquals(ServeLink.PairResult.SERVER_NOT_PROVEN, ServeLink(memStore()) { _, _, _ -> bare }.pair(words))

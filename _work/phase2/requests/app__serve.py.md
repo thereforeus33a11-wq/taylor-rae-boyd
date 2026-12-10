@@ -179,6 +179,12 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
     Drive or any GET route.
   - **`P` is erased** (the file unlinked) when the code is used up by a successful `finish`, and when `until` has
     passed. `start` and `finish` check `until` first and unlink a stale file.
+  - **It never sits on disk past `until` (FIX7 1):**
+    - at serve.py boot, a stale `app_pair_code.json` is unlinked, next to the "prune expired events" step;
+    - while serve.py runs, a `threading.Timer` (or the housekeeping tick) unlinks it at `until`, whether or not
+      anyone calls `start` or `finish`.
+  - `app_pair_code.json` is named on the never-in list (papers, zips, backups, Drive, GET routes) next to
+    `app_link.json`.
   - Running `--pair-app` again replaces any older code.
 - A code is used up by one successful pairing, or after 30 minutes. Wrong tries cost only their own `(a, s)`.
 
@@ -186,10 +192,10 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | **Stateless (FIX6 R2).** `s` = 32 random bytes (hex), `exp` = now + 60 s (whole seconds), `t = HMAC(serverSecret, "start\|a\|s\|exp")`. Answers `{"s", "exp", "t", "serverTag": HMAC(P, "server\|a\|s")}`. Nothing is stored |
-| `POST /api/native/pair/finish` | `{"a", "s", "exp", "t", "appTag"}` | Checks, **in this order**: (1) `exp` not past, else `{"ok": false, "why": "expired"}`; (2) `t` equals `HMAC(serverSecret, "start\|a\|s\|exp")` (constant time), else `{"ok": false, "why": "unknown"}`; (3) `(a, s)` not in the used set, else `{"ok": false, "why": "used"}`; (4) **adds `(a, s)` to the used set until `exp`, before looking at the tag**; (5) `appTag == HMAC(P, "app\|s\|a")` (constant time). If it matches: stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), erases `P` (the code is used up), answers `{"ok": true}`. Otherwise `{"ok": false, "why": "wrong"}` |
+| `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | With no live code: `{"ok": false, "why": "no code"}`. Otherwise **stateless (FIX6 R2)**: `s` = 32 random bytes (hex), `exp` = now + 60 s (whole seconds), `t = HMAC(serverSecret, "start\|a\|s\|exp")`. Answers `{"s", "exp", "t", "serverTag": HMAC(P, "server\|a\|s")}`. Nothing is stored |
+| `POST /api/native/pair/finish` | `{"a", "s", "exp", "t", "appTag"}` | A malformed body (a missing or non-hex `a`, `s`, `t` or `appTag`, a non-integer `exp`): `{"ok": false, "why": "unknown"}`, no exception. Otherwise checks, **in this order**: (1) `exp` not past, else `{"ok": false, "why": "expired"}`; (2) `t` equals `HMAC(serverSecret, "start\|a\|s\|exp")` (constant time), else `{"ok": false, "why": "unknown"}`; (3) `(a, s)` not in the used set, else `{"ok": false, "why": "used"}`; (4) **adds `(a, s)` to the used set until `exp`, before looking at the tag**; (5) `appTag == HMAC(P, "app\|s\|a")` (constant time). If it matches: stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), erases `P` (the code is used up), answers `{"ok": true}`. Otherwise `{"ok": false, "why": "wrong"}` |
 | `GET /api/native/prove?c=<64 hex>` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}`; `{}` when no app is paired |
-| `GET /api/native/alive` | | The keep-alive link (FIX4 M1). It stays open and writes one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. The app opens it while a proven page is up. A closed link, or 1.5 s without a byte, unloads the page at once. Threaded, so it never blocks other requests. **No cap on open links** (FIX6, same reason as R2: a cap shared by every 127.0.0.1 caller would let another app fill it and cut the owner's link); each one is a sleeping thread |
+| `GET /api/native/alive?c=<64 hex>&m=<64 hex>` | | The keep-alive link (FIX4 M1, authenticated in FIX7 2). `m` must equal `HMAC(K, "app\|alive\|c")` (constant time) for a `c` not seen in the last 60 s. Anything else (no pairing, missing, malformed or wrong `m`, a replayed `c`) gets **403 and the connection is closed at once**, so it never holds a thread. A valid link stays open and gets one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. **At most 4 authenticated links; a 5th evicts (closes) the oldest.** Only the owner's app holds `K`, so the eviction can't be used against it. The app opens one while a proven page is up; a closed link, or 1.5 s without a byte, unloads the page at once |
 
 `P = PBKDF2-HMAC-SHA256(norm(code), b"taylor-app-link-v1", 200000, 32)`. All HMACs are SHA-256, hex, lower case.
 
@@ -209,14 +215,35 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
   - On `unknown`, `expired` or `used`, the app starts again once by itself before showing an error. Any answer that
     isn't a pairing answer (429, 5xx, no `serverTag`) shows "serve.py is busy or not answering", never "not his
     serve.py".
-  - Every refusal uses a constant-time compare and answers in the same shape.
+  - Constant-time compares; no answer reveals anything about `P` or `appTag`.
+- **"No code" (FIX7 4).** While no code is live (never made, or past `until`), `start` answers
+  `{"ok": false, "why": "no code"}`. The app shows "refused: the words timed out or were used up, run --pair-app
+  again", not "busy".
+- **Malformed `finish` bodies (FIX7 5e).** A missing or non-hex `a`, `s` or `t`, or a non-integer `exp`, gets
+  `{"ok": false, "why": "unknown"}`, with no exception and no 500.
+- **Slow and flooding clients (FIX7 3, amended).** A plain global cap would let any local app hold the owner at 503,
+  so the limits apply only to traffic with no proof, and the owner has slots of his own:
+  - **A total deadline per request: 10 s from accept to response**, however slowly the client trickles bytes,
+    plus an idle timeout on kept-open connections.
+  - **An unauthenticated pool of about 48 handler slots.** Past it, answer 503 and close at once. The app maps a 503
+    during pairing to busy.
+  - **About 16 reserved slots, apart from that pool, that unproven traffic can never use:**
+    - `GET /api/native/prove`. It is cheap and may also be answered on the accept thread.
+    - The authenticated `alive` links (item 2; at most 4).
+    - Page and API requests carrying the **page token**. On the app's proven load, the app sends
+      `X-Taylor-Link: c=<64 hex>&m=HMAC(K, "app|page|c")` (a fresh `c`, remembered 60 s against replay). serve.py
+      answers that load with a random 32-byte session cookie, `taylor_app`: HttpOnly, SameSite=Strict, Path=/, held
+      in memory only, until serve.py restarts or the app sends a new proven load. Requests carrying a live
+      `taylor_app` use the reserved slots. Without the header, or with a wrong `m`, the page still loads
+      (pairing-cookie rules unchanged), but its requests stay in the unauthenticated pool.
+  - **Open point, accepted:** a hostile app on the phone can always use CPU. serve.py can't solve that.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
   gets only the app's nonce, can't make the tag, and the app stops there.
 - `K` never crosses the wire. The words are stretched, so a captured `serverTag` doesn't make guessing cheap.
 - `prove` holds no state: `c` is the app's fresh challenge each time.
 - `--unpair-app` deletes `app_link.json`. The app then shows "not proven" and the owner pairs again.
-- `app_link.json` joins the never-in-papers, never-in-logs list with the key file (FIXED 3 covers his key; this one
-  is his app's).
+- `app_link.json` and `app_pair_code.json` join the never-in list (papers, zips, backups, Drive, logs, GET routes)
+  with the key file. FIXED 3 covers his key; these are his app's.
 
 ### The reference (the app's tests use the same numbers)
 
@@ -262,13 +289,38 @@ Test vectors:
 - 1 000 `start`s from another caller, then the owner's `start` → `finish`: paired.
 - A wrong `appTag` costs only that `(a, s)`: the code still pairs on a fresh `start`.
 - The used set drops entries at `exp` and never holds more than 10 000.
-- `alive` writes a byte within 500 ms, keeps writing, and stops when the client closes. 50 open `alive` links from
-  another caller don't stop the owner's from opening.
+- `alive` with a valid `c` and `m` writes a byte within 500 ms, keeps writing, and stops when the client closes.
+- An unauthenticated flood (no `m`, a wrong `m`, no pairing) gets an immediate 403 each time, and no thread is held.
+- A replayed `c` within 60 s is refused.
+- A 5th authenticated link evicts the oldest.
+- The owner's link survives a flood of unauthenticated requests.
 - An expired code refuses `start`.
 - `finish` with an `(a, s)` that `start` didn't issue (a `t` that doesn't check out) is refused as `unknown`.
 - `prove` before pairing answers `{}`.
 - `--unpair-app` empties it.
 - Neither `app_link.json` nor any code appears in papers, logs or `/api/*` answers other than these.
+
+### Rules only serve.py's own tests can cover (FIX7 5)
+
+The app's tests run against `Request8Serve`, a model of this section. They cover the protocol, the used set's cap and
+expiry, malformed bodies, erasing `P` at boot and at `until`, and the `alive` authentication. These rules live in
+serve.py's own code and need serve.py's own tests:
+
+- (a) The used set's 10 000 cap, dropping the oldest first, and entries dropped at `exp` (in the real data
+  structure).
+- (b) `serverSecret` is made fresh at every start, so starts from before a restart are `unknown`.
+- (c) `app_pair_code.json` and `app_link.json` are mode 0600, created with `O_EXCL`, and written by an atomic rename.
+- (d) Running `--pair-app` again replaces any older code; the older words no longer pair.
+- (e) Malformed `finish` bodies get `unknown`, with no exception and no 500.
+- (f) Every `alive` rule: authentication, replay, the immediate 403 and close, the cap of 4 with eviction, and the
+  owner's link surviving a flood.
+- (g) Constant-time compares everywhere a tag, `t`, `m` or proof is checked.
+- (h) The 10 s total deadline per request (accept to response, a trickling client cut at 10 s), the idle timeout,
+  the unauthenticated pool of about 48 with an immediate 503, and the reserved slots: with 100 slow-trickle
+  unauthenticated connections held open, the owner's `prove`, `alive` and a token-carrying page request still answer
+  within 1 s; unproven traffic never takes a reserved slot. The `taylor_app` cookie is set only on a load with a
+  valid `X-Taylor-Link`, and a replayed `c` is refused.
+- (i) The boot-time unlink and the `until` timer for `app_pair_code.json`, against the real files.
 
 ### What the app does with it (built)
 
