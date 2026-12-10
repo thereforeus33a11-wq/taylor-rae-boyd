@@ -32,12 +32,22 @@ class ServeLink(
         return if (LinkProof.same(got, LinkProof.proof(k, c))) Probe.PROVEN else Probe.UNPROVEN
     }
 
-    enum class PairResult { OK, BAD_WORDS, NO_SERVER, SERVER_NOT_PROVEN, REFUSED }
+    /** STALE is internal: a start serve.py no longer holds; pair() retries it once and never returns it. */
+    enum class PairResult { OK, BAD_WORDS, NO_SERVER, SERVER_NOT_PROVEN, REFUSED, STALE }
 
-    /** Pairs with the words from `python serve.py --pair-app`. Blocking: call off the main thread. */
+    /**
+     * Pairs with the words from `python serve.py --pair-app`. Blocking: call off the main thread.
+     * Each (a, s) takes exactly one finish (request 8, FIX5 F5). If serve.py says the start was unknown or expired
+     * (evicted by other starts, or slow), the app starts again once by itself before giving up.
+     */
     fun pair(words: String): PairResult {
         if (!LinkProof.wordsOk(words)) return PairResult.BAD_WORDS
         val p = LinkProof.pairKey(words)
+        val first = pairOnce(p)
+        return if (first == PairResult.STALE) pairOnce(p).let { if (it == PairResult.STALE) PairResult.REFUSED else it } else first
+    }
+
+    private fun pairOnce(p: ByteArray): PairResult {
         val a = LinkProof.nonce()
         val start = http("POST", "/api/native/pair/start", JSONObject().put("a", a).toString()) ?: return PairResult.NO_SERVER
         val sj = runCatching { JSONObject(start) }.getOrNull() ?: return PairResult.SERVER_NOT_PROVEN
@@ -47,7 +57,9 @@ class ServeLink(
         val done = http("POST", "/api/native/pair/finish",
             JSONObject().put("a", a).put("s", s).put("appTag", LinkProof.appTag(p, a, s)).toString())
             ?: return PairResult.NO_SERVER
-        if (runCatching { JSONObject(done).optBoolean("ok", false) }.getOrDefault(false) != true) return PairResult.REFUSED
+        val dj = runCatching { JSONObject(done) }.getOrNull() ?: return PairResult.REFUSED
+        if (!dj.optBoolean("ok", false))
+            return if (dj.optString("why") in setOf("unknown", "expired")) PairResult.STALE else PairResult.REFUSED
         store.key = LinkProof.linkKey(p, a, s)
         return PairResult.OK
     }

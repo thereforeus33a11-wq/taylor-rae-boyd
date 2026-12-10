@@ -47,7 +47,7 @@ class RulesTest {
         val t = text(kotlin.single { it.name == "LinkProof.kt" })
         val body = t.substringAfter("fun same(").substringBefore("\n\n")
         assertTrue(body.contains("MessageDigest.isEqual("))
-        assertFalse(body.contains(" == "))
+        for (bad in listOf(" == ", "contentEquals", "Arrays.equals", ".equals(", "compareTo")) assertFalse(bad, body.contains(bad))
     }
 
     @Test fun neverPullsTheOwnersScreenHimself() {

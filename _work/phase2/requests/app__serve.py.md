@@ -171,29 +171,36 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
 - `python serve.py --pair-app` makes a fresh six-word code (`pair.new_code()`) and prints it with "type these into
   the Taylor app". It stores `{sha: sha256(norm(code)), until: now + 30 min, tries: 0}` in
   `data/owner/app_pair_code.json` (0600). The words are shown only there.
-- A code is used up by one successful pairing, by 5 wrong tries, or by time.
+- A code is used up by one successful pairing, or after 30 minutes. Wrong tries cost only their own `(a, s)`.
 
 ### The routes (localhost only, no cookie needed; refused while no app code is live, except `prove`)
 
 | Route | Body | Answer |
 |---|---|---|
-| `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | `{"s": "<64 hex, fresh>", "serverTag": HMAC(P, "server\|a\|s")}`; keeps `(a, s)` for 2 minutes |
-| `POST /api/native/pair/finish` | `{"a", "s", "appTag"}` | Checks `appTag == HMAC(P, "app\|s\|a")` (constant time) for the kept `(a, s)`. Then stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), uses up the code, and answers `{"ok": true}`. Otherwise `{"ok": false}`, one try used |
+| `POST /api/native/pair/start` | `{"a": "<64 hex>"}` | `{"s": "<64 hex, fresh>", "serverTag": HMAC(P, "server\|a\|s")}`; keeps `(a, s)` for 60 s (at most 4; see the limits) |
+| `POST /api/native/pair/finish` | `{"a", "s", "appTag"}` | Uses up the pending `(a, s)` either way. If `appTag == HMAC(P, "app\|s\|a")` (constant time): stores `K = HMAC(P, "key\|a\|s")` in `data/owner/app_link.json` (0600, hex), uses up the code, and answers `{"ok": true}`. Otherwise `{"ok": false, "why": "unknown" \| "expired" \| "wrong"}` |
 | `GET /api/native/prove?c=<64 hex>` | | `{"proof": HMAC(K, "serve.py\|prove\|c")}`; `{}` when no app is paired |
 | `GET /api/native/alive` | | The keep-alive link (FIX4 M1). It stays open and writes one byte (`.`) at least every 500 ms, as `text/plain` with no `Content-Length`, until the client closes. The app opens it while a proven page is up. A closed link, or 1.5 s without a byte, unloads the page at once. Threaded, so it never blocks other requests; at most 4 open at once (a 5th gets 429) |
 
 `P = PBKDF2-HMAC-SHA256(norm(code), b"taylor-app-link-v1", 200000, 32)`. All HMACs are SHA-256, hex, lower case.
 
-- **Limits on `start` (FIX4 S4).** `start` costs nothing and asks nothing of the caller, so any local app can call it:
-  - At most 4 `(a, s)` pairs are pending at once, each kept 2 minutes. A 5th `start` drops the oldest.
-  - At most 10 `start`s a minute; more get 429 until the minute is up.
-  - **A failed `finish` counts against the code's 5 tries only if its `(a, s)` came from a `start` on the same TCP
-    connection.** The app sends `start` and `finish` on one keep-alive connection: `Connection: keep-alive`,
-    HTTP/1.1, and serve.py's handler must keep the connection, with `protocol_version = 'HTTP/1.1'` on the pairing
-    routes.
-  - A `finish` whose `(a, s)` isn't pending, or came from another connection, is refused with `{"ok": false}` and
-    costs no try. So another app guessing `appTag`s can't use up the owner's code.
-  - Every refusal is a constant-time compare and answers in the same shape.
+- **Limits (FIX4 S4, reworked in FIX5 F5).** `start` costs nothing and asks nothing of the caller, so any local
+  app can call it. The limits must stop it using up the owner's code, and must never refuse the owner's own pairing:
+  - **Each `(a, s)` from a `start` takes exactly one `finish`.** That `finish` uses it up, right or wrong. A wrong
+    `appTag` costs only that `(a, s)`; **the code itself has no try count** and keeps working on a fresh `start`.
+  - At most 4 `(a, s)` pending. A `start` when 4 are pending evicts the oldest, so stale starts can't hold the slots.
+  - A pending `(a, s)` expires 60 s after its `start`.
+  - At most 10 `start`s a minute (429 after that, until the minute is up).
+  - No connection rule: the app may use a new connection for each request.
+  - The code keeps only its 30-minute expiry. Online guessing at 10 a minute against 60 bits of code can't succeed.
+  - `finish` answers:
+    - `{"ok": true}`;
+    - `{"ok": false, "why": "unknown"}` for an `(a, s)` that isn't pending (evicted, or never issued);
+    - `{"ok": false, "why": "expired"}`;
+    - `{"ok": false, "why": "wrong"}`.
+
+    On `unknown` or `expired`, the app starts again once by itself before showing an error.
+  - Every refusal uses a constant-time compare and answers in the same shape.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
   gets only the app's nonce, can't make the tag, and the app stops there.
 - `K` never crosses the wire. The words are stretched, so a captured `serverTag` doesn't make guessing cheap.
@@ -235,8 +242,12 @@ Test vectors:
 
 - The vectors above.
 - A full start/finish then prove round trip.
-- 5 pending `start`s keep only 4. The 11th `start` in a minute gets 429.
-- A `finish` from another connection, with a guessed `appTag`, costs no try.
+- One `finish` per `(a, s)`: a second `finish` on the same `(a, s)`, right or wrong, gets `unknown`.
+- A 5th pending `start` evicts the oldest, whose `finish` then gets `unknown`.
+- A `finish` 61 s after its `start` gets `expired`.
+- The 11th `start` in a minute gets 429.
+- A wrong `finish` loses that `(a, s)`, but the code still pairs on a fresh `start`, and 100 wrong finishes don't use
+  the code up.
 - `alive` writes a byte within 500 ms, keeps writing, and stops when the client closes. A 5th open `alive` gets 429.
 - A wrong `appTag` uses a try, and 5 use up the code.
 - An expired code refuses `start`.
@@ -259,3 +270,7 @@ Test vectors:
   - Each media grant and each fact is re-proven first.
   - While the page is up, the app holds `alive` open and asks `prove` every 10 s. Anything else unloads the page.
 - Service Workers are blocked in the app. His page registers none and must not start to.
+- **`/` must never redirect (FIX5 N2).** The app treats a redirect of its proven load as a failure and never follows
+  it: the page is unloaded for safety and retried with backoff. Test: `GET /` answers 200 with the page, never 3xx.
+- **Recovery (FIX5 F1).** When serve.py restarts, the app reconnects by itself: 1 s, doubling, at most 30 s, as long as
+  the page exists. Only the owner's Stop, Pause or a lock wait for the owner.

@@ -36,6 +36,10 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private lateinit var grants: GrantReader
     private var pendingFiles: ValueCallback<Array<Uri>>? = null
+    /** The app's own file picker or permission dialog is up (FIX5 F4): stopping for it never lets go of the page. */
+    internal var ownUiPending = false
+        private set
+    private lateinit var tryNow: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,6 +53,8 @@ class MainActivity : Activity() {
         root.addView(bar)
         back = button(getString(R.string.bring_back)) { bringBack() }
         root.addView(back)
+        tryNow = button(getString(R.string.try_now)) { Taylor.page?.tryNow() }.apply { isVisible = false }
+        root.addView(tryNow)
         warning = text(getString(R.string.notif_off_warning), 14f).apply { setTextColor(Color.rgb(255, 196, 0)) }
         root.addView(warning)
         // His app's own screen while his page isn't the proven one (FIX4 M2): never a page from an unproven server.
@@ -74,37 +80,37 @@ class MainActivity : Activity() {
         if (setupScroll.isVisible) fillSetup() else attachPage()
     }
 
-    override fun onPause() {
-        // The page stays put while only paused (a dialog, the call-up window over it): letting go here would drop it
-        // with the service down, under a file picker or a permission dialog (FIX4 S5). It lets go in onStop.
-        if (isFinishing) letGoOfPage()
-        super.onPause()
-    }
+    // The page is never let go of in onPause (a dialog, the call-up window, his own picker over it), only in onStop
+    // and onDestroy (FIX4 S5, FIX5 F4).
 
     override fun onStop() {
-        // A file picker covers this activity fully; its answer must reach a live page, so the page stays until then.
-        if (pendingFiles == null || isFinishing) letGoOfPage()
+        // His own file picker or permission dialog: its answer must reach a live page, so the page stays until then.
+        if (!ownUiPending) letGoOfPage()
         super.onStop()
     }
 
     override fun onDestroy() {
         pendingFiles?.onReceiveValue(null)
         pendingFiles = null
+        ownUiPending = false
         letGoOfPage()
         super.onDestroy()
     }
 
     private fun letGoOfPage() {
-        if (PageHost.fileChooser == ::chooseFiles && pendingFiles == null) PageHost.fileChooser = null
+        if (PageHost.fileChooser == ::chooseFiles && !ownUiPending) PageHost.fileChooser = null
         Taylor.page?.detach(pageBox)
     }
 
     /**
-     * "Bring him back" shows whenever his page isn't up because of a Stop, a Pause that had to unload it, or a Close
-     * (FIX4 S6): the owner always has a way back in his app, not only the long press.
+     * "Bring him back" shows when the owner's own unload holds his page down: a Stop, a Pause that had to unload it,
+     * Close, or no page at all (FIX4 S6, FIX5 F1c). A page unloaded for safety reconnects by itself; it gets
+     * "Try now" instead.
      */
     internal fun updateBack() {
-        back.isVisible = Taylor.stopped || Taylor.page == null || Taylor.page?.blanked == true
+        val p = Taylor.page
+        back.isVisible = Taylor.stopped || p == null || p.blanked
+        tryNow.isVisible = !back.isVisible && p != null && !p.proven && Taylor.link().paired
     }
 
     /** Review S3: back from the call-up window, the page returns here. */
@@ -132,8 +138,9 @@ class MainActivity : Activity() {
         val p = Taylor.page
         val msg = when {
             !Taylor.link().paired -> getString(R.string.status_unpaired)
-            Taylor.stopped || p?.blanked == true -> getString(R.string.status_stopped)
-            p?.proven == true -> null
+            Taylor.stopped || p == null || p.blanked -> getString(R.string.status_stopped)
+            p.proven -> null
+            p.unloaded -> getString(R.string.status_reconnecting)
             else -> getString(R.string.status_waiting)
         }
         status.text = msg ?: ""
@@ -142,6 +149,8 @@ class MainActivity : Activity() {
     }
 
     internal val backShown get() = back.isVisible
+    internal val tryNowShown get() = tryNow.isVisible
+    internal val statusText get() = status.text.toString()
 
     internal fun showPage() {
         setupScroll.visibility = View.GONE
@@ -160,15 +169,17 @@ class MainActivity : Activity() {
     private fun chooseFiles(cb: ValueCallback<Array<Uri>>, intent: Intent): Boolean {
         pendingFiles?.onReceiveValue(null)
         pendingFiles = cb
+        ownUiPending = true
         return try {
             @Suppress("DEPRECATION") startActivityForResult(intent, REQ_FILES); true
-        } catch (_: Exception) { pendingFiles = null; false }
+        } catch (_: Exception) { pendingFiles = null; ownUiPending = false; false }
     }
 
     @Deprecated("plain Activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQ_FILES) return
+        ownUiPending = false
         val cb = pendingFiles ?: return
         pendingFiles = null
         cb.onReceiveValue(pickedFiles(resultCode, data))
@@ -236,7 +247,7 @@ class MainActivity : Activity() {
                             app.taylor.page.ServeLink.PairResult.BAD_WORDS -> R.string.pair_bad_words
                             app.taylor.page.ServeLink.PairResult.NO_SERVER -> R.string.pair_no_server
                             app.taylor.page.ServeLink.PairResult.SERVER_NOT_PROVEN -> R.string.pair_not_proven
-                            app.taylor.page.ServeLink.PairResult.REFUSED -> R.string.pair_refused
+                            app.taylor.page.ServeLink.PairResult.REFUSED, app.taylor.page.ServeLink.PairResult.STALE -> R.string.pair_refused
                         }))
                         if (r == app.taylor.page.ServeLink.PairResult.OK) Taylor.ensurePage(this).startLoading()
                         fillSetup()
@@ -260,16 +271,23 @@ class MainActivity : Activity() {
     private fun open(g: Grant) {
         when (g) {
             Grant.NOTIFICATIONS -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+                askPermission(Manifest.permission.POST_NOTIFICATIONS, 1)
             Grant.TILE -> GrantReader.requestTile(this) { r -> runOnUiThread { if (r == "old") note(g.how); fillSetup() } }
-            Grant.MIC -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
-            Grant.CAMERA -> requestPermissions(arrayOf(Manifest.permission.CAMERA), 3)
+            Grant.MIC -> askPermission(Manifest.permission.RECORD_AUDIO, REQ_MIC)
+            Grant.CAMERA -> askPermission(Manifest.permission.CAMERA, 3)
             Grant.PAIR -> askPair()
             else -> grants.intent(g)?.let { runCatching { startActivity(it) }.onFailure { _ -> note(getString(R.string.no_page)) } }
         }
     }
 
+    /** Android's permission dialog is the app's own UI: the page stays while it is up (FIX5 F4). */
+    internal fun askPermission(permission: String, code: Int) {
+        ownUiPending = true
+        requestPermissions(arrayOf(permission), code)
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        ownUiPending = false
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         // Review S1: start the service again so it picks up the microphone type now the grant is held.
         if (requestCode == REQ_MIC && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)

@@ -105,11 +105,11 @@ class Fix4Test {
         assertTrue("nothing called into the unproven page", scripts.none { it.contains("n.fact(") })
         // serve.py back and proven: the app loads afresh and delivers
         serve = Probe.PROVEN
-        idle(60_000)
+        repeat(60) { if (h.loads < 2) idle(1_000) }        // the next retry proves it and loads
         assertEquals(2, h.loads)
         h.interceptMainFrame(Uri.parse(PageHost.PAGE_URL)); h.pageStarted(PageHost.PAGE_URL); h.pageFinished(PageHost.PAGE_URL)
         assertTrue(h.proven); assertEquals(0, Taylor.facts.size())
-        idle(60_000); assertEquals("no stray second load", 2, h.loads)
+        idle(60_000); assertEquals("no stray second load once committed", 2, h.loads)
     }
 
     @Test fun pageInitiatedNavigationIsCancelledAndReproven() {
@@ -147,7 +147,7 @@ class Fix4Test {
         val h = provenPage()
         serve = Probe.DOWN
         assertEquals(listOf("deny"), ask(h))
-        assertTrue("a failed re-proof unloads the page", h.blanked)
+        assertTrue("a failed re-proof unloads the page, for safety", h.unloaded); assertFalse(h.blanked)
     }
 
     /** M1: each fact is re-proven first. */
@@ -157,7 +157,7 @@ class Fix4Test {
         Taylor.facts.add("[They called you up.]")
         h.flushFacts()
         assertEquals(1, Taylor.facts.size())
-        assertTrue(h.blanked)
+        assertTrue(h.unloaded)
     }
 
     /** M1: serve.py dying mid-session is noticed through the keep-alive link: unloaded at once. */
@@ -165,7 +165,7 @@ class Fix4Test {
         val h = provenPage()
         onDead!!.invoke()
         idle(0)
-        assertTrue(h.blanked); assertFalse(h.proven); assertEquals(0, linksOpen)
+        assertTrue(h.unloaded); assertFalse(h.blanked); assertFalse(h.proven); assertEquals(0, linksOpen)
     }
 
     /** M1: and the proof is asked again every 10 seconds. */
@@ -176,7 +176,7 @@ class Fix4Test {
         assertEquals(before + 1, probes); assertTrue(h.proven)
         serve = Probe.UNPROVEN
         idle(PageHost.REPROVE_MS)
-        assertTrue(h.blanked)
+        assertTrue(h.unloaded)
     }
 
     /** M2: no Service Worker can answer a load: no network for it, an empty 403 for anything it would fetch. */

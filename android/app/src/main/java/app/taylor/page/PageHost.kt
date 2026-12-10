@@ -65,7 +65,12 @@ class PageHost(
     private val loadToken = Any()
     private val stopToken = Any()
     private val watchToken = Any()
+    private val commitToken = Any()
     private var link: AutoCloseable? = null
+    /** The keep-alive link broke; set on the link's own thread, before main hears (FIX5 F3). Reset only by a new proof. */
+    private val dead = AtomicBoolean(false)
+    /** A proven load is armed or its document is proven: subresource requests may pass (read off the main thread). */
+    private val armedOrProven = AtomicBoolean(false)
     /** Set just before the app's own proven loadUrl; the next main-frame request may pass, once. */
     private val allowNextMainFrame = AtomicBoolean(false)
     /** The next main-frame start is the app's own proven load. */
@@ -89,8 +94,15 @@ class PageHost(
     /** The proven page finished loading. */
     var loaded = false
         private set
-    /** A Stop or a failed proof unloaded it; it comes back on the owner's touch. */
+    /** The owner's Stop, Pause or a lock unloaded it; only the owner's touch brings it back. */
     var blanked = false
+        private set
+    /** Unloaded for safety (a failed or lost proof, a load that never committed, a redirect): it reconnects by itself,
+     *  with backoff, because nothing loads until serve.py proves itself again (FIX5 F1). */
+    var unloaded = false
+        private set
+    /** Why it was last unloaded for safety (for the status line and the device checks). */
+    var unloadedWhy: String? = null
         private set
     /** The last probe's answer, for his app's own "can't reach him" screen. */
     var lastProbe: Probe? = null
@@ -99,6 +111,7 @@ class PageHost(
 
     /** The web view (made on first use). Loading starts once serve.py proves itself. */
     fun webView(): WebView = view ?: make(wrapper).also { v ->
+        FirstRun.clearOnce(appContext)
         view = v
         configure(v)
         startLoading()
@@ -146,7 +159,7 @@ class PageHost(
         flushing = true
         val gen = docGen
         probe { found ->
-            if (found != Probe.PROVEN) { flushing = false; hardStop(); return@probe }
+            if (found != Probe.PROVEN) { flushing = false; unloadForSafety("fact re-proof"); return@probe }
             val v = view
             val item = Taylor.facts.peek()
             if (v == null || gen != docGen || !proven || item == null) { flushing = false; return@probe }
@@ -177,7 +190,7 @@ class PageHost(
         main.postAtTime({ if (!ended) hardStop() }, stopToken, SystemClock.uptimeMillis() + confirmMs)
     }
 
-    /** Unloads the page: every mic and camera track it held ends with it. */
+    /** The owner's unload (Stop, Pause, lock): every mic and camera track ends; only the owner brings it back. */
     fun hardStop() {
         val v = view ?: return
         main.removeCallbacksAndMessages(loadToken)
@@ -185,16 +198,49 @@ class PageHost(
         unprove()
         probing = false
         blanked = true
+        unloaded = false
         v.loadUrl(BLANK)
         DeviceChecks.note(appContext, "page.hardStop", "page unloaded")
         onState?.invoke()
     }
 
+    /**
+     * Unloaded for safety (FIX5 F1): the tracks end with the document, then the app keeps trying to prove serve.py
+     * again (1 s, doubling, at most 30 s, for as long as the page exists). Nothing loads until PROVEN.
+     */
+    fun unloadForSafety(why: String) {
+        val v = view ?: return
+        main.removeCallbacksAndMessages(stopToken)
+        unprove()
+        probing = false
+        if (blanked) return                              // the owner's unload wins: no retries
+        unloaded = true
+        unloadedWhy = why
+        v.loadUrl(BLANK)
+        DeviceChecks.note(appContext, "page.unloadedForSafety", why)
+        onState?.invoke()
+        retryLater()
+    }
+
+    /** "Try now" on his app's status line: prove serve.py at once and reset the backoff. */
+    fun tryNow() {
+        waitMs = FIRST_WAIT_MS
+        main.removeCallbacksAndMessages(loadToken)
+        startLoading()
+    }
+
+    private fun retryLater() {
+        main.removeCallbacksAndMessages(loadToken)
+        main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
+        waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
+    }
+
     /** The owner's touch: a pending Stop check is cancelled, and a blanked page loads again. */
     fun reloadIfBlanked() {
         main.removeCallbacksAndMessages(stopToken)
-        if (!blanked) return
+        if (!blanked && !unloaded) return
         blanked = false
+        waitMs = FIRST_WAIT_MS
         startLoading()
     }
 
@@ -214,17 +260,19 @@ class PageHost(
             if (blanked) return@probe
             if (Taylor.stopped) { blanked = true; return@probe }
             if (found == Probe.PROVEN) {
-                waitMs = FIRST_WAIT_MS
                 unprove()
+                dead.set(false)                          // a new proof: the old link's death no longer counts
                 bridged = StopBridge.install(v)
                 expectProvenStart = true
+                armedOrProven.set(true)
                 allowNextMainFrame.set(true)
+                // a proven load that never commits (a 204, a download, a dropped load) is retried (FIX5 F2)
+                main.postAtTime({ if (expectProvenStart) unloadForSafety("load never committed") },
+                    commitToken, SystemClock.uptimeMillis() + COMMIT_TIMEOUT_MS)
                 v.loadUrl(url)
                 loads++
             } else {
-                main.removeCallbacksAndMessages(loadToken)
-                main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
-                waitMs = (waitMs * 2).coerceAtMost(MAX_WAIT_MS)
+                retryLater()
             }
         }
     }
@@ -234,7 +282,11 @@ class PageHost(
         docGen++
         if (expectProvenStart && startedUrl != null && startedUrl.startsWith(url)) {
             expectProvenStart = false
+            main.removeCallbacksAndMessages(commitToken)
             proven = true
+            unloaded = false
+            unloadedWhy = null
+            waitMs = FIRST_WAIT_MS
             startWatch()
             onState?.invoke()
             return
@@ -252,10 +304,7 @@ class PageHost(
 
     internal fun mainFrameError() {
         unprove()
-        if (!blanked && !Taylor.stopped) {
-            main.removeCallbacksAndMessages(loadToken)
-            main.postAtTime({ startLoading() }, loadToken, SystemClock.uptimeMillis() + waitMs)
-        }
+        if (!blanked && !Taylor.stopped) retryLater()
     }
 
     /** A main-frame navigation the app didn't start (the page's own reload, a link): re-probe and load afresh. */
@@ -265,22 +314,29 @@ class PageHost(
     }
 
     /**
-     * Runs off the main thread (WebViewClient.shouldInterceptRequest). A main-frame request passes only if the app
-     * itself just started it after a proof; any other is answered with an empty 403 before a byte loads.
+     * Runs off the main thread (WebViewClient.shouldInterceptRequest), for every request (FIX5 F3):
+     * - a main-frame request passes only if the app itself just started it after a proof; a redirect of it is a
+     *   failure, never followed (FIX5 N2); any other gets an empty 403 before a byte loads;
+     * - a subresource passes only while a proven load is armed or its document is proven, and never once the
+     *   keep-alive link has died, even before the main thread has heard.
      */
-    internal fun interceptMainFrame(requestUrl: Uri?): WebResourceResponse? {
+    internal fun intercept(requestUrl: Uri?, mainFrame: Boolean, redirect: Boolean): WebResourceResponse? {
+        if (!mainFrame) return if (dead.get() || !armedOrProven.get() || !isOwnPage(requestUrl)) empty403() else null
         if (!isOwnPage(requestUrl)) return empty403()
-        if (allowNextMainFrame.getAndSet(false)) return null
+        if (redirect) { main.post { unloadForSafety("redirect") }; return empty403() }
+        if (!dead.get() && allowNextMainFrame.getAndSet(false)) return null
         main.post { unexpectedNavigation() }
         return empty403()
     }
+
+    internal fun interceptMainFrame(requestUrl: Uri?): WebResourceResponse? = intercept(requestUrl, true, false)
 
     /** A proven media request is re-proven first; the request waits for the answer (FIX4 M1). */
     internal fun permissionRequested(request: PermissionRequest) {
         if (!proven) { request.deny(); return }
         val gen = docGen
         probe { found ->
-            if (found != Probe.PROVEN) { request.deny(); hardStop(); return@probe }
+            if (found != Probe.PROVEN) { request.deny(); unloadForSafety("grant re-proof"); return@probe }
             if (gen != docGen || !proven) { request.deny(); return@probe }
             val res = request.resources.toSet()
             val ask = MediaGate.Ask(PermissionRequest.RESOURCE_AUDIO_CAPTURE in res, PermissionRequest.RESOURCE_VIDEO_CAPTURE in res)
@@ -297,15 +353,20 @@ class PageHost(
     private fun startWatch() {
         stopWatch()
         val gen = docGen
-        link = runCatching { keepAlive { main.post { if (proven && gen == docGen) hardStop() } } }.getOrNull()
-        if (link == null) { hardStop(); return }
+        link = runCatching {
+            keepAlive {
+                dead.set(true)                           // at once, on the link's thread: every request is refused now
+                main.post { if (gen == docGen) unloadForSafety("keep-alive lost") }
+            }
+        }.getOrNull()
+        if (link == null) { unloadForSafety("keep-alive failed to open"); return }
         scheduleReprove(gen)
     }
 
     private fun scheduleReprove(gen: Int) {
         main.postAtTime({
             if (proven && gen == docGen) probe { found ->
-                if (proven && gen == docGen) { if (found != Probe.PROVEN) hardStop() else scheduleReprove(gen) }
+                if (proven && gen == docGen) { if (found != Probe.PROVEN) unloadForSafety("10 s re-proof") else scheduleReprove(gen) }
             }
         }, watchToken, SystemClock.uptimeMillis() + REPROVE_MS)
     }
@@ -321,7 +382,9 @@ class PageHost(
         proven = false
         loaded = false
         expectProvenStart = false
+        armedOrProven.set(false)
         allowNextMainFrame.set(false)
+        main.removeCallbacksAndMessages(commitToken)
         stopWatch()
         view?.let { StopBridge.remove(it) }
         bridged = false
@@ -343,6 +406,7 @@ class PageHost(
 
     fun destroy() {
         main.removeCallbacksAndMessages(loadToken)
+        main.removeCallbacksAndMessages(commitToken)
         main.removeCallbacksAndMessages(stopToken)
         unprove()
         view?.let { (it.parent as? ViewGroup)?.removeView(it); it.destroy() }
@@ -398,11 +462,14 @@ class PageHost(
         v.webViewClient = object : WebViewClient() {
             // A page-initiated main-frame navigation never goes through: the app proves serve.py and loads afresh.
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (request.isForMainFrame) { if (isOwnPage(request.url)) unexpectedNavigation(); return true }
+                if (request.isForMainFrame) {
+                    if (request.isRedirect) unloadForSafety("redirect") else if (isOwnPage(request.url)) unexpectedNavigation()
+                    return true
+                }
                 return !isOwnPage(request.url)
             }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-                if (request.isForMainFrame) interceptMainFrame(request.url) else null
+                intercept(request.url, request.isForMainFrame, request.isRedirect)
             override fun onPageStarted(view: WebView, u: String?, favicon: Bitmap?) = pageStarted(u)
             override fun onPageFinished(view: WebView, u: String?) = pageFinished(u)
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -428,6 +495,8 @@ class PageHost(
         const val FIRST_WAIT_MS = 1_000L
         const val MAX_WAIT_MS = 30_000L
         const val REPROVE_MS = 10_000L
+        /** A proven load that hasn't started its document in this long is retried (FIX5 F2). */
+        const val COMMIT_TIMEOUT_MS = 15_000L
         /** No byte from the keep-alive link for this long counts as a dead serve.py. */
         const val ALIVE_SILENCE_MS = 1_500
         /** serve.py binds 127.0.0.1 only; "localhost" may resolve to [::1], where any app can listen (FIX4 S1). */

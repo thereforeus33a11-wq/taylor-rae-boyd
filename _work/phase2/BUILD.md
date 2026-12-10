@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,871,967 bytes | `ed0f9bb511899365c2504db2bfbe82d503189a1b13f44ede522d1d2215f92086` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,356,646 bytes | `3588ab31eb6f18a8038b6588fd8d275b35aeb568e93f1b97bfdc6168db6643e5` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,878,171 bytes | `cbbc68f65d0d72e7c96eb3122c927276a57ef3eaf902a4380834719cf65578f0` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,364,122 bytes | `20b0756fdb44ba4a598d4d5a636fca84216637fee4be5881510e1e0eae42a8f0` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -115,6 +115,26 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N4 (info) | Open point 11 | none |
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
+
+### What the fifth review round changed (FIX5 on `7caa7eb`, with FIX4's addendum `98dce43` kept)
+
+| Item | What changed | Test (`Fix5Test` unless named) |
+|---|---|---|
+| F1 Recovery after a serve.py hiccup | The two states are split. **Unloaded for safety** (`PageHost.unloadForSafety`) covers a lost keep-alive, a failed 10 s, grant or fact re-proof, a load that never commits (F2) and a redirect (N2). It unloads the page and retries by itself: 1 s, doubling, at most 30 s, for as long as the page exists. Nothing loads until PROVEN. **Blanked** stays the owner's alone: Stop, Pause, lock; a late safety unload never starts retries over it. His app says "Reconnecting…" with **Try now** (at once, backoff reset) while unloaded, and **Bring him back** only for the owner's unload (stopped, blanked, or no page) | `keepAliveDeathRecoversWithNoOwnerTouch`, `aFailedTenSecondReproofRecovers`, `aFailedGrantReproofRecoversAndTheOldDocumentGetsNoGrant`, `theOwnersStopStaysBlank`, `backoffCapsAtThirtySeconds` (1, 2, 4, 8, 16, 30, 30 s; Try now), `theAppShowsTheWayBackOrTryNow` |
+| F2 A proven load that never commits | A 15 s timer is armed with the load. If no document has started by then, the page is unloaded for safety and retried | `aLoadThatNeverCommitsIsRetried` |
+| F3 The dead-link window | `dead` (atomic) is set on the link's own thread before main hears. `shouldInterceptRequest` now sees **every** request: subresources pass only while a proven load is armed or proven, and never while `dead`. The armed main frame needs `!dead` too. `dead` resets only on a new proof | `aDeadLinkStopsSubresourcesAtOnce` (fired on another thread, checked before main runs), `noSubresourceWithoutAProvenOrArmedLoad` |
+| F4 His own picker and permission dialog | The page is never let go of in `onPause`, only in `onStop` and `onDestroy`. `ownUiPending` is set just before his app's own file picker or permission dialog (`askPermission`) and cleared in its result. `onStop` with it set keeps the page | `ownPermissionDialogKeepsThePage`; `Fix4AddendumTest`: the picker case and real backgrounding still dropping the page |
+| F5 The pairing limits | Request 8 rewritten. Each `(a, s)` takes exactly one `finish`, used up right or wrong. The code has no try count, only its 30-minute expiry. At most 4 pending, a new `start` evicts the oldest, pending expires after 60 s, 10 `start`s a minute. No connection rule. `finish` says `unknown`, `expired` or `wrong`. **App:** on `unknown` or `expired` it starts again once by itself | `pairingSurvivesEvictionWithOneAutomaticRestart`, `aWrongFinishCostsOnlyItsOwnStart` (100 wrong finishes, then the owner pairs), `pendingStartsAreCappedAndExpire` |
+| N1 First-run storage clear | `page/FirstRun`: once per install of this version, before the first page load, the web view's storage (`WebStorage.deleteAllData`, cookies) is emptied, keyed by a pref | `storageIsClearedOnceOnly` |
+| N2 Redirects | A redirect of the proven load is refused (empty 403), never followed, and counts as a failure: unloaded for safety, retried with backoff. Request 8: `/` never redirects | `aRedirectIsNotFollowedAndRetriedWithBackoff` |
+| S3 nit | The compare rule also forbids `contentEquals`, `Arrays.equals`, `.equals(` and `compareTo` | `RulesTest.proofCompareIsConstantTime` |
+
+**Mutations re-run on the whole suite, all caught:**
+- The verifier's six from FIX4: dropping the `onPageStarted` reset, a reload through without a probe, no re-proof
+  before a grant, allowing `localhost`, unblocking Service Workers, `==` in `LinkProof.same`.
+- Nine for this round: `contentEquals` in `LinkProof.same`, a safety unload that never retries, an uncapped backoff,
+  Bring him back while unloaded for safety, no commit timeout, subresources ignoring `dead`, `onStop` ignoring
+  `ownUiPending`, no automatic pairing restart, following a redirect.
 
 ### What the fourth review round changed (FIX4 on `3e39f14`)
 
@@ -287,7 +307,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **107 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **122 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -298,6 +318,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix5Test` | 15 | Robolectric: one or more per FIX5 item (see the FIX5 table) |
   | `Fix4AddendumTest` | 5 | Robolectric: FIX4 S5 and S6 on the real `MainActivity` |
   | `Fix4Test` | 12 | Robolectric: one or more per FIX4 item (see the FIX4 table) |
   | `Fix3ServiceTest` | 5 | Robolectric: FIX3 N5, the page never outlives both its window and the service |
@@ -332,7 +353,7 @@ Install first.
 |---|---|---|---|
 | 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
 | 0p | **Pair first.** This needs serve.py's half (request 8) on the phone. In Termux run `python serve.py --pair-app`. In Setup tap **Open: Pair this app** and type the six words. Then try once with a wrong word | The right words: "Paired", and his page loads. A wrong word: "didn't prove it knows those words", and nothing is paired | Yes or no |
-| 0b | Tap **His page**. Then stop serve.py in Termux, watch his app, start serve.py again, and wait | His page shows once serve.py proves itself. When serve.py stops, his page goes within about 2 seconds and his app says "waiting for his serve.py". When serve.py is back, his page loads by itself. **All the checks after 0p need request 8 on the phone** (Phase 2 installs after the hands lane's serve.py work carries it) | Yes or no, and roughly how long the page took to go |
+| 0b | Tap **His page**. Then stop serve.py in Termux, watch his app, start serve.py again, and wait | His page shows once serve.py proves itself. When serve.py stops, his page goes within about 2 seconds and his app says "Reconnecting…" with **Try now**. When serve.py is back, his page comes back by itself within 30 seconds, or at once with Try now. **All the checks after 0p need request 8 on the phone** (Phase 2 installs after the hands lane's serve.py work carries it) | Yes or no, and roughly how long the page took to go |
 | 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |
 | 0d | Setup: **Allow his page the mic and camera**, then turn Ears on in his page. Tap **Stop** at the top. Then close and reopen the app, and tap **He's stopped. Bring him back** | His Ears work after the OK, not before. After Stop the mic dot goes off within a moment. Reopening alone leaves him stopped; the button brings his page back | Yes or no |
 | 0e | In his page, use **Restore papers** (or any file input) | Android's file picker opens. Cancelling leaves the page working | Yes or no |
