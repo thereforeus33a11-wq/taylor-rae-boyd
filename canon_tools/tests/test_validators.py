@@ -77,8 +77,11 @@ class Validators(unittest.TestCase):
     def test_shape_cases_agree_with_jsonschema(self):
         v = jsonschema.Draft202012Validator(self.schema)
         for name, code, path, files in self.corpus:
-            if name.startswith('json_'):
-                continue                                   # not strict JSON: refused before any schema
+            with open(path) as fh:
+                try:
+                    validate_rig2.loads(fh.read())
+                except ValueError:
+                    continue                               # not strict JSON (NaN, Infinity): refused before any schema
             rig = common.load_json(path)
             ours = any(x['code'] == 'E_SHAPE' for x in validate_rig2.validate(rig, root=None))
             theirs = not v.is_valid(rig)
