@@ -20,7 +20,17 @@ Functions
     merge_hidden(cut, paint, cover_above)       -> merged RGBA, stats (hidden paint kept only where covered)
     cover_above(layers, i)                      -> alpha coverage of the layers above layer i at rest
     joint_overlap(alpha, pivot, direction)      -> px the piece is painted past the joint along direction
+
+Command line (the canon pass runs these where the art is; this branch has none):
+    python3 cut.py split  --base B.png --labels L.npy --names names.json --bg 201,201,203 --out DIR
+    python3 cut.py unmix  --dressed D.png --under U.png --mask M.png --out layer.png
+    python3 cut.py gate   --ref R.png --bg 201,201,203 | --under U.png  LAYER.png ...   (back to front)
 """
+import argparse
+import json
+import os
+import sys
+
 import numpy as np
 from scipy import ndimage
 
@@ -333,3 +343,74 @@ def crop_box(alpha, cell, frame, pad=1):
     x0 = min(max(x0, 0), W - w)
     y0 = min(max(y0, 0), H - h)
     return [x0, y0, w, h]
+
+
+def _load_rgb(p):
+    from PIL import Image
+    with Image.open(p) as im:
+        return np.asarray(im.convert('RGB'))
+
+
+def _load_rgba(p):
+    from PIL import Image
+    with Image.open(p) as im:
+        return np.asarray(im.convert('RGBA')).copy()
+
+
+def _save_rgba(p, a):
+    from PIL import Image
+    os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
+    Image.fromarray(a, 'RGBA').save(p, format='PNG')
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('split')
+    s.add_argument('--base', required=True)
+    s.add_argument('--labels', required=True, help='.npy int map, -1 = background, else an index into names')
+    s.add_argument('--names', required=True, help='JSON list of part names, back to front')
+    s.add_argument('--bg', required=True)
+    s.add_argument('--out', required=True)
+    u = sub.add_parser('unmix')
+    u.add_argument('--dressed', required=True)
+    u.add_argument('--under', required=True)
+    u.add_argument('--mask', required=True, help='PNG, nonzero = the layer is the top there')
+    u.add_argument('--out', required=True)
+    g = sub.add_parser('gate')
+    g.add_argument('--ref', required=True)
+    g.add_argument('--bg')
+    g.add_argument('--under')
+    g.add_argument('layers', nargs='+')
+    o = ap.parse_args(argv)
+    if o.cmd == 'split':
+        base = _load_rgb(o.base)
+        labels = np.load(o.labels)
+        with open(o.names) as f:
+            names = json.load(f)
+        bg = [int(x) for x in o.bg.split(',')]
+        layers, st = split_labels(base, labels, names, bg)
+        for n in names:
+            _save_rgba(os.path.join(o.out, n + '.png'), layers[n])
+        res = dict(stats=st, gate=gate([layers[n] for n in names], bg, base))
+        print(json.dumps(res))
+        return 0 if res['gate']['ok'] else 1
+    if o.cmd == 'unmix':
+        from PIL import Image
+        with Image.open(o.mask) as im:
+            mask = np.asarray(im.convert('L')) > 0
+        dressed, under = _load_rgb(o.dressed), _load_rgb(o.under)
+        L, st = unmix_over_known(dressed, under, mask)
+        _save_rgba(o.out, L)
+        res = dict(stats=st, gate=gate([L], under, dressed))
+        print(json.dumps(res))
+        return 0 if res['gate']['ok'] else 1
+    ref = _load_rgb(o.ref)
+    canvas = _load_rgb(o.under) if o.under else [int(x) for x in o.bg.split(',')]
+    res = gate([_load_rgba(p) for p in o.layers], canvas, ref)
+    print(json.dumps(res))
+    return 0 if res['ok'] else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

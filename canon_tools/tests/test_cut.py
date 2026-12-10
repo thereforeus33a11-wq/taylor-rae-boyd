@@ -1,0 +1,161 @@
+"""CUT: split, unmix over a known base, the recomposite gate, hidden paint, joint overlaps (synthetic figure)."""
+import unittest
+
+import numpy as np
+
+import common
+import cut
+import synth
+
+
+class Cut(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base, cls.lab, cls.names, cls.parts = synth.figure()
+        cls.layers, cls.st = cut.split_labels(cls.base, cls.lab, cls.names, synth.BG)
+
+    def stack(self, layers=None):
+        L = layers or self.layers
+        return [L[n] for n in self.names]
+
+    def test_split_recomposites_exactly(self):
+        g = cut.gate(self.stack(), synth.BG, self.base)
+        self.assertTrue(g['ok'], g)
+        self.assertEqual(g['float']['max_abs_diff'], 0)
+        self.assertEqual(g['gpu']['px_off_by_2_or_more'], 0)
+        self.assertGreater(self.st['soft_px'], 500)       # soft edges really are soft
+
+    def test_alpha_close_to_truth(self):
+        errs = []
+        for i, n in enumerate(self.names):
+            ta = self.parts[n][..., 3]
+            got = self.layers[n][..., 3] / 255.0
+            m = (ta > 0.02) & (ta < 0.98) & (self.lab == i)
+            if m.any():
+                errs.append(np.abs(ta[m] - got[m]).mean())
+        self.assertLess(np.mean(errs), 0.08)
+
+    def test_lower_part_continues_under_soft_edge(self):
+        # wherever two layers overlap, the bottom one is opaque: the lower part continues under the upper's soft edge
+        A = np.stack([self.layers[n][..., 3] for n in self.names])           # back to front
+        two = (A > 0).sum(0) >= 2
+        self.assertGreater(two.sum(), 300)
+        first = np.argmax(A > 0, axis=0)
+        bottom = np.take_along_axis(A, first[None], 0)[0]
+        self.assertTrue((bottom[two] == 255).all())
+
+    def test_colour_zeroed_under_clear(self):
+        for n in self.names:
+            a = self.layers[n]
+            self.assertFalse(a[a[..., 3] == 0, :3].any())
+
+    def test_gate_fails_closed(self):
+        bad = dict(self.layers)
+        t = bad['chest'].copy()
+        ys, xs = np.nonzero((t[..., 3] == 255) & (self.lab == self.names.index('chest')) & (self.st is not None))
+        t[ys[0], xs[0], 0] = (int(t[ys[0], xs[0], 0]) + 3) % 256
+        bad['chest'] = t
+        g = cut.gate(self.stack(bad), synth.BG, self.base)
+        self.assertFalse(g['ok'])
+        self.assertEqual(g['float']['px_off_by_2_or_more'], 1)
+
+    def test_gate_one_level_passes(self):
+        bad = dict(self.layers)
+        t = bad['head'].copy()
+        ys, xs = np.nonzero((t[..., 3] == 255) & (self.lab == self.names.index('head')))
+        t[ys[0], xs[0], 1] = min(255, int(t[ys[0], xs[0], 1]) + 1)
+        bad['head'] = t
+        g = cut.gate(self.stack(bad), synth.BG, self.base)
+        self.assertTrue(g['ok'])
+        self.assertEqual(g['float']['px_off_by_1'], 1)
+
+    def test_unmix_over_known_base(self):
+        dressed, ta, mask = synth.garment(self.base)
+        L, st = cut.unmix_over_known(dressed, self.base, mask)
+        g = cut.gate([L], self.base, dressed)
+        self.assertTrue(g['ok'], g)
+        self.assertEqual(st['unexplained_px'], 0)
+        m = (ta > 0.02) & (ta < 0.98)
+        self.assertLess(np.abs(ta[m] - L[..., 3][m] / 255.0).max(), 0.02)
+        self.assertTrue((L[..., 3][ta == 0] == 0).all())
+
+    def test_hidden_paint_kept_only_where_covered(self):
+        cutl = self.stack()
+        i = self.names.index('upperArm_R')
+        paint = synth.to_u8(self.parts['upperArm_R'])
+        merged, st = cut.merge_hidden(cutl[i], paint, cut.cover_above(cutl, i))
+        self.assertGreater(st['hidden_px'], 0)
+        layers = list(cutl)
+        layers[i] = merged
+        self.assertTrue(cut.gate(layers, synth.BG, self.base)['ok'])
+        # a paint that adds pixels in the open is refused there and counted
+        loud = paint.copy()
+        loud[5:15, 5:15] = (255, 0, 0, 255)
+        merged2, st2 = cut.merge_hidden(cutl[i], loud, cut.cover_above(cutl, i))
+        self.assertGreaterEqual(st2['leak_px'], 100)
+        self.assertFalse(merged2[5:15, 5:15, 3].any())
+
+    def test_hidden_report(self):
+        layers = dict(self.layers)
+        hid = np.zeros_like(layers['head'])
+        hid[40:50, 150:170] = (90, 30, 40, 255)
+        layers['mouth'] = hid
+        names = self.names + ['mouth']
+        rep = cut.hidden_report(layers, names, {'mouth': False})
+        self.assertTrue(rep['mouth']['present'])
+        self.assertFalse(rep['mouth']['rest_visible'])
+        self.assertGreater(rep['head']['shows_px'], 0)
+        g = cut.gate([layers[n] for n in names if n != 'mouth'], synth.BG, self.base)
+        self.assertTrue(g['ok'])
+
+    def test_joint_overlap(self):
+        a = np.zeros((100, 100), np.uint8)
+        a[40:90, 45:55] = 255                      # a limb from y 40 down; joint pivot at y 50
+        self.assertAlmostEqual(cut.joint_overlap(a, (50, 50), (0, -1)), 9.5)
+        self.assertEqual(cut.joint_overlap(a, (50, 30), (0, -1)), 0.0)
+
+    def test_crop_box_whole_cells_inside_frame(self):
+        a = np.zeros((100, 120), np.uint8)
+        a[90:99, 100:119] = 255
+        fr = cut.crop_box(a, 16, (120, 100))
+        self.assertEqual(fr[2] % 16, 0)
+        self.assertEqual(fr[3] % 16, 0)
+        self.assertLessEqual(fr[0] + fr[2], 120)
+        self.assertLessEqual(fr[1] + fr[3], 100)
+        self.assertTrue(fr[0] <= 99 and fr[1] <= 89)
+
+
+class CutCli(unittest.TestCase):
+    def test_split_unmix_gate(self):
+        import json
+        import os
+        import subprocess
+        import sys
+        from PIL import Image
+        d = os.path.join(common.tmpdir(), 'cutcli')
+        os.makedirs(d, exist_ok=True)
+        base, lab, names, _ = synth.figure()
+        Image.fromarray(base).save(os.path.join(d, 'base.png'))
+        np.save(os.path.join(d, 'labels.npy'), lab)
+        with open(os.path.join(d, 'names.json'), 'w') as f:
+            json.dump(names, f)
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(common.TOOLS, 'cut.py')] + list(a), capture_output=True, text=True)
+        r = run('split', '--base', os.path.join(d, 'base.png'), '--labels', os.path.join(d, 'labels.npy'),
+                '--names', os.path.join(d, 'names.json'), '--bg', '201,201,203', '--out', os.path.join(d, 'layers'))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = run('gate', '--ref', os.path.join(d, 'base.png'), '--bg', '201,201,203',
+                *[os.path.join(d, 'layers', n + '.png') for n in names])
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = run('gate', '--ref', os.path.join(d, 'base.png'), '--bg', '201,201,203',
+                *[os.path.join(d, 'layers', n + '.png') for n in names[:-1]])
+        self.assertEqual(r.returncode, 1)                     # head left out: fails closed
+        dressed, _, mask = synth.garment(base)
+        Image.fromarray(dressed).save(os.path.join(d, 'dressed.png'))
+        Image.fromarray((mask * 255).astype(np.uint8)).save(os.path.join(d, 'mask.png'))
+        r = run('unmix', '--dressed', os.path.join(d, 'dressed.png'), '--under', os.path.join(d, 'base.png'),
+                '--mask', os.path.join(d, 'mask.png'), '--out', os.path.join(d, 'top.png'))
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

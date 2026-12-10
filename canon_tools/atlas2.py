@@ -119,7 +119,8 @@ def pack(pieces, out_dir=None, page=PAGE):
             fp = os.path.join(out_dir, e['file'])
             os.makedirs(os.path.dirname(fp), exist_ok=True)
             Image.fromarray(a, 'RGBA').save(fp, format='PNG', compress_level=6)
-            e['md5'] = _md5(open(fp, 'rb').read())
+            with open(fp, 'rb') as f:
+                e['md5'] = _md5(f.read())
     used = sum(int(np.prod(p['rgba'].shape[:2])) for p in pieces)
     stats = dict(pages=len(pages), used_px=used, fill=round(used / (len(pages) * page * page), 4) if pages else 0,
                  rgba_bytes=len(pages) * page * page * 4, etc2_bytes=len(pages) * page * page, by_group=per_group)
@@ -136,8 +137,25 @@ def unpack(page_array, rect):
     return page_array[y:y + h, x:x + w].copy()
 
 
-def budget(stats, max_rgba_mb=64.0, max_etc2_mb=16.0):
-    """Phone budget check (spec §6.1 review fix 16: about 56 MB RGBA fallback, 14 MB ETC2 for the front)."""
-    rgba = stats['rgba_bytes'] / 1e6
-    etc2 = stats['etc2_bytes'] / 1e6
-    return dict(rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), ok=rgba <= max_rgba_mb and etc2 <= max_etc2_mb)
+def loaded(pages, worn=None, view='front'):
+    """The pages in memory at once: 'always' pages, outfit pages of the garments worn (None = every garment), and
+    the pages of the view being drawn."""
+    out = []
+    for e in pages:
+        ld = e['load']
+        if ld == 'always' and view == 'front':
+            out.append(e)
+        elif isinstance(ld, dict) and 'worn' in ld and (worn is None or ld['worn'] in worn):
+            out.append(e)
+        elif isinstance(ld, dict) and ld.get('view') == view:
+            out.append(e)
+    return out
+
+
+def budget(pages, worn=None, view='front', max_rgba_mb=64.0, max_etc2_mb=16.0, page=PAGE):
+    """Phone memory for the pages loaded together (spec §6.1 review fix 16: about 56 MB on the RGBA fallback and
+    14 MB with ETC2 for the front set; ETC2 RGBA is 1 byte per px)."""
+    n = len(loaded(pages, worn, view))
+    rgba = n * page * page * 4 / 1e6
+    etc2 = n * page * page / 1e6
+    return dict(pages=n, rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), ok=rgba <= max_rgba_mb and etc2 <= max_etc2_mb)

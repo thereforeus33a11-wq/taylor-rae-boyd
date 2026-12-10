@@ -465,7 +465,8 @@ def files(rig, root):
         if not os.path.exists(fp):
             E('E_FILE', 'pages[%d].file' % i, 'missing')
             continue
-        raw = open(fp, 'rb').read()
+        with open(fp, 'rb') as f:
+            raw = f.read()
         if _md5(raw) != pg['md5']:
             E('E_FILE', 'pages[%d].md5' % i, 'file md5 differs')
         im = Image.open(fp)
@@ -492,7 +493,9 @@ def files(rig, root):
 
 def validate(rig, schema=None, root=None):
     """[{code, path, msg}] sorted by path then code; empty = pass."""
-    schema = schema or json.load(open(SCHEMA_PATH))
+    if schema is None:
+        with open(SCHEMA_PATH) as f:
+            schema = json.load(f)
     out = []
     schema_check(rig, schema, '', schema, out)
     if not out:
@@ -510,7 +513,8 @@ def main(argv=None):
     ap.add_argument('--files', default=None)
     ap.add_argument('--no-files', action='store_true')
     o = ap.parse_args(argv)
-    rig = json.load(open(o.rig))
+    with open(o.rig) as f:
+        rig = json.load(f)
     root = None if o.no_files else (o.files or os.path.dirname(os.path.abspath(o.rig)))
     f = validate(rig, root=root)
     print(json.dumps({'ok': not f, 'findings': f}))
