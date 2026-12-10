@@ -45,7 +45,7 @@ class MainActivity : Activity() {
         val bar = LinearLayout(this)
         bar.addView(button(getString(R.string.his_page)) { showPage() })
         bar.addView(button(getString(R.string.setup)) { showSetup() })
-        bar.addView(button(getString(R.string.stop)) { Taylor.stop("app"); back.isVisible = true })
+        bar.addView(button(getString(R.string.stop)) { Taylor.stop("app"); updateBack() })
         root.addView(bar)
         back = button(getString(R.string.bring_back)) { bringBack() }
         root.addView(back)
@@ -68,16 +68,43 @@ class MainActivity : Activity() {
         super.onResume()
         // Another app can bring this activity up, so resuming never lifts a Stop (review FIX2 1): the owner's
         // Bring him back button does.
-        back.isVisible = Taylor.stopped
+        updateBack()
         warning.isVisible = !getSystemService(NotificationManager::class.java).areNotificationsEnabled()
         PageHost.fileChooser = ::chooseFiles
         if (setupScroll.isVisible) fillSetup() else attachPage()
     }
 
     override fun onPause() {
-        if (PageHost.fileChooser == ::chooseFiles) PageHost.fileChooser = null
-        Taylor.page?.detach(pageBox)
+        // The page stays put while only paused (a dialog, the call-up window over it): letting go here would drop it
+        // with the service down, under a file picker or a permission dialog (FIX4 S5). It lets go in onStop.
+        if (isFinishing) letGoOfPage()
         super.onPause()
+    }
+
+    override fun onStop() {
+        // A file picker covers this activity fully; its answer must reach a live page, so the page stays until then.
+        if (pendingFiles == null || isFinishing) letGoOfPage()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        pendingFiles?.onReceiveValue(null)
+        pendingFiles = null
+        letGoOfPage()
+        super.onDestroy()
+    }
+
+    private fun letGoOfPage() {
+        if (PageHost.fileChooser == ::chooseFiles && pendingFiles == null) PageHost.fileChooser = null
+        Taylor.page?.detach(pageBox)
+    }
+
+    /**
+     * "Bring him back" shows whenever his page isn't up because of a Stop, a Pause that had to unload it, or a Close
+     * (FIX4 S6): the owner always has a way back in his app, not only the long press.
+     */
+    internal fun updateBack() {
+        back.isVisible = Taylor.stopped || Taylor.page == null || Taylor.page?.blanked == true
     }
 
     /** Review S3: back from the call-up window, the page returns here. */
@@ -89,8 +116,8 @@ class MainActivity : Activity() {
     /** The owner's own button: lifts a Stop and brings a blanked page back. */
     internal fun bringBack() {
         Taylor.ownerCallUp(this)
-        back.isVisible = false
         if (pageBox.isVisible) attachPage()
+        updateBack()
     }
 
     private fun attachPage() {
@@ -111,9 +138,12 @@ class MainActivity : Activity() {
         }
         status.text = msg ?: ""
         status.isVisible = msg != null && pageBox.isVisible
+        updateBack()
     }
 
-    private fun showPage() {
+    internal val backShown get() = back.isVisible
+
+    internal fun showPage() {
         setupScroll.visibility = View.GONE
         pageBox.visibility = View.VISIBLE
         attachPage()
@@ -141,7 +171,15 @@ class MainActivity : Activity() {
         if (requestCode != REQ_FILES) return
         val cb = pendingFiles ?: return
         pendingFiles = null
-        cb.onReceiveValue(android.webkit.WebChromeClient.FileChooserParams.parseResult(resultCode, data))
+        cb.onReceiveValue(pickedFiles(resultCode, data))
+    }
+
+    /** What the picker chose: one file, several (clip data), or nothing (cancelled). */
+    private fun pickedFiles(resultCode: Int, data: Intent?): Array<Uri>? {
+        if (resultCode != RESULT_OK || data == null) return null
+        val clip = data.clipData
+        if (clip != null && clip.itemCount > 0) return Array(clip.itemCount) { clip.getItemAt(it).uri }
+        return data.data?.let { arrayOf(it) }
     }
 
     private fun fillSetup() {

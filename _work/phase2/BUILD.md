@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,871,103 bytes | `67da64c6db53962b1381c4f78b705fc6ddaa34765b7aba0c4ec524b27e658ccd` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,355,534 bytes | `906671ae9f0d2d1da1ecbbac1d9246adf145027badafd12b152c397970641500` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,871,967 bytes | `ed0f9bb511899365c2504db2bfbe82d503189a1b13f44ede522d1d2215f92086` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,356,646 bytes | `3588ab31eb6f18a8038b6588fd8d275b35aeb568e93f1b97bfdc6168db6643e5` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -128,6 +128,8 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | S4 The pairing limits | Request 8: at most 4 pending `(a, s)`, 10 `start`s a minute, and a failed `finish` costs a try only for an `(a, s)` from a `start` on the same connection | Request 8's tests |
 | Nit: "pause" reserved | `Taylor.stop("pause")` is sent as `stop-pause`: a Stop, never read as a pause | `aStopNamedPauseIsAStop` |
 | Nit: open points | Now in order | none |
+| S5 (addendum) A file picker with the service down | His app lets go of the page in `onStop` (and when finishing), not on every pause. With a file picker out (`pendingFiles`), it keeps the page through the stop, so the picker's answer reaches a live page. The picker's result is read by the app itself (one file, several, or none) | `Fix4AddendumTest`: `filePickerAnswerReachesALivePageWithTheServiceDown`, `onlyPausedKeepsThePage`, `stopWithoutAPickerDropsThePageWhenTheServiceIsDown` |
+| S6 (addendum) A way back after Pause or Close | **Bring him back** shows whenever his page is down: stopped, unloaded (a Pause that had to unload it, Close) or not there at all. It brings him back through a fresh probe. The status line says the same | `bringBackAfterPause`, `bringBackAfterClose` |
 
 **The mutations the lead asked for were each caught by the suite**, every one run against the whole suite with the
 code restored after:
@@ -137,6 +139,9 @@ code restored after:
 - allowing `localhost`;
 - unblocking Service Workers;
 - `==` in `LinkProof.same`.
+
+The addendum's guards were checked the same way: dropping the page on every pause, ignoring a pending picker on
+stop, and showing the button only when stopped. Each was caught.
 
 ### How each plan item is met
 
@@ -282,7 +287,7 @@ code restored after:
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **102 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **107 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -293,6 +298,7 @@ code restored after:
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `Fix4AddendumTest` | 5 | Robolectric: FIX4 S5 and S6 on the real `MainActivity` |
   | `Fix4Test` | 12 | Robolectric: one or more per FIX4 item (see the FIX4 table) |
   | `Fix3ServiceTest` | 5 | Robolectric: FIX3 N5, the page never outlives both its window and the service |
   | `Fix3Test` | 8 | Robolectric: one or more per FIX3 note (see the FIX3 table) |
@@ -380,7 +386,8 @@ Undo: under Digital assistant app pick another app (or None), and switch off Tay
 8. `HANDOFF.md` is not touched on this branch. The lead owns it.
 9. **The Stop rule (S2, FIX2 1).** A Stop holds until the owner touches him:
    - the long press (the system-bound session);
-   - **Bring him back** or **Wake him**;
+   - **Bring him back** (shown whenever his page is down: a Stop, a Pause that had to unload it, or Close) or
+     **Wake him**;
    - a new drive the owner starts (slice 1's session loop must clear `Taylor.stopped` when it starts one).
 
    Opening his app or the assist door from another app doesn't count. It is kept across process deaths. Until then:
