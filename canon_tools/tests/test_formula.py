@@ -6,8 +6,8 @@ import formula
 
 class Formula(unittest.TestCase):
     def test_parses(self):
-        for s in ['clamp(elbow_R.flex / 145, 0, 1)', '0.5', 'a+b*c', '-(a)', 'max(a, b, c)', 'smoothstep(10, 40, knee_L.flex)',
-                  'step(0.4, lips.funnel) * 1', 'min(1, abs(x - 2))']:
+        for s in ['clamp(elbowFlex_R / 145, 0, 1)', '0.5', 'a+b*c', '-(a)', 'max(a, b, c)', 'smoothstep(10, 40, kneeFlex_L)',
+                  'step(0.4, AU22_L) * 1', 'min(1, abs(x - 2))']:
             self.assertIsNone(formula.check(s), s)
 
     def test_rejects(self):

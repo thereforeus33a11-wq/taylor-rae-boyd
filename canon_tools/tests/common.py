@@ -33,6 +33,15 @@ def synth_rig():
     return copy.deepcopy(rig), rep, out
 
 
+def limits():
+    """R0's parsed limits.json (the rig2 core snapshot on this branch)."""
+    import validate_rig2
+    p = validate_rig2.find_limits()
+    if p is None:
+        raise RuntimeError('limits.json not found (expected _work/canon/rig2_core/js/rig2/limits.json)')
+    return load_json(p)
+
+
 def load_json(path):
     with open(path) as f:
         return json.load(f)

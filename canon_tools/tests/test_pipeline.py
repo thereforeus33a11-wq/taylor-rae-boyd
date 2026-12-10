@@ -73,7 +73,7 @@ class Pipeline(unittest.TestCase):
 
     def test_map_and_variant(self):
         m = self.rig['maps'][0]
-        self.assertAlmostEqual(formula.evaluate(m['drive'], {'elbow_R.flex': 145}), 1.0)
+        self.assertAlmostEqual(formula.evaluate(m['drive'], {'elbowFlex_R': 145}), 1.0)
         self.assertEqual(formula.evaluate(m['drive'], {}), 0.0)
         self.assertEqual(self.rig['variants'][0]['replaces'], ['hand_R'])
 
@@ -93,7 +93,7 @@ class Pipeline(unittest.TestCase):
         r = subprocess.run([sys.executable, os.path.join(common.TOOLS, 'pipeline.py'), 'synth', d], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(os.path.exists(os.path.join(d, 'rig2.json')))
-        js = common.node('validate_rig2.mjs', os.path.join(d, 'rig2.json'))
+        js = common.node('validate_rig2.mjs', os.path.join(d, 'rig2.json'))      # finds the snapshot's limits.json
         self.assertEqual(js.returncode, 0, js.stdout[:300])
 
 

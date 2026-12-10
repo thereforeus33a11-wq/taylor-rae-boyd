@@ -8,6 +8,7 @@ shelf-packed tallest first. Page groups:
     face               the face at 2x: ONE page (an overflow is an error)        -> page face
     outfit:<garment>   each garment's pieces, loaded only while it is worn       -> pages outfit_<garment>0, ...
     view:<view>        later views, loaded only while that view is drawn        -> pages view_<view>0, ...
+    outfit:<g>@<view>  a garment in a later view: loaded while worn AND drawn   -> pages outfit_<g>_<view>0, ...
 Colour under alpha 0 is zeroed first, so md5s are stable and pieces round-trip byte for byte. Per page: the PNG md5,
 the decoded RGBA md5 and an md5 per 32 px tile (null for an empty tile)."""
 import hashlib
@@ -37,10 +38,11 @@ def tile_md5s(rgba, tile=TILE):
 
 def group_of(piece):
     """'body' | 'face' | 'outfit:<g>' | 'view:<v>' for a piece dict (kind, texScale, garment, view)."""
-    if piece.get('view', 'front') != 'front':
-        return 'view:' + piece['view']
+    view = piece.get('view', 'front')
     if piece['kind'] == 'outfit':
-        return 'outfit:' + piece['garment']
+        return 'outfit:' + piece['garment'] + ('' if view == 'front' else '@' + view)
+    if view != 'front':
+        return 'view:' + view
     if piece.get('texScale', 1) == 2:
         return 'face'
     return 'body'
@@ -89,6 +91,9 @@ def pack(pieces, out_dir=None, page=PAGE):
             ids, kind, load = ['face'], 'face', 'always'
         elif g == 'body':
             ids, kind, load = ['body%d' % k for k in range(n)], 'body', 'always'
+        elif g.startswith('outfit:') and '@' in g:
+            gid, vid = g.split(':', 1)[1].split('@')
+            ids, kind, load = ['outfit_%s_%s%d' % (gid, vid, k) for k in range(n)], 'outfit', {'worn': gid, 'view': vid}
         elif g.startswith('outfit:'):
             gid = g.split(':', 1)[1]
             ids, kind, load = ['outfit_%s%d' % (gid, k) for k in range(n)], 'outfit', {'worn': gid}
@@ -108,7 +113,7 @@ def pack(pieces, out_dir=None, page=PAGE):
             e = dict(id=ids[k], kind=kind, file='pages/%s.png' % ids[k], size=[page, page], load=load, array=arrs[k])
             if kind == 'outfit':
                 e['garment'] = load['worn']
-            if kind == 'view':
+            if 'view' in load if isinstance(load, dict) else False:
                 e['view'] = load['view']
             pages.append(e)
     for e in pages:
@@ -143,11 +148,10 @@ def loaded(pages, worn=None, view='front'):
     out = []
     for e in pages:
         ld = e['load']
-        if ld == 'always' and view == 'front':
-            out.append(e)
-        elif isinstance(ld, dict) and 'worn' in ld and (worn is None or ld['worn'] in worn):
-            out.append(e)
-        elif isinstance(ld, dict) and ld.get('view') == view:
+        lv = ld.get('view', 'front') if isinstance(ld, dict) else 'front'
+        if lv != view:
+            continue
+        if ld == 'always' or 'worn' not in ld or worn is None or ld['worn'] in worn:
             out.append(e)
     return out
 

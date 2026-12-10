@@ -1,11 +1,14 @@
 // validate_rig2.mjs: the same checks as validate_rig2.py, with the same codes and paths (SCHEMA.md §3).
 //
-// In the app:   import { validate } from './validate_rig2.mjs'; validate(rig, schema)  -> [{code, path, msg}]
+// In the app:   import { validate } from './validate_rig2.mjs'; validate(rig, schema, limits)  -> [{code, path, msg}]
+//               (limits = R0's parsed limits.json: channel names must be its channels or derived; null = form only)
 //               (structure and cross-references; page md5s are checked by the loader as today)
 // From Node:    node validate_rig2.mjs RIG2.json [--files DIR | --no-files]
+//               [--limits LIMITS.json | --no-limits]  (default: $RIG2_LIMITS, ../app/js/rig2/limits.json,
+//               ../_work/canon/rig2_core/js/rig2/limits.json, the first that exists)
 //               prints {ok, findings}; exit 1 on any finding. File checks need node:zlib and node:crypto.
 import { BODY } from './skeleton.mjs';
-import { check as formulaCheck } from './formula.mjs';
+import { check as formulaCheck, channels as formulaChannels } from './formula.mjs';
 
 const GUTTER = 2;
 const OVERLAP_MIN_PX = 6;
@@ -94,9 +97,23 @@ const grownHit = (a, b, g) => !(a[0] + a[2] + g <= b[0] - g || b[0] + b[2] + g <
   a[1] + a[3] + g <= b[1] - g || b[1] + b[3] + g <= a[1] - g);
 const adjacent = (a, b, parents) => parents.get(a) === b || parents.get(b) === a;
 
-export function rules(rig) {
+export function limitNames(limits) {
+  if (!limits) return [null, null];
+  const ch = new Set([...(limits.channels || []).map((c) => c.id), ...(limits.derived || []).map((d) => d.id)]);
+  const lb = [...new Set((limits.levels || []).flatMap((lv) => lv.bones || []))].sort(cmp);
+  return [ch, lb];
+}
+const loadWorn = (ld) => (jtype(ld) === 'object' && has(ld, 'worn') ? ld.worn : null);
+const loadView = (ld) => (jtype(ld) === 'object' && has(ld, 'view') ? ld.view : 'front');
+
+export function rules(rig, limits = null) {
   const out = [];
   const E = (code, path, msg) => out.push([code, path, msg]);
+  const [knownCh, levelBones] = limitNames(limits);
+  const channelOk = (name, path, code) => {
+    if (!CHANNEL_RE.test(name)) E(code, path, 'bad channel name');
+    else if (knownCh !== null && !knownCh.has(name)) E('E_CHANNEL', path, 'not a channel of limits.json: ' + name);
+  };
   const bones = rig.bones, pages = rig.pages, pieces = rig.pieces;
   const garments = rig.garments || [], variants = rig.variants || [], maps = rig.maps || [];
   const views = rig.views, bases = rig.bases || {}, psize = rig.pageSize;
@@ -120,6 +137,7 @@ export function rules(rig) {
   // skeleton
   const bodyHave = new Set(bones.filter((b) => b.kind === 'body').map((b) => b.id));
   for (const name of Object.keys(BODY)) if (!bodyHave.has(name)) E('E_SKELETON', 'bones', `body bone ${name} missing`);
+  if (levelBones !== null) for (const name of levelBones) if (!has(BODY, name)) E('E_SKELETON', 'bones', `limits.json levels name ${name}, not a spec bone`);
   bones.forEach((b, i) => {
     if (b.kind === 'body') {
       if (!has(BODY, b.id)) E('E_SKELETON', `bones[${i}]`, `${b.id} is not one of the 53 body bones`);
@@ -141,7 +159,10 @@ export function rules(rig) {
   });
 
   // views
-  for (const vn of sortedKeys(views)) if (!has(bases, views[vn].base)) E('E_VIEW', `views.${vn}.base`, 'unknown base ' + views[vn].base);
+  for (const vn of sortedKeys(views)) {
+    if (!has(bases, views[vn].base)) E('E_VIEW', `views.${vn}.base`, 'unknown base ' + views[vn].base);
+    for (const ch of sortedKeys(views[vn].pArt || {})) channelOk(ch, `views.${vn}.pArt`, 'E_VIEW');
+  }
 
   // pages
   let facePages = 0;
@@ -151,8 +172,9 @@ export function rules(rig) {
     const ld = pg.load;
     const ldObj = jtype(ld) === 'object';
     if (pg.kind === 'outfit') {
-      if (!(ldObj && has(ld, 'worn') && ld.worn !== null && ld.worn === pg.garment)) E('E_PAGE_LOAD', `pages[${i}].load`, 'an outfit page loads only while its garment is worn');
+      if (!(loadWorn(ld) !== null && loadWorn(ld) === pg.garment)) E('E_PAGE_LOAD', `pages[${i}].load`, 'an outfit page loads only while its garment is worn');
     } else if (ldObj && has(ld, 'worn')) E('E_PAGE_LOAD', `pages[${i}].load`, 'only outfit pages load by garment');
+    if (has(pg, 'view') && pg.view !== loadView(ld)) E('E_PAGE_LOAD', `pages[${i}].load`, `the page is for view ${pg.view} but loads for ${loadView(ld)}`);
     if (ldObj && has(ld, 'view') && !has(views, ld.view)) E('E_VIEW', `pages[${i}].load`, 'unknown view');
     if (pg.kind === 'face') { facePages++; if (facePages > 1) E('E_FACE_PAGE', `pages[${i}]`, 'the face has one page'); }
   });
@@ -161,7 +183,7 @@ export function rules(rig) {
   garments.forEach((g, i) => {
     for (const pid of g.pages) {
       if (!P.has(pid)) E('E_PAGE_REF', `garments[${i}].pages`, 'unknown page ' + pid);
-      else if (!jeq(P.get(pid).load, { worn: g.id })) E('E_PAGE_LOAD', `garments[${i}].pages`, `page ${pid} is not loaded by this garment`);
+      else if (loadWorn(P.get(pid).load) !== g.id) E('E_PAGE_LOAD', `garments[${i}].pages`, `page ${pid} is not loaded by this garment`);
     }
     for (const key of ['offNeeds', 'wornWith']) for (const gid of g[key] || []) if (!G.has(gid)) E('E_GARMENT', `garments[${i}].${key}`, 'unknown garment ' + gid);
   });
@@ -192,8 +214,9 @@ export function rules(rig) {
       if (!byPage.has(p.page)) byPage.set(p.page, []);
       byPage.get(p.page).push(i);
       if (p.kind === 'outfit') {
-        if (!(has(p, 'garment') && jeq(pg.load, { worn: p.garment }))) E('E_PAGE_LOAD', pp + '.page', 'an outfit piece goes on a page loaded by its garment');
+        if (!(has(p, 'garment') && p.garment !== null && loadWorn(pg.load) === p.garment)) E('E_PAGE_LOAD', pp + '.page', 'an outfit piece goes on a page loaded by its garment');
       } else if (pg.kind === 'outfit') E('E_PAGE_LOAD', pp + '.page', 'only outfit pieces go on outfit pages');
+      if (loadView(pg.load) !== p.view) E('E_PAGE_LOAD', pp + '.page', `the piece is in view ${p.view}, its page loads for ${loadView(pg.load)}`);
       if ((ts === 2) !== (pg.kind === 'face')) E('E_FACE_PAGE', pp + '.page', 'texScale 2 pieces and only they go on the face page');
     }
     if (vw !== null && !rectIn(fr, vw.frame[0], vw.frame[1])) E('E_RECT', pp + '.frameRect', 'leaves the view frame');
@@ -270,7 +293,7 @@ export function rules(rig) {
   pieces.forEach((p, i) => {
     (p.zSwitch || []).forEach((sw, k) => {
       const sp = `pieces[${i}].zSwitch[${k}]`;
-      if (!CHANNEL_RE.test(sw.channel)) E('E_Z_SWITCH', sp + '.channel', 'bad channel name');
+      channelOk(sw.channel, sp + '.channel', 'E_Z_SWITCH');
       if (sw.z === p.z || zmap.has(zkey(p.view, sw.z))) E('E_Z_SWITCH', sp, `switch z ${sw.z} is a base z`);
     });
   });
@@ -289,7 +312,7 @@ export function rules(rig) {
 
   // variants, maps
   variants.forEach((vr, i) => {
-    if (!CHANNEL_RE.test(vr.channel)) E('E_VARIANT', `variants[${i}].channel`, 'bad channel name');
+    channelOk(vr.channel, `variants[${i}].channel`, 'E_VARIANT');
     if (Array.isArray(vr.at) && !(vr.at[0] < vr.at[1])) E('E_VARIANT', `variants[${i}].at`, 'band needs lo < hi');
     for (const key of ['pieces', 'replaces']) for (const pid of vr[key] || []) if (!PC.has(pid)) E('E_VARIANT', `variants[${i}].${key}`, 'unknown piece ' + pid);
   });
@@ -297,6 +320,7 @@ export function rules(rig) {
     if (!PC.has(mp.piece)) E('E_MAP', `maps[${i}].piece`, 'unknown piece');
     const err = formulaCheck(mp.drive);
     if (err) E('E_FORMULA', `maps[${i}].drive`, err);
+    for (const ch of formulaChannels(mp.drive)) channelOk(ch, `maps[${i}].drive`, 'E_FORMULA');
   });
   const face = has(rig, 'face') ? rig.face : null;
   if (face !== null && has(face, 'depthMap') && !PC.has(face.depthMap)) E('E_MAP', 'face.depthMap', 'unknown piece');
@@ -421,18 +445,18 @@ const finish = (out) => out
   .map(([code, path, msg]) => ({ code, path, msg }));
 
 // Structure and cross-references only (synchronous; what the app runs at load).
-export function validate(rig, schema) {
+export function validate(rig, schema, limits = null) {
   const out = [];
   schemaCheck(rig, schema, '', schema, out);
-  return finish(out.length ? out : rules(rig));
+  return finish(out.length ? out : rules(rig, limits));
 }
 
 // Plus the page files under root (Node).
-export async function validateWithFiles(rig, schema, root) {
+export async function validateWithFiles(rig, schema, root, limits = null) {
   const out = [];
   schemaCheck(rig, schema, '', schema, out);
   if (out.length) return finish(out);
-  return finish([...rules(rig), ...(root !== null ? await files(rig, root) : [])]);
+  return finish([...rules(rig, limits), ...(root !== null ? await files(rig, root) : [])]);
 }
 
 async function main(argv) {
@@ -441,12 +465,20 @@ async function main(argv) {
   const url = await import('node:url');
   const here = path.dirname(url.fileURLToPath(import.meta.url));
   const args = argv.slice(2);
-  const rigPath = args.find((a) => !a.startsWith('--') && args[args.indexOf(a) - 1] !== '--files');
+  const rigPath = args.find((a, k) => !a.startsWith('--') && args[k - 1] !== '--files' && args[k - 1] !== '--limits');
   const fi = args.indexOf('--files');
+  const li = args.indexOf('--limits');
+  let limPath = null;
+  if (!args.includes('--no-limits')) {
+    const cands = [li >= 0 ? args[li + 1] : null, process.env.RIG2_LIMITS || null,
+      path.join(here, '..', 'app', 'js', 'rig2', 'limits.json'), path.join(here, '..', '_work', 'canon', 'rig2_core', 'js', 'rig2', 'limits.json')];
+    limPath = li >= 0 ? args[li + 1] : cands.slice(1).find((p) => p && fs.existsSync(p)) || null;
+  }
+  const limits = limPath ? JSON.parse(fs.readFileSync(limPath, 'utf8')) : null;
   const root = args.includes('--no-files') ? null : fi >= 0 ? args[fi + 1] : path.dirname(path.resolve(rigPath));
   const rig = JSON.parse(fs.readFileSync(rigPath, 'utf8'));
   const schema = JSON.parse(fs.readFileSync(path.join(here, 'rig2.schema.json'), 'utf8'));
-  const f = await validateWithFiles(rig, schema, root);
+  const f = await validateWithFiles(rig, schema, root, limits);
   console.log(JSON.stringify({ ok: !f.length, findings: f }));
   return f.length ? 1 : 0;
 }

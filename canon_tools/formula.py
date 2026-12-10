@@ -136,3 +136,26 @@ def evaluate(s, channels):
         t = 0.0 if e1 == e0 else min(max((x - e0) / (e1 - e0), 0.0), 1.0)
         return t * t * (3 - 2 * t)
     return min(max(ev(parse(s)), 0.0), 1.0)
+
+
+def channels(s):
+    """Sorted channel names an expression reads (empty if it does not parse)."""
+    try:
+        ast = parse(s)
+    except FormulaError:
+        return []
+    out = set()
+
+    def walk(n):
+        if n[0] == 'ch':
+            out.add(n[1])
+        elif n[0] == 'neg':
+            walk(n[1])
+        elif n[0] == 'bin':
+            walk(n[2])
+            walk(n[3])
+        elif n[0] == 'fn':
+            for a in n[2]:
+                walk(a)
+    walk(ast)
+    return sorted(out)
