@@ -9,6 +9,9 @@ enum class Grant(val title: String, val how: String) {
     BATTERY("Battery: Unrestricted", "Lets his service keep running and start again after a restart."),
     PAIR("Pair this app", "In Termux run: python serve.py --pair-app, then type its six words here. Until then his " +
         "page can't prove it's really his serve.py, so it gets no mic, camera or facts."),
+    PAGE_PAIR("Pair his page", "Open His page, then in his page: Settings, Pair this page, and type the words " +
+        "from python serve.py --pair in Termux. Until then his secrets' words aren't with him on this screen " +
+        "(he still knows he holds them). Then tap I paired it."),
     HANDS("Set up his hands", "Accessibility, Downloaded apps (or Installed apps), Taylor's hands, on, Allow. " +
         "If the switch is greyed out: tap it once, then Restricted settings below, Allow restricted settings, " +
         "confirm, and come back."),
@@ -27,6 +30,6 @@ object GrantFlow {
     /** The first step not done, or null when all are. */
     fun next(done: Set<Grant>): Grant? = ORDER.firstOrNull { it !in done }
 
-    /** Pairing needs hands slice 2; the steps after it don't wait for it. */
-    fun nextSkippingPair(done: Set<Grant>): Grant? = ORDER.firstOrNull { it !in done && it != Grant.PAIR }
+    /** Pairing (the app, then his page in it) needs serve.py's request 8; the steps after it don't wait for it. */
+    fun nextSkippingPair(done: Set<Grant>): Grant? = ORDER.firstOrNull { it !in done && it != Grant.PAIR && it != Grant.PAGE_PAIR }
 }

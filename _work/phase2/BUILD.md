@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,881,763 bytes | `ef573c0310fce8f58fc22733ad6c923ea1dd807673ea2726d14eb0f01152a332` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,369,134 bytes | `109b65b33ca91a64b1cc5780e2996a6047b4a38517c54f2de676f417126de964` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,885,887 bytes | `61baed872229c4b15c47c6bb53266915fcc32e0b8164606ddddf735c9482fae3` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,375,774 bytes | `0b7145638bc89544422feda9a66122a435849c1eeaeffe1732d1d95df6b1e65d` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -115,6 +115,47 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 | N4 (info) | Open point 11 | none |
 | N5 (medium, regression from FIX2 11) A page left with no window and no service | `Taylor.serviceUp` is set by the service on a good start and cleared in `onDestroy`. `PageHost.detach` drops the page (`hardStop`, `pauseTimers`, destroy) when nothing holds it and the service is down. **Close Taylor** unloads the page at once, so either order of the service's `onDestroy` and the app's `onPause` ends with no page | `Fix3ServiceTest` (5): a destroyed service then detach; Close with the service first and with the activity first; the call-up window closing after the system stopped the service; with the service up, the page stays. Removing the detach drop and the Close unload were each caught |
 | N6 (docs) | The FIX2 row 10 wording is corrected: `lintDebug` flagged the callback, not `lintVitalRelease` | none |
+
+### Round P2-SECRET (on `2dfe460`): his secrets on the native side
+
+The owner can give him a secret that no window of the app shows. It lives only in serve.py's `data/secret/` and his
+brain requests. The page never holds it. The native side gets no new feature, only guards:
+
+| # | Guard | Test (`SecretTest` unless named) |
+|---|---|---|
+| 1 | His page's web view is `IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS`: Android's autofill service is never asked to save what the owner types in the whisper or Settings fields | `autofillIsOffForHisPage` |
+| 2 | `onConsoleMessage` returns true and logs nothing (review safety-13): nothing the page prints reaches logcat | `consoleMessagesAreSwallowed` |
+| 3 | The assist text skips password and one-time-code fields: by input type (text password, web password, visible password, number password) and by HTML (an `input` with type=password, or autocomplete one-time-code, current-password or new-password) | `assistTextSkipsSecretFieldsOnARealStructure`, `theSecretFieldRule` |
+| 4 | His hands' screen text (`GatedReader.textOf`) skips nodes Android marks `isPassword`, with everything under them | `handsSkipPasswordNodes`, on real `AccessibilityNodeInfo` nodes |
+| 5 | No secret path through the bridge; `ownerSays(text: String)` carries words only. The whisper and Settings use the web view's own pairing and serve.py's routes | `noSecretPathThroughTheBridge` (a source rule) |
+| 6 | New setup step **Pair his page**, right after pairing the app. It opens his page, whose own existing pairing flow the owner uses (Settings, Pair this page, the words from `python serve.py --pair`), then the owner taps **I paired it**. No native pairing, no bridge call. Until then, his turns from an unpaired page carry only a wordless line, never his secrets | `pairingThePageIsASetupStep` |
+| 7 | `allowBackup=false` and the data extraction rules are unchanged; `MediaGate` is untouched | none |
+| 9 | No `Log` and no `println` of page text anywhere; the existing source rule covers the new code | `RulesTest.assistContentIsNeverLoggedOrWritten` |
+
+**How real the assist test's structure is.** Robolectric runs Android's own `AssistStructure` builder (in its copy
+of the real Android framework) over a real activity window:
+- It records `inputType` (a password `EditText` shows 129) and `HtmlInfo`, written through the same `ViewStructure` API
+  a WebView uses (`onProvideVirtualStructure`: `newChild`, `setText`, `setInputType`, `setHtmlInfo`).
+- It **can't** make a real WebView supply its page's fields: Robolectric's WebView is a stand-in that provides none.
+- So the test's "page" is a view filling its virtual structure exactly as WebView does, and both routes are tested on
+  that real structure (HtmlInfo without an input type; input type without HtmlInfo).
+- A real WebView's structure is a device check.
+
+**Mutations, all caught:** `autofillOn`, `consoleLogs`, `assistReadsPassword`, `handsReadPassword`.
+
+**Also in this round:**
+- **The scope of the guarantee (verify S1).** Request 8 and this file now say it in the verifier's words: "The owner
+  is protected when the owner's request line and headers arrive in the first read, which serve.py's tests must show
+  for the app's web view, its HttpURLConnection probe and alive, the paired Chrome page and the runner. A split owner
+  request is protected only if it completes within 200 ms, and a sustained young-connection flood can refuse it (503)
+  indefinitely; accepted, like CPU."
+- **Two documented limits, pinned in `LimitsTest`, added to (k):**
+  - case C: a split request 300 ms late under 1 arrival/ms survives 15/100 on the model (the verifier measured
+    16/100). The test fails if it drops below 15.
+  - case E: a young flood answers a split request 503, never a silent drop.
+- **The probe's margin:** a **1 s connect timeout** on localhost (`ServeLink.CONNECT_MS`). With `HttpURLConnection`
+  the challenge is part of the URL, so it can't be minted after the connection is up. A prove's `c` reaches serve.py
+  within about 3 s at worst, inside the 5 s bound. `X-Taylor-Link` stays at 5 s.
 
 ### What the tenth review round changed (FIX10 on `976cfd7`)
 
@@ -434,7 +475,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **166 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **175 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -445,6 +486,8 @@ stop, and showing the button only when stopped. Each was caught.
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
+  | `SecretTest` | 7 | Robolectric: P2-SECRET's guards |
+  | `LimitsTest` | 2 | Robolectric: request 8's documented limits, pinned |
   | `Fix10Test` | 11 | Robolectric: FIX10 on the request-8 models |
   | `Fix9Test` | 13 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
   | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
@@ -484,6 +527,8 @@ Install first.
 | # | What to do | What should happen | Note down |
 |---|---|---|---|
 | 0a | Open Taylor. Allow notifications. Swipe the notification away | A "Taylor" notification with a **Stop** button. Swiped away, it comes straight back | Yes or no |
+| 0q | **Pair his page** (after 0p): Setup, Pair his page. His page opens; in it, Settings, Pair this page, the words from `python serve.py --pair`. Then I paired it | In his page: **Settings, His secrets shows Give**, not "Pair this page…". Until you do this, this check reads "waiting for the owner", like check 6 | Yes, or waiting for the owner |
+| 0r | **No autofill in his page.** Type into his page's whisper field and a Settings field, then leave the page | No save-password or autofill prompt appears. Settings, Passwords and accounts (your autofill service) holds nothing new from Taylor | Yes or no |
 | 0p | **Pair first.** This needs serve.py's half (request 8) on the phone. In Termux run `python serve.py --pair-app`. In Setup tap **Open: Pair this app** and type the six words. Then try once with a wrong word | The right words: "Paired", and his page loads. A wrong word: "didn't prove it knows those words", and nothing is paired | Yes or no |
 | 0b | Tap **His page**. Then stop serve.py in Termux, watch his app, start serve.py again, and wait | His page shows once serve.py proves itself. When serve.py stops, his page goes within about 2 seconds and his app says "Reconnecting…" with **Try now**. When serve.py is back, his page comes back by itself within 30 seconds, or at once with Try now. **All the checks after 0p need request 8 on the phone** (Phase 2 installs after the hands lane's serve.py work carries it) | Yes or no, and roughly how long the page took to go |
 | 0c | Setup: **Stop Taylor tile** (Android 13+: Android asks to add it; older: add it by hand). Tap the tile | The tile is in quick settings. Tapping it stops him (his page goes quiet) | Yes or no |

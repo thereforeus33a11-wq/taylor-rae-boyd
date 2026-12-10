@@ -275,6 +275,10 @@ app pairs on its own, with the same six-word codes and the same `norm()`.
       slots. Both are compared in constant time.
   - **Bounded replay memory (FIX8 2):** the seen-`c` sets for `alive` and for `X-Taylor-Link` each keep a `c` for
     60 s, capped at about 10 000 entries with the oldest dropped first, like the used set.
+  - **The real scope of the guarantee (P2-SECRET S1):** "The owner is protected when the owner's request line and
+    headers arrive in the first read, which serve.py's tests must show for the app's web view, its HttpURLConnection
+    probe and alive, the paired Chrome page and the runner. A split owner request is protected only if it completes
+    within 200 ms, and a sustained young-connection flood can refuse it (503) indefinitely; accepted, like CPU."
   - **Open points, accepted:** a hostile app on the phone can always use CPU; serve.py can't solve that. A squatter
     answering `start` with "no code" costs the owner a re-pair and nothing more.
 - The server answers `start` with its tag **before** it sees anything from the app. A squatter posing as serve.py
@@ -383,6 +387,13 @@ serve.py's own code and need serve.py's own tests:
   - more than 8 KB of unfinished headers is closed at once, and 8 KB − 1 is not;
   - at the cap with every waiter under 200 ms, the arriving one gets 503 and nobody is evicted;
   - 255 fast streamers and the owner's split request: the owner stays in at least 99 of 100 seeds.
+  - **Documented limits (pinned, so no change makes them silently worse):**
+    - Case C: the owner's second segment arrives 300 ms late under one stalled arrival per millisecond. The owner
+      survives in about 16 of 100 (the verifier's harness 16/100; the app's model 15/100, pinned as its floor).
+    - Case E: a young-connection flood (every waiter under 200 ms) answers the owner's split request 503. A whole
+      request is still classified on the first read.
+  - serve.py's tests must show the first-read classification for each owner client: the app's web view, its
+    HttpURLConnection probe and `alive`, the paired Chrome page, and the runner.
 
 ### What the app does with it (built)
 

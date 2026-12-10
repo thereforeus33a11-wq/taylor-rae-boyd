@@ -26,6 +26,7 @@ class GrantReader(private val ctx: Context) {
         Grant.BATTERY -> ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
         Grant.TILE -> tileAdded(ctx)
         Grant.PAIR -> Taylor.link().paired
+        Grant.PAGE_PAIR -> pagePaired(ctx)
         Grant.HANDS -> handsOn(ctx)
         Grant.ROLE -> roleHeld(ctx)
         Grant.OVERLAY -> Settings.canDrawOverlays(ctx)
@@ -58,6 +59,9 @@ class GrantReader(private val ctx: Context) {
     companion object {
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("setup", Context.MODE_PRIVATE)
         fun tileAdded(ctx: Context) = prefs(ctx).getBoolean("tileAdded", false)
+        /** The owner's own mark that his page in this app is paired (its own pairing flow; P2-SECRET 6). */
+        fun pagePaired(ctx: Context) = prefs(ctx).getBoolean("pagePaired", false)
+        fun markPagePaired(ctx: Context) = prefs(ctx).edit { putBoolean("pagePaired", true) }
         fun markTileAdded(ctx: Context) = prefs(ctx).edit { putBoolean("tileAdded", true) }
 
         /** Android 13+: Android's own "Add tile" prompt for the Stop Taylor tile (review S9). */

@@ -9,7 +9,9 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.View
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
@@ -471,6 +473,9 @@ class PageHost(
         v.settings.mediaPlaybackRequiresUserGesture = false
         v.settings.allowFileAccess = false
         v.settings.allowContentAccess = false
+        // P2-SECRET 1: Android's autofill service is never asked to save what the owner types in his page (the
+        // whisper and Settings fields), and never offers anything into it
+        v.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         v.webViewClient = object : WebViewClient() {
             // A page-initiated main-frame navigation never goes through: the app proves serve.py and loads afresh.
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -491,6 +496,8 @@ class PageHost(
         }
         v.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) = permissionRequested(request)
+            // P2-SECRET 2 (review safety-13): nothing the page prints reaches logcat
+            override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean = true
             override fun onShowFileChooser(w: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 val chooser = fileChooser
                 if (chooser == null || !proven || !chooser(cb, p.createIntent())) cb.onReceiveValue(null)

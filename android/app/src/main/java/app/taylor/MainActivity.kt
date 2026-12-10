@@ -203,6 +203,8 @@ class MainActivity : Activity() {
             setup.addView(text(g.how, 14f))
             if (g !in done) setup.addView(button(getString(R.string.open_step, g.title)) { open(g) })
             if (g == Grant.HANDS && g !in done) setup.addView(button(getString(R.string.restricted)) { startActivity(grants.appInfo()) })
+            if (g == Grant.PAGE_PAIR && g !in done)
+                setup.addView(button(getString(R.string.page_paired)) { GrantReader.markPagePaired(this); fillSetup() })
             if (g == Grant.TILE && g !in done && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
                 setup.addView(button(getString(R.string.tile_added)) { GrantReader.markTileAdded(this); fillSetup() })
         }
@@ -277,6 +279,8 @@ class MainActivity : Activity() {
             Grant.MIC -> askPermission(Manifest.permission.RECORD_AUDIO, REQ_MIC)
             Grant.CAMERA -> askPermission(Manifest.permission.CAMERA, 3)
             Grant.PAIR -> askPair()
+            // the page's own pairing flow, in his page: no native pairing, no bridge call (P2-SECRET 6)
+            Grant.PAGE_PAIR -> showPage()
             else -> grants.intent(g)?.let { runCatching { startActivity(it) }.onFailure { _ -> note(getString(R.string.no_page)) } }
         }
     }
