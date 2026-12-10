@@ -1,0 +1,236 @@
+/* His pages (/space/*.html): the room, the type, the house controls and the house keyboard.
+   His style reaches these pages as --his-* values that space.js sets from `state`; the defaults below are plain. */
+
+:root {
+  --his-wall: #17171a;
+  --his-glass: #232328;
+  --his-ink: #f1ede6;
+  --his-accent: #8a2b3a;
+  --his-accent2: #3a7a78;
+  --his-line: #3c3c44;
+  --his-room: var(--his-wall);
+  --his-radius: 12px;
+  --his-font-card: system-ui, sans-serif;
+  --his-font-caption: var(--his-font-card);
+  --his-font-corner: var(--his-font-card);
+  --space-kb-h: 40vh;
+  color-scheme: dark;
+  background: var(--his-room);
+  scroll-behavior: auto;
+  overflow-anchor: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 16px 16px 32px;
+  background: var(--his-room);
+  color: var(--his-ink);
+  font: 16px/1.4 var(--his-font-card);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+html.space-kb-up body { padding-bottom: calc(var(--space-kb-h) + 24px); }
+
+h1 { font-size: 26px; font-weight: 700; margin: 8px 0 16px; }
+h2 { font-size: 20px; font-weight: 600; margin: 20px 0 10px; }
+p { margin: 0 0 12px; }
+a { color: inherit; }
+img { max-width: 100%; }
+
+.space-quiet { opacity: 0.75; }
+
+/* ---------------- house controls ---------------- */
+
+[data-touch] { cursor: default; }
+[data-touch][data-locked] { opacity: 0.55; }
+
+[data-touch="button"] {
+  display: inline-block;
+  min-height: 44px;
+  padding: 11px 18px;
+  border-radius: var(--his-radius);
+  background: var(--his-accent);
+  color: var(--his-ink);
+  font-weight: 600;
+}
+
+[data-chips] { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; }
+[data-chips="row"] { flex-wrap: nowrap; overflow-x: auto; }
+
+[data-touch="chip"] {
+  flex: none;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--his-line);
+  background: var(--his-glass);
+}
+[data-touch="chip"][aria-pressed="true"] { border-color: var(--his-ink); box-shadow: 0 0 0 2px var(--his-accent2); }
+
+[data-touch="toggle"] {
+  position: relative;
+  display: inline-block;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  background: var(--his-line);
+  vertical-align: middle;
+}
+[data-touch="toggle"]::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--his-ink);
+  transition: left 120ms;
+}
+[data-touch="toggle"][aria-checked="true"] { background: var(--his-accent2); }
+[data-touch="toggle"][aria-checked="true"]::after { left: 28px; }
+
+[data-touch="slider"] {
+  position: relative;
+  display: block;
+  height: 40px;
+  margin: 8px 12px;
+}
+[data-touch="slider"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--his-line);
+}
+.space-fill { position: absolute; left: 0; top: 18px; height: 4px; border-radius: 2px; background: var(--his-accent2); }
+.space-knob {
+  position: absolute;
+  top: 8px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: var(--his-ink);
+}
+
+[data-touch="field"] {
+  display: block;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--his-line);
+  background: var(--his-glass);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-touch="field"]:empty::before,
+[data-touch="field"] .space-text:empty::before { content: attr(data-placeholder); opacity: 0.6; }
+[data-touch="field"].space-focus { border-color: var(--his-accent2); }
+[data-touch="field"].space-focus .space-text::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; vertical-align: text-bottom; background: var(--his-ink); }
+
+[data-touch="editor"] {
+  display: block;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--his-line);
+  background: var(--his-glass);
+  font: 15px/24px ui-monospace, monospace;
+}
+.space-line { display: flex; min-height: 24px; white-space: pre; }
+.space-ln { flex: none; width: 34px; padding-right: 6px; text-align: right; opacity: 0.55; font-size: 12px; }
+.space-lt { flex: 1; overflow: hidden; }
+[data-touch="editor"].space-focus { border-color: var(--his-accent2); }
+.space-caret-line { background: rgba(255, 255, 255, 0.06); }
+
+[data-touch="item"], [data-touch="link"] { display: block; }
+
+.space-row {
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--his-line);
+}
+.space-row-head { font-weight: 600; }
+.space-row-sub { font-size: 15px; opacity: 0.85; }
+
+/* ---------------- start tiles ---------------- */
+
+.space-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.space-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 132px;
+  padding: 14px;
+  border-radius: var(--his-radius);
+  background: var(--his-glass);
+  border: 1px solid var(--his-line);
+  font-weight: 600;
+  font-size: 18px;
+}
+.space-tile-art { width: 64px; height: 64px; }
+
+/* ---------------- the house keyboard ---------------- */
+
+.space-kb {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--space-kb-h);
+  display: none;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: 8px 4px 10px;
+  background: #222226;
+  color: #f1ede6;
+  font: 20px/1 system-ui, sans-serif;
+  z-index: 10;
+}
+.space-kb.up { display: flex; }
+.space-kb-row { display: flex; justify-content: center; gap: 5px; }
+.space-key {
+  flex: 0 1 36px;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #3a3a40;
+}
+.space-key[data-key=" "] { flex: 0 1 190px; }
+.space-key[data-key="symbol"], .space-key[data-key="Enter"], .space-key[data-key="Backspace"] { flex: 0 1 56px; font-size: 16px; }
+.space-key.lit { background: #f1ede6; color: #17171a; }
+
+/* keyboard skins: his style's phone.keyboard */
+html[data-keyboard="tar"] .space-kb { background: #0e0e0f; }
+html[data-keyboard="tar"] .space-key { background: #1f1f22; }
+html[data-keyboard="bone"] .space-kb { background: #e8e1d3; color: #1b1a17; }
+html[data-keyboard="bone"] .space-key { background: #faf6ee; }
+html[data-keyboard="bone"] .space-key.lit { background: #1b1a17; color: #faf6ee; }
+html[data-keyboard="oxblood"] .space-kb { background: #3b0f16; }
+html[data-keyboard="oxblood"] .space-key { background: #5c1a24; }
+html[data-keyboard="gulf"] .space-kb { background: #123a3a; }
+html[data-keyboard="gulf"] .space-key { background: #1d5856; }
+html[data-keyboard="gingham"] .space-kb {
+  background-color: #f4efe6;
+  background-image: linear-gradient(90deg, rgba(138, 43, 58, 0.35) 50%, transparent 50%),
+    linear-gradient(rgba(138, 43, 58, 0.35) 50%, transparent 50%);
+  background-size: 24px 24px;
+  color: #1b1a17;
+}
+html[data-keyboard="gingham"] .space-key { background: rgba(255, 255, 255, 0.85); }
+html[data-keyboard="pines"] .space-kb { background: #1a2a1e url("art/keyboards/pines.svg") center bottom / 100% auto no-repeat; }
+html[data-keyboard="pines"] .space-key { background: rgba(40, 60, 44, 0.85); }
+html[data-keyboard="skulls"] .space-kb { background: #111 url("art/keyboards/skulls.svg") 0 0 / 64px 64px repeat; }
+html[data-keyboard="skulls"] .space-key { background: rgba(40, 40, 44, 0.9); }
