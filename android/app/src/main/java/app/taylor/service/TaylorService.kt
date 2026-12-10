@@ -79,7 +79,8 @@ class TaylorService : Service() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(screenOff) }
-        Taylor.dropPage()
+        // A window still showing his page keeps it (review FIX2 11); otherwise it goes with the service.
+        if (Taylor.page?.holder == null) Taylor.dropPage()
         super.onDestroy()
     }
 

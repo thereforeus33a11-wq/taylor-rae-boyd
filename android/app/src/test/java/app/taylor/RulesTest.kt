@@ -34,6 +34,14 @@ class RulesTest {
         assertTrue("own window only", pic.indexOf("FilterSpec.OWN") in 0 until pic.indexOf("service.takeScreenshotOfWindow("))
     }
 
+    /** Review FIX2 11: the recognizer stands alone: it reaches nothing of his, no host, no page, no mic. */
+    @Test fun recognizerTouchesNothingOfHis() {
+        val t = text(kotlin.single { it.name == "TaylorRecognitionService.kt" })
+        for (bad in listOf("Taylor.", "import app.taylor", "host", "Host", "PageHost", "AudioRecord", "MediaRecorder",
+            "startListening(", "DeviceChecks")) assertFalse(bad, t.contains(bad))
+        assertTrue(t.contains("override fun onCheckRecognitionSupport"))
+    }
+
     @Test fun neverPullsTheOwnersScreenHimself() {
         for (f in kotlin) {
             val t = text(f)

@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,836,827 bytes | `a1d60c17efde0bcbf997daa1bb7fa55acbae129f73dd50099daf79e0bbacfefb` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,306,562 bytes | `cb46890085a265c364e178f6789641bd035c92d32743d0ef0dad8081ca1b6f03` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,837,195 bytes | `29e9e1954f95c4c179fb8f7f33c624d03a7f5d991c01cb7eb674f044146781db` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,307,154 bytes | `f057e82a826e3cc5cd52b710ee23f2ee0298d3a38dbafe7ad648f853c7e1ffbd` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -99,6 +99,8 @@ All of it is in `android/`; `app/` is untouched.
 | 7 | `stopped` is written with `edit(commit = true)` | `stopMarkIsCommitted` |
 | 8 FAILED start | It can't come from an allowed `startForegroundService`: the allowed window covers the specialUse/untyped start, and only the mic type can be refused, which falls back. So FAILED is a sticky restart or a plain `startService`, with no deadline to call `startForeground`. A guarded `stopForeground` then `stopSelf` | `FixRoundPureTest.foregroundStartFallsBackAndNeverThrows` |
 | 9 Stale keyboard | `ImeSwap.switchBack` drops the saved id when the owner is on a third keyboard, and switches nothing | `staleOwnerKeyboardIsDropped` |
+| 10 Lint on the release APK | `checkReleaseBuilds = false` is gone, so `lintVitalRelease` runs inside `assembleRelease` on the APK that gets signed on his phone. Its first run found a real issue (item 11's Android 13 callback); it is fixed | `build.sh` fails if either lint fails |
+| 11 Hardening | **Recognizer:** it also refuses `onCheckRecognitionSupport` explicitly (Android 13+), and touches nothing of his. **Service:** when it stops, it drops the page only if no window shows it; a showing page stays with that window until it detaches | `RulesTest.recognizerTouchesNothingOfHis` |
 
 Two of these were also checked by putting the old code back: the `MainActivity.onResume` call-up and `MediaGate`'s
 unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
@@ -247,14 +249,14 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **75 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **76 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
   | `AssistGateTest` | 12 | Every 4.1 and 4.2 row, the lock screen, decisions 4 and 9, and the facts' wording |
   | `HandsGateTest` | 8 | The idle filter, reads, gestures, pictures, `TargetAppGuard`, the empty-filter refusal, the global-action table |
   | `GateParserTest` | 7 | Robolectric |
-  | `RulesTest` | 8 | Source rules (one filter setter, window reads only through the gate (S11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
+  | `RulesTest` | 9 | Source rules (one filter setter, window reads only through the gate (S11), the recognizer touches nothing of his (FIX2 11), no assist flags, no key, no logging), the grant order, the keyboard layout, the Stop order |
   | `ManifestTest` | 6 | Robolectric: the role's four parts, `hands.xml`, the permissions guarding each service, the assist and voice-command doors |
   | `PageHostTest` | 13 | Robolectric: ten moves each way, one load; waiting for serve.py with backoff; the main-frame retry; M1 (no hook: blank after 200 ms; lock: at once; back only on the owner's open or call-up); a page Stop isn't sent back; renderer rebuild in place; media versus gate and Stop; file chooser cancel and hand-off; his own page only; the bridge's answers |
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
@@ -263,7 +265,8 @@ unpaired-paused grant. `Fix2Test` failed both times, and the code was restored.
   | `FgsTypeTest` | 1 | `specialUse` only from Android 14 |
   | `OwnerCallUpTest` | 1 | Robolectric: an owner call-up stops any drive (not the calling session) and clears a past Stop |
 
-- `./gradlew :app:lintDebug`: **No issues found.**
+- `./gradlew :app:lintDebug`: **No issues found.** `lintVitalRelease` (fatal checks on the release APK) runs inside
+  `assembleRelease` and passes.
   - It first found that the `specialUse` service type needs Android 14 while `minSdk` is 30. That is fixed in
     `FgsType`.
   - The rest were cleaned up in code. `lint.xml` turns off only `BatteryLife` (sideloaded, never a store),

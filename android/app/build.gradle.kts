@@ -34,7 +34,6 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
-        checkReleaseBuilds = false
         lintConfig = file("lint.xml")
     }
 }
