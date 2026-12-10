@@ -173,14 +173,27 @@ def loaded(pages, worn=None, view='front'):
     return out
 
 
-def budget(pages, worn=None, view='front', transition_from=None, max_rgba_mb=96.0, max_etc2_mb=24.0, page=PAGE):
-    """Phone memory for the pages loaded together. transition_from: the view being swapped from, so a front <->
-    view swap counts the pages of both views at once. Caps (lead ruling, 10 Dec): 96 MB on the RGBA fallback and
-    24 MB with ETC2 (CANON_PLAN L4's 4-page front set is 67.1 / 16.8 MB); ETC2 RGBA is 1 byte per px."""
+def budget(pages, worn=None, view='front', transition_from=None, max_rgba_mb=96.0, max_etc2_mb=24.0,
+           transition_cap_mb=(128.0, 32.0), page=PAGE):
+    """Phone memory for the pages loaded together; ETC2 RGBA is 1 byte per px.
+
+    Steady state (lead ruling, 10 Dec): a view never holds more than max_rgba_mb / max_etc2_mb (96 / 24 MB;
+    CANON_PLAN L4's 4-page front set is 67.1 / 16.8 MB).
+    Transitions: with transition_from (the view being swapped from), the pages of both views are counted and checked
+    against transition_cap_mb (RGBA, ETC2), default 128 / 32 MB. The rule R5 follows: the incoming view's pages load
+    while the outgoing view's are still resident, and the outgoing view's pages are freed as soon as the incoming
+    view's first frame is drawn. The result's `cap` says which caps applied."""
     ids = {e['id'] for e in loaded(pages, worn, view)}
     if transition_from is not None:
         ids |= {e['id'] for e in loaded(pages, worn, transition_from)}
     n = len(ids)
     rgba = n * page * page * 4 / 1e6
     etc2 = n * page * page / 1e6
-    return dict(pages=n, rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), ok=rgba <= max_rgba_mb and etc2 <= max_etc2_mb)
+    if transition_from is not None:
+        cap_rgba, cap_etc2 = transition_cap_mb
+        cap = 'transition'
+    else:
+        cap_rgba, cap_etc2 = max_rgba_mb, max_etc2_mb
+        cap = 'steady'
+    return dict(pages=n, rgba_mb=round(rgba, 1), etc2_mb=round(etc2, 1), cap=cap, cap_rgba_mb=cap_rgba,
+                cap_etc2_mb=cap_etc2, ok=rgba <= cap_rgba and etc2 <= cap_etc2)

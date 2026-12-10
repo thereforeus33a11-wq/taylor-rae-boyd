@@ -69,10 +69,24 @@ Run everything with `sh canon_tools/run_tests.sh`. It needs python3 with numpy, 
 | 17 | gate CLI | Requires exactly one of `--bg` / `--under` (exit 2 otherwise). | `CutCli` |
 | 18 | exact corpus sets | `tests/corpus_expected.json` holds every case's exact (code, path) set. Python must equal it (`test_each_case_exact`), and JS must equal Python (parity), so over-flagging fails too. | 111 cases incl. clean |
 
+## Hardening round 2 (lead, 10 Dec; on top of 261e251)
+
+| # | Item | What changed | Test |
+|---|---|---|---|
+| 1a | fail fast on a noisy label map | `split_labels(max_band_frac=0.10)` raises CutError with band_px, the figure's pixel count and the share when the soft-edge band is over that share of the figure. A real master is under 1%; the tiny 320×480 synthetic figure is 17%, so its calls pass `synth.BAND_FRAC` = 0.25. The cut CLI has `--max-band-frac`. | `test_noisy_labels_fail_fast` (30% random labels: refused in well under 10 s), `test_band_guard_is_settable` |
+| 1b | pipeline on crops | `pipeline.cut_stack` cuts with `crop=True`; hidden paint uses `merge_hidden_crop` and a crop-aware `cover_above` (skipping layers that don't touch the box). `make_piece` takes a Crop. At 3872×5808, 17 parts, the full path (split, hidden paint, both gates, meshes, weights and overlaps for every part) peaks at **0.97 GB**, in about 24 s. Measured, not estimated, at **150 parts** (a 15×10 grid of ellipses at master size, cut_stack with paint): **0.99 GB**, 90 s, gate passes. The peak is the frame-sized int maps of the split (about 0.84 GB) plus the crops (215 MB at 150 parts), so it grows with the parts' boxes, not with parts × frame. | `test_master_size_pipeline_memory` (child process, < 2 GB), `test_merge_hidden_crop_matches_full` |
+| 2a | pin cycles | Every piece on a pin cycle (A→B→A, or longer) is E_PIN. | corpus `pin_cycle`, `pin_cycle_long` |
+| 2b | rides itself | E_MAP. | corpus `rides_self` |
+| 2c | constant when | A `when` reading no channel is E_FORMULA "needs a channel", for z-switches and view switches. | corpus `when_constant`, `when_constant_view` |
+| 2d | when with channel/at/hysteresis | The zSwitch schema is two exclusive forms; mixing them is E_SHAPE "when and channel/at/hysteresis are exclusive" (in SCHEMA §4). A message on a oneOf (`x-message`, ignored by other schema tools) gives both interpreters the same text. `shape_hysteresis` and `z_switch_incomplete` now report E_SHAPE at the switch itself. | corpus `when_and_channel`, `when_and_at`; JS API test |
+| 3 | landmark forms | `face.landmarks` values are a point, 2+ points in order, or `{L, R}` (exactly those keys, at least one; each a point or points). This is written in SCHEMA §1. The synthetic rig uses all forms (noseTip, mouthCorners, brow L/R ×3, nasolabialFold paths, earLobe R only). | corpus `landmark_empty_list`, `landmark_one_in_list`, `landmark_bad_key`, `landmark_extra_key`, `landmark_empty_sided`, `landmark_nan_path`; `test_landmark_forms` (Inf inside a path is E_SHAPE at the landmark); JS API test |
+| 4 | transition cap | `budget(transition_from=…)` checks against `transition_cap_mb` (128 RGBA / 32 ETC2). Steady views keep 96 / 24. The result says which cap applied. The R5 rule is in the atlas2 docstring and SCHEMA §5: the incoming view's pages load while the outgoing view's are resident, and the outgoing pages are freed after the incoming view's first frame. | `test_budget_transition` (front→side_r 100.7 MB ok under the transition cap, not ok under 96 / 24) |
+| 5 | halo_dist | Carried in the split stats (`halo_dist`, plus `max_band_frac` and `figure_px`), so it is in `cut_stack`'s report and the cut CLI's output. The CLI has `--halo-dist` (set it from the measured edge width). | `test_halo_dist_in_report`, CutCli |
+
 ## Test counts
 
-- Python: see the last line of `sh run_tests.sh` (counts per module are in the FIX reply). The corpus has 110 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
-- JS: 6 `node:test` tests of the app-facing API.
+- Python: see the last line of `sh run_tests.sh` (counts per module are in the READY replies). The corpus has 123 broken-rig cases plus the clean rig, covering all 34 codes in SCHEMA.md. Each case has a frozen exact (code, path) set. Python and JS findings are identical with R0's limits.json and without it, and structure agrees with the jsonschema library (except the not-JSON cases, which are refused before any schema).
+- JS: 7 `node:test` tests of the app-facing API.
 - Synthetic rig: 27 pieces over 2 views (front and tq_l), 4 pages (body0, face, outfit_top0, view_tq_l0), every R5 field in use. It passes both validators with file checks.
 
 ## Open points

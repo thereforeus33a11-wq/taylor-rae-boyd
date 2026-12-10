@@ -636,41 +636,72 @@
    }
   },
   "zSwitch": {
-   "type": "object",
-   "required": [
-    "z"
-   ],
-   "additionalProperties": false,
-   "description": "draw at z while the switch is on; back to the base z when it is off. Never a fade. On: channel past at + hysteresis (or below at - hysteresis with dir below; off again past the other side, keeping the last state in between), and/or `when` true. Needs `when` or all of channel, at and hysteresis (both = both must hold).",
-   "properties": {
-    "channel": {
-     "type": "string"
-    },
-    "at": {
-     "type": "number"
-    },
-    "hysteresis": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "z": {
-     "type": "integer"
-    },
-    "dir": {
-     "enum": [
-      "above",
-      "below"
+   "description": "draw at z while the switch is on; back to the base z when it is off; never a fade. Either a channel switch (channel past at + hysteresis, or below at - hysteresis with dir below; off again past the other side, keeping the last state in between) or a condition switch (when: a §7 condition, on while not 0). The two forms are exclusive.",
+   "x-message": "when and channel/at/hysteresis are exclusive: a switch has when, or all of channel, at and hysteresis",
+   "oneOf": [
+    {
+     "type": "object",
+     "required": [
+      "z",
+      "when"
      ],
-     "description": "above (default): switch when the channel rises past at; below: when it falls past"
+     "additionalProperties": false,
+     "properties": {
+      "z": {
+       "type": "integer"
+      },
+      "dir": {
+       "enum": [
+        "above",
+        "below"
+       ],
+       "description": "above (default): switch when the channel rises past at; below: when it falls past"
+      },
+      "why": {
+       "type": "string"
+      },
+      "when": {
+       "type": "string",
+       "description": "a §7 condition, e.g. 'AU22_L > 0.4 or AU18_L > 0.4 or (AU17_L > 0.6 and AU24_L > 0)'"
+      }
+     }
     },
-    "why": {
-     "type": "string"
-    },
-    "when": {
-     "type": "string",
-     "description": "a §7 condition, e.g. 'AU22_L > 0.4 or AU18_L > 0.4 or (AU17_L > 0.6 and AU24_L > 0)'"
+    {
+     "type": "object",
+     "required": [
+      "z",
+      "channel",
+      "at",
+      "hysteresis"
+     ],
+     "additionalProperties": false,
+     "properties": {
+      "z": {
+       "type": "integer"
+      },
+      "dir": {
+       "enum": [
+        "above",
+        "below"
+       ],
+       "description": "above (default): switch when the channel rises past at; below: when it falls past"
+      },
+      "why": {
+       "type": "string"
+      },
+      "channel": {
+       "type": "string"
+      },
+      "at": {
+       "type": "number"
+      },
+      "hysteresis": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
     }
-   }
+   ]
   },
   "piece": {
    "type": "object",
@@ -958,7 +989,7 @@
     "landmarks": {
      "type": "object",
      "additionalProperties": {
-      "$ref": "#/$defs/xy"
+      "$ref": "#/$defs/landmark"
      }
     },
     "lidSplines": {
@@ -1128,6 +1159,48 @@
      "type": "string"
     }
    }
+  },
+  "xyList": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/xy"
+   },
+   "minItems": 2,
+   "description": "2 or more points in order: a short set or a path"
+  },
+  "xyOrList": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/xy"
+    },
+    {
+     "$ref": "#/$defs/xyList"
+    }
+   ]
+  },
+  "landmark": {
+   "oneOf": [
+    {
+     "$ref": "#/$defs/xy"
+    },
+    {
+     "$ref": "#/$defs/xyList"
+    },
+    {
+     "type": "object",
+     "minProperties": 1,
+     "additionalProperties": false,
+     "properties": {
+      "L": {
+       "$ref": "#/$defs/xyOrList"
+      },
+      "R": {
+       "$ref": "#/$defs/xyOrList"
+      }
+     }
+    }
+   ],
+   "description": "one point; 2 or more points in order (a short set or a path); or {L, R} (at least one), each a point or points"
   }
  }
 }

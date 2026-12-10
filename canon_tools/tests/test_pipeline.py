@@ -110,6 +110,20 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(len(flagged), sum(1 for p in self.rig['pieces'] if p['base']['name'] == 'synthBase'))
         self.assertNotIn('top', flagged)
 
+    def test_master_size_pipeline_memory(self):
+        # cut_stack (split, hidden paint as crops, both gates) and a mesh, weights and overlaps for each of the 17 parts
+        # at 3872 x 5808, in a child process: peak RSS under 2 GB
+        import json
+        r = subprocess.run([sys.executable, os.path.join(common.HERE, 'big_pipeline.py'), '3872', '5808'],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        rep = json.loads(r.stdout.strip().splitlines()[-1])
+        self.assertTrue(rep['gate'], rep)
+        self.assertEqual(rep['parts'], 17)
+        self.assertGreater(rep['hidden_px'], 0)
+        self.assertLess(rep['peak_rss_gb'], 2.0, rep)
+        print('\n  master-size pipeline: %s' % json.dumps(rep))
+
     def test_cli(self):
         d = os.path.join(common.tmpdir(), 'cli')
         r = subprocess.run([sys.executable, os.path.join(common.TOOLS, 'pipeline.py'), 'synth', d], capture_output=True, text=True)

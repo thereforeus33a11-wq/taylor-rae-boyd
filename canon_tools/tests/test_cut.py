@@ -13,7 +13,7 @@ class Cut(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.base, cls.lab, cls.names, cls.parts = synth.figure()
-        cls.layers, cls.st = cut.split_labels(cls.base, cls.lab, cls.names, synth.BG)
+        cls.layers, cls.st = cut.split_labels(cls.base, cls.lab, cls.names, synth.BG, max_band_frac=synth.BAND_FRAC)
 
     def stack(self, layers=None):
         L = layers or self.layers
@@ -145,8 +145,8 @@ class Fixes(unittest.TestCase):
 
     def test_crop_mode_matches_full(self):
         base, lab, names, _ = synth.figure()
-        full, _ = cut.split_labels(base, lab, names, synth.BG)
-        crops, _ = cut.split_labels(base, lab, names, synth.BG, crop=True)
+        full, _ = cut.split_labels(base, lab, names, synth.BG, max_band_frac=synth.BAND_FRAC)
+        crops, _ = cut.split_labels(base, lab, names, synth.BG, crop=True, max_band_frac=synth.BAND_FRAC)
         for n in names:
             self.assertTrue(np.array_equal(crops[n].full(), full[n]), n)
         self.assertTrue(cut.gate([crops[n] for n in names], synth.BG, base)['ok'])
@@ -174,6 +174,54 @@ class Fixes(unittest.TestCase):
             cut.split_labels(np.zeros((4, 4, 3), np.uint8), np.full((4, 4), 3, np.int32), ['a'], (0, 0, 0))
 
 
+class Round2(unittest.TestCase):
+    def test_noisy_labels_fail_fast(self):
+        # 30% of the figure's pixels relabelled at random: the band explodes; refuse in seconds, not minutes
+        import time
+        rng = np.random.default_rng(0)
+        H, W = 1200, 900
+        base = rng.integers(0, 256, (H, W, 3), dtype=np.uint8)
+        lab = np.full((H, W), -1, np.int32)
+        lab[100:1100, 100:800] = 0
+        noisy = (lab == 0) & (rng.random((H, W)) < 0.30)
+        lab[noisy] = rng.integers(1, 17, int(noisy.sum()))
+        t = time.time()
+        with self.assertRaises(cut.CutError) as cm:
+            cut.split_labels(base, lab, ['p%d' % i for i in range(17)], (0, 0, 0))
+        self.assertLess(time.time() - t, 10)
+        msg = str(cm.exception)
+        self.assertIn('max_band_frac 0.10', msg)
+        self.assertIn('of the figure (700000 px)', msg)
+
+    def test_band_guard_is_settable(self):
+        base, lab, names, _ = synth.figure()
+        with self.assertRaises(cut.CutError):
+            cut.split_labels(base, lab, names, synth.BG)                  # 17% band on the tiny figure
+        _, st = cut.split_labels(base, lab, names, synth.BG, max_band_frac=0.2)
+        self.assertEqual(st['max_band_frac'], 0.2)
+        self.assertLess(st['band_px'], 0.2 * st['figure_px'])
+
+    def test_halo_dist_in_report(self):
+        import pipeline
+        base, lab, names, _ = synth.figure()
+        _, rep = pipeline.cut_stack(base, lab, names, synth.BG, None, halo_dist=24, max_band_frac=synth.BAND_FRAC)
+        self.assertEqual(rep['split']['halo_dist'], 24)
+
+    def test_merge_hidden_crop_matches_full(self):
+        base, lab, names, parts = synth.figure()
+        full, _ = cut.split_labels(base, lab, names, synth.BG, max_band_frac=synth.BAND_FRAC)
+        crops, _ = cut.split_labels(base, lab, names, synth.BG, crop=True, max_band_frac=synth.BAND_FRAC)
+        cutl = [full[n] for n in names]
+        cropl = [crops[n] for n in names]
+        for n in ('pelvis', 'upperArm_R', 'thigh_L'):
+            i = names.index(n)
+            paint = synth.to_u8(parts[n])
+            want, s1 = cut.merge_hidden(full[n], paint, cut.cover_above(cutl, i))
+            got, s2 = cut.merge_hidden_crop(crops[n], cut.as_crop(paint), cropl[i + 1:])
+            self.assertTrue(np.array_equal(got.full(), want), n)
+            self.assertEqual(s1, s2)
+
+
 class CutCli(unittest.TestCase):
     def test_split_unmix_gate(self):
         import json
@@ -191,7 +239,12 @@ class CutCli(unittest.TestCase):
         run = lambda *a: subprocess.run([sys.executable, os.path.join(common.TOOLS, 'cut.py')] + list(a), capture_output=True, text=True)
         r = run('split', '--base', os.path.join(d, 'base.png'), '--labels', os.path.join(d, 'labels.npy'),
                 '--names', os.path.join(d, 'names.json'), '--bg', '201,201,203', '--out', os.path.join(d, 'layers'))
+        self.assertEqual(r.returncode, 1, r.stderr)              # the tiny figure's band is over the 0.10 default
+        r = run('split', '--base', os.path.join(d, 'base.png'), '--labels', os.path.join(d, 'labels.npy'),
+                '--names', os.path.join(d, 'names.json'), '--bg', '201,201,203', '--out', os.path.join(d, 'layers'),
+                '--max-band-frac', '0.25', '--halo-dist', '20')
         self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads(r.stdout)['stats']['halo_dist'], 20)
         r = run('gate', '--ref', os.path.join(d, 'base.png'), '--bg', '201,201,203',
                 *[os.path.join(d, 'layers', n + '.png') for n in names])
         self.assertEqual(r.returncode, 0, r.stdout)

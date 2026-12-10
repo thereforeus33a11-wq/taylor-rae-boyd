@@ -59,11 +59,29 @@ class Validators(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_rig2.loads('{"a": NaN}')
 
+    def test_landmark_forms(self):
+        import copy
+        lm = self.rig['face']['landmarks']
+        self.assertEqual(len(lm['noseTip']), 2)                      # one point
+        self.assertEqual(len(lm['mouthCorners']), 2)                 # a short set
+        self.assertEqual(sorted(lm['brow']), ['L', 'R'])             # sided, 3 points each
+        self.assertEqual(sorted(lm['earLobe']), ['R'])               # sided, one side
+        r = copy.deepcopy(self.rig)
+        r['face']['landmarks']['nasolabialFold']['L'][1][0] = float('inf')
+        f = validate_rig2.validate(r, limits=self.limits)
+        self.assertEqual([(x['code'], x['path']) for x in f], [('E_SHAPE', 'face.landmarks.nasolabialFold')])
+        r['face']['landmarks']['nasolabialFold']['L'][1][0] = 1.0
+        r['face']['landmarks']['extra'] = {'L': [[1.0, 2.0], [3.0, 4.0]], 'R': [5.0, 6.0]}
+        self.assertEqual(validate_rig2.validate(r, limits=self.limits), [])
+
     def test_shape_cases_agree_with_jsonschema(self):
         v = jsonschema.Draft202012Validator(self.schema)
         for name, code, path, files in self.corpus:
-            if name.startswith('json_'):
-                continue                                   # not strict JSON: refused before any schema
+            with open(path) as fh:
+                try:
+                    validate_rig2.loads(fh.read())
+                except ValueError:
+                    continue                               # not strict JSON (NaN, Infinity): refused before any schema
             rig = common.load_json(path)
             ours = any(x['code'] == 'E_SHAPE' for x in validate_rig2.validate(rig, root=None))
             theirs = not v.is_valid(rig)

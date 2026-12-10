@@ -9,6 +9,7 @@ import numpy as np
 W, H = 320, 480
 BG = (201, 201, 203)
 SS = 4
+BAND_FRAC = 0.25      # the tiny made-up figure is about 17% soft edge; a master-size cut is under 1%
 
 # id, bone, z, centre, (rx, ry), angle deg, fill rgb
 PARTS = [
@@ -135,9 +136,11 @@ def garment(base):
     return dressed, cov, cov >= 0.5
 
 
-def big_figure(W2=3872, H2=5808, seed=0):
+def big_figure(W2=3872, H2=5808, seed=0, paint=False):
     """The same made-up figure at master size (for the memory test), drawn part by part inside each part's bbox:
-    analytic soft edges (about 1.5 px), no frame-sized float arrays. Returns (base uint8, labels int32, names)."""
+    analytic soft edges (about 1.5 px), no frame-sized float arrays. Returns (base uint8, labels int32, names), plus
+    {name: (x0, y0, RGBA uint8 crop)} of each whole part (what PAINT would deliver) when paint=True."""
+    crops = {}
     sx, sy = W2 / W, H2 / H
     s = min(sx, sy)
     order = sorted(PARTS, key=lambda p: p[2])
@@ -166,4 +169,16 @@ def big_figure(W2=3872, H2=5808, seed=0):
         sub = base[y0:y1, x0:x1].astype(np.float32)
         base[y0:y1, x0:x1] = np.clip(np.round(sub * (1 - a) + col * a), 0, 255).astype(np.uint8)
         lab[y0:y1, x0:x1][cov >= 0.5] = i
+        if paint:
+            rgba = np.dstack([np.clip(np.round(col), 0, 255), np.clip(np.round(cov * 255), 0, 255)]).astype(np.uint8)
+            rgba[rgba[..., 3] == 0] = 0
+            crops[order[i][0]] = (x0, y0, rgba)
+    if paint:
+        return base, lab, names, crops
     return base, lab, names
+
+
+def big_pivots(W2=3872, H2=5808):
+    """PIVOTS scaled to big_figure's frame."""
+    sx, sy = W2 / W, H2 / H
+    return {k: (x * sx, y * sy) for k, (x, y) in PIVOTS.items()}

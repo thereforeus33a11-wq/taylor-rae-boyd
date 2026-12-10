@@ -23,6 +23,7 @@ Functions
 
 Command line (the canon pass runs these where the art is; this branch has none):
     python3 cut.py split  --base B.png --labels L.npy --names names.json --bg 201,201,203 --out DIR
+                          [--halo-dist PX (from the measured edge width)] [--max-band-frac 0.10]
     python3 cut.py unmix  --dressed D.png --under U.png --mask M.png --out layer.png
     python3 cut.py gate   --ref R.png --bg 201,201,203 | --under U.png  LAYER.png ...   (back to front)
 """
@@ -157,6 +158,31 @@ class Crop:
         out[self.y0:self.y0 + h, self.x0:self.x0 + w] = self.rgba
         return out
 
+    def box(self):
+        h, w = self.rgba.shape[:2]
+        return self.x0, self.y0, self.x0 + w, self.y0 + h
+
+    def region(self, x0, y0, x1, y1):
+        """The layer over the frame box [x0, x1) x [y0, y1) as an RGBA array, zero outside the crop."""
+        out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        cx0, cy0, cx1, cy1 = self.box()
+        a0, b0, a1, b1 = max(x0, cx0), max(y0, cy0), min(x1, cx1), min(y1, cy1)
+        if a0 < a1 and b0 < b1:
+            out[b0 - y0:b1 - y0, a0 - x0:a1 - x0] = self.rgba[b0 - cy0:b1 - cy0, a0 - cx0:a1 - cx0]
+        return out
+
+
+def as_crop(L):
+    """A Crop of a layer (a Crop as is; a full-frame array cut to its alpha bbox)."""
+    if isinstance(L, Crop):
+        return L
+    H, W = L.shape[:2]
+    ys, xs = np.nonzero(L[..., 3])
+    if not len(xs):
+        return Crop(0, 0, np.zeros((1, 1, 4), np.uint8), (W, H))
+    y0, y1, x0, x1 = int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
+    return Crop(x0, y0, L[y0:y1, x0:x1].copy(), (W, H))
+
 
 def _rows(L, y0, y1, W):
     """Rows y0..y1 of a layer (full array or Crop) as a (y1-y0, W, 4) uint8 array, or None if it has none there."""
@@ -180,13 +206,18 @@ def _shape(layers, canvas):
     return c.shape[0], c.shape[1]
 
 
-def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False):
+def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False, max_band_frac=0.10):
     """Cut a hard label map into soft-edged layers that recomposite to base.
 
     base: (H, W, 3) uint8. labels: (H, W) int, -1 = background, else an index into names (names in z order, back to
     front). bg: the flat background colour (3 ints). ink_drop: how much darker than a part's fill counts as its
     ink (outline), the second upper-colour candidate at an edge. Returns ({name: layer}, stats): a layer is a full-frame
     RGBA uint8 array, or with crop=True a Crop (what a master-size cut should use).
+
+    halo_dist: how far (px) off-background pixels still count as a part's soft edge. Set it from the measured edge
+    width of the figure being cut (a blurred edge is wider than 16 px); it is carried in the stats.
+    max_band_frac: fail fast (CutError) when the soft-edge band is more than this share of the figure's pixels; a
+    noisy or random label map would otherwise run for a very long time.
 
     Memory: colour fields are made one part at a time, float32, over the part's band pixels' bbox grown by GROW,
     and only their values at those band pixels are kept; so the peak is O(frame int maps + band + the largest such
@@ -249,6 +280,11 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False)
         stats['far_off_bg_px'] = int(off_bg.sum())
     del off_bg
     band &= U >= 0
+    fig_px = int(figure.sum())
+    band_px = int(band.sum())
+    if fig_px and band_px > max_band_frac * fig_px:
+        raise CutError('band of %d px is %.1f%% of the figure (%d px), over max_band_frac %.2f: the label map is too '
+                       'noisy to cut' % (band_px, 100.0 * band_px / fig_px, fig_px, max_band_frac))
     ys, xs = np.nonzero(band)
     u, d = U[ys, xs], D[ys, xs]
     del U, D
@@ -330,7 +366,8 @@ def split_labels(base, labels, names, bg, halo_dist=16, ink_drop=30, crop=False)
         L[ly[took], lx[took], 3] = 255
         _zero_clear(L)
         layers[nm] = Crop(x0, y0, L, (W, H))
-    stats.update(band_px=int(n), lower_takes_px=int(lt.sum()),
+    stats.update(band_px=int(n), figure_px=fig_px, halo_dist=halo_dist, max_band_frac=max_band_frac,
+                 lower_takes_px=int(lt.sum()),
                  soft_px=int(((a8 > 0) & (a8 < 255) & ~lt).sum()), largest_field_crop_px=int(peak_crop))
     if not crop:
         layers = {k: v.full() for k, v in layers.items()}
@@ -418,13 +455,26 @@ def gate(layers, canvas, ref, max_level=1):
     return acc
 
 
-def cover_above(layers, i):
-    """Alpha coverage (0..1 float) of layers[i+1:] composited (straight alpha, back to front)."""
-    H, W = layers[0].shape[:2]
-    cov = np.zeros((H, W))
+def cover_above(layers, i, box=None):
+    """Alpha coverage (0..1 float) of layers[i+1:] composited (straight alpha, back to front). Layers are full
+    arrays or Crops; box = (x0, y0, x1, y1) limits the work to that part of the frame (default: the whole frame)."""
+    if box is None:
+        H, W = _shape(layers, None)
+        box = (0, 0, W, H)
+    x0, y0, x1, y1 = box
+    cov = np.zeros((y1 - y0, x1 - x0), np.float32)
     for L in layers[i + 1:]:
-        a = L[..., 3].astype(np.float64) / 255.0
-        cov = a + cov * (1 - a)
+        if isinstance(L, Crop):
+            cx0, cy0, cx1, cy1 = L.box()
+            a0, b0, a1, b1 = max(x0, cx0), max(y0, cy0), min(x1, cx1), min(y1, cy1)
+            if a0 >= a1 or b0 >= b1:
+                continue                          # does not touch the box
+            a = L.rgba[b0 - cy0:b1 - cy0, a0 - cx0:a1 - cx0, 3].astype(np.float32) / np.float32(255.0)
+            sub = cov[b0 - y0:b1 - y0, a0 - x0:a1 - x0]
+            cov[b0 - y0:b1 - y0, a0 - x0:a1 - x0] = a + sub * (1 - a)
+        else:
+            a = L[y0:y1, x0:x1, 3].astype(np.float32) / np.float32(255.0)
+            cov = a + cov * (1 - a)
     return cov
 
 
@@ -440,6 +490,17 @@ def merge_hidden(cut, paint, cover):
     out[hidden] = paint[hidden]
     _zero_clear(out)
     return out, dict(hidden_px=int(hidden.sum()), leak_px=int(leak.sum()), cut_px=int(have.sum()))
+
+
+def merge_hidden_crop(cut, paint, above):
+    """merge_hidden on Crops: cut and paint are Crops (or full arrays), above the layers over this one at rest.
+    Works only over the union of the cut's and the paint's boxes, so memory is O(that box). Returns (Crop, stats)."""
+    cut, paint = as_crop(cut), as_crop(paint)
+    a, b = cut.box(), paint.box()
+    box = (min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3]))
+    cov = cover_above(list(above), -1, box)
+    merged, st = merge_hidden(cut.region(*box), paint.region(*box), cov)
+    return Crop(box[0], box[1], merged, cut.frame), st
 
 
 def hidden_report(layers, names, rest_visible):
@@ -477,13 +538,14 @@ def joint_overlap(alpha, pivot, direction, lateral=None):
     return float(max(0.0, t.max())) if len(t) else 0.0
 
 
-def crop_box(alpha, cell, frame, pad=1):
+def crop_box(alpha, cell, frame, pad=1, origin=(0, 0)):
     """frameRect [x, y, w, h] around alpha > 0 grown by pad, w and h rounded up to a multiple of cell, kept inside
-    frame (W, H) by moving the origin, so a mesh of whole cells fits it."""
+    frame (W, H) by moving the origin, so a mesh of whole cells fits it. origin: where alpha[0, 0] sits in the frame
+    (for a Crop's alpha)."""
     ys, xs = np.nonzero(alpha > 0)
     W, H = frame
-    x0, y0 = int(xs.min()) - pad, int(ys.min()) - pad
-    x1, y1 = int(xs.max()) + 1 + pad, int(ys.max()) + 1 + pad
+    x0, y0 = int(xs.min()) + origin[0] - pad, int(ys.min()) + origin[1] - pad
+    x1, y1 = int(xs.max()) + 1 + origin[0] + pad, int(ys.max()) + 1 + origin[1] + pad
     w = -(-(x1 - x0) // cell) * cell
     h = -(-(y1 - y0) // cell) * cell
     if w > W or h > H:
@@ -520,6 +582,8 @@ def main(argv=None):
     s.add_argument('--names', required=True, help='JSON list of part names, back to front')
     s.add_argument('--bg', required=True)
     s.add_argument('--out', required=True)
+    s.add_argument('--halo-dist', type=float, default=16, help='set it from the measured edge width of the figure')
+    s.add_argument('--max-band-frac', type=float, default=0.10)
     u = sub.add_parser('unmix')
     u.add_argument('--dressed', required=True)
     u.add_argument('--under', required=True)
@@ -541,7 +605,12 @@ def main(argv=None):
             print(json.dumps(dict(error='part names must match %s and be unique' % NAME_RE, bad=bad[:10])))
             return 2
         bg = [int(x) for x in o.bg.split(',')]
-        layers, st = split_labels(base, labels, names, bg, crop=True)
+        try:
+            layers, st = split_labels(base, labels, names, bg, crop=True, halo_dist=o.halo_dist,
+                                      max_band_frac=o.max_band_frac)
+        except CutError as e:
+            print(json.dumps(dict(error=str(e))))
+            return 1
         out_root = os.path.realpath(o.out)
         for n in names:
             dst = os.path.realpath(os.path.join(out_root, n + '.png'))

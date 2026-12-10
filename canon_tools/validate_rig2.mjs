@@ -57,7 +57,7 @@ export function schemaCheck(x, s, path, root, out) {
   if (has(s, 'oneOf')) {
     let n = 0;
     for (const sub of s.oneOf) { const e = []; schemaCheck(x, sub, path, root, e); if (!e.length) n++; }
-    if (n !== 1) out.push(['E_SHAPE', path, `matches ${n} of the allowed forms, not 1`]);
+    if (n !== 1) out.push(['E_SHAPE', path, has(s, 'x-message') ? s['x-message'] : `matches ${n} of the allowed forms, not 1`]);
     return;
   }
   if (has(s, 'const') && !jeq(x, s.const)) { out.push(['E_SHAPE', path, 'must be ' + JSON.stringify(s.const)]); return; }
@@ -171,9 +171,10 @@ export function rules(rig, limits = null) {
     if (!CHANNEL_RE.test(name)) E(code, path, 'bad channel name');
     else if (knownCh !== null && !knownCh.has(name)) E('E_CHANNEL', path, 'not a channel of limits.json: ' + name);
   };
-  const exprOk = (s, path) => {
+  const exprOk = (s, path, condition = false) => {
     const err = formulaCheck(s);
     if (err) E('E_FORMULA', path, err);
+    else if (condition && !formulaChannels(s).length) E('E_FORMULA', path, 'needs a channel (a constant condition never changes)');
     for (const ch of formulaChannels(s)) channelOk(ch, path, 'E_FORMULA');
   };
   const parents = new Map(), kinds = new Map();
@@ -387,10 +388,21 @@ export function rules(rig, limits = null) {
       else if (tgt === undefined || pn.piece === p.id) E('E_PIN', pp + '.pin', 'pinned to an unknown piece or to itself');
       else if (has(pn, 'vertex') && pn.vertex >= Math.floor(tgt.mesh.v.length / 2)) E('E_PIN', pp + '.pin', `vertex ${pn.vertex} is not in ${pn.piece}`);
       else if (has(pn, 'u') && tgt.mesh.type !== 'strip') E('E_PIN', pp + '.pin', 'u pins need a strip piece');
+      else {
+        let cur = pn.piece;
+        const seen = new Set();
+        while (PC.has(cur)) {
+          if (cur === p.id) { E('E_PIN', pp + '.pin', 'pin cycle back to ' + p.id); break; }
+          if (seen.has(cur) || !has(PC.get(cur), 'pin')) break;
+          seen.add(cur);
+          cur = PC.get(cur).pin.piece;
+        }
+      }
     }
     if (has(p, 'rides')) {
       const tgt = PC.get(p.rides);
-      if (p.kind !== 'map') E('E_MAP', pp + '.rides', 'only map pieces ride a lattice');
+      if (p.rides === p.id) E('E_MAP', pp + '.rides', 'a piece cannot ride itself');
+      else if (p.kind !== 'map') E('E_MAP', pp + '.rides', 'only map pieces ride a lattice');
       else if (tgt === undefined || tgt.mesh.type !== 'lattice') E('E_MAP', pp + '.rides', `${p.rides} is not a lattice piece`);
     }
   });
@@ -404,7 +416,7 @@ export function rules(rig, limits = null) {
       if (!(has(sw, 'when') || hv.every(Boolean))) E('E_Z_SWITCH', sp, 'needs when, or channel, at and hysteresis');
       else if (hv.some(Boolean) && !hv.every(Boolean)) E('E_Z_SWITCH', sp, 'channel, at and hysteresis go together');
       if (has(sw, 'channel')) channelOk(sw.channel, sp + '.channel', 'E_Z_SWITCH');
-      if (has(sw, 'when')) exprOk(sw.when, sp + '.when');
+      if (has(sw, 'when')) exprOk(sw.when, sp + '.when', true);
       if (sw.z === p.z || zmap.has(zkey(p.view, sw.z))) E('E_Z_SWITCH', sp, `switch z ${sw.z} is a base z`);
       const zk = zkey(p.view, sw.z);
       if (zsw.has(zk) && zsw.get(zk) !== i) E('E_Z_SWITCH', sp, `switch z ${sw.z} is also ${pieces[zsw.get(zk)].id}'s switch z`);
@@ -444,7 +456,7 @@ export function rules(rig, limits = null) {
     if (!has(views, src)) E('E_VIEW', sp + '.from', 'unknown view');
     if (sw.view === src) E('E_VIEW', sp + '.view', 'switches to its own view');
     channelOk(sw.channel, sp + '.channel', 'E_VIEW');
-    if (has(sw, 'when')) exprOk(sw.when, sp + '.when');
+    if (has(sw, 'when')) exprOk(sw.when, sp + '.when', true);
   });
 
   // final stage

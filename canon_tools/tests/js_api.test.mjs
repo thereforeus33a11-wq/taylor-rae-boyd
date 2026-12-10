@@ -53,3 +53,18 @@ test('formula caps and conditions', async () => {
   assert.equal(value('not a', {}), 1);
   assert.equal(value('1 / 0', {}), 0);
 });
+
+test('landmark forms and the switch forms in memory', async () => {
+  const fs = await import('node:fs');
+  const { schemaCheck } = await import('../validate_rig2.mjs');
+  const check = (x, def) => { const out = []; schemaCheck(x, { $ref: '#/$defs/' + def }, 'p', schema, out); return out.map((e) => e[0]); };
+  assert.deepEqual(check([1, 2], 'landmark'), []);
+  assert.deepEqual(check([[1, 2], [3, 4], [5, 6]], 'landmark'), []);
+  assert.deepEqual(check({ L: [1, 2], R: [[1, 2], [3, 4]] }, 'landmark'), []);
+  for (const bad of [[], [[1, 2]], {}, { X: [1, 2] }, { L: [[1, NaN], [3, 4]] }, [Infinity, 2]]) assert.deepEqual(check(bad, 'landmark'), ['E_SHAPE']);
+  assert.deepEqual(check({ z: 5, when: 'a > 1' }, 'zSwitch'), []);
+  assert.deepEqual(check({ z: 5, channel: 'a', at: 1, hysteresis: 1 }, 'zSwitch'), []);
+  const both = []; schemaCheck({ z: 5, when: 'a > 1', at: 1 }, { $ref: '#/$defs/zSwitch' }, 'p', schema, both);
+  assert.match(both[0][2], /exclusive/);
+  void fs;
+});
