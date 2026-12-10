@@ -25,8 +25,8 @@ Both come from one clean build (`sh android/build.sh`). Two clean builds in a ro
 
 | APK | What it's for | Size | sha256 |
 |---|---|---|---|
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,885,883 bytes | `73554a3ef877fa11079796b78eae579e25a122e228e240ffcb9858286fde41f4` |
-| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,375,774 bytes | `fe8a3f4f4c6b2d816b1c61ebc52ce0cde79589ff4ffe9c247400e8ff2a8a3786` |
+| `app/build/outputs/apk/release/app-release-unsigned.apk` | **His phone.** Signed there, then installed | 5,885,931 bytes | `b4968eae37a1a58043442c8266ac2048ed71ad6fcb8f86b5828cfa8966936335` |
+| `app/build/outputs/apk/debug/app-debug.apk` | **Tests here only. Never installed on his phone.** It carries this container's debug key, and Android won't update between keys | 7,375,822 bytes | `37a554ebea73f79058998957afe1a9a541447eb82e55c2cbed364386e99fd618` |
 
 ### Signing on his phone (once for the key, then every APK)
 
@@ -157,8 +157,11 @@ of the real Android framework) over a real activity window:
   flood a full accept backlog can cost SYN retransmits (1 s, then 3 s) before a prove leaves, and with a 5 s window
   that would let a flood make the owner's page reconnect cheaply. Replaying a prove gains nothing; its `c` is
   remembered until its time + 60 s. `X-Taylor-Link` stays at 5 s, `alive` at 60 s, the future side at +5 s.
-  - The connect timeout stays at 2 s. I had first set it to 1 s; that only fails sooner and ends the same way, so it
-    is reverted.
+  - The connect timeout is **4 s** (`ServeLink.CONNECT_MS`). I had first set it to 1 s, which only fails sooner and
+    ends the same way. 2 s rides out only the first SYN retransmit (about 1 s); 4 s rides out the second (about 3 s)
+    too. When serve.py is down, the connect is refused at once on loopback, so nothing gets slower. Worst case at
+    serve.py: 4 s connect + 2 s header read + 3 s read = 9 s, inside 15 s with margin
+    (`theProbesTimeoutsFitInsideProvesWindow`).
   - Tests: `Fix10Test.proveWindowIsFifteenSeconds` (a prove 10 s old is answered, 16 s refused; `X-Taylor-Link`
     still refused at 6 s).
   - The mutation `proveWindow5` is caught; `linkWindow60` was re-run and is caught.
@@ -481,7 +484,7 @@ stop, and showing the button only when stopped. Each was caught.
 
 ## Tests and lint
 
-- `./gradlew :app:testDebugUnitTest`: **175 tests, 0 failures, 0 errors, 0 skipped.**
+- `./gradlew :app:testDebugUnitTest`: **176 tests, 0 failures, 0 errors, 0 skipped.**
 
   | Class | Tests | What it covers |
   |---|---|---|
@@ -494,7 +497,7 @@ stop, and showing the button only when stopped. Each was caught.
   | `FixRoundPureTest` | 7 | Hostile app names (S10), the start fallback (S16), the saved owner keyboard (S18), `MediaGate`, `FactQueue`, the FIXED 2 lists with every Safety item off (S20, S21), no piling gate listeners |
   | `SecretTest` | 7 | Robolectric: P2-SECRET's guards |
   | `LimitsTest` | 2 | Robolectric: request 8's documented limits, pinned |
-  | `Fix10Test` | 11 | Robolectric: FIX10 on the request-8 models |
+  | `Fix10Test` | 12 | Robolectric: FIX10 on the request-8 models |
   | `Fix9Test` | 13 | Robolectric: FIX9 on the request-8 models and `ServeLink` |
   | `Fix8Test` | 4 | Robolectric: FIX8 on the request-8 models |
   | `Fix7Test` | 8 | Robolectric: FIX7 items 1, 2, 4 and 5 on the request-8 model and `ServeLink` |

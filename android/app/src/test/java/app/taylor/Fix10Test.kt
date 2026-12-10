@@ -94,6 +94,13 @@ class Fix10Test {
         assertNotNull("4 s old works", g.pageLoad(link.pageHeader(LinkProof.timedNonce(now - 4))))
     }
 
+    /** The app's probe can ride out SYN retransmits and still land inside prove's window, with margin. */
+    @Test fun theProbesTimeoutsFitInsideProvesWindow() {
+        assertTrue(ServeLink.CONNECT_MS >= 3_500)                       // past the ~3 s second retransmit
+        val worst = ServeLink.CONNECT_MS + 2_000 + ServeLink.READ_MS   // + the front reader's 2 s header deadline
+        assertTrue("$worst ms", worst <= Request8Time.PROVE_PAST * 1000 - 5_000)
+    }
+
     /** prove has its own 15 s window (P2-SECRET amendment); X-Taylor-Link keeps 5 s. */
     @Test fun proveWindowIsFifteenSeconds() {
         val s = paired()
