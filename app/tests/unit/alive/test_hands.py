@@ -42,6 +42,7 @@ class TestHands(kit.AliveCase):
 
     def test_off_by_default_and_per_move(self):
         self.start()
+        self.at(kit.local_ms(15, 0))     # mid-afternoon on the phone's clock: the default quiet hours never answer here
         e = self.claim('runner')
         self.e = e
         self.assertEqual(self.hand('buzz'), (423, {'error': 'hands off', 'why': 'off'}))
@@ -51,6 +52,26 @@ class TestHands(kit.AliveCase):
         self.assertEqual(self.hand('buzz')[0], 200)
         self.assertEqual(self.hand('torch')[0], 423)
         self.assertEqual(self.hand('dance')[0], 400)
+
+    def test_the_ten_ticks_and_the_owners_pairing(self):
+        # (hands slice 1) one phoneAllowed: his six moves on their phone and the four phone settings, all off; the moves
+        # are the same six; only the owner's paired page turns the master or a tick on, any page turns them off
+        self.start()
+        h = self.mod.load_house()
+        self.assertEqual(self.mod.HAND_MOVES, ('buzz', 'torch', 'show', 'share', 'speak', 'ttsFallback'))
+        self.assertEqual(h['hands']['phoneAllowed'], {k: False for k in self.mod.HAND_MOVES + (
+            'wallpaper', 'lockScreen', 'brightness', 'volume')})
+        self.assertEqual(h['switches']['hands'], 'off')
+        for patch in ({'switches': {'hands': 'on'}}, {'hands': {'phoneAllowed': {'buzz': True}}},
+                      {'hands': {'phoneAllowed': {'volume': True}}}):
+            with self.assertRaises(self.mod.PairNeeded):
+                self.house(patch, owner=False)
+        self.assertEqual(self.mod.load_house()['hands']['phoneAllowed'], h['hands']['phoneAllowed'])
+        self.house({'switches': {'hands': 'on'}, 'hands': {'phoneAllowed': {'buzz': True, 'volume': True}}})
+        h = self.house({'switches': {'hands': 'off'}, 'hands': {'phoneAllowed': {'buzz': False, 'volume': False}}},
+                       owner=False)
+        self.assertEqual((h['switches']['hands'], h['hands']['phoneAllowed']['buzz'], h['hands']['phoneAllowed']['volume']),
+                         ('off', False, False))
 
     def test_each_move_gets_the_right_argv(self):
         self.ready()

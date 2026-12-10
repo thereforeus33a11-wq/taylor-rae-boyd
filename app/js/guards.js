@@ -354,6 +354,54 @@ export function privateHits(query, model) {
 export const LOOKUP_ASK = /\b(?:look(?:\s+[\w']+){0,3}\s+up|look\s+(?:into|for)|lookup|search|google|googling|find\s+(?:out|me|us|the|where|what|when|who|how|if|whether)|check\s+(?:online|the\s+(?:web|internet|news)|out|if|whether|what|when|where|who|how)|research|read\s+(?:up|this|that|it|the|about)|pull\s+up|dig\s+up|on\s+the\s+(?:web|internet|news)|online|internet|what(?:'s|\s+is|\s+are)\s+the\s+(?:weather|forecast|news|score|hours|address|time|traffic|price|prices)|(?:weather|forecast)\s+(?:in|for))\b/i;
 export const ASK_WINDOW = 10 * MIN;
 
+// a fact they ask him plainly that a lookup would answer: the weather (rain, snow, a storm or heat today, tonight,
+// tomorrow or this weekend), a game's score, a price or what something costs, when something happens, whether a place
+// is open or when it closes, what time, who won. Asked of a thing, never of him or them: "how much do you love me", "are
+// you open to that", "when did you know" and "the score of that movie" are talk, not a lookup. Used only to hold his says
+// to the end of the reply (js/mind.js _attempt), so a say ahead of its own search is read with the search. It is never
+// an ask in the privacy sense: LOOKUP_ASK above stays the owner-asked line, here and in serve.py.
+const WHEN_WORDS = String.raw`(?:today|tonight|tomorrow|this\s+weekend)`;
+const WHAT_BE = String.raw`what(?:['’]s|\s+is|\s+are|\s+was|\s+were)`;
+// who the ask is about when it is about one of them: then it is talk
+const NOT_US = String.raw`(?!(?:you|u|ya|we|i|me|us)\b)`;
+const GAME = String.raw`(?:game|match|fight|race|series|bowl|playoffs?|finals?)`;
+export const CHECKABLE_ASK = new RegExp(String.raw`\b(?:` + [
+  String.raw`(?:rain|snow|storm|hot)\w*\b(?:\s+[\w']+){0,3}?\s+${WHEN_WORDS}`,
+  String.raw`${WHEN_WORDS}\b(?:\s+[\w']+){0,3}?\s+(?:rain|snow|storm|hot)`,
+  // a game's score: "what's the score", "the final score", "the score of the Cowboys game", "score right now"
+  String.raw`(?:${WHAT_BE}\s+the|final|latest)\s+scores?`,
+  String.raw`scores?\s+(?:of|in|from|for)\s+(?:[\w'’]+\s+){0,3}?${GAME}`,
+  String.raw`scores?\s+(?:now|right\s+now|tonight|today|last\s+night|yesterday|so\s+far|at\s+the\s+half)`,
+  // a price or a cost: asked of a thing ("how much is it", "what does it cost", "what are gas prices like")
+  String.raw`how\s+much\s+(?:is|are|was|were|['’]s)\s+${NOT_US}(?!too\b|enough\b|that\s+(?:true|right)\b)`,
+  String.raw`how\s+much\s+(?:money|for)\b`,
+  String.raw`(?:how\s+much|what)\s+(?:does|do|did|would|will|['’]?d|is|are)\s+${NOT_US}[^.?!]{0,40}?\b(?:costs?|charge|run|go\s+for|sell\s+for|priced)`,
+  String.raw`${WHAT_BE}\s+(?:[\w'’]+\s+){0,3}?(?:prices?|costs?)`,
+  String.raw`(?:prices?|costs?)\s+(?:of|for|on)\s+[^.?!]{1,40}\?`,
+  // when something happens, of a thing or a place ("when does the store open"), not "when did you know"
+  String.raw`when\s+(?:does|do|did)\s+${NOT_US}`,
+  // whether a place is open: not "are you open to that"
+  String.raw`(?:is|are)\s+${NOT_US}[^.?!]{0,30}?\b(?:open|closed)\b(?!\s+(?:to|with|about|up|off|minded)\b|-)`,
+  String.raw`(?:opens?|closes?|opening|closing)\s+(?:at|on|today|tonight|tomorrow|till|until|late|early|for|hours)`,
+  String.raw`open\s+(?:today|tonight|tomorrow|now|late|till|until|on)`,
+  String.raw`what\s+time\s+(?!(?:do|did|does|will|would|should|can|are|were|is)\s+(?:you|u|ya|we|i)\b)`,
+  String.raw`who\s+won`,
+].join('|') + String.raw`)`, 'i');
+
+// a say that answers such a fact up front, said ahead of the search for it in the same reply: a yes or a no to start
+// ("nah, clear", "yeah, it'll pour") or a result stated ("Dallas won"). A say that he's looking, that he doesn't know
+// yet, or a question back is never one. -> the words that answer, or null. (Numbers, prices and the weather itself are
+// js/self.js lookupAnswer's.)
+const ANSWER_OPEN = /^[^\p{L}\p{N}]*(?:nah|naw|nope|no|yeah|yep|yup|yes|sure|definitely|absolutely|totally)(?![\p{L}\p{N}'])/iu;
+const ANSWER_RESULT = /\b(?:won(?!['’]t)|lost|beat|tied)\b/i;
+const ANSWER_LOOKING = /\b(?:let\s+me|lemme|hang\s+on|hold\s+on|one\s+sec|a\s+sec|give\s+me|check(?:ing)?|look(?:ing)?|search(?:ing)?|find\s+out|dunno|don'?t\s+know|no\s+idea|not\s+sure|no\s+clue)\b/i;
+export function checkableAnswer(text) {
+  const s = plain(text).replace(/\s+/g, ' ').trim();
+  if (!s || /\?\s*["'”’)\]]*\s*$/.test(s) || ANSWER_LOOKING.test(s)) return null;
+  const m = s.match(ANSWER_OPEN) || s.match(ANSWER_RESULT);
+  return m ? m[0].replace(/^[^\p{L}\p{N}]+/u, '') : null;
+}
+
 // asked: their latest words ask for a lookup and hold every one of the terms themselves
 export function ownerAsked(words, hits) {
   const w = plain(words);

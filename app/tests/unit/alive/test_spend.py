@@ -144,6 +144,7 @@ class TestSpend(kit.AliveCase):
 
     def test_the_owners_lane_past_the_cap(self):
         self.start()
+        self.at(kit.local_ms(15, 0))     # the 31 minutes below stay in one day on the phone's clock (the cap is a day's)
         self.house({'closed': {'capUsd': 0.01}})
         self.A.spend.add('runner', 0.05)
         st, b = self.A.notify.reply('you still up?')

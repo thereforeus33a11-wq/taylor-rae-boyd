@@ -15,7 +15,7 @@ let chromium;
 try { ({ chromium } = require('playwright')); } catch (e) { try { ({ chromium } = require('/opt/node-tools/node_modules/playwright')); } catch (e2) { chromium = null; } }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LIVE = path.resolve(HERE, '../../..');
-const LIVE2 = process.env.TAYLOR_LIVE2 || path.join(LIVE, '..', '.scratch', 'live2');
+const LIVE2 = process.env.TAYLOR_LIVE2 || '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2';
 const port = await new Promise((res) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 const scratch = path.join(LIVE2, 'testdata', 'life_browser');
 mkdirSync(path.join(scratch, 'data'), { recursive: true });

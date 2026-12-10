@@ -11,7 +11,7 @@ for f in js/config.js js/self.js js/store.js js/guards.js js/mind.js js/safety.j
 node --test tests/unit/mind/parser.test.mjs tests/unit/mind/trace.test.mjs tests/unit/mind/assemble.test.mjs \
   tests/unit/mind/speech.test.mjs tests/unit/mind/classes.test.mjs tests/unit/mind/mind.test.mjs tests/unit/mind/review.test.mjs \
   tests/unit/mind/him.test.mjs tests/unit/mind/respell.test.mjs tests/unit/mind/guards.test.mjs \
-  tests/unit/mind/freewill.test.mjs tests/unit/mind/kidguard.test.mjs tests/unit/mind/human.test.mjs
+  tests/unit/mind/kidguard.test.mjs tests/unit/mind/human.test.mjs
 # alive3 Part V, his voice: the brains, the wire tag, <feel> in his word, the gates that cut, his appetites, and nothing
 # planner-shaped in what teaches him
 node --test tests/unit/mind/wiretag.test.mjs tests/unit/mind/feel.test.mjs tests/unit/mind/voice.test.mjs \
@@ -20,8 +20,9 @@ node --test tests/unit/mind/wiretag.test.mjs tests/unit/mind/feel.test.mjs tests
 # and what he feels through the phone as he's told it
 for f in runner/runner.mjs runner/shims.mjs js/perms.js; do node --check "$f"; done
 node --test tests/unit/mind/quiet.test.mjs tests/unit/mind/runner.test.mjs tests/unit/mind/phone_notice.test.mjs
-# the Safety golden copies and the standing words (standing_cases.json, the same answers serve.py gives) were taken at UTC
-TZ=UTC node --test tests/unit/mind/safety.test.mjs tests/unit/mind/people.test.mjs
+# the Free will and Safety golden copies and the standing words (standing_cases.json, the same answers serve.py gives)
+# were taken at UTC: run here at UTC, their hash checks run whatever the phone's zone
+TZ=UTC node --test tests/unit/mind/freewill.test.mjs tests/unit/mind/safety.test.mjs tests/unit/mind/people.test.mjs
 # the same day-dependent pieces in two other phone zones
 TZ=Pacific/Auckland node --test tests/unit/mind/assemble.test.mjs tests/unit/mind/classes.test.mjs tests/unit/mind/him.test.mjs tests/unit/mind/guards.test.mjs tests/unit/mind/people.test.mjs
 TZ=America/New_York node --test tests/unit/mind/assemble.test.mjs tests/unit/mind/mind.test.mjs tests/unit/mind/safety.test.mjs

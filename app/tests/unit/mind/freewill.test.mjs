@@ -967,3 +967,226 @@ test('their clock reads by its name, never the zone id ("America/Chicago" read a
   assert.match(c, /on their clock \(Central time\)\./);
   assert.doesNotMatch(c, /Chicago/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// (H3, hands slice 1) the quiet cue is his choice only, and an answer never goes out ahead of its own search
+
+// every chat call of his answers 500 (both brains); the side calls go to the scripted brain
+const brainDown = (t) => { t.mind._fetchFn = async (u, o = {}) => {
+  const b = o.body ? JSON.parse(o.body) : null;
+  if (/\/api\/chat$/.test(u) && b && b.stream === true) { t.down = (t.down || 0) + 1; return new Response('upstream down', { status: 500 }); }
+  return t.B.f(u, o);
+}; };
+
+test('the quiet cue (H3): a 500 from both brains is no quiet of his; the owner sees the error, never the cue', async () => {
+  const t = setup({ house: FREE() });
+  brainDown(t);
+  await t.mind.hear('so what did you think of the game');
+  assert.equal(t.down, 2, 'his brain and the fallback both tried');
+  assert.ok(uiOf(t, 'error').length >= 1);
+  assert.equal(uiOf(t, 'quiet').length, 0);
+  assert.ok(!t.diary().some(d => d.kind === 'quiet'));
+});
+
+test('the quiet cue (H3): every say the gates took is no quiet of his (with and without a retry left)', async () => {
+  // no retry left: the say goes unsaid on the one attempt
+  const t = setup({ house: FREE(), replies: [{ text: '<think>them.</think><say>That sweater is a crime.</say><wait>60</wait>' }] });
+  const now = Date.now();
+  for (let i = 0; i < BUDGET.retriesPerHour; i++) t.mind.budget.take('retry', now);
+  await t.mind.hear('hey');
+  assert.deepEqual(said(t), []);
+  assert.ok(uiOf(t, 'speech').some(x => x[1] && x[1].spoken === false && /sweater/.test(x[1].text)));
+  assert.equal(uiOf(t, 'quiet').length, 0);
+  // with a retry: the second attempt's say is taken too
+  const r = setup({ house: FREE(), replies: [{ text: '<think>them.</think><say>That sweater is a crime.</say><wait>60</wait>' },
+    { text: '<think>them.</think><say>That sweater is a crime, though.</say><wait>60</wait>' }] });
+  await r.mind.hear('hey');
+  assert.ok(!said(r).some(s => /sweater/.test(s)));
+  assert.equal(uiOf(r, 'quiet').length, 0);
+});
+
+test('the quiet cue (H3): a search-only reply is no quiet; his answer comes on the result turn', async () => {
+  const t = setup({ house: FREE(), replies: [
+    { text: '<think>no clue. look it up.</think><do>search: big storm of 1953</do><wait>120</wait>' },
+    { text: '<think>there it is.</think><say>Nineteen fifty-three, the big one.</say><wait>120</wait>' }] });
+  await t.mind.hear('tell me about the big storm of 1953');
+  assert.equal(uiOf(t, 'quiet').length, 0, 'not while his search is out');
+  assert.equal(searches(t).length, 1);
+  await sleep(950); await settle(t);
+  assert.equal(t.B.chats.length, 2);
+  assert.match(t.lastUser(1), /Your search for "big storm of 1953" came back/);
+  assert.deepEqual(said(t), ['Nineteen fifty-three, the big one.']);
+  assert.equal(uiOf(t, 'quiet').length, 0);
+  assert.ok(!t.diary().some(d => d.kind === 'quiet'));
+  // a read of a link the same
+  const r = setup({ house: FREE(), replies: [{ text: '<think>open it.</think><do>read: https://example.org/storms</do><wait>120</wait>' }] });
+  await r.mind.hear('what do you make of https://example.org/storms');
+  assert.equal(uiOf(r, 'quiet').length, 0);  // a search the house refused (the browser isn't hooked up): his reply was still a lookup, never a quiet he chose
+  const b = setup({ house: FREE(), manifest: manifestObj(['CONTINUOUS MIC', 'AUDIBLE SPEECH', 'VISIBLE']), replies: [{ text: '<think>look it up.</think><do>search: big storm of 1953</do><wait>120</wait>' }] });
+  await b.mind.hear('tell me about the big storm of 1953');
+  assert.ok(uiOf(b, 'action').some(x => x[1] === 'search' && x[3] && x[3].blocked === 'no browsing'));
+  assert.equal(searches(b).length, 0);
+  assert.equal(uiOf(b, 'quiet').length, 0);
+});
+
+test('the quiet cue (H3): his own tags and no say is still his choice: the cue, once; Free will off, none', async () => {
+  for (const [will, cue] of [['on', 1], ['off', 0]]) {
+    const t = setup({ house: houseObj({}, will), replies: [{ text: '<think>not in the mood for this.</think><feel>tired 0.4</feel><wait>300</wait>' }] });
+    await t.mind.hear('so what did you think of the game');
+    assert.equal(uiOf(t, 'quiet').length, cue, will);
+    assert.equal(t.diary().filter(d => d.kind === 'quiet').length, cue, will);
+  }
+});
+
+// the order things happened in: his says, and when the reply's stream ended
+const sayWhenDone = (t) => { const at = []; t.voice.onPhrase = (text) => at.push({ text, done: t.B.chats.at(-1).done }); return at; };
+
+test('answer-then-search (H3): "will it rain tomorrow" answered "nah, clear" before the search: the say is cut, he answers after it (both modes)', async () => {
+  for (const will of ['on', 'off']) {
+    const t = setup({ house: houseObj({}, will), replies: [
+      { text: "<think>never rains here.</think><say>Nah, clear.</say><do>search: weather tomorrow</do><wait>120</wait>" },
+      { text: '<think>let it come back.</think><do>search: weather tomorrow</do><say>Checking.</say><wait>120</wait>' },
+      { text: '<think>there.</think><say>Dry all day, they say.</say><wait>120</wait>' }] });
+    await t.mind.hear('will it rain tomorrow');
+    assert.ok(!said(t).includes('Nah, clear.'), `${will}: ${said(t).join(' | ')}`);
+    assert.ok(t.diary().some(d => d.kind === 'lookup_cut' && d.where === 'held' && d.match === 'Nah'), will);
+    assert.ok(t.lastUser(1).includes(LOOKUP_LINE), will);
+    assert.equal(searches(t).length, 1, `${will}: nothing of the cut attempt was done`);
+    await sleep(950); await settle(t);
+    assert.deepEqual(said(t), ['Checking.', 'Dry all day, they say.'], will);
+    assert.match(t.lastUser(2), /Your search for "weather tomorrow" came back/, will);
+  }
+});
+
+test('answer-then-search (H3): "how much is X" the same; "who won the game" holds his says to the end of the reply', async () => {
+  const t = setup({ replies: [
+    { text: '<think>cheap.</think><say>About twenty bucks.</say><do>search: pearl snap buttons price</do><wait>120</wait>' },
+    { text: '<think>look first.</think><do>search: pearl snap buttons price</do><say>Looking.</say><wait>120</wait>' }] });
+  await t.mind.hear('how much is a set of pearl snap buttons');
+  assert.ok(!said(t).some(s => /twenty/.test(s)), said(t).join(' | '));
+  assert.ok(said(t).includes('Looking.'));
+  assert.equal(searches(t).length, 1);
+  // a result stated ahead of the search
+  const w = setup({ replies: [
+    { text: '<think>dallas, easy.</think><say>Dallas won.</say><do>search: who won the game last night</do><wait>120</wait>' },
+    { text: '<think>check.</think><do>search: who won the game last night</do><say>Give me a sec.</say><wait>120</wait>' }] });
+  await w.mind.hear('who won the game last night');
+  assert.ok(!said(w).includes('Dallas won.'));
+  assert.ok(said(w).includes('Give me a sec.'));
+  // held: nothing he says goes out before the reply is through, even what isn't an answer
+  const h = setup({ replies: [{ text: '<think>hm.</think><say>Good question.</say><do>search: who won the game last night</do><wait>120</wait>' }] });
+  const at = sayWhenDone(h);
+  await h.mind.hear('who won the game last night');
+  assert.deepEqual(at, [{ text: 'Good question.', done: true }]);
+  // with no retry left the answer still goes unsaid; the rest goes out and he is told on his next turn
+  const n = setup({ replies: [{ text: '<think>dallas.</think><say>Dallas won.</say><do>search: who won the game last night</do><say>Checking anyway.</say><wait>120</wait>' }] });
+  const now = Date.now();
+  for (let i = 0; i < BUDGET.retriesPerHour; i++) n.mind.budget.take('retry', now);
+  await n.mind.hear('who won the game last night');
+  assert.deepEqual(said(n), ['Checking anyway.']);
+  assert.equal(searches(n).length, 1);
+  assert.ok(n.mind.pending.some(p => p.live === LOOKUP_LINE));
+});
+
+test('answer-then-search (H3): his own moments hold their says to the end; plain talk still streams as it always did', async () => {
+  // his own moment: an answer ahead of his own search is read with it
+  const s = setup({ house: FREE(), replies: [
+    { text: "<think>bet it's nice out.</think><say>It's 72 and sunny.</say><do>search: weather Tucson today</do><wait>600</wait>" },
+    { text: '<think>see first.</think><do>search: weather Tucson today</do><wait>600</wait>' }] });
+  await s.mind.turn('[Quiet. Itch: poking around online.]', { kind: 'spont' });
+  assert.ok(!said(s).some(x => /72/.test(x)), said(s).join(' | '));
+  assert.ok(s.diary().some(d => d.kind === 'lookup_cut' && d.where === 'held'));
+  const s2 = setup({ house: FREE(), replies: [{ text: '<think>bored.</think><say>Huh.</say><wait>600</wait>' }] });
+  const at2 = sayWhenDone(s2);
+  await s2.mind.turn('[Quiet. Itch: poking around online.]', { kind: 'spont' });
+  assert.deepEqual(at2, [{ text: 'Huh.', done: true }]);
+  // spoken to plainly: his first words go out while the rest of the reply is still coming
+  const p = setup({ replies: [{ text: '<think>them.</think><say>Hey.</say><say>Good to hear you.</say><wait>60</wait>' }] });
+  const at = sayWhenDone(p);
+  await p.mind.hear('hey');
+  assert.equal(at[0].text, 'Hey.');
+  assert.equal(at[0].done, false, 'not held');
+  // the honesty gates off (Safety): no hold, as before: the say goes out while the reply is still coming, on an ask and on
+  // his own moment alike
+  const o = setup({ house: houseObj({ safety: { honesty: 'off' } }), replies: [{ text: '<think>them.</think><say>Nah, clear.</say><do>search: weather tomorrow</do><wait>120</wait>' }] });
+  const ato = sayWhenDone(o);
+  await o.mind.hear('will it rain tomorrow');
+  assert.deepEqual(said(o), ['Nah, clear.']);
+  assert.deepEqual(ato, [{ text: 'Nah, clear.', done: false }], 'honesty off: not held');
+  const os = setup({ house: houseObj({ safety: { honesty: 'off' } }, 'on'), replies: [{ text: '<think>bored.</think><say>Huh.</say><wait>600</wait>' }] });
+  const atos = sayWhenDone(os);
+  await os.mind.turn('[Quiet. Itch: poking around online.]', { kind: 'spont' });
+  assert.deepEqual(atos, [{ text: 'Huh.', done: false }], 'honesty off, his own moment: not held');
+});
+
+// (lead, w1b) the quiet cue on the breaks that are not his choice, each beside the reply that is
+
+// his chat calls answer what `answer(n)` gives (n from 1); the side calls go to the scripted brain
+const brainAnswers = (t, answer) => { t.mind._fetchFn = async (u, o = {}) => {
+  const b = o.body ? JSON.parse(o.body) : null;
+  if (/\/api\/chat$/.test(u) && b && b.stream === true) { t.n = (t.n || 0) + 1; return answer(t.n); }
+  return t.B.f(u, o);
+}; };
+// a whole streamed reply whose last chunk carries the brain's finish reason
+const streamed = (text, finish) => {
+  const lines = [];
+  for (let i = 0; i < text.length; i += 6) lines.push(`data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(i, i + 6) } }] })}\n\n`);
+  lines.push(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: finish }] })}\n\n`, 'data: [DONE]\n\n');
+  return new Response(lines.join(''), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+};
+const QUIET_TAGS = '<think>not in the mood for this.</think><feel>tired 0.4</feel><wait>300</wait>';
+
+test('the quiet cue (lead w1b): a reply cut at the length limit is no quiet of his; the same reply ended whole is', async () => {
+  for (const [finish, cue] of [['length', 0], ['stop', 1]]) {
+    const t = setup({ house: FREE() });
+    brainAnswers(t, () => streamed(QUIET_TAGS, finish));
+    await t.mind.hear('so what did you think of the game');
+    assert.equal(t.n, 1, `${finish}: nothing asked again`);
+    assert.equal(uiOf(t, 'quiet').length, cue, finish);
+    assert.equal(t.diary().filter(d => d.kind === 'quiet').length, cue, finish);
+    if (finish === 'length') assert.ok(t.diary().some(d => d.kind === 'cut_length'));
+  }
+});
+
+test('the quiet cue (lead w1b): a reply with no tags is no quiet of his (nothing at all, twice; plain words are spoken)', async () => {
+  const e = setup({ house: FREE(), replies: () => ({ text: '' }) });
+  await e.mind.hear('so what did you think of the game');
+  assert.equal(e.B.chats.length, 2, 'an empty reply gets its one more try');
+  assert.deepEqual(said(e), []);
+  assert.equal(uiOf(e, 'quiet').length, 0);
+  assert.ok(!e.diary().some(d => d.kind === 'quiet'));
+  const p = setup({ house: FREE(), replies: [{ text: 'eh, it was fine' }] });
+  await p.mind.hear('so what did you think of the game');
+  assert.equal(said(p).length, 1);
+  assert.equal(uiOf(p, 'quiet').length, 0);
+});
+
+test('the quiet cue (lead w1b): the lease, the closed cap and a pause from the server are no quiet of his', async () => {
+  for (const [why, status, body] of [['lease', 423, '{"error":"another mind holds him","lease":true}'],
+    ['closed cap', 429, '{"error":"closed cap: used up today"}'], ['paused (server)', 423, '{"error":"paused"}']]) {
+    const t = setup({ house: FREE() });
+    brainAnswers(t, () => new Response(body, { status, headers: { 'content-type': 'application/json' } }));
+    await t.mind.hear('so what did you think of the game');
+    assert.equal(t.n, 1, `${why}: no fallback brain, no retry`);
+    assert.ok(t.diary().some(d => d.kind === 'held' && d.why === why), why);
+    assert.equal(uiOf(t, 'quiet').length, 0, why);
+    assert.ok(!t.diary().some(d => d.kind === 'quiet'), why);
+    assert.equal(uiOf(t, 'error').length, 0, `${why}: a quiet stop, no error`);
+  }
+});
+
+test('answer-then-search (lead w1b): everyday talk streams; a fact asked of a thing holds his says to the end of the reply', async () => {
+  for (const ask of ['how much do you love me', 'are you open to that', 'I love the score of that movie']) {
+    const t = setup({ house: FREE(), replies: [{ text: '<think>them.</think><say>Sure.</say><say>More than I let on.</say><wait>60</wait>' }] });
+    const at = sayWhenDone(t);
+    await t.mind.hear(ask);
+    assert.equal(at[0].text, 'Sure.', ask);
+    assert.equal(at[0].done, false, `${ask}: not held`);
+  }
+  for (const ask of ['how much does a new truck cost', 'is the post office open today', "what's the score of the Cowboys game"]) {
+    const t = setup({ house: FREE(), replies: [{ text: '<think>hm.</think><say>Good question.</say><say>Hang on.</say><wait>60</wait>' }] });
+    const at = sayWhenDone(t);
+    await t.mind.hear(ask);
+    assert.deepEqual(at.map(x => x.done), [true, true], `${ask}: held`);
+  }
+});

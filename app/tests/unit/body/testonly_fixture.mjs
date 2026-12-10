@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const LIVE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-export const LIVE2 = process.env.TAYLOR_LIVE2 || path.join(LIVE, '..', '.scratch', 'live2');
+export const LIVE2 = process.env.TAYLOR_LIVE2 || '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2';
 export const FX = process.env.TAYLOR_LAYERS_FIXTURE || path.join(LIVE2, 'layers_testonly');
 export const md5f = (f) => createHash('md5').update(readFileSync(f)).digest('hex');
 

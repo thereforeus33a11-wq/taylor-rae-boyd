@@ -62,6 +62,7 @@ class TestGlance(TS.KidBase):
     def ready(self, fit='on', eyes='on'):
         s = self.srv.start()
         self.setup_done(s)
+        s.pair()            # the fit check on is a move away from safe: the owner's paired page
         st, _, b, _ = s.post('/api/house', {'patch': {'senses': {'fit': fit}, 'switches': {'eyes': eyes}}})
         self.assertEqual(st, 200, b)
         return s

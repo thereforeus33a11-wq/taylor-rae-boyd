@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../../.."
 for f in js/life.js js/senses.js js/eyes.js js/ears.js; do node --check "$f"; done
 # byte-code goes to LIVE2, never next to serve.py
-LIVE2="${TAYLOR_LIVE2:-$(cd .. && pwd)/.scratch/live2}"
+LIVE2="${TAYLOR_LIVE2:-/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2}"
 PYTHONPYCACHEPREFIX="$LIVE2/pycache" python3 -m py_compile serve.py
 TZ=Pacific/Auckland node --test tests/unit/life/life.test.mjs tests/unit/life/governor.test.mjs tests/unit/life/probe.test.mjs
 TZ=America/New_York node --test tests/unit/life/life.test.mjs

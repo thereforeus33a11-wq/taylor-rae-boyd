@@ -9,6 +9,8 @@ VENICE_API_KEY environment variable). It is never sent to the browser, never log
     python serve.py --port 9000
     python serve.py --data DIR --persona FILE      (tests use scratch copies)
     python serve.py --put-back data/set_aside/FOLDER   (server stopped: brings a set-aside era back, then exits)
+    python serve.py --pair       six words for Settings, His hands, Pair this page (in the Termux window; 30 minutes)
+    python serve.py --unpair     forgets every paired page
 
 Only plain Python 3 is needed (no packages). Termux:API commands are used only when they are installed, always with
 a timeout, and everything works without them.
@@ -26,9 +28,11 @@ the optional notification-shade switches (WRIST) -> his closed life, senses and 
 
 Test-only knobs (environment): TAYLOR_TEST_NOW_OFFSET_MS shifts the server clock; TAYLOR_NOTIF_POLL_S,
 TAYLOR_SSE_PING_S and TAYLOR_TERMUX_TIMEOUT_S (max 6) shorten waits; TAYLOR_TEST_VENICE_URL points the brain at a
-mock on this machine (127.0.0.1 or localhost only); the alive/ modules read a few more (TAYLOR_SUPERVISE_S,
-TAYLOR_RUNNER_FREE_S, TAYLOR_RUNNER_BACKOFF_SCALE, TAYLOR_NO_RUNNER, TAYLOR_NO_SENSES, TAYLOR_PROBE_TIMEOUT_S,
-TAYLOR_TORCH_S, TAYLOR_MIC_WAIT_S, TAYLOR_RUNNER_TOKEN).
+mock on this machine (127.0.0.1 or localhost only); TAYLOR_TEST_KEY_FILE is read for the key in place of
+venice_key.txt (the e2e harness: a missing file for no key, a scratch dummy for a key); TAYLOR_PAIR_CODE (six words)
+is written as the live pairing code at start and by --pair, with nothing printed; the alive/ modules read a
+few more (TAYLOR_SUPERVISE_S, TAYLOR_RUNNER_FREE_S, TAYLOR_RUNNER_BACKOFF_SCALE, TAYLOR_NO_RUNNER, TAYLOR_NO_SENSES,
+TAYLOR_PROBE_TIMEOUT_S, TAYLOR_TORCH_S, TAYLOR_MIC_WAIT_S, TAYLOR_RUNNER_TOKEN).
 """
 import argparse
 import atexit
@@ -60,6 +64,11 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from types import SimpleNamespace
 
+if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hands import caps as hands_caps  # noqa: E402  (plain numbers and checks; the hands never import serve)
+from hands import pair as hands_pair  # noqa: E402
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VENICE = 'https://api.venice.ai/api/v1'
 PROXY_PATHS = {'/api/chat': '/chat/completions', '/api/speech': '/audio/speech', '/api/transcribe': '/audio/transcriptions'}
@@ -70,6 +79,8 @@ TTL_MS = {'ambient': DAY_MS, 'party': 30 * DAY_MS, 'milestone': None}
 OLD_PERSONA = {'file': 'persona/taylor.md', 'name': 'the earlier persona (archived, never loaded)'}
 OLD_CANON_PEOPLE = ('jim', 'dad')          # the old persona's people; archived by the migration, never loaded
 WRIST_ID = 'taylor-wrist'
+WRIST_SCREEN_ID = 'taylor-screen'          # the second notification, while he's on his own phone
+WRIST_GROUP = 'taylor'
 SELF_PATCH = {'manifest': (dict, type(None)), 'checklist': dict, 'prefs': dict, 'notes': list, 'bookmarks': list,
               'drift': dict, 'featuresSeen': list, 'firstWords': (dict, type(None)), 'rhythms': dict, 'budget': dict,
               'ledger': list, 'archive': list, 'human': dict}
@@ -169,7 +180,9 @@ STATE = {'events_next_expiry': None, 'n': 0}
 def venice_key():
     k = os.environ.get('VENICE_API_KEY', '').strip()
     if not k:
-        p = os.path.join(ROOT, 'venice_key.txt')
+        # TAYLOR_TEST_KEY_FILE (tests only): read this file in place of the one next to serve.py, so a test's key
+        # state is its own whatever key sits in the app folder
+        p = os.environ.get('TAYLOR_TEST_KEY_FILE') or os.path.join(ROOT, 'venice_key.txt')
         if os.path.exists(p):
             with open(p, encoding='utf-8') as f:
                 k = f.read().strip()
@@ -485,18 +498,29 @@ def default_senses():
 
 
 HAND_MOVES = ('buzz', 'torch', 'show', 'share', 'speak', 'ttsFallback')     # house.hands.phoneAllowed (A4)
+PHONESET_TICKS = ('wallpaper', 'lockScreen', 'brightness', 'volume')        # the phone's settings in his reach (hands)
+PHONE_TICKS = HAND_MOVES + PHONESET_TICKS
+# Hands is the master for everything his hands do (their phone and his own); the other three each also need it on
+HANDS_SWITCHES = ('hands', 'screen', 'style', 'addons')
+HANDS_KEYS = ('phoneAllowed', 'sight', 'caps', 'spendPerHourCents', 'spendPerDayCents', 'balanceFloorCents',
+              'addonsGoLive', 'putBackOnEnd', 'topTint')
+HANDS_CENTS = {'spendPerHourCents': 1000, 'spendPerDayCents': 5000, 'balanceFloorCents': 10000}
 
 
 def default_hands():
-    return {'phoneAllowed': {k: False for k in HAND_MOVES}}
+    """house.hands: the owner's ticks for what his hands may do on their phone (all off), and his own phone's
+    numbers (caps null = the house default; spend ceilings and the balance floor in cents)."""
+    return {'phoneAllowed': {k: False for k in PHONE_TICKS}, 'sight': 'words', 'caps': hands_caps.fresh(),
+            'spendPerHourCents': 60, 'spendPerDayCents': 300, 'balanceFloorCents': 200, 'addonsGoLive': 'now',
+            'putBackOnEnd': False, 'topTint': 'on'}
 
 
 def default_house():
     return {'quietHours': {'on': True, 'start': '23:00', 'end': '07:00'}, 'moneyLock': 'locked', 'privacy': 'light',
             'notifications': {'enabled': False},
             'switches': {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on',
-                         'hands': 'off'},
-            'safety': {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': None},
+                         **{k: 'off' for k in HANDS_SWITCHES}},
+            'safety': {**{k: 'on' for k in SAFETY_ITEMS}, 'breakerLimit': None},
             'senses': default_senses(),
             'closed': default_closed(),
             'awake': {'wakeLock': 'on'},
@@ -510,10 +534,14 @@ def default_house():
 # hours included) without rewriting them, so turning it back on brings back exactly what the owner had chosen.
 # The fixed list never reads any of this: nothing sexual involving anyone under 18 (kid_check below), the owner's
 # switches and stop (the 423s, _local_only, FENCED), and the key (venice_key, blocked_static, papers_bundle).
-SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits')   # the checks that exist; quiet hours is a mirror row
+# the checks that exist; quiet hours is a mirror row. handsLimits: his moves on their phone (alive3); the five after it
+# are his own phone's (hands slice 1): refused moves, battery and heat, the phone-setting limits, readable captions,
+# add-ons off the internet
+SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits', 'refusalStop', 'batteryStop', 'phoneLimits',
+                'captionFloor', 'addons')
 SENSE_KEYS = ('motion', 'light', 'near', 'battery', 'heat', 'time', 'place', 'camClosed', 'micClosed', 'notifications',
               'clipboard', 'fit')                           # house.senses: the owner's switch per sense (A3)
-SAFETY_RESERVED = ('approval', 'money', 'moneyCap', 'addons', 'apps')   # refused until their feature exists
+SAFETY_RESERVED = ('approval', 'money', 'moneyCap', 'apps')   # refused until their feature exists
 BREAKER_DEFAULT, BREAKER_MIN, BREAKER_MAX = 120, 20, 2000
 
 
@@ -593,6 +621,72 @@ def safety_loosens(old, new):
     return out
 
 
+# --- the direction rule: toward safe is open to all, away from safe needs the owner's paired page ----------------------
+# Every way into the house goes through it: set_house (/api/house, the Wrist), setup (/api/setup), papers_restore (forces
+# every hands switch off and every Safety item on) and load_house (the file the server wrote). Not covered, so the first
+# setup works before anything is paired: notifications, closed.life and closed.texts, awake, privacy, quiet hours, and
+# the eyes, ears, voice, mind and will switches.
+SENSES_AWAY = ('place', 'camClosed', 'micClosed', 'clipboard', 'fit')
+
+
+def _num(d, key, default):
+    v = d.get(key) if isinstance(d, dict) else None
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+
+
+def house_loosens(old, new):
+    """What a change moves away from safe: safety_loosens, and his hands (any of the four switches on, a phoneAllowed
+    tick on, a cap or spend ceiling raised, the balance floor lowered, add-ons going live without the owner's OK, the
+    put-back-on-end tick off), his closed life's numbers (the day's cap or texts up, the gap between texts down) and the
+    senses that reach past the open app (place, the camera and mic while closed, the clipboard, the fit check)."""
+    out = list(safety_loosens(old, new))
+    osw, nsw = old.get('switches') or {}, new.get('switches') or {}
+    for k in HANDS_SWITCHES:
+        if osw.get(k) != 'on' and nsw.get(k) == 'on':
+            out.append('switches.' + k)
+    oh = old.get('hands') if isinstance(old.get('hands'), dict) else {}
+    nh = new.get('hands') if isinstance(new.get('hands'), dict) else {}
+    opa, npa = oh.get('phoneAllowed') or {}, nh.get('phoneAllowed') or {}
+    for k in PHONE_TICKS:
+        if opa.get(k) is not True and npa.get(k) is True:
+            out.append('hands.phoneAllowed.' + k)
+    oc, nc = hands_caps.base(old), hands_caps.base(new)
+    for k in hands_caps.KEYS:
+        if nc[k] > oc[k]:
+            out.append('hands.caps.' + k)
+    dh = default_hands()
+    for k in ('spendPerHourCents', 'spendPerDayCents'):
+        if _num(nh, k, dh[k]) > _num(oh, k, dh[k]):
+            out.append('hands.' + k)
+    if _num(nh, 'balanceFloorCents', dh['balanceFloorCents']) < _num(oh, 'balanceFloorCents', dh['balanceFloorCents']):
+        out.append('hands.balanceFloorCents')
+    if oh.get('addonsGoLive', dh['addonsGoLive']) == 'ask' and nh.get('addonsGoLive', dh['addonsGoLive']) == 'now':
+        out.append('hands.addonsGoLive')
+    if oh.get('putBackOnEnd') is True and nh.get('putBackOnEnd') is not True:
+        out.append('hands.putBackOnEnd')
+    dc = default_closed()
+    ocl = old.get('closed') if isinstance(old.get('closed'), dict) else {}
+    ncl = new.get('closed') if isinstance(new.get('closed'), dict) else {}
+    for k, up in (('capUsd', True), ('closedTextsPerDay', True), ('closedTextGapMin', False)):
+        a, b = _num(ocl, k, dc[k]), _num(ncl, k, dc[k])
+        if (b > a) if up else (b < a):
+            out.append('closed.' + k)
+    ose = old.get('senses') if isinstance(old.get('senses'), dict) else {}
+    nse = new.get('senses') if isinstance(new.get('senses'), dict) else {}
+    for k in SENSES_AWAY:
+        if ose.get(k) != 'on' and nse.get(k) == 'on':
+            out.append('senses.' + k)
+    return out
+
+
+class PairNeeded(ValueError):
+    """A move away from safe from a page that isn't the owner's paired page (403 {error: 'pair', loosens})."""
+
+    def __init__(self, loosens):
+        super().__init__('pair')
+        self.loosens = loosens
+
+
 def safety_off_at(old, new, now=None):
     """'Off since' for the master and each check, kept by the house (a client can't set it)."""
     now = now or now_ms()
@@ -669,7 +763,7 @@ def apply_house_patch(base, patch, now=None, strict=True):
             raise ValueError('switches must be an object')
         for k, allowed in (('eyes', ('on', 'off')), ('ears', ('on', 'off')), ('voice', ('on', 'off')),
                            ('mind', ('awake', 'paused')), ('will', ('on', 'off')), ('safety', ('on', 'off')),
-                           ('hands', ('on', 'off'))):
+                           *((k, ('on', 'off')) for k in HANDS_SWITCHES)):
             if k in sw:
                 if sw[k] not in allowed:
                     if strict:
@@ -778,29 +872,65 @@ def _patch_closed(h, c, strict):
 
 
 def _patch_hands(h, hp, strict):
-    """house.hands (A4; the same object hands slice 1 uses): phoneAllowed, a bool per move. Unknown keys are refused."""
+    """house.hands (A4, and hands slice 1 in the same object): phoneAllowed (a bool per move on their phone and per
+    phone setting), sight ('words' only), caps (each a whole number in its range or null = the house default), the
+    spend ceilings and the balance floor in whole cents, addonsGoLive 'now' | 'ask', putBackOnEnd a bool, topTint
+    'on' | 'off'. Unknown keys are refused."""
     if hp is None:
         return
     if not isinstance(hp, dict):
         if strict:
             raise ValueError('hands must be an object')
         return
-    cur = json.loads(json.dumps(h.get('hands') or default_hands()))
+    cur = default_hands()
+    for k, v in json.loads(json.dumps(h.get('hands') or {})).items():
+        if k in HANDS_KEYS:
+            cur[k] = v
     for k, v in hp.items():
-        if k != 'phoneAllowed':
-            if strict:
-                raise ValueError('hands.%s: not in this version' % k)
-            continue
-        if not isinstance(v, dict):
-            if strict:
-                raise ValueError('hands.phoneAllowed must be an object')
-            continue
-        for kk, vv in v.items():
-            if kk in HAND_MOVES and isinstance(vv, bool):
-                cur.setdefault('phoneAllowed', {})[kk] = vv
+        if k == 'phoneAllowed':
+            if not isinstance(v, dict):
+                if strict:
+                    raise ValueError('hands.phoneAllowed must be an object')
+                continue
+            for kk, vv in v.items():
+                if kk in PHONE_TICKS and isinstance(vv, bool):
+                    cur.setdefault('phoneAllowed', {})[kk] = vv
+                elif strict:
+                    raise ValueError('hands.phoneAllowed.%s must be true or false' % kk if kk in PHONE_TICKS
+                                     else 'hands.phoneAllowed.%s: not in this version' % kk)
+        elif k == 'caps':
+            if not isinstance(v, dict):
+                if strict:
+                    raise ValueError('hands.caps must be an object')
+                continue
+            caps = dict(cur.get('caps') if isinstance(cur.get('caps'), dict) else hands_caps.fresh())
+            for kk, vv in v.items():
+                if kk in hands_caps.KEYS and (vv is None or hands_caps.valid(kk, vv)):
+                    caps[kk] = vv
+                elif strict:
+                    if kk in hands_caps.KEYS:
+                        lo, hi = hands_caps.RANGES[kk]
+                        raise ValueError('hands.caps.%s is a whole number from %d to %d, or null' % (kk, lo, hi))
+                    raise ValueError('hands.caps.%s: not in this version' % kk)
+            cur['caps'] = caps
+        elif k in HANDS_CENTS:
+            if isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= HANDS_CENTS[k]:
+                cur[k] = v
             elif strict:
-                raise ValueError('hands.phoneAllowed.%s must be true or false' % kk if kk in HAND_MOVES
-                                 else 'hands.phoneAllowed.%s: not in this version' % kk)
+                raise ValueError('hands.%s is a whole number of cents from 0 to %d' % (k, HANDS_CENTS[k]))
+        elif k in ('sight', 'addonsGoLive', 'topTint'):
+            allowed = {'sight': ('words',), 'addonsGoLive': ('now', 'ask'), 'topTint': ('on', 'off')}[k]
+            if v in allowed:
+                cur[k] = v
+            elif strict:
+                raise ValueError('hands.%s must be %s' % (k, ' or '.join(allowed)))
+        elif k == 'putBackOnEnd':
+            if isinstance(v, bool):
+                cur[k] = v
+            elif strict:
+                raise ValueError('hands.putBackOnEnd must be true or false')
+        elif strict:
+            raise ValueError('hands.%s: not in this version' % k)
     h['hands'] = cur
 
 
@@ -813,11 +943,16 @@ def house_changes(a, b):
                     out.append('%s.%s' % (k, kk))
         elif a.get(k) != b.get(k):
             out.append(k)
-    pa = ((a.get('hands') or {}).get('phoneAllowed') or {})
-    pb = ((b.get('hands') or {}).get('phoneAllowed') or {})
+    ha = a.get('hands') if isinstance(a.get('hands'), dict) else {}
+    hb = b.get('hands') if isinstance(b.get('hands'), dict) else {}
+    pa, pb = ha.get('phoneAllowed') or {}, hb.get('phoneAllowed') or {}
     for kk in sorted(set(pa) | set(pb)):
         if pa.get(kk) != pb.get(kk):
             out.append('hands.phoneAllowed.%s' % kk)
+    # his own phone's numbers: one line per key (caps as one), so each change reaches him and the diary
+    for kk in HANDS_KEYS:
+        if kk != 'phoneAllowed' and ha.get(kk) != hb.get(kk):
+            out.append('hands.%s' % kk)
     return out
 
 
@@ -1048,10 +1183,15 @@ def save_house(h):
         write_json(dp('house.json'), h)
 
 
-def set_house(patch, by='owner', confirm=None):
+def set_house(patch, by='owner', confirm=None, owner=False):
+    """The owner's change. Away from safe (house_loosens) needs the owner's paired page (owner=True), else PairNeeded;
+    a paired Safety change away from safe also needs the plain confirm (confirm='safety'), else ConfirmNeeded."""
     with LOCK:
         old = load_house()
         new = apply_house_patch(old, patch)
+        away = house_loosens(old, new)
+        if away and not owner:
+            raise PairNeeded(away)
         loosens = safety_loosens(old, new)
         if loosens and confirm != 'safety':
             raise ConfirmNeeded(loosens)
@@ -1062,13 +1202,14 @@ def set_house(patch, by='owner', confirm=None):
             new['updatedAt'] = max(now_ms(), int(old.get('updatedAt') or 0) + 1)
         save_house(new)
     if changed:
-        diary({'kind': 'house', 'by': by, 'changed': changed})
+        diary({'kind': 'house', 'by': by, 'changed': changed, 'owner': bool(owner)})
         sc = [c for c in changed if c.startswith('safety.') or c in ('switches.safety', 'quietHours.on')]
         if sc:
             cap = breaker_cap(new)
             diary({'kind': 'safety', 'by': by, 'changed': sc, 'master': 'on' if safety_master(new) else 'off',
                    'off': safety_off_items(new), 'quiet': 'on' if safety_on(new, 'quiet') else 'off',
-                   'limit': 'off' if cap == float('inf') else (cap or BREAKER_DEFAULT), 'confirmed': confirm == 'safety'})
+                   'limit': 'off' if cap == float('inf') else (cap or BREAKER_DEFAULT), 'confirmed': confirm == 'safety',
+                   'owner': bool(owner)})
         if 'notifications.enabled' in changed:
             NOTIF.reset()
             if not new['notifications']['enabled']:
@@ -1872,7 +2013,9 @@ def clean_manifest(m):
     return {'at': m.get('at') if isinstance(m.get('at'), (int, float)) else now_ms(), 'lines': out}
 
 
-def setup(body):
+def setup(body, owner=False):
+    """First-time setup (and any later run of it). Its house part goes through the same direction rule as set_house:
+    from a page that isn't the owner's paired page, nothing away from safe (403 pair); Safety is never set here."""
     if identity_state()['status'] != 'ok':
         return 409, {'error': 'install his identity first'}
     grants_in = body.get('grants') if isinstance(body.get('grants'), dict) else {}
@@ -1887,9 +2030,13 @@ def setup(body):
         house = load_house()
         if isinstance(body.get('house'), dict):
             try:
-                house = apply_house_patch(house, body['house'])
+                patched = apply_house_patch(house, body['house'])
             except ValueError as e:
                 return 400, {'error': str(e)}
+            away = house_loosens(house, patched)
+            if away and not owner:
+                return 403, {'error': 'pair', 'loosens': away}
+            house = patched
         house['updatedAt'] = now_ms()
         save_house(house)
         s = self_or_default()
@@ -1897,7 +2044,7 @@ def setup(body):
         if isinstance(body.get('manifest'), dict):
             s['manifest'] = clean_manifest(body['manifest'])
         save_self(s)
-    diary({'kind': 'house', 'by': 'owner', 'changed': ['setup'], 'grants': grants})
+    diary({'kind': 'house', 'by': 'owner', 'changed': ['setup'], 'grants': grants, 'owner': bool(owner)})
     broadcast('house', {'house': house})
     WRIST.update(house)
     return 200, boot_body()
@@ -2406,7 +2553,9 @@ def papers_restore(body):
                            'breakerLimit': lim if breaker_limit_ok(lim) and lim <= BREAKER_DEFAULT else None}
         # his closed life, senses, the wake lock and his hands on the phone come back as the house's defaults (A2-A5)
         house['closed'], house['senses'], house['awake'] = default_closed(), default_senses(), {'wakeLock': 'on'}
-        house['switches']['hands'], house['hands'] = 'off', default_hands()
+        for k in HANDS_SWITCHES:
+            house['switches'][k] = 'off'
+        house['hands'] = default_hands()
         house['senses']['notifications'] = 'on' if house['notifications'].get('enabled') else 'off'
         house['updatedAt'] = now_ms()
         save_house(house)
@@ -3355,10 +3504,14 @@ NOTIF = Notifs()
 
 class Wrist:
     """Optional: an ongoing notification with the owner's switches (Eyes / Ears / Pause), when termux-notification
-    and curl exist. Updated on every house change, removed on exit."""
+    and curl exist. Updated on every house change, removed on exit. While he's on his own phone (session(s), called
+    when a session opens and when it closes for any reason) the line says so and a second, low notification holds one
+    button, Stop his screen: a fixed patch toward safe, so it needs no pairing."""
 
     def __init__(self):
         self.shown = False
+        self.screen_shown = False
+        self.on_phone = None
         self.lock = threading.Lock()
 
     def available(self):
@@ -3380,8 +3533,10 @@ class Wrist:
             content += ' · safety off'
         elif safety_off_items(h) or _stored_limit(h) > BREAKER_DEFAULT:
             content += ' · safety partly off'
-        return ['termux-notification', '--id', WRIST_ID, '--ongoing', '--alert-once', '--priority', 'low',
-                '--title', 'Taylor', '--content', content,
+        if self.on_phone:
+            content += ' · on his phone'
+        return ['termux-notification', '--id', WRIST_ID, '--group', WRIST_GROUP, '--ongoing', '--alert-once',
+                '--priority', 'low', '--title', 'Taylor', '--content', content,
                 '--button1', 'Eyes %s' % eyes_next, '--button1-action', self._act({'switches': {'eyes': eyes_next}}),
                 '--button2', 'Ears %s' % ears_next, '--button2-action', self._act({'switches': {'ears': ears_next}}),
                 '--button3', 'Wake him' if paused else 'Pause him',
@@ -3400,10 +3555,41 @@ class Wrist:
         else:
             threading.Thread(target=go, daemon=True).start()
 
+    def screen_args(self):
+        return ['termux-notification', '--id', WRIST_SCREEN_ID, '--group', WRIST_GROUP, '--ongoing', '--alert-once',
+                '--priority', 'low', '--title', 'Taylor', '--content', "Taylor's on his phone",
+                '--button1', 'Stop his screen', '--button1-action', self._act({'switches': {'screen': 'off'}})]
+
+    def session(self, s, wait=False):
+        """His own phone's session opened (s, its id) or ended (None): the line and the second notification follow."""
+        self.on_phone = s or None
+        if not self.available():
+            return
+
+        def go():
+            with self.lock:
+                if self.on_phone:
+                    if TERMUX.run(self.screen_args()) is not None:
+                        self.screen_shown = True
+                elif self.screen_shown:
+                    if TERMUX.ok('termux-notification-remove'):
+                        TERMUX.run(['termux-notification-remove', WRIST_SCREEN_ID])
+                    self.screen_shown = False
+                if TERMUX.run(self.args(load_house())) is not None:
+                    self.shown = True
+        if wait:
+            go()
+        else:
+            threading.Thread(target=go, daemon=True).start()
+
     def remove(self):
-        if self.shown and TERMUX.ok('termux-notification-remove'):
-            TERMUX.run(['termux-notification-remove', WRIST_ID])
-        self.shown = False
+        if (self.shown or self.screen_shown) and TERMUX.ok('termux-notification-remove'):
+            if self.screen_shown:
+                TERMUX.run(['termux-notification-remove', WRIST_SCREEN_ID])
+            if self.shown:
+                TERMUX.run(['termux-notification-remove', WRIST_ID])
+        self.shown = self.screen_shown = False
+        self.on_phone = None
 
 
 WRIST = Wrist()
@@ -3476,7 +3662,7 @@ def blocked_static(path):
     p = posixpath.normpath('/' + urllib.parse.unquote(path).lstrip('/'))
     low = p.lower()
     parts = [x for x in low.strip('/').split('/') if x]
-    if parts and parts[0] in ('data', 'persona', 'runner', 'boot', 'tools'):
+    if parts and parts[0] in ('data', 'persona', 'runner', 'boot', 'tools', 'hands'):
         return True
     if any(x.startswith('.') for x in parts) or '__pycache__' in parts:
         return True
@@ -3579,13 +3765,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def _alive(self, route, arg):
         fn, _ = route
-        code, out = fn(self, arg)
+        res = fn(self, arg)
+        code, out = res[0], res[1]
+        extra = res[2] if len(res) > 2 else None
         if out is None:
             self.send_response(code)
             self.send_header('Content-Length', '0')
             self.end_headers()
             return
-        return self._json(code, out)
+        return self._json(code, out, extra)
 
     # GET ------------------------------------------------------------------------------------------------------
     def do_GET(self):
@@ -3651,6 +3839,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       'summary': (e.get('data') or {}).get('summary'), 'expires': e.get('expires')}
                      for e in get_events(since, 'phone.notification')]
             return self._json(200, {'items': items, 'enabled': True})
+        if path == '/api/pair':
+            return self._alive((PAIR.get, {}), q)
         r = ALIVE.route('GET', path) if ALIVE is not None else None
         if r:
             return self._alive(r, q)
@@ -3775,6 +3965,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self._json(400, {'error': 'expected an object'})
         if route:
             return self._alive(route, obj)
+        if path == '/api/pair':
+            return self._alive((PAIR.post, {}), obj)
         if path == '/api/settings':
             return self._json(*settings_post(obj))
         if path == '/api/glance':
@@ -3789,7 +3981,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path == '/api/identity/restore':
             return self._json(*identity_restore(obj.get('sha256')))
         if path == '/api/setup':
-            return self._json(*setup(obj))
+            return self._json(*setup(obj, owner=owner_ok(self)))
         if path == '/api/self':
             return self._json(*self_patch(obj))
         if path == '/api/autobiography':
@@ -3807,7 +3999,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             # {patch, confirm}: the owner's confirm rides on the envelope only, never inside the patch
             env = 'patch' in obj
             try:
-                return self._json(200, set_house(obj['patch'] if env else obj, confirm=obj.get('confirm') if env else None))
+                return self._json(200, set_house(obj['patch'] if env else obj, confirm=obj.get('confirm') if env else None,
+                                                 owner=owner_ok(self)))
+            except PairNeeded as e:
+                return self._json(403, {'error': 'pair', 'loosens': e.loosens})
             except ConfirmNeeded as e:
                 return self._json(400, {'error': 'confirm needed', 'confirm': 'safety', 'loosens': e.loosens})
             except ValueError as e:
@@ -5254,11 +5449,27 @@ def _alive_init():
                           setup_done=lambda: bool(((load_self() or {}).get('setup') or {}).get('done')),
                           write_json=write_json, read_jsonl=read_jsonl, add_events=add_events, LOCK=LOCK, ROOT=ROOT,
                           iso=iso, public_host=public_host, settings_get=settings_get, chat_reply_text=chat_reply_text,
-                          BUILD_ID=BUILD_ID, termux_path=lambda: termux_env().get('PATH'), termux_env=lambda: termux_env())
+                          BUILD_ID=BUILD_ID, termux_path=lambda: termux_env().get('PATH'), termux_env=lambda: termux_env(),
+                          owner_ok=lambda h: owner_ok(h))
     return alive.init(api)
 
 
 ALIVE = _alive_init()
+
+
+def _pair_init():
+    """The owner's pairing (hands/pair.py), here until the hands mount (H1b) serves /api/pair with the rest of hands.
+    broadcast and diary are late-bound, so a test that stands in for them is heard."""
+    return hands_pair.init(SimpleNamespace(dp=dp, now_ms=now_ms, diary=lambda o: diary(o),
+                                           broadcast=lambda e, d: broadcast(e, d)))
+
+
+PAIR = _pair_init()
+
+
+def owner_ok(handler):
+    """This phone's own page, paired by the owner (hands/pair.py): what a move away from safe needs."""
+    return PAIR.owner_ok(handler)
 
 
 def phone_tz():
@@ -5303,11 +5514,21 @@ def main(argv=None):
     ap.add_argument('--rig', default=os.path.join(ROOT, 'rig'), help='his 2D body: the folder with rig.json (served at /rig/)')
     ap.add_argument('--put-back', metavar='FOLDER', default=None,
                     help='with the server stopped: bring a set-aside era (data/set_aside/FOLDER) back, then exit')
+    ap.add_argument('--pair', action='store_true',
+                    help='print six words for Settings, His hands, Pair this page (good for 30 minutes), then exit')
+    ap.add_argument('--unpair', action='store_true', help='forget every paired page, then exit')
     a = ap.parse_args(argv)
     CFG.data, CFG.persona, CFG.host, CFG.port = os.path.abspath(a.data), os.path.abspath(a.persona), a.host, a.port
     CFG.rig = os.path.abspath(a.rig)
     # 1. data folders, then one serve.py per data folder (review, M3): before migrate, kid_scan, the Wrist or any write
     os.makedirs(CFG.data, exist_ok=True)
+    # 1z. the owner's pairing from the Termux window: it runs beside a running server (which holds the data lock) and
+    # touches only data/owner/, under its own lock
+    if a.pair or a.unpair:
+        if a.unpair:
+            return hands_pair.cli_unpair(dp('owner'), sys.stdout)
+        return hands_pair.cli_pair(dp('owner'), now_ms(), sys.stdout, sys.stdout.isatty(),
+                                   os.environ.get('TAYLOR_PAIR_CODE'))
     lock_fd = take_data_lock(CFG.data)
     if lock_fd is None:
         print('Taylor is already running (another serve.py has this data folder).', flush=True)
@@ -5355,6 +5576,14 @@ def main(argv=None):
     prune_events(force=True)
     if not venice_key():
         print('Note: no Venice key found. Put it in venice_key.txt next to serve.py (one line), then restart.')
+    # 4b. the owner's pairing: with nothing paired, six words on the terminal (never into a file: boot and the watchdog
+    # send this output to data/boot.log, so then nothing is printed and `python serve.py --pair` gives a code)
+    knob = os.environ.get('TAYLOR_PAIR_CODE')
+    if knob is not None:
+        with open(os.devnull, 'w') as null:
+            hands_pair.cli_pair(dp('owner'), now_ms(), null, False, knob)
+    elif not PAIR.paired_any() and sys.stdout.isatty():
+        hands_pair.cli_pair(dp('owner'), now_ms(), sys.stdout, True)
     signal.signal(signal.SIGTERM, _stop)
     # 5. bind the port first (review, M3): a start that can't bind writes no token and touches no Wrist
     try:

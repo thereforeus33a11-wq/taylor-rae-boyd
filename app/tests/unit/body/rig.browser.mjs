@@ -17,7 +17,7 @@ let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) { try { ({ chromium } = require('/opt/node-tools/node_modules/playwright')); } catch (e2) { chromium = null; } }
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LIVE = path.resolve(HERE, '../../..');
-const LIVE2 = process.env.TAYLOR_LIVE2 || path.join(LIVE, '..', '.scratch', 'live2');
+const LIVE2 = process.env.TAYLOR_LIVE2 || '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2';
 const SHOTS = process.env.BODY_SHOTS || path.join(LIVE2, 'body_shots');
 const DPR = Number(process.env.BODY_DPR || 2);
 const skip = chromium ? false : 'playwright not installed';

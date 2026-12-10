@@ -30,7 +30,7 @@ import { safetyLine } from '../../js/safety.js';
 
 const KEY = path.join(LIVE, 'venice_key.txt');
 const OUT = path.join(LIVE2, 'live_smoke_safety');
-const BALANCE = process.env.TAYLOR_BALANCE || path.join(LIVE, '..', 'tools', 'venice', 'balance.py');
+const BALANCE = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice5/e5/tools/balance.py';
 const args = process.argv.slice(2);
 const MAX_CHAT = 14, FLOOR = 6.0, MAX_SPEND = 0.3;
 const MD = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
@@ -124,6 +124,8 @@ try {
   const n4 = sent.length;
   await mark('4 safety off');
   let busy4 = false;
+  // (hands slice 1) a move away from safe needs the owner's paired page: open() paired this one; if it isn't, pair it
+  if (!(await page.evaluate(async () => (await (await fetch('/api/pair')).json()).paired))) await srv.pair(page);
   await settings(async () => {
     await page.click('#swSafety');
     await page.waitForSelector('#safetySheet:not([hidden])');

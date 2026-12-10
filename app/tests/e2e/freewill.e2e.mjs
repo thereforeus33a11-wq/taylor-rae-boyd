@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { LIVE, LIVE2, startServer, launch, open, wake, MockBrain, until, chromium, sleep, diary, shot } from './lib/harness.mjs';
+import { LIVE, LIVE2, startServer, launch, open, wake, MockBrain, until, chromium, sleep, diary, shot, afternoonZone } from './lib/harness.mjs';
 import { BUDGET, budgetFor } from '../../js/config.js';
 import { FREE_WILL_RULE, FREE_WILL_OFF_RULE } from '../../js/self.js';
 
@@ -314,5 +314,56 @@ test('with it on: a hidden page, a pause from the shade and the hourly breaker e
   assert.equal(own(brain, n).length, 0, 'breaker: no own moments');
   await say(T.page, 'hey');
   await until(() => brain.streams.slice(n).find(s => /They type: "hey"/.test(s.user)), { what: 'answered past the breaker' });
+  await T.context.close();
+});
+
+// (H3, hands slice 1) the quiet cue is his choice only; an answer said ahead of its own search is cut
+test('with it on: a dead brain, a search-only reply and "will it rain tomorrow" answered before the search give no quiet cue; his own quiet still does', { skip, timeout: 180000 }, async () => {
+  const srv = await startServer('fw_h3', { switches: SW_ON }); servers.push(srv);
+  const brain = new MockBrain([
+    { match: (b, c) => /They type: "how was the drive\?"/.test(c.user), keep: true, status: 500, body: '{"error":"upstream down"}' },
+    { match: (b, c) => /They type: "tell me about the big storm of 1953"/.test(c.user), text: '<think>no clue. look it up.</think><do>search: big storm of 1953</do><wait>600</wait>' },
+    { match: (b, c) => /Your search for "big storm of 1953" came back/.test(c.user), text: '<think>there it is.</think><say>Nineteen fifty-three, the big one.</say><wait>600</wait>' },
+    { match: (b, c) => /They type: "will it rain tomorrow"/.test(c.user) && !/That search hasn't come back yet/.test(c.user), text: '<think>never rains here.</think><say>Nah, clear.</say><do>search: weather tomorrow</do><wait>600</wait>' },
+    { match: (b, c) => /That search hasn't come back yet/.test(c.user), text: '<think>let it come back.</think><do>search: weather tomorrow</do><say>Checking.</say><wait>600</wait>' },
+    { match: (b, c) => /Your search for "weather tomorrow" came back/.test(c.user), text: '<think>there.</think><say>Dry all day, they say.</say><wait>600</wait>' },
+    { match: (b, c) => /They type: "so what about the game"/.test(c.user), text: '<think>not in the mood for sports talk.</think><wait>600</wait>' },
+  ], { fallback: '<think>hm. ok then.</think><wait>600</wait>' });
+  const T = await open(browser, srv, { brain, timezoneId: afternoonZone() });
+  // the browser hooked up (this harness runs with no key; every search is answered by the mock brain in the page)
+  await T.page.route('**/api/boot', async (route) => { const r = await route.fetch(); const j = await r.json(); j.key = true; route.fulfill({ response: r, json: j }); });
+  await T.page.reload();
+  await wake(T.page);
+  assert.equal(await T.page.evaluate(() => window.__taylor.manifest.lines.BROWSING.on), true);
+  await until(() => brain.streams[0], { what: 'the wake request' });
+  await idle(T.page);
+  const quiet = () => diary(srv).filter(e => e.kind === 'quiet').length;
+  const saidNow = () => diary(srv).filter(e => e.kind === 'say').map(e => e.text);
+  // 1. both brains answer 500: the owner sees the error, never the cue
+  await say(T.page, 'how was the drive?');
+  await until(() => brain.streams.filter(s => /how was the drive/.test(s.user)).length === 2, { what: 'his brain and the fallback' });
+  await until(() => diary(srv).some(e => e.kind === 'error'), { what: 'the error' });
+  await idle(T.page);
+  assert.notEqual((await T.page.textContent('#caption')).trim(), '…');
+  assert.equal(quiet(), 0, 'a failed call is no quiet of his');
+  // 2. a search-only reply: no cue; his answer comes with the result
+  await say(T.page, 'tell me about the big storm of 1953');
+  await until(() => saidNow().includes('Nineteen fifty-three, the big one.'), { timeout: 20000, what: 'his answer on the result turn' });
+  assert.equal(quiet(), 0, 'his search was out: no cue');
+  await idle(T.page);
+  // 3. "will it rain tomorrow": "Nah, clear." ahead of the search never goes out; he answers after it
+  await say(T.page, 'will it rain tomorrow');
+  await until(() => saidNow().includes('Dry all day, they say.'), { timeout: 20000, what: 'his answer after the search' });
+  assert.ok(!saidNow().includes('Nah, clear.'), saidNow().join(' | '));
+  assert.ok(diary(srv).some(e => e.kind === 'lookup_cut' && e.where === 'held'));
+  assert.equal(brain.requests.filter(r => r.kind === 'side' && /weather tomorrow/.test(r.user)).length, 1, 'one search: nothing of the cut reply was done');
+  assert.ok(!T.speech.some(s => /Nah, clear/.test(s.text)), 'never spoken');
+  assert.equal(quiet(), 0);
+  await idle(T.page);
+  // 4. his own tags and nothing said: his choice, and the owner sees it
+  await say(T.page, 'so what about the game');
+  await until(async () => (await T.page.textContent('#caption')).trim() === '…', { what: 'the quiet cue' });
+  await until(() => quiet() === 1, { what: 'the quiet line in the diary' });
+  assert.deepEqual(T.errors, []);
   await T.context.close();
 });

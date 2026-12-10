@@ -22,7 +22,7 @@ import { texasClock } from '../../js/life.js';
 
 const KEY = path.join(LIVE, 'venice_key.txt');
 const OUT = path.join(LIVE2, 'live_smoke_him');
-const BALANCE = process.env.TAYLOR_BALANCE || path.join(LIVE, '..', 'tools', 'venice', 'balance.py');
+const BALANCE = '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/voice5/e5/tools/balance.py';
 const args = process.argv.slice(2);
 const SHORT = args.includes('--short');
 const MAX_CHAT = 16, FLOOR = 6.0, MAX_SPEND = SHORT ? 0.4 : 0.5;

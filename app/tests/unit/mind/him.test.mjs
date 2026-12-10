@@ -15,9 +15,8 @@ import { Store } from '../../../js/store.js';
 
 const DOC_BYTES = readFileSync(new URL('../../../persona/Taylor_ID.txt', import.meta.url));
 const DOC = DOC_BYTES.toString('utf8');
-// his Venice prompt: 04_prompt.txt in Drive 07 mind (md5 11a3cbbe1761c4c83619765a8febbfb5, the alive2 doc build that
-// matches Taylor_ID.txt); point TAYLOR_VENICE_PROMPT at a local copy to run that check
-const VENICE = process.env.TAYLOR_VENICE_PROMPT || '';
+const LIVE2 = process.env.TAYLOR_LIVE2 || '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2';
+const VENICE = new URL('../venice_help/out_mind/venice_paste/final/04_prompt.txt', `file://${LIVE2}/`).pathname;
 
 const HER = /\b(she|her|hers|herself|girl|girls|woman|lady)\b/i;
 // alive3 V10 (D4, D6, D7): the three doc lines where he talks about OTHER people (his catty eye, the church-lady sayings);
@@ -68,7 +67,7 @@ const generated = (a) => a.parts.filter(p => !p.verbatim).map(p => p.text).join(
 // Venice form, and its opening still stands where it was (L83 was rewritten whole by D12). L61 (§8, the register line)
 // was reworked in the verify fix round: the rhythm is in every message, the words come and go
 const V10_REWORKED = [5, 9, 36, 40, 43, 48, 55, 59, 61, 63, 71, 75, 83, 92, 109];
-test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15', { skip: !(VENICE && existsSync(VENICE)) && 'no 04_prompt.txt (set TAYLOR_VENICE_PROMPT)' }, () => {
+test('assembly verbatim: Venice L1-L109 in the doc (three swaps once each, V10 reworks), L112-L117 absent, L118 closing §15', { skip: !existsSync(VENICE) && 'no 04_prompt.txt in scratch' }, () => {
   const V = readFileSync(VENICE, 'utf8').split('\n');
   const L = (n) => V[n - 1];
   const count = (s) => DOC.split(s).length - 1;

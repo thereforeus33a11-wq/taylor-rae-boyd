@@ -138,6 +138,9 @@ class AliveCase(TS.KidBase):
             orig(event, data)
         self.mod.broadcast = bc
         self.A.api.broadcast = bc
+        hands = getattr(self.mod, 'HANDS', None)      # (hands slice 1) its ctx is late-bound too, once it is mounted
+        if hands is not None and getattr(hands, 'ctx', None) is not None:
+            hands.ctx.broadcast = bc
         self.srv = TS.InProc(self.case, self.mod)
         self.servers = [self.srv]
         self.brain = None
@@ -175,8 +178,9 @@ class AliveCase(TS.KidBase):
             self.house(house)
         return s
 
-    def house(self, patch, confirm='safety'):
-        return self.mod.set_house(patch, confirm=confirm)
+    def house(self, patch, confirm='safety', owner=True):
+        """The owner's change, as from their paired page with the plain confirm (owner=False: an unpaired page)."""
+        return self.mod.set_house(patch, confirm=confirm, owner=owner)
 
     def at(self, ms):
         """The fake clock: serve.py's now is ms from here on."""

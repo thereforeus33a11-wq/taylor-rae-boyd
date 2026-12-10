@@ -124,12 +124,9 @@ morning and sharpest in the dead of night. He has no job, no routes and no fixed
 phone's clock) still win: he starts nothing in them, even when it's his hour.
 
 **His body is on the screen.** `rig/` is his own 2D art (his face, 13 expressions, blinks, lip-sync mouths and his
-body); its `rig.json` carries `"subject": "taylor-him"`, and the page draws a body only when it does.
+body, fully clothed); its `rig.json` carries `"subject": "taylor-him"`, and the page draws a body only when it does.
 Any other art in `rig/` stays hidden, and his list of what he has then marks the body lines off ("your body isn't
-drawn yet"). The home-screen icons are his face.
-The body in `rig/` is the display version of him (soft chest, fly closed). His look is his OG look: the open fly V,
-his pubic tuft, the bulge under the denim and the bare midriff. His clothes are separate, removable layers over his
-full skin body. **His voice is interim:** a male Kokoro voice (`am_puck`) on the
+drawn yet"). The home-screen icons are his face. **His voice is interim:** a male Kokoro voice (`am_puck`) on the
 phone and as the cloud stand-in, until his own trained voice is dropped into `vendor/voice/`. A voice there loads
 only when its `taylor.onnx.json` carries `"subject": "taylor-him"`; anything else is ignored and `am_puck` speaks.
 
@@ -393,8 +390,7 @@ showed waits for his next moment instead of starting one.
   notices it (or thinks back to it); his history, his diary and the builder's event log keep "a notification" only.
 - His data is plain JSON in `data/`, not encrypted and not in Android's Keystore. Anyone with your unlocked phone
   and Termux can read it.
-- `venice_key.txt` and `data/` stay on the phone: the zips leave them out and the repo's `.gitignore` lists them.
-  His papers export holds the same records as `data/`.
+- **Never zip or share `venice_key.txt` or `data/`.** Share his papers export only with yourself.
 
 ## Updating to him
 

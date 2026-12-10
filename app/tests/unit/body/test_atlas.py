@@ -21,7 +21,7 @@ LIVE = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
 sys.path.insert(0, os.path.join(LIVE, 'tools'))
 import atlas  # noqa: E402
 
-LIVE2 = os.environ.get('TAYLOR_LIVE2') or os.path.join(os.path.dirname(LIVE), '.scratch', 'live2')
+LIVE2 = os.environ.get('TAYLOR_LIVE2') or '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2'
 W, H = 100, 70
 
 

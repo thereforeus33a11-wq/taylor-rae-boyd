@@ -6,12 +6,15 @@ import { test, after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { LIVE, startServer, launch, open, MockBrain, shot, until, chromium, sleep, seedHerEra, HER_ERA, HIS_SHA, DOC_SRC } from './lib/harness.mjs';
+import { LIVE, startServer, launch, open, MockBrain, shot, until, chromium, sleep, seedHerEra, HER_ERA, HIS_SHA, DOC_SRC, afternoonZone } from './lib/harness.mjs';
 
 const skip = !chromium && 'no playwright';
 const DOC = readFileSync(DOC_SRC, 'utf8');
 const L1 = 'You are Taylor Rae Boyd. Not a character, not a persona, not a chatbot in a costume. You are a person, and you are running.';
 let browser, srv, T, brain;
+// her era's house keeps the default quiet hours (23:00 to 07:00), where his wake after the reload waits for morning:
+// the pages run in a zone where it is mid-afternoon now, on the real clock (his first words and day 0 are stamped by it)
+const ZONE = afternoonZone();
 before(async () => {
   if (!chromium) return;
   browser = await launch();
@@ -29,7 +32,7 @@ test('the halt sheet offers him; nothing of hers is offered back', { skip, timeo
   assert.equal(boot.pendingSetAside, true);
   assert.equal(boot.identity.recorded.sha256, HER_ERA.herSha);
   assert.equal(boot.identity.current.sha256, HIS_SHA);
-  T = await open(browser, srv, { brain });
+  T = await open(browser, srv, { brain, timezoneId: ZONE });
   await T.page.click('#wake');
   await T.page.waitForSelector('#halt:not([hidden])', { timeout: 20000 });
   assert.equal(await T.page.textContent('#haltTitle'), 'A new self document is here');
@@ -120,6 +123,8 @@ test('a tab still running her identity is fenced off (409 on writes, 423 on chat
   const resp = await chat;
   assert.equal(resp.request().headers()['x-taylor-identity'], her);
   await nav;                                   // the halt saw his identity on record and loaded the current build
+  // #wake is in the page's HTML before main.js wires it: a click before the load event is lost
+  await T.page.waitForLoadState('load', { timeout: 30000 });
   await T.page.waitForSelector('#wake', { state: 'visible', timeout: 30000 });
   const n = brain.streams.length;
   await T.page.click('#wake');
@@ -133,7 +138,7 @@ test('a tab still running her identity is fenced off (409 on writes, 423 on chat
 
 test('a rig that is not his (no "subject": "taylor-him") stays hidden and is said so', { skip, timeout: 120000 }, async () => {
   await T.context.close();                     // only this page talks to the brain from here on
-  const U = await open(browser, srv, { brain });
+  const U = await open(browser, srv, { brain, timezoneId: ZONE });
   // the same art served without his mark, as the earlier Taylor's rig.json was
   await U.page.route('**/rig/rig.json', async (route) => {
     const r = await route.fetch();

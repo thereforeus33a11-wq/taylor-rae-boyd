@@ -4,6 +4,7 @@
 // check that calls from two epochs never overlap. Nothing here reaches the network.
 //   reply(body, rec) -> { text, chunk?, delayMs?, status?, usage? } | null (the fallback)
 import http from 'node:http';
+import { dummyKey } from './harness.mjs';
 
 export const SAY = (t) => `<think>yeah.</think><say>${t}</say><wait>60</wait>`;
 const lastUser = (b) => { const m = (b.messages || []).filter(x => x.role === 'user'); return m.length ? String(m[m.length - 1].content) : ''; };
@@ -74,8 +75,10 @@ export async function startVenice({ reply = null, fallback = '<feel>neutral 0.3<
   return V;
 }
 
-// the env a part A serve.py runs with: the stubs on PATH, its own stub folder, the pretend Venice, and the runner on
+// the env a part A serve.py runs with: the stubs on PATH, its own stub folder, the pretend Venice, a scratch dummy key
+// (the runner won't start without a key; never the app folder's venice_key.txt) and the runner on
 export function aliveEnv(venice, stubDir, more = {}) {
   return { TAYLOR_NO_RUNNER: null, TAYLOR_RUNNER_FREE_S: '0.5', TAYLOR_SUPERVISE_S: '0.3', TAYLOR_TEST_VENICE_URL: venice.url,
+    TAYLOR_TEST_KEY_FILE: dummyKey(),
     TAYLOR_STUB_DIR: stubDir, TAYLOR_NO_SENSES: '1', TAYLOR_PROBE_TIMEOUT_S: '2', ...more };
 }

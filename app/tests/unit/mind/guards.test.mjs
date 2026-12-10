@@ -527,3 +527,57 @@ test('the HISTORY net, somebody else\'s words: "X was telling me all about Y" on
   assert.deepEqual(historyClaims('I was thinking about leaving.', o), []);
   assert.deepEqual(historyClaims('Was Jordan telling me about nursing?', o), []);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// (H3, hands slice 1) the plain asks that hold his says to the end of the reply. LOOKUP_ASK is the Privacy guard's
+// owner-asked line (serve.py mirrors it; test_server.py checks the pair): it stays as it was, and a plain ask never
+// lets a lookup carry their business.
+
+test('LOOKUP_ASK is byte for byte the one from before; ownerAsked gives the answers it gave', async () => {
+  const { LOOKUP_ASK } = await import('../../../js/guards.js');
+  const crypto = await import('node:crypto');
+  // sha256 of LOOKUP_ASK.source in the base (alive3-a), taken before H3
+  assert.equal(crypto.createHash('sha256').update(LOOKUP_ASK.source).digest('hex'), '6f801f2dfb8fc22258ad191c8eb1e27b9d3ae2f8e95306841786f74ec3e1d3ec');
+  assert.equal(LOOKUP_ASK.flags, 'i');
+  for (const w of ['will it rain tomorrow', 'how much is it', 'who won', 'will it rain tomorrow in Austin', 'how much is a ticket to Austin', 'who won the Austin game']) {
+    assert.equal(ownerAsked(w, []), false, w);
+    assert.equal(ownerAsked(w, [{ term: 'austin' }]), false, w);
+  }
+  assert.equal(ownerAsked('look up who won the Austin game', [{ term: 'austin' }]), true);
+  // the plain asks reach neither the owner-asked line nor the privacy gate
+  const G = await import('../../../js/guards.js');
+  for (const f of [G.ownerAsked, G.privateCheck]) assert.doesNotMatch(f.toString(), /CHECKABLE_ASK|checkableAnswer/);
+  const q = 'Austin weather tomorrow';
+  const c = privateCheck(q, { memory: F.memory, lastWords: 'will it rain tomorrow in Austin', lastHeard: NOW - MIN, now: NOW });
+  const base = privateCheck(q, { memory: F.memory, lastWords: 'what do you think of Austin', lastHeard: NOW - MIN, now: NOW });
+  assert.deepEqual({ ok: c.ok, asked: c.asked }, { ok: base.ok, asked: base.asked }, 'a plain ask is no owner ask');
+});
+
+test('CHECKABLE_ASK: the weather, a score, a price or cost, when, open or close, what time, who won; not everyday talk', async () => {
+  const { CHECKABLE_ASK } = await import('../../../js/guards.js');
+  for (const w of ['will it rain tomorrow', 'is it gonna snow tonight?', 'any storms this weekend', 'gonna be hot today?', 'tomorrow gonna rain?',
+    "what's the score", 'how much is a set of pearl snaps', 'what does it cost', 'what are gas prices like', 'when does the store open',
+    'is Walmart open on Sunday', 'what time does it close', 'closes at nine?', 'who won the game']) assert.ok(CHECKABLE_ASK.test(w), w);
+  for (const w of ['hey', 'I love you', 'are we close', 'open up to me', 'tell me about your day', 'rainy days are nice', 'how are you today',
+    'so what did you think of the game']) assert.ok(!CHECKABLE_ASK.test(w), w);
+});
+
+test('CHECKABLE_ASK, narrowed: a fact asked of a thing still counts; talk about him or them, a film score or being open to something does not', async () => {
+  const { CHECKABLE_ASK } = await import('../../../js/guards.js');
+  for (const w of ['how much is a set of pearl snap buttons', 'who won the game last night', 'how much does a new truck cost', 'how much for the boots',
+    'how much are tickets', 'what was the final score', "what's the score of the Cowboys game", 'what’s the score', 'score right now?',
+    'is the post office closed today', 'is the bank open', 'when do they close', 'price of eggs right now?', 'what time is it in Tokyo'])
+    assert.ok(CHECKABLE_ASK.test(w), w);
+  for (const w of ['how much do you love me', 'are you open to that', 'I love the score of that movie', 'how much are you into me',
+    'when did you know', 'when do you sleep', 'what time do you get up', 'what time should we leave', 'how much is enough', 'how much is too much',
+    'is it okay if you are open to that', 'are you closed off', 'the price you pay for loving me', 'it cost me a week of sleep'])
+    assert.ok(!CHECKABLE_ASK.test(w), w);
+});
+
+test('checkableAnswer: a yes, a no or a result up front is an answer; looking, not knowing or a question back is not', async () => {
+  const { checkableAnswer } = await import('../../../js/guards.js');
+  for (const [t, v] of [['Nah, clear.', 'Nah'], ['nah, clear', 'nah'], ['Yep, sunny all day.', 'Yep'], ['Yeah, gonna pour.', 'Yeah'], ['Dallas won.', 'won'],
+    ['They lost by six.', 'lost']]) assert.equal(checkableAnswer(t), v, t);
+  for (const t of ["I won't know till it's back.", 'Hang on, checking.', 'No idea, looking.', 'Nope?', 'Give me a sec.', "Yeah, I'll check.",
+    'Nothing much.', 'Not a chance I know that.', '']) assert.equal(checkableAnswer(t), null, t);
+});

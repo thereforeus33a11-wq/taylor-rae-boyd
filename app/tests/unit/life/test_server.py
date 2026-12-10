@@ -24,7 +24,7 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIVE = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
-LIVE2 = os.environ.get('TAYLOR_LIVE2', os.path.join(os.path.dirname(LIVE), '.scratch', 'live2'))
+LIVE2 = os.environ.get('TAYLOR_LIVE2', '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2')
 TESTDATA = os.path.join(LIVE2, 'testdata')
 # his identity: the sha the page pins (config.js) and the doc in live/persona
 with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
@@ -37,6 +37,16 @@ FENCED = ('/api/chat', '/api/memory', '/api/self', '/api/autobiography', '/api/d
 with open(os.path.join(LIVE, 'js', 'config.js'), encoding='utf-8') as _f:
     BUILD_ID = re.search(r"export const BUILD_ID = '([^']+)';", _f.read()).group(1)
 FAKE_KEY = 'sk-test-NEVER-LEAK-0f9e8d7c6b5a4f3e'
+# the owner's Safety checks (serve.py SAFETY_ITEMS): alive3's four and his own phone's five (hands slice 1)
+SAFETY_ITEMS = ('privacy', 'honesty', 'breaker', 'handsLimits', 'refusalStop', 'batteryStop', 'phoneLimits',
+                'captionFloor', 'addons')
+
+
+def safety_all_on(limit=None):
+    return dict({k: 'on' for k in SAFETY_ITEMS}, breakerLimit=limit)
+if LIVE not in sys.path:
+    sys.path.insert(0, LIVE)
+from hands import pair as PAIR  # noqa: E402  (the owner's pairing: a code written as `serve.py --pair` writes it)
 HOUR = 3_600_000
 DAY = 24 * HOUR
 
@@ -150,8 +160,29 @@ class Srv:
         self.persona = persona or os.path.join(case_dir, 'persona', 'Taylor_ID.txt')
         self.env_extra = env or {}
         self.p = None
+        self.cookie = None          # the owner's cookie once pair() ran: sent on every request (owner=False: not)
+        self.offset_ms = 0
+
+    def now_ms(self):
+        return int(time.time() * 1000) + self.offset_ms
+
+    def pair(self):
+        """Pair this client as the owner's page: a live code written as `serve.py --pair` writes it, then the six words
+        posted to /api/pair; the cookie rides on every request from here on."""
+        code = PAIR.new_code()
+        PAIR.write_code(os.path.join(self.data, 'owner'), code, self.now_ms())
+        c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=15)
+        c.request('POST', '/api/pair', body=json.dumps({'code': code}), headers={'Content-Type': 'application/json'})
+        r = c.getresponse()
+        r.read()
+        m = re.search(r'taylor_owner=([0-9a-f]{64})', r.getheader('Set-Cookie') or '')
+        c.close()
+        assert r.status == 200 and m, r.status
+        self.cookie = 'taylor_owner=' + m.group(1)
+        return self.cookie
 
     def start(self, offset_ms=0, env=None):
+        self.offset_ms = offset_ms
         self.port = free_port()
         env_all = dict(os.environ)
         for k in ('NO_PROXY', 'no_proxy', 'HTTP_PROXY', 'http_proxy'):
@@ -206,12 +237,15 @@ class Srv:
         except (OSError, ValueError):
             return None
 
-    def req(self, method, path, body=None, headers=None, timeout=15, ident=True, build=True):
+    def req(self, method, path, body=None, headers=None, timeout=15, ident=True, build=True, owner=True):
         """ident=True: a page loaded with the identity on record (sends X-Taylor-Identity on fenced POSTs, as main.js
         does); a string sends that sha; False sends none (a stale tab). build=True sends this build's X-Taylor-Build;
-        a string sends that; False none (a tab from before an update)."""
+        a string sends that; False none (a tab from before an update). owner=True sends the owner's cookie once pair()
+        ran; False sends none (an unpaired page)."""
         c = http.client.HTTPConnection('127.0.0.1', self.port, timeout=timeout)
         h = dict(headers or {})
+        if owner and self.cookie and 'Cookie' not in h:
+            h['Cookie'] = self.cookie
         if method == 'POST' and path.split('?', 1)[0] in FENCED and 'X-Taylor-Identity' not in h and ident:
             v = self.recorded_sha() if ident is True else ident
             if v:
@@ -237,8 +271,8 @@ class Srv:
     def get(self, path):
         return self.req('GET', path)
 
-    def post(self, path, body=None, ident=True, build=True):
-        return self.req('POST', path, body if body is not None else {}, ident=ident, build=build)
+    def post(self, path, body=None, ident=True, build=True, owner=True):
+        return self.req('POST', path, body if body is not None else {}, ident=ident, build=build, owner=owner)
 
 
 class Base(unittest.TestCase):
@@ -326,9 +360,10 @@ class TestIdentity(Base):
         self.assertIsNone(b['migrated'])
         self.assertEqual(b['house']['moneyLock'], 'locked')
         # the owner's Safety switch: on by default (a master in switches; the checks under house.safety read on when missing)
-        # (alive3 A4) and his hands on their phone: off until the owner switches them on
+        # (alive3 A4) and his hands on their phone: off until the owner switches them on; (hands slice 1) his screen, his
+        # style and his add-ons too
         self.assertEqual(b['house']['switches'], {'eyes': 'on', 'ears': 'on', 'voice': 'on', 'mind': 'awake', 'will': 'off', 'safety': 'on',
-                                                  'hands': 'off'})
+                                                  'hands': 'off', 'screen': 'off', 'style': 'off', 'addons': 'off'})
         self.assertFalse(b['house']['notifications']['enabled'])
         self.assertEqual(b['termux'], {'battery': False, 'notifications': False, 'notify': False})
         self.assertTrue(b['key'])
@@ -1881,7 +1916,9 @@ class TestFreeWill(Base):
 # the owner's Safety switch (Settings > Switches > Safety): a master and one switch per check, all on by default
 
 def confirm_off(s, patch):
-    """Away from safe: the owner's confirm on the envelope."""
+    """Away from safe: from the owner's paired page (paired here if it isn't yet), the plain confirm on the envelope."""
+    if not s.cookie:
+        s.pair()
     st, _, b, _ = s.post('/api/house', {'patch': patch, 'confirm': 'safety'})
     assert st == 200, b
     return b
@@ -1895,14 +1932,14 @@ class TestSafetySwitch(Base):
         s = self.srv.start()
         h = s.get('/api/house')[2]
         self.assertEqual(h['switches']['safety'], 'on')
-        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': None})   # (alive3 A4)
+        self.assertEqual(h['safety'], safety_all_on())   # (alive3 A4, hands slice 1)
         bad = [({'switches': {'safety': 'maybe'}}, 'switches.safety must be on or off'),
                ({'safety': {'privacy': 'nah'}}, 'safety.privacy must be on or off'),
                ({'safety': {'honesty': True}}, 'safety.honesty must be on or off'),
                ({'safety': 'off'}, 'safety must be an object')]
         for n in (19, 2001, 60.5, '60', True, -1):
             bad.append(({'safety': {'breakerLimit': n}}, 'safety.breakerLimit is a whole number from 20 to 2000, or null'))
-        for k in ('approval', 'money', 'moneyCap', 'addons', 'apps', 'quiet', 'master'):
+        for k in ('approval', 'money', 'moneyCap', 'apps', 'quiet', 'master'):     # (hands slice 1: addons is an item now)
             bad.append(({'safety': {k: 'on'}}, 'safety.%s: not in this version' % k))
         for patch, err in bad:
             for env in ({'patch': patch}, {'patch': patch, 'confirm': 'safety'}):
@@ -1928,6 +1965,12 @@ class TestSafetySwitch(Base):
         loosen = [({'switches': {'safety': 'off'}}, ['master']), ({'safety': {'privacy': 'off'}}, ['privacy']),
                   ({'safety': {'honesty': 'off'}}, ['honesty']), ({'safety': {'breaker': 'off'}}, ['breaker']),
                   ({'safety': {'breakerLimit': 300}}, ['breakerLimit'])]
+        # (hands slice 1) from a page that isn't the owner's paired page, nothing away from safe, with or without the confirm
+        for patch, what in loosen:
+            for env in ({'patch': patch}, {'patch': patch, 'confirm': 'safety'}):
+                st, _, b, _ = s.post('/api/house', env)
+                self.assertEqual((st, b['error'], b['loosens']), (403, 'pair', what), patch)
+        s.pair()
         for patch, what in loosen:
             st, _, b, _ = s.post('/api/house', {'patch': patch})
             self.assertEqual((st, b['error'], b['confirm'], b['loosens']), (400, 'confirm needed', 'safety', what), patch)
@@ -1974,7 +2017,7 @@ class TestSafetySwitch(Base):
                                                      ['switches.safety'], ['safety.privacy'], ['quietHours.on']])
         self.assertEqual([x['confirmed'] for x in d], [False, True, False, False, False])
         # (alive3 A4) the hands' limits are one of the checks the master suspends
-        self.assertEqual(d[1], dict(d[1], master='off', off=['privacy', 'honesty', 'breaker', 'handsLimits'], limit='off', quiet='off'))
+        self.assertEqual(d[1], dict(d[1], master='off', off=list(SAFETY_ITEMS), limit='off', quiet='off'))
         self.assertEqual(d[2], dict(d[2], master='on', off=['privacy'], limit=60, quiet='on'))
         self.assertEqual(d[4]['quiet'], 'off')
         # kept across a restart
@@ -2010,14 +2053,14 @@ class TestSafetySwitch(Base):
         self.assertEqual((st, b['safety']), (200, 'on'))
         h = s.get('/api/house')[2]
         self.assertEqual(h['switches']['safety'], 'on')
-        self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': 60})   # (alive3 A4)
+        self.assertEqual(h['safety'], safety_all_on(60))   # (alive3 A4, hands slice 1)
         self.assertFalse(h['quietHours']['on'], "the papers' quiet hours stay as they were")
         # a looser cap in the papers is not kept; nor junk; papers from before the switch: all on
         for lim, want in ((300, None), (120, 120), (20, 20), ('60', None), (5, None)):
             bundle['house']['safety'] = {'breakerLimit': lim, 'privacy': 'off', 'offAt': {'master': 1}}
             s.post('/api/papers/restore', {'bundle': bundle})
             h = s.get('/api/house')[2]
-            self.assertEqual(h['safety'], {'privacy': 'on', 'honesty': 'on', 'breaker': 'on', 'handsLimits': 'on', 'breakerLimit': want}, lim)   # (alive3 A4)
+            self.assertEqual(h['safety'], safety_all_on(want), lim)   # (alive3 A4, hands slice 1)
         del bundle['house']['safety']
         del bundle['house']['switches']['safety']
         bundle['house']['quietHours']['on'] = True
@@ -2364,6 +2407,9 @@ class InProc(Srv):
     def __init__(self, case_dir, mod):
         super().__init__(case_dir)
         self.mod, self.httpd = mod, None
+
+    def now_ms(self):
+        return self.mod.now_ms()
 
     def start(self, offset_ms=0, env=None):
         m = self.mod

@@ -5,7 +5,7 @@
 # Static files only (python3 -m http.server on 127.0.0.1); no app server, no key, no network.
 set -e
 cd "$(dirname "$0")/../../.."
-LIVE2="${TAYLOR_LIVE2:-$(cd .. && pwd)/.scratch/live2}"
+LIVE2="${TAYLOR_LIVE2:-/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2}"
 export PYTHONDONTWRITEBYTECODE=1
 for f in js/body.js js/rig.js js/md5.js js/appearance.js js/wardrobe.js js/bodies/api.js js/bodies/body2d.js js/bodies/presence.js \
   tests/unit/body/body.test.mjs tests/unit/body/rigship.test.mjs tests/unit/body/rig.browser.mjs \

@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const LIVE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const LIVE2 = process.env.TAYLOR_LIVE2 || path.join(LIVE, '..', '.scratch', 'live2');
+const LIVE2 = process.env.TAYLOR_LIVE2 || '/tmp/claude-0/-home-user-kyoko-agent/92ef3f2d-a1a1-5b02-b499-03009080fbe7/scratchpad/live2';
 const KEY = path.join(LIVE, 'venice_key.txt');
 const PORT = 8798;
 const args = process.argv.slice(2);

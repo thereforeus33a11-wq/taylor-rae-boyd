@@ -30,7 +30,7 @@ import {
 import { safetyOn, breakerCap, safetyLine } from './safety.js';
 import { kidHit, kidHalf, kidSexual, kidJoin, kidThread, kidTail, kidScrub, KID_JOIN, KID_STOP_MS } from './kidguard.js';
 import { privateCheck, privateLine, privateHits, pastClaims, PAST_LINE, dayStartOf, heardModel, heardNouns,
-  knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge,
+  knownClaims, KNOWN_LINE, HEARD_KEEP, tokens, LOOKUP_ASK, CHECKABLE_ASK, checkableAnswer, ASK_WINDOW, peopleModel, historyClaims, HISTORY_LINE, minorAge,
   rerun, RERUN_DOC_MS } from './guards.js';
 import { People, nameOf, labelOf, cutOffLine, sharesWords, MARK_WINDOW } from './people.js';
 import { blockedLine, changeable, dressCan, plan as dressPlan, kitOf } from './appearance.js';
@@ -1262,6 +1262,8 @@ export class Mind {
         // will on, a reply in his own tags with nothing said is his answer (he chose quiet): no retry overrides it
         const nothing = !att.parts.some(p => p !== reflexParts[0]) && !att.gotWait;
         const chose = free && kind === 'addressed' && /<\s*(?:think|mind|feel|look|wait)\s*>/i.test(att.parser.raw);
+        // his quiet is a choice only on a whole reply whose stream ended as it should (not cut at the length limit)
+        att.choseQuiet = chose && !!att.ended && att.finish !== 'length';
         if ((kind === 'addressed' || kind === 'first') && nothing && !chose) {
           if (att.parser.raw.trim() && !/[<>]/.test(att.parser.raw)) { this._speakPlain(att); break; }
           if (regens < BUDGET.retriesPerTurn && this.budget.can('retry', Date.now())) { regens++; continue; }
@@ -1269,6 +1271,8 @@ export class Mind {
         break;
       }
     } catch (e) {
+      // a call that failed is no quiet of his: the owner sees the error, never the cue
+      if (att) att.failed = true;
       if (e.name !== 'AbortError') { console.warn(e); this.U.error(String(e.message || e)); this.store.log('error', { msg: String(e.message || e).slice(0, 200) }); }
     } finally {
       if (id === this.turnId) { this.busy = false; if (this.body.setThinking) this.body.setThinking(false); }
@@ -1282,8 +1286,12 @@ export class Mind {
     // (a hands, money or code ask still holds, and the fixed line never moves)
     const honest = safetyOn(this.house(), 'honesty');
     const att = { id, n, rec, prefill, input, quote, kind, canRegen, ask, canAsk, wallCue: !!rec.wallCue, honest,
-      // they asked for a lookup: his says wait for the whole reply, so an answer said before the search is back is caught
-      lookupAsk: honest && kind === 'addressed' && LOOKUP_ASK.test(String(input || '')),
+      // they asked for a lookup, or a plain fact a lookup would answer (CHECKABLE_ASK), or nobody asked him anything (his
+      // own moments, results, events): his says wait for the whole reply, so an answer said ahead of its own search is
+      // read together with the search
+      lookupAsk: honest && (kind !== 'addressed' || LOOKUP_ASK.test(String(input || '')) || CHECKABLE_ASK.test(String(input || ''))),
+      // and when they asked him that plainly, a yes, a no or a result said ahead of the search is an answer too
+      checkable: honest && kind === 'addressed' && (LOOKUP_ASK.test(String(input || '')) || CHECKABLE_ASK.test(String(input || ''))),
       ac: new AbortController(), gate: 'held', held: [],
       parts: reflexParts.slice(), regen: null, released: false, anySay: false, gotWait: false, wait: null, trace: null,
       firstChecked: false, thinkStart: 0, dead: false, killed: false, native: '', nativeChecked: false, abortedTrace: '',
@@ -1649,16 +1657,25 @@ export class Mind {
     if (att.held.some(h => h.type === 'do' && /^\s*(?:search|read)\b/i.test(h.body))) att.lookupInReply = true;
     // a reply that looks something up and already says what it'll find: nothing of it goes out (not the search either);
     // he answers again, told to say he's looking
-    if (att.lookupInReply && att.honest && !att.released && att.canRegen) {
+    // (H3) a yes, a no or a result to a fact they asked plainly, said ahead of the search for it, is cut the same way;
+    // with no retry left it goes unsaid on its own and he's told on his next turn (the rest of the reply goes out)
+    if (att.lookupInReply && att.honest && !att.released) {
       const finds = this._finds.filter(f => Date.now() - f.at <= PRICE_WINDOW).map(f => f.text);
-      for (const h of att.held) {
-        const v = h.type === 'say' ? lookupAnswer(h.text, { finds }) : null;
-        if (!v) continue;
+      let before = true;
+      for (const h of att.held.slice()) {
+        if (h.type === 'do') { if (/^\s*(?:search|read)\b/i.test(h.body)) before = false; continue; }
+        const found = lookupAnswer(h.text, { finds });
+        const v = found || (att.checkable && before ? checkableAnswer(h.text) : null);
+        if (!v || (found && !att.canRegen)) continue;   // (a find's answer with no retry left: _speak drops it)
         this.store.log('lookup_cut', { text: h.text, match: v, attempt: att.n, where: 'held' });
         this.U.speech({ text: h.text, spoken: false, shownAsText: false, violations: [{ kind: 'claim', claimKey: 'LOOKUP', match: v, allowed: false }] });
-        att.claimLine = CLAIM_LINE.LOOKUP;
-        this._abortAttempt(att, 'claim', att.trace ? att.trace.raw : '');
-        return;
+        if (att.canRegen) {
+          att.claimLine = CLAIM_LINE.LOOKUP;
+          this._abortAttempt(att, 'claim', att.trace ? att.trace.raw : '');
+          return;
+        }
+        att.held = att.held.filter(x => x !== h); att.saidDropped = true;
+        if (!att.toldClaim) { att.toldClaim = true; this._pend(CLAIM_LINE.LOOKUP); }
       }
     }
     if (att.ask && this._askHeld(att)) return;
@@ -1778,6 +1795,7 @@ export class Mind {
     for (const c of sp.claims) this.store.log('claim', { key: c.key, text: c.text, allowed: c.allowed, spoken: !sp.drop });
     if (sp.violations.length) this.store.log('speech_violation', { text, violations: sp.violations, dropped: sp.drop });
     if (sp.drop) {
+      att.saidDropped = true;   // a say the gates took is no quiet of his
       this.U.speech({ text, spoken: false, shownAsText: false, violations: sp.violations });
       // a find, a price or their clothes with nothing behind it: before anything of this reply went out, one
       // regeneration with the plain fact; after, he's told on his next turn
@@ -1887,8 +1905,12 @@ export class Mind {
       if (this.unanswered >= 2 && this.life.ignored) this.life.ignored(t);
       if (this.unanswered === 3) this.people.noteUnanswered(this.unanswered);
     }
-    // with Free will on he can let something go unanswered: the owner sees that he chose quiet, not a hang
-    if (o.free && o.kind === 'addressed' && att && !att.killed && !att.dead && o.id === this.turnId && !rec.spoke && !this.paused && !this.halted) {
+    // with Free will on he can let something go unanswered: the owner sees that he chose quiet, not a hang. Only a whole
+    // reply in his own tags is that choice: never a failed call, a say the gates took, a search or read he reached for
+    // (his answer comes with its result, or he's told the house refused it) or one of this turn's lookups still out
+    if (o.free && o.kind === 'addressed' && att && att.choseQuiet && !att.failed && !att.saidDropped && !att.lookedUp
+      && !this._intents.some(i => i.turn === o.id)
+      && !att.killed && !att.dead && o.id === this.turnId && !rec.spoke && !this.paused && !this.halted) {
       this.store.log('quiet', { turn: o.kind });
       this.people.noteQuiet();
       this.U.quiet();
@@ -2187,6 +2209,9 @@ export class Mind {
     const verb = m[1].toLowerCase(), arg = m[2].trim();
     if (!ACTIONS.includes(verb)) { this.store.log('unknown_action', { line }); this.U.action(verb, arg, { blocked: 'not a thing his hands do' }); return false; }
     if (this.kidAway()) { this.store.log('held', { verb, why: 'stepped away' }); return 'dropped'; }
+    // (H3) a search or a read he reached for in this reply: whether it went out or the house refused it, his reply was
+    // a lookup, not a quiet he chose (no cue)
+    if ((verb === 'search' || verb === 'read') && att) att.lookedUp = true;
     const now = Date.now(), d = this.store.data, S = this.store, R = this.records;
     const honest = att ? att.honest !== false : safetyOn(this.house(), 'honesty');
     // from bed he doesn't browse or write
@@ -2244,10 +2269,10 @@ export class Mind {
       if (kind) this.life.onSelfStep(kind, now);
     };
     switch (verb) {
-      case 'search': if (arg) this._search(arg, { theirs, origin }); break;
+      case 'search': if (arg) this._search(arg, { theirs, origin, turn: att ? att.id : null }); break;
       // (A4) his hands on their phone: serve.py runs them (alive/phonehands.py) and says what happened
       case 'buzz': case 'torch': case 'show': case 'share': this._hand(verb, arg, att); break;
-      case 'read': { const u = (arg.match(/https?:\/\/[^\s<>"]+/) || [])[0]; if (u) this._read(u.replace(/[)\].,;'"]+$/, ''), { theirs, origin }); break; }
+      case 'read': { const u = (arg.match(/https?:\/\/[^\s<>"]+/) || [])[0]; if (u) this._read(u.replace(/[)\].,;'"]+$/, ''), { theirs, origin, turn: att ? att.id : null }); break; }
       case 'bookmark': {
         const [u, ...why] = arg.split('|');
         const url = (u.match(/https?:\/\/[^\s<>"]+/) || [])[0];
@@ -2545,11 +2570,11 @@ export class Mind {
     return null;
   }
 
-  async _search(q, { theirs = false, origin = 'own' } = {}) {
+  async _search(q, { theirs = false, origin = 'own', turn = null } = {}) {
     const now = Date.now();
     if (this.budget.take('search', now) === 'tripped') this._breakerAlert(now);
     this.life.setActivity('searching', q, now);
-    const intent = { kind: 'search', q, at: now };
+    const intent = { kind: 'search', q, at: now, turn };
     this._intents.push(intent);
     let text;
     try {
@@ -2587,10 +2612,10 @@ export class Mind {
     this._result(text, heldBack(text) ? 'private' : 'search', { origin });
   }
 
-  async _read(url, { theirs = false, origin = 'own' } = {}) {
+  async _read(url, { theirs = false, origin = 'own', turn = null } = {}) {
     const now = Date.now();
     this.life.setActivity('reading', url.replace(/^https?:\/\/(www\.)?/, ''), now);
-    const intent = { kind: 'read', url, at: now };
+    const intent = { kind: 'read', url, at: now, turn };
     this._intents.push(intent);
     let text;
     try {
